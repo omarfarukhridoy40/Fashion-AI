@@ -1,0 +1,238 @@
+ Container fashion-ai-db-1 Running 
+ Container fashion-ai-app-run-1cb11fb0c6c6 Creating 
+ Container fashion-ai-app-run-1cb11fb0c6c6 Created 
+Found 2 test(s).
+Creating test database for alias 'default' ('test_skinapp')...
+Operations to perform:
+  Synchronize unmigrated apps: messages, rest_framework, staticfiles
+  Apply all migrations: admin, auth, contenttypes, sessions, skin, user
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0001_initial... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+  Applying user.0001_initial... OK
+  Applying admin.0001_initial... OK
+  Applying admin.0002_logentry_remove_auto_add... OK
+  Applying admin.0003_logentry_add_action_flag_choices... OK
+  Applying sessions.0001_initial... OK
+  Applying skin.0001_initial... OK
+  Applying skin.0002_userskinprofile_raw_input... OK
+System check identified no issues (0 silenced).
+Loading initial skin data...
+  Ingredients: 17 created, 0 skipped
+  Concern Timelines: 11 created, 0 skipped
+  Conflict Pairs: 4 created, 0 skipped
+  Avoid Ingredients: 24 created, 0 skipped
+  Plain Text Keywords: 73 created, 0 skipped
+  Next Goals: 11 created, 0 skipped
+  Face Masks: 9 created, 0 skipped
+  Skin Goals: 8 created, 0 skipped
+Done. Verify at /admin/.
+test_corpus_loaded (skin.tests.test_engine_corpus.EngineCorpusTest)
+Fail loudly (once) if the corpus file is missing or unreadable. ... ok
+test_engine_corpus (skin.tests.test_engine_corpus.EngineCorpusTest)
+
+======================================================================
+ENGINE CORPUS SUMMARY  (a failure = engine/corpus DISAGREEMENT; triage)
+======================================================================
+  total cases run : 206
+  passed          : 189
+  failed          : 17
+  null assertions skipped : 9
+  failures by category:
+    A. CANONICAL / HAPPY PATH: 1
+    H. USER VARIANTS / PERSONAS: 1
+    I. RANDOM / FUZZED: 15
+  unhandled assertion keys: none
+======================================================================
+Run every (selected) case; assert only the keys present in 'expected'. ... 
+======================================================================
+FAIL: test_engine_corpus (skin.tests.test_engine_corpus.EngineCorpusTest) (id='C-003', category='A. CANONICAL / HAPPY PATH')
+Run every (selected) case; assert only the keys present in 'expected'.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/app/skin/tests/test_engine_corpus.py", line 412, in test_engine_corpus
+    self.fail(f"{header}\n    {body}")
+AssertionError: [C-003] A. CANONICAL / HAPPY PATH | intent: Classic combination ΓÇö T-zone oily, single concern comedones
+    recommendation_mode | expected recommendation.mode='standard' | actual 'phased'
+
+======================================================================
+FAIL: test_engine_corpus (skin.tests.test_engine_corpus.EngineCorpusTest) (id='C-084', category='H. USER VARIANTS / PERSONAS')
+Run every (selected) case; assert only the keys present in 'expected'.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/app/skin/tests/test_engine_corpus.py", line 412, in test_engine_corpus
+    self.fail(f"{header}\n    {body}")
+AssertionError: [C-084] H. USER VARIANTS / PERSONAS | intent: Persona: AC-office worker, dehydrated combination skin
+    top_concerns_include | expected Γèå ['dehydration'] | actual ['dullness', 'dryness', 'comedones'] | MISSING ['dehydration']
+
+======================================================================
+FAIL: test_engine_corpus (skin.tests.test_engine_corpus.EngineCorpusTest) (id='F-094', category='I. RANDOM / FUZZED')
+Run every (selected) case; assert only the keys present in 'expected'.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/app/skin/tests/test_engine_corpus.py", line 412, in test_engine_corpus
+    self.fail(f"{header}\n    {body}")
+AssertionError: [F-094] I. RANDOM / FUZZED | intent: Random valid combination #4 ΓÇö breadth coverage
+    top_concerns | expected top_concerns==['dryness', 'sensitivity', 'pigmentation'] | actual ['dryness', 'sensitivity', 'comedones']
+
+======================================================================
+FAIL: test_engine_corpus (skin.tests.test_engine_corpus.EngineCorpusTest) (id='F-099', category='I. RANDOM / FUZZED')
+Run every (selected) case; assert only the keys present in 'expected'.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/app/skin/tests/test_engine_corpus.py", line 412, in test_engine_corpus
+    self.fail(f"{header}\n    {body}")
+AssertionError: [F-099] I. RANDOM / FUZZED | intent: Random valid combination #9 ΓÇö breadth coverage
+    top_concerns | expected top_concerns==['sensitivity', 'acne', 'dryness'] | actual ['acne', 'pigmentation', 'sensitivity']
+
+======================================================================
+FAIL: test_engine_corpus (skin.tests.test_engine_corpus.EngineCorpusTest) (id='F-102', category='I. RANDOM / FUZZED')
+Run every (selected) case; assert only the keys present in 'expected'.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/app/skin/tests/test_engine_corpus.py", line 412, in test_engine_corpus
+    self.fail(f"{header}\n    {body}")
+AssertionError: [F-102] I. RANDOM / FUZZED | intent: Random valid combination #12 ΓÇö breadth coverage
+    top_concerns | expected top_concerns==['dullness', 'oiliness', 'comedones'] | actual ['comedones', 'dullness', 'oiliness']
+
+======================================================================
+FAIL: test_engine_corpus (skin.tests.test_engine_corpus.EngineCorpusTest) (id='F-104', category='I. RANDOM / FUZZED')
+Run every (selected) case; assert only the keys present in 'expected'.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/app/skin/tests/test_engine_corpus.py", line 412, in test_engine_corpus
+    self.fail(f"{header}\n    {body}")
+AssertionError: [F-104] I. RANDOM / FUZZED | intent: Random valid combination #14 ΓÇö breadth coverage
+    top_concerns | expected top_concerns==['oiliness', 'pigmentation', 'comedones'] | actual ['pigmentation', 'acne', 'oiliness']
+
+======================================================================
+FAIL: test_engine_corpus (skin.tests.test_engine_corpus.EngineCorpusTest) (id='F-105', category='I. RANDOM / FUZZED')
+Run every (selected) case; assert only the keys present in 'expected'.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/app/skin/tests/test_engine_corpus.py", line 412, in test_engine_corpus
+    self.fail(f"{header}\n    {body}")
+AssertionError: [F-105] I. RANDOM / FUZZED | intent: Random valid combination #15 ΓÇö breadth coverage
+    top_concerns | expected top_concerns==['pigmentation', 'dark_circles', 'dehydration'] | actual ['pigmentation', 'acne', 'oiliness']
+
+======================================================================
+FAIL: test_engine_corpus (skin.tests.test_engine_corpus.EngineCorpusTest) (id='F-107', category='I. RANDOM / FUZZED')
+Run every (selected) case; assert only the keys present in 'expected'.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/app/skin/tests/test_engine_corpus.py", line 412, in test_engine_corpus
+    self.fail(f"{header}\n    {body}")
+AssertionError: [F-107] I. RANDOM / FUZZED | intent: Random valid combination #17 ΓÇö breadth coverage
+    top_concerns | expected top_concerns==['dryness', 'sensitivity', 'pigmentation'] | actual ['dullness', 'sensitivity', 'dark_circles']
+
+======================================================================
+FAIL: test_engine_corpus (skin.tests.test_engine_corpus.EngineCorpusTest) (id='F-110', category='I. RANDOM / FUZZED')
+Run every (selected) case; assert only the keys present in 'expected'.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/app/skin/tests/test_engine_corpus.py", line 412, in test_engine_corpus
+    self.fail(f"{header}\n    {body}")
+AssertionError: [F-110] I. RANDOM / FUZZED | intent: Random valid combination #20 ΓÇö breadth coverage
+    top_concerns | expected top_concerns==['sensitivity', 'pigmentation', 'comedones'] | actual ['dryness', 'sensitivity', 'pigmentation']
+
+======================================================================
+FAIL: test_engine_corpus (skin.tests.test_engine_corpus.EngineCorpusTest) (id='F-114', category='I. RANDOM / FUZZED')
+Run every (selected) case; assert only the keys present in 'expected'.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/app/skin/tests/test_engine_corpus.py", line 412, in test_engine_corpus
+    self.fail(f"{header}\n    {body}")
+AssertionError: [F-114] I. RANDOM / FUZZED | intent: Random valid combination #24 ΓÇö breadth coverage
+    top_concerns | expected top_concerns==['dullness', 'dryness', 'sensitivity'] | actual ['pigmentation', 'dullness', 'dryness']
+
+======================================================================
+FAIL: test_engine_corpus (skin.tests.test_engine_corpus.EngineCorpusTest) (id='F-120', category='I. RANDOM / FUZZED')
+Run every (selected) case; assert only the keys present in 'expected'.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/app/skin/tests/test_engine_corpus.py", line 412, in test_engine_corpus
+    self.fail(f"{header}\n    {body}")
+AssertionError: [F-120] I. RANDOM / FUZZED | intent: Random valid combination #30 ΓÇö breadth coverage
+    top_concerns | expected top_concerns==['sensitivity', 'dullness', 'dark_circles'] | actual ['sensitivity', 'acne', 'dullness']
+
+======================================================================
+FAIL: test_engine_corpus (skin.tests.test_engine_corpus.EngineCorpusTest) (id='F-140', category='I. RANDOM / FUZZED')
+Run every (selected) case; assert only the keys present in 'expected'.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/app/skin/tests/test_engine_corpus.py", line 412, in test_engine_corpus
+    self.fail(f"{header}\n    {body}")
+AssertionError: [F-140] I. RANDOM / FUZZED | intent: Random valid combination #50 ΓÇö breadth coverage
+    top_concerns | expected top_concerns==['oiliness', 'sensitivity', 'dark_circles'] | actual ['dryness', 'oiliness', 'sensitivity']
+
+======================================================================
+FAIL: test_engine_corpus (skin.tests.test_engine_corpus.EngineCorpusTest) (id='F-145', category='I. RANDOM / FUZZED')
+Run every (selected) case; assert only the keys present in 'expected'.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/app/skin/tests/test_engine_corpus.py", line 412, in test_engine_corpus
+    self.fail(f"{header}\n    {body}")
+AssertionError: [F-145] I. RANDOM / FUZZED | intent: Random valid combination #55 ΓÇö breadth coverage
+    top_concerns | expected top_concerns==['sensitivity', 'acne', 'oiliness'] | actual ['acne', 'sensitivity', 'pigmentation']
+
+======================================================================
+FAIL: test_engine_corpus (skin.tests.test_engine_corpus.EngineCorpusTest) (id='F-147', category='I. RANDOM / FUZZED')
+Run every (selected) case; assert only the keys present in 'expected'.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/app/skin/tests/test_engine_corpus.py", line 412, in test_engine_corpus
+    self.fail(f"{header}\n    {body}")
+AssertionError: [F-147] I. RANDOM / FUZZED | intent: Random valid combination #57 ΓÇö breadth coverage
+    top_concerns | expected top_concerns==['sensitivity', 'oiliness', 'pigmentation'] | actual ['dryness', 'sensitivity', 'oiliness']
+
+======================================================================
+FAIL: test_engine_corpus (skin.tests.test_engine_corpus.EngineCorpusTest) (id='F-179', category='I. RANDOM / FUZZED')
+Run every (selected) case; assert only the keys present in 'expected'.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/app/skin/tests/test_engine_corpus.py", line 412, in test_engine_corpus
+    self.fail(f"{header}\n    {body}")
+AssertionError: [F-179] I. RANDOM / FUZZED | intent: Random valid combination #89 ΓÇö breadth coverage
+    top_concerns | expected top_concerns==['sensitivity', 'pigmentation', 'aging'] | actual ['dryness', 'sensitivity', 'pigmentation']
+
+======================================================================
+FAIL: test_engine_corpus (skin.tests.test_engine_corpus.EngineCorpusTest) (id='F-187', category='I. RANDOM / FUZZED')
+Run every (selected) case; assert only the keys present in 'expected'.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/app/skin/tests/test_engine_corpus.py", line 412, in test_engine_corpus
+    self.fail(f"{header}\n    {body}")
+AssertionError: [F-187] I. RANDOM / FUZZED | intent: Random valid combination #97 ΓÇö breadth coverage
+    top_concerns | expected top_concerns==['comedones', 'acne', 'dullness'] | actual ['dryness', 'comedones', 'acne']
+
+======================================================================
+FAIL: test_engine_corpus (skin.tests.test_engine_corpus.EngineCorpusTest) (id='F-189', category='I. RANDOM / FUZZED')
+Run every (selected) case; assert only the keys present in 'expected'.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/app/skin/tests/test_engine_corpus.py", line 412, in test_engine_corpus
+    self.fail(f"{header}\n    {body}")
+AssertionError: [F-189] I. RANDOM / FUZZED | intent: Random valid combination #99 ΓÇö breadth coverage
+    top_concerns | expected top_concerns==['dryness', 'sensitivity', 'acne'] | actual ['dryness', 'sensitivity', 'comedones']
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.410s
+
+FAILED (failures=17)
+Destroying test database for alias 'default' ('test_skinapp')...
+
