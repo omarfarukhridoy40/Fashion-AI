@@ -69,6 +69,9 @@ class Ingredient(models.Model):
         help_text="Uncheck to disable without deleting",
     )
 
+    pregnancy_safe = models.BooleanField(default=True)
+    caution = models.TextField(blank=True, default="")
+
     # Django fills these automatically
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
