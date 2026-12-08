@@ -1,3 +1,7 @@
+# Kept on purpose (T-4): docker compose mounts only ./app at /app, so the
+# root .flake8 is not visible inside the container. Without this file,
+# `docker compose run --rm app sh -c "flake8 ."` reports ~695 errors.
+# Keep it identical to the root .flake8.
 [flake8]
 max-line-length = 150
 extend-ignore = E501
