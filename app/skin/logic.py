@@ -62,6 +62,48 @@ SIGNAL_WEIGHTS = {
 # UTILITY FUNCTIONS
 # =============================================================================
 
+def _normalize_input(data):
+    """
+    Flatten form data into a plain dict the engine can read uniformly.
+
+    QueryDict and plain dict are both supported. Single-value fields become
+    SCALARS (so data.get('after_wash') == 'tight', never ['tight']). Multi-value
+    fields ('concerns', 'skin_goals') are preserved as LISTS via getlist.
+
+    WHY THIS EXISTS: in production the engine is always handed a Django QueryDict
+    (skin/views.py calls run_skin_engine(request.POST); my_routine rebuilds a
+    QueryDict). The old code did `dict(querydict)`, which yields {key: [value]} —
+    EVERY value becomes a single-element list. Downstream scalar reads like
+    data.get('after_wash') then returned ['tight'] instead of 'tight', so every
+    string comparison (after_wash == 'tight', after_hours == 'very_oily', ...)
+    failed and the engine misclassified real users to "Combination" with no skin
+    states. Normalizing here fixes scalar reads while keeping multi-value fields
+    intact, for both QueryDicts (production) and plain dicts (unit tests).
+    """
+    # Fields the engine reads as multi-select; everything else is single-value.
+    multi = {"concerns", "skin_goals"}
+    out = {}
+
+    if hasattr(data, "getlist"):
+        # QueryDict: getlist for multi fields (keeps every selected value),
+        # get() for the rest (a scalar string, not a one-element list).
+        for key in data.keys():
+            if key in multi:
+                out[key] = data.getlist(key)
+            else:
+                out[key] = data.get(key)
+    else:
+        # Plain dict: copy through; ensure multi fields are lists so _get_list and
+        # downstream membership checks behave the same as for a QueryDict.
+        for key, value in data.items():
+            if key in multi and not isinstance(value, list):
+                out[key] = [value] if value not in (None, "") else []
+            else:
+                out[key] = value
+
+    return out
+
+
 def _get_list(data, key):
     """
     Safely get a list of values from form data.
@@ -177,8 +219,12 @@ def validate_minimum_data(data):
         "sun_exposure": "medium_sun",
     }
 
-    # Make a copy of the data so we do not modify the original
-    filled = dict(data)
+    # Normalize FIRST: turn a QueryDict (or plain dict) into a plain dict whose
+    # single-value fields are scalars and whose multi-value fields are lists.
+    # This replaces the old `filled = dict(data)`, which flattened a QueryDict to
+    # {key: [value]} and broke every downstream scalar comparison. The rest of the
+    # engine reads filled_data exactly as before — it just now reads correct types.
+    filled = _normalize_input(data)
 
     for field in missing_recommended:
         if not filled.get(field):

@@ -1,0 +1,519 @@
+# Fashion AI — Project Brief for ECC
+
+> **Status:** restart brief, written 9 December 2026.
+> **Audience:** Claude Code running the ECC plugin, plus the project owner.
+> **Supersedes:** every older planning doc (listed in §14). When this file and an older doc disagree, this file wins. When this file and the **code** disagree, the code wins — then fix this file.
+
+---
+
+## 0. How to use this brief
+
+**For the agent.** Read this whole file once at the start of the first session. After that, read §2 (repo state), §10 (backlog) and §12 (rules) at the start of every session. Work one backlog item per session, on its own branch, in the order of §11.
+
+**Paste this to start the first session:**
+
+```
+Read CLAUDE.md and docs/PROJECT_BRIEF.md in full. Then do Phase 0 (§11) only:
+verify the repo state described in §2 against the actual files, run the
+baseline commands in §3, and report what matches and what doesn't.
+Do not change any code yet.
+```
+
+**Paste this to start every later session:**
+
+```
+/ecc:resume-session
+Read docs/PROJECT_BRIEF.md §2, §10, §11, §12. Next item: <ID from §10>.
+/ecc:plan <ID>
+```
+
+**End every session with** `/ecc:save-session`, then update §2 and §10 of this file if anything changed (`/ecc:update-docs` can help).
+
+**The whole picture** (product direction, **sprint order**, research tasks, testing, hosting, review loop) is in `docs/MASTER_PLAN.md` (v2, 9 December 2026). **Its sprint order overrides the phase order in §11 below.** This brief stays the backlog and the rulebook. Item IDs starting SA-, FC-, FA-, TR-, DR-, GR-, BZ-, OPS- and RS- are specified in the master plan.
+
+---
+
+## 1. The product
+
+**Fashion AI** is a personalised **skincare and fashion** web app built specifically for **Bangladeshi users** aged roughly 18–35, starting in Dhaka and Chattogram. It's mobile-first (about 78% of Bangladeshi web traffic is mobile), with an English UI; Bengali comes later.
+
+The app has two pillars:
+
+| Pillar | State | What it does |
+|---|---|---|
+| **Skin** | Built, pre-launch | 10-question behavioural questionnaire → rule-based engine → skin type, skin states, ranked concerns, morning/night routine, phased plan when concerns conflict, masks, goals, avoid list, timeline, explained reasoning, matched products |
+| **Fashion** | Not built (Sprint 3) | Style profile, Needs Planner (buy less, buy right), Suit Studio, trend picks. Closet photos and outfit engine in v1.1, then a free 3D mannequin. |
+| **Doctor** | Not built (Sprint 4) | Paid video consultation booking with a dermatologist, with the skin result attached |
+
+**Why it exists:** existing skincare advice ignores the humid, high-UV climate here (UV index 9–11 from March to October). It also names products nobody can buy locally and assumes the user knows skincare vocabulary. This engine asks about *behaviour* ("how does your skin feel 3 hours after washing?") rather than asking people to self-diagnose. It explains every conclusion, and it tells people to do *less* when their concerns conflict.
+
+**"AI" in the name:** there is no machine learning today, and that's a deliberate choice. The engine is a deterministic, explainable weighted-rules system. Every assessment produces labelled data a model could later learn from.
+
+**Business model, in order:**
+1. Affiliate commission on matched products (from launch).
+2. Premium subscription (AI advisor, history).
+3. Paid placement from local brands.
+4. An own-brand product line informed by assessment data.
+
+**Strategy (owner, 9 December 2026):** ship all three pillars in v1 through back-to-back sprints, deploying each sprint to fashionai.bond. Legal review happens before market launch, not before the soft launch. See `docs/MASTER_PLAN.md`.
+
+---
+
+## 2. Repository state — READ FIRST
+
+**Repo:** `github.com/omarfarukhridoy40/Fashion-AI` (public, branch `main`, 27 commits, HEAD `415939a`).
+**Local working copy:** `F:\Backend Project\Fashion-AI` (Windows; note the space in the path).
+
+> ⚠️ **The local folder is ahead of GitHub.** It's on the same commit, but it holds uncommitted work from June–September 2026 that was never pushed. Treat the local folder as the source of truth. **Never reset it to `origin/main`.**
+
+The uncommitted work in the local folder:
+
+| Path | What it is | Why it matters |
+|---|---|---|
+| `app/skin/logic.py` (modified) | Adds `_normalize_input()`, used by `validate_minimum_data()` | **Fixes the most serious bug in the project** (see below) |
+| `app/skin/tests/` (new) | `__init__.py`, `test_engine_corpus.py`, `fixtures/engine_corpus.json` (206 cases) | The engine's regression suite |
+| `app/skin/models.py` + `migrations/0003_ingredient_caution_ingredient_pregnancy_safe.py` | `Ingredient.pregnancy_safe`, `Ingredient.caution` | Safety-content fields. **Not used anywhere yet** |
+| `app/skin/management/commands/load_initial_data.py` (modified) | September 2026 content review; each change is marked `[REVIEW]` | Changes clinical content (details in §7.6) |
+| `REPORT.md` (new) | Independent code review, 8 September 2026 | Its findings are folded into §10 |
+| `test_output.txt` (new) | Corpus run from 1 June 2026, before the expectation rewrite | Evidence for triage item T-5 |
+
+**The bug the local fix solves.** `validate_minimum_data()` on GitHub does `filled = dict(data)`. A Django `QueryDict` turned into a dict wraps every value in a list, so `data.get("after_wash")` returns `['tight']` instead of `'tight'`. Every string comparison in the engine then fails. Verified on 9 December 2026:
+
+```
+Same answers, GitHub engine:
+  QueryDict (real web request) -> Combination, states [], concerns ['acne']
+  plain dict (what tests used) -> Oily, states [Dehydrated, Sensitized, Congested],
+                                  concerns ['acne', 'sensitivity', 'comedones']
+Corpus on GitHub code: 56/206 pass.
+```
+
+So the live GitHub version gives **every real user a wrong analysis**. The free-text keyword feature was also dead because of the same bug.
+
+### 2.1 Verified baseline (9 December 2026, local copy, clean env, Django 5.2.20, SQLite)
+
+| Check | Result |
+|---|---|
+| `python manage.py check` | ✅ no issues |
+| `python manage.py makemigrations --check` | ✅ no changes |
+| `python manage.py test` (what CI runs) | ❌ **ImportError**: `app/skin/tests.py` (empty stub) and `app/skin/tests/` (package) clash |
+| `python manage.py test skin.tests.test_engine_corpus` | ⚠️ **204/206**: C-003 and F-099 fail (caused by the September content review; see T-5) |
+| `flake8 .` (from `app/`) | ❌ 4 × W292 (no newline at end of file): `skin/logic.py`, `skin/management/commands/load_initial_data.py`, `skin/tests/__init__.py`, `skin/tests/test_engine_corpus.py` |
+| GitHub Actions CI | ❌ would fail: lint above, test ImportError, and no Postgres service |
+
+Re-run these in Phase 0 inside Docker against Postgres and record any difference here.
+
+---
+
+## 3. Environment and commands
+
+**Stack:** Django 5.2 (`>=5.2,<5.3`) · PostgreSQL 16 · Docker Compose · Django REST Framework (installed, unused) · python-dotenv · Pillow · flake8 (max line 150) · GitHub Actions.
+**Python:** the Dockerfile uses 3.10 (alpine 3.19) but CI uses 3.11. Fix in item O-4.
+**Owner's machine:** Windows, PowerShell. Always run through Docker; the local interpreter has had a mismatched Django (6.0.x) installed.
+
+```powershell
+# from F:\Backend Project\Fashion-AI
+docker compose up                                                     # app on http://localhost:8000
+docker compose run --rm app sh -c "python manage.py migrate"
+docker compose run --rm app sh -c "python manage.py load_initial_data"   # seed engine content
+docker compose run --rm app sh -c "python manage.py seed_demo_products"  # optional demo products ([DEMO] prefix)
+docker compose run --rm app sh -c "python manage.py createsuperuser"
+docker compose run --rm app sh -c "flake8 ."
+docker compose run --rm app sh -c "python manage.py check"
+docker compose run --rm app sh -c "python manage.py test skin.tests.test_engine_corpus -v 2"
+docker compose run --rm app sh -c "python manage.py test"              # only works after T-1
+```
+
+**Layout:** `docker-compose.yml` mounts `./app` to `/app`, builds with `DEV=True` (installs flake8), and runs `migrate && runserver 0.0.0.0:8000`. The `db` service is `postgres:16-alpine` with volume `dev-db-data`. DB settings come from env vars `DB_NAME`/`DB_USER`/`DB_PASSWORD`/`DB_HOST`/`DB_PORT`, with defaults in `settings.py`. `.env` is loaded from the repo root if present.
+
+---
+
+## 4. Architecture
+
+```
+app/
+├── core/        settings, root urls, home view, wsgi/asgi
+├── user/        custom email-login User, register/login/logout, dashboard
+├── skin/        THE PRODUCT: engine, content models, views, admin, seed commands, tests
+│   ├── logic.py       13-step analysis engine  (pure: no ORM, no side effects)
+│   ├── routine.py     three-phase plan builder
+│   ├── goals.py       goal roadmap (Phase 3 goals)
+│   ├── masks.py       DIY face-mask selection
+│   ├── db_access.py   cached adapter: DB rows -> the plain dicts the engine expects
+│   ├── views.py       orchestration (_run_full_analysis), persistence, product matching
+│   ├── admin.py       content admin; every save_model() clears its cache key
+│   └── management/commands/  load_initial_data, seed_demo_products
+└── templates/   base.html shell + skin_profile/ standalone pages
+```
+
+**The layering contract:**
+- `logic.py`, `routine.py`, `goals.py` and `masks.py` never import models. They read content only through `db_access.py`.
+- `db_access.py` returns plain dicts and lists in a fixed shape and caches each blob for 1 hour (`LocMemCache`). `clear_all_caches()` resets all 9 keys.
+- `views.py` orchestrates and holds no clinical rules.
+- Clinical **content** lives in DB tables (editable in `/admin/`). Clinical **rules** live in code. Keep it that way.
+
+The `body_profile` app was removed. Its one good idea, undertone and palette from vein colour, gets rebuilt inside the future `fashion` app.
+
+---
+
+## 5. Data model
+
+**`user.User`** (`AUTH_USER_MODEL = "user.User"`): `AbstractBaseUser + PermissionsMixin`, `USERNAME_FIELD = "email"`. `username` and `phone_number` are also unique and required. Flags: `is_admin`, `is_staff`, `is_active`, `is_superadmin`.
+
+**`skin` content tables**, linked by string key with **no foreign keys between them**:
+
+| Model | Key | Notes |
+|---|---|---|
+| `Ingredient` | `key` unique | label, why, targets (CSV), sensitivity_safe, dehydrated_safe, phase_min, product_type, time, **pregnancy_safe, caution (local only, unused)** |
+| `ConcernTimeline` | `concern_key` unique | weeks, popup_text, purge_warning |
+| `ConflictPair` | `(concern_a, concern_b)` | **drives phased mode** |
+| `AvoidIngredient` | `(concern_key, ingredient_name)` | |
+| `PlainTextKeyword` | `(concern_key, keyword)` | free-text scanning; includes `red_flag` group (unused) |
+| `NextGoal` | `concern_key` unique | |
+| `FaceMask` (+ `FaceMaskIngredient`, `FaceMaskStep`) | | for_types / for_concerns / avoid_if as CSV, safe_level `all` or `normal_only` |
+| `SkinGoal` (+ `SkinGoalIngredient`) | `key` unique | requires_stable, naturally_supported_by |
+| `Product` | `ingredient_key` → `Ingredient.key` (string) | name, note, buy_link, compatible_skin_types (blank = all), sensitivity_safe, budget_tier low/medium/high |
+
+All content tables have `is_active` (soft delete). Multi-value fields are CSV `TextField`s with `get_*_list()` helpers.
+
+**`UserSkinProfile`**: the only user-output table.
+- `linked_user` FK, `SET_NULL`, nullable, `related_name="skin_profiles"`.
+- `session_key` (for anonymous users).
+- `skin_type`, `skin_states` (JSON **string** in a TextField), `top_concerns` (CSV), `primary_concern`, `conflict_detected`.
+- `raw_input` (real `JSONField`, dict-of-lists of the questionnaire, with csrf/confirmed stripped).
+- `routine_start_date`, timestamps.
+- Intended invariant: one row per user, or one per anonymous session. **There's no DB constraint for this** (item S-1).
+
+---
+
+## 6. Request flows and URLs
+
+| URL | Name | View | Auth |
+|---|---|---|---|
+| `/` | `home` | `core.views.home` | public |
+| `/users/register/` | `register` | `user.views.register` | public |
+| `/users/login/` | `login` | `user.views.login_view` | public |
+| `/users/logout/` | `logout` | `user.views.logout_view` | any method (S-2) |
+| `/users/dashboard/` | `dashboard` | `user.views.dashboard` | login |
+| `/skin/` | `skin_form` | `skin.views.skin_form` | public |
+| `/skin/confirm/` | `confirm_result` | `skin.views.confirm_result` | public |
+| `/skin/my-routine/` | `my_routine` | `skin.views.my_routine` | login |
+| `/skin/start-routine/` | `start_routine` | `skin.views.start_routine` | login, POST |
+| `/admin/` | | Django admin | staff |
+
+Media is served only while `DEBUG` is on.
+
+**Analysis:**
+1. `GET /skin/` shows the questionnaire.
+2. `POST /skin/` runs `_run_full_analysis(request.POST)` and renders `confirm.html`. Nothing is saved at this step.
+3. The confirm form re-posts every value as hidden inputs, using `request.POST.lists`.
+4. `POST /skin/confirm/` re-runs `_run_full_analysis`, calls `_persist_skin_profile()` (`update_or_create`, keyed on the user or on the session), then renders `result.html`.
+
+**`_run_full_analysis`** = `run_skin_engine` → `build_goal_roadmap` → `get_mask_recommendations` → `build_three_phase_plan` → `_attach_product_matches`. It's the single orchestration point; don't duplicate it.
+
+**Regenerate a routine without retaking the quiz:** `my_routine` rebuilds a `QueryDict` from `raw_input` with `setlist`, then runs `_run_full_analysis`. It's read-only and never saves.
+
+**Anonymous → account:** on register, `_claim_anonymous_skin_profile()` re-keys the anonymous row to the new user, but only if the user has no profile yet. Login does *not* claim a profile.
+
+**Dashboard:** a snapshot from `UserSkinProfile` (type, primary concern, states, concerns, conflict flag), the routine card, and "Day N" from `routine_start_date`. The Fashion cards are inert "Coming Soon" placeholders.
+
+---
+
+## 7. Skin engine contract (`skin/logic.py` → `run_skin_engine(data)`)
+
+### 7.1 Inputs (form field → values)
+
+| Field | Values | Required |
+|---|---|---|
+| `after_wash` | tight, normal, oily | **yes** |
+| `after_hours` | dry, normal, oily_tzone, very_oily | **yes** |
+| `pores` | not_visible, visible, very_visible | recommended |
+| `flaky` | no, seasonal, sometimes, yes_often | recommended |
+| `reaction` | fine, slight, redness, burning | recommended |
+| `experience` | none, basic, intermediate, advanced | recommended |
+| `sleep` | <5, 5-6, 6-7, 7-8 | recommended |
+| `age_group` | teen, adult_20_27, adult_28_35, adult_35_plus | recommended |
+| `sun_exposure` | low_sun, medium_sun, high_sun | optional |
+| `concerns` (multi, max 3) | acne, pigmentation, dullness, dryness, excess_oil, sensitivity, dark_circles, comedones, aging, none | optional |
+| `plain_text_input` | free text | optional |
+| `skin_goals` (multi) | keys from `SkinGoal` | optional |
+
+Each missing recommended field adds 5 to `confidence_penalty`. A penalty of 15 or more shows a warning. The default `age_group` is `adult_25_35`, **which isn't a real option** (E-8).
+
+### 7.2 Pipeline
+
+0. Validate and normalise input (`_normalize_input`: scalars for single-value fields, lists for `concerns` and `skin_goals`).
+1. Plain-text keyword extraction.
+2. Skin type from oil and dry scores, plus 4 overrides:
+   - tight + oily later → Oily
+   - after_hours normal → floor of 2/2 for both scores
+   - T-zone + non-tight wash → Combination
+   - dominant dry → Dry
+
+   It returns Oily, Dry or Combination. **"Normal" is never returned** (D-4).
+3. Skin states: Dehydrated, Mild Dehydration Tendency, Sensitized, Congested, Compromised Barrier.
+4. Score 11 concerns from 7 sources:
+   - type boost
+   - state boost
+   - user selection (+3)
+   - behavioural signals (pores, reaction, sleep, flaky, sun)
+   - plain text (max +4 per concern)
+   - age
+   - the barrier-damage-acne rule
+5. `validate_concerns` down-weights selections the behaviour contradicts, and applies the server-side aging age-gate.
+6. Top 3 concerns, keeping only those scoring 2 or more.
+7. Conflict detection against `ConflictPair`. A conflict switches the routine to **phased mode**.
+8. Dullness cause attribution.
+9. Build the routine: `_build_phased_routine` (3 phases: barrier repair → niacinamide → azelaic acid) or `_build_standard_routine`.
+10. Skin story text.
+11. Consistency notes.
+12. Timeline and next goal.
+13. Reasoning trace.
+
+### 7.3 Output keys
+
+`error`, `skin_type`, `skin_states[{state,reason,priority}]`, `skin_story`, `top_concerns`, `scores`, `conflict_detected`, `conflict_pair`, `recommendation{mode, morning/night | phases, avoid, notes, ingredients_used}`, `dullness_causes`, `timeline`, `next_goal`, `issues`, `reasoning`, `plain_text_signals`, `matched_keywords`, `confidence_penalty`, `show_confidence_warning`, `age_group`.
+
+On error: `{error: True, missing_fields, message}`.
+
+### 7.4 Known structural weakness
+
+The engine returns ingredient **labels**, not keys. In standard mode, `ingredients_used` holds `{label, why, time}` items. In phased mode, it holds hard-coded hero strings. `views._ingredient_keys_from_result()` maps labels back to keys by reversing the ingredient table. Verified consequences:
+- In phased mode, "Centella Asiatica" and "Panthenol" don't match their labels ("Centella Asiatica (Cica)", "Panthenol (Vitamin B5)"), so they **never get product cards**.
+- SPF is in every routine but is never in `used_keys`, so the new `spf` ingredient row **never gets product cards** either.
+
+Fix: E-4.
+
+### 7.5 Multi-value rule (the cause of about half of all past bugs)
+
+`concerns` and `skin_goals` must survive every hop: form → confirm re-post → storage → rebuild. Always use `getlist`, `lists` and `setlist`. **Never** use `dict(QueryDict)`, `.dict()` or `.items()` on form data.
+
+### 7.6 September 2026 content review (local only, in `load_initial_data.py`)
+
+Standing rule: **inform rather than forbid**. The one exception is pregnancy routing.
+- **ConflictPairs cut from 4 to 2.** The review dropped (acne, dryness) and (dryness, pigmentation) and kept (acne, sensitivity) and (sensitivity, pigmentation). The stated long-term direction is to trigger phased mode from Sensitized or Compromised Barrier *states* (D-1).
+- New `spf` ingredient row.
+- New `pregnancy_safe` and `caution` on every ingredient.
+- New `red_flag` keyword group (cystic, nodule, pus, bleeding, accutane, isotretinoin, tretinoin, "prescribed by doctor", steroid cream, pregnant, pregnancy, breastfeeding, eczema, psoriasis, rosacea, fungal, ringworm and more). It's seeded but ignored by scoring.
+- Bare "spot" and "pore" removed from the keywords. Banglish keywords added: brono, dag, kalo dag, nistej, shukno, telte, jala.
+- Avoid lists added for dullness, dark_circles and comedones.
+- Safer next-goal and timeline text (dark circles, aging, sensitivity). Lemon juice removed from masks. Patch-test step added.
+
+> ⚠️ `load_initial_data` uses `get_or_create`. It **never updates or deactivates existing rows**. Any database seeded before September still has the old content, including the two dropped conflict pairs (E-1).
+
+---
+
+## 8. Templates and design
+
+There are two deliberate visual languages. **Every UI task must say which one it uses.**
+
+- **Main shell:** `base.html`, `home.html`, `dashboards/`, `accounts/`. Fonts Cormorant Garamond + DM Sans; CSS variables `--cream --sand --stone --ink --muted --accent(gold) --accent2 --white --radius`; pill buttons, rounded cards. Templates `{% extends 'base.html' %}` with blocks `title`, `extra_css`, `content`, `extra_js`.
+- **Skin pages:** `skin_profile/skin_form.html`, `confirm.html`, `result.html`. These are standalone documents (no site nav) with Playfair Display + Jost and a rose/cream palette.
+
+All CSS and JS is inline per template, and `app/static/` is empty. Never link to a URL name that doesn't exist yet (it raises `NoReverseMatch`). That's why the Fashion buttons are disabled.
+
+---
+
+## 9. Tests and QA
+
+- **Corpus:** `app/skin/tests/fixtures/engine_corpus.json`, 206 cases: 100 fuzzed, 20 state triggers, 19 concern coverage, 16 adversarial, 12 type boundaries, 10 incomplete, 8 conflict, 8 contradictory, 8 personas, 5 canonical. Each case has `{id, category, intent, input, expected}`.
+- **Harness:** `test_engine_corpus.py` (Django `TestCase`). It seeds its own DB with `load_initial_data`, builds a `QueryDict` per case, and asserts only the keys present in `expected`.
+- **Triage discipline:** a failure means the engine and the corpus *disagree*. Decide which one is wrong against the intended behaviour, write the reason down, then change one of them. **Never edit an expectation just to make a test pass.**
+- **History:** the first run had 149 failures, mostly from the QueryDict bug. After the fix, 17 remained, and those 17 expectations were rewritten to match the engine in June: C-003, C-084, F-094, F-099, F-102, F-104, F-105, F-107, F-110, F-114, F-120, F-140, F-145, F-147, F-179, F-187, F-189. `REPORT.md` argues at least C-003 and C-084 were real defects, not bad predictions. They get re-triaged in T-5.
+- **No other tests exist**, for views, auth, persistence, the anonymous claim, product filters or dashboard. That's T-6.
+
+**Launch metrics to build toward**, from the MVP overview:
+- questionnaire completion rate (goal: 60% or more)
+- day-7 return rate
+- affiliate click-through rate
+- confirm-screen correction rate (how often users go back and change an answer)
+- day-42 outcome (better / same / worse)
+
+---
+
+## 10. Backlog
+
+Every item lists **what**, **where**, **done when**. Items marked 🟨 need an owner decision first (§13); ask before building them.
+
+### Phase 0: Reconcile (no code changes)
+
+- **R-1: Verify this brief.** Compare §2 to the real files, run §3 inside Docker, and record any difference in §2.1. *Done when:* §2.1 reflects the Docker/Postgres run.
+- **R-2: Push the local work.**
+  1. Create the branch `chore/reconcile-local-work`.
+  2. Commit `logic.py`, `models.py`, migration `0003`, `load_initial_data.py` and `skin/tests/`.
+  3. Move `REPORT.md` and `test_output.txt` into `docs/archive/`, and add this brief and `CLAUDE.md`.
+  4. Make sure `db.sqlite3` and `__pycache__` stay untracked.
+  5. Push, open a PR, and merge to `main`.
+
+  *Done when:* GitHub `main` contains the local work.
+
+### Phase 1: Green build (do first, in this order)
+
+- **T-1:** Delete `app/skin/tests.py`. It's an empty stub that clashes with the `skin/tests/` package. *Done when:* `python manage.py test` discovers and runs the corpus.
+- **T-2:** Fix the 4 × W292 errors. *Done when:* `flake8 .` exits 0.
+- **T-3:** CI: add a `postgres:16` service plus `DB_*` env vars to the `django` job. *Done when:* GitHub Actions is green on a PR.
+- **O-4:** Use the same Python in Docker and CI: **3.11** in both (`python:3.11-alpine`). *Done when:* both build and test on 3.11.
+- **T-4:** Delete the duplicate `app/.flake8` and keep the root one, if CI still runs flake8 correctly from `app/`. Otherwise keep it and note why.
+- **T-5: Corpus triage.**
+  - **C-003:** restore the expectation to `standard`. That was the original intent, and the review removed the (acne, dryness) pair on purpose.
+  - **F-099:** update the ranking to `['pigmentation','acne','sensitivity']`. The review removed bare "spot", so "dark spots from old acne" now reads as pigmentation, which is the intended effect.
+  - Re-check the other 15 rewritten cases against current content and record a one-line verdict for each in `docs/archive/corpus-triage.md`.
+  - **C-084** (dehydration crowded out of the top 3) waits for D-5.
+
+  *Done when:* 206/206 pass with written reasons for every changed expectation.
+
+### Phase 2: Engine correctness and safety (the "old bugs")
+
+- **E-1: Content reaches existing databases.** Add a data migration that applies the September review to an existing DB: deactivate the 2 dropped conflict pairs, add `spf`, and update the changed texts and keywords. Also add `load_initial_data --update`, which updates existing rows by key, plus a dry-run summary. *Done when:* a pre-September DB and a fresh DB produce identical engine output.
+- **E-2 🟨 Red-flag routing (D-2).** Wire the `red_flag` keywords. On a match, the result shows a clear "see a doctor" notice and the routine is limited to gentle basics (cleanser, moisturiser, SPF) with no actives. *Done when:* corpus cases cover each red-flag keyword family.
+- **E-3 🟨 Pregnancy (D-3).** Add a questionnaire item (pregnant or breastfeeding: yes / no / prefer not to say). If yes, never recommend `pregnancy_safe=False` ingredients and use the next safe alternative. Show `caution` text next to each ingredient on the result page. Requires E-4. *Done when:* tests prove no unsafe ingredient appears for "yes" in either mode.
+- **E-4: Engine exposes ingredient keys.** Each routine (and each phase) returns `ingredient_keys`. SPF counts as `spf`. Product matching uses keys, and `_ingredient_keys_from_result` is deleted. *Done when:* phased mode shows products for Centella and Panthenol, every routine can show SPF products, and the corpus stays green.
+- **E-5: Phased hero card per user.** Build "hero ingredients" from the E-4 keys instead of the fixed list. *Done when:* two phased users with different concerns see different heroes where their routines differ.
+- **E-6 🟨 Phased trigger (D-1).** Decide between concern pairs and the Sensitized / Compromised Barrier state trigger, then implement it and update the corpus E-category cases.
+- **E-7 🟨 Detected states keep a top-3 slot (D-5).** If Dehydrated is detected, `dehydration` must appear in the top 3, or the skin story must stop calling it "most urgent". *Done when:* C-084 passes with the intended expectation.
+- **E-8:** Replace the invalid `adult_25_35` default with a real value or an explicit `unknown`. Make sure no age branch silently misfires.
+- **E-9 🟨 Normal skin type (D-4).** Either add a Normal branch for genuinely balanced answers, or document that Combination is the floor and remove "Normal" from copy and mask types.
+- **E-10:** `routine.build_phase1_routine` puts the *same* dict objects into both the morning and night lists, then renumbers them in place. Copy them first. *Done when:* a test reorders one list without changing the other.
+- **E-11:** `masks.py` falls back by a hard-coded mask name. Replace that with a data flag (for example `FaceMask.is_fallback`) or "first `safe_level=all` mask".
+- **E-12:** `seed_demo_products` help text names `initial_db_load`; the real command is `load_initial_data`.
+
+### Phase 3: Data integrity, security and privacy
+
+- **S-1:** Add uniqueness constraints on `UserSkinProfile`: one row per `linked_user` (when not null) and one per `session_key` when `linked_user` is null. Add a migration that merges duplicates first.
+- **S-2:** Logout should be POST-only (`require_POST`). Change the `base.html` link to a small form with a CSRF token.
+- **S-3:** Registration never runs `AUTH_PASSWORD_VALIDATORS`. Call `validate_password()` in `UserRegistrationForm.clean()`.
+- **S-4:** Production settings from the environment: `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, secure cookies, HSTS and SSL redirect behind a flag. Move the compose credentials into `.env`. Keep `.env.example` with placeholders only.
+- **S-5 🟨 Health-data handling (D-6).** Free-text skin descriptions are sensitive.
+  - Make `on_delete` CASCADE so a deleted account takes its skin data with it.
+  - Add a retention job that deletes anonymous profiles older than N days.
+  - Add a short privacy notice on the questionnaire.
+  - Make sure admins see only what they need.
+- **S-6:** Replace `LocMemCache` with a shared cache (Redis, or Django's DB cache) before running more than one worker, so admin edits invalidate every worker.
+- **S-7:** Put `MEDIA_ROOT` inside a writable volume in the container. This is a prerequisite for Fashion uploads.
+- **S-8: PDPO compliance pack** (Bangladesh Personal Data Protection Ordinance 2025, amended February 2026). Covers the data map, an explicit stored consent for health-related answers (`ConsentRecord`), privacy and terms pages, download-my-data and delete-my-account, the anonymous retention job, and a breach procedure. Research in RS-3. **Deferred by the owner to the lawyer review before market launch.** The three cheap trust items (consent checkbox, "not medical advice" text, delete-my-data) ship in Sprint 5 as S-10.
+- **S-9 Age gate (D-7, deferred).** Decide with the lawyer before market launch. PDPO restricts profiling and targeted advertising aimed at children, and the questionnaire currently has a `teen` band.
+- **S-10: Trust basics (Sprint 5).** A consent checkbox on the questionnaire (stored with a version and timestamp), "suggestions, not medical advice" text, and delete-my-data for logged-in users.
+
+### Phase 4: Cleanup and consistency
+
+- **C-1:** Delete orphans: `templates/body_profile/`, `app/body_photos/`, `app/face_photos/`, the unused 20-byte `accounts/logout.html` (it holds a RAR file header, not a template), the unused `drf-spectacular` requirement, and the empty `static/` (or wire it in C-5).
+- **C-2:** Rewrite the 2-line `README.md` with setup, commands and a pointer to this brief.
+- **C-3:** Move `UserSkinProfile.skin_states` and `top_concerns` into `JSONField`s, with a data migration and updated readers (dashboard).
+- **C-4:** Make the result page's "Download PDF" button real, or hide it. Don't leave an alert.
+- **C-5:** Move repeated inline CSS and JS into `static/`, with `STATICFILES_DIRS` and WhiteNoise for production.
+- **C-6:** Base the `User` admin on `django.contrib.auth.admin.UserAdmin` so password changes work properly.
+- **T-6:** Tests beyond the engine: register/login/logout, the anonymous-claim guards, `_persist_skin_profile` (anonymous and logged in), `my_routine` regeneration, `start_routine` and Day-N, product filters (sensitivity, skin type, budget order) and the dashboard's handling of bad data.
+
+### Phase 5: Launch readiness
+
+- **L-1:** Deploy: gunicorn, managed Postgres, WhiteNoise and env config on Railway or Render. Add a health-check URL.
+- **L-2:** Measurement for §9: completion events, return visits, an outbound product-click redirect view that logs clicks, a confirm-screen correction flag, and a day-42 outcome check-in (with a `RoutineLog` or `OutcomeCheckin` model).
+- **L-3:** Prepare clinical review. Export all clinical content (ingredients, rules, texts) into one review document for a dermatologist.
+- **L-4:** Product catalogue: real products for every recommended ingredient at all three BDT tiers. Never fabricate a match.
+- **L-5:** Run `production-audit` and a `security-reviewer` pass before going public.
+
+### Phase 6: Fashion pillar (now Sprint 3: see `docs/MASTER_PLAN.md`; the items below are the long-term scope)
+
+- **F-1:** Scaffold a `fashion/` app and wire the Fashion buttons on home and dashboard to real routes.
+- **F-2:** Fashion profile: undertone and palette from vein colour, body shape from measurements, style persona (Traditional / Fusion / Western / Minimal / Streetwear / Formal / Bohemian), occasions, budget, gender, age group.
+- **F-3:** Virtual closet: a `ClothingItem` model (category incl. traditional/ethnic, colour, pattern, occasion and season as JSON, image, times_worn, favourite) with an upload UI. Needs S-7.
+- **F-4:** Outfit combinations from owned items, wardrobe-gap detection, and purchase suggestions (gap + trend + persona) as affiliate cards. Local brands: Aarong, Yellow, Sailor, Cats Eye, Westecs, Daraz.
+- **F-5:** An AI advisor using the Claude API with the user's skin and fashion profile in context (`ChatSession`/`ChatMessage`, streaming). This is the premium-tier candidate.
+- **Later:** SVG avatar (5 body shapes × 6 skin tones), try-on, trend engine, DRF API for mobile, Bengali UI.
+
+### Items defined in `docs/MASTER_PLAN.md`
+
+- **SA-1 … SA-3:** skin accuracy: engine output matrix for the dermatologist, confidence score, question upgrades.
+- **FC-1 … FC-5:** camera check: in-browser capture, on-device measurements, optional AI read, fusion into the engine, validation.
+- **FA-1, FA-2, FA-9 … FA-12:** Fashion v1: scaffold, profile, Needs Planner, Suit Studio, shoes guide, fashion corpus. FA-3, FA-4 and FA-7 come after the soft launch.
+- **DR-1 … DR-5:** doctor profiles, booking, payment (manual, then bKash), consultation, entry points.
+- **TR-1, GR-1 … GR-3:** trend picks, shareable cards, 28-day challenge, occasion planners.
+- **P-1** (affiliate redirect with click logging), **L-2/L-4**, **OPS-0 … OPS-4:** deployment to fashionai.bond on Render Singapore.
+- **BZ-***: business streams. **RS-***: research tasks. ECC writes each to `docs/research/`, and the owner has Claude review it.
+
+---
+
+## 11. Order of work
+
+```
+Phase 0  R-1 → R-2
+Phase 1  T-1 → T-2 → T-3 → O-4 → T-4 → T-5            (green build first, always)
+Phase 2  E-1 → E-4 → E-5 → E-8 → E-10 → E-11 → E-12
+         then the 🟨 items once decided: E-6, E-7, E-9, E-2, E-3
+Phase 3  S-1 → S-2 → S-3 → S-4 → S-5 → S-6 → S-7 → S-8 → S-9
+Phase 4  T-6 → C-1 → C-2 → C-3 → C-6 → C-4 → C-5
+Phase 5  L-1 … L-5
+Phase 6  F-1 … F-5  (only after launch metrics exist)
+```
+
+**This phase order is superseded by the sprint order in `docs/MASTER_PLAN.md` §3.** Ask the owner for D-1 … D-6 at the start of Sprint 1; D-7 and D-8 are deferred to the lawyer.
+
+---
+
+## 12. Rules for the agent
+
+**Workflow (ECC):**
+1. **Plan:** run `/ecc:plan <ID>` and wait for the owner's confirmation before changing anything.
+2. **Bugs:** use `/ecc:orch-fix-defect`. Reproduce the bug as a failing test, fix it to green, review, then make a gated commit.
+3. **New features:** use `/ecc:orch-add-feature`, or `/ecc:feature-dev` for smaller ones.
+4. **Review before every commit:**
+   - always `/ecc:code-review`;
+   - the `django-reviewer` agent for models, views, migrations and settings;
+   - the `security-reviewer` agent for auth, forms, settings and anything handling user input;
+   - the **`healthcare-reviewer` agent for any change to clinical content, engine rules or what the user is told to put on their skin.**
+5. **Tests:** use the `tdd-guide` agent for new behaviour and `/ecc:test-coverage` to find gaps.
+6. **Skills to lean on:** `django-patterns`, `django-tdd`, `django-security`, `database-migrations`, `docker-patterns`, `deployment-patterns`, `healthcare-cdss-patterns`, `healthcare-phi-compliance`, `production-audit`.
+7. **Sessions:** finish with `/ecc:save-session`, start the next with `/ecc:resume-session`, and keep §2 and §10 current.
+8. **Not for this project:**
+   - `/ecc:security-scan` and `/ecc:quality-gate` (they audit agent config and a formatter, not this app);
+   - ruff, black or mypy reformatting (the project standard is flake8, max line length 150).
+
+**Engineering rules:**
+- **Verify first.** Read the real code before writing. Older docs have been wrong before.
+- **One item, one branch, one PR.** Branch names look like `fix/E-4-ingredient-keys` or `chore/T-1-test-discovery`. Commit messages follow the existing style, `area: summary` (for example `skin: expose ingredient keys from engine`).
+- **Never break the layering in §4.** No ORM in `logic.py`, `routine.py`, `goals.py` or `masks.py`.
+- **Follow the multi-value rule in §7.5** on every hop.
+- **Corpus discipline (§9):** never edit an expectation without a written reason.
+- **Model changes:** every one gets a migration. Any content change ships as a **data migration** plus a matching `load_initial_data` update (see E-1), never as a seed edit alone.
+- **Products:** never fabricate a product match. No match means no card.
+- **Templates:** never `{% url %}` a route that doesn't exist. State which design language a template uses (§8).
+- **Before calling anything done, run:** `flake8 .`, `python manage.py check`, `python manage.py makemigrations --check`, and the full test suite.
+- **Ask, don't assume,** on every 🟨 item and on anything that changes what a user is told about their skin.
+
+**Clinical-safety rules (health-adjacent product):**
+- No diagnosis language. The engine "suggests" and "explains", it doesn't "diagnose".
+- Inform rather than forbid. The exception is pregnancy, which routes away from unsafe ingredients (E-3).
+- When in doubt, send the user to a doctor (E-2).
+- Clinical content changes go to the `healthcare-reviewer` agent, and they're listed for the dermatologist review (L-3).
+
+---
+
+## 13. Decisions the owner must make
+
+| ID | Question | Recommendation |
+|---|---|---|
+| **D-1** | What triggers phased mode? | Trigger on a **Sensitized or Compromised Barrier state**, and keep the two sensitivity pairs as a backup. That matches clinical reasoning and the September review's stated direction. |
+| **D-2** | What happens on a red-flag keyword? | A clear "see a doctor" notice plus a basics-only routine (cleanser, moisturiser, SPF). Never a full actives routine. |
+| **D-3** | Ask about pregnancy and breastfeeding? | **Yes**, as an optional question with "prefer not to say". "Yes" filters out `pregnancy_safe=False` ingredients. |
+| **D-4** | Add a "Normal" skin type? | **Yes**, for answers that are balanced across the board (normal wash, normal later, pores not visible, no flaking). Today those users are labelled Combination. |
+| **D-5** | Should a detected state guarantee its concern a top-3 slot? | **Yes, for Dehydrated.** It's the fastest win, and the skin story already promises it. |
+| **D-6** | Health-data policy? | CASCADE on account delete, auto-delete anonymous profiles after 90 days, and a one-line privacy notice on the questionnaire. |
+| **D-7** | Minimum age? | **Deferred by the owner (9 December 2026)** to the lawyer review before market launch. |
+| **D-8** | Hosting region? | **Render Singapore** for staging and soft launch. The lawyer confirms data residency before market launch (RS-3). |
+
+Record each answer here with its date, then implement it.
+
+---
+
+## 14. Older documents (history only)
+
+| Document | Date | Status |
+|---|---|---|
+| A Plain MVP Plan for Fashion AI | 2025 | Original roadmap (photo analysis, OpenCV, 3D). **Obsolete.** |
+| VISION.md | May 2026 | Its priority list is **outdated**. Most "critical" items are done (confirm fix, saving profiles, product cards, media, real dashboard). The Fashion feature specs (§10 Phase 6) and the business model are still valid. |
+| FASHION_AI_MASTER_CONTEXT (CI commit 15) | early 2026 | Describes the removed `body_profile` era. **Obsolete.** |
+| CI Commit 15 – System Understand | early 2026 | Good explainer of the layering and the cache. Pre-persistence. |
+| Skin Master Reference (both versions) | June 2026 | Accurate build log and rationale. Its claim of "206/206 green, skin feature-complete" is **superseded** by §2.1 and §10. |
+| Fashion AI MVP Overview | September 2026 | The pitch and metrics. Still valid as product direction. |
+| REPORT.md | 8 September 2026 | Independent review. Findings merged into §10. Kept in `docs/archive/`. |
+
+Move these files into `docs/archive/` in R-2 so they stay findable but out of the way.
