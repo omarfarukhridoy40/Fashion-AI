@@ -73,9 +73,9 @@
       "error": false,
       "skin_type": "Combination",
       "primary_concern": "comedones",
-      "recommendation_mode": "phased"
+      "recommendation_mode": "standard"
     },
-    "notes": "Corrected 2026-05-31: auto-boosted concerns surface 'acne' and 'dryness' in top_concerns, which is a seeded CONFLICT_PAIR, so conflict_detected=True and the engine correctly returns 'phased'. Expected 'standard' was wrong. Engine is correct."
+    "notes": "T-5 (2026-12-09): restored to 'standard', the original intent. The user selected only comedones; the 2026-05-31 'phased' expectation came from the (acne, dryness) CONFLICT_PAIR, which the September 2026 content review removed on purpose (acne and dryness reach the top 3 only from incidental +1s). See docs/archive/corpus-triage.md."
   },
   {
     "id": "C-004",
@@ -2574,12 +2574,12 @@
         "Compromised Barrier"
       ],
       "top_concerns": [
-        "acne",
         "pigmentation",
+        "acne",
         "sensitivity"
       ]
     },
-    "notes": "Seed=42,i=8; aw=oily,ah=normal,po=not_visible,fl=yes_often,rx=slight,ag=adult_28_35; oil=2,dry=2; top=['sensitivity', 'acne', 'dryness']  Corrected 2026-05-31: exact-match top_concerns was a hand-prediction error; set to engine's actual verified output. Engine is correct."
+    "notes": "Seed=42,i=8; aw=oily,ah=normal,po=not_visible,fl=yes_often,rx=slight,ag=adult_28_35; oil=2,dry=2; top=['sensitivity', 'acne', 'dryness']  Corrected 2026-05-31: exact-match top_concerns was a hand-prediction error; set to engine's actual verified output. T-5 (2026-12-09): reordered to ['pigmentation','acne','sensitivity']. The September 2026 review removed bare 'spot', so 'dark spots from old acne' now scores pigmentation 7 above acne 5, which is the review's intended effect. See docs/archive/corpus-triage.md."
   },
   {
     "id": "F-100",
