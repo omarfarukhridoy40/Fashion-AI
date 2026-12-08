@@ -61,12 +61,13 @@ The app has two pillars:
 
 ## 2. Repository state — READ FIRST
 
-**Repo:** `github.com/omarfarukhridoy40/Fashion-AI` (public, branch `main`, 27 commits, HEAD `415939a`).
+**Repo:** `github.com/omarfarukhridoy40/Fashion-AI` (public). `main` HEAD `4807392` (R-2 merge, 9 December 2026). Branch `sprint-0/green-build` (pushed, **not merged**) holds T-1 … T-5 and O-4 plus the Sprint 0 docs.
 **Local working copy:** `F:\Backend Project\Fashion-AI` (Windows; note the space in the path).
 
-> ⚠️ **The local folder is ahead of GitHub.** It's on the same commit, but it holds uncommitted work from June–September 2026 that was never pushed. Treat the local folder as the source of truth. **Never reset it to `origin/main`.**
+> ✅ **Reconciled (R-2, 9 December 2026).** The local work listed below is committed and pushed to `main`. `REPORT.md` and `test_output.txt` now live in `docs/archive/`. `db.sqlite3` and `__pycache__` stay untracked.
+> ⚠️ **GitHub CI on `main` is red until `sprint-0/green-build` is merged**: the R-2 push ran the old workflow, which fails at flake8 (W292). The branch fixes it.
 
-The uncommitted work in the local folder:
+The work that was uncommitted until R-2:
 
 | Path | What it is | Why it matters |
 |---|---|---|
@@ -100,14 +101,24 @@ So the live GitHub version gives **every real user a wrong analysis**. The free-
 | `flake8 .` (from `app/`) | ❌ 4 × W292 (no newline at end of file): `skin/logic.py`, `skin/management/commands/load_initial_data.py`, `skin/tests/__init__.py`, `skin/tests/test_engine_corpus.py` |
 | GitHub Actions CI | ❌ would fail: lint above, test ImportError, and no Postgres service |
 
-Re-run these in Phase 0 inside Docker against Postgres and record any difference here.
+**R-1 re-run (9 December 2026, Docker Compose, Postgres 16, Django 5.2.20, Python 3.10.16):** identical to the table above on every line: `check` OK, `makemigrations --check` no changes, the same 4 × W292, the same test ImportError, corpus 204/206 (C-003, F-099). The only difference: the Docker image ran Python 3.10.16 while CI uses 3.11 (O-4). The GitHub CI run for the R-2 push to `main` (`4807392`) failed at the flake8 step, as predicted.
+
+**After Sprint 0 (branch `sprint-0/green-build`, `f82a8e9`):**
+
+| Check | Docker (Python 3.11.18, Postgres 16) | Local CI simulation (`python:3.11` + `postgres:16` service, same steps as `ci.yml`) |
+|---|---|---|
+| `python manage.py check` | ✅ | ✅ |
+| `makemigrations --check` | ✅ no changes | — (not a CI step) |
+| `flake8 .` (from `app/`) | ✅ exit 0 | ✅ exit 0 |
+| `python manage.py test` | ✅ 206/206 | ✅ 206/206 |
+| GitHub Actions | not run yet: CI only triggers on pushes to `main` and PRs into `main`. **Open a PR from `sprint-0/green-build` to get the real run.** | |
 
 ---
 
 ## 3. Environment and commands
 
 **Stack:** Django 5.2 (`>=5.2,<5.3`) · PostgreSQL 16 · Docker Compose · Django REST Framework (installed, unused) · python-dotenv · Pillow · flake8 (max line 150) · GitHub Actions.
-**Python:** the Dockerfile uses 3.10 (alpine 3.19) but CI uses 3.11. Fix in item O-4.
+**Python:** 3.11 in both Docker (`python:3.11-alpine`) and CI since O-4 (branch `sprint-0/green-build`; `main` still has 3.10 until it is merged).
 **Owner's machine:** Windows, PowerShell. Always run through Docker; the local interpreter has had a mismatched Django (6.0.x) installed.
 
 ```powershell
@@ -346,13 +357,17 @@ Every item lists **what**, **where**, **done when**. Items marked 🟨 need an o
 
   *Done when:* GitHub `main` contains the local work.
 
+> **Phase 0 status (9 December 2026):** R-1 ✅ (§2.1). R-2 ✅: merged locally with `--no-ff` and pushed to `main` (`4807392`), as the owner instructed for this session, so no PR. Report: `docs/reports/sprint-0.md`.
+
 ### Phase 1: Green build (do first, in this order)
 
-- **T-1:** Delete `app/skin/tests.py`. It's an empty stub that clashes with the `skin/tests/` package. *Done when:* `python manage.py test` discovers and runs the corpus.
-- **T-2:** Fix the 4 × W292 errors. *Done when:* `flake8 .` exits 0.
-- **T-3:** CI: add a `postgres:16` service plus `DB_*` env vars to the `django` job. *Done when:* GitHub Actions is green on a PR.
-- **O-4:** Use the same Python in Docker and CI: **3.11** in both (`python:3.11-alpine`). *Done when:* both build and test on 3.11.
-- **T-4:** Delete the duplicate `app/.flake8` and keep the root one, if CI still runs flake8 correctly from `app/`. Otherwise keep it and note why.
+> **Phase 1 status (9 December 2026):** all six items done on branch `sprint-0/green-build` (pushed, not merged), one commit each. Docker and a local CI simulation are green (§2.1). **Still open:** the real GitHub Actions run, which needs a PR from that branch (T-3's "done when").
+
+- **T-1:** ✅ `adc891a`. Delete `app/skin/tests.py`. It's an empty stub that clashes with the `skin/tests/` package. *Done when:* `python manage.py test` discovers and runs the corpus.
+- **T-2:** ✅ `8a46ea2`. Fix the 4 × W292 errors. *Done when:* `flake8 .` exits 0.
+- **T-3:** 🟡 `5502393`, verified locally; awaiting a PR for the GitHub run. CI: add a `postgres:16` service plus `DB_*` env vars to the `django` job. *Done when:* GitHub Actions is green on a PR.
+- **O-4:** ✅ `0b238eb`. Use the same Python in Docker and CI: **3.11** in both (`python:3.11-alpine`). *Done when:* both build and test on 3.11.
+- **T-4:** ✅ `a154a72`, **kept** `app/.flake8`. CI would be fine without it (flake8 7 finds the root config from `app/`), but `docker compose` mounts only `./app`, so inside the container flake8 would report about 695 errors. A comment in the file explains this. Delete the duplicate `app/.flake8` and keep the root one, if CI still runs flake8 correctly from `app/`. Otherwise keep it and note why.
 - **T-5: Corpus triage.**
   - **C-003:** restore the expectation to `standard`. That was the original intent, and the review removed the (acne, dryness) pair on purpose.
   - **F-099:** update the ranking to `['pigmentation','acne','sensitivity']`. The review removed bare "spot", so "dark spots from old acne" now reads as pigmentation, which is the intended effect.
@@ -360,6 +375,8 @@ Every item lists **what**, **where**, **done when**. Items marked 🟨 need an o
   - **C-084** (dehydration crowded out of the top 3) waits for D-5.
 
   *Done when:* 206/206 pass with written reasons for every changed expectation.
+
+  ✅ `f82a8e9`: 206/206. C-003 and F-099 changed as prescribed; the other 15 were confirmed, with verdicts in `docs/archive/corpus-triage.md`. That file raises three new questions (Q1 "old acne" keyword, Q2 substring matching, Q3 tie-breaking).
 
 ### Phase 2: Engine correctness and safety (the "old bugs")
 
@@ -375,6 +392,12 @@ Every item lists **what**, **where**, **done when**. Items marked 🟨 need an o
 - **E-10:** `routine.build_phase1_routine` puts the *same* dict objects into both the morning and night lists, then renumbers them in place. Copy them first. *Done when:* a test reorders one list without changing the other.
 - **E-11:** `masks.py` falls back by a hard-coded mask name. Replace that with a data flag (for example `FaceMask.is_fallback`) or "first `safe_level=all` mask".
 - **E-12:** `seed_demo_products` help text names `initial_db_load`; the real command is `load_initial_data`.
+- **E-13 (proposed in T-5, owner to confirm):** free-text keyword matching is a plain substring test (`skin/logic.py`, `extract_plain_text_signals`). "tired" matches `red`, and singular and plural forms ("dark spot" / "dark spots") both count. Switch to word-boundary matching with plural folding, and decide whether phrases like "old acne" / "acne marks" map to pigmentation rather than acne (that part changes clinical content, so it needs healthcare review). *Done when:* corpus cases cover each fix and the existing corpus stays green or each change is triaged in writing.
+- **E-14 (proposed from RS-2, owner to confirm; safety):** three problems in `_build_standard_routine` (`skin/logic.py`):
+  (a) the oily-skin cleanser "Gel cleanser with Salicylic Acid 0.5–1%" is plain text outside `used_keys`, so pregnancy filtering (E-3) and product matching can't see it;
+  (b) salicylic acid toner and retinol can land in the same night routine (acne + aging, non-beginner);
+  (c) the `has_barrier_dmg` → azelaic acid branch is dead code (it sits inside the `else` of `if has_sensitivity or has_barrier_dmg`).
+  Needs healthcare review. Pairs naturally with E-4. *Done when:* tests prove (a) is keyed, (b) can't co-occur on one night, and (c) is either reachable or removed with a written reason.
 
 ### Phase 3: Data integrity, security and privacy
 
