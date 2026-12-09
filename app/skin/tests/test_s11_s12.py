@@ -5,18 +5,23 @@ S-12 (decision 8): anonymous web results are rate-limited per IP; the privacy
 text says anonymous results are kept for 90 days.
 """
 
+import itertools
 import json
+from datetime import timedelta
 from unittest import mock
 
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
+from django.conf import settings
+from django.test import Client, override_settings
 from django.urls import reverse
 from django.utils.html import escape
+from django.utils import timezone
 from rest_framework.authtoken.models import Token
 
 from skin.models import UserSkinProfile
 from skin.throttles import AnonymousSaveThrottle
-from skin.views import ANON_NOT_SAVED_NOTE, CONSENT_VERSION
+from skin.views import ANON_NOT_SAVED_NOTE, CONSENT_VERSION, stamp_consent
 
 from .helpers import SeededTestCase, qd, with_consent
 
@@ -25,9 +30,12 @@ ANSWERS = dict(after_wash="normal", after_hours="oily_tzone", pores="visible", f
 RAW = {k: (v if isinstance(v, list) else [v]) for k, v in ANSWERS.items()}
 
 
+_PHONES = itertools.count(1)
+
+
 def _user(email="old@example.com"):
     return get_user_model().objects.create_user(first_name="Test", last_name="User", email=email, username=email.split("@")[0],
-                                                phone_number="0170000%04d" % len(email), password="a-Strong-pass-123")
+                                                phone_number="0170000%04d" % next(_PHONES), password="a-Strong-pass-123")
 
 
 class LegacyProfileConsentTest(SeededTestCase):
@@ -94,7 +102,6 @@ class AnonymousSaveLimitTest(SeededTestCase):
         return (client or self.client).post(reverse("confirm_result"), with_consent(qd(**ANSWERS)))
 
     def test_over_the_limit_the_result_is_shown_but_not_saved(self):
-        from django.test import Client
         for _ in range(2):
             self.assertEqual(self._confirm(Client()).status_code, 200)
         self.assertEqual(UserSkinProfile.objects.count(), 2)
@@ -110,6 +117,84 @@ class AnonymousSaveLimitTest(SeededTestCase):
             self._confirm()
         self.assertEqual(UserSkinProfile.objects.filter(linked_user=user).count(), 1)
         self.assertNotContains(self._confirm(), escape(ANON_NOT_SAVED_NOTE))
+
+
+class ConsentScopeTest(SeededTestCase):
+    """django review M3/M4/L1: only this user's rows that lack consent change; the views need a login and CSRF."""
+
+    def setUp(self):
+        self.user = _user()
+        self.mine = UserSkinProfile.objects.create(linked_user=self.user, skin_type="Oily", raw_input=RAW)
+        self.other = UserSkinProfile.objects.create(linked_user=_user("other@example.com"), skin_type="Dry", raw_input=RAW)
+
+    def test_another_users_legacy_profile_is_untouched(self):
+        self.client.force_login(self.user)
+        self.client.post(reverse("skin_consent"), {"consent": "yes"})
+        self.other.refresh_from_db()
+        self.assertFalse(self.other.has_consent)
+
+    def test_an_existing_consent_is_kept(self):
+        earlier = timezone.now() - timedelta(days=30)
+        UserSkinProfile.objects.filter(pk=self.mine.pk).update(consent_version="2026-12", consent_given_at=earlier)
+        self.assertEqual(stamp_consent(self.user), 0)
+        self.mine.refresh_from_db()
+        self.assertEqual((self.mine.consent_version, self.mine.consent_given_at), ("2026-12", earlier))
+
+    def test_a_version_without_a_date_is_stamped(self):
+        UserSkinProfile.objects.filter(pk=self.mine.pk).update(consent_version="old")
+        self.assertEqual(stamp_consent(self.user), 1)
+        self.mine.refresh_from_db()
+        self.assertTrue(self.mine.has_consent)
+
+    def test_second_api_post_updates_nothing(self):
+        auth = {"HTTP_AUTHORIZATION": f"Token {Token.objects.create(user=self.user).key}"}
+        url = reverse("api_me_profile_consent")
+        body = json.dumps({"consent": True})
+        self.assertEqual(self.client.post(url, body, content_type="application/json", **auth).json(), {"updated": 1})
+        self.assertEqual(self.client.post(url, body, content_type="application/json", **auth).json(), {"updated": 0})
+
+    def test_anonymous_cannot_give_consent(self):
+        web = self.client.post(reverse("skin_consent"), {"consent": "yes"})
+        self.assertEqual(web.status_code, 302)
+        self.assertIn(reverse("login"), web["Location"])
+        api = self.client.post(reverse("api_me_profile_consent"), json.dumps({"consent": True}), content_type="application/json")
+        self.assertEqual(api.status_code, 401)
+
+    def test_web_consent_needs_csrf(self):
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(self.user)
+        self.assertEqual(client.post(reverse("skin_consent"), {"consent": "yes"}).status_code, 403)
+
+    def test_routine_is_not_started_without_consent(self):
+        self.client.force_login(self.user)
+        self.client.post(reverse("start_routine"))
+        self.mine.refresh_from_db()
+        self.assertIsNone(self.mine.routine_start_date)
+
+    def test_delete_is_allowed_without_consent(self):
+        auth = {"HTTP_AUTHORIZATION": f"Token {Token.objects.create(user=self.user).key}"}
+        self.assertEqual(self.client.delete(reverse("api_me_profile"), **auth).status_code, 200)
+        self.assertFalse(UserSkinProfile.objects.filter(pk=self.mine.pk).exists())
+
+
+@mock.patch.object(AnonymousSaveThrottle, "rate", "1/hour", create=True)
+@override_settings(REST_FRAMEWORK=dict(settings.REST_FRAMEWORK, NUM_PROXIES=1))
+class AnonymousLimitBehindProxyTest(SeededTestCase):
+    """django review M2: behind one proxy the limit keys on the client address in X-Forwarded-For."""
+
+    def setUp(self):
+        cache.clear()
+        self.addCleanup(cache.clear)
+
+    def _confirm(self, client_ip):
+        return Client().post(reverse("confirm_result"), with_consent(qd(**ANSWERS)), HTTP_X_FORWARDED_FOR=client_ip)  # Render appends the client address last
+
+    def test_each_client_address_has_its_own_limit(self):
+        self._confirm("203.0.113.5")
+        self._confirm("203.0.113.6")
+        self.assertEqual(UserSkinProfile.objects.count(), 2)
+        self._confirm("203.0.113.5")
+        self.assertEqual(UserSkinProfile.objects.count(), 2)
 
 
 class PrivacyTextTest(SeededTestCase):

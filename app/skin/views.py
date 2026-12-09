@@ -421,6 +421,7 @@ def my_routine(request):
     profile = UserSkinProfile.objects.filter(linked_user=request.user).first()
     # S-11: answers saved before consent existed are not used until the user agrees.
     if profile is not None and not profile.has_consent:
+        messages.info(request, "Please agree to the use of your saved answers first.")
         return redirect("dashboard")
 
     result = _regenerate_result(profile)
@@ -466,7 +467,8 @@ def start_routine(request):
     """
     if request.method == "POST":
         profile = UserSkinProfile.objects.filter(linked_user=request.user).first()
-        if profile is not None:
+        # S-11: a profile saved without consent is not used, so it is not started either.
+        if profile is not None and profile.has_consent:
             profile.routine_start_date = timezone.now()
             # Narrow write — only the two columns we touch. "updated_at" must be
             # listed explicitly: auto_now only fires for fields named in

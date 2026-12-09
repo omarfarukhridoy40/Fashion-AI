@@ -207,7 +207,7 @@ class ProductAdmin(admin.ModelAdmin):
 @admin.register(UserSkinProfile)
 class UserSkinProfileAdmin(admin.ModelAdmin):
     list_display = ["__str__", "skin_type", "is_phased", "phased_reason", "conflict_detected", "primary_concern", "created_at"]
-    list_filter = ["skin_type", "is_phased", "phased_reason", "conflict_detected", "questionnaire_version"]
+    list_filter = ["skin_type", "is_phased", "phased_reason", "conflict_detected", "questionnaire_version", "consent_version"]
     search_fields = ["skin_type", "primary_concern", "session_key"]
     readonly_fields = ["created_at", "updated_at", "consent_version", "consent_given_at"]
     fieldsets = [

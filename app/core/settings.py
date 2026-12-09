@@ -185,7 +185,8 @@ REST_FRAMEWORK = {
         'face_ai': '20/hour',
         'quiz_step': '200/hour',
         # S-12: anonymous web results saved per IP (the rest are shown, not kept).
-        'anon_web_save': '20/hour',
+        # S-12: PROVISIONAL 60/hour, not 20: mobile carriers in Bangladesh put many users behind one address (CGNAT).
+        'anon_web_save': '60/hour',
         'login_email': '5/15m',
     },
     # Throttles key on the client address. Behind Render's proxy the address is
