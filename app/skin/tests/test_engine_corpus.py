@@ -229,6 +229,60 @@ def _check_plain_text_signals_detected(result, expected):
     return actual == expected, f"expected plain_text_signals_detected={expected} | actual {actual}"
 
 
+def _routine_key_lists(result):
+    """(all_keys, nights): every ingredient key in the routine, and each single night's keys."""
+    rec = result.get("recommendation") or {}
+    keys = list(rec.get("ingredient_keys", []))
+    nights = []
+    if rec.get("mode") == "phased":
+        for phase in rec.get("phases", []):
+            keys += [k for k in phase.get("ingredient_keys", []) if k not in keys]
+            nights.append(phase.get("night_keys", []))
+    else:
+        nights.append(rec.get("night_keys", []))
+    return keys, nights
+
+
+def _keys_missing(result):
+    """A routine without key lists would make the key checkers pass vacuously."""
+    rec = result.get("recommendation") or {}
+    routines = rec.get("phases", []) if rec.get("mode") == "phased" else [rec]
+    if not routines or any("night_keys" not in r or "ingredient_keys" not in r for r in routines):
+        return f"recommendation (mode {rec.get('mode')!r}) exposes no ingredient key lists"
+    return None
+
+
+def _check_routine_keys_include(result, expected):
+    if result.get("error"):
+        return False, f"engine returned error: {result.get('message', '')}"
+    if _keys_missing(result):
+        return False, _keys_missing(result)
+    keys, _ = _routine_key_lists(result)
+    missing = [k for k in expected if k not in keys]
+    return not missing, f"expected routine keys ⊇ {expected} | actual {keys} | MISSING {missing}"
+
+
+def _check_routine_keys_exclude(result, expected):
+    if result.get("error"):
+        return False, f"engine returned error: {result.get('message', '')}"
+    if _keys_missing(result):
+        return False, _keys_missing(result)
+    keys, _ = _routine_key_lists(result)
+    present = [k for k in expected if k in keys]
+    return not present, f"expected none of {expected} in routine keys | actual {keys} | PRESENT {present}"
+
+
+def _check_same_night_exclude(result, expected):
+    """The listed keys must never ALL appear on one night (standard night or any phase night)."""
+    if result.get("error"):
+        return False, f"engine returned error: {result.get('message', '')}"
+    if _keys_missing(result):
+        return False, _keys_missing(result)
+    _, nights = _routine_key_lists(result)
+    clashes = [night for night in nights if all(k in night for k in expected)]
+    return not clashes, f"expected {expected} never on one night | clashing nights {clashes}"
+
+
 def _check_no_crash(result, expected):
     # Satisfied as long as the engine returned a dict (did not raise). The crash
     # case is represented by the _CRASH sentinel, handled before checkers run, so
@@ -256,6 +310,9 @@ CHECKERS = {
     "issues_include":                _check_issues_include,
     "plain_text_signals_detected":   _check_plain_text_signals_detected,
     "no_crash":                      _check_no_crash,
+    "routine_keys_include":          _check_routine_keys_include,
+    "routine_keys_exclude":          _check_routine_keys_exclude,
+    "same_night_exclude":            _check_same_night_exclude,
 }
 
 

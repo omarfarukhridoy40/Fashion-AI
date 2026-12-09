@@ -6005,5 +6005,157 @@
       "no_crash": true
     },
     "notes": "after_wash/after_hours present (truthy) → passes validation; all comparisons fail; oil=0,dry=0; override2 (ah!=normal) and other rules don't fire; Combination likely"
+  },
+  {
+    "id": "S1-001",
+    "category": "K. ROUTINE SAFETY (E-14)",
+    "intent": "E-14a: oily, not dehydrated, not sensitive -> salicylic cleanser is keyed",
+    "input": {
+      "after_wash": "oily",
+      "after_hours": "very_oily",
+      "pores": "very_visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "sleep": "7-8",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "acne"
+      ],
+      "experience": "basic",
+      "age_group": "adult_20_27"
+    },
+    "expected": {
+      "error": false,
+      "skin_type": "Oily",
+      "recommendation_mode": "standard",
+      "routine_keys_include": [
+        "salicylic_acid"
+      ]
+    },
+    "notes": ""
+  },
+  {
+    "id": "S1-002",
+    "category": "K. ROUTINE SAFETY (E-14)",
+    "intent": "E-14b: acne + aging, advanced, 35+ -> BHA toner present, so no retinol that night (peptides instead)",
+    "input": {
+      "after_wash": "oily",
+      "after_hours": "very_oily",
+      "pores": "very_visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "sleep": "7-8",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "acne",
+        "aging"
+      ],
+      "experience": "advanced",
+      "age_group": "adult_35_plus"
+    },
+    "expected": {
+      "error": false,
+      "recommendation_mode": "standard",
+      "same_night_exclude": [
+        "salicylic_acid",
+        "retinol"
+      ],
+      "routine_keys_include": [
+        "peptides"
+      ]
+    },
+    "notes": ""
+  },
+  {
+    "id": "S1-003",
+    "category": "K. ROUTINE SAFETY (E-14)",
+    "intent": "E-14b: aging only, advanced -> retinol, and the retinol night has no salicylic cleanser",
+    "input": {
+      "after_wash": "oily",
+      "after_hours": "very_oily",
+      "pores": "not_visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "sleep": "7-8",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "aging"
+      ],
+      "experience": "advanced",
+      "age_group": "adult_35_plus"
+    },
+    "expected": {
+      "error": false,
+      "routine_keys_include": [
+        "retinol"
+      ],
+      "same_night_exclude": [
+        "salicylic_acid",
+        "retinol"
+      ],
+      "recommendation_mode": "standard"
+    },
+    "notes": ""
+  },
+  {
+    "id": "S1-004",
+    "category": "K. ROUTINE SAFETY (E-14)",
+    "intent": "E-14b: comedones + aging, intermediate, 28-35 -> never BHA and retinol on one night",
+    "input": {
+      "after_wash": "oily",
+      "after_hours": "very_oily",
+      "pores": "very_visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "sleep": "7-8",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "comedones",
+        "aging"
+      ],
+      "experience": "intermediate",
+      "age_group": "adult_28_35"
+    },
+    "expected": {
+      "error": false,
+      "same_night_exclude": [
+        "salicylic_acid",
+        "retinol"
+      ],
+      "recommendation_mode": "standard"
+    },
+    "notes": ""
+  },
+  {
+    "id": "S1-005",
+    "category": "K. ROUTINE SAFETY (E-14)",
+    "intent": "E-14c: barrier-damage acne -> barrier repair (Centella, Panthenol), no azelaic acid",
+    "input": {
+      "after_wash": "tight",
+      "after_hours": "dry",
+      "pores": "visible",
+      "flaky": "sometimes",
+      "reaction": "fine",
+      "experience": "basic",
+      "age_group": "adult_20_27",
+      "sleep": "7-8",
+      "concerns": [
+        "acne"
+      ]
+    },
+    "expected": {
+      "error": false,
+      "top_concerns_include": [
+        "barrier_damage_acne"
+      ],
+      "routine_keys_include": [
+        "centella",
+        "panthenol"
+      ],
+      "routine_keys_exclude": [
+        "azelaic_acid"
+      ]
+    },
+    "notes": ""
   }
 ]

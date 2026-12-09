@@ -146,6 +146,25 @@ def _add_serum(serum_list, instruction, ingredient_key):
     })
 
 
+def _has_serum(serum_list, ingredient_key):
+    """True if a serum with this ingredient key is already in the list."""
+    return any(serum["ingredient"] == ingredient_key for serum in serum_list)
+
+
+def _unique(items):
+    """De-duplicate, keeping first-seen order."""
+    seen = []
+    for item in items:
+        if item not in seen:
+            seen.append(item)
+    return seen
+
+
+def _step_keys(steps):
+    """Ingredient keys of a step list, in step order, without blanks or repeats."""
+    return _unique([step["ingredient"] for step in steps if step.get("ingredient")])
+
+
 def _build_avoid_list(top_concerns):
     """
     Build the list of ingredients the user should avoid.
@@ -919,10 +938,15 @@ def _build_standard_routine(data, skin_type, skin_states, top_concerns, is_begin
     state_names = [s["state"] for s in skin_states]
     skin_is_sensitive = has_sensitivity or "Compromised Barrier" in state_names
 
+    # cleanser_key names the active in the cleanser, if any. E-14(a): the
+    # salicylic acid cleanser used to be plain text outside used_keys, so
+    # pregnancy routing and product matching could not see it.
+    cleanser_key = None
     if skin_is_sensitive:
         cleanser = "Fragrance-free gentle milk cleanser — no actives, no foaming agents"
     elif skin_type == "Oily" and not has_dehydration:
         cleanser = "Gel cleanser with Salicylic Acid 0.5-1% — controls oil and clears pores"
+        cleanser_key = "salicylic_acid"
     elif skin_type == "Oily" and has_dehydration:
         cleanser = "Gentle gel cleanser (no SLS, no actives) — avoid stripping, skin is dehydrated despite oiliness"
     elif skin_type == "Dry":
@@ -951,6 +975,9 @@ def _build_standard_routine(data, skin_type, skin_states, top_concerns, is_begin
     morning_serums = []
     night_serums = []
     used_keys = []
+    if cleanser_key:
+        used_keys.append(cleanser_key)
+    routine_notes = []
 
     # --- Dehydration — always the first serum if present ---
     if has_dehydration:
@@ -987,10 +1014,13 @@ def _build_standard_routine(data, skin_type, skin_states, top_concerns, is_begin
                 _add_serum(night_serums, f"Salicylic Acid {strength} toner — pore clearing, alternate nights if sensitive", "salicylic_acid")
                 used_keys.append("salicylic_acid")
 
-        # Barrier damage acne
-        if has_barrier_dmg:
-            _add_serum(night_serums, "Azelaic Acid 10% — barrier-driven acne without harsh actives", "azelaic_acid")
-            used_keys.append("azelaic_acid")
+        # E-14(c): an `if has_barrier_dmg:` -> Azelaic Acid branch used to sit
+        # here. It could never run, because this `else` only executes when
+        # has_barrier_dmg is False. It was removed rather than made reachable:
+        # barrier-damage acne takes the barrier-repair route above (Centella +
+        # Panthenol), which matches its timeline ("focus on barrier repair
+        # first") and next goal ("after barrier repair, reassess"), and adding a
+        # stinging-prone active to a damaged barrier is the opposite of that.
 
         # Comedones
         if "comedones" in top_concerns and "niacinamide" not in used_keys:
@@ -1041,6 +1071,17 @@ def _build_standard_routine(data, skin_type, skin_states, top_concerns, is_begin
             if is_beginner:
                 _add_serum(night_serums, "Peptide serum — gentle collagen support", "peptides")
                 used_keys.append("peptides")
+            elif reaction_safe and not none_selected and _has_serum(night_serums, "salicylic_acid"):
+                # E-14(b): never stack retinol on the same night as a salicylic
+                # acid toner. Stacked irritants raise irritation, and on darker
+                # skin irritation is the main route to dark marks (RS-2 #2).
+                _add_serum(night_serums, "Peptide serum — a gentle option that pairs well with your salicylic acid toner", "peptides")
+                used_keys.append("peptides")
+                routine_notes.append(
+                    "Retinol is not in this routine because your night routine already has a salicylic acid toner, "
+                    "and using both on the same night raises the risk of irritation and dark marks. "
+                    "If you want retinol, use it on nights you skip the salicylic acid toner."
+                )
             elif reaction_safe and not none_selected:
                 _add_serum(night_serums, "Retinol 0.025% — start 2x/week, increase gradually. Never daytime.", "retinol")
                 used_keys.append("retinol")
@@ -1053,8 +1094,19 @@ def _build_standard_routine(data, skin_type, skin_states, top_concerns, is_begin
         _add_serum(morning_serums, "Caffeine eye cream — apply cold, morning only", "caffeine")
         used_keys.append("caffeine")
 
+    # --- E-14(b): no salicylic acid cleanser on a night that already has
+    # retinol or a salicylic acid toner (the seed's own caution: never on the
+    # same night as another exfoliating acid). The morning cleanser is unchanged.
+    night_cleanser, night_cleanser_key = cleanser, cleanser_key
+    if cleanser_key == "salicylic_acid" and _has_serum(night_serums, "retinol"):
+        night_cleanser = "Gentle balanced gel cleanser — no actives on the nights you use retinol"
+        night_cleanser_key = None
+    elif cleanser_key == "salicylic_acid" and _has_serum(night_serums, "salicylic_acid"):
+        night_cleanser = "Gentle balanced gel cleanser — your salicylic acid toner already does this job at night"
+        night_cleanser_key = None
+
     # --- Build the final step-by-step routines ---
-    def build_routine_steps(serum_list, cleanser_text, moisturizer_text, include_spf):
+    def build_routine_steps(serum_list, cleanser_text, cleanser_ingredient, moisturizer_text, include_spf):
         steps = []
 
         steps.append({
@@ -1062,6 +1114,7 @@ def _build_standard_routine(data, skin_type, skin_states, top_concerns, is_begin
             "type":        "Cleanser",
             "instruction": cleanser_text,
             "why":         "Removes residue without disrupting barrier",
+            "ingredient":  cleanser_ingredient,
         })
 
         for serum in serum_list:
@@ -1071,6 +1124,7 @@ def _build_standard_routine(data, skin_type, skin_states, top_concerns, is_begin
                 "type":        "Serum",
                 "instruction": serum["instruction"],
                 "why":         serum["why"],
+                "ingredient":  serum["ingredient"],
             })
 
         steps.append({
@@ -1078,6 +1132,7 @@ def _build_standard_routine(data, skin_type, skin_states, top_concerns, is_begin
             "type":        "Moisturizer",
             "instruction": moisturizer_text,
             "why":         "Seals in actives and maintains barrier hydration",
+            "ingredient":  None,
         })
 
         if include_spf:
@@ -1092,17 +1147,17 @@ def _build_standard_routine(data, skin_type, skin_states, top_concerns, is_begin
                 "type":        "SPF",
                 "instruction": spf_instruction,
                 "why":         "Prevents UV-induced melanin overproduction and collagen breakdown",
+                "ingredient":  None,
             })
 
         return steps
 
-    morning_steps = build_routine_steps(morning_serums, cleanser, moisturizer_morning, include_spf=True)
-    night_steps = build_routine_steps(night_serums,   cleanser, moisturizer_night,   include_spf=False)
+    morning_steps = build_routine_steps(morning_serums, cleanser, cleanser_key, moisturizer_morning, include_spf=True)
+    night_steps = build_routine_steps(night_serums, night_cleanser, night_cleanser_key, moisturizer_night, include_spf=False)
 
     # --- Build note for when routine is based on behavioral signals only ---
     explicitly_none = "none" in _get_list(data, "concerns")
     selected_by_user = [c for c in _get_list(data, "concerns") if c != "none"]
-    routine_notes = []
 
     if not selected_by_user and top_concerns:
         if explicitly_none:
@@ -1111,9 +1166,15 @@ def _build_standard_routine(data, skin_type, skin_states, top_concerns, is_begin
             routine_notes.append("These recommendations are based on your behavioral answers and age profile, not your selected concerns.")
 
     # --- Build ingredient intelligence list ---
+    # The cleanser's active is keyed (for product matching and pregnancy
+    # routing) but not listed here: its seed row describes the leave-on toner
+    # (strength, PM timing), which would contradict the AM/PM wash-off cleanser.
+    serum_keys = {serum["ingredient"] for serum in morning_serums + night_serums}
     ingredient_db = get_ingredient_db()
     ingredients_used = []
     for key in used_keys:
+        if key == cleanser_key and key not in serum_keys:
+            continue
         if key in ingredient_db:
             ingredient_data = ingredient_db[key]
             ingredients_used.append({
@@ -1122,6 +1183,9 @@ def _build_standard_routine(data, skin_type, skin_states, top_concerns, is_begin
                 "time":  ingredient_data["time"],
             })
 
+    morning_keys = _step_keys(morning_steps)
+    night_keys = _step_keys(night_steps)
+
     return {
         "mode":             "standard",
         "morning":          morning_steps,
@@ -1129,6 +1193,9 @@ def _build_standard_routine(data, skin_type, skin_states, top_concerns, is_begin
         "avoid":            _build_avoid_list(top_concerns),
         "notes":            routine_notes,
         "ingredients_used": ingredients_used,
+        "morning_keys":     morning_keys,
+        "night_keys":       night_keys,
+        "ingredient_keys":  _unique(morning_keys + night_keys),
     }
 
 
