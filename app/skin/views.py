@@ -22,54 +22,6 @@ _BUDGET_ORDER = {"low": 0, "medium": 1, "high": 2}
 _SENSITIVITY_STATES = {"Sensitized", "Compromised Barrier"}
 
 
-def _ingredient_keys_from_result(result):
-    """
-    Best-effort recovery of the ingredient KEY strings the routine recommends.
-
-    The engine does not expose a list of ingredient keys: run_skin_engine() has no
-    "ingredients_to_use" key, the rendered morning/night steps drop the per-serum
-    "ingredient" key, and recommendation["ingredients_used"] carries display LABELS
-    (standard mode: {label, why, time}; phased mode: hero-ingredient label strings),
-    not keys. Product.ingredient_key matches Ingredient.key, so we must map to keys.
-
-    We reverse the ingredient DB (key -> {label, ...}) into a label -> key map and
-    look each used label up. Labels that don't resolve are skipped — which simply
-    means no products for them (never a fabricated match). Order is preserved and
-    de-duplicated.
-    """
-    recommendation = result.get("recommendation") or {}
-    used = recommendation.get("ingredients_used") or []
-
-    # Pull the label out of each entry: standard mode entries are dicts with a
-    # "label"; phased mode entries are plain label strings.
-    used_labels = []
-    for entry in used:
-        if isinstance(entry, dict):
-            label = entry.get("label", "")
-        else:
-            label = entry
-        if label:
-            used_labels.append(label)
-
-    # Build a label -> key reversal from the ingredient DB (cached; keyed by key).
-    ingredient_db = get_ingredient_db()
-    label_to_key = {}
-    for key, data in ingredient_db.items():
-        label = (data or {}).get("label")
-        if label:
-            label_to_key.setdefault(label, key)
-
-    keys = []
-    seen = set()
-    for label in used_labels:
-        key = label_to_key.get(label)
-        if key and key not in seen:
-            keys.append(key)
-            seen.add(key)
-
-    return keys
-
-
 def _user_is_sensitivity_restricted(result):
     """
     Mirror masks.py: a user is sensitivity-restricted if a "Sensitized" or
@@ -96,7 +48,10 @@ def _attach_product_matches(result):
          "products": [<Product>, ...]}, ...
     ]
     """
-    keys = _ingredient_keys_from_result(result)
+    # E-4: the engine exposes ingredient KEYS (every routine and phase, SPF as
+    # "spf"), in routine order. Product.ingredient_key matches Ingredient.key, so
+    # no label-to-key guessing is needed.
+    keys = (result.get("recommendation") or {}).get("ingredient_keys") or []
     if not keys:
         result["product_matches"] = []
         return result

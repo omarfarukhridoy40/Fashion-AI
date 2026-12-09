@@ -517,9 +517,8 @@ GOALS_DB = {
         "key": "glow",
         "requires_stable": ["sensitivity", "barrier_damage_acne"],
         # [REVIEW] All phase3_ingredients across this file now use exact Ingredient
-        # labels. views._ingredient_keys_from_result() reverse-maps labels to keys, so
-        # a near-miss string like "AHA exfoliant (Lactic Acid 5%)" matched nothing and
-        # silently produced no product cards.
+        # labels, so the result page can name them consistently. (Product matching
+        # now uses the engine's ingredient_keys, not these labels: E-4.)
         "phase3_ingredients": ["Vitamin C 10%", "Niacinamide 5%", "Lactic Acid 5%"],
         "roadmap_text": (
             "A natural glow comes from good hydration, regular gentle exfoliation, and antioxidant protection. "

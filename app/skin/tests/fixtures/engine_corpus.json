@@ -6157,5 +6157,67 @@
       ]
     },
     "notes": ""
+  },
+  {
+    "id": "S1-006",
+    "category": "K. ROUTINE SAFETY (E-14)",
+    "intent": "E-14/E-4: burning reaction -> phased; no retinol or salicylic acid anywhere; keys exposed per phase",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "oily_tzone",
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "burning",
+      "sleep": "7-8",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "acne",
+        "sensitivity"
+      ],
+      "experience": "basic",
+      "age_group": "adult_20_27"
+    },
+    "expected": {
+      "error": false,
+      "recommendation_mode": "phased",
+      "routine_keys_exclude": [
+        "retinol",
+        "salicylic_acid"
+      ],
+      "routine_keys_include": [
+        "centella",
+        "panthenol",
+        "spf"
+      ]
+    },
+    "notes": ""
+  },
+  {
+    "id": "S1-007",
+    "category": "L. PRODUCT MATCHING KEYS (E-4)",
+    "intent": "E-4: standard routine exposes spf and moisturizer keys for product matching",
+    "input": {
+      "after_wash": "tight",
+      "after_hours": "dry",
+      "pores": "not_visible",
+      "flaky": "yes",
+      "reaction": "fine",
+      "sleep": "7-8",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "dryness"
+      ],
+      "experience": "basic",
+      "age_group": "adult_20_27"
+    },
+    "expected": {
+      "error": false,
+      "recommendation_mode": "standard",
+      "routine_keys_include": [
+        "spf",
+        "ceramides"
+      ]
+    },
+    "notes": ""
   }
 ]

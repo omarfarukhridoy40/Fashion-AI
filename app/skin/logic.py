@@ -773,8 +773,10 @@ def _build_phased_routine(top_concerns, has_sensitivity, has_dehydration):
 
     if has_dehydration:
         phase1_serum = "Hyaluronic Acid serum — apply to damp skin, dehydration is your first priority"
+        phase1_serum_key = "hyaluronic_acid"
     else:
         phase1_serum = "Panthenol (B5) serum — barrier repair focus"
+        phase1_serum_key = "panthenol"
 
     has_dark_circles = "dark_circles" in top_concerns
 
@@ -793,16 +795,19 @@ def _build_phased_routine(top_concerns, has_sensitivity, has_dehydration):
             "type":        "Eye Cream",
             "instruction": "Caffeine eye cream — apply cold, morning only. Safe during all phases.",
             "why":         "Sensitivity-safe; no conflict with barrier repair ingredients",
+            "ingredient":  "caffeine",
         }
 
         new_steps = base_steps[: spf_position] + [caffeine_step] + base_steps[spf_position:]
         return new_steps
 
+    # Every step names its ingredient key (None = no keyed ingredient), so the
+    # engine can expose per-phase ingredient_keys for product matching (E-4).
     phase1_morning = [
-        {"step": 1, "type": "Cleanser",    "instruction": "Fragrance-free gentle milk cleanser",   "why": "No actives, no SLS, no fragrance"},
-        {"step": 2, "type": "Serum",       "instruction": phase1_serum,                            "why": "Core barrier or hydration repair"},
-        {"step": 3, "type": "Moisturizer", "instruction": "Ceramide-rich moisturizer",             "why": "Rebuild lipid barrier"},
-        {"step": 4, "type": "SPF",         "instruction": "SPF 30-50 — every morning",            "why": "Prevents further damage"},
+        {"step": 1, "type": "Cleanser",    "instruction": "Fragrance-free gentle milk cleanser",   "why": "No actives, no SLS, no fragrance", "ingredient": None},
+        {"step": 2, "type": "Serum",       "instruction": phase1_serum,                            "why": "Core barrier or hydration repair", "ingredient": phase1_serum_key},
+        {"step": 3, "type": "Moisturizer", "instruction": "Ceramide-rich moisturizer",             "why": "Rebuild lipid barrier",            "ingredient": "ceramides"},
+        {"step": 4, "type": "SPF",         "instruction": "SPF 30-50 — every morning",            "why": "Prevents further damage",          "ingredient": "spf"},
     ]
     phase1_morning = build_morning_steps_with_caffeine(phase1_morning)
 
@@ -814,18 +819,18 @@ def _build_phased_routine(top_concerns, has_sensitivity, has_dehydration):
         phase2_focus = "Introduce Niacinamide — addresses acne, pigmentation, oiliness, dullness and barrier simultaneously."
 
     phase2_morning = [
-        {"step": 1, "type": "Cleanser",    "instruction": "Gentle fragrance-free cleanser",        "why": "Still fragrance-free"},
-        {"step": 2, "type": "Serum",       "instruction": "Niacinamide 5%",                        "why": "Multi-target: oil control, acne, pigmentation, barrier, and dullness"},
-        {"step": 3, "type": "Moisturizer", "instruction": "Light ceramide moisturizer",            "why": "Lock in active"},
-        {"step": 4, "type": "SPF",         "instruction": "SPF 30-50",                             "why": "Mandatory"},
+        {"step": 1, "type": "Cleanser",    "instruction": "Gentle fragrance-free cleanser",        "why": "Still fragrance-free", "ingredient": None},
+        {"step": 2, "type": "Serum",       "instruction": "Niacinamide 5%",                        "why": "Multi-target: oil control, acne, pigmentation, barrier, and dullness", "ingredient": "niacinamide"},
+        {"step": 3, "type": "Moisturizer", "instruction": "Light ceramide moisturizer",            "why": "Lock in active", "ingredient": "ceramides"},
+        {"step": 4, "type": "SPF",         "instruction": "SPF 30-50",                             "why": "Mandatory", "ingredient": "spf"},
     ]
     phase2_morning = build_morning_steps_with_caffeine(phase2_morning)
 
     phase3_morning = [
-        {"step": 1, "type": "Cleanser",    "instruction": "Gentle cleanser",      "why": ""},
-        {"step": 2, "type": "Serum",       "instruction": "Niacinamide 5%",       "why": "Maintain previous gains"},
-        {"step": 3, "type": "Moisturizer", "instruction": "Light moisturizer",    "why": ""},
-        {"step": 4, "type": "SPF",         "instruction": "SPF 30-50",            "why": ""},
+        {"step": 1, "type": "Cleanser",    "instruction": "Gentle cleanser",      "why": "", "ingredient": None},
+        {"step": 2, "type": "Serum",       "instruction": "Niacinamide 5%",       "why": "Maintain previous gains", "ingredient": "niacinamide"},
+        {"step": 3, "type": "Moisturizer", "instruction": "Light moisturizer",    "why": "", "ingredient": None},
+        {"step": 4, "type": "SPF",         "instruction": "SPF 30-50",            "why": "", "ingredient": "spf"},
     ]
     phase3_morning = build_morning_steps_with_caffeine(phase3_morning)
 
@@ -871,10 +876,10 @@ def _build_phased_routine(top_concerns, has_sensitivity, has_dehydration):
             "focus":           "Stabilize your skin barrier before introducing any actives. No exceptions.",
             "morning":         phase1_morning,
             "night": [
-                {"step": 1, "type": "Cleanser",    "instruction": "Same gentle milk cleanser",          "why": "Consistency"},
-                {"step": 2, "type": "Serum",       "instruction": "Centella Asiatica serum",            "why": "Anti-inflammatory barrier repair"},
-                {"step": 3, "type": "Serum",       "instruction": "Panthenol (B5) serum",              "why": "Deep hydration overnight"},
-                {"step": 4, "type": "Moisturizer", "instruction": "Ceramide moisturizer — richer at night", "why": "Night repair mode"},
+                {"step": 1, "type": "Cleanser",    "instruction": "Same gentle milk cleanser",          "why": "Consistency", "ingredient": None},
+                {"step": 2, "type": "Serum",       "instruction": "Centella Asiatica serum",            "why": "Anti-inflammatory barrier repair", "ingredient": "centella"},
+                {"step": 3, "type": "Serum",       "instruction": "Panthenol (B5) serum",              "why": "Deep hydration overnight", "ingredient": "panthenol"},
+                {"step": 4, "type": "Moisturizer", "instruction": "Ceramide moisturizer — richer at night", "why": "Night repair mode", "ingredient": "ceramides"},
             ],
             "hero_ingredients": ["Ceramides", "Centella Asiatica", "Panthenol", "Hyaluronic Acid"],
         },
@@ -885,9 +890,9 @@ def _build_phased_routine(top_concerns, has_sensitivity, has_dehydration):
             "focus":           phase2_focus,
             "morning":         phase2_morning,
             "night": [
-                {"step": 1, "type": "Cleanser",    "instruction": "Gentle cleanser",          "why": ""},
-                {"step": 2, "type": "Serum",       "instruction": "Niacinamide 5%",           "why": "Evening application — sebum regulation, pore clearing, and barrier support"},
-                {"step": 3, "type": "Moisturizer", "instruction": "Ceramide moisturizer",    "why": ""},
+                {"step": 1, "type": "Cleanser",    "instruction": "Gentle cleanser",          "why": "", "ingredient": None},
+                {"step": 2, "type": "Serum",       "instruction": "Niacinamide 5%",           "why": "Evening application — sebum regulation, pore clearing, and barrier support", "ingredient": "niacinamide"},
+                {"step": 3, "type": "Moisturizer", "instruction": "Ceramide moisturizer",    "why": "", "ingredient": "ceramides"},
             ],
             "hero_ingredients": ["Niacinamide 5%"],
         },
@@ -898,9 +903,9 @@ def _build_phased_routine(top_concerns, has_sensitivity, has_dehydration):
             "focus":           "Add Azelaic Acid — treats acne and pigmentation without aggravating any conflict.",
             "morning":         phase3_morning,
             "night": [
-                {"step": 1, "type": "Cleanser",    "instruction": "Gentle cleanser",          "why": ""},
-                {"step": 2, "type": "Serum",       "instruction": "Azelaic Acid 10%",         "why": "Treats acne and pigmentation, safe for dry and sensitive skin"},
-                {"step": 3, "type": "Moisturizer", "instruction": "Ceramide moisturizer",    "why": ""},
+                {"step": 1, "type": "Cleanser",    "instruction": "Gentle cleanser",          "why": "", "ingredient": None},
+                {"step": 2, "type": "Serum",       "instruction": "Azelaic Acid 10%",         "why": "Treats acne and pigmentation, safe for dry and sensitive skin", "ingredient": "azelaic_acid"},
+                {"step": 3, "type": "Moisturizer", "instruction": "Ceramide moisturizer",    "why": "", "ingredient": "ceramides"},
             ],
             "hero_ingredients": ["Niacinamide 5%", "Azelaic Acid 10%"],
         },
@@ -911,6 +916,13 @@ def _build_phased_routine(top_concerns, has_sensitivity, has_dehydration):
         "Niacinamide and Azelaic Acid are your hero ingredients — they treat multiple concerns at the intersection.",
         "Do not skip phases. Stability first, treatment second.",
     ]
+
+    all_keys = []
+    for phase in phases:
+        phase["morning_keys"] = _step_keys(phase["morning"])
+        phase["night_keys"] = _step_keys(phase["night"])
+        phase["ingredient_keys"] = _unique(phase["morning_keys"] + phase["night_keys"])
+        all_keys = _unique(all_keys + phase["ingredient_keys"])
 
     all_hero_ingredients = []
     for phase in phases:
@@ -925,6 +937,7 @@ def _build_phased_routine(top_concerns, has_sensitivity, has_dehydration):
         "avoid":            _build_avoid_list(top_concerns),
         "notes":            base_notes + deferred_notes,
         "ingredients_used": all_hero_ingredients,
+        "ingredient_keys":  all_keys,
     }
 
 
@@ -954,12 +967,16 @@ def _build_standard_routine(data, skin_type, skin_states, top_concerns, is_begin
     else:
         cleanser = "Gentle balanced gel cleanser"
 
+    # Moisturizer keys name the ingredient the moisturizer text promises (E-4).
+    moisturizer_morning_key = moisturizer_night_key = None
     if skin_type == "Dry" or has_sensitivity:
         moisturizer_morning = "Ceramide-rich moisturizer (medium weight)"
         moisturizer_night = "Ceramide-rich moisturizer (richer at night)"
+        moisturizer_morning_key = moisturizer_night_key = "ceramides"
     elif has_dehydration:
         moisturizer_morning = "Water-based gel moisturizer with Glycerin"
         moisturizer_night = "Slightly richer water-gel moisturizer with Ceramides"
+        moisturizer_morning_key, moisturizer_night_key = "glycerin", "ceramides"
     elif skin_type == "Oily":
         moisturizer_morning = "Oil-free gel moisturizer — never skip, dehydrated skin produces more oil"
         moisturizer_night = "Lightweight water-gel moisturizer"
@@ -1106,7 +1123,7 @@ def _build_standard_routine(data, skin_type, skin_states, top_concerns, is_begin
         night_cleanser_key = None
 
     # --- Build the final step-by-step routines ---
-    def build_routine_steps(serum_list, cleanser_text, cleanser_ingredient, moisturizer_text, include_spf):
+    def build_routine_steps(serum_list, cleanser_text, cleanser_ingredient, moisturizer_text, moisturizer_ingredient, include_spf):
         steps = []
 
         steps.append({
@@ -1132,7 +1149,7 @@ def _build_standard_routine(data, skin_type, skin_states, top_concerns, is_begin
             "type":        "Moisturizer",
             "instruction": moisturizer_text,
             "why":         "Seals in actives and maintains barrier hydration",
-            "ingredient":  None,
+            "ingredient":  moisturizer_ingredient,
         })
 
         if include_spf:
@@ -1147,13 +1164,13 @@ def _build_standard_routine(data, skin_type, skin_states, top_concerns, is_begin
                 "type":        "SPF",
                 "instruction": spf_instruction,
                 "why":         "Prevents UV-induced melanin overproduction and collagen breakdown",
-                "ingredient":  None,
+                "ingredient":  "spf",
             })
 
         return steps
 
-    morning_steps = build_routine_steps(morning_serums, cleanser, cleanser_key, moisturizer_morning, include_spf=True)
-    night_steps = build_routine_steps(night_serums, night_cleanser, night_cleanser_key, moisturizer_night, include_spf=False)
+    morning_steps = build_routine_steps(morning_serums, cleanser, cleanser_key, moisturizer_morning, moisturizer_morning_key, include_spf=True)
+    night_steps = build_routine_steps(night_serums, night_cleanser, night_cleanser_key, moisturizer_night, moisturizer_night_key, include_spf=False)
 
     # --- Build note for when routine is based on behavioral signals only ---
     explicitly_none = "none" in _get_list(data, "concerns")
