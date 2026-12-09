@@ -4,178 +4,10 @@
 {% load static %}
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% include 'partials/pwa_head.html' %}
 <title>Skin Analysis</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
-<style>
-:root {
-  --ink:      #1A1210;
-  --rose:     #B5614A;
-  --roselt:   #F0E0D6;
-  --sage:     #5C7A5E;
-  --sagelt:   #E8F0E8;
-  --cream:    #FAF6F1;
-  --paper:    #FFFFFF;
-  --border:   #E5DDD5;
-  --muted:    #7A6A5E;
-  --warn:     #C8820A;
-  --warnlt:   #FEF3DC;
-  --shadow:   rgba(26,18,16,0.07);
-}
-
-*{box-sizing:border-box;margin:0;padding:0}
-
-body{
-  font-family:'Jost',sans-serif;
-  background:var(--cream);
-  min-height:100vh;
-  display:flex;align-items:center;justify-content:center;
-  padding:24px;
-}
-
-body::before{
-  content:'';position:fixed;inset:0;
-  background:
-    radial-gradient(ellipse 60% 40% at 15% 15%,rgba(181,97,74,0.06),transparent),
-    radial-gradient(ellipse 50% 50% at 85% 85%,rgba(92,122,94,0.05),transparent);
-  pointer-events:none;z-index:0;
-}
-
-.wrap{position:relative;z-index:1;width:100%;max-width:580px}
-
-/* Header */
-.hdr{text-align:center;margin-bottom:32px}
-.hdr-tag{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--rose);font-weight:600;margin-bottom:10px}
-.hdr h1{font-family:'Playfair Display',serif;font-size:30px;color:var(--ink);line-height:1.25}
-.hdr h1 em{font-style:italic;color:var(--rose)}
-
-/* Progress */
-.prog-wrap{margin-bottom:28px}
-.prog-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
-.prog-label{font-size:12px;font-weight:500;color:var(--rose)}
-.prog-count{font-size:11px;color:var(--muted)}
-.prog-track{height:2px;background:var(--border);border-radius:2px;overflow:hidden}
-.prog-fill{height:100%;background:linear-gradient(90deg,var(--rose),#D4896E);border-radius:2px;transition:width .4s ease}
-
-/* Card */
-.card{
-  background:var(--paper);border-radius:20px;padding:36px;
-  box-shadow:0 2px 20px var(--shadow);border:1px solid var(--border);
-}
-
-/* Step */
-.step{display:none}
-.step.active{display:block;animation:fadeIn .3s ease}
-@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-
-.step-tag{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:8px}
-.step-q{font-family:'Playfair Display',serif;font-size:21px;color:var(--ink);line-height:1.4;margin-bottom:6px}
-.step-hint{font-size:13px;color:var(--muted);margin-bottom:24px;line-height:1.5;font-style:italic}
-
-/* Sub-group label */
-.sub-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin:20px 0 10px}
-
-/* Options */
-.opts{display:flex;flex-direction:column;gap:9px}
-.opt{position:relative}
-.opt input{position:absolute;opacity:0;width:0;height:0}
-.opt label{
-  display:flex;align-items:center;gap:13px;
-  padding:13px 16px;border:1.5px solid var(--border);border-radius:11px;
-  cursor:pointer;transition:all .18s ease;
-  color:var(--ink);font-size:14px;background:var(--cream);user-select:none;
-}
-.opt label:hover{border-color:var(--rose);background:#FDF5F0}
-.opt input:checked+label{
-  border-color:var(--rose);background:linear-gradient(135deg,#FDF0EA,#FFFAF7);
-  font-weight:500;box-shadow:0 2px 10px rgba(181,97,74,.12);
-}
-.dot{
-  width:18px;height:18px;border-radius:50%;border:2px solid var(--border);
-  flex-shrink:0;display:flex;align-items:center;justify-content:center;
-  transition:all .18s ease;
-}
-.opt input:checked+label .dot{background:var(--rose);border-color:var(--rose)}
-.dot::after{content:'';width:6px;height:6px;border-radius:50%;background:#fff;opacity:0;transition:opacity .18s}
-.opt input:checked+label .dot::after{opacity:1}
-
-/* Checkbox */
-.opt input[type=checkbox]+label .dot{border-radius:4px}
-.opt input[type=checkbox]:checked+label .dot::after{content:'✓';font-size:10px;font-weight:700;width:auto;height:auto;background:none;color:#fff;opacity:1}
-
-/* Grid for concerns */
-.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.grid-2 .opt label{font-size:13px;padding:11px 13px}
-
-/* Counter */
-.counter{font-size:12px;color:var(--muted);text-align:right;margin-top:8px}
-.counter span{color:var(--rose);font-weight:600}
-
-/* Textarea */
-.plain-wrap{margin-top:6px}
-.plain-wrap textarea{
-  width:100%;padding:14px 16px;border:1.5px solid var(--border);border-radius:11px;
-  font-family:'Jost',sans-serif;font-size:14px;color:var(--ink);background:var(--cream);
-  resize:vertical;min-height:110px;line-height:1.6;outline:none;transition:border .18s;
-}
-.plain-wrap textarea:focus{border-color:var(--rose)}
-.plain-wrap textarea::placeholder{color:var(--muted);font-style:italic}
-
-/* Nav */
-.nav{
-  display:flex;align-items:center;justify-content:space-between;
-  margin-top:28px;padding-top:22px;border-top:1px solid var(--border);
-}
-.btn-back{background:none;border:none;color:var(--muted);font-family:'Jost',sans-serif;font-size:14px;cursor:pointer;padding:10px 0;display:flex;align-items:center;gap:5px;transition:color .18s}
-.btn-back:hover{color:var(--ink)}
-.btn-next,.btn-submit{
-  background:linear-gradient(135deg,var(--rose),#9E4F3A);color:#fff;border:none;
-  border-radius:11px;padding:13px 30px;font-family:'Jost',sans-serif;font-size:15px;
-  font-weight:600;cursor:pointer;letter-spacing:.3px;
-  transition:all .18s ease;box-shadow:0 4px 16px rgba(181,97,74,.3);
-}
-.btn-next:hover,.btn-submit:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(181,97,74,.4)}
-.btn-next:active,.btn-submit:active{transform:translateY(0)}
-
-/* Error */
-.err{display:none;background:#FEF2F2;border:1px solid #FECACA;color:#DC2626;border-radius:8px;padding:10px 14px;font-size:13px;margin-top:12px}
-.err.show{display:block}
-
-/* Age-gated note */
-.age-note{
-  background:var(--warnlt);border:1px solid #F0C060;border-radius:10px;
-  padding:12px 16px;font-size:13px;color:var(--warn);margin-bottom:20px;line-height:1.5;
-}
-
-/* Optional badge */
-.optional{font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-left:8px;background:var(--border);padding:2px 7px;border-radius:10px}
-
-/* FC-1: start screen and camera check */
-.mode-screen{display:flex;flex-direction:column;gap:12px}
-.mode-opt{display:block;width:100%;text-align:left;background:var(--paper,#fff);border:1.5px solid var(--roselt);border-radius:14px;padding:16px 18px;font-family:'Jost',sans-serif;font-size:15px;color:var(--ink);cursor:pointer}
-.mode-opt:hover,.mode-opt:focus{border-color:var(--rose)}
-.mode-opt small{display:block;font-size:12px;color:var(--muted);margin-top:4px}
-.mode-opt.recommended{border-color:var(--sage)}
-.mode-badge{display:inline-block;margin-left:8px;font-size:10px;letter-spacing:1px;text-transform:uppercase;background:var(--sagelt);color:var(--sage);padding:2px 8px;border-radius:10px}
-.cam-tips{margin:0 0 14px 18px;font-size:13px;line-height:1.6;color:var(--muted)}
-.cam-frame{position:relative;width:100%;aspect-ratio:3/4;max-height:420px;background:#1a1210;border-radius:14px;overflow:hidden}
-.cam-frame video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
-.cam-frame canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.cam-badge{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:11px;letter-spacing:1px;color:#fff;text-shadow:0 1px 2px #000}
-.cam-hint{min-height:20px;font-size:14px;margin:12px 0 4px}
-.cam-hint[data-state=warn]{color:#a8651a}
-.cam-hint[data-state=ok]{color:var(--sage)}
-.cam-actions{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:8px 0}
-.cam-upload{font-size:13px;color:var(--rose);cursor:pointer;text-decoration:underline}
-.cam-upload input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
-.cam-upload:focus-within{outline:2px solid var(--rose);outline-offset:3px}
-.cam-privacy{font-size:12px;color:var(--muted);margin-top:10px}
-.cam-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
-
-@media(max-width:480px){
-  .card{padding:24px 20px}
-  .grid-2{grid-template-columns:1fr}
-}
-</style>
+<link rel="stylesheet" href="{% static 'css/skin-form.css' %}">
 </head>
 <body>
 <div class="wrap">
@@ -220,7 +52,8 @@ body::before{
       <input type="hidden" name="camera_uneven_tone" value="">
 
       <!-- ═══ CAMERA CHECK (FC-1) ═══ -->
-      <div class="step" data-step="camera" data-required="camera" id="cameraStep" data-endpoint="{% url 'api_skin_camera' %}">
+      <div class="step" data-step="camera" data-required="camera" id="cameraStep" data-endpoint="{% url 'api_skin_camera' %}"
+           data-mp-bundle="{{ mediapipe.bundle }}" data-mp-wasm="{{ mediapipe.wasm }}" data-mp-model="{{ mediapipe.model }}">
         <div class="step-tag">Camera check</div>
         <div class="step-q">Let's look at your skin</div>
         <ul class="cam-tips">
@@ -253,8 +86,8 @@ body::before{
         {% endif %}
         <p class="cam-privacy" data-testid="camera-privacy">Your photo stays on your phone. We only send a few numbers, like how shiny your forehead is. Nothing is saved from the photo.</p>
         <div class="cam-links">
-          <button type="button" class="btn-back" id="camSkip" onclick="setMode('quiz')">Answer questions instead →</button>
-          <button type="button" class="btn-back" id="changeStart" onclick="backToStart()">Change how I start</button>
+          <button type="button" class="btn-back" id="camSkip">Answer questions instead →</button>
+          <button type="button" class="btn-back" id="changeStart">Change how I start</button>
         </div>
       </div>
 
@@ -466,8 +299,8 @@ body::before{
       <div id="errMsg" class="err">Please make a selection to continue.</div>
 
       <div class="nav">
-        <button type="button" class="btn-back" id="backBtn" onclick="prev()" style="visibility:hidden">← Back</button>
-        <button type="button" class="btn-next" id="nextBtn" onclick="next()">Continue →</button>
+        <button type="button" class="btn-back" id="backBtn" style="visibility:hidden">← Back</button>
+        <button type="button" class="btn-next" id="nextBtn">Continue →</button>
         <button type="submit" class="btn-submit" id="submitBtn" style="display:none">Analyse My Skin ✦</button>
       </div>
     </form>
@@ -476,235 +309,7 @@ body::before{
 
 <script src="{% static 'skin/camera/measure.js' %}"></script>
 <script src="{% static 'skin/camera/capture.js' %}"></script>
-<script>
-// Every step in the page, camera check first; a mode picks which ones run.
-const TOTAL = 13;
-const allSteps = Array.from(document.querySelectorAll('.step'));
-
-const stepMeta = [
-  {label:'Camera check'},
-  {label:'After wash'},   {label:'After hours'},  {label:'Texture'},
-  {label:'Concerns'},     {label:'Your words'},   {label:'Sensitivity'},
-  {label:'Age group'},    {label:'Routine'},       {label:'Dark marks'},
-  {label:'Sun exposure'}, {label:'Your goals'},   {label:'Pregnancy'},
-];
-
-// FC-1: camera + 3 questions asks after-wash feel, reactions and age, plus the optional pregnancy question.
-// CAM-1 (decision 2): when the photo shows no shine, camera mode also asks the
-// after-hours question (step 2): a camera can't see dryness.
-function cameraNoShine(){
-  const f = document.querySelector('input[name="camera_oiliness"]');
-  return !!f && f.value === 'none';
-}
-const MODE_STEPS = {
-  quiz:   n => n !== 'camera',
-  camera: n => ['camera', '1', '6', '7', '12'].includes(n) || (n === '2' && cameraNoShine()),
-  both:   () => true,
-};
-
-// CAM-1: privacy-safe drop-off counts. Only the step name is sent, once per
-// step per page view, with no cookies; the server keeps a daily total per step.
-const seenSteps = new Set();
-function countStep(name){
-  if(seenSteps.has(name) || !window.fetch) return;
-  seenSteps.add(name);
-  const url = document.getElementById('form').dataset.stepCountUrl;
-  if(!url) return;
-  fetch(url, {method: 'POST', credentials: 'omit', keepalive: true,
-    headers: {'Content-Type': 'application/json'}, body: JSON.stringify({step: name})}).catch(() => {});
-}
-
-let steps = [];
-let cur = 0;
-
-function cameraStepActive(){ return steps[cur] && steps[cur].dataset.step === 'camera'; }
-
-function updateUI(){
-  const total = steps.length;
-  const pct = ((cur+1)/total)*100;
-  document.getElementById('progFill').style.width = pct+'%';
-  document.getElementById('progLabel').textContent = `Step ${cur+1} of ${total}`;
-  document.getElementById('progCount').textContent = stepMeta[allSteps.indexOf(steps[cur])].label;
-  document.getElementById('backBtn').style.visibility = cur > 0 ? 'visible' : 'hidden';
-}
-
-function showStep(i){
-  allSteps.forEach(s => s.classList.remove('active'));
-  cur = i;
-  steps[cur].classList.add('active');
-  updateUI();
-  countStep(steps[cur].dataset.step);
-  const last = cur === steps.length - 1;
-  document.getElementById('nextBtn').style.display = last ? 'none' : 'inline-block';
-  document.getElementById('submitBtn').style.display = last ? 'inline-block' : 'none';
-  document.getElementById('consentBox').style.display = last ? '' : 'none';
-  if(window.FaceCapture){ cameraStepActive() ? FaceCapture.start() : FaceCapture.stop(); }
-}
-
-function setMode(mode){
-  if(!Object.prototype.hasOwnProperty.call(MODE_STEPS, mode)) return;
-  document.getElementById('captureMode').value = mode;
-  if(mode === 'quiz'){
-    // No camera: no camera readings either.
-    document.querySelectorAll('input[name^="camera_"]').forEach(i => { i.value = ''; });
-  }
-  steps = allSteps.filter(s => MODE_STEPS[mode](s.dataset.step));
-  document.getElementById('modeScreen').style.display = 'none';
-  document.getElementById('form').style.display = '';
-  document.getElementById('progWrap').style.display = '';
-  document.getElementById('errMsg').classList.remove('show');
-  showStep(0);
-}
-
-function backToStart(){
-  if(window.FaceCapture) FaceCapture.stop();
-  document.getElementById('form').style.display = 'none';
-  document.getElementById('progWrap').style.display = 'none';
-  document.getElementById('modeScreen').style.display = '';
-}
-
-document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
-
-function validate(){
-  const step = steps[cur];
-  const req  = step.dataset.required;
-  if(req === 'none') return true;
-
-  if(req === 'camera'){
-    return !!(window.FaceCapture && FaceCapture.hasResult());
-  }
-  if(req === 'radio'){
-    const name = step.dataset.name;
-    return !!document.querySelector(`input[name="${name}"]:checked`);
-  }
-  if(req === 'double'){
-    const names = step.dataset.names.split(',');
-    return names.every(n => document.querySelector(`input[name="${n}"]:checked`));
-  }
-  if(req === 'concern'){
-    // Valid if: at least 1 concern selected OR "none" selected
-    const anyChecked = document.querySelectorAll('input[name="concerns"]:checked').length > 0;
-    return anyChecked;
-  }
-  return true;
-}
-
-function next(){
-  const errEl = document.getElementById('errMsg');
-  if(!validate()){
-    if(cameraStepActive()){
-      errEl.textContent = 'Take a photo first, or tap “Answer questions instead”.';
-      document.getElementById('camSkip').focus();
-    } else {
-      errEl.textContent = 'Please make a selection to continue.';
-    }
-    errEl.classList.add('show');
-    return;
-  }
-  errEl.classList.remove('show');
-
-  // After age step (step 7) — show/hide aging option
-  if(steps[cur].dataset.step === '7'){
-    const ag = document.querySelector('input[name="age_group"]:checked');
-    const showAging = ag && ['adult_28_35','adult_35_plus'].includes(ag.value);
-    document.getElementById('aging-opt').style.display = showAging ? '' : 'none';
-    // A hidden "aging" box must not stay ticked (e.g. after changing the age to "Prefer not to say").
-    if(!showAging) document.getElementById('c9').checked = false;
-  }
-
-  // CAM-1: the camera result decides whether the after-hours question is asked.
-  if(cameraStepActive()){
-    const mode = document.getElementById('captureMode').value;
-    steps = allSteps.filter(s => MODE_STEPS[mode](s.dataset.step));
-    // A retake that now shows shine drops step 2: an earlier after-hours answer must not be sent.
-    if(mode === 'camera' && !cameraNoShine()){
-      document.querySelectorAll('input[name="after_hours"]').forEach(r => { r.checked = false; });
-    }
-  }
-
-  if(cur < steps.length - 1) showStep(cur + 1);
-}
-
-function prev(){
-  if(cur === 0) return;
-  document.getElementById('errMsg').classList.remove('show');
-  showStep(cur - 1);
-}
-
-// ?mode=quiz|camera|both skips the start screen (links from the dashboard or the app).
-const presetMode = new URLSearchParams(window.location.search).get('mode');
-if(presetMode) setMode(presetMode);
-
-// S-10: the analysis needs the consent box (the server checks it too).
-document.getElementById('form').addEventListener('submit', function(e){
-  if(!document.getElementById('consent').checked){
-    e.preventDefault();
-    const errEl = document.getElementById('errMsg');
-    errEl.textContent = 'Please tick the consent box to see your result.';
-    errEl.classList.add('show');
-  }
-});
-
-// ── Concern logic — max 3, none is mutually exclusive ──────────────────────
-const cbs     = document.querySelectorAll('input[name="concerns"]');
-const cNone   = document.getElementById('c_none');
-const cCount  = document.getElementById('cCount');
-const cHint   = document.getElementById('cHint');
-const nonOpt  = document.getElementById('none-opt');
-
-function updateConcernState(){
-  const allChecked = Array.from(document.querySelectorAll('input[name="concerns"]:checked'));
-  const noneSelected = cNone && cNone.checked;
-  const concernsSelected = allChecked.filter(c => c.value !== 'none');
-  const count = concernsSelected.length;
-
-  cCount.textContent = noneSelected ? '0' : count;
-
-  if(noneSelected){
-    // Disable all concern checkboxes
-    cbs.forEach(c => {
-      if(c.value !== 'none'){
-        c.disabled = true;
-        c.checked  = false;
-        c.closest('.opt').style.opacity = '.35';
-      }
-    });
-    cHint.textContent = 'Great — we\'ll build a prevention routine based on your skin type.';
-  } else if(count >= 3){
-    // Max 3 reached — disable unselected
-    cbs.forEach(c => {
-      if(!c.checked && c.value !== 'none'){
-        c.disabled = true;
-        c.closest('.opt').style.opacity = '.4';
-      }
-    });
-    // Disable the none option too
-    if(cNone){ cNone.disabled = true; nonOpt.style.opacity = '.4'; }
-    cHint.textContent = 'Maximum 3 selected.';
-  } else {
-    // Reset all
-    cbs.forEach(c => {
-      c.disabled = false;
-      c.closest('.opt').style.opacity = '1';
-    });
-    cHint.textContent = '';
-  }
-}
-
-cbs.forEach(cb => {
-  cb.addEventListener('change', () => {
-    // If user selects a concern while none is checked, uncheck none
-    if(cb.value !== 'none' && cb.checked && cNone && cNone.checked){
-      cNone.checked = false;
-    }
-    // If user selects none, uncheck everything else
-    if(cb.value === 'none' && cb.checked){
-      cbs.forEach(c => { if(c.value !== 'none'){ c.checked = false; } });
-    }
-    updateConcernState();
-  });
-});
-
-</script>
+<script src="{% static 'skin/quiz.js' %}"></script>
+<script src="{% static 'js/site.js' %}" defer></script>
 </body>
 </html>

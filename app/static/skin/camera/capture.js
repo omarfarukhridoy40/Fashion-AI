@@ -14,10 +14,17 @@
   "use strict";
 
   var M = window.FaceMeasure;
+  // ARC-3: the page says where MediaPipe comes from (self-hosted under /static/vendor/
+  // once fetched at build time, else the CDN); these are the CDN defaults.
   var MP_VERSION = "0.10.14";
-  var MP_BUNDLE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@" + MP_VERSION + "/vision_bundle.mjs";
-  var MP_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@" + MP_VERSION + "/wasm";
-  var MODEL = "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
+  var CDN_BUNDLE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@" + MP_VERSION + "/vision_bundle.mjs";
+  var CDN_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@" + MP_VERSION + "/wasm";
+  var CDN_MODEL = "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
+
+  function assets() {
+    var d = (root() && root().dataset) || {};
+    return { bundle: d.mpBundle || CDN_BUNDLE, wasm: d.mpWasm || CDN_WASM, model: d.mpModel || CDN_MODEL };
+  }
   // One frame width for the live check and the shot, so the sharpness limit means the same in both.
   var FRAME_WIDTH = 480;
   var MAX_UPLOAD_BYTES = 15 * 1024 * 1024;
@@ -66,10 +73,11 @@
 
   function loadLandmarker() {
     if (!landmarkerPromise) {
-      landmarkerPromise = import(MP_BUNDLE).then(function (vision) {
-        return vision.FilesetResolver.forVisionTasks(MP_WASM).then(function (fileset) {
+      var urls = assets();
+      landmarkerPromise = import(urls.bundle).then(function (vision) {
+        return vision.FilesetResolver.forVisionTasks(urls.wasm).then(function (fileset) {
           return vision.FaceLandmarker.createFromOptions(fileset, {
-            baseOptions: { modelAssetPath: MODEL },
+            baseOptions: { modelAssetPath: urls.model },
             runningMode: "VIDEO",
             numFaces: 1,
             outputFacialTransformationMatrixes: true

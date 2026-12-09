@@ -22,7 +22,8 @@ services:
     healthCheckPath: /healthz
     buildCommand: >-
       pip install -r requirements.txt &&
-      cd app && python manage.py collectstatic --noinput
+      cd app && python manage.py fetch_mediapipe &&
+      python manage.py collectstatic --noinput
     # ARC-1: with no REDIS_URL the shared cache is the database cache, so its
     # table is created on start, before migrate (data migrations bump the
     # content version in the cache); a no-op once it exists.

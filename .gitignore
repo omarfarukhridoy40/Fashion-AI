@@ -212,3 +212,6 @@ app/staticfiles/
 # C-1 (Sprint 3, decision 14): old upload folders, deleted; never commit photos here.
 app/face_photos/
 app/body_photos/
+
+# ARC-3: MediaPipe files are fetched at build time (manage.py fetch_mediapipe), not committed
+app/static/vendor/

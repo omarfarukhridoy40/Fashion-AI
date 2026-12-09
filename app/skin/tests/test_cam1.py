@@ -21,7 +21,7 @@ from skin.logic import (
 )
 from skin.models import QuizStepCount
 
-from .helpers import SeededTestCase, qd, with_consent
+from .helpers import SeededTestCase, qd, skin_form_source, with_consent
 
 BANDS = ("none", "mild", "marked")
 
@@ -141,8 +141,7 @@ class NoShineAsksAfterHoursTest(SeededTestCase):
         self.assertEqual(self.client.post(url, json.dumps(body), content_type="application/json").status_code, 200)
 
     def test_form_asks_after_hours_in_camera_mode_when_no_shine(self):
-        html = self.client.get(reverse("skin_form")).content.decode()
-        self.assertIn("n === '2' && cameraNoShine()", html)
+        self.assertIn("n === '2' && cameraNoShine()", skin_form_source(self.client))
 
 
 class NotSureTest(SeededTestCase):

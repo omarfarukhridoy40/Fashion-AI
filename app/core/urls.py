@@ -25,6 +25,8 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("", views.home, name="home"),
     path("healthz", views.healthz, name="healthz"),
+    # ARC-3: PWA service worker (root scope).
+    path("sw.js", views.service_worker, name="service_worker"),
     path("users/", include("user.urls")),
     path("skin/", include("skin.urls")),
     # API-1: the versioned REST API (web and Android use the same endpoints).

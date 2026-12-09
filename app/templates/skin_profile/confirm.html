@@ -1,87 +1,13 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% include 'partials/pwa_head.html' %}
 <title>Confirm Your Skin Profile</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
-<style>
-:root{
-  --ink:#1A1210;--rose:#B5614A;--roselt:#F0E0D6;--sage:#5C7A5E;--sagelt:#E8F0E8;
-  --cream:#FAF6F1;--paper:#FFFFFF;--border:#E5DDD5;--muted:#7A6A5E;
-  --warn:#C8820A;--warnlt:#FEF3DC;--shadow:rgba(26,18,16,0.07);
-}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Jost',sans-serif;background:var(--cream);min-height:100vh;padding:32px 24px 80px}
-body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 60% 40% at 15% 15%,rgba(181,97,74,0.06),transparent),radial-gradient(ellipse 50% 50% at 85% 85%,rgba(92,122,94,0.05),transparent);pointer-events:none;z-index:0}
-.wrap{position:relative;z-index:1;max-width:640px;margin:0 auto}
-
-.hdr{text-align:center;margin-bottom:36px}
-.hdr-tag{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--rose);font-weight:600;margin-bottom:10px}
-.hdr h1{font-family:'Playfair Display',serif;font-size:28px;color:var(--ink)}
-.hdr p{font-size:14px;color:var(--muted);margin-top:8px;line-height:1.6}
-
-.card{background:var(--paper);border-radius:18px;padding:28px;margin-bottom:14px;border:1px solid var(--border);box-shadow:0 2px 14px var(--shadow);animation:fadeUp .35s ease both}
-@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
-.card:nth-child(2){animation-delay:.06s}.card:nth-child(3){animation-delay:.12s}.card:nth-child(4){animation-delay:.18s}.card:nth-child(5){animation-delay:.24s}.card:nth-child(6){animation-delay:.30s}
-
-.card-label{font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:10px}
-
-/* Skin story */
-.story-card{background:linear-gradient(135deg,var(--ink),#3A2218);border-color:transparent}
-.story-card .card-label{color:rgba(255,255,255,.4)}
-.story-text{font-family:'Playfair Display',serif;font-size:16px;color:rgba(255,255,255,.9);line-height:1.7;font-style:italic}
-
-/* Skin type */
-.type-value{font-family:'Playfair Display',serif;font-size:32px;color:var(--rose);margin-bottom:4px}
-.type-desc{font-size:14px;color:var(--muted);line-height:1.5}
-
-/* States */
-.states-list{display:flex;flex-wrap:wrap;gap:8px}
-.state-tag{background:var(--warnlt);border:1px solid #F0C060;border-radius:20px;padding:6px 14px;font-size:13px;color:var(--warn);font-weight:500}
-.state-reason{font-size:13px;color:var(--muted);margin-top:10px;line-height:1.5;font-style:italic}
-
-/* Concerns */
-.concerns-row{display:flex;flex-wrap:wrap;gap:8px}
-.c-tag{background:var(--roselt);border:1px solid #D4A090;border-radius:20px;padding:7px 15px;font-size:13px;color:var(--rose);font-weight:500}
-
-/* Plain text signals */
-.signal-row{display:flex;flex-wrap:wrap;gap:8px}
-.sig-tag{background:var(--sagelt);border:1px solid #A0C0A2;border-radius:20px;padding:5px 12px;font-size:12px;color:var(--sage);font-weight:500}
-
-/* Issues / corrections */
-.issue-list{list-style:none}
-.issue-list li{font-size:13px;color:var(--warn);padding:6px 0;padding-left:20px;position:relative;border-bottom:1px solid var(--border);line-height:1.5}
-.issue-list li:last-child{border-bottom:none}
-.issue-list li::before{content:'→';position:absolute;left:0;color:var(--warn);font-weight:600}
-.issue-card{background:var(--warnlt);border-color:#F0C060}
-
-/* Reasoning */
-.reason-list{list-style:none}
-.reason-list li{font-size:13px;color:var(--muted);padding:5px 0;padding-left:18px;position:relative;line-height:1.4;border-bottom:1px solid var(--border)}
-.reason-list li:last-child{border-bottom:none}
-.reason-list li::before{content:'·';position:absolute;left:4px;color:var(--rose);font-weight:700;font-size:16px}
-
-/* Agreement */
-.agree-card{background:linear-gradient(135deg,var(--sage),#3D5C3F);border-color:transparent;text-align:center;padding:32px}
-.agree-card .card-label{color:rgba(255,255,255,.4)}
-.agree-title{font-family:'Playfair Display',serif;font-size:20px;color:#fff;margin-bottom:8px}
-.agree-sub{font-size:13px;color:rgba(255,255,255,.65);margin-bottom:24px;line-height:1.6}
-.agree-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-.btn-agree{
-  background:linear-gradient(135deg,var(--rose),#9E4F3A);color:#fff;border:none;
-  border-radius:11px;padding:14px 32px;font-family:'Jost',sans-serif;font-size:15px;
-  font-weight:600;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.25);
-  transition:all .18s ease;
-}
-.btn-agree:hover{transform:translateY(-1px)}
-.btn-correct{
-  background:rgba(255,255,255,.12);color:#fff;border:1.5px solid rgba(255,255,255,.3);
-  border-radius:11px;padding:14px 24px;font-family:'Jost',sans-serif;font-size:14px;
-  font-weight:500;cursor:pointer;transition:all .18s ease;
-}
-.btn-correct:hover{background:rgba(255,255,255,.2)}
-</style>
+<link rel="stylesheet" href="{% static 'css/skin-confirm.css' %}">
 </head>
 <body>
 <div class="wrap">
@@ -275,5 +201,6 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 
 </div>
 <p data-testid="not-medical-advice" style="max-width:680px;margin:0 auto 32px;padding:0 20px;font-size:12px;color:#8a7f7a;text-align:center">Fashion AI gives skincare suggestions, not medical advice. It doesn't diagnose skin conditions; for anything that worries you, see a doctor.</p>
+<script src="{% static 'js/site.js' %}" defer></script>
 </body>
 </html>

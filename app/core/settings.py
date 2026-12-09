@@ -122,6 +122,8 @@ INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    # ARC-3: Content-Security-Policy (DJANGO_CSP=enforce|report|off).
+    'core.csp.ContentSecurityPolicyMiddleware',
     # ARC-2: method, route, status, duration and query count per request (no personal data).
     'core.middleware.RequestTimingMiddleware',
     # ARC-1: the content version is read once per request.
@@ -149,6 +151,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'skin.face_ai.template_context',
+                'skin.camera_assets.template_context',
             ],
         },
     },
@@ -225,6 +228,11 @@ REST_FRAMEWORK = {
 # if the flag is flipped.
 FACE_AI_ENABLED = env_bool('FACE_AI_ENABLED', False)
 FACE_AI_CLIENT = os.environ.get('FACE_AI_CLIENT', '')
+
+# ARC-3: Content-Security-Policy mode (core/csp.py).
+CSP_MODE = os.environ.get('DJANGO_CSP', 'enforce').strip().lower() or 'enforce'
+if CSP_MODE not in ('enforce', 'report', 'off'):
+    raise ImproperlyConfigured("DJANGO_CSP must be 'enforce', 'report' or 'off'.")
 
 # ARC-2 (ARCHITECTURE.md §9): observability. Requests slower than this go to
 # the "core.slow" log. Sentry only when SENTRY_DSN is set (bodies, cookies,
