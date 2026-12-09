@@ -131,6 +131,7 @@ def dashboard(request):
             "skin_type":         profile.skin_type,
             "primary_concern":   profile.primary_concern,
             "conflict_detected": profile.conflict_detected,
+            "is_phased":         profile.is_phased,
             "skin_states":       skin_states,
             "top_concerns":      top_concerns,
         }

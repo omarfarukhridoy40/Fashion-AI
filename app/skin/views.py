@@ -148,7 +148,7 @@ def _run_full_analysis(post_data):
         top_concerns=result["top_concerns"],
         # E-6: any phased routine (barrier state or concern conflict) holds
         # goal actives until the skin is stable.
-        conflict_detected=result["phased_reason"] is not None,
+        phased=result["phased_reason"] is not None,
         pregnant=result.get("pregnancy") == "yes",
     )
 
@@ -187,6 +187,9 @@ def _run_full_analysis(post_data):
     return result
 
 
+# Follow-up 5: the questionnaire version stored with each new profile (SA-3 / RS-11 form).
+QUESTIONNAIRE_VERSION = "2026-12"
+
 # Follow-up 4 (security): raw_input stores only the questionnaire's own fields
 # (plus legacy `sleep` for replays), at most RAW_INPUT_MAX_VALUES values each and
 # RAW_INPUT_MAX_VALUE_CHARS characters per value. Anything else in the POST is dropped.
@@ -220,8 +223,10 @@ def _persist_skin_profile(request, result):
       skin_states        -> json.dumps(result["skin_states"]) (list of dicts)
       top_concerns       -> comma-joined result["top_concerns"] (concern keys)
       primary_concern    -> first / highest-priority concern key
-      conflict_detected  -> result["phased_reason"] is not None (E-6: the plan
-                            is phased; the dashboard line describes exactly that)
+      conflict_detected  -> result["conflict_detected"] (a conflicting concern pair)
+      is_phased          -> result["phased_reason"] is not None (E-6 triggers)
+      phased_reason      -> result["phased_reason"] or ""
+      questionnaire_version -> QUESTIONNAIRE_VERSION
       raw_input          -> verbatim questionnaire submission as a dict-of-lists
     """
     # Defensive guard: never write a failed analysis, even if mis-called.
@@ -249,9 +254,12 @@ def _persist_skin_profile(request, result):
         # Comma-separated concern keys — a consistent, parseable label list.
         "top_concerns":      ",".join(top_concerns),
         "primary_concern":   primary_concern,
-        # E-6: the dashboard flag means "the plan is phased" (barrier state or a
-        # conflicting concern pair), which is what the dashboard line describes.
-        "conflict_detected": result.get("phased_reason") is not None,
+        # Follow-up 5: conflict_detected is the concern-pair flag again; the plan
+        # mode is stored separately (the dashboard line reads is_phased).
+        "conflict_detected": bool(result.get("conflict_detected")),
+        "is_phased":         result.get("phased_reason") is not None,
+        "phased_reason":     result.get("phased_reason") or "",
+        "questionnaire_version": QUESTIONNAIRE_VERSION,
         # Lossless raw input; on re-analysis it is overwritten with the latest
         # submission, which is the correct behaviour.
         "raw_input":         raw_input,

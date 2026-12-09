@@ -51,9 +51,8 @@ def _pregnancy_goal_note(ingredients, unsafe_pattern):
             f"{'it' if len(skipped) == 1 else 'them'} out. Ask your doctor before adding anything new.")
 
 
-def build_goal_roadmap(selected_goals, top_concerns, conflict_detected, pregnant=False):
-    # E-6: `conflict_detected` here means "the plan is phased" (a barrier state
-    # or a conflicting concern pair); views passes phased_reason is not None.
+def build_goal_roadmap(selected_goals, top_concerns, phased, pregnant=False):
+    # `phased`: the plan is phased (E-6: a barrier state or a conflicting concern pair).
 
     # Load goals from database (cached — fast after first load)
     GOALS_DB = get_goals_db()
@@ -90,14 +89,14 @@ def build_goal_roadmap(selected_goals, top_concerns, conflict_detected, pregnant
 
         # Also mark as blocked if there is a conflict — because conflict means
         # the user is still in Phase 1 barrier repair and nothing else can start yet
-        if conflict_detected and goal["requires_stable"]:
+        if phased and goal["requires_stable"]:
             is_blocked = True
         else:
             is_blocked = len(blocking_concerns) > 0
 
         # Build the blocking reason text
         if is_blocked:
-            if conflict_detected:
+            if phased:
                 blocking_reason = (
                     "Your plan is phased: barrier repair and your current concerns come first. "
                     "This goal will become the focus of Phase 3 once your skin is stable."
