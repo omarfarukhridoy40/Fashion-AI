@@ -40,6 +40,31 @@ SIGNAL_WEIGHTS = {
     "age_signal":  2,   # Age-based concern boost — medium
 }
 
+# FC-4: the camera check is its own signal source. The phone measures the face
+# and the server turns the numbers into bands (skin/camera.py); the bands arrive
+# here as plain form fields. Weights stay below the user's own answers because
+# the thresholds are provisional until FC-5 validates them, and redness in
+# particular is harder to measure on brown skin.
+CAMERA_FIELDS = {
+    "oiliness":     "camera_oiliness",
+    "redness":      "camera_redness",
+    "dark_circles": "camera_dark_circles",
+    "uneven_tone":  "camera_uneven_tone",
+}
+CAMERA_BANDS = ("none", "mild", "marked")
+CAMERA_WEIGHTS = {"none": 0, "mild": 1, "marked": 2}
+# The concern score each camera signal adds to.
+CAMERA_SCORE_KEYS = {
+    "oiliness":     "oiliness",
+    "redness":      "sensitivity",
+    "dark_circles": "dark_circles",
+    "uneven_tone":  "pigmentation",
+}
+# Camera + 3 questions mode has no "after a few hours" answer: the photo's shine
+# stands in for it.
+CAMERA_AFTER_HOURS = {"none": "normal", "mild": "oily_tzone", "marked": "very_oily"}
+_AFTER_HOURS_OIL_LEVEL = {"dry": 0, "normal": 0, "oily_tzone": 1, "very_oily": 2}
+
 
 # =============================================================================
 # SECTION 2 — DATA STORES (loaded lazily from database via db_access.py)
@@ -230,6 +255,11 @@ def validate_minimum_data(data):
     """
 
     required_fields = ["after_wash", "after_hours"]
+
+    # FC-4: in camera mode the photo's shine stands in for the after-hours answer.
+    camera_after_hours = None
+    if not data.get("after_hours") and data.get("camera_oiliness") in CAMERA_BANDS:
+        camera_after_hours = CAMERA_AFTER_HOURS[data.get("camera_oiliness")]
     # SA-3 (RS-11): sleep left the quiz, so it is no longer recommended (no
     # confidence penalty); the engine still reads it when present (legacy rows).
     # mark_tendency and pregnancy are optional and never recommended.
@@ -238,7 +268,7 @@ def validate_minimum_data(data):
     # Check which required fields are missing
     missing_required = []
     for field in required_fields:
-        if not data.get(field):
+        if not data.get(field) and not (field == "after_hours" and camera_after_hours):
             missing_required.append(field)
 
     # If any required field is missing, stop here
@@ -268,6 +298,9 @@ def validate_minimum_data(data):
     # {key: [value]} and broke every downstream scalar comparison. The rest of the
     # engine reads filled_data exactly as before — it just now reads correct types.
     filled = _normalize_input(data)
+    if camera_after_hours:
+        filled["after_hours"] = camera_after_hours
+        filled["after_hours_source"] = "camera"
 
     for field in missing_recommended:
         if not filled.get(field):
@@ -525,6 +558,14 @@ def calculate_skin_type(data):
     elif pores == "visible":
         oil += 1
 
+    # --- CAMERA signal (FC-4) ---
+    # Extra oil evidence from the photo, unless the photo already stood in for
+    # the after-hours answer (that would count the same shine twice) or clearly
+    # disagrees with it: then the user's answer decides until they choose to
+    # change it on the confirm screen.
+    if data.get("after_hours_source") != "camera" and _camera_shine_gap(data) is not None and abs(_camera_shine_gap(data)) < 2:
+        oil += CAMERA_WEIGHTS[camera_bands(data)["oiliness"]]
+
     # --- FLAKY signal ---
     if flaky != "seasonal" and oil < 3:
         if flaky == "yes_often":
@@ -671,6 +712,14 @@ def calculate_concerns(data, skin_type, skin_states, oil_score, dry_score, plain
             capped_count = min(match_count, 2)
             scores[concern_key] += capped_count * SIGNAL_WEIGHTS["plain_text"]
 
+    # --- SOURCE 5b: Camera check (FC-4) ---
+    # A reading that clearly disagrees with the answers scores nothing: the
+    # confirm screen asks the user to keep their answer or use the photo's.
+    disagreeing = {d["signal"] for d in camera_disagreements(data)}
+    for signal, band in camera_bands(data).items():
+        if signal not in disagreeing:
+            scores[CAMERA_SCORE_KEYS[signal]] += CAMERA_WEIGHTS[band]
+
     # --- SOURCE 6: Age-gated boosts ---
     if age_group == "adult_28_35":
         scores["aging"] += SIGNAL_WEIGHTS["age_signal"]
@@ -726,13 +775,64 @@ CONTRADICTIONS = {
     ISSUE_OILY_WASH_DRY_LATER:   ("wash_vs_later", "oily right after washing but dry a few hours later"),
 }
 
+
+def camera_bands(data):
+    """FC-4: the valid camera bands in the form data, {signal: band}. Anything else is ignored."""
+    bands = {}
+    for signal, field in CAMERA_FIELDS.items():
+        value = data.get(field)
+        if value in CAMERA_BANDS:
+            bands[signal] = value
+    return bands
+
+
+def _camera_shine_gap(data):
+    """Photo shine level minus the after-hours answer's oil level (-2..2), or None if either is missing."""
+    oil = camera_bands(data).get("oiliness")
+    after_hours = data.get("after_hours", "")
+    if not oil or after_hours not in _AFTER_HOURS_OIL_LEVEL:
+        return None
+    return CAMERA_WEIGHTS[oil] - _AFTER_HOURS_OIL_LEVEL[after_hours]
+
+
+CAMERA_MORE_SHINE = "Your photo shows more shine than you described."
+CAMERA_LESS_SHINE = "Your photo shows less shine than you described."
+CAMERA_MORE_REDNESS = "Your photo shows more redness than you described."
+
+
+def camera_disagreements(data):
+    """
+    FC-4: where the photo and the answers clearly disagree. Each item says what
+    the photo saw and, when one answer maps to it, the answer the photo suggests
+    ({"signal", "message", "field", "suggested"}). The confirm screen asks
+    "Keep or change?"; each disagreement also lowers the SA-2 confidence.
+    """
+    bands = camera_bands(data)
+    out = []
+    oil = bands.get("oiliness")
+    gap = _camera_shine_gap(data)
+    if data.get("after_hours_source") != "camera" and gap is not None:
+        if abs(gap) >= 2:
+            out.append({
+                "signal": "oiliness",
+                "message": CAMERA_MORE_SHINE if gap > 0 else CAMERA_LESS_SHINE,
+                "field": "after_hours",
+                "suggested": CAMERA_AFTER_HOURS[oil],
+            })
+    selected = _get_list(data, "concerns")
+    if bands.get("redness") == "marked" and data.get("reaction") == "fine" and "sensitivity" not in selected:
+        # No single answer means "my skin looks red", so there is nothing to swap in.
+        out.append({"signal": "redness", "message": CAMERA_MORE_REDNESS, "field": "", "suggested": ""})
+    return out
+
+
 # SA-2: confidence score 0-100. Documented in brief §7.2.
 CONFIDENCE_MISSING_PENALTY = 10        # per recommended answer left blank
 CONFIDENCE_CONTRADICTION_PENALTY = 15  # per pair of answers that disagree
 CONFIDENCE_HIGH, CONFIDENCE_LOW = 80, 60
 
 
-def compute_confidence(missing_recommended, issues):
+def compute_confidence(missing_recommended, issues, camera_disagreements=()):
     """
     SA-2: how far the answers can be trusted, 0-100.
 
@@ -747,11 +847,14 @@ def compute_confidence(missing_recommended, issues):
             cause, label = CONTRADICTIONS[issue]
             causes.setdefault(cause, label)
     contradictions = list(causes.values())
-    score = 100 - CONFIDENCE_MISSING_PENALTY * len(missing_recommended) - CONFIDENCE_CONTRADICTION_PENALTY * len(contradictions)
+    camera_messages = [d["message"] for d in camera_disagreements]
+    score = (100 - CONFIDENCE_MISSING_PENALTY * len(missing_recommended)
+             - CONFIDENCE_CONTRADICTION_PENALTY * (len(contradictions) + len(camera_messages)))
     score = max(0, min(100, score))
     level = "high" if score >= CONFIDENCE_HIGH else "moderate" if score >= CONFIDENCE_LOW else "low"
     reasons = [f"You skipped: {', '.join(field.replace('_', ' ') for field in missing_recommended)}."] if missing_recommended else []
     reasons += [f"Some answers disagree: {'; '.join(contradictions)}."] if contradictions else []
+    reasons += camera_messages  # FC-4: the photo and the answers disagree
     return {"score": score, "level": level, "reasons": reasons, "suggest_face_scan": level == "low"}
 
 
@@ -1951,6 +2054,14 @@ def _build_reasoning_trace(data, skin_type, skin_states, scores, top_concerns, m
         if unique_concerns:
             reasons.append(f"Plain text analysis found signals for: {', '.join(sorted(unique_concerns))}")
 
+    # FC-4: the camera check.
+    bands = camera_bands(data)
+    if bands:
+        labels = {"oiliness": "shine", "redness": "redness", "dark_circles": "under-eye darkness", "uneven_tone": "uneven tone"}
+        reasons.append("Camera check: " + ", ".join(f"{labels[k]} {v}" for k, v in bands.items()) + " (provisional readings)")
+    if data.get("after_hours_source") == "camera":
+        reasons.append("No after-hours answer: the shine in your photo was used instead")
+
     for concern in top_concerns:
         reasons.append(f"'{concern}' in top concerns — score: {scores.get(concern, 0)}")
 
@@ -2071,7 +2182,8 @@ def run_skin_engine(data):
 
     # --- Step 13: Consistency check and reasoning trace ---
     issues = check_consistency(data, skin_type, scores, skin_states, validation_notes)
-    confidence = compute_confidence(missing, issues)
+    disagreements = camera_disagreements(data)
+    confidence = compute_confidence(missing, issues, disagreements)
     reasoning = _build_reasoning_trace(data, skin_type, skin_states, scores, top_concerns, matched_keywords)
 
     return {
@@ -2105,4 +2217,11 @@ def run_skin_engine(data):
         # card is below "high" (3+ skipped answers or any contradiction).
         "show_confidence_warning": confidence["level"] != "high",
         "age_group":          age_group,
+        # FC-4: what the camera check contributed, and where it disagrees.
+        "camera": {
+            "used": bool(camera_bands(data)),
+            "bands": camera_bands(data),
+            "after_hours_from_camera": data.get("after_hours_source") == "camera",
+            "disagreements": disagreements,
+        },
     }

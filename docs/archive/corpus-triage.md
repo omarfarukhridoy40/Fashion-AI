@@ -125,3 +125,9 @@ The fuzz cases (F-*) were generated as "random valid combination — breadth cov
 - **E-15 (owner decision 6).** Pregnancy words in the free text are no longer red flags; they switch on the pregnancy filter and show one awareness line.
   - **S1-027** ("I am pregnant and getting dark patches"): `red_flag_families` `["pregnancy"]` → `[]`, `basics_only` `true` → `false`; adds `pregnancy_filter: true` and `pregnancy_safe: true`. The case encoded the E-2 rule that decision 6 replaces. Mode stays standard.
   - New cases S2-001 … S2-007 (category S): text alone, text against "no", "melasma pregnancy", phased mode, text plus another red flag, a no-mention control, and the question's "yes".
+
+### FC-4 camera signal (9 Dec 2026)
+
+- **FC4-001 … FC4-013 added** (category "T. CAMERA SIGNAL (FC-4)"). New expectations, no existing case changed. New checkers: `camera_used`, `camera_after_hours`, `camera_disagreements`, `confidence_score`.
+- **FC4-005 input adjusted before its first commit.** The first draft reused base answers (pimples chosen on dry skin, visible pores) that carry two contradictions of their own, so the case measured those as well as the photo. The input now uses clean dry-skin answers, so the case checks only the −15 for the photo disagreement.
+- **Design rule found by FC4-005:** a camera reading that clearly disagrees with an answer scores nothing (skin type and concern scores) until the user chooses "Use what the photo shows" on the confirm screen. Otherwise the same cause was penalised twice (the photo disagreement plus the existing oily-vs-dry contradiction).

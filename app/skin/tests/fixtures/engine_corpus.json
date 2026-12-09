@@ -7650,5 +7650,315 @@
       "pregnancy_awareness": true
     },
     "notes": "Owner decision 6, 9 Dec 2026."
+  },
+  {
+    "id": "FC4-001",
+    "category": "T. CAMERA SIGNAL (FC-4)",
+    "intent": "Camera + 3 questions: marked shine stands in for 'very oily after hours'",
+    "input": {
+      "after_wash": "oily",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "camera_oiliness": "marked"
+    },
+    "expected": {
+      "error": false,
+      "skin_type": "Oily",
+      "camera_after_hours": true,
+      "camera_disagreements": []
+    },
+    "notes": "FC-4, Sprint 2. Camera thresholds are provisional (FC-5)."
+  },
+  {
+    "id": "FC4-002",
+    "category": "T. CAMERA SIGNAL (FC-4)",
+    "intent": "Camera + 3 questions: no shine stands in for 'normal after hours'",
+    "input": {
+      "after_wash": "normal",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "camera_oiliness": "none"
+    },
+    "expected": {
+      "error": false,
+      "camera_after_hours": true,
+      "camera_used": true,
+      "camera_disagreements": []
+    },
+    "notes": "FC-4, Sprint 2. Camera thresholds are provisional (FC-5)."
+  },
+  {
+    "id": "FC4-003",
+    "category": "T. CAMERA SIGNAL (FC-4)",
+    "intent": "Camera mode without a usable photo reading still needs the after-hours answer",
+    "input": {
+      "after_wash": "oily",
+      "reaction": "fine",
+      "camera_redness": "mild"
+    },
+    "expected": {
+      "error": true,
+      "missing_fields_include": [
+        "after_hours"
+      ]
+    },
+    "notes": "FC-4, Sprint 2. Camera thresholds are provisional (FC-5)."
+  },
+  {
+    "id": "FC4-004",
+    "category": "T. CAMERA SIGNAL (FC-4)",
+    "intent": "An unknown band is ignored, not trusted",
+    "input": {
+      "after_wash": "oily",
+      "reaction": "fine",
+      "camera_oiliness": "huge"
+    },
+    "expected": {
+      "error": true,
+      "missing_fields_include": [
+        "after_hours"
+      ]
+    },
+    "notes": "FC-4, Sprint 2. Camera thresholds are provisional (FC-5)."
+  },
+  {
+    "id": "FC4-005",
+    "category": "T. CAMERA SIGNAL (FC-4)",
+    "intent": "Photo shows marked shine, user said dry after hours: disagreement lowers confidence by 15",
+    "input": {
+      "pores": "not_visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "experience": "basic",
+      "sun_exposure": "low_sun",
+      "concerns": [
+        "dryness"
+      ],
+      "after_wash": "tight",
+      "after_hours": "dry",
+      "camera_oiliness": "marked"
+    },
+    "expected": {
+      "error": false,
+      "camera_disagreements": [
+        "oiliness"
+      ],
+      "confidence_score": 85,
+      "camera_after_hours": false
+    },
+    "notes": "FC-4, Sprint 2. Camera thresholds are provisional (FC-5)."
+  },
+  {
+    "id": "FC4-006",
+    "category": "T. CAMERA SIGNAL (FC-4)",
+    "intent": "Photo shows no shine, user said very oily: disagreement",
+    "input": {
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "experience": "basic",
+      "sun_exposure": "low_sun",
+      "concerns": [
+        "acne"
+      ],
+      "after_wash": "oily",
+      "after_hours": "very_oily",
+      "camera_oiliness": "none"
+    },
+    "expected": {
+      "error": false,
+      "camera_disagreements": [
+        "oiliness"
+      ],
+      "confidence_score": 85
+    },
+    "notes": "FC-4, Sprint 2. Camera thresholds are provisional (FC-5)."
+  },
+  {
+    "id": "FC4-007",
+    "category": "T. CAMERA SIGNAL (FC-4)",
+    "intent": "One band apart (T-zone vs marked shine) is not a disagreement",
+    "input": {
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "experience": "basic",
+      "sun_exposure": "low_sun",
+      "concerns": [
+        "acne"
+      ],
+      "after_wash": "oily",
+      "after_hours": "oily_tzone",
+      "camera_oiliness": "marked"
+    },
+    "expected": {
+      "error": false,
+      "camera_disagreements": [],
+      "confidence_score": 100
+    },
+    "notes": "FC-4, Sprint 2. Camera thresholds are provisional (FC-5)."
+  },
+  {
+    "id": "FC4-008",
+    "category": "T. CAMERA SIGNAL (FC-4)",
+    "intent": "Marked redness on the photo but no reactions described: disagreement, no answer to swap",
+    "input": {
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "experience": "basic",
+      "sun_exposure": "low_sun",
+      "concerns": [
+        "acne"
+      ],
+      "after_wash": "normal",
+      "after_hours": "normal",
+      "camera_redness": "marked"
+    },
+    "expected": {
+      "error": false,
+      "camera_disagreements": [
+        "redness"
+      ],
+      "confidence_score": 85
+    },
+    "notes": "FC-4, Sprint 2. Camera thresholds are provisional (FC-5)."
+  },
+  {
+    "id": "FC4-009",
+    "category": "T. CAMERA SIGNAL (FC-4)",
+    "intent": "Marked redness agrees with a redness reaction: no disagreement, sensitivity leads",
+    "input": {
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "redness",
+      "age_group": "adult_20_27",
+      "experience": "basic",
+      "sun_exposure": "low_sun",
+      "concerns": [
+        "none"
+      ],
+      "after_wash": "normal",
+      "after_hours": "normal",
+      "camera_redness": "marked"
+    },
+    "expected": {
+      "error": false,
+      "camera_disagreements": [],
+      "top_concerns_include": [
+        "sensitivity"
+      ]
+    },
+    "notes": "FC-4, Sprint 2. Camera thresholds are provisional (FC-5)."
+  },
+  {
+    "id": "FC4-010",
+    "category": "T. CAMERA SIGNAL (FC-4)",
+    "intent": "Marked under-eye darkness from the photo surfaces dark circles",
+    "input": {
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "experience": "basic",
+      "sun_exposure": "low_sun",
+      "concerns": [
+        "none"
+      ],
+      "after_wash": "normal",
+      "after_hours": "normal",
+      "camera_dark_circles": "marked"
+    },
+    "expected": {
+      "error": false,
+      "top_concerns_include": [
+        "dark_circles"
+      ]
+    },
+    "notes": "FC-4, Sprint 2. Camera thresholds are provisional (FC-5)."
+  },
+  {
+    "id": "FC4-011",
+    "category": "T. CAMERA SIGNAL (FC-4)",
+    "intent": "Marked uneven tone from the photo surfaces pigmentation",
+    "input": {
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "experience": "basic",
+      "sun_exposure": "low_sun",
+      "concerns": [
+        "none"
+      ],
+      "after_wash": "normal",
+      "after_hours": "normal",
+      "camera_uneven_tone": "marked"
+    },
+    "expected": {
+      "error": false,
+      "top_concerns_include": [
+        "pigmentation"
+      ]
+    },
+    "notes": "FC-4, Sprint 2. Camera thresholds are provisional (FC-5)."
+  },
+  {
+    "id": "FC4-012",
+    "category": "T. CAMERA SIGNAL (FC-4)",
+    "intent": "Empty camera fields (questions only) change nothing",
+    "input": {
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "experience": "basic",
+      "sun_exposure": "low_sun",
+      "concerns": [
+        "acne"
+      ],
+      "after_wash": "oily",
+      "after_hours": "very_oily",
+      "camera_oiliness": "",
+      "camera_redness": ""
+    },
+    "expected": {
+      "error": false,
+      "skin_type": "Oily",
+      "camera_used": false,
+      "camera_disagreements": [],
+      "confidence_score": 100
+    },
+    "notes": "FC-4, Sprint 2. Camera thresholds are provisional (FC-5)."
+  },
+  {
+    "id": "FC4-013",
+    "category": "T. CAMERA SIGNAL (FC-4)",
+    "intent": "Camera never overrides the pregnancy filter or a red flag",
+    "input": {
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "experience": "basic",
+      "sun_exposure": "low_sun",
+      "concerns": [
+        "acne"
+      ],
+      "after_wash": "oily",
+      "after_hours": "very_oily",
+      "camera_redness": "marked",
+      "pregnancy": "yes"
+    },
+    "expected": {
+      "error": false,
+      "pregnancy_filter": true,
+      "pregnancy_safe": true
+    },
+    "notes": "FC-4, Sprint 2. Camera thresholds are provisional (FC-5)."
   }
 ]

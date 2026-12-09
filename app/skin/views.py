@@ -220,6 +220,8 @@ def _consent_error(request):
 RAW_INPUT_FIELDS = (
     "after_wash", "after_hours", "pores", "flaky", "reaction", "experience", "age_group", "sun_exposure",
     "mark_tendency", "pregnancy", "concerns", "skin_goals", "plain_text_input", "sleep",
+    # FC-4: the camera bands (never the photo) so a saved routine regenerates the same way.
+    "camera_oiliness", "camera_redness", "camera_dark_circles", "camera_uneven_tone",
 )
 RAW_INPUT_MAX_FIELDS = len(RAW_INPUT_FIELDS)
 RAW_INPUT_MAX_VALUES = 12

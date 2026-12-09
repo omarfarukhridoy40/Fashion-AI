@@ -13,7 +13,7 @@ from django.db.models import Model
 from rest_framework import serializers
 
 from skin.goals import get_goal_choices
-from skin.logic import PLAIN_TEXT_MAX_CHARS
+from skin.logic import CAMERA_BANDS, PLAIN_TEXT_MAX_CHARS
 
 QUIZ_CHOICES = {
     "after_wash": ("tight", "normal", "oily"),
@@ -36,7 +36,8 @@ MAX_LIST_ITEMS = 12
 
 class AnalyzeRequestSerializer(serializers.Serializer):
     after_wash = serializers.ChoiceField(QUIZ_CHOICES["after_wash"])
-    after_hours = serializers.ChoiceField(QUIZ_CHOICES["after_hours"])
+    # Required unless camera_oiliness is sent (camera + 3 questions mode, FC-4).
+    after_hours = serializers.ChoiceField(QUIZ_CHOICES["after_hours"], required=False)
     pores = serializers.ChoiceField(QUIZ_CHOICES["pores"], required=False)
     flaky = serializers.ChoiceField(QUIZ_CHOICES["flaky"], required=False)
     reaction = serializers.ChoiceField(QUIZ_CHOICES["reaction"], required=False)
@@ -52,6 +53,11 @@ class AnalyzeRequestSerializer(serializers.Serializer):
         child=serializers.CharField(max_length=50), required=False, max_length=MAX_LIST_ITEMS,
     )
     plain_text_input = serializers.CharField(required=False, allow_blank=True, max_length=PLAIN_TEXT_MAX_CHARS, trim_whitespace=False)
+    # FC-4: bands from POST /api/v1/skin/camera/ (form_fields), passed back here.
+    camera_oiliness = serializers.ChoiceField(CAMERA_BANDS, required=False)
+    camera_redness = serializers.ChoiceField(CAMERA_BANDS, required=False)
+    camera_dark_circles = serializers.ChoiceField(CAMERA_BANDS, required=False)
+    camera_uneven_tone = serializers.ChoiceField(CAMERA_BANDS, required=False)
     consent = serializers.BooleanField(
         help_text="S-10: the user agreed that their answers may be used to suggest a routine. Must be true.",
     )
@@ -59,6 +65,11 @@ class AnalyzeRequestSerializer(serializers.Serializer):
         required=False, default=False,
         help_text="Signed-in users only: store these answers as the user's skin profile.",
     )
+
+    def validate(self, attrs):
+        if not attrs.get("after_hours") and not attrs.get("camera_oiliness"):
+            raise serializers.ValidationError({"after_hours": ["This field is required unless camera_oiliness is sent."]})
+        return attrs
 
     def validate_consent(self, value):
         if value is not True:
