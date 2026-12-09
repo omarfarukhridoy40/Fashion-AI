@@ -38,6 +38,21 @@ class ConsentTest(SeededTestCase):
         self.assertTemplateUsed(response, "skin_profile/skin_form.html")
         self.assertFalse(UserSkinProfile.objects.exists())
 
+    def test_only_yes_counts_as_consent(self):
+        for value in ("no", "on", "true", ""):
+            with self.subTest(value=value):
+                response = Client().post(reverse("confirm_result"), dict(ANSWERS, consent=value))
+                self.assertTemplateUsed(response, "skin_profile/skin_form.html")
+        self.assertFalse(UserSkinProfile.objects.exists())
+
+    def test_logged_in_post_without_consent_keeps_the_saved_profile(self):
+        client = Client()
+        client.force_login(make_user())
+        client.post(reverse("confirm_result"), with_consent(ANSWERS))
+        saved = UserSkinProfile.objects.get()
+        client.post(reverse("confirm_result"), dict(ANSWERS, after_hours="very_oily"))
+        self.assertEqual(UserSkinProfile.objects.get().updated_at, saved.updated_at)
+
     def test_consent_is_stored_with_version_and_time(self):
         before = timezone.now()
         Client().post(reverse("confirm_result"), with_consent(dict(ANSWERS, confirmed="true")))
@@ -87,6 +102,17 @@ class DeleteMyDataTest(SeededTestCase):
 
     def test_dashboard_offers_the_button(self):
         self.assertContains(self.client.get(reverse("dashboard")), 'data-testid="delete-my-data"')
+
+    def test_login_claims_a_logged_out_analysis_so_delete_reaches_it(self):
+        user = make_user("second@example.com")
+        client = Client()
+        client.post(reverse("confirm_result"), with_consent(ANSWERS))
+        self.assertTrue(UserSkinProfile.objects.filter(linked_user__isnull=True).exists())
+        client.post(reverse("login"), {"email": "second@example.com", "password": "x-Pass-123456"})
+        self.assertTrue(UserSkinProfile.objects.filter(linked_user=user).exists())
+        client.post(reverse("delete_my_data"))
+        self.assertFalse(UserSkinProfile.objects.filter(linked_user=user).exists())
+        self.assertEqual(UserSkinProfile.objects.filter(linked_user__isnull=True).count(), 0)
 
     def test_deleting_the_account_deletes_the_profile(self):
         self.user.delete()

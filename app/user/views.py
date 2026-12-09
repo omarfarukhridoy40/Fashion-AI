@@ -12,9 +12,9 @@ from skin.models import UserSkinProfile
 
 def _claim_anonymous_skin_profile(request, user):
     """
-    Attach an anonymous skin profile (analysed while logged out) to a freshly
-    registered account, so the user's pre-signup analysis — including its
-    raw_input — survives and shows on their dashboard.
+    Attach an anonymous skin profile (analysed while logged out) to an account
+    on register or login, so the analysis — including its raw_input — survives,
+    shows on the dashboard and is covered by "Delete my data" (S-10).
 
     Anonymous profiles are written by the skin app with linked_user=None and
     session_key set to the browsing session's key. We re-key the single matching
@@ -82,6 +82,11 @@ def login_view(request):
         form = UserLoginForm(request.POST)
         if form.is_valid():
             user = form.get_user()
+            # S-10 review: claim a logged-out analysis BEFORE login() cycles the
+            # session key, so it joins the account (and "Delete my data" reaches
+            # it). An account that already has a profile keeps its own; the
+            # anonymous row is then purged after 90 days.
+            _claim_anonymous_skin_profile(request, user)
             login(request, user)
             messages.success(request, "You have successfully logged in.")
             return redirect("dashboard")
