@@ -50,8 +50,13 @@
   };
 
   // A pixel counts as shine (a specular highlight) when it is much lighter than
-  // its region and nearly colourless.
-  var SHINE = { min_l: 75, delta_l: 18, max_chroma: 15 };
+  // its own region and nearly colourless. The floor is low on purpose: on brown
+  // skin (region L* around 35-60) highlights rarely reach the L* 75+ of lighter
+  // skin, and an absolute floor there would under-report oiliness.
+  var SHINE = { min_l: 55, delta_l: 15, max_chroma: 15 };
+
+  // The whole face must be inside the frame, with this margin (fraction of the frame).
+  var FRAME_MARGIN = 0.02;
 
   // MediaPipe Face Landmarker (478-point mesh) indices around each region. The
   // polygon is the convex hull of these points, so their order does not matter.
@@ -186,18 +191,29 @@
   function degrees(rad) { return rad * 180 / Math.PI; }
   function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
 
+  /** An angle folded into (-90, 90]: a model whose axes are flipped 180 degrees still reads as frontal. */
+  function foldAngle(a) {
+    if (a > 90) return a - 180;
+    if (a <= -90) return a + 180;
+    return a;
+  }
+
   /** yaw/pitch/roll in degrees from MediaPipe's 4x4 column-major face transformation matrix. */
   function poseFromMatrix(m) {
     var r00 = m[0], r10 = m[1], r20 = m[2], r21 = m[6], r22 = m[10];
     return {
       yaw: degrees(Math.atan2(-r20, Math.sqrt(r21 * r21 + r22 * r22))),
-      pitch: degrees(Math.atan2(r21, r22)),
-      roll: degrees(Math.atan2(r10, r00))
+      pitch: foldAngle(degrees(Math.atan2(r21, r22))),
+      roll: foldAngle(degrees(Math.atan2(r10, r00)))
     };
   }
 
-  /** Rough yaw/pitch/roll in degrees from landmarks (fallback when there is no matrix). */
-  function poseFromLandmarks(landmarks) {
+  /**
+   * Rough yaw/pitch/roll in degrees from landmarks (fallback when there is no
+   * matrix). `aspect` is frame width / height, so roll is measured in pixels.
+   */
+  function poseFromLandmarks(landmarks, aspect) {
+    aspect = aspect || 1;
     var l = landmarks[POINTS.faceLeft], r = landmarks[POINTS.faceRight];
     var top = landmarks[POINTS.top], chin = landmarks[POINTS.chin], nose = landmarks[POINTS.noseTip];
     var er = landmarks[POINTS.eyeRight], el = landmarks[POINTS.eyeLeft];
@@ -206,8 +222,14 @@
     return {
       yaw: degrees(Math.asin(clamp(2 * across - 1, -1, 1))),
       pitch: degrees(Math.asin(clamp((down - 0.58) * 2.5, -1, 1))),
-      roll: degrees(Math.atan2(el.y - er.y, el.x - er.x))
+      roll: degrees(Math.atan2(el.y - er.y, (el.x - er.x) * aspect))
     };
+  }
+
+  /** True when every landmark is inside the frame with FRAME_MARGIN to spare. */
+  function faceInFrame(landmarks) {
+    var lo = FRAME_MARGIN, hi = 1 - FRAME_MARGIN;
+    return landmarks.every(function (p) { return p.x >= lo && p.x <= hi && p.y >= lo && p.y <= hi; });
   }
 
   function faceWidthRatio(landmarks) {
@@ -229,7 +251,7 @@
   /** Quality numbers for a frame: brightness, sharpness, pose and face size. */
   function measureQuality(image, landmarks, matrix) {
     var box = faceBox(landmarks, image.width, image.height);
-    var pose = matrix ? poseFromMatrix(matrix) : poseFromLandmarks(landmarks);
+    var pose = matrix ? poseFromMatrix(matrix) : poseFromLandmarks(landmarks, image.width / image.height);
     return {
       brightness: clamp(meanBrightness(image, box), 0, 255),
       sharpness: clamp(laplacianVariance(image, box), 0, 100000),
@@ -315,6 +337,7 @@
     QUALITY_LIMITS: QUALITY_LIMITS,
     QUALITY_MESSAGES: QUALITY_MESSAGES,
     REGION_LANDMARKS: REGION_LANDMARKS,
+    SHINE: SHINE,
     rgbToLab: rgbToLab,
     luma: luma,
     convexHull: convexHull,
@@ -326,6 +349,7 @@
     poseFromMatrix: poseFromMatrix,
     poseFromLandmarks: poseFromLandmarks,
     faceWidthRatio: faceWidthRatio,
+    faceInFrame: faceInFrame,
     qualityProblems: qualityProblems,
     measureQuality: measureQuality,
     regionStats: regionStats,

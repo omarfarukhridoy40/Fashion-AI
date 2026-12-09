@@ -1,7 +1,9 @@
 """FC-1: the start screen and camera check on the questionnaire page."""
 
 import re
+from pathlib import Path
 
+from django.conf import settings
 from django.contrib.staticfiles import finders
 from django.test import Client
 from django.urls import reverse
@@ -12,6 +14,16 @@ from skin.tests.helpers import SeededTestCase, with_consent
 class CapturePageTests(SeededTestCase):
     def setUp(self):
         self.html = Client().get(reverse("skin_form")).content.decode()
+
+    def test_retake_back_to_start_and_keyboard_upload(self):
+        self.assertIn('id="camRetake"', self.html)
+        self.assertIn('onclick="backToStart()"', self.html)
+        self.assertIn("Object.prototype.hasOwnProperty.call(MODE_STEPS, mode)", self.html)
+        self.assertNotIn(".cam-upload input{display:none}", self.html)
+        js = (Path(settings.BASE_DIR) / "static" / "skin" / "camera" / "capture.js").read_text(encoding="utf-8")
+        # stop() bumps the generation, so a start still waiting for the camera gives up and stops the tracks.
+        self.assertIn("generation++", js)
+        self.assertIn('addEventListener("pagehide", stop)', js)
 
     def test_three_modes_with_both_recommended(self):
         self.assertIn('data-testid="mode-screen"', self.html)

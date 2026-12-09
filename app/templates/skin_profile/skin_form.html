@@ -166,10 +166,10 @@ body::before{
 .cam-hint[data-state=ok]{color:var(--sage)}
 .cam-actions{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:8px 0}
 .cam-upload{font-size:13px;color:var(--rose);cursor:pointer;text-decoration:underline}
-.cam-upload input{display:none}
+.cam-upload input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.cam-upload:focus-within{outline:2px solid var(--rose);outline-offset:3px}
 .cam-privacy{font-size:12px;color:var(--muted);margin-top:10px}
-.cam-skip{display:none}
-.cam-skip.show{display:inline-flex}
+.cam-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
 
 @media(max-width:480px){
   .card{padding:24px 20px}
@@ -229,22 +229,26 @@ body::before{
           <li>Hold the phone at arm's length and look straight at it.</li>
         </ul>
         <div class="cam-frame">
-          <video id="camVideo" playsinline muted></video>
-          <canvas id="camOverlay"></canvas>
+          <video id="camVideo" playsinline muted aria-hidden="true"></video>
+          <canvas id="camOverlay" aria-hidden="true"></canvas>
           <div class="cam-badge">No makeup · good light · look straight</div>
         </div>
         <p id="camHint" class="cam-hint" aria-live="polite"></p>
         <div class="cam-actions">
           <button type="button" class="btn-next" id="camShoot" disabled>Take photo</button>
-          <label class="cam-upload">or upload a photo<input type="file" id="camUpload" accept="image/*"></label>
+          <label class="cam-upload" style="position:relative">or upload a photo<input type="file" id="camUpload" accept="image/*"></label>
         </div>
-        <div id="camDone" style="display:none" data-testid="camera-result">
+        <div id="camDone" style="display:none" data-testid="camera-result" tabindex="-1" role="status">
           <div class="sub-label">What the camera saw</div>
           <ul id="camResult"></ul>
           <p class="step-hint">These are rough readings from one photo. Redness is harder to see on brown skin, so we weigh it carefully. You can still answer the questions your own way.</p>
+          <button type="button" class="btn-back" id="camRetake">Take it again</button>
         </div>
         <p class="cam-privacy" data-testid="camera-privacy">Your photo stays on your phone. We only send a few numbers, like how shiny your forehead is. Nothing is saved from the photo.</p>
-        <button type="button" class="btn-back cam-skip" id="camSkip" onclick="setMode('quiz')">Answer questions instead →</button>
+        <div class="cam-links">
+          <button type="button" class="btn-back" id="camSkip" onclick="setMode('quiz')">Answer questions instead →</button>
+          <button type="button" class="btn-back" id="changeStart" onclick="backToStart()">Change how I start</button>
+        </div>
       </div>
 
       <!-- ═══ STEP 1 — After Wash ═══ -->
@@ -505,7 +509,7 @@ function showStep(i){
 }
 
 function setMode(mode){
-  if(!MODE_STEPS[mode]) return;
+  if(!Object.prototype.hasOwnProperty.call(MODE_STEPS, mode)) return;
   document.getElementById('captureMode').value = mode;
   if(mode === 'quiz'){
     // No camera: no camera readings either.
@@ -517,6 +521,13 @@ function setMode(mode){
   document.getElementById('progWrap').style.display = '';
   document.getElementById('errMsg').classList.remove('show');
   showStep(0);
+}
+
+function backToStart(){
+  if(window.FaceCapture) FaceCapture.stop();
+  document.getElementById('form').style.display = 'none';
+  document.getElementById('progWrap').style.display = 'none';
+  document.getElementById('modeScreen').style.display = '';
 }
 
 document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
@@ -550,7 +561,7 @@ function next(){
   if(!validate()){
     if(cameraStepActive()){
       errEl.textContent = 'Take a photo first, or tap “Answer questions instead”.';
-      document.getElementById('camSkip').classList.add('show');
+      document.getElementById('camSkip').focus();
     } else {
       errEl.textContent = 'Please make a selection to continue.';
     }

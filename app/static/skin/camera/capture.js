@@ -18,13 +18,18 @@
   var MP_BUNDLE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@" + MP_VERSION + "/vision_bundle.mjs";
   var MP_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@" + MP_VERSION + "/wasm";
   var MODEL = "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
-  var PREVIEW_WIDTH = 320;   // live quality checks run on a small frame
-  var MEASURE_WIDTH = 640;   // the measured frame
+  // One frame width for the live check and the shot, so the sharpness limit means the same in both.
+  var FRAME_WIDTH = 480;
+  var MAX_UPLOAD_BYTES = 15 * 1024 * 1024;
 
   var SIGNAL_LABELS = { oiliness: "Shine", redness: "Redness", dark_circles: "Under-eye darkness", uneven_tone: "Uneven tone" };
   var BAND_LABELS = { none: "not seen", mild: "a little", marked: "clearly" };
+  var OUT_OF_FRAME = "Move so your whole face is inside the oval.";
 
-  var landmarker = null, mode = null, stream = null, timer = null, busy = false, done = false;
+  var landmarkerPromise = null, landmarker = null, mode = null;
+  var stream = null, timer = null, busy = false, done = false;
+  var generation = 0;   // bumped by stop(): a start() still in flight then gives up
+  var lastHint = "";
   var work = document.createElement("canvas");
 
   function $(id) { return document.getElementById(id); }
@@ -32,50 +37,60 @@
 
   function hint(text, state) {
     var el = $("camHint");
-    if (!el) return;
+    if (!el || text === lastHint) return;   // aria-live: announce changes only
+    lastHint = text;
     el.textContent = text;
     el.dataset.state = state || "";
   }
 
-  function grab(source, width) {
+  function setShootEnabled(on) {
+    var b = $("camShoot");
+    if (b) b.disabled = !on;
+  }
+
+  function grab(source) {
     var sw = source.videoWidth || source.width, sh = source.videoHeight || source.height;
     if (!sw || !sh) return null;
-    var scale = Math.min(1, width / sw);
-    work.width = Math.round(sw * scale);
-    work.height = Math.round(sh * scale);
+    var scale = Math.min(1, FRAME_WIDTH / sw);
+    var w = Math.round(sw * scale), h = Math.round(sh * scale);
+    if (work.width !== w || work.height !== h) { work.width = w; work.height = h; }
     var ctx = work.getContext("2d", { willReadFrequently: true });
-    ctx.drawImage(source, 0, 0, work.width, work.height);
-    return ctx.getImageData(0, 0, work.width, work.height);
+    ctx.drawImage(source, 0, 0, w, h);
+    return ctx.getImageData(0, 0, w, h);
   }
 
   function wipe() {
     // Leave no pixels behind once we are done with a frame or picture.
     work.getContext("2d").clearRect(0, 0, work.width, work.height);
-    work.width = work.height = 1;
   }
 
   function loadLandmarker() {
-    if (landmarker) return Promise.resolve(landmarker);
-    return import(MP_BUNDLE).then(function (vision) {
-      return vision.FilesetResolver.forVisionTasks(MP_WASM).then(function (fileset) {
-        return vision.FaceLandmarker.createFromOptions(fileset, {
-          baseOptions: { modelAssetPath: MODEL },
-          runningMode: "VIDEO",
-          numFaces: 1,
-          outputFacialTransformationMatrixes: true
+    if (!landmarkerPromise) {
+      landmarkerPromise = import(MP_BUNDLE).then(function (vision) {
+        return vision.FilesetResolver.forVisionTasks(MP_WASM).then(function (fileset) {
+          return vision.FaceLandmarker.createFromOptions(fileset, {
+            baseOptions: { modelAssetPath: MODEL },
+            runningMode: "VIDEO",
+            numFaces: 1,
+            outputFacialTransformationMatrixes: true
+          });
         });
+      }).then(function (lm) {
+        landmarker = lm;
+        mode = "VIDEO";
+        return lm;
+      }, function (error) {
+        landmarkerPromise = null;  // allow a retry later
+        throw error;
       });
-    }).then(function (lm) {
-      landmarker = lm;
-      mode = "VIDEO";
-      return lm;
-    });
+    }
+    return landmarkerPromise;
   }
 
   function setMode(wanted) {
     if (mode === wanted) return Promise.resolve();
     mode = wanted;
-    return landmarker.setOptions({ runningMode: wanted });
+    return Promise.resolve(landmarker.setOptions({ runningMode: wanted }));
   }
 
   function firstFace(result) {
@@ -87,9 +102,11 @@
   function drawOverlay(ok) {
     var canvas = $("camOverlay");
     if (!canvas) return;
+    if (canvas.width !== canvas.clientWidth || canvas.height !== canvas.clientHeight) {
+      canvas.width = canvas.clientWidth;
+      canvas.height = canvas.clientHeight;
+    }
     var ctx = canvas.getContext("2d");
-    canvas.width = canvas.clientWidth;
-    canvas.height = canvas.clientHeight;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.lineWidth = 4;
     ctx.strokeStyle = ok ? "#3f7d58" : "#c98a2b";
@@ -98,29 +115,36 @@
     ctx.stroke();
   }
 
+  /** {quality, problems, message} for one frame; message is null when the shot is usable. */
   function check(image, face) {
     var quality = M.measureQuality(image, face.landmarks, face.matrix);
-    return { quality: quality, problems: M.qualityProblems(quality) };
+    var problems = M.qualityProblems(quality);
+    var message = problems.length ? M.QUALITY_MESSAGES[problems[0]] : (M.faceInFrame(face.landmarks) ? null : OUT_OF_FRAME);
+    return { quality: quality, problems: problems, message: message };
   }
 
   function tick() {
     var video = $("camVideo");
-    if (!landmarker || !video || video.readyState < 2 || busy || done) return;
-    var face = firstFace(landmarker.detectForVideo(video, performance.now()));
+    if (!landmarker || !stream || !video || video.readyState < 2 || busy || done) return;
+    var face;
+    try {
+      face = firstFace(landmarker.detectForVideo(video, performance.now()));
+    } catch (e) {
+      return;
+    }
     if (!face) {
       drawOverlay(false);
       hint("Put your whole face inside the oval.", "warn");
-      $("camShoot").disabled = true;
+      setShootEnabled(false);
       return;
     }
-    var image = grab(video, PREVIEW_WIDTH);
+    var image = grab(video);
     if (!image) return;
     var result = check(image, face);
     wipe();
-    var ok = !result.problems.length;
-    drawOverlay(ok);
-    hint(ok ? "Looks good. Hold still and tap “Take photo”." : M.QUALITY_MESSAGES[result.problems[0]], ok ? "ok" : "warn");
-    $("camShoot").disabled = !ok;
+    drawOverlay(!result.message);
+    hint(result.message || "Looks good. Hold still and tap “Take photo”.", result.message ? "warn" : "ok");
+    setShootEnabled(!result.message);
   }
 
   function csrfToken() {
@@ -151,23 +175,26 @@
 
   function measureAndSend(image, face) {
     var result = check(image, face);
-    if (result.problems.length) {
-      hint(M.QUALITY_MESSAGES[result.problems[0]], "warn");
+    if (result.message) {
+      hint(result.message, "warn");
       return Promise.resolve();
     }
     var measurements = M.measureFace(image, M.regionPolygons(face.landmarks, image.width, image.height), 1);
     if (!measurements) {
-      hint("Part of your face is out of the picture. Please try again.", "warn");
+      hint(OUT_OF_FRAME, "warn");
       return Promise.resolve();
     }
     return send(M.buildPayload(measurements, result.quality));
   }
 
-  function showResult(body) {
-    Object.keys(body.form_fields).forEach(function (name) {
-      var input = document.querySelector('input[type=hidden][name="' + name + '"]');
-      if (input) input.value = body.form_fields[name];
+  function setCameraFields(fields) {
+    document.querySelectorAll('input[type=hidden][name^="camera_"]').forEach(function (input) {
+      input.value = fields[input.name] || "";
     });
+  }
+
+  function showResult(body) {
+    setCameraFields(body.form_fields);
     var list = $("camResult");
     list.innerHTML = "";
     Object.keys(SIGNAL_LABELS).forEach(function (key) {
@@ -178,35 +205,53 @@
     });
     $("camDone").style.display = "";
     done = true;
-    hint("Done. Your photo was not sent or saved, only these readings.", "ok");
     stop();
+    hint("Done. Your photo was not sent or saved, only these readings.", "ok");
+    $("camDone").focus();
   }
 
   function shoot() {
     var video = $("camVideo");
-    if (busy || !landmarker || !video) return;
+    if (busy || done || !landmarker || !stream || !video || video.readyState < 2) return;
     busy = true;
-    var face = firstFace(landmarker.detectForVideo(video, performance.now()));
-    var image = face ? grab(video, MEASURE_WIDTH) : null;
-    wipe();
-    var pending = face && image ? measureAndSend(image, face) : Promise.resolve(hint("We couldn't find your face. Try again.", "warn"));
-    pending.then(function () { busy = false; });
+    var pending;
+    try {
+      var face = firstFace(landmarker.detectForVideo(video, performance.now()));
+      var image = face ? grab(video) : null;
+      wipe();
+      if (face && image) {
+        pending = measureAndSend(image, face);
+      } else {
+        hint("We couldn't find your face. Try again.", "warn");
+        pending = Promise.resolve();
+      }
+    } catch (e) {
+      hint("Something went wrong. Please try again.", "warn");
+      pending = Promise.resolve();
+    }
+    pending.then(function () { busy = false; }, function () { busy = false; });
   }
 
   function upload(event) {
     var file = event.target.files && event.target.files[0];
     event.target.value = "";  // forget the file; it is never submitted
     if (!file || busy) return;
+    if (file.size > MAX_UPLOAD_BYTES) {
+      hint("That photo is too large. Please pick a smaller one.", "warn");
+      return;
+    }
     busy = true;
     hint("Reading the photo on your phone…", "");
     var bitmap = null;
-    loadLandmarker().then(function () {
-      return createImageBitmap(file);
+    loadLandmarker().then(null, function () {
+      throw new Error("unavailable");
+    }).then(function () {
+      return createImageBitmap(file, { imageOrientation: "from-image" });
     }).then(function (bmp) {
       bitmap = bmp;
       return setMode("IMAGE");
     }).then(function () {
-      var image = grab(bitmap, MEASURE_WIDTH);
+      var image = grab(bitmap);
       var face = image ? firstFace(landmarker.detect(work)) : null;
       wipe();
       if (bitmap.close) bitmap.close();
@@ -215,42 +260,66 @@
         return null;
       }
       return measureAndSend(image, face);
+    }).catch(function (error) {
+      if (error && error.message === "unavailable") unavailable();
+      else hint("That photo couldn't be read. Try another one.", "warn");
+    }).then(function () {
+      return landmarker ? setMode("VIDEO") : null;
     }).catch(function () {
-      hint("That photo couldn't be read. Try another one.", "warn");
+      // the next live start sets the mode again
     }).then(function () {
       busy = false;
-      if (landmarker && !done) setMode("VIDEO");
     });
   }
 
   function unavailable() {
     hint("The camera check isn't available right now. Please answer the questions instead.", "warn");
-    var alt = $("camSkip");
-    if (alt) alt.classList.add("show");
+  }
+
+  function stopTracks(s) {
+    if (s) s.getTracks().forEach(function (track) { track.stop(); });
   }
 
   function start() {
-    if (done || stream || !root() || !M) return;
+    if (done || stream || !root()) return;
+    if (!M) { unavailable(); return; }
+    var mine = ++generation;
     hint("Loading the face check…", "");
-    var canStream = navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.isSecureContext;
-    var ready = loadLandmarker();
+    setShootEnabled(false);
+
+    var canStream = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.isSecureContext);
+    var modelReady = loadLandmarker();
+
     if (!canStream) {
-      ready.then(function () {
-        hint("Live camera isn't available here. Upload a photo instead.", "warn");
-      }, unavailable);
+      modelReady.then(function () {
+        if (mine === generation) hint("Live camera isn't available here. Upload a photo instead.", "warn");
+      }, function () {
+        if (mine === generation) unavailable();
+      });
       return;
     }
-    Promise.all([ready, navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 1280 } }, audio: false })])
-      .then(function (results) {
-        stream = results[1];
+
+    // The camera and the model start separately, so each failure gets its own message.
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 1280 } }, audio: false })
+      .then(function (s) {
+        if (mine !== generation) { stopTracks(s); return null; }   // left the step meanwhile
+        stream = s;
         var video = $("camVideo");
-        video.srcObject = stream;
-        return video.play();
-      })
-      .then(function () { return setMode("VIDEO"); })
-      .then(function () { timer = setInterval(tick, 250); })
-      .catch(function (error) {
-        if (!landmarker) return unavailable();
+        video.srcObject = s;
+        return video.play().then(function () { return modelReady; }).then(function () {
+          if (mine !== generation) return null;
+          return setMode("VIDEO").then(function () {
+            if (mine !== generation) return;
+            if (timer) clearInterval(timer);
+            timer = setInterval(tick, 250);
+          });
+        }, function () {
+          if (mine !== generation) return;
+          stop();
+          unavailable();
+        });
+      }, function (error) {
+        if (mine !== generation) return;
         hint(error && error.name === "NotAllowedError"
           ? "Camera permission was refused. You can upload a photo instead."
           : "The camera couldn't start. You can upload a photo instead.", "warn");
@@ -258,13 +327,25 @@
   }
 
   function stop() {
+    generation++;
     if (timer) clearInterval(timer);
     timer = null;
-    if (stream) stream.getTracks().forEach(function (track) { track.stop(); });
+    stopTracks(stream);
     stream = null;
     var video = $("camVideo");
     if (video) video.srcObject = null;
+    setShootEnabled(false);
     drawOverlay(done);
+  }
+
+  /** Take the check again: forget the readings and restart the camera. */
+  function retake() {
+    done = false;
+    setCameraFields({});
+    $("camDone").style.display = "none";
+    $("camResult").innerHTML = "";
+    lastHint = "";
+    start();
   }
 
   function hasResult() { return done; }
@@ -273,7 +354,14 @@
     if (!root()) return;
     $("camShoot").addEventListener("click", shoot);
     $("camUpload").addEventListener("change", upload);
+    var again = $("camRetake");
+    if (again) again.addEventListener("click", retake);
+  });
+  // Never leave the camera on behind the user's back.
+  window.addEventListener("pagehide", stop);
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden && stream) stop();
   });
 
-  window.FaceCapture = { start: start, stop: stop, hasResult: hasResult };
+  window.FaceCapture = { start: start, stop: stop, retake: retake, hasResult: hasResult };
 })();

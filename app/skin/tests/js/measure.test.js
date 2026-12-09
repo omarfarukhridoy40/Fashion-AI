@@ -194,6 +194,51 @@ test("regionPolygons maps normalised landmarks to pixels", () => {
   assert.ok(M.pointInPolygon(80, 15, forehead));
 });
 
+test("pose from the matrix: pitch, composed rotations, scale and a flipped model", () => {
+  const rad = (d) => d * Math.PI / 180;
+  function matrix(yaw, pitch, roll, scale) {
+    // R = Rz(roll) * Ry(yaw) * Rx(pitch), stored column-major, uniformly scaled.
+    const [cy, sy, cp, sp, cr, sr] = [Math.cos(rad(yaw)), Math.sin(rad(yaw)), Math.cos(rad(pitch)), Math.sin(rad(pitch)),
+      Math.cos(rad(roll)), Math.sin(rad(roll))];
+    const R = [
+      [cr * cy, cr * sy * sp - sr * cp, cr * sy * cp + sr * sp],
+      [sr * cy, sr * sy * sp + cr * cp, sr * sy * cp - cr * sp],
+      [-sy, cy * sp, cy * cp]
+    ];
+    const m = new Array(16).fill(0);
+    for (let c = 0; c < 3; c++) for (let r = 0; r < 3; r++) m[c * 4 + r] = R[r][c] * scale;
+    m[12] = 3; m[13] = -2; m[14] = -40; m[15] = 1;
+    return m;
+  }
+  const pose = M.poseFromMatrix(matrix(10, -8, 5, 3.5));
+  close(pose.yaw, 10, 1e-6); close(pose.pitch, -8, 1e-6); close(pose.roll, 5, 1e-6);
+  // A model whose axes are flipped by 180 degrees about X still reads as frontal.
+  const flipped = M.poseFromMatrix(matrix(0, 180, 0, 1));
+  close(Math.abs(flipped.pitch), 0, 1e-6);
+});
+
+test("roll from landmarks uses pixel geometry", () => {
+  const lm = frontalLandmarks();
+  lm[263] = { x: 0.6, y: 0.4 + 0.2 * 0.75 * Math.tan(10 * Math.PI / 180) };
+  close(M.poseFromLandmarks(lm, 0.75).roll, 10, 1e-6);
+});
+
+test("face must be fully inside the frame", () => {
+  assert.ok(M.faceInFrame(frontalLandmarks()));
+  const cut = frontalLandmarks();
+  cut[152] = { x: 0.5, y: 0.995 };
+  assert.ok(!M.faceInFrame(cut));
+});
+
+test("shine is found on brown skin too", () => {
+  // Base around L* 35; 1 pixel in 20 is a soft highlight around L* 72 (well below the old L* 75 floor).
+  const base = [110, 70, 50], highlight = [185, 172, 166];
+  const baseL = M.rgbToLab(...base)[0], highL = M.rgbToLab(...highlight)[0];
+  assert.ok(baseL < 40 && highL < 75 && highL > 60, `${baseL} ${highL}`);
+  const img = makeImage(40, 40, (x, y) => ((y * 40 + x) % 20 === 0 ? highlight : base));
+  close(M.regionStats(img, [square(0, 0, 40, 40)]).shine_fraction, 0.05, 0.001);
+});
+
 test("buildPayload carries the version and rounded quality", () => {
   const payload = M.buildPayload({ tzone_shine_fraction: 0.01 }, { brightness: 140.123456 });
   assert.equal(payload.version, M.MEASUREMENT_VERSION);
