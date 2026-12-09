@@ -2,7 +2,7 @@ from django.conf import settings
 from django.urls import path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
-from . import views
+from . import fashion_views, views
 
 urlpatterns = [
     path("auth/token/", views.TokenView.as_view(), name="api_token"),
@@ -13,6 +13,8 @@ urlpatterns = [
     path("me/profile/consent/", views.ProfileConsentView.as_view(), name="api_me_profile_consent"),
     # CAM-1: aggregate questionnaire drop-off counts (no personal data).
     path("metrics/quiz-step/", views.QuizStepView.as_view(), name="api_quiz_step"),
+    # FA-1: the Fashion pillar.
+    path("fashion/", fashion_views.FashionIndexView.as_view(), name="api_fashion_index"),
 ]
 
 # Security review M1: schema and Swagger page only where the owner turned docs on

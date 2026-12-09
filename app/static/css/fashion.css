@@ -1,0 +1,7 @@
+/* FA-1: Fashion pages. Main-shell design language: dashboard.css cards plus these. */
+.fashion-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+@media (min-width: 768px) { .fashion-grid { grid-template-columns: repeat(2, 1fr); } }

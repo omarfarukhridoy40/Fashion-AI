@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 17:43+0000\n"
+"POT-Creation-Date: 2026-12-09 18:16+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -59,6 +59,40 @@ msgstr "অজানা ধাপ।"
 
 msgid "consent must be true."
 msgstr "consent অবশ্যই true হতে হবে।"
+
+msgid "Your style profile"
+msgstr "আপনার স্টাইল প্রোফাইল"
+
+msgid ""
+"Body shape from your measurements or a picture, and the colours that suit "
+"your skin tone."
+msgstr "আপনার মাপ বা ছবি থেকে শরীরের গড়ন, আর আপনার গায়ের রঙে মানায় এমন রং।"
+
+msgid "Needs Planner"
+msgstr "প্রয়োজনের পরিকল্পনা"
+
+msgid ""
+"Buy less, buy right: tick what you own and see the next three things worth "
+"buying this season."
+msgstr ""
+"কম কিনুন, ঠিকটা কিনুন: আপনার যা আছে তাতে টিক দিন, আর দেখুন এই মৌসুমে পরের "
+"কোন তিনটি জিনিস কেনা সবচেয়ে কাজের।"
+
+msgid "Suit Studio"
+msgstr "স্যুট স্টুডিও"
+
+msgid ""
+"Design a suit for your shape, skin tone and budget, then print a sheet for "
+"your tailor."
+msgstr ""
+"আপনার গড়ন, গায়ের রং আর বাজেট অনুযায়ী স্যুট ডিজাইন করুন, তারপর দর্জির জন্য"
+" একটি শিট প্রিন্ট করুন।"
+
+msgid "Shoes guide"
+msgstr "জুতার গাইড"
+
+msgid "Which shoes go with what, formal and casual, for your budget."
+msgstr "আপনার বাজেটে কোন জুতা কিসের সাথে মানায় — ফরমাল ও ক্যাজুয়াল।"
 
 msgid "The photo is too dark. Face a window or a bright light and try again."
 msgstr ""
@@ -1524,7 +1558,6 @@ msgstr "ত্বকের প্রতিক্রিয়াশীলতা"
 msgid "steroid cream"
 msgstr "স্টেরয়েড ক্রিম"
 
-#| msgid "steroid cream"
 msgid "steroid krim"
 msgstr "steroid krim"
 
@@ -2043,11 +2076,23 @@ msgstr ""
 msgid "Analyze My Skin"
 msgstr "আমার ত্বক বিশ্লেষণ করুন"
 
-msgid "Coming Soon"
-msgstr "শীঘ্রই আসছে"
-
 msgid "Fashion AI"
 msgstr "Fashion AI"
+
+msgid "Your Style"
+msgstr "আপনার স্টাইল"
+
+msgid ""
+"Body shape, colours for your skin tone, a buy-less needs planner and a Suit "
+"Studio."
+msgstr ""
+"শরীরের গড়ন, গায়ের রঙে মানানো রং, কম কেনার পরিকল্পনা, আর স্যুট স্টুডিও।"
+
+msgid "Open Fashion"
+msgstr "ফ্যাশন খুলুন"
+
+msgid "Coming Soon"
+msgstr "শীঘ্রই আসছে"
 
 msgid "Outfit Recommendation"
 msgstr "পোশাকের পরামর্শ"
@@ -2074,6 +2119,25 @@ msgid ""
 msgstr ""
 "ফ্যাশন, রং মেলানো আর স্টাইল নিয়ে যা খুশি জিজ্ঞেস করুন — সাথে সাথে পরামর্শ "
 "পান।"
+
+msgid "Fashion AI – Style for Bangladesh"
+msgstr "Fashion AI – বাংলাদেশের জন্য স্টাইল"
+
+msgid "✦ Fashion AI"
+msgstr "✦ Fashion AI"
+
+msgid "Dress for your shape, <em>your skin and our weather</em>"
+msgstr "আপনার গড়ন, <em>গায়ের রং আর আমাদের আবহাওয়া মেনে পোশাক</em>"
+
+msgid ""
+"Buy less, buy right. Every suggestion is a type of item, a price range for "
+"your budget and links to search real shops. We never invent products."
+msgstr ""
+"কম কিনুন, ঠিকটা কিনুন। প্রতিটি পরামর্শ হলো এক ধরনের পোশাক, আপনার বাজেটের "
+"দামের সীমা, আর আসল দোকানে খোঁজার লিংক। আমরা কখনো বানানো পণ্য দেখাই না।"
+
+msgid "Open"
+msgstr "খুলুন"
 
 msgid "Fashion AI – Skincare & Style, Built for Bangladesh"
 msgstr "Fashion AI – বাংলাদেশের জন্য স্কিনকেয়ার ও স্টাইল"
@@ -2113,13 +2177,16 @@ msgstr ""
 "ব্যবহার করবেন, কোনটা এড়াবেন, আর এমন একটি প্ল্যান যা সত্যিই মেনে চলা যায়।"
 
 msgid ""
-"Soon you'll get colors, outfits, and styling guidance tuned to your skin "
-"tone, body type, and the local climate — turning everyday choices into a "
-"wardrobe that feels unmistakably yours. We're building it now."
+"Colours that suit your skin tone, cuts for your body shape, the next few "
+"things worth buying this season, and a suit designed with you — built for "
+"Bangladesh's weather and your budget."
 msgstr ""
-"শীঘ্রই পাবেন আপনার গায়ের রং, শরীরের গড়ন আর স্থানীয় আবহাওয়া অনুযায়ী রং, "
-"পোশাক আর স্টাইলের পরামর্শ — রোজকার পছন্দ থেকে একেবারে আপনার নিজের মতো "
-"আলমারি। আমরা এখন এটি বানাচ্ছি।"
+"আপনার গায়ের রঙে মানানো রং, শরীরের গড়ন অনুযায়ী কাট, এই মৌসুমে পরের কয়েকটি"
+" কেনার মতো জিনিস, আর আপনার সাথে মিলে ডিজাইন করা স্যুট — বাংলাদেশের আবহাওয়া "
+"আর আপনার বাজেট মেনে।"
+
+msgid "Explore Fashion"
+msgstr "ফ্যাশন দেখুন"
 
 msgid "The Process"
 msgstr "যেভাবে কাজ করে"

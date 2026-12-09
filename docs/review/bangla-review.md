@@ -460,6 +460,24 @@ inside sentences. Missing or empty Bangla always falls back to English.
 | 443 |  | Sunscreen (SPF) | সানস্ক্রিন (SPF) | |
 | 444 |  | Eye cream | আই ক্রিম | |
 | 445 |  | Toner | টোনার | |
+| 446 |  | Your style profile | আপনার স্টাইল প্রোফাইল | |
+| 447 |  | Body shape from your measurements or a picture, and the colours that suit your skin tone. | আপনার মাপ বা ছবি থেকে শরীরের গড়ন, আর আপনার গায়ের রঙে মানায় এমন রং। | |
+| 448 |  | Needs Planner | প্রয়োজনের পরিকল্পনা | |
+| 449 |  | Buy less, buy right: tick what you own and see the next three things worth buying this season. | কম কিনুন, ঠিকটা কিনুন: আপনার যা আছে তাতে টিক দিন, আর দেখুন এই মৌসুমে পরের কোন তিনটি জিনিস কেনা সবচেয়ে কাজের। | |
+| 450 |  | Suit Studio | স্যুট স্টুডিও | |
+| 451 |  | Design a suit for your shape, skin tone and budget, then print a sheet for your tailor. | আপনার গড়ন, গায়ের রং আর বাজেট অনুযায়ী স্যুট ডিজাইন করুন, তারপর দর্জির জন্য একটি শিট প্রিন্ট করুন। | |
+| 452 |  | Shoes guide | জুতার গাইড | |
+| 453 |  | Which shoes go with what, formal and casual, for your budget. | আপনার বাজেটে কোন জুতা কিসের সাথে মানায় — ফরমাল ও ক্যাজুয়াল। | |
+| 454 |  | Fashion AI – Style for Bangladesh | Fashion AI – বাংলাদেশের জন্য স্টাইল | |
+| 455 |  | ✦ Fashion AI | ✦ Fashion AI | |
+| 456 |  | Dress for your shape, <em>your skin and our weather</em> | আপনার গড়ন, <em>গায়ের রং আর আমাদের আবহাওয়া মেনে পোশাক</em> | |
+| 457 |  | Buy less, buy right. Every suggestion is a type of item, a price range for your budget and links to search real shops. We never invent products. | কম কিনুন, ঠিকটা কিনুন। প্রতিটি পরামর্শ হলো এক ধরনের পোশাক, আপনার বাজেটের দামের সীমা, আর আসল দোকানে খোঁজার লিংক। আমরা কখনো বানানো পণ্য দেখাই না। | |
+| 458 |  | Open | খুলুন | |
+| 459 |  | Colours that suit your skin tone, cuts for your body shape, the next few things worth buying this season, and a suit designed with you — built for Bangladesh's weather and your budget. | আপনার গায়ের রঙে মানানো রং, শরীরের গড়ন অনুযায়ী কাট, এই মৌসুমে পরের কয়েকটি কেনার মতো জিনিস, আর আপনার সাথে মিলে ডিজাইন করা স্যুট — বাংলাদেশের আবহাওয়া আর আপনার বাজেট মেনে। | |
+| 460 |  | Explore Fashion | ফ্যাশন দেখুন | |
+| 461 |  | Your Style | আপনার স্টাইল | |
+| 462 |  | Body shape, colours for your skin tone, a buy-less needs planner and a Suit Studio. | শরীরের গড়ন, গায়ের রঙে মানানো রং, কম কেনার পরিকল্পনা, আর স্যুট স্টুডিও। | |
+| 463 |  | Open Fashion | ফ্যাশন খুলুন | |
 
 ## Skin result text: engine sentences and database content (I18N-2)
 

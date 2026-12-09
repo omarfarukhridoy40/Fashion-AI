@@ -46,6 +46,7 @@ urlpatterns = [
     path("sw.js", views.service_worker, name="service_worker"),
     path("users/", include("user.urls")),
     path("skin/", include("skin.urls")),
+    path("fashion/", include("fashion.urls")),
     # API-1: the versioned REST API (web and Android use the same endpoints).
     path("api/v1/", include("api.urls")),
 ]

@@ -156,11 +156,17 @@
         {% endif %}
       </div>
 
-      <!-- ════════ FASHION PILLAR (all coming soon) ════════ -->
+      <!-- ════════ FASHION PILLAR (FA-1: live; sections switch on as they land) ════════ -->
       <div class="dash-pillar">
         <div class="pillar-head">
-          <span class="pillar-tag pillar-tag--soon"><span class="dot"></span> {% translate "Coming Soon" %}</span>
+          <span class="pillar-tag pillar-tag--live"><span class="dot"></span> {% translate "Live" %}</span>
           <h2>{% translate "Fashion AI" %}</h2>
+        </div>
+
+        <div class="dash-card dash-card--active" data-testid="fashion-entry">
+          <div class="card-title">{% translate "Your Style" %}</div>
+          <p class="card-desc">{% translate "Body shape, colours for your skin tone, a buy-less needs planner and a Suit Studio." %}</p>
+          <a href="{% url 'fashion_home' %}" class="btn btn-primary">{% translate "Open Fashion" %}</a>
         </div>
 
         <div class="dash-card dash-card--soon">
