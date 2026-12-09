@@ -1,0 +1,4 @@
+{% load i18n %}{% autoescape off %}{% blocktranslate %}The consultation with {{ doctor_name }} is now on {{ when }} (Bangladesh time, {{ minutes }} minutes).{% endblocktranslate %}
+
+{{ url }}
+{% endautoescape %}

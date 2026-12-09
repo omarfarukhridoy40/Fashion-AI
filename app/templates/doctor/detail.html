@@ -28,7 +28,7 @@
       {% if slots %}
       <ul class="doctor-list">
         {% for slot in slots %}
-        <li><span>{{ slot.local }} · {% blocktranslate with m=slot.minutes %}{{ m }} min{% endblocktranslate %}</span></li>
+        <li><span>{{ slot.local }} · {% blocktranslate with m=slot.minutes %}{{ m }} min{% endblocktranslate %}</span><a class="btn btn-primary" href="{% url 'doctor_book' doctor.id slot.id %}">{% translate "Book" %}</a></li>
         {% endfor %}
       </ul>
       {% else %}

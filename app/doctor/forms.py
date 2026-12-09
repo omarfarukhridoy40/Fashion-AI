@@ -19,3 +19,25 @@ class SlotForm(forms.Form):
         data = self.cleaned_data
         # Asia/Dhaka has no daylight saving (fixed UTC+6), so every local time exists exactly once.
         return timezone.make_aware(datetime.combine(data["date"], data["time"]).replace(second=0, microsecond=0), rules.DHAKA)
+
+
+class MultipleFileInput(forms.ClearableFileInput):
+    allow_multiple_selected = True
+
+
+class BookingForm(forms.Form):
+    reason = forms.CharField(label=_("What would you like help with? (optional)"), required=False, max_length=rules.REASON_MAX,
+                             widget=forms.Textarea(attrs={"rows": 4}))
+    share_result = forms.BooleanField(label=_("Share my latest skin result and routine with the doctor"), required=False)
+    photos = forms.FileField(label=_("Photos of the area (optional, up to 3)"), required=False,
+                             widget=MultipleFileInput(attrs={"accept": "image/jpeg,image/png,image/webp"}))
+    consent = forms.BooleanField(label=_("I agree that this doctor can see what I share here (my note, and my skin result and photos if I "
+                                         "add them), and that it is kept with my account until I delete it."), required=True)
+
+
+class RescheduleForm(forms.Form):
+    slot = forms.TypedChoiceField(label=_("New time"), coerce=int)
+
+    def __init__(self, *args, slots=(), **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["slot"].choices = [(s["id"], s["local"]) for s in slots]

@@ -53,3 +53,61 @@ def slot_errors(starts_at, minutes, now, existing=(), open_count=0):
     if open_count >= MAX_OPEN_SLOTS:
         errors.append("too_many")
     return errors
+
+
+# DR-2 booking rules.
+PENDING, PAID, CONFIRMED, COMPLETED, CANCELLED = "pending_payment", "payment_submitted", "confirmed", "completed", "cancelled"
+STATUSES = (PENDING, PAID, CONFIRMED, COMPLETED, CANCELLED)
+ACTIVE = (PENDING, PAID, CONFIRMED)          # holds its slot
+BOOK_LEAD = timedelta(hours=2)               # PROVISIONAL: book at least 2 hours ahead (time to pay)
+MAX_ACTIVE_PER_PATIENT = 3                   # PROVISIONAL
+MAX_PHOTOS = 3
+MAX_PHOTO_BYTES = 5 * 1024 * 1024
+PHOTO_MAX_SIDE = 2000                        # photos are re-encoded (drops EXIF, incl. GPS) and shrunk to this
+REASON_MAX = 1000
+
+
+def booking_errors(slot_start, now, slot_taken, active_count, consent):
+    """Error codes for a new booking of one slot."""
+    errors = []
+    if not consent:
+        errors.append("consent")
+    if slot_taken:
+        errors.append("taken")
+    elif slot_start < now + BOOK_LEAD:
+        errors.append("too_soon")
+    if active_count >= MAX_ACTIVE_PER_PATIENT:
+        errors.append("too_many")
+    return errors
+
+
+def can_cancel(status, slot_start, now):
+    return status in ACTIVE and slot_start > now
+
+
+def can_reschedule(status, slot_start, now):
+    return status in ACTIVE and slot_start > now
+
+
+def snapshot(result, taken_at):
+    """
+    The part of a skin result a doctor sees, frozen at booking time. `result`
+    is the engine's dict; only plain values are kept.
+    """
+    if not isinstance(result, dict):
+        return {}
+    routine = result.get("recommendation") or {}
+    steps = {part: [{"step": s.get("step"), "type": s.get("type"), "instruction": s.get("instruction"), "ingredient": s.get("ingredient")}
+                    for s in routine.get(part, []) if isinstance(s, dict)]
+             for part in ("morning", "night") if isinstance(routine.get(part), list)}
+    confidence = result.get("confidence") or {}
+    return {
+        "taken_at": taken_at.isoformat(),
+        "skin_type": result.get("skin_type", ""),
+        "top_concerns": list(result.get("top_concerns") or []),
+        "skin_states": [s.get("state") for s in result.get("skin_states") or [] if isinstance(s, dict)],
+        "red_flag": bool(result.get("red_flag")),
+        "pregnant": bool(result.get("pregnancy_filter")),
+        "confidence": confidence.get("level", "") if isinstance(confidence, dict) else "",
+        "routine": steps,
+    }

@@ -7,9 +7,13 @@ unverified doctors are never listed and can't be booked.
 
 from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator, RegexValidator
+from django.core.files.storage import storages
 from django.db import models
 from django.db.models import Q
+from django.core.signals import setting_changed
+from django.dispatch import receiver
 from django.utils import timezone
+from django.utils.functional import LazyObject, empty
 from django.utils.translation import get_language
 
 from . import rules
@@ -71,3 +75,71 @@ class Slot(models.Model):
 
     def __str__(self):
         return f"{self.doctor.display_name} {timezone.localtime(self.starts_at, rules.DHAKA):%Y-%m-%d %H:%M}"
+
+
+class _PrivateStorage(LazyObject):
+    """Resolves STORAGES['private'] on use (and again after a settings change), not once at import."""
+
+    def _setup(self):
+        self._wrapped = storages["private"]
+
+
+PRIVATE_STORAGE = _PrivateStorage()
+
+
+@receiver(setting_changed)
+def _reset_private_storage(*, setting, **kwargs):
+    if setting == "STORAGES":
+        PRIVATE_STORAGE._wrapped = empty
+
+
+def private_storage():
+    """DR-2: booking photos never go to the public media folder (ARCHITECTURE.md §6); see STORAGES['private']."""
+    return PRIVATE_STORAGE
+
+
+def booking_photo_path(instance, filename):
+    # Random name: nothing about the patient in the path.
+    import uuid
+    return f"booking-photos/{instance.booking_id}/{uuid.uuid4().hex}.jpg"
+
+
+class Booking(models.Model):
+    """A patient's consultation booking. CASCADE from the patient: it is health data (delete-my-data covers it)."""
+
+    STATUS_CHOICES = [(rules.PENDING, "Waiting for payment"), (rules.PAID, "Payment sent, waiting for confirmation"),
+                      (rules.CONFIRMED, "Confirmed"), (rules.COMPLETED, "Completed"), (rules.CANCELLED, "Cancelled")]
+
+    patient = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="doctor_bookings")
+    # PROTECT: a booked slot or a doctor with bookings can't be deleted; hide the doctor (unverify) instead.
+    doctor = models.ForeignKey(Doctor, on_delete=models.PROTECT, related_name="bookings")
+    slot = models.ForeignKey(Slot, on_delete=models.PROTECT, related_name="bookings")
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default=rules.PENDING, db_index=True)
+    fee_bdt = models.PositiveIntegerField(help_text="Copied from the doctor at booking time.")
+    reason = models.TextField(blank=True, max_length=rules.REASON_MAX)
+    share_result = models.BooleanField(default=False)
+    result_snapshot = models.JSONField(default=dict, blank=True)
+    consent_at = models.DateTimeField(help_text="When the patient agreed to share this booking's details with the doctor.")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    cancelled_at = models.DateTimeField(null=True, blank=True)
+    CANCELLED_BY = [("patient", "Patient"), ("doctor", "Doctor"), ("owner", "Owner"), ("system", "System")]
+    cancelled_by = models.CharField(max_length=10, blank=True, choices=CANCELLED_BY)
+    reminder_sent_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [models.UniqueConstraint(fields=["slot"], condition=Q(status__in=rules.ACTIVE + (rules.COMPLETED,)),
+                                               name="doctor_one_booking_per_slot")]
+
+    def __str__(self):
+        return f"Booking {self.pk}: {self.doctor.display_name}, {self.get_status_display()}"
+
+
+class BookingPhoto(models.Model):
+    booking = models.ForeignKey(Booking, on_delete=models.CASCADE, related_name="photos")
+    image = models.FileField(storage=private_storage, upload_to=booking_photo_path, max_length=200)
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["uploaded_at"]

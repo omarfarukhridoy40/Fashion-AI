@@ -2,7 +2,8 @@
 
 from django.utils import timezone
 
-from .models import Doctor, Slot
+from . import rules
+from .models import Booking, Doctor, Slot
 
 
 def listed_doctors():
@@ -28,6 +29,47 @@ def upcoming_slots(doctor, now=None):
     return Slot.objects.filter(doctor=doctor, starts_at__gt=now or timezone.now())
 
 
+def booked_slot_ids():
+    return Booking.objects.filter(status__in=rules.ACTIVE + (rules.COMPLETED,)).values("slot_id")
+
+
 def open_slots(doctor, now=None):
-    """Future slots a patient may book."""
-    return upcoming_slots(doctor, now)
+    """Slots a patient may book: at least BOOK_LEAD ahead and not held by a booking."""
+    now = now or timezone.now()
+    return Slot.objects.filter(doctor=doctor, starts_at__gte=now + rules.BOOK_LEAD).exclude(pk__in=booked_slot_ids())
+
+
+def free_upcoming_slots(doctor, now=None):
+    """The doctor's future slots without a booking (the only ones they may remove)."""
+    return upcoming_slots(doctor, now).exclude(pk__in=booked_slot_ids())
+
+
+def consented_skin_profile(user):
+    """The patient's saved skin profile, only if they consented to storing it (S-11)."""
+    from skin.models import UserSkinProfile
+    profile = UserSkinProfile.objects.filter(linked_user=user).first()
+    return profile if profile is not None and profile.has_consent else None
+
+
+def _bookings():
+    return Booking.objects.select_related("doctor", "slot", "patient").prefetch_related("photos")
+
+
+def patient_bookings(user):
+    return _bookings().filter(patient=user)
+
+
+def patient_booking(user, pk):
+    return patient_bookings(user).filter(pk=pk).first()
+
+
+def doctor_bookings(doctor):
+    return _bookings().filter(doctor=doctor).order_by("slot__starts_at")
+
+
+def doctor_booking(doctor, pk):
+    return doctor_bookings(doctor).filter(pk=pk).first()
+
+
+def active_booking_count(user):
+    return Booking.objects.filter(patient=user, status__in=rules.ACTIVE).count()

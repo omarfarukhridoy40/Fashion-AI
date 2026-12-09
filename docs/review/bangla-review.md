@@ -778,6 +778,82 @@ inside sentences. Missing or empty Bangla always falls back to English.
 | 761 |  | See times | সময় দেখুন | |
 | 762 |  | No doctors are available yet | এখনো কোনো ডাক্তার পাওয়া যাচ্ছে না | |
 | 763 |  | We are adding dermatologists now. Please check again soon. If your skin is getting worse quickly, is very painful, or you have a fever, see a doctor in person today. | আমরা এখন চর্মরোগ বিশেষজ্ঞ যোগ করছি। শিগগিরই আবার দেখুন। যদি ত্বক দ্রুত খারাপ হয়, খুব ব্যথা করে, বা জ্বর থাকে, আজই সরাসরি একজন ডাক্তার দেখান। | |
+| 764 |  | What would you like help with? (optional) | কী বিষয়ে সাহায্য চান? (ঐচ্ছিক) | |
+| 765 |  | Share my latest skin result and routine with the doctor | আমার সর্বশেষ ত্বকের ফলাফল আর রুটিন ডাক্তারের সাথে শেয়ার করুন | |
+| 766 |  | Photos of the area (optional, up to 3) | জায়গাটির ছবি (ঐচ্ছিক, সর্বোচ্চ ৩টি) | |
+| 767 |  | I agree that this doctor can see what I share here (my note, and my skin result and photos if I add them), and that it is kept with my account until I delete it. | আমি রাজি যে এখানে যা শেয়ার করছি (আমার লেখা, আর যোগ করলে আমার ত্বকের ফলাফল ও ছবি) এই ডাক্তার দেখতে পারবেন, এবং আমি মুছে না ফেলা পর্যন্ত এগুলো আমার অ্যাকাউন্টে থাকবে। | |
+| 768 |  | New time | নতুন সময় | |
+| 769 |  | Please agree to share these details with the doctor. | এই তথ্য ডাক্তারের সাথে শেয়ার করতে সম্মতি দিন। | |
+| 770 |  | Sorry, that time was just booked. Please choose another. | দুঃখিত, এই সময়টি এইমাত্র বুক হয়ে গেছে। অন্য একটি সময় বেছে নিন। | |
+| 771 |  | That time starts too soon to book. Please choose a later time. | এই সময়টি বুক করার জন্য খুব কাছে। পরের কোনো সময় বেছে নিন। | |
+| 772 |  | You already have %(n)s open bookings. Finish or cancel one first. | আপনার ইতিমধ্যে %(n)sটি চালু বুকিং আছে। আগে একটি শেষ বা বাতিল করুন। | |
+| 773 |  | Photos must be JPEG, PNG or WebP images. | ছবি অবশ্যই JPEG, PNG বা WebP হতে হবে। | |
+| 774 |  | Each photo must be under %(mb)s MB. | প্রতিটি ছবি %(mb)s MB-এর কম হতে হবে। | |
+| 775 |  | You can attach at most %(n)s photos. | সর্বোচ্চ %(n)sটি ছবি যোগ করতে পারবেন। | |
+| 776 |  | This booking can't be changed now. | এই বুকিং এখন বদলানো যাবে না। | |
+| 777 |  | Please keep the note under %(n)s characters. | লেখাটি %(n)s অক্ষরের মধ্যে রাখুন। | |
+| 778 |  | Waiting for payment | পেমেন্টের অপেক্ষায় | |
+| 779 |  | Payment sent, waiting for confirmation | পেমেন্ট পাঠানো হয়েছে, নিশ্চিতকরণের অপেক্ষায় | |
+| 780 |  | Confirmed | নিশ্চিত | |
+| 781 |  | Completed | সম্পন্ন | |
+| 782 |  | Cancelled | বাতিল | |
+| 783 |  | Booked. Next: pay the fee so we can confirm it. | বুক হয়েছে। এবার ফি পরিশোধ করুন, যেন আমরা নিশ্চিত করতে পারি। | |
+| 784 |  | Your booking is cancelled. | আপনার বুকিং বাতিল হয়েছে। | |
+| 785 |  | Your booking is moved. | আপনার বুকিংয়ের সময় বদলানো হয়েছে। | |
+| 786 |  | The booking is cancelled and the patient has been told. | বুকিং বাতিল হয়েছে এবং রোগীকে জানানো হয়েছে। | |
+| 787 |  | Book a consultation | পরামর্শ বুক করুন | |
+| 788 |  | ✦ Book a consultation | ✦ পরামর্শ বুক করুন | |
+| 789 |  | fee ৳%(fee)s | ফি ৳%(fee)s | |
+| 790 |  | You have no saved skin result to share. You can <a href="%(skin_url)s">analyse your skin</a> first, or book without it. | শেয়ার করার মতো কোনো সেভ করা ত্বকের ফলাফল নেই। আগে <a href="%(skin_url)s">ত্বক বিশ্লেষণ</a> করতে পারেন, অথবা এটি ছাড়াই বুক করুন। | |
+| 791 |  | Photos are only seen by you and this doctor. We remove hidden photo data such as location. | ছবিগুলো শুধু আপনি আর এই ডাক্তার দেখতে পাবেন। লোকেশনের মতো লুকানো তথ্য আমরা মুছে ফেলি। | |
+| 792 |  | This is a video consultation, not emergency care. If your skin is getting worse very quickly, is very painful, or you have a fever, see a doctor in person today. | এটি ভিডিও পরামর্শ, জরুরি চিকিৎসা নয়। যদি ত্বক খুব দ্রুত খারাপ হয়, খুব ব্যথা করে, বা জ্বর থাকে, আজই সরাসরি একজন ডাক্তার দেখান। | |
+| 793 |  | Book this time | এই সময়টি বুক করুন | |
+| 794 |  | Your consultation | আপনার পরামর্শ | |
+| 795 |  | ✦ Your consultation | ✦ আপনার পরামর্শ | |
+| 796 |  | Status | অবস্থা | |
+| 797 |  | What you shared | আপনি যা শেয়ার করেছেন | |
+| 798 |  | Your skin result and routine are shared with the doctor. | আপনার ত্বকের ফলাফল আর রুটিন ডাক্তারের সাথে শেয়ার করা হয়েছে। | |
+| 799 |  | Your skin result is not shared. | আপনার ত্বকের ফলাফল শেয়ার করা হয়নি। | |
+| 800 |  | Photo %(n)s | ছবি %(n)s | |
+| 801 |  | Change time | সময় বদলান | |
+| 802 |  | Cancel booking | বুকিং বাতিল করুন | |
+| 803 |  | All my consultations | আমার সব পরামর্শ | |
+| 804 |  | Refunds for cancelled paid bookings are handled by our team by hand. Reply to your booking email if you need one. | পরিশোধিত বুকিং বাতিল হলে টাকা ফেরত আমাদের টিম হাতে দেখে। দরকার হলে বুকিংয়ের ইমেইলের উত্তর দিন। | |
+| 805 |  | Bookings | বুকিং | |
+| 806 |  | No bookings yet. | এখনো কোনো বুকিং নেই। | |
+| 807 |  | For a Jitsi call, join first and sign in (Jitsi asks the first person in a room to sign in); the patient then joins as a guest. | Jitsi কলে আগে ঢুকে সাইন ইন করুন (রুমে প্রথম যিনি ঢোকেন, Jitsi তাঁকে সাইন ইন করতে বলে); তারপর রোগী অতিথি হিসেবে যোগ দেবেন। | |
+| 808 |  | Book | বুক করুন | |
+| 809 |  | Consultation | পরামর্শ | |
+| 810 |  | Consultation with %(name)s | %(name)s-এর সাথে পরামর্শ | |
+| 811 |  | You will see the patient's note, skin result and photos once the booking is confirmed. | বুকিং নিশ্চিত হলে রোগীর লেখা, ত্বকের ফলাফল আর ছবি দেখতে পাবেন। | |
+| 812 |  | What the patient shared | রোগী যা শেয়ার করেছেন | |
+| 813 |  | No note. | কোনো লেখা নেই। | |
+| 814 |  | Skin result at booking time | বুকিংয়ের সময়ের ত্বকের ফলাফল | |
+| 815 |  | Skin type: %(t)s · concerns: %(c)s | ত্বকের ধরন: %(t)s · সমস্যা: %(c)s | |
+| 816 |  | Red flag in the patient's answers | রোগীর উত্তরে সতর্কসংকেত আছে | |
+| 817 |  | Pregnant or may be pregnant | গর্ভবতী বা গর্ভবতী হতে পারেন | |
+| 818 |  | The patient did not share a skin result. | রোগী ত্বকের ফলাফল শেয়ার করেননি। | |
+| 819 |  | Cancel this booking | এই বুকিং বাতিল করুন | |
+| 820 |  | Back to dashboard | ড্যাশবোর্ডে ফিরে যান | |
+| 821 |  | We have your booking with %(doctor_name)s on %(when)s (Bangladesh time, %(minutes)s minutes). The fee is ৳%(fee)s. | %(when)s-এ (বাংলাদেশ সময়, %(minutes)s মিনিট) %(doctor_name)s-এর সাথে আপনার বুকিং আমরা পেয়েছি। ফি ৳%(fee)s। | |
+| 822 |  | Next: pay the fee and send us the transaction ID from your booking page. We confirm the booking once we have checked the payment. | এবার ফি পরিশোধ করে বুকিং পেজ থেকে ট্রানজ্যাকশন আইডি পাঠান। পেমেন্ট যাচাই করার পর আমরা বুকিং নিশ্চিত করব। | |
+| 823 |  | Booking received: %(doctor_name)s | বুকিং পাওয়া গেছে: %(doctor_name)s | |
+| 824 |  | The consultation with %(doctor_name)s on %(when)s (Bangladesh time) is cancelled. | %(when)s-এ (বাংলাদেশ সময়) %(doctor_name)s-এর সাথে পরামর্শটি বাতিল হয়েছে। | |
+| 825 |  | If you already paid, reply to this email and our team will arrange the refund. | যদি ইতিমধ্যে টাকা দিয়ে থাকেন, এই ইমেইলের উত্তর দিন; আমাদের টিম টাকা ফেরতের ব্যবস্থা করবে। | |
+| 826 |  | Booking cancelled: %(doctor_name)s | বুকিং বাতিল: %(doctor_name)s | |
+| 827 |  | This is a reminder of the video consultation with %(doctor_name)s on %(when)s (Bangladesh time, %(minutes)s minutes). | মনে করিয়ে দিচ্ছি: %(when)s-এ (বাংলাদেশ সময়, %(minutes)s মিনিট) %(doctor_name)s-এর সাথে ভিডিও পরামর্শ আছে। | |
+| 828 |  | The call link is on the booking page. | কলের লিংক বুকিং পেজে আছে। | |
+| 829 |  | Reminder: consultation on %(when)s | মনে করিয়ে দেওয়া: %(when)s-এ পরামর্শ | |
+| 830 |  | The consultation with %(doctor_name)s is now on %(when)s (Bangladesh time, %(minutes)s minutes). | %(doctor_name)s-এর সাথে পরামর্শটি এখন %(when)s-এ (বাংলাদেশ সময়, %(minutes)s মিনিট)। | |
+| 831 |  | New time for your consultation: %(doctor_name)s | আপনার পরামর্শের নতুন সময়: %(doctor_name)s | |
+| 832 |  | My consultations | আমার পরামর্শ | |
+| 833 |  | You have no consultations yet. | এখনো কোনো পরামর্শ নেই। | |
+| 834 |  | Find a dermatologist | চর্মরোগ বিশেষজ্ঞ খুঁজুন | |
+| 835 |  | ✦ Change time | ✦ সময় বদলান | |
+| 836 |  | Now: %(when)s | এখন: %(when)s | |
+| 837 |  | Move my booking | আমার বুকিং সরান | |
+| 838 |  | This doctor has no other open times right now. | এই ডাক্তারের এখন আর কোনো খালি সময় নেই। | |
+| 839 |  | Photo uploads are not available yet. Please book without photos. | ছবি আপলোড এখনো চালু হয়নি। ছবি ছাড়া বুক করুন। | |
 
 ## Skin result text: engine sentences and database content (I18N-2)
 

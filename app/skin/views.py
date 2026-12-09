@@ -16,6 +16,7 @@ from .routine import build_three_phase_plan
 from .db_access import get_ingredient_db
 from .localize import localize, localize_text
 from .models import Product, QuizStepCount, UserSkinProfile
+from doctor.services import delete_patient_data
 from fashion.services import delete_fashion_data
 from .throttles import anonymous_save_allowed
 from django.utils.translation import gettext, gettext_lazy
@@ -511,6 +512,7 @@ def delete_my_data(request):
     """
     deleted, _ = UserSkinProfile.objects.filter(linked_user=request.user).delete()
     deleted += delete_fashion_data(request.user)   # Sprint 4 security review H1: body measurements go too
+    deleted += delete_patient_data(request.user)   # DR-2: consultation bookings, shared results and photos
     if deleted:
         messages.success(request, gettext("Your saved data has been deleted."))
     else:

@@ -1,0 +1,6 @@
+{% load i18n %}{% autoescape off %}{% blocktranslate %}We have your booking with {{ doctor_name }} on {{ when }} (Bangladesh time, {{ minutes }} minutes). The fee is ৳{{ fee }}.{% endblocktranslate %}
+
+{% blocktranslate %}Next: pay the fee and send us the transaction ID from your booking page. We confirm the booking once we have checked the payment.{% endblocktranslate %}
+
+{{ url }}
+{% endautoescape %}

@@ -116,3 +116,167 @@ class DoctorSlotView(APIView):
         if not services.delete_slot(doctor, slot_id):
             raise Http404
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+# ── DR-2 booking ──────────────────────────────────────────────────────────
+
+class BookingSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    status = serializers.ChoiceField(list(rules.STATUSES))
+    status_text = serializers.CharField()
+    doctor = inline_serializer("BookingDoctor", {"id": serializers.IntegerField(), "name": serializers.CharField()})
+    starts_at = serializers.DateTimeField()
+    local = serializers.CharField()
+    minutes = serializers.IntegerField()
+    fee_bdt = serializers.IntegerField()
+    can_cancel = serializers.BooleanField()
+    can_reschedule = serializers.BooleanField()
+    details_visible = serializers.BooleanField()
+    reason = serializers.CharField()
+    shared_result = serializers.JSONField(allow_null=True)
+    photos = serializers.ListField(child=inline_serializer("BookingPhoto", {"id": serializers.IntegerField(), "url": serializers.CharField()}))
+
+
+def _errors(codes, status_code=status.HTTP_400_BAD_REQUEST):
+    return Response({"errors": {"booking": [services.booking_error_text(c) for c in codes], "codes": codes}}, status=status_code)
+
+
+def _own_booking(request, pk):
+    booking = db_access.patient_booking(request.user, pk)
+    if booking is None:
+        raise Http404
+    return booking
+
+
+BOOK_REQUEST = inline_serializer("BookingRequest", {
+    "doctor_id": serializers.IntegerField(), "slot_id": serializers.IntegerField(),
+    "reason": serializers.CharField(required=False, allow_blank=True),
+    "share_result": serializers.BooleanField(required=False, help_text="Share your saved, consented skin result with the doctor."),
+    "consent": serializers.BooleanField(help_text="Must be true: the doctor may see what you share; it is kept until you delete it.")})
+
+
+class BookingListView(APIView):
+    """Your consultation bookings (GET), or book an open slot (POST). Add photos with POST bookings/<id>/photos/."""
+
+    @extend_schema(operation_id="bookings_list", responses=inline_serializer("BookingList", {"bookings": BookingSerializer(many=True)}))
+    def get(self, request):
+        return Response({"bookings": [services.booking_card(b) for b in db_access.patient_bookings(request.user)]})
+
+    @extend_schema(request=BOOK_REQUEST, responses={201: BookingSerializer, 400: OpenApiResponse(description="{'errors': {...}}"),
+                                                    404: OpenApiResponse(description="No such verified doctor.")})
+    def post(self, request):
+        data = request.data if isinstance(request.data, dict) else {}
+        try:
+            doctor_id, slot_id = int(data.get("doctor_id")), int(data.get("slot_id"))
+        except (TypeError, ValueError):
+            return Response({"errors": {"slot_id": ["doctor_id and slot_id are required integers."]}}, status=status.HTTP_400_BAD_REQUEST)
+        doctor = db_access.listed_doctor(doctor_id)
+        if doctor is None:
+            raise Http404
+        reason = data.get("reason") if isinstance(data.get("reason"), str) else ""
+        booking, errors = services.create_booking(request.user, doctor, slot_id, reason=reason, share_result=data.get("share_result") is True,
+                                                  consent=data.get("consent") is True)
+        if errors:
+            return _errors(errors)
+        return Response(services.booking_card(booking), status=status.HTTP_201_CREATED)
+
+
+class BookingDetailView(APIView):
+    """One of your bookings."""
+
+    @extend_schema(responses={200: BookingSerializer, 404: OpenApiResponse(description="Not your booking.")})
+    def get(self, request, pk):
+        return Response(services.booking_card(_own_booking(request, pk)))
+
+
+class BookingCancelView(APIView):
+    """Cancel one of your active, future bookings."""
+
+    @extend_schema(request=None, responses={200: BookingSerializer, 400: OpenApiResponse(description="Can't be cancelled now.")})
+    def post(self, request, pk):
+        booking = _own_booking(request, pk)
+        if not services.cancel_booking(booking, by="patient"):
+            return _errors(["not_allowed"])
+        return Response(services.booking_card(_own_booking(request, pk)))
+
+
+class BookingRescheduleView(APIView):
+    """Move one of your active, future bookings to another open slot of the same doctor."""
+
+    @extend_schema(request=inline_serializer("RescheduleRequest", {"slot_id": serializers.IntegerField()}),
+                   responses={200: BookingSerializer, 400: OpenApiResponse(description="{'errors': {...}}")})
+    def post(self, request, pk):
+        booking = _own_booking(request, pk)
+        data = request.data if isinstance(request.data, dict) else {}
+        try:
+            slot_id = int(data.get("slot_id"))
+        except (TypeError, ValueError):
+            return Response({"errors": {"slot_id": ["slot_id is a required integer."]}}, status=status.HTTP_400_BAD_REQUEST)
+        errors = services.reschedule_booking(booking, slot_id)
+        if errors:
+            return _errors(errors)
+        return Response(services.booking_card(_own_booking(request, pk)))
+
+
+class BookingPhotosView(APIView):
+    """Attach photos (multipart, field `photos`, up to 3 per booking) to one of your active bookings."""
+
+    from rest_framework.parsers import MultiPartParser
+    parser_classes = [MultiPartParser]
+
+    PHOTOS_SCHEMA = {"type": "object", "properties": {"photos": {"type": "array", "items": {"type": "string", "format": "binary"}}}}
+
+    @extend_schema(request={"multipart/form-data": PHOTOS_SCHEMA},
+                   responses={200: BookingSerializer, 400: OpenApiResponse(description="{'errors': {...}}")})
+    def post(self, request, pk):
+        booking = _own_booking(request, pk)
+        errors = services.add_photos(booking, request.FILES.getlist("photos"))
+        if errors:
+            return _errors(errors)
+        return Response(services.booking_card(_own_booking(request, pk)))
+
+
+class BookingPhotoView(APIView):
+    """A booking photo (JPEG): for the patient, or the booking's doctor once confirmed."""
+
+    @extend_schema(responses={(200, "image/jpeg"): OpenApiResponse(description="The photo."), 404: OpenApiResponse(description="Not found.")})
+    def get(self, request, pk, photo_id):
+        from doctor.views import photo_response
+        return photo_response(request.user, pk, photo_id)
+
+
+class DoctorBookingListView(APIView):
+    """The signed-in doctor's bookings. Patient details show once a booking is confirmed."""
+
+    @extend_schema(operation_id="doctor_bookings_list",
+                   responses={200: inline_serializer("DoctorBookingList", {"bookings": BookingSerializer(many=True)}),
+                              404: OpenApiResponse(description="You are not a doctor.")})
+    def get(self, request):
+        doctor = own_doctor(request)
+        return Response({"bookings": [services.booking_card(b, for_doctor=True) for b in db_access.doctor_bookings(doctor)]})
+
+
+def own_doctor_booking(request, pk):
+    booking = db_access.doctor_booking(own_doctor(request), pk)
+    if booking is None:
+        raise Http404
+    return booking
+
+
+class DoctorBookingDetailView(APIView):
+    """One of the signed-in doctor's bookings."""
+
+    @extend_schema(responses={200: BookingSerializer, 404: OpenApiResponse(description="Not your booking, or not a doctor.")})
+    def get(self, request, pk):
+        return Response(services.booking_card(own_doctor_booking(request, pk), for_doctor=True))
+
+
+class DoctorBookingCancelView(APIView):
+    """The doctor cancels one of their active, future bookings; the patient is emailed."""
+
+    @extend_schema(request=None, responses={200: BookingSerializer, 400: OpenApiResponse(description="Can't be cancelled now.")})
+    def post(self, request, pk):
+        booking = own_doctor_booking(request, pk)
+        if not services.cancel_booking(booking, by="doctor"):
+            return _errors(["not_allowed"])
+        return Response(services.booking_card(own_doctor_booking(request, pk), for_doctor=True))

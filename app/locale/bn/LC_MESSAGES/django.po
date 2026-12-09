@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 20:24+0000\n"
+"POT-Creation-Date: 2026-12-09 20:47+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -95,6 +95,27 @@ msgstr "সময়ের দৈর্ঘ্য"
 msgid "%(m)s minutes"
 msgstr "%(m)s মিনিট"
 
+msgid "What would you like help with? (optional)"
+msgstr "কী বিষয়ে সাহায্য চান? (ঐচ্ছিক)"
+
+msgid "Share my latest skin result and routine with the doctor"
+msgstr "আমার সর্বশেষ ত্বকের ফলাফল আর রুটিন ডাক্তারের সাথে শেয়ার করুন"
+
+msgid "Photos of the area (optional, up to 3)"
+msgstr "জায়গাটির ছবি (ঐচ্ছিক, সর্বোচ্চ ৩টি)"
+
+msgid ""
+"I agree that this doctor can see what I share here (my note, and my skin "
+"result and photos if I add them), and that it is kept with my account until "
+"I delete it."
+msgstr ""
+"আমি রাজি যে এখানে যা শেয়ার করছি (আমার লেখা, আর যোগ করলে আমার ত্বকের ফলাফল ও"
+" ছবি) এই ডাক্তার দেখতে পারবেন, এবং আমি মুছে না ফেলা পর্যন্ত এগুলো আমার "
+"অ্যাকাউন্টে থাকবে।"
+
+msgid "New time"
+msgstr "নতুন সময়"
+
 #, python-format
 msgid "Choose a length of %(choices)s minutes."
 msgstr "%(choices)s মিনিটের মধ্যে একটি দৈর্ঘ্য বেছে নিন।"
@@ -119,6 +140,55 @@ msgstr "বাংলা"
 msgid "English"
 msgstr "ইংরেজি"
 
+msgid "Please agree to share these details with the doctor."
+msgstr "এই তথ্য ডাক্তারের সাথে শেয়ার করতে সম্মতি দিন।"
+
+msgid "Sorry, that time was just booked. Please choose another."
+msgstr "দুঃখিত, এই সময়টি এইমাত্র বুক হয়ে গেছে। অন্য একটি সময় বেছে নিন।"
+
+msgid "That time starts too soon to book. Please choose a later time."
+msgstr "এই সময়টি বুক করার জন্য খুব কাছে। পরের কোনো সময় বেছে নিন।"
+
+#, python-format
+msgid "You already have %(n)s open bookings. Finish or cancel one first."
+msgstr "আপনার ইতিমধ্যে %(n)sটি চালু বুকিং আছে। আগে একটি শেষ বা বাতিল করুন।"
+
+msgid "Photos must be JPEG, PNG or WebP images."
+msgstr "ছবি অবশ্যই JPEG, PNG বা WebP হতে হবে।"
+
+#, python-format
+msgid "Each photo must be under %(mb)s MB."
+msgstr "প্রতিটি ছবি %(mb)s MB-এর কম হতে হবে।"
+
+#, python-format
+msgid "You can attach at most %(n)s photos."
+msgstr "সর্বোচ্চ %(n)sটি ছবি যোগ করতে পারবেন।"
+
+msgid "This booking can't be changed now."
+msgstr "এই বুকিং এখন বদলানো যাবে না।"
+
+msgid "Photo uploads are not available yet. Please book without photos."
+msgstr "ছবি আপলোড এখনো চালু হয়নি। ছবি ছাড়া বুক করুন।"
+
+#, python-format
+msgid "Please keep the note under %(n)s characters."
+msgstr "লেখাটি %(n)s অক্ষরের মধ্যে রাখুন।"
+
+msgid "Waiting for payment"
+msgstr "পেমেন্টের অপেক্ষায়"
+
+msgid "Payment sent, waiting for confirmation"
+msgstr "পেমেন্ট পাঠানো হয়েছে, নিশ্চিতকরণের অপেক্ষায়"
+
+msgid "Confirmed"
+msgstr "নিশ্চিত"
+
+msgid "Completed"
+msgstr "সম্পন্ন"
+
+msgid "Cancelled"
+msgstr "বাতিল"
+
 #, python-format
 msgid "Slot added: %(when)s."
 msgstr "সময় যোগ হয়েছে: %(when)s।"
@@ -128,6 +198,18 @@ msgstr "সময়টি সরানো হয়েছে।"
 
 msgid "That slot can't be removed."
 msgstr "এই সময়টি সরানো যাবে না।"
+
+msgid "Booked. Next: pay the fee so we can confirm it."
+msgstr "বুক হয়েছে। এবার ফি পরিশোধ করুন, যেন আমরা নিশ্চিত করতে পারি।"
+
+msgid "Your booking is cancelled."
+msgstr "আপনার বুকিং বাতিল হয়েছে।"
+
+msgid "Your booking is moved."
+msgstr "আপনার বুকিংয়ের সময় বদলানো হয়েছে।"
+
+msgid "The booking is cancelled and the patient has been told."
+msgstr "বুকিং বাতিল হয়েছে এবং রোগীকে জানানো হয়েছে।"
 
 msgid "Add this measurement, or pick a silhouette instead."
 msgstr "এই মাপটি দিন, অথবা এর বদলে একটি অবয়ব বেছে নিন।"
@@ -2764,6 +2846,85 @@ msgstr ""
 "ফ্যাশন, রং মেলানো আর স্টাইল নিয়ে যা খুশি জিজ্ঞেস করুন — সাথে সাথে পরামর্শ "
 "পান।"
 
+msgid "Book a consultation"
+msgstr "পরামর্শ বুক করুন"
+
+msgid "✦ Book a consultation"
+msgstr "✦ পরামর্শ বুক করুন"
+
+#, python-format
+msgid "%(m)s min"
+msgstr "%(m)s মিনিট"
+
+#, python-format
+msgid "fee ৳%(fee)s"
+msgstr "ফি ৳%(fee)s"
+
+#, python-format
+msgid ""
+"You have no saved skin result to share. You can <a "
+"href=\"%(skin_url)s\">analyse your skin</a> first, or book without it."
+msgstr ""
+"শেয়ার করার মতো কোনো সেভ করা ত্বকের ফলাফল নেই। আগে <a "
+"href=\"%(skin_url)s\">ত্বক বিশ্লেষণ</a> করতে পারেন, অথবা এটি ছাড়াই বুক "
+"করুন।"
+
+msgid ""
+"Photos are only seen by you and this doctor. We remove hidden photo data "
+"such as location."
+msgstr ""
+"ছবিগুলো শুধু আপনি আর এই ডাক্তার দেখতে পাবেন। লোকেশনের মতো লুকানো তথ্য আমরা "
+"মুছে ফেলি।"
+
+msgid ""
+"This is a video consultation, not emergency care. If your skin is getting "
+"worse very quickly, is very painful, or you have a fever, see a doctor in "
+"person today."
+msgstr ""
+"এটি ভিডিও পরামর্শ, জরুরি চিকিৎসা নয়। যদি ত্বক খুব দ্রুত খারাপ হয়, খুব "
+"ব্যথা করে, বা জ্বর থাকে, আজই সরাসরি একজন ডাক্তার দেখান।"
+
+msgid "Book this time"
+msgstr "এই সময়টি বুক করুন"
+
+msgid "Your consultation"
+msgstr "আপনার পরামর্শ"
+
+msgid "✦ Your consultation"
+msgstr "✦ আপনার পরামর্শ"
+
+msgid "Status"
+msgstr "অবস্থা"
+
+msgid "What you shared"
+msgstr "আপনি যা শেয়ার করেছেন"
+
+msgid "Your skin result and routine are shared with the doctor."
+msgstr "আপনার ত্বকের ফলাফল আর রুটিন ডাক্তারের সাথে শেয়ার করা হয়েছে।"
+
+msgid "Your skin result is not shared."
+msgstr "আপনার ত্বকের ফলাফল শেয়ার করা হয়নি।"
+
+#, python-format
+msgid "Photo %(n)s"
+msgstr "ছবি %(n)s"
+
+msgid "Change time"
+msgstr "সময় বদলান"
+
+msgid "Cancel booking"
+msgstr "বুকিং বাতিল করুন"
+
+msgid "All my consultations"
+msgstr "আমার সব পরামর্শ"
+
+msgid ""
+"Refunds for cancelled paid bookings are handled by our team by hand. Reply "
+"to your booking email if you need one."
+msgstr ""
+"পরিশোধিত বুকিং বাতিল হলে টাকা ফেরত আমাদের টিম হাতে দেখে। দরকার হলে বুকিংয়ের"
+" ইমেইলের উত্তর দিন।"
+
 msgid "Doctor dashboard"
 msgstr "ডাক্তারের ড্যাশবোর্ড"
 
@@ -2784,6 +2945,22 @@ msgstr ""
 "রোগীরা আপনাকে দেখার আগে আমরা প্রতিটি বিএমডিসি রেজিস্ট্রেশন হাতে যাচাই করি। "
 "আপনি এখনই সময় যোগ করতে পারেন; যাচাই হলে সেগুলো দেখা যাবে।"
 
+msgid "Bookings"
+msgstr "বুকিং"
+
+msgid "Open"
+msgstr "খুলুন"
+
+msgid "No bookings yet."
+msgstr "এখনো কোনো বুকিং নেই।"
+
+msgid ""
+"For a Jitsi call, join first and sign in (Jitsi asks the first person in a "
+"room to sign in); the patient then joins as a guest."
+msgstr ""
+"Jitsi কলে আগে ঢুকে সাইন ইন করুন (রুমে প্রথম যিনি ঢোকেন, Jitsi তাঁকে সাইন ইন "
+"করতে বলে); তারপর রোগী অতিথি হিসেবে যোগ দেবেন।"
+
 msgid "Add a time"
 msgstr "একটি সময় যোগ করুন"
 
@@ -2792,10 +2969,6 @@ msgstr "সময় যোগ করুন"
 
 msgid "Your upcoming times"
 msgstr "আপনার আসন্ন সময়গুলো"
-
-#, python-format
-msgid "%(m)s min"
-msgstr "%(m)s মিনিট"
 
 msgid "Remove"
 msgstr "সরান"
@@ -2819,8 +2992,115 @@ msgstr ""
 msgid "Open times (Bangladesh time)"
 msgstr "খালি সময় (বাংলাদেশ সময়)"
 
+msgid "Book"
+msgstr "বুক করুন"
+
 msgid "No open times right now. Please check again later."
 msgstr "এখন কোনো খালি সময় নেই। পরে আবার দেখুন।"
+
+msgid "Consultation"
+msgstr "পরামর্শ"
+
+#, python-format
+msgid "Consultation with %(name)s"
+msgstr "%(name)s-এর সাথে পরামর্শ"
+
+msgid ""
+"You will see the patient's note, skin result and photos once the booking is "
+"confirmed."
+msgstr "বুকিং নিশ্চিত হলে রোগীর লেখা, ত্বকের ফলাফল আর ছবি দেখতে পাবেন।"
+
+msgid "What the patient shared"
+msgstr "রোগী যা শেয়ার করেছেন"
+
+msgid "No note."
+msgstr "কোনো লেখা নেই।"
+
+msgid "Skin result at booking time"
+msgstr "বুকিংয়ের সময়ের ত্বকের ফলাফল"
+
+#, python-format
+msgid "Skin type: %(t)s · concerns: %(c)s"
+msgstr "ত্বকের ধরন: %(t)s · সমস্যা: %(c)s"
+
+msgid "Red flag in the patient's answers"
+msgstr "রোগীর উত্তরে সতর্কসংকেত আছে"
+
+msgid "Pregnant or may be pregnant"
+msgstr "গর্ভবতী বা গর্ভবতী হতে পারেন"
+
+msgid "The patient did not share a skin result."
+msgstr "রোগী ত্বকের ফলাফল শেয়ার করেননি।"
+
+msgid "Cancel this booking"
+msgstr "এই বুকিং বাতিল করুন"
+
+msgid "Back to dashboard"
+msgstr "ড্যাশবোর্ডে ফিরে যান"
+
+#, python-format
+msgid ""
+"We have your booking with %(doctor_name)s on %(when)s (Bangladesh time, "
+"%(minutes)s minutes). The fee is ৳%(fee)s."
+msgstr ""
+"%(when)s-এ (বাংলাদেশ সময়, %(minutes)s মিনিট) %(doctor_name)s-এর সাথে আপনার "
+"বুকিং আমরা পেয়েছি। ফি ৳%(fee)s।"
+
+msgid ""
+"Next: pay the fee and send us the transaction ID from your booking page. We "
+"confirm the booking once we have checked the payment."
+msgstr ""
+"এবার ফি পরিশোধ করে বুকিং পেজ থেকে ট্রানজ্যাকশন আইডি পাঠান। পেমেন্ট যাচাই "
+"করার পর আমরা বুকিং নিশ্চিত করব।"
+
+#, python-format
+msgid "Booking received: %(doctor_name)s"
+msgstr "বুকিং পাওয়া গেছে: %(doctor_name)s"
+
+#, python-format
+msgid ""
+"The consultation with %(doctor_name)s on %(when)s (Bangladesh time) is "
+"cancelled."
+msgstr ""
+"%(when)s-এ (বাংলাদেশ সময়) %(doctor_name)s-এর সাথে পরামর্শটি বাতিল হয়েছে।"
+
+msgid ""
+"If you already paid, reply to this email and our team will arrange the "
+"refund."
+msgstr ""
+"যদি ইতিমধ্যে টাকা দিয়ে থাকেন, এই ইমেইলের উত্তর দিন; আমাদের টিম টাকা ফেরতের "
+"ব্যবস্থা করবে।"
+
+#, python-format
+msgid "Booking cancelled: %(doctor_name)s"
+msgstr "বুকিং বাতিল: %(doctor_name)s"
+
+#, python-format
+msgid ""
+"This is a reminder of the video consultation with %(doctor_name)s on "
+"%(when)s (Bangladesh time, %(minutes)s minutes)."
+msgstr ""
+"মনে করিয়ে দিচ্ছি: %(when)s-এ (বাংলাদেশ সময়, %(minutes)s মিনিট) "
+"%(doctor_name)s-এর সাথে ভিডিও পরামর্শ আছে।"
+
+msgid "The call link is on the booking page."
+msgstr "কলের লিংক বুকিং পেজে আছে।"
+
+#, python-format
+msgid "Reminder: consultation on %(when)s"
+msgstr "মনে করিয়ে দেওয়া: %(when)s-এ পরামর্শ"
+
+#, python-format
+msgid ""
+"The consultation with %(doctor_name)s is now on %(when)s (Bangladesh time, "
+"%(minutes)s minutes)."
+msgstr ""
+"%(doctor_name)s-এর সাথে পরামর্শটি এখন %(when)s-এ (বাংলাদেশ সময়, %(minutes)s"
+" মিনিট)।"
+
+#, python-format
+msgid "New time for your consultation: %(doctor_name)s"
+msgstr "আপনার পরামর্শের নতুন সময়: %(doctor_name)s"
 
 msgid "Talk to a dermatologist"
 msgstr "চর্মরোগ বিশেষজ্ঞের সাথে কথা বলুন"
@@ -2853,6 +3133,28 @@ msgstr ""
 "আমরা এখন চর্মরোগ বিশেষজ্ঞ যোগ করছি। শিগগিরই আবার দেখুন। যদি ত্বক দ্রুত খারাপ"
 " হয়, খুব ব্যথা করে, বা জ্বর থাকে, আজই সরাসরি একজন ডাক্তার দেখান।"
 
+msgid "My consultations"
+msgstr "আমার পরামর্শ"
+
+msgid "You have no consultations yet."
+msgstr "এখনো কোনো পরামর্শ নেই।"
+
+msgid "Find a dermatologist"
+msgstr "চর্মরোগ বিশেষজ্ঞ খুঁজুন"
+
+msgid "✦ Change time"
+msgstr "✦ সময় বদলান"
+
+#, python-format
+msgid "Now: %(when)s"
+msgstr "এখন: %(when)s"
+
+msgid "Move my booking"
+msgstr "আমার বুকিং সরান"
+
+msgid "This doctor has no other open times right now."
+msgstr "এই ডাক্তারের এখন আর কোনো খালি সময় নেই।"
+
 msgid "Fashion AI – Style for Bangladesh"
 msgstr "Fashion AI – বাংলাদেশের জন্য স্টাইল"
 
@@ -2868,9 +3170,6 @@ msgid ""
 msgstr ""
 "কম কিনুন, ঠিকটা কিনুন। প্রতিটি পরামর্শ হলো এক ধরনের পোশাক, আপনার বাজেটের "
 "দামের সীমা, আর আসল দোকানে খোঁজার লিংক। আমরা কখনো বানানো পণ্য দেখাই না।"
-
-msgid "Open"
-msgstr "খুলুন"
 
 msgid "✦ Needs Planner"
 msgstr "✦ প্রয়োজনের তালিকা"

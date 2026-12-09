@@ -2,13 +2,16 @@
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.http import Http404
+from django.http import FileResponse, Http404
 from django.shortcuts import redirect, render
+from datetime import timedelta
+
+from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
-from . import db_access, services
-from .forms import SlotForm
+from . import db_access, rules, services
+from .forms import BookingForm, RescheduleForm, SlotForm
 
 
 def doctor_list(request):
@@ -46,6 +49,8 @@ def doctor_dashboard(request):
         "doctor": doctor,
         "card": services.doctor_card(doctor),
         "slots": [services.slot_card(s) for s in db_access.upcoming_slots(doctor)],
+        "bookings": [services.booking_card(b, for_doctor=True) for b in db_access.doctor_bookings(doctor)
+                     if b.status != rules.CANCELLED and b.slot.starts_at >= timezone.now() - timedelta(days=7)],
         "form": form,
     }
     return render(request, "doctor/dashboard.html", context)
@@ -60,3 +65,128 @@ def doctor_slot_delete(request, slot_id):
     else:
         messages.error(request, _("That slot can't be removed."))
     return redirect("doctor_dashboard")
+
+
+# ── DR-2 booking ──────────────────────────────────────────────────────────
+
+@login_required
+def book(request, pk, slot_id):
+    doctor = db_access.listed_doctor(pk)
+    if doctor is None:
+        raise Http404
+    slot = db_access.open_slots(doctor).filter(pk=slot_id).first()
+    if slot is None:
+        messages.error(request, services.booking_error_text("taken"))
+        return redirect("doctor_detail", pk=pk)
+    form = BookingForm(request.POST or None, request.FILES or None)
+    if request.method == "POST" and form.is_valid():
+        data = form.cleaned_data
+        booking, errors = services.create_booking(request.user, doctor, slot.pk, reason=data["reason"], share_result=data["share_result"],
+                                                  consent=data["consent"], photos=request.FILES.getlist("photos"))
+        if booking:
+            messages.success(request, _("Booked. Next: pay the fee so we can confirm it."))
+            return redirect("booking_detail", pk=booking.pk)
+        for code in errors:
+            form.add_error(None, services.booking_error_text(code))
+    from .checks import photos_enabled
+
+    if not photos_enabled():
+        form.fields.pop("photos", None)
+    context = {"doctor": services.doctor_card(doctor), "slot": services.slot_card(slot), "form": form,
+               "has_result": db_access.consented_skin_profile(request.user) is not None}
+    return render(request, "doctor/book.html", context)
+
+
+@login_required
+def my_bookings(request):
+    bookings = [services.booking_card(b) for b in db_access.patient_bookings(request.user)]
+    return render(request, "doctor/my_bookings.html", {"bookings": bookings})
+
+
+def _own_booking(request, pk):
+    booking = db_access.patient_booking(request.user, pk)
+    if booking is None:
+        raise Http404
+    return booking
+
+
+@login_required
+def booking_detail(request, pk):
+    booking = _own_booking(request, pk)
+    return render(request, "doctor/booking.html", {"booking": services.booking_card(booking), "obj": booking})
+
+
+@login_required
+@require_POST
+def booking_cancel(request, pk):
+    booking = _own_booking(request, pk)
+    if services.cancel_booking(booking, by="patient"):
+        messages.success(request, _("Your booking is cancelled."))
+    else:
+        messages.error(request, services.booking_error_text("not_allowed"))
+    return redirect("booking_detail", pk=pk)
+
+
+@login_required
+def booking_reschedule(request, pk):
+    booking = _own_booking(request, pk)
+    if not rules.can_reschedule(booking.status, booking.slot.starts_at, timezone.now()):
+        messages.error(request, services.booking_error_text("not_allowed"))
+        return redirect("booking_detail", pk=pk)
+    slots = [services.slot_card(s) for s in db_access.open_slots(booking.doctor)]
+    form = RescheduleForm(request.POST or None, slots=slots)
+    if request.method == "POST" and form.is_valid():
+        errors = services.reschedule_booking(booking, form.cleaned_data["slot"])
+        if not errors:
+            messages.success(request, _("Your booking is moved."))
+            return redirect("booking_detail", pk=pk)
+        for code in errors:
+            form.add_error(None, services.booking_error_text(code))
+    return render(request, "doctor/reschedule.html", {"booking": services.booking_card(booking), "form": form, "slots": slots})
+
+
+def photo_response(user, booking_id, photo_id):
+    """A booking photo, only for the patient or (once confirmed) the booking's doctor. Shared with the API."""
+    from .models import BookingPhoto
+
+    photo = BookingPhoto.objects.select_related("booking__doctor").filter(pk=photo_id, booking_id=booking_id).first()
+    if photo is None:
+        raise Http404
+    booking = photo.booking
+    is_patient = booking.patient_id == user.pk
+    is_doctor = booking.doctor.user_id == user.pk and services.doctor_sees_details(booking)
+    if not (is_patient or is_doctor):
+        raise Http404
+    response = FileResponse(photo.image.open("rb"), content_type="image/jpeg")
+    response["Cache-Control"] = "private, no-store"
+    response["X-Content-Type-Options"] = "nosniff"
+    response["Content-Disposition"] = "inline"
+    return response
+
+
+@login_required
+def booking_photo(request, pk, photo_id):
+    return photo_response(request.user, pk, photo_id)
+
+
+@login_required
+def doctor_booking(request, pk):
+    doctor = _own_doctor(request)
+    booking = db_access.doctor_booking(doctor, pk)
+    if booking is None:
+        raise Http404
+    return render(request, "doctor/doctor_booking.html", {"booking": services.booking_card(booking, for_doctor=True), "obj": booking})
+
+
+@login_required
+@require_POST
+def doctor_booking_cancel(request, pk):
+    doctor = _own_doctor(request)
+    booking = db_access.doctor_booking(doctor, pk)
+    if booking is None:
+        raise Http404
+    if services.cancel_booking(booking, by="doctor"):
+        messages.success(request, _("The booking is cancelled and the patient has been told."))
+    else:
+        messages.error(request, services.booking_error_text("not_allowed"))
+    return redirect("doctor_booking", pk=pk)

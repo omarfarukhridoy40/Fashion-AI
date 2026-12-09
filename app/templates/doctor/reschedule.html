@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% load i18n static %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+<link rel="stylesheet" href="{% static 'css/doctor.css' %}">
+{% endblock %}
+{% block title %}{% translate "Change time" %}{% endblock %}
+{% block content %}
+<section class="dash doctor">
+  <div class="container">
+    <div class="dash-header">
+      <span class="dash-eyebrow">{% translate "✦ Change time" %}</span>
+      <h1>{{ booking.doctor.name }}</h1>
+      <p>{% blocktranslate with when=booking.local %}Now: {{ when }}{% endblocktranslate %}</p>
+    </div>
+    <div class="dash-card dash-card--active">
+      {% if slots %}
+      <form method="post" class="doctor-form">{% csrf_token %}
+        {% for error in form.non_field_errors %}<p class="doctor-error">{{ error }}</p>{% endfor %}
+        <label for="{{ form.slot.id_for_label }}">{{ form.slot.label }}</label>{{ form.slot }}
+        <button type="submit" class="btn btn-primary">{% translate "Move my booking" %}</button>
+      </form>
+      {% else %}
+      <p class="card-desc">{% translate "This doctor has no other open times right now." %}</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}
