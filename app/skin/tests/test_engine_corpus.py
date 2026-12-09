@@ -178,6 +178,12 @@ def _check_notes_exclude(result, expected):
     return not found, f"expected notes not to mention {expected} | FOUND {found}"
 
 
+def _check_confidence_level(result, expected):
+    """SA-2: high (80+), moderate (60-79) or low (under 60)."""
+    actual = (result.get("confidence") or {}).get("level")
+    return actual == expected, f"expected confidence_level={expected!r} | actual {actual!r} ({result.get('confidence')})"
+
+
 def _check_conflict_detected(result, expected):
     if result.get("error"):
         return False, f"engine returned error: {result.get('message', '')}"
@@ -360,6 +366,7 @@ CHECKERS = {
     "basics_only":                   _check_basics_only,
     "pregnancy_safe":                _check_pregnancy_safe,
     "confidence_penalty":            _check_confidence_penalty,
+    "confidence_level":              _check_confidence_level,
     "mark_tendency":                 _check_mark_tendency,
     "notes_include":                 _check_notes_include,
     "notes_exclude":                 _check_notes_exclude,

@@ -220,6 +220,17 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
   </div>
   {% endif %}
 
+  <!-- SA-2: confidence score (missing answers, contradictions). The face scan
+       route doesn't exist yet, so the suggestion is text only (no link). -->
+  {% if confidence %}
+  <div class="card" data-testid="confidence-score"{% if confidence.level != "high" %} style="background:#FEF3E2;border:1.5px solid #F0C060"{% endif %}>
+    <div class="card-label">How confident is this result?</div>
+    <div style="font-size:15px;font-weight:600">{{ confidence.score }}/100 &middot; {% if confidence.level == "high" %}High{% elif confidence.level == "moderate" %}Moderate{% else %}Low{% endif %} confidence</div>
+    {% for reason in confidence.reasons %}<div style="font-size:13px;color:var(--muted)">{{ reason }}</div>{% endfor %}
+    {% if confidence.suggest_face_scan %}<div style="font-size:13px;margin-top:6px" data-testid="face-scan-hint">Improve accuracy: add a face scan.</div>{% endif %}
+  </div>
+  {% endif %}
+
   <!-- ═══ CONFLICT BANNER ═══ -->
   {% if red_flag %}
   <!-- E-2 (D-2): red-flag keywords route the user to a dermatologist -->

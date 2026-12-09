@@ -248,7 +248,7 @@ Media is served only while `DEBUG` is on.
 | `plain_text_input` | free text | optional |
 | `skin_goals` (multi) | keys from `SkinGoal` | optional |
 
-Each missing recommended field adds 5 to `confidence_penalty`. A penalty of 15 or more shows a warning. The default `age_group` is `adult_25_35`, **which isn't a real option** (E-8).
+Each missing recommended field adds 5 to `confidence_penalty` (kept for the corpus). **SA-2:** `confidence` is a score from 0 to 100. Each skipped recommended answer costs 10, and each contradiction costs 15, counted once per root cause. The levels are high (80 or more), moderate (60–79) and low (under 60). The score is shown on the confirm and result pages. A low score shows "Improve accuracy: add a face scan." as text only. `show_confidence_warning` is now `level != "high"`. The default `age_group` is `adult_25_35`, **which isn't a real option** (E-8).
 
 ### 7.2 Pipeline
 

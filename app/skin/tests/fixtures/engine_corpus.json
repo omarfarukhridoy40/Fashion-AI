@@ -7364,5 +7364,89 @@
       ]
     },
     "notes": "Healthcare review of SA-3: pin BHA/retinol de-stacking for PIH-prone users."
+  },
+  {
+    "id": "S1-049",
+    "category": "R. CONFIDENCE (SA-2)",
+    "intent": "SA-2: every answer, no contradiction -> high",
+    "input": {
+      "after_wash": "oily",
+      "after_hours": "very_oily",
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "experience": "basic",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "excess_oil"
+      ]
+    },
+    "expected": {
+      "error": false,
+      "confidence_level": "high"
+    },
+    "notes": "100/100."
+  },
+  {
+    "id": "S1-050",
+    "category": "R. CONFIDENCE (SA-2)",
+    "intent": "SA-2: three recommended answers skipped -> moderate (70)",
+    "input": {
+      "after_wash": "oily",
+      "after_hours": "very_oily",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "excess_oil"
+      ]
+    },
+    "expected": {
+      "error": false,
+      "confidence_level": "moderate"
+    },
+    "notes": "3 x 10."
+  },
+  {
+    "id": "S1-051",
+    "category": "R. CONFIDENCE (SA-2)",
+    "intent": "SA-2: oily after wash but dry later + skips -> low (face scan hint)",
+    "input": {
+      "after_wash": "oily",
+      "after_hours": "dry",
+      "concerns": [
+        "acne"
+      ]
+    },
+    "expected": {
+      "error": false,
+      "confidence_level": "low"
+    },
+    "notes": "5 skipped (50) + contradiction(s)."
+  },
+  {
+    "id": "S1-052",
+    "category": "R. CONFIDENCE (SA-2)",
+    "intent": "SA-2: selected excess oil but dry skin -> one contradiction (85) stays high but lists the reason",
+    "input": {
+      "after_wash": "tight",
+      "after_hours": "dry",
+      "pores": "not_visible",
+      "flaky": "yes_often",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "experience": "basic",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "excess_oil"
+      ]
+    },
+    "expected": {
+      "error": false,
+      "skin_type": "Dry",
+      "confidence_level": "high"
+    },
+    "notes": "NOTE_OIL_WITH_DRY_SKIN: 100 - 15 = 85."
   }
 ]

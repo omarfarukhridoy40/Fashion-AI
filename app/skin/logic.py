@@ -697,6 +697,61 @@ def calculate_concerns(data, skin_type, skin_states, oil_score, dry_score, plain
 # STEP 5 — CONCERN VALIDATION
 # =============================================================================
 
+# SA-2: answers that contradict each other. Each lowers the confidence score.
+NOTE_DRYNESS_WITH_OILY_SKIN = (
+    "You selected dry patches — your skin's oily behavior suggests this is dehydration rather than true dryness. Niacinamide in your routine strengthens the skin barrier and addresses both conditions. Glycerin provides gentle hydration safe for oily skin."
+)
+NOTE_ACNE_WITHOUT_SIGNALS = (
+    "Acne was selected but behavioral signals show minimal breakout frequency and low oil. Priority slightly reduced."
+)
+NOTE_OIL_WITH_DRY_SKIN = (
+    "You selected oily skin but answers indicate dry skin. The shine may be from a damaged barrier rather than true oil production."
+)
+ISSUE_OILY_SIGNALS_ON_DRY = (
+    "Some oily signals detected despite dry classification — you may be experiencing barrier-related shine rather than true oil production."
+)
+ISSUE_OILY_WASH_DRY_LATER = (
+    "Your answers show an unusual pattern — oily right after washing but dry or tight within hours. This may indicate dehydrated combination skin, or the oily sensation right after washing may be from your cleanser rather than genuine sebum. Try switching to a gentler cleanser and observe whether the pattern changes."
+)
+# Each contradiction text maps to its cause and a short label. Two texts with
+# one root cause (oily answers on a Dry type) count once.
+CONTRADICTIONS = {
+    NOTE_DRYNESS_WITH_OILY_SKIN: ("dry_vs_oily", "you chose dry patches, but your answers point to oily skin"),
+    NOTE_ACNE_WITHOUT_SIGNALS:   ("acne_vs_oil", "you chose pimples, but your answers show little oil"),
+    NOTE_OIL_WITH_DRY_SKIN:      ("oily_vs_dry", "your answers mix oily and dry signs"),
+    ISSUE_OILY_SIGNALS_ON_DRY:   ("oily_vs_dry", "your answers mix oily and dry signs"),
+    ISSUE_OILY_WASH_DRY_LATER:   ("wash_vs_later", "oily right after washing but dry a few hours later"),
+}
+
+# SA-2: confidence score 0-100. Documented in brief §7.2.
+CONFIDENCE_MISSING_PENALTY = 10        # per recommended answer left blank
+CONFIDENCE_CONTRADICTION_PENALTY = 15  # per pair of answers that disagree
+CONFIDENCE_HIGH, CONFIDENCE_LOW = 80, 60
+
+
+def compute_confidence(missing_recommended, issues):
+    """
+    SA-2: how far the answers can be trusted, 0-100.
+
+    Starts at 100; each skipped recommended answer costs 10 and each
+    contradiction between answers costs 15. Level: high (80+), moderate
+    (60-79) or low (under 60). Low results suggest a face scan (no link: that
+    route doesn't exist yet).
+    """
+    causes = {}
+    for issue in issues:
+        if issue in CONTRADICTIONS:
+            cause, label = CONTRADICTIONS[issue]
+            causes.setdefault(cause, label)
+    contradictions = list(causes.values())
+    score = 100 - CONFIDENCE_MISSING_PENALTY * len(missing_recommended) - CONFIDENCE_CONTRADICTION_PENALTY * len(contradictions)
+    score = max(0, min(100, score))
+    level = "high" if score >= CONFIDENCE_HIGH else "moderate" if score >= CONFIDENCE_LOW else "low"
+    reasons = [f"You skipped: {', '.join(field.replace('_', ' ') for field in missing_recommended)}."] if missing_recommended else []
+    reasons += [f"Some answers disagree: {'; '.join(contradictions)}."] if contradictions else []
+    return {"score": score, "level": level, "reasons": reasons, "suggest_face_scan": level == "low"}
+
+
 def validate_concerns(data, scores, skin_type, oil_score, dry_score):
     """
     Cross-check user-selected concerns against behavioral evidence.
@@ -721,7 +776,7 @@ def validate_concerns(data, scores, skin_type, oil_score, dry_score):
     )
     if dryness_selected_with_oily_skin:
         adjusted["dryness"] = max(0, adjusted["dryness"] - 2)
-        notes.append("You selected dry patches — your skin's oily behavior suggests this is dehydration rather than true dryness. Niacinamide in your routine strengthens the skin barrier and addresses both conditions. Glycerin provides gentle hydration safe for oily skin.")
+        notes.append(NOTE_DRYNESS_WITH_OILY_SKIN)
 
     acne_selected_without_strong_signals = (
         "acne" in selected and
@@ -729,11 +784,11 @@ def validate_concerns(data, scores, skin_type, oil_score, dry_score):
     )
     if acne_selected_without_strong_signals:
         adjusted["acne"] = max(0, adjusted["acne"] - 1)
-        notes.append("Acne was selected but behavioral signals show minimal breakout frequency and low oil. Priority slightly reduced.")
+        notes.append(NOTE_ACNE_WITHOUT_SIGNALS)
 
     if "excess_oil" in selected and skin_type == "Dry":
         adjusted["oiliness"] = max(0, adjusted["oiliness"] - 2)
-        notes.append("You selected oily skin but answers indicate dry skin. The shine may be from a damaged barrier rather than true oil production.")
+        notes.append(NOTE_OIL_WITH_DRY_SKIN)
 
     if "excess_oil" in selected and reaction in ["burning", "redness"]:
         notes.append("You selected excess oil — your skin's current reactivity means oil-control actives could cause a flare right now. Niacinamide (introduced in Phase 2) regulates sebum while being gentle enough for reactive skin. You will see oil improvement from week 6-8.")
@@ -1746,7 +1801,7 @@ def check_consistency(data, skin_type, scores, skin_states, validation_notes):
     after_hours = data.get("after_hours", "")
 
     if skin_type == "Dry" and scores.get("oiliness", 0) >= 2:
-        issues.append("Some oily signals detected despite dry classification — you may be experiencing barrier-related shine rather than true oil production.")
+        issues.append(ISSUE_OILY_SIGNALS_ON_DRY)
 
     if data.get("sleep") in ["7-8"] and scores.get("dullness", 0) >= 3:
         issues.append("You report adequate sleep but dullness is high — the cause is likely dehydration or sun damage, not lifestyle. The routine addresses this directly.")
@@ -1755,7 +1810,7 @@ def check_consistency(data, skin_type, scores, skin_states, validation_notes):
         issues.append("Your tight-after-washing + oily-later pattern is NOT a contradiction — it is dehydrated oily skin. Your routine is adjusted accordingly.")
 
     if after_wash == "oily" and after_hours == "dry":
-        issues.append("Your answers show an unusual pattern — oily right after washing but dry or tight within hours. This may indicate dehydrated combination skin, or the oily sensation right after washing may be from your cleanser rather than genuine sebum. Try switching to a gentler cleanser and observe whether the pattern changes.")
+        issues.append(ISSUE_OILY_WASH_DRY_LATER)
 
     selected = [c for c in _get_list(data, "concerns") if c != "none"]
     if not selected and sum(scores.values()) >= 6:
@@ -1960,6 +2015,7 @@ def run_skin_engine(data):
 
     # --- Step 13: Consistency check and reasoning trace ---
     issues = check_consistency(data, skin_type, scores, skin_states, validation_notes)
+    confidence = compute_confidence(missing, issues)
     reasoning = _build_reasoning_trace(data, skin_type, skin_states, scores, top_concerns, matched_keywords)
 
     return {
@@ -1983,7 +2039,10 @@ def run_skin_engine(data):
         "reasoning":          reasoning,
         "plain_text_signals": plain_text_signals,
         "matched_keywords":   matched_keywords,
+        "confidence":         confidence,
         "confidence_penalty": confidence_penalty,
-        "show_confidence_warning": confidence_penalty >= 15,
+        # SA-2: one source of truth. The warning shows whenever the confidence
+        # card is below "high" (3+ skipped answers or any contradiction).
+        "show_confidence_warning": confidence["level"] != "high",
         "age_group":          age_group,
     }
