@@ -157,7 +157,7 @@ The fuzz cases (F-*) were generated as "random valid combination — breadth cov
 
 `app/fashion/tests/fixtures/fashion_corpus.json`, run by `fashion.tests.test_fashion_corpus`. Same discipline as the skin corpus: a failing case means the rules and the corpus disagree. Triage it here before changing either side.
 
-**76 cases, all passing at creation:**
+**76 cases at creation (88 after the review follow-up below), all passing:**
 - shape: 21 (women's FFIT rows and the 3.6-inch float boundary, men's drop thresholds, missing measurements);
 - undertone: 7;
 - planner: 8;
@@ -178,3 +178,17 @@ Every expectation was worked out by hand from RS-4a to RS-4e (planner scores are
 - F-067: undertone only reorders an outfit's colours.
 
 **Changed expectations:** none yet.
+
+**FA-12 review follow-up (10 Dec 2026).** No expectation was changed. Added expectations only:
+- F-031 gets `capsule_include ["hijab", "abaya"]` and F-032 gets `capsule_include ["kurti"]`, so a negative-only case can no longer pass on empty output.
+- F-048 and F-049 get `errors_after {}`; F-050 gets `errors_before {}` and `errors_after {}`, so a fixed design is checked again.
+
+New cases F-077 to F-088, 88 in all:
+- the men's 2-inch hip boundary;
+- the women's 1-inch top-hourglass boundary;
+- the suit height cut-offs at 163 and 180 cm;
+- cloth at chest 112.1 cm and height 185 / 185.1 cm;
+- partial ownership (3 of 5 shirts);
+- `modest` as opposed to `hijab`.
+
+The harness now clears both content caches for each run, fails when `FASHION_CORPUS_ONLY_ID` matches no case, and asserts every case ran.

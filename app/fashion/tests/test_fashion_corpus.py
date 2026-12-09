@@ -19,9 +19,11 @@ Run:
 import json
 import os
 
+from django.core.cache import cache
 from django.test import TestCase
 
 from fashion import db_access, logic, shoes, suit
+from skin.content_cache import clear_local_content
 
 CORPUS_PATH = os.path.join(os.path.dirname(__file__), "fixtures", "fashion_corpus.json")
 ONLY_ID = os.environ.get("FASHION_CORPUS_ONLY_ID", "").strip()
@@ -63,7 +65,8 @@ def run_suit(inp):
 
 
 def run_suit_fix(inp):
-    return {"errors_before": suit.constraint_errors(inp["design"]), "design": suit.fix_constraints(inp["design"], inp.get("occasion"))}
+    fixed = suit.fix_constraints(inp["design"], inp.get("occasion"))
+    return {"errors_before": suit.constraint_errors(inp["design"]), "design": fixed, "errors_after": suit.constraint_errors(fixed)}
 
 
 def run_suit_cloth(inp):
@@ -226,7 +229,7 @@ def _check_rain_warning(result, value):
 
 CHECKS = {
     "shape": _equal("shape"), "undertone": _equal("undertone"), "metres": _equal("metres"), "yards": _equal("yards"),
-    "first_buys": _equal("first_buys"), "design": _subset("design"), "errors_before": _equal("errors_before"),
+    "first_buys": _equal("first_buys"), "design": _subset("design"), "errors_before": _equal("errors_before"), "errors_after": _equal("errors_after"),
     "next_keys": _check_next_keys, "next_count": _check_next_count, "next_include": _include("next"), "next_exclude": _exclude("next"),
     "capsule_include": _include("capsule"), "capsule_exclude": _exclude("capsule"), "categories_distinct": _check_categories_distinct,
     "all_modest": _check_all_modest, "next_all_for_next_season": _check_next_all_for_next_season,
@@ -239,6 +242,13 @@ CHECKS = {
 
 
 class FashionCorpusTest(TestCase):
+    def setUp(self):
+        # Read content from this test database, never a cached copy (FA-12 review M2).
+        cache.clear()
+        clear_local_content()
+        self.addCleanup(clear_local_content)
+        self.addCleanup(cache.clear)
+
     def test_corpus_is_well_formed(self):
         cases = load_cases()
         ids = [case["id"] for case in cases]
@@ -253,7 +263,11 @@ class FashionCorpusTest(TestCase):
         self.assertEqual({case["engine"] for case in load_cases()}, set(ENGINES))
 
     def test_corpus(self):
-        for case in load_cases():
+        cases = load_cases()
+        if ONLY_ID:   # a mistyped or stale id must not pass by running nothing (FA-12 review M1)
+            self.assertIn(ONLY_ID, [case["id"] for case in cases], f"FASHION_CORPUS_ONLY_ID={ONLY_ID} matches no case")
+        ran = 0
+        for case in cases:
             if ONLY_ID and case["id"] != ONLY_ID:
                 continue
             with self.subTest(case=case["id"], intent=case["intent"]):
@@ -263,3 +277,5 @@ class FashionCorpusTest(TestCase):
                     self.fail(f"{case['id']} crashed: {error!r}")
                 problems = [problem for key, value in case["expected"].items() for problem in [CHECKS[key](result, value)] if problem]
                 self.assertFalse(problems, f"{case['id']} ({case['intent']}): {problems}")
+            ran += 1
+        self.assertEqual(ran, 1 if ONLY_ID else len(cases))
