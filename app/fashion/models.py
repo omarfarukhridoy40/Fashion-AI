@@ -4,6 +4,7 @@ skin content) and the user's style profile.
 """
 
 from django.conf import settings
+from django.core.validators import RegexValidator
 from django.db import models
 
 from . import logic, suit
@@ -176,7 +177,7 @@ class SuitColour(models.Model):
     position = models.PositiveSmallIntegerField(default=0)
     label = models.CharField(max_length=40)
     label_bn = models.CharField(max_length=80, blank=True)
-    hex = models.CharField(max_length=7)
+    hex = models.CharField(max_length=7, validators=[RegexValidator(r"^#[0-9A-Fa-f]{6}$")])   # review M3
     shoes = models.JSONField(default=list)
     shoe_styles = models.JSONField(default=list)
 

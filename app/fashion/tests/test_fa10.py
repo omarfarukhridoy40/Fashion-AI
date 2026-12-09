@@ -1,13 +1,18 @@
 """FA-10: Suit Studio (rules, picture, content, form, web, tailor sheet and API)."""
 
 from django.contrib.auth import get_user_model
+from django.core.cache import cache
+from django.core.exceptions import ValidationError
+from django.db import connection
 from django.test import SimpleTestCase, TestCase
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone
 
 from fashion import db_access, labels, suit, suit_svg
+from skin.content_cache import clear_local_content
 from fashion.migrations import _content_fa10
-from fashion.models import FashionProfile, SuitDesign
+from fashion.models import FashionProfile, SuitColour, SuitDesign, SuitOption
 
 RULES = {
     "shape": {
@@ -313,3 +318,76 @@ class SuitApiTest(TestCase):
         self.client.force_login(other)
         self.assertEqual(self.client.get(reverse("api_fashion_suit_sheet")).status_code, 404)
         self.assertIsNone(self.client.get(reverse("api_fashion_suit")).json()["saved"])
+
+
+class ReviewFollowUpTest(TestCase):
+    """FA-10 review follow-up (django M1-M4, L1, L2; JS H1): each test failed before its fix."""
+
+    def setUp(self):
+        self.user = _user()
+        self.client.force_login(self.user)
+
+    def test_two_piece_ignores_a_bad_hidden_waistcoat_value(self):
+        # JS H1: the waistcoat fields are hidden for a two-piece; a stale value there must not block the save.
+        response = self.client.post(reverse("fashion_suit"), _post(m_waistcoat_length="600"))
+        self.assertRedirects(response, reverse("fashion_suit_sheet"))
+
+    def test_suggestion_uses_the_saved_height(self):
+        # django M1: the height row reached the guidance text but never the suggested design.
+        _profile(self.user)
+        self.client.put(reverse("api_fashion_suit"), _post(m_height="62"), content_type="application/json")   # 157.5 cm
+        content = db_access.get_suit_content()
+        expected, _notes = suit.recommend(content["rules"], "m_oval", 157.5, "office", "deep", "warm", "mid", content["fabrics"])
+        body = self.client.get(reverse("api_fashion_suit"), {"occasion": "office"}).json()
+        self.assertEqual(body["suggestion"], expected)
+        self.assertIn("height", [note["kind"] for note in body["guidance"]])
+        web = self.client.get(reverse("fashion_suit"), {"occasion": "office"}).context["form"].initial
+        self.assertEqual({group: web[group] for group in suit.GROUPS}, {group: expected[group] for group in suit.GROUPS})
+
+    def test_huge_json_number_is_a_400(self):
+        # django M2: float(int) overflows for a ~400-digit integer.
+        response = self.client.put(reverse("api_fashion_suit"), _post(m_chest=10 ** 400), content_type="application/json")
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("m_chest", response.json()["errors"])
+
+    def test_bool_measurement_is_refused(self):
+        response = self.client.put(reverse("api_fashion_suit"), _post(m_chest=True), content_type="application/json")
+        self.assertEqual(response.status_code, 400)
+
+    def test_pages_survive_thin_content(self):
+        # django M3: an admin edit can leave a colour with no shoes, or no colours at all.
+        self.addCleanup(clear_local_content)   # the content caches outlive this test's rollback
+        self.addCleanup(cache.clear)
+        self.client.post(reverse("fashion_suit"), _post())
+        SuitColour.objects.update(shoes=[], shoe_styles=["nonexistent"])
+        SuitColour.objects.first().save()   # bumps the content version
+        self.assertEqual(self.client.get(reverse("fashion_suit")).status_code, 200)
+        self.assertEqual(self.client.get(reverse("fashion_suit_sheet")).status_code, 200)
+        self.assertEqual(self.client.get(reverse("api_fashion_suit_sheet")).status_code, 200)
+        SuitColour.objects.all().delete()
+        SuitOption.objects.first().save()
+        self.assertEqual(self.client.get(reverse("fashion_suit")).status_code, 200)
+        self.assertEqual(self.client.get(reverse("api_fashion_suit")).status_code, 200)
+
+    def test_colour_hex_is_validated(self):
+        colour = SuitColour.objects.first()
+        colour.hex = "red"
+        with self.assertRaises(ValidationError):
+            colour.full_clean()
+
+    def test_put_without_a_unit_keeps_the_saved_unit(self):
+        # django L1: a cm client re-sending without measure_unit had its numbers read as inches.
+        self.client.put(reverse("api_fashion_suit"), _post(measure_unit="cm", m_chest="100", m_height="175"), content_type="application/json")
+        data = _post(m_chest="102", m_height="175")
+        del data["measure_unit"]
+        self.client.put(reverse("api_fashion_suit"), data, content_type="application/json")
+        design = SuitDesign.objects.get(user=self.user)
+        self.assertEqual((design.measure_unit, design.measurements["chest"]), ("cm", 102.0))
+
+    def test_profile_read_once(self):
+        # django M4: the style profile was queried three times on one page.
+        _profile(self.user)
+        with CaptureQueriesContext(connection) as queries:
+            self.client.get(reverse("fashion_suit"))
+        profile_queries = [query for query in queries.captured_queries if 'FROM "fashion_fashionprofile"' in query["sql"]]
+        self.assertEqual(len(profile_queries), 1)

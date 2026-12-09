@@ -40,12 +40,22 @@
     var form = doc.getElementById("suitForm");
     if (!form) return;
     var figures = doc.querySelectorAll("[data-suit-figure]");
+    var status = doc.getElementById("suitStatus");
+
+    // Walks form.elements instead of building selectors, so no key can break a query (review L1).
+    function controls(name) {
+      return Array.prototype.filter.call(form.elements, function (element) { return element.name === name; });
+    }
 
     function value(name) {
-      var input = form.querySelector('input[name="' + name + '"]:checked');
-      if (input) return input.value;
-      var select = form.querySelector('select[name="' + name + '"]');
-      return select ? select.value : "";
+      var found = controls(name).filter(function (element) {
+        return element.tagName === "SELECT" || element.checked;
+      })[0];
+      return found ? found.value : "";
+    }
+
+    function check(name, wanted) {
+      controls(name).forEach(function (element) { if (element.value === wanted) element.checked = true; });
     }
 
     function paint(role, colour) {
@@ -74,18 +84,24 @@
       var pieces = value("pieces");
       form.querySelectorAll("[data-pieces]").forEach(function (field) {
         field.hidden = field.getAttribute("data-pieces") !== pieces;
+        // Disabled inputs are neither validated nor sent (review H1).
+        field.querySelectorAll("input").forEach(function (input) { input.disabled = field.hidden; });
       });
-      form.querySelectorAll(".suit-option, .suit-swatch").forEach(function (label) {
+      form.querySelectorAll(".suit-option, .suit-swatch, .fashion-option").forEach(function (label) {
         var input = label.querySelector("input");
         label.classList.toggle("is-selected", Boolean(input && input.checked));
       });
     }
 
     form.addEventListener("change", function (event) {
-      if (event.target.name === "breasting") {
-        var lapel = lapelFor(event.target.value, value("lapel"));
-        var input = form.querySelector('input[name="lapel"][value="' + lapel + '"]');
-        if (input) input.checked = true;
+      // Either order (front first or lapel first) ends with a peak lapel on a double-breasted jacket (review M2).
+      if (event.target.name === "breasting" || event.target.name === "lapel") {
+        var lapel = value("lapel");
+        var wanted = lapelFor(value("breasting"), lapel);
+        if (wanted !== lapel) {
+          check("lapel", wanted);
+          if (status) status.textContent = status.getAttribute("data-peak") || "";   // review M1: say why it changed
+        }
       }
       sync();
     });

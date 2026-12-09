@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 19:09+0000\n"
+"POT-Creation-Date: 2026-12-09 19:30+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2859,6 +2859,9 @@ msgstr ""
 "টিপস: <a href=\"%(profile_url)s\">আপনার স্টাইল প্রোফাইল বানান</a>, আমরা "
 "আপনার গড়ন অনুযায়ী কাট আর গায়ের রং অনুযায়ী রং সাজেস্ট করব।"
 
+msgid "A double-breasted jacket has a peak lapel, so the lapel is now peak."
+msgstr "ডাবল-ব্রেস্টেড জ্যাকেটে পিক ল্যাপেল হয়, তাই ল্যাপেল এখন পিক।"
+
 msgid "Suggest a suit for"
 msgstr "কোন উপলক্ষের স্যুট"
 
@@ -2889,6 +2892,12 @@ msgstr "মানায়"
 msgid "less flattering"
 msgstr "কম মানায়"
 
+msgid "Good:"
+msgstr "ভালো দিক:"
+
+msgid "Watch out:"
+msgstr "খেয়াল রাখুন:"
+
 msgid ""
 "Cloth prices are rough estimates. Check a few shops (Islampur, New Market, "
 "Elephant Road) before you buy."
@@ -2914,6 +2923,23 @@ msgstr "প্রিন্ট"
 
 msgid "Change the design"
 msgstr "ডিজাইন বদলান"
+
+#, python-format
+msgid "%(metres)s m · %(yards)s yd"
+msgstr "%(metres)s মিটার · %(yards)s গজ"
+
+#, python-format
+msgid "about ৳%(low)s to ৳%(high)s"
+msgstr "আনুমানিক ৳%(low)s থেকে ৳%(high)s"
+
+msgid "cm"
+msgstr "সেমি"
+
+msgid "inch"
+msgstr "ইঞ্চি"
+
+msgid "kg"
+msgstr "কেজি"
 
 msgid "Fashion AI – Skincare & Style, Built for Bangladesh"
 msgstr "Fashion AI – বাংলাদেশের জন্য স্কিনকেয়ার ও স্টাইল"

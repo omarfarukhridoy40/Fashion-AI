@@ -1,6 +1,9 @@
 """FA-2: the style-profile form. The web page and PUT /api/v1/fashion/profile/ both validate with it."""
 
+import math
+
 from django import forms
+from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _
 
 from . import labels, logic, suit
@@ -83,6 +86,23 @@ SUIT_MESSAGES = {
 }
 
 
+class MeasurementField(forms.FloatField):
+    """A FloatField that refuses booleans and numbers too big for a float (review M2: a huge JSON integer was a 500)."""
+
+    def to_python(self, value):
+        if isinstance(value, bool):
+            raise ValidationError(self.error_messages["invalid"], code="invalid")
+        try:
+            return super().to_python(value)
+        except OverflowError:
+            raise ValidationError(self.error_messages["invalid"], code="invalid")
+
+    def validate(self, value):
+        super().validate(value)
+        if value is not None and not math.isfinite(value):
+            raise ValidationError(self.error_messages["invalid"], code="invalid")
+
+
 class SuitDesignForm(forms.Form):
     """
     FA-10: the Suit Studio. Its choices come from the content tables (RS-4c), so
@@ -93,9 +113,17 @@ class SuitDesignForm(forms.Form):
     measure_unit = forms.ChoiceField(label=_("Unit for lengths"), choices=labels.choices(labels.UNIT), widget=forms.RadioSelect,
                                      initial="in", required=False)
 
-    def __init__(self, *args, content, bangla=False, **kwargs):
+    def __init__(self, *args, content, bangla=False, saved_unit=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.content = content
+        self.saved_unit = saved_unit
+        if self.is_bound and self.data.get("pieces") != "three":
+            # JS review H1: the waistcoat fields are hidden for a two-piece, so a stale value there is ignored, not validated.
+            data = self.data.copy()
+            for row in content["measurements"]:
+                if row["garment"] == "waistcoat" and f"m_{row['key']}" in data:
+                    data.pop(f"m_{row['key']}")
+            self.data = data
 
         def label(row):
             return (row.get("label_bn") if bangla else None) or row["label"]
@@ -112,11 +140,11 @@ class SuitDesignForm(forms.Form):
                                                     choices=[("", _("No particular occasion"))] + [(key, label(row)) for key, row in occasions.items()])
         for row in content["measurements"]:
             how_to = (row.get("how_to_bn") if bangla else None) or row["how_to"]
-            self.fields[f"m_{row['key']}"] = forms.FloatField(label=label(row), help_text=how_to, required=False, min_value=0.1, max_value=500)
+            self.fields[f"m_{row['key']}"] = MeasurementField(label=label(row), help_text=how_to, required=False, min_value=0.1, max_value=500)
 
     def clean(self):
         cleaned = super().clean()
-        cleaned["measure_unit"] = cleaned.get("measure_unit") or "in"
+        cleaned["measure_unit"] = cleaned.get("measure_unit") or self.saved_unit or "in"   # review L1
         for group, code in suit.constraint_errors(cleaned).items():
             self.add_error(group, SUIT_MESSAGES[code])
         keys = [row["key"] for row in self.content["measurements"]]

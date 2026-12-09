@@ -34,3 +34,10 @@ test("double-breasted switches a notch lapel to peak", () => {
   assert.equal(S.lapelFor("double_6x2", "shawl"), "shawl");
   assert.equal(S.lapelFor("single", "notch"), "notch");
 });
+
+test("edge cases of the rule grammar (the server never emits these)", () => {
+  assert.equal(S.matches("breasting=single;", valueOf), false);   // trailing ';' never shows
+  assert.equal(S.matches("a=b=c", valueOf), false);
+  assert.equal(S.matches("pieces=", () => ""), true);              // empty value matches an unchecked group
+  assert.equal(S.lapelFor("double_6x2", ""), "");
+});

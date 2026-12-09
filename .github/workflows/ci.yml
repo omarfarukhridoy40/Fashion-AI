@@ -81,7 +81,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Run camera measurement tests
-        run: node --test app/skin/tests/js/measure.test.js
+        run: node --test app/*/tests/js/*.test.js
 
   docker:
     runs-on: ubuntu-latest

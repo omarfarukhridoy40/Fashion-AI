@@ -54,6 +54,7 @@ fieldset.fashion-field { border: 0; padding: 0; min-width: 0; }
 .fashion-table input[type="number"] { width: 72px; padding: 6px 8px; border: 1px solid #d8d0c8; border-radius: 8px; }
 
 /* FA-10: Suit Studio and the tailor sheet. */
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .fashion-suggest { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0; }
 .fashion-suggest select { padding: 8px 10px; border: 1px solid #d8d0c8; border-radius: 8px; }
 .fashion-list { margin: 6px 0 0 18px; }

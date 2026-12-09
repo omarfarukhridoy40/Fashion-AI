@@ -21,9 +21,13 @@
     {% if women %}<div class="dash-card fashion-note" data-testid="women-note"><p class="card-desc">{% translate "Suit Studio is cut for a men's suit for now. Guidance for women's blazers and trouser suits is coming." %}</p></div>{% endif %}
     {% if not has_profile %}<p class="card-desc">{% url 'fashion_profile' as profile_url %}{% blocktranslate %}Tip: <a href="{{ profile_url }}">build your style profile</a> and we will suggest a cut for your shape and colours for your skin tone.{% endblocktranslate %}</p>{% endif %}
 
+    <p id="suitStatus" class="visually-hidden" role="status" aria-live="polite"
+       data-peak="{% translate 'A double-breasted jacket has a peak lapel, so the lapel is now peak.' %}"></p>
+
     <form method="get" class="fashion-suggest">
       <label for="suggest-occasion">{% translate "Suggest a suit for" %}</label>
       <select id="suggest-occasion" name="occasion">
+        <option value="">{% translate "No particular occasion" %}</option>
         {% for key, label in occasions %}<option value="{{ key }}"{% if key == form.occasion.value %} selected{% endif %}>{{ label }}</option>{% endfor %}
       </select>
       <button type="submit" class="btn btn-secondary">{% translate "Suggest" %}</button>
@@ -88,7 +92,7 @@
           <div class="suit-options">
             {% for fabric in fabrics %}
             <label class="suit-option">{{ fabric.widget.tag }}<span><strong>{{ fabric.label }}</strong> <small class="chip">{{ fabric.tier_label }}</small>
-              <small>{{ fabric.weight }} · {{ fabric.price_text }}</small><small>+ {{ fabric.pros }}</small><small>− {{ fabric.cons }}</small></span></label>
+              <small>{{ fabric.weight }} · {{ fabric.price_text }}</small><small>{% translate "Good:" %} {{ fabric.pros }}</small><small>{% translate "Watch out:" %} {{ fabric.cons }}</small></span></label>
             {% endfor %}
           </div>
           <p class="card-desc fashion-note">{% translate "Cloth prices are rough estimates. Check a few shops (Islampur, New Market, Elephant Road) before you buy." %}</p>

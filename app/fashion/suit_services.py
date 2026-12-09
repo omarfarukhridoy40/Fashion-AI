@@ -3,6 +3,8 @@ FA-10 Suit Studio services, shared by the web views and /api/v1/fashion/suit/.
 Rules are in suit.py (pure), the picture in suit_svg.py (pure), content in db_access.
 """
 
+import math
+
 from django.utils import translation
 from django.utils.translation import gettext
 
@@ -23,7 +25,15 @@ def content():
 
 
 def _profile(user):
-    return FashionProfile.objects.filter(user=user).first()
+    """The user's style profile, read once per request (review M4)."""
+    if not hasattr(user, "_fashion_profile"):
+        user._fashion_profile = FashionProfile.objects.filter(user=user).first()
+    return user._fashion_profile
+
+
+def _first_shoe(row):
+    """The swatch's first shoe colour as a hex, black when the content row has none (review M3)."""
+    return SHOE_HEX.get((row.get("shoes") or ["black"])[0], SHOE_HEX["black"])
 
 
 def _facts(profile, measurements=None):
@@ -41,10 +51,11 @@ def _prefill(profile):
     return {tailor: suit.to_cm(measured[key], "in") for key, tailor in PROFILE_TO_TAILOR.items() if measured.get(key)}
 
 
-def recommendation(user, occasion=None):
+def recommendation(user, occasion=None, measurements=None):
+    """The suggested design: profile shape, skin and budget, the occasion and the saved height (review M1)."""
     profile = _profile(user)
     data = content()
-    facts = _facts(profile)
+    facts = _facts(profile, measurements)
     design, notes = suit.recommend(data["rules"], facts["shape"], facts["height"], occasion, facts["depth"], facts["undertone"],
                                    facts["budget"], data["fabrics"])
     return design, notes
@@ -56,8 +67,8 @@ def initial(user, occasion=None):
     if saved is not None and occasion is None:
         values, measurements, unit = saved.choices(), saved.measurements, saved.measure_unit
     else:
-        values, _notes = recommendation(user, occasion)
         measurements, unit = (saved.measurements, saved.measure_unit) if saved else (_prefill(_profile(user)), "in")
+        values, _notes = recommendation(user, occasion, measurements)
     for key, value in measurements.items():
         values[f"m_{key}"] = value if key == "weight" else (round(value / suit.CM_PER_INCH, 1) if unit == "in" else value)
     values["measure_unit"] = unit
@@ -67,6 +78,8 @@ def initial(user, occasion=None):
 def build_form(user, data=None, occasion=None):
     kwargs = {"content": content(), "bangla": _bangla()}
     if data is not None:
+        saved = SuitDesign.objects.filter(user=user).only("measure_unit").first()
+        kwargs["saved_unit"] = saved.measure_unit if saved else None   # review L1
         return SuitDesignForm(data=data, **kwargs)
     return SuitDesignForm(initial=initial(user, occasion), **kwargs)
 
@@ -82,9 +95,11 @@ def _height_cm(form):
     source = form.data if form.is_bound else form.initial
     try:
         value = float(source.get("m_height") or 0)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return None
-    return suit.to_cm(value, source.get("measure_unit") or "in") if value else None
+    if not value or not math.isfinite(value):   # review L2
+        return None
+    return suit.to_cm(value, source.get("measure_unit") or "in")
 
 
 def _note_text(kind, key, row, bangla, colours=None):
@@ -102,14 +117,14 @@ def page_context(user, form):
     facts = _facts(profile, {"height": _height_cm(form)})
     design = _current(form)
     colours = {row["key"]: row for row in data["colours"]}
-    colour = colours.get(design["colour"]) or data["colours"][0]
-    shoe = SHOE_HEX.get(colour["shoes"][0], SHOE_HEX["black"])
+    colour = colours.get(design["colour"]) or (data["colours"][0] if data["colours"] else {"hex": suit_svg.FALLBACK_HEX})
+    shoe = _first_shoe(colour)
     _design, notes = suit.recommend(data["rules"], facts["shape"], facts["height"], design.get("occasion") or None, facts["depth"],
                                     facts["undertone"], facts["budget"], data["fabrics"])
     guidance = [_note_text(kind, key, data["rules"][kind][key], bangla, data["colours"]) for kind, key in notes]
     warnings = describe_warnings(design, data, facts, bangla)
     swatches = [dict(row, label=_pick(row, "label", bangla), shade=suit_svg.shade(row["hex"]),
-                     shoe=SHOE_HEX.get(row["shoes"][0], SHOE_HEX["black"]),
+                     shoe=_first_shoe(row),
                      fit=suit.colour_fit(row["key"], data["rules"], facts["depth"], facts["undertone"])) for row in data["colours"]]
     fabrics = [dict(row, label=_pick(row, "label", bangla), pros=_pick(row, "pros", bangla), cons=_pick(row, "cons", bangla),
                     tier_label=labels.BUDGET[row["tier"]], price_text=_price_per_metre(row["price"])) for row in data["fabrics"]]
@@ -125,8 +140,7 @@ def page_context(user, form):
         "fabrics": [dict(fabric_info, widget=widget) for widget in form["fabric"]
                     for fabric_info in fabrics if fabric_info["key"] == widget.data["value"]],
         "sheet_text": None,
-        "measure_fields": [{"field": form[f"m_{key}"], "garment": garment, "unit": "kg" if key == "weight" else ""}
-                           for key, garment in garments.items()],
+        "measure_fields": [{"field": form[f"m_{key}"], "garment": garment} for key, garment in garments.items()],
         "front_svg": suit_svg.render(FRONT_LAYERS, design, colour["hex"], shoe),
         "back_svg": suit_svg.render(BACK_LAYERS, design, colour["hex"], shoe),
         "guidance": guidance,
@@ -210,8 +224,8 @@ def tailor_sheet(design):
     return {
         "choices": choices,
         "colour": {"key": colour["key"], "label": _both(colour, "label"), "hex": colour["hex"],
-                   "shoes": [_both(labels.SHOE_COLOUR[key]) for key in colour["shoes"]],
-                   "shoe_styles": [_both(labels.SHOE_STYLE[key]) for key in colour["shoe_styles"]]} if colour else None,
+                   "shoes": [_both(labels.SHOE_COLOUR[key]) for key in colour["shoes"] if key in labels.SHOE_COLOUR],
+                   "shoe_styles": [_both(labels.SHOE_STYLE[key]) for key in colour["shoe_styles"] if key in labels.SHOE_STYLE]} if colour else None,
         "fabric": {"key": fabric["key"], "label": _both(fabric, "label"), "weight": fabric["weight"], "price_per_metre": fabric["price"],
                    "cost": suit.cloth_cost(metres, fabric["price"]), "currency": "BDT"} if fabric else None,
         "metres": metres,
@@ -233,9 +247,9 @@ def studio_payload(user, occasion=None):
     """GET /api/v1/fashion/suit/: the options in the active language, the suggestion and the saved design."""
     data, bangla = content(), _bangla()
     saved = SuitDesign.objects.filter(user=user).first()
-    suggestion, notes = recommendation(user, occasion)
-    profile = _profile(user)
-    facts = _facts(profile, saved.measurements if saved else None)
+    measurements = saved.measurements if saved else None
+    suggestion, notes = recommendation(user, occasion, measurements)
+    facts = _facts(_profile(user), measurements)
     return {
         "options": {group: [{"key": row["key"], "label": _pick(row, "label", bangla), "description": _pick(row, "description", bangla),
                              "best_for": _pick(row, "best_for", bangla)} for row in data["options"].get(group, [])] for group in suit.GROUPS},

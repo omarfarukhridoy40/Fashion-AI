@@ -697,6 +697,13 @@ inside sentences. Missing or empty Bangla always falls back to English.
 | 680 |  | No suit design yet. | এখনও কোনো স্যুট ডিজাইন নেই। | |
 | 681 |  | ৳%(low)s to ৳%(high)s a metre | প্রতি মিটার ৳%(low)s থেকে ৳%(high)s | |
 | 682 |  | kg | কেজি | |
+| 683 |  | A double-breasted jacket has a peak lapel, so the lapel is now peak. | ডাবল-ব্রেস্টেড জ্যাকেটে পিক ল্যাপেল হয়, তাই ল্যাপেল এখন পিক। | |
+| 684 |  | Good: | ভালো দিক: | |
+| 685 |  | Watch out: | খেয়াল রাখুন: | |
+| 686 |  | %(metres)s m · %(yards)s yd | %(metres)s মিটার · %(yards)s গজ | |
+| 687 |  | about ৳%(low)s to ৳%(high)s | আনুমানিক ৳%(low)s থেকে ৳%(high)s | |
+| 688 |  | cm | সেমি | |
+| 689 |  | inch | ইঞ্চি | |
 
 ## Skin result text: engine sentences and database content (I18N-2)
 
