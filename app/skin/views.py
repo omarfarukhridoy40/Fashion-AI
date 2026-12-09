@@ -3,6 +3,7 @@ import json
 from django.contrib.auth.decorators import login_required
 from django.http import QueryDict
 from django.shortcuts import redirect, render
+from django.urls import NoReverseMatch, reverse
 from django.utils import timezone
 
 from .logic import run_skin_engine
@@ -103,6 +104,19 @@ def _attach_product_matches(result):
     return result
 
 
+def _optional_url(name):
+    """
+    The URL for a route name, or None if the route doesn't exist yet. E-2: the
+    doctor booking route arrives in Sprint 4; never {% url %} a missing route.
+    The route must take no arguments (e.g. a doctor listing page); one that needs
+    arguments raises NoReverseMatch here and the button stays hidden.
+    """
+    try:
+        return reverse(name)
+    except NoReverseMatch:
+        return None
+
+
 def _run_full_analysis(post_data):
     """
     Run the skin engine and attach the full enrichment every template expects.
@@ -127,7 +141,9 @@ def _run_full_analysis(post_data):
     # getlist keeps EVERY selected goal, not just the last one (multi-select).
     selected_goals = post_data.getlist("skin_goals")
 
-    goal_roadmap = build_goal_roadmap(
+    # E-2 (D-2): a red-flag result gets no goal actives and no masks.
+    red_flag = result.get("red_flag")
+    goal_roadmap = [] if red_flag else build_goal_roadmap(
         selected_goals=selected_goals,
         top_concerns=result["top_concerns"],
         # E-6: any phased routine (barrier state or concern conflict) holds
@@ -135,7 +151,7 @@ def _run_full_analysis(post_data):
         conflict_detected=result["phased_reason"] is not None,
     )
 
-    masks = get_mask_recommendations(
+    masks = [] if red_flag else get_mask_recommendations(
         skin_type=result["skin_type"],
         top_concerns=result["top_concerns"],
         skin_states=result["skin_states"],
@@ -144,7 +160,8 @@ def _run_full_analysis(post_data):
     # Dehydration drives phase messaging — compute it once from the states list.
     has_dehydration = any(s["state"] == "Dehydrated" for s in result["skin_states"])
 
-    three_phase_plan = build_three_phase_plan(
+    # E-2: a red-flag result has no phases (its basics routine is the whole plan).
+    three_phase_plan = None if red_flag else build_three_phase_plan(
         skin_type=result["skin_type"],
         skin_states=result["skin_states"],
         top_concerns=result["top_concerns"],
@@ -159,6 +176,7 @@ def _run_full_analysis(post_data):
     result["masks"] = masks
     result["three_phase_plan"] = three_phase_plan
     result["selected_goals"] = selected_goals
+    result["book_dermatologist_url"] = _optional_url("book_dermatologist") if red_flag else None
 
     # Attach curated Product matches. Done here on the SUCCESS path so BOTH
     # confirm_result (fresh) and my_routine (regenerated) get products with no

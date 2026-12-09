@@ -6665,5 +6665,242 @@
       "phased_reason": "barrier_state"
     },
     "notes": "Type and state are independent; D-1 still applies."
+  },
+  {
+    "id": "S1-024",
+    "category": "O. RED FLAGS (E-2)",
+    "intent": "E-2 (D-2): 'severe_acne' red-flag family -> dermatologist banner, basics-only routine",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "oily_tzone",
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "experience": "advanced",
+      "sleep": "7-8",
+      "sun_exposure": "high_sun",
+      "concerns": [
+        "acne",
+        "pigmentation"
+      ],
+      "plain_text_input": "I get deep cystic acne and nodules on my chin"
+    },
+    "expected": {
+      "error": false,
+      "red_flag_families": [
+        "severe_acne"
+      ],
+      "basics_only": true,
+      "recommendation_mode": "standard"
+    },
+    "notes": "D-2 decided 9 Dec 2026. Actives (BHA cleanser, niacinamide) would otherwise be routed for acne+pigmentation."
+  },
+  {
+    "id": "S1-025",
+    "category": "O. RED FLAGS (E-2)",
+    "intent": "E-2 (D-2): 'infection' red-flag family -> dermatologist banner, basics-only routine",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "oily_tzone",
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "experience": "advanced",
+      "sleep": "7-8",
+      "sun_exposure": "high_sun",
+      "concerns": [
+        "acne",
+        "pigmentation"
+      ],
+      "plain_text_input": "a pimple is oozing pus and bleeding"
+    },
+    "expected": {
+      "error": false,
+      "red_flag_families": [
+        "infection"
+      ],
+      "basics_only": true,
+      "recommendation_mode": "standard"
+    },
+    "notes": "D-2 decided 9 Dec 2026. Actives (BHA cleanser, niacinamide) would otherwise be routed for acne+pigmentation."
+  },
+  {
+    "id": "S1-026",
+    "category": "O. RED FLAGS (E-2)",
+    "intent": "E-2 (D-2): 'prescription' red-flag family -> dermatologist banner, basics-only routine",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "oily_tzone",
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "experience": "advanced",
+      "sleep": "7-8",
+      "sun_exposure": "high_sun",
+      "concerns": [
+        "acne",
+        "pigmentation"
+      ],
+      "plain_text_input": "my doctor put me on isotretinoin last month"
+    },
+    "expected": {
+      "error": false,
+      "red_flag_families": [
+        "prescription"
+      ],
+      "basics_only": true,
+      "recommendation_mode": "standard"
+    },
+    "notes": "D-2 decided 9 Dec 2026. Actives (BHA cleanser, niacinamide) would otherwise be routed for acne+pigmentation."
+  },
+  {
+    "id": "S1-027",
+    "category": "O. RED FLAGS (E-2)",
+    "intent": "E-2 (D-2): 'pregnancy' red-flag family -> dermatologist banner, basics-only routine",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "oily_tzone",
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "experience": "advanced",
+      "sleep": "7-8",
+      "sun_exposure": "high_sun",
+      "concerns": [
+        "acne",
+        "pigmentation"
+      ],
+      "plain_text_input": "I am pregnant and getting dark patches"
+    },
+    "expected": {
+      "error": false,
+      "red_flag_families": [
+        "pregnancy"
+      ],
+      "basics_only": true,
+      "recommendation_mode": "standard"
+    },
+    "notes": "D-2 decided 9 Dec 2026. Actives (BHA cleanser, niacinamide) would otherwise be routed for acne+pigmentation."
+  },
+  {
+    "id": "S1-028",
+    "category": "O. RED FLAGS (E-2)",
+    "intent": "E-2 (D-2): 'skin_condition' red-flag family -> dermatologist banner, basics-only routine",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "oily_tzone",
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "experience": "advanced",
+      "sleep": "7-8",
+      "sun_exposure": "high_sun",
+      "concerns": [
+        "acne",
+        "pigmentation"
+      ],
+      "plain_text_input": "I think I have rosacea, my cheeks stay red"
+    },
+    "expected": {
+      "error": false,
+      "red_flag_families": [
+        "skin_condition"
+      ],
+      "basics_only": true,
+      "recommendation_mode": "standard"
+    },
+    "notes": "D-2 decided 9 Dec 2026. Actives (BHA cleanser, niacinamide) would otherwise be routed for acne+pigmentation."
+  },
+  {
+    "id": "S1-029",
+    "category": "O. RED FLAGS (E-2)",
+    "intent": "E-2 (D-2): 'fungal' red-flag family -> dermatologist banner, basics-only routine",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "oily_tzone",
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "experience": "advanced",
+      "sleep": "7-8",
+      "sun_exposure": "high_sun",
+      "concerns": [
+        "acne",
+        "pigmentation"
+      ],
+      "plain_text_input": "itchy ringworm patch near my neck"
+    },
+    "expected": {
+      "error": false,
+      "red_flag_families": [
+        "fungal"
+      ],
+      "basics_only": true,
+      "recommendation_mode": "standard"
+    },
+    "notes": "D-2 decided 9 Dec 2026. Actives (BHA cleanser, niacinamide) would otherwise be routed for acne+pigmentation."
+  },
+  {
+    "id": "S1-030",
+    "category": "O. RED FLAGS (E-2)",
+    "intent": "E-2: no red-flag words -> normal routine, no banner",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "oily_tzone",
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "experience": "advanced",
+      "sleep": "7-8",
+      "sun_exposure": "high_sun",
+      "concerns": [
+        "acne",
+        "pigmentation"
+      ],
+      "plain_text_input": "my nose is oily by noon"
+    },
+    "expected": {
+      "error": false,
+      "red_flag_families": [],
+      "basics_only": false
+    },
+    "notes": "Negative control."
+  },
+  {
+    "id": "S1-031",
+    "category": "O. RED FLAGS (E-2)",
+    "intent": "E-2: red flag with a barrier state overrides phased mode",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "oily_tzone",
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "burning",
+      "age_group": "adult_20_27",
+      "experience": "advanced",
+      "sleep": "7-8",
+      "sun_exposure": "high_sun",
+      "concerns": [
+        "acne",
+        "pigmentation"
+      ],
+      "plain_text_input": "my eczema is flaring"
+    },
+    "expected": {
+      "error": false,
+      "red_flag_families": [
+        "skin_condition"
+      ],
+      "basics_only": true,
+      "recommendation_mode": "standard"
+    },
+    "notes": "Basics replace the phased plan; phased_reason is null."
   }
 ]

@@ -221,6 +221,16 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
   {% endif %}
 
   <!-- ═══ CONFLICT BANNER ═══ -->
+  {% if red_flag %}
+  <!-- E-2 (D-2): red-flag keywords route the user to a dermatologist -->
+  <div class="conflict-banner" data-testid="red-flag-banner" role="alert">
+    <div class="conflict-title">Please see a dermatologist</div>
+    <div class="conflict-text">{{ red_flag.intro }}</div>
+    <ul class="conflict-text">{% for line in red_flag.advice %}<li>{{ line }}</li>{% endfor %}</ul>
+    {% if book_dermatologist_url %}<a class="btn" href="{{ book_dermatologist_url }}">Book a dermatologist</a>{% endif %}
+  </div>
+  {% endif %}
+
   {% if phased_reason == "barrier_state" %}
   <div class="conflict-banner">
     <div class="conflict-title">Your skin needs a phased approach</div>

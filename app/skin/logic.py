@@ -716,6 +716,119 @@ def validate_concerns(data, scores, skin_type, oil_score, dry_score):
 # STEP 6 — TOP CONCERNS
 # =============================================================================
 
+# E-2 (D-2, decided 9 Dec 2026): red-flag keyword families, in display order.
+# A keyword the content adds later without a family here reports as "other".
+RED_FLAG_FAMILIES = {
+    "severe_acne":    ("cystic", "nodule", "nodular", "boil"),
+    "infection":      ("bleeding", "pus", "oozing", "swollen face"),
+    "prescription":   ("accutane", "isotretinoin", "tretinoin", "prescribed by doctor", "steroid cream"),
+    "pregnancy":      ("melasma pregnancy", "pregnant", "pregnancy", "breastfeeding"),
+    "skin_condition": ("eczema", "psoriasis", "rosacea"),
+    "fungal":         ("fungal", "ringworm", "antifungal"),
+}
+
+RED_FLAG_INTRO = (
+    "Something you described should be checked by a dermatologist. Until then, keep to the gentle basics "
+    "below: a mild cleanser, a moisturiser and sunscreen, with no actives."
+)
+
+# Family-specific advice shown in the banner (healthcare-reviewer, E-2).
+RED_FLAG_ADVICE = {
+    "severe_acne":    "Deep, painful or cystic spots can scar; a dermatologist can prescribe treatment that creams can't replace.",
+    "infection":      "Please see a doctor promptly, and don't apply products on open, bleeding or oozing skin.",
+    "prescription":   "Keep following your doctor's prescription, and don't stop or start anything without talking to them.",
+    "pregnancy":      "During pregnancy or breastfeeding, check any new skincare with your doctor.",
+    "skin_condition": "Conditions like eczema, psoriasis and rosacea need a diagnosis and a plan from a dermatologist.",
+    "fungal":         "Don't use steroid or mixed steroid-antifungal creams: they can make fungal infections worse.",
+    "other":          "A dermatologist can tell you what it is and how to treat it.",
+}
+
+SWOLLEN_FACE_ADVICE = (
+    "If your face is swollen, see a doctor today, and get emergency care if your lips or throat swell or breathing is hard."
+)
+
+RED_FLAG_NEXT_GOAL = (
+    "See a dermatologist first. Once they have looked at your skin, come back and redo the analysis "
+    "to get treatment steps that fit their advice."
+)
+
+
+def get_red_flag(matched_keywords):
+    """
+    E-2: the red-flag families the free text matched, or None.
+
+    Returns {"families": [...], "keywords": [...]}, families in RED_FLAG_FAMILIES
+    order, each listed once.
+    """
+    keywords = _unique([m["keyword"] for m in matched_keywords if m["maps_to"] == "red_flag"])
+    if not keywords:
+        return None
+    families = [family for family, words in RED_FLAG_FAMILIES.items() if any(k in words for k in keywords)]
+    if any(not any(k in words for words in RED_FLAG_FAMILIES.values()) for k in keywords):
+        families.append("other")
+    advice = [RED_FLAG_ADVICE[family] for family in families]
+    if "swollen face" in keywords:
+        advice.insert(0, SWOLLEN_FACE_ADVICE)
+    return {"families": families, "keywords": keywords, "intro": RED_FLAG_INTRO, "advice": advice}
+
+
+def _build_basics_routine(data, skin_type, skin_states, top_concerns, families=()):
+    """
+    E-2 (D-2): cleanser, moisturiser and SPF only, for a red-flag result.
+
+    No actives in any step: the cleanser is plain whatever the skin type. The
+    moisturiser is a ceramide barrier cream, except for a fungal flag (rich creams
+    can feed Malassezia) where it is a light oil-free gel. Reactive skin gets a
+    fragrance-free mineral sunscreen.
+    """
+    state_names = [s["state"] for s in skin_states]
+    reactive = ("Sensitized" in state_names or "Compromised Barrier" in state_names
+                or "skin_condition" in families)
+    if "fungal" in families:
+        moisturizer, moisturizer_key = "Light, oil-free gel moisturizer", "glycerin"
+    elif "severe_acne" in families:
+        moisturizer, moisturizer_key = "Non-comedogenic, fragrance-free ceramide moisturizer", "ceramides"
+    else:
+        moisturizer, moisturizer_key = "Fragrance-free ceramide moisturizer", "ceramides"
+    spf_kind = "Fragrance-free mineral (zinc oxide) SPF" if reactive else "SPF"
+    if "Sensitized" in state_names or "Compromised Barrier" in state_names:
+        cleanser = "Fragrance-free gentle milk cleanser — no actives, no foaming agents"
+    elif skin_type == "Dry":
+        cleanser = "Cream or milk cleanser — no SLS, no foaming agents"
+    else:
+        cleanser = "Gentle gel cleanser — no actives, no SLS"
+
+    def basics(moisturizer_text, include_spf):
+        steps = [
+            {"step": 1, "type": "Cleanser", "instruction": cleanser,
+             "why": "Removes residue without disrupting barrier", "ingredient": None},
+            {"step": 2, "type": "Moisturizer", "instruction": moisturizer_text,
+             "why": "Keeps the barrier calm and hydrated while you wait to see a dermatologist", "ingredient": moisturizer_key},
+        ]
+        if include_spf:
+            spf = (f"{spf_kind} 50 PA++++ — reapply every 2 hours outdoors." if data.get("sun_exposure") == "high_sun"
+                   else f"{spf_kind} 30-50 — last step every morning.")
+            steps.append({"step": 3, "type": "SPF", "instruction": spf,
+                          "why": "Protects skin while it is being assessed", "ingredient": "spf"})
+        return steps
+
+    morning = basics(moisturizer, include_spf=True)
+    night = basics(moisturizer + " (a little more at night)", include_spf=False)
+    morning_keys, night_keys = _step_keys(morning), _step_keys(night)
+    return {
+        "mode":             "standard",
+        "basics_only":      True,
+        "morning":          morning,
+        "night":            night,
+        "avoid":            _build_avoid_list(top_concerns),
+        "notes":            [],
+        "ingredients_used": [],
+        "morning_keys":     morning_keys,
+        "night_keys":       night_keys,
+        "ingredient_keys":  _unique(morning_keys + night_keys),
+    }
+
+
 # Form `concerns` values -> internal score keys (the form says excess_oil).
 CONCERN_FORM_TO_SCORE_KEY = {
     "acne":         "acne",
@@ -1608,17 +1721,23 @@ def run_skin_engine(data):
 
     # --- Step 8: Detect conflicts ---
     conflict_detected, conflict_pair = detect_conflict(top_concerns)
-    phased_reason = get_phased_reason(skin_states, conflict_detected)
+    # E-2 (D-2): a red flag replaces the routine with the gentle basics, so it
+    # also overrides phased mode (no phases, no banner for them).
+    red_flag = get_red_flag(matched_keywords)
+    phased_reason = None if red_flag else get_phased_reason(skin_states, conflict_detected)
     use_phased = phased_reason is not None
 
     # --- Step 9: Attribute dullness cause ---
     dullness_causes = attribute_dullness_cause(data, scores, skin_states)
 
     # --- Step 10: Build recommendation ---
-    recommendation = get_recommendation(
-        data, skin_type, skin_states, top_concerns,
-        use_phased, dullness_causes, age_group
-    )
+    if red_flag:
+        recommendation = _build_basics_routine(data, skin_type, skin_states, top_concerns, red_flag["families"])
+    else:
+        recommendation = get_recommendation(
+            data, skin_type, skin_states, top_concerns,
+            use_phased, dullness_causes, age_group
+        )
 
     # --- Step 11: Build skin story ---
     skin_story = build_skin_story(skin_type, skin_states, top_concerns, oil_score, dry_score, data)
@@ -1630,8 +1749,9 @@ def run_skin_engine(data):
         recommendation["notes"] = list(recommendation.get("notes", [])) + [PITTED_SCAR_NOTE]
 
     # --- Step 12: Get timeline and next goal ---
-    timeline = get_timeline(top_concerns, use_phased)
-    next_goal = get_next_goal(top_concerns, use_phased)
+    # E-2: no "weeks to results" promise for a red-flag result.
+    timeline = None if red_flag else get_timeline(top_concerns, use_phased)
+    next_goal = RED_FLAG_NEXT_GOAL if red_flag else get_next_goal(top_concerns, use_phased)
 
     # --- Step 13: Consistency check and reasoning trace ---
     issues = check_consistency(data, skin_type, scores, skin_states, validation_notes)
@@ -1647,6 +1767,7 @@ def run_skin_engine(data):
         "conflict_detected":  conflict_detected,
         "conflict_pair":      conflict_pair,
         "phased_reason":      phased_reason,
+        "red_flag":           red_flag,
         "recommendation":     recommendation,
         "dullness_causes":    dullness_causes,
         "timeline":           timeline,

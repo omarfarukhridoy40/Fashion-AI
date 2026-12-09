@@ -126,6 +126,24 @@ def _check_phased_reason(result, expected):
     return actual == expected, f"expected phased_reason={expected!r} | actual {actual!r}"
 
 
+def _check_red_flag_families(result, expected):
+    """E-2 (D-2): red-flag families matched, in order; [] means no red flag."""
+    red_flag = result.get("red_flag")
+    actual = red_flag["families"] if red_flag else []
+    return actual == expected, f"expected red_flag_families={expected!r} | actual {actual!r}"
+
+
+def _check_basics_only(result, expected):
+    """E-2 (D-2): the routine is limited to cleanser, moisturiser and SPF."""
+    rec = result.get("recommendation", {})
+    actual = bool(rec.get("basics_only"))
+    if actual and expected:
+        types = {step["type"] for slot in ("morning", "night") for step in rec.get(slot, [])}
+        if not types <= {"Cleanser", "Moisturizer", "SPF"}:
+            return False, f"basics_only routine has other steps: {sorted(types)}"
+    return actual == expected, f"expected basics_only={expected!r} | actual {actual!r}"
+
+
 def _check_conflict_detected(result, expected):
     if result.get("error"):
         return False, f"engine returned error: {result.get('message', '')}"
@@ -304,6 +322,8 @@ CHECKERS = {
     "skin_type":                     _check_skin_type,
     "recommendation_mode":           _check_recommendation_mode,
     "phased_reason":                 _check_phased_reason,
+    "red_flag_families":             _check_red_flag_families,
+    "basics_only":                   _check_basics_only,
     "conflict_detected":             _check_conflict_detected,
     "show_confidence_warning":       _check_show_confidence_warning,
     "primary_concern":               _check_primary_concern,

@@ -277,7 +277,8 @@ Each missing recommended field adds 5 to `confidence_penalty`. A penalty of 15 o
    - **D-5:** a Dehydrated state always keeps `dehydration` in the top 3. It displaces the lowest-ranked concern that isn't sensitivity or barrier-damage acne.
 7. Phased mode (E-6, D-1): a Sensitized or Compromised Barrier state triggers it (`phased_reason: barrier_state`). A conflicting `ConflictPair` in the top 3 is the backup trigger (`concern_conflict`). `conflict_detected` still means "a pair conflicts".
 8. Dullness cause attribution.
-9. Build the routine: `_build_phased_routine` (3 phases: barrier repair → niacinamide → azelaic acid) or `_build_standard_routine`.
+9. **Red flag first (E-2, D-2):** a `red_flag` keyword produces `result["red_flag"]` with families, an intro and advice per family. It also forces the basics routine (`_build_basics_routine`: cleanser, moisturiser and SPF; `basics_only: True`). In that case there is no phased mode, timeline, masks, goal roadmap or three-phase plan, and the next goal says to see a dermatologist. The "Book a dermatologist" button shows only if the `book_dermatologist` URL name resolves.
+   Otherwise, build the routine: `_build_phased_routine` (3 phases: barrier repair → niacinamide → azelaic acid) or `_build_standard_routine`.
 10. Skin story text.
 11. Consistency notes.
 12. Timeline and next goal.
