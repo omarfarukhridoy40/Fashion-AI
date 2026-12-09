@@ -12,12 +12,21 @@ logger = logging.getLogger(__name__)
 
 
 def scrub_event(event, hint=None):
-    """Drop everything that could hold personal or health data from a Sentry event."""
+    """
+    Drop everything that could hold personal or health data from a Sentry event
+    (also used for transactions): the request body, cookies, headers and query
+    string, user details, breadcrumbs, extra data and every stack frame's local
+    variables (a crash inside the engine would otherwise ship the quiz answers).
+    """
     request = event.get("request")
     if isinstance(request, dict):
         for field in ("data", "cookies", "headers", "query_string", "env"):
             request.pop(field, None)
-    event.pop("user", None)
+    for field in ("user", "breadcrumbs", "extra"):
+        event.pop(field, None)
+    for exception in (event.get("exception") or {}).get("values") or []:
+        for frame in (exception.get("stacktrace") or {}).get("frames") or []:
+            frame.pop("vars", None)
     return event
 
 
@@ -37,7 +46,11 @@ def init_sentry(dsn, environment, release="", traces_sample_rate=0.0):
         release=release or None,
         integrations=[DjangoIntegration()],
         send_default_pii=False,
+        include_local_variables=False,
+        include_source_context=False,
+        max_request_body_size="never",
         traces_sample_rate=traces_sample_rate,
         before_send=scrub_event,
+        before_send_transaction=scrub_event,
     )
     return True

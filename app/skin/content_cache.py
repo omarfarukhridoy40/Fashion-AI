@@ -16,6 +16,8 @@ This module never imports models, so data migrations can use it.
 """
 
 import logging
+import pickle
+import threading
 import time
 from contextvars import ContextVar
 
@@ -80,6 +82,52 @@ def bump_content_version():
 def versioned_key(name):
     """The cache key for one content table at the current version."""
     return f"content:{name}:v{content_version()}"
+
+
+# ARC-2: a per-process copy of the content entries for the current version only.
+# With the database cache every shared-cache read is a query (about 14 per engine
+# run); this keeps it to the one version read per request. It can't go stale: the
+# keys carry the version, and a bump in any worker changes the version, so the
+# next request here misses and reads the shared cache again. Values are kept
+# pickled, so each caller gets its own copy (like the shared cache gives).
+_local = {"version": None, "entries": {}}
+_local_lock = threading.Lock()
+
+
+def _key_version(key):
+    return key.rsplit(":v", 1)[-1]
+
+
+def content_get(key):
+    """A content entry from this process, else the shared cache. None on a miss."""
+    version = _key_version(key)
+    with _local_lock:
+        if _local["version"] == version and key in _local["entries"]:
+            return pickle.loads(_local["entries"][key])
+    value = cache.get(key)
+    if value is not None:
+        _remember(key, version, value)
+    return value
+
+
+def content_set(key, value, timeout=3600):
+    cache.set(key, value, timeout=timeout)
+    _remember(key, _key_version(key), value)
+
+
+def _remember(key, version, value):
+    with _local_lock:
+        if _local["version"] != version:
+            _local["version"] = version
+            _local["entries"] = {}
+        _local["entries"][key] = pickle.dumps(value, pickle.HIGHEST_PROTOCOL)
+
+
+def clear_local_content():
+    """Forget this process's copies (tests; the version check makes it unnecessary otherwise)."""
+    with _local_lock:
+        _local["version"] = None
+        _local["entries"] = {}
 
 
 class ContentVersionMiddleware:

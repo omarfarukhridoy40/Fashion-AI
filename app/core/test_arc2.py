@@ -220,3 +220,122 @@ class IdempotencyKeyTest(SeededTestCase):
 
     def test_too_long_key_is_refused(self):
         self.assertEqual(self._post(dict(ANSWERS, consent=True, save=False), "x" * 300).status_code, 400)
+
+
+@override_settings(CACHES={"default": {"BACKEND": "django.core.cache.backends.db.DatabaseCache", "LOCATION": "django_cache"}})
+class QueryBudgetDatabaseCacheTest(SeededTestCase):
+    """
+    ARC-2 review M6: production falls back to the database cache, where each cache
+    read is a query. Content comes from the per-process layer (one version read);
+    the rest is DRF's throttle history (a read, a cull count and a write per scope,
+    6 queries each), which Redis removes (owner step: REDIS_URL on production).
+    """
+
+    @classmethod
+    def setUpTestData(cls):
+        from django.core.management import call_command
+        call_command("createcachetable", verbosity=0)
+        super().setUpTestData()
+
+    def test_api_analyze_within_budget_on_the_database_cache(self):
+        body = json.dumps(dict(ANSWERS, consent=True, save=False))
+        call = lambda: self.client.post("/api/v1/skin/analyze/", body, content_type="application/json")  # noqa: E731
+        call()
+        with CaptureQueriesContext(connection) as queries:
+            self.assertEqual(call().status_code, 200)
+        # Measured 20: 1 version read, 1 product query, 18 for three throttle scopes (6 each).
+        self.assertLessEqual(len(queries), 20)
+        content_reads = [q for q in queries.captured_queries if "content:" in q["sql"] and "plain_text" not in q["sql"]]
+        self.assertLessEqual(len(content_reads), 1)
+
+
+class ArcTwoReviewFollowUpTest(SeededTestCase):
+    URL = "/api/v1/skin/analyze/"
+
+    def setUp(self):
+        super().setUp()
+        cache.clear()
+
+    def test_in_flight_key_gets_409_and_the_lock_is_released_after_an_error(self):
+        from core import idempotency
+        body = json.dumps(dict(ANSWERS, consent=True, save=False))
+        post = lambda: self.client.post(self.URL, body, content_type="application/json", HTTP_IDEMPOTENCY_KEY="busy")  # noqa: E731
+        real_add = cache.add
+        with mock.patch.object(idempotency.cache, "add", return_value=False):
+            self.assertEqual(post().status_code, 409)
+        with mock.patch("api.views._run_full_analysis", side_effect=RuntimeError("boom")), self.assertRaises(RuntimeError):
+            self.client.raise_request_exception = True
+            post()
+        self.assertTrue(real_add("idem-lock-probe", 1))  # the cache still works
+        self.assertEqual(post().status_code, 200)  # the lock was released
+
+    def test_replay_found_after_taking_the_lock(self):
+        """Review H2: a request that finished between the first check and the lock is replayed, not run again."""
+        from core import idempotency
+        body = dict(ANSWERS, consent=True, save=False)
+        first = self.client.post(self.URL, json.dumps(body), content_type="application/json", HTTP_IDEMPOTENCY_KEY="race")
+        real_get = idempotency.cache.get
+        calls = {"n": 0}
+
+        def get(key, *args):
+            if key.startswith("idem:"):
+                calls["n"] += 1
+                if calls["n"] == 1:
+                    return None  # the first check misses; the check after the lock finds it
+            return real_get(key, *args)
+
+        with mock.patch.object(idempotency.cache, "get", side_effect=get), mock.patch("api.views._run_full_analysis") as engine:
+            second = self.client.post(self.URL, json.dumps(body), content_type="application/json", HTTP_IDEMPOTENCY_KEY="race")
+        engine.assert_not_called()
+        self.assertEqual(second.json(), first.json())
+
+    def test_multi_value_form_bodies_are_fingerprinted_whole(self):
+        """Review M4 (getlist rule): two different concern lists are two different requests."""
+        from core.idempotency import _body_fingerprint
+        self.assertNotEqual(_body_fingerprint(qd(concerns=["acne", "pigmentation"])), _body_fingerprint(qd(concerns=["pigmentation"])))
+
+    def test_another_user_with_the_same_key_is_not_replayed(self):
+        body = json.dumps(dict(ANSWERS, consent=True, save=False))
+        users = [get_user_model().objects.create_user(first_name="A", last_name=str(i), email=f"i{i}@example.com", username=f"i{i}",
+                                                      phone_number=f"0170000088{i}", password="pw-test-12345") for i in range(2)]
+        self.client.force_login(users[0])
+        self.client.post(self.URL, body, content_type="application/json", HTTP_IDEMPOTENCY_KEY="shared")
+        self.client.force_login(users[1])
+        second = self.client.post(self.URL, body, content_type="application/json", HTTP_IDEMPOTENCY_KEY="shared")
+        self.assertEqual(second.status_code, 200)
+        self.assertFalse(second.has_header("Idempotent-Replayed"))
+
+    def test_sentry_drops_frame_locals_breadcrumbs_and_extra(self):
+        event = {"exception": {"values": [{"stacktrace": {"frames": [{"function": "f", "vars": {"post": {"concerns": ["acne"]}}}]}}]},
+                 "breadcrumbs": {"values": [{"message": "SELECT ... acne"}]}, "extra": {"raw_input": "x"}}
+        cleaned = scrub_event(event)
+        self.assertEqual(cleaned["exception"]["values"][0]["stacktrace"]["frames"], [{"function": "f"}])
+        self.assertNotIn("breadcrumbs", cleaned)
+        self.assertNotIn("extra", cleaned)
+
+
+class OutboundReviewFollowUpTest(SimpleTestCase):
+    def setUp(self):
+        cache.clear()
+        self.addCleanup(cache.clear)
+
+    def test_total_deadline_stops_retries(self):
+        now = {"t": 0.0}
+
+        def slow_send(*args):
+            now["t"] += 20  # each attempt uses the whole read timeout
+            raise OSError("timeout")
+
+        with mock.patch.object(outbound, "_send", side_effect=slow_send) as send, self.assertRaises(outbound.OutboundError):
+            outbound.request_json("p", "GET", "https://api.example/x", sleep=lambda s: None, clock=lambda: now["t"])
+        self.assertEqual(send.call_count, 2)  # 20 s + 20 s > 25 s: no third attempt
+        self.assertLessEqual(send.call_args_list[1].args[5], 5)  # the second read timeout is what is left
+
+    def test_429_is_retried(self):
+        with mock.patch.object(outbound, "_send", side_effect=[(429, b""), (200, b"[]")]) as send:
+            self.assertEqual(outbound.request_json("p", "GET", "https://api.example/x", sleep=lambda s: None), [])
+        self.assertEqual(send.call_count, 2)
+
+    def test_plain_http_only_to_this_machine(self):
+        with self.assertRaises(outbound.OutboundError):
+            outbound.request_json("p", "GET", "http://api.example/x", retries=0)

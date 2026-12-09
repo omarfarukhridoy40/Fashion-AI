@@ -18,9 +18,8 @@
 #   plain_text_keywords, next_goals, mask_db, goals_db, product_db
 # =============================================================================
 
-from django.core.cache import cache
 
-from .content_cache import bump_content_version, versioned_key
+from .content_cache import bump_content_version, clear_local_content, content_get, content_set, versioned_key
 
 from .models import (
     Ingredient, ConcernTimeline, ConflictPair, AvoidIngredient,
@@ -51,7 +50,7 @@ def get_ingredient_db():
     }
     """
     cache_key = versioned_key(INGREDIENT_DB_CACHE_KEY)
-    cached = cache.get(cache_key)
+    cached = content_get(cache_key)
     if cached is not None:
         return cached
 
@@ -71,7 +70,7 @@ def get_ingredient_db():
             "caution":          ingredient.caution,
         }
 
-    cache.set(cache_key, result, timeout=3600)
+    content_set(cache_key, result)
     return result
 
 
@@ -84,7 +83,7 @@ def get_concern_timelines():
     }
     """
     cache_key = versioned_key("concern_timelines")
-    cached = cache.get(cache_key)
+    cached = content_get(cache_key)
     if cached is not None:
         return cached
 
@@ -97,7 +96,7 @@ def get_concern_timelines():
             "purge_warning": timeline.purge_warning,
         }
 
-    cache.set(cache_key, result, timeout=3600)
+    content_set(cache_key, result)
     return result
 
 
@@ -107,7 +106,7 @@ def get_conflict_pairs():
     [("acne", "dryness"), ("acne", "sensitivity"), ...]
     """
     cache_key = versioned_key("conflict_pairs")
-    cached = cache.get(cache_key)
+    cached = content_get(cache_key)
     if cached is not None:
         return cached
 
@@ -116,7 +115,7 @@ def get_conflict_pairs():
     for pair in ConflictPair.objects.filter(is_active=True):
         result.append((pair.concern_a, pair.concern_b))
 
-    cache.set(cache_key, result, timeout=3600)
+    content_set(cache_key, result)
     return result
 
 
@@ -130,7 +129,7 @@ def get_avoid_map():
     }
     """
     cache_key = versioned_key("avoid_map")
-    cached = cache.get(cache_key)
+    cached = content_get(cache_key)
     if cached is not None:
         return cached
 
@@ -141,7 +140,7 @@ def get_avoid_map():
             result[item.concern_key] = []
         result[item.concern_key].append(item.ingredient_name)
 
-    cache.set(cache_key, result, timeout=3600)
+    content_set(cache_key, result)
     return result
 
 
@@ -157,7 +156,7 @@ def get_plain_text_keywords():
     # E-15: key bumped to _v2 so a worker that missed the migration's cache clear
     # (LocMemCache is per process) cannot serve the old red_flag pregnancy words.
     cache_key = versioned_key("plain_text_keywords_v2")
-    cached = cache.get(cache_key)
+    cached = content_get(cache_key)
     if cached is not None:
         return cached
 
@@ -170,7 +169,7 @@ def get_plain_text_keywords():
             result[item.concern_key] = []
         result[item.concern_key].append(item.keyword)
 
-    cache.set(cache_key, result, timeout=3600)
+    content_set(cache_key, result)
     return result
 
 
@@ -183,7 +182,7 @@ def get_next_goals():
     }
     """
     cache_key = versioned_key("next_goals")
-    cached = cache.get(cache_key)
+    cached = content_get(cache_key)
     if cached is not None:
         return cached
 
@@ -192,7 +191,7 @@ def get_next_goals():
     for item in NextGoal.objects.filter(is_active=True):
         result[item.concern_key] = item.goal_text
 
-    cache.set(cache_key, result, timeout=3600)
+    content_set(cache_key, result)
     return result
 
 
@@ -219,7 +218,7 @@ def get_mask_db():
     ]
     """
     cache_key = versioned_key("mask_db")
-    cached = cache.get(cache_key)
+    cached = content_get(cache_key)
     if cached is not None:
         return cached
 
@@ -252,7 +251,7 @@ def get_mask_db():
             "how_to_use":   step_list,
         })
 
-    cache.set(cache_key, result, timeout=3600)
+    content_set(cache_key, result)
     return result
 
 
@@ -274,7 +273,7 @@ def get_goals_db():
     }
     """
     cache_key = versioned_key("goals_db")
-    cached = cache.get(cache_key)
+    cached = content_get(cache_key)
     if cached is not None:
         return cached
 
@@ -298,7 +297,7 @@ def get_goals_db():
             "naturally_supported_by": goal.get_naturally_supported_by_list(),
         }
 
-    cache.set(cache_key, result, timeout=3600)
+    content_set(cache_key, result)
     return result
 
 
@@ -321,7 +320,7 @@ def get_product_db():
     }
     """
     cache_key = versioned_key("product_db")
-    cached = cache.get(cache_key)
+    cached = content_get(cache_key)
     if cached is not None:
         return cached
 
@@ -340,7 +339,7 @@ def get_product_db():
             "budget_tier":           product.budget_tier,
         })
 
-    cache.set(cache_key, result, timeout=3600)
+    content_set(cache_key, result)
     return result
 
 
@@ -351,3 +350,4 @@ def clear_all_caches():
     bulk_create send no signals).
     """
     bump_content_version()
+    clear_local_content()

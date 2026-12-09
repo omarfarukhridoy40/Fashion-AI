@@ -5,6 +5,8 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
+    # Plain AddIndex: the table is small before launch, so the write lock lasts milliseconds.
+    # Indexes on large live tables later should use AddIndexConcurrently (atomic = False).
 
     dependencies = [
         ('skin', '0011_quiz_step_count'),
