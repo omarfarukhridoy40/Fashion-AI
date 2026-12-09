@@ -14,6 +14,28 @@ jobs:
       run:
         working-directory: app
 
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: skinapp
+          POSTGRES_USER: skinapp_user
+          POSTGRES_PASSWORD: ci_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U skinapp_user -d skinapp"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DB_NAME: skinapp
+      DB_USER: skinapp_user
+      DB_PASSWORD: ci_password
+      DB_HOST: localhost
+      DB_PORT: 5432
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v3

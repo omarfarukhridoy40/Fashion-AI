@@ -1,4 +1,4 @@
-FROM python:3.10-alpine3.19
+FROM python:3.11-alpine
 LABEL maintainer="omarfaruk.com"
 
 ENV PYTHONUNBUFFERED=1
