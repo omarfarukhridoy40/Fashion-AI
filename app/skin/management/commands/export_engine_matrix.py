@@ -19,6 +19,7 @@ and "doctor's notes" columns.
 """
 
 import csv
+import hashlib
 import html
 import itertools
 import random
@@ -42,6 +43,9 @@ SINGLE_CHOICE = OrderedDict([
     ("mark_tendency", ("none", "fades", "lingers", "unsure")),
     ("pregnancy", ("no", "yes", "prefer_not")),
 ])
+# SA-1b: "unsure" came after SA-1. The sample includes it; the exhaustive pass
+# stays as it was (adding it there would multiply the runs about six times).
+UNSURE_FIELDS = ("after_wash", "after_hours", "pores", "flaky", "reaction", "experience", "sun_exposure")
 CONCERNS = ("acne", "pigmentation", "dullness", "dryness", "excess_oil", "sensitivity", "dark_circles", "comedones", "aging")
 FREE_TEXT = (
     "",
@@ -56,11 +60,18 @@ FREE_TEXT = (
 COLUMNS = (
     "id", "answer_sets", "share", "skin_types", "skin_states", "top_concerns", "mode", "red_flags", "pregnancy_safe",
     "phase1_morning", "phase1_night", "phase2_morning", "phase2_night", "phase3_morning", "phase3_night",
-    "notes", "example_input", "doctors_verdict", "doctors_notes",
+    "notes", "example_input", "signature", "ai_prereview", "ai_prereview_reason", "doctors_verdict", "doctors_notes",
 )
+# SA-1b (decisions 13 and 15): the AI pre-review lives in its own file, keyed by
+# the routine's signature, and is merged in at export. The doctor's columns are
+# carried over from the previous export by signature and never written here.
+PREREVIEW_FILE = "engine_matrix_ai_prereview.csv"
+PREREVIEW_COLUMNS = ("signature", "id_at_review", "ai_prereview", "ai_prereview_reason")
+SIGNATURE_COLUMNS = ("mode", "red_flags", "pregnancy_safe") + tuple(f"phase{n}_{time}" for n in (1, 2, 3) for time in ("morning", "night")) + ("notes",)
 
 
 REVIEW_COLUMNS = ("doctors_verdict", "doctors_notes")
+AI_COLUMNS = ("ai_prereview", "ai_prereview_reason")
 PHASE_COLUMNS = tuple(f"phase{n}_{time}" for n in (1, 2, 3) for time in ("morning", "night"))
 WIDE_COLUMNS = PHASE_COLUMNS + ("notes",)
 
@@ -69,6 +80,19 @@ def _cell(value):
     """Keep spreadsheet apps from reading a cell as a formula (CSV injection)."""
     text = str(value)
     return "'" + text if text[:1] in ("=", "+", "-", "@") else text
+
+
+def signature_of(row):
+    """A stable 12-character key for one routine, from its CSV cells."""
+    text = "".join(_cell(row.get(column, "")) for column in SIGNATURE_COLUMNS)
+    return hashlib.sha1(text.encode("utf-8")).hexdigest()[:12]
+
+
+def _read_csv(path):
+    if not path.exists():
+        return []
+    with open(path, newline="", encoding="utf-8") as handle:
+        return list(csv.DictReader(handle))
 
 
 def _query(answers):
@@ -166,7 +190,7 @@ class Command(BaseCommand):
 
         rng = random.Random(options["seed"])
         for _ in range(options["samples"]):
-            answers = {key: rng.choice(values) for key, values in SINGLE_CHOICE.items()}
+            answers = {key: rng.choice(values + ("unsure",) if key in UNSURE_FIELDS else values) for key, values in SINGLE_CHOICE.items()}
             answers["concerns"] = rng.sample(CONCERNS, rng.randint(1, 3))
             answers["plain_text_input"] = rng.choice(FREE_TEXT)
             record(answers)
@@ -185,6 +209,7 @@ class Command(BaseCommand):
 
         out = Path(options["out"])
         out.mkdir(parents=True, exist_ok=True)
+        carried = self._merge_review_columns(rows, out)
         with open(out / "engine_matrix.csv", "w", newline="", encoding="utf-8") as handle:
             writer = csv.DictWriter(handle, fieldnames=COLUMNS)
             writer.writeheader()
@@ -192,12 +217,46 @@ class Command(BaseCommand):
         (out / "engine_matrix.html").write_text(self._html(rows, exhaustive, runs - exhaustive, phased_share), encoding="utf-8")
         self.stdout.write(f"{runs} engine runs ({exhaustive} exhaustive, {runs - exhaustive} sampled, {errors} errors) "
                           f"-> {len(rows)} distinct routines, phased share {phased_share}, in {out.resolve()}")
+        self.stdout.write(f"AI pre-review on {sum(1 for row in rows if row['ai_prereview'])} routines; "
+                          f"doctor's verdicts carried over: {carried['kept']}, no longer produced: {carried['orphaned']}")
+
+    @staticmethod
+    def _merge_review_columns(rows, out):
+        """
+        Fill the AI pre-review from its own file, and carry the doctor's verdict
+        and notes over from the previous export, both matched by signature.
+        A verdict whose routine the engine no longer produces is listed in
+        engine_matrix_orphaned_verdicts.csv, never dropped silently.
+        """
+        prereview = {item["signature"]: item for item in _read_csv(out / PREREVIEW_FILE)}
+        previous = {}
+        for item in _read_csv(out / "engine_matrix.csv"):
+            if (item.get("doctors_verdict") or "").strip() or (item.get("doctors_notes") or "").strip():
+                previous[item.get("signature") or signature_of(item)] = item
+        kept = 0
+        for row in rows:
+            row["signature"] = signature_of(row)
+            review = prereview.get(row["signature"], {})
+            row["ai_prereview"] = review.get("ai_prereview", "")
+            row["ai_prereview_reason"] = review.get("ai_prereview_reason", "")
+            old = previous.pop(row["signature"], None)
+            if old:
+                row["doctors_verdict"], row["doctors_notes"] = old.get("doctors_verdict", ""), old.get("doctors_notes", "")
+                kept += 1
+        orphaned = out / "engine_matrix_orphaned_verdicts.csv"
+        if previous:
+            with open(orphaned, "w", newline="", encoding="utf-8") as handle:
+                writer = csv.DictWriter(handle, fieldnames=list(next(iter(previous.values())).keys()), extrasaction="ignore")
+                writer.writeheader()
+                writer.writerows(previous.values())
+        return {"kept": kept, "orphaned": len(previous)}
 
     def _html(self, rows, exhaustive, sampled, phased_share="n/a"):
         head = "".join(f"<th>{html.escape(c.replace('_', ' '))}</th>" for c in COLUMNS)
 
         def td(column, value):
-            css = ' class="review"' if column in REVIEW_COLUMNS else ' class="wide"' if column in WIDE_COLUMNS else ""
+            css = (' class="review"' if column in REVIEW_COLUMNS else ' class="ai"' if column in AI_COLUMNS
+                   else ' class="wide"' if column in WIDE_COLUMNS else "")
             return f"<td{css}>{html.escape(str(value))}</td>"
 
         body = "\n".join("<tr>" + "".join(td(c, row[c]) for c in COLUMNS) + "</tr>" for row in rows)
@@ -205,14 +264,16 @@ class Command(BaseCommand):
 <html lang="en"><head><meta charset="utf-8"><title>Skin engine outcome matrix</title>
 <style>body{{font:13px system-ui,sans-serif;margin:16px}}table{{border-collapse:collapse}}
 th,td{{border:1px solid #ccc;padding:4px 6px;vertical-align:top;text-align:left}}th{{background:#f3f3f3;position:sticky;top:0}}
-td.wide{{min-width:320px}}td.review{{min-width:140px;background:#fffbe6}}</style>
+td.wide{{min-width:320px}}td.review{{min-width:140px;background:#fffbe6}}td.ai{{min-width:140px;background:#eef6ff}}</style>
 </head><body>
 <h1>Skin engine outcome matrix (SA-1)</h1>
 <p>{exhaustive} answer sets cover every single-choice combination (no concerns, no free text), and {sampled} more add random
 concerns and a free-text phrase. They lead to {len(rows)} distinct routines, most common first. Each row is one routine, with how many
 answer sets get it, the skin types, states and top-3 concerns that lead to it (counts in brackets), and one example answer set.
 Standard routines are in the phase-1 columns; phased plans show all three phases. {phased_share} of answer sets get a
-phased plan. Please fill in the doctor's verdict (OK / change / unsafe) and notes, in the CSV or here.</p>
+phased plan. The blue "AI pre-review" columns (OK or CHECK, with a one-line reason) are an automated first pass by a
+clinical-review assistant to help you prioritise; they are not a clinical verdict. Please fill in the doctor's verdict
+(OK / change / unsafe) and notes, in the CSV or here.</p>
 <table><thead><tr>{head}</tr></thead><tbody>
 {body}
 </tbody></table></body></html>
