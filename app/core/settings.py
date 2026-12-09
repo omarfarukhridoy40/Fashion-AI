@@ -94,6 +94,11 @@ WSGI_APPLICATION = 'core.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
+# Follow-up 4 (security): the questionnaire POST is a few KB; reject anything
+# far larger (Django's default is 2.5 MB). Field count stays bounded too.
+DATA_UPLOAD_MAX_MEMORY_SIZE = 65536
+DATA_UPLOAD_MAX_NUMBER_FIELDS = 200
+
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',

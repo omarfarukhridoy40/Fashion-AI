@@ -187,6 +187,27 @@ def _run_full_analysis(post_data):
     return result
 
 
+# Follow-up 4 (security): raw_input stores only the questionnaire's own fields
+# (plus legacy `sleep` for replays), at most RAW_INPUT_MAX_VALUES values each and
+# RAW_INPUT_MAX_VALUE_CHARS characters per value. Anything else in the POST is dropped.
+RAW_INPUT_FIELDS = (
+    "after_wash", "after_hours", "pores", "flaky", "reaction", "experience", "age_group", "sun_exposure",
+    "mark_tendency", "pregnancy", "concerns", "skin_goals", "plain_text_input", "sleep",
+)
+RAW_INPUT_MAX_FIELDS = len(RAW_INPUT_FIELDS)
+RAW_INPUT_MAX_VALUES = 12
+RAW_INPUT_MAX_VALUE_CHARS = 1000
+
+
+def _capped_raw_input(post):
+    """The questionnaire fields of a POST as a dict-of-lists (getlist), within the caps above."""
+    return {
+        key: [value[:RAW_INPUT_MAX_VALUE_CHARS] for value in post.getlist(key)[:RAW_INPUT_MAX_VALUES]]
+        for key in RAW_INPUT_FIELDS
+        if key in post
+    }
+
+
 def _persist_skin_profile(request, result):
     """
     Persist a confirmed, successful analysis to UserSkinProfile.
@@ -215,18 +236,11 @@ def _persist_skin_profile(request, result):
     # "View full routine" brief can rebuild a QueryDict from it and re-run the
     # engine to regenerate the full routine on demand (we store INPUT, not output).
     #
-    # request.POST.lists() yields (key, [all values]); building a dict-of-lists
-    # this way preserves EVERY value of multi-value fields (concerns, skin_goals).
-    # We must NOT use request.POST.dict() / dict(request.POST) here: those keep
-    # only one value per key and would silently truncate multi-selects — the exact
-    # bug fixed in Brief 01. The result is JSON-serialisable (strings and lists of
-    # strings). csrfmiddlewaretoken (not data) and confirmed (a control flag, not
-    # questionnaire input) are dropped.
-    raw_input = {
-        key: values
-        for key, values in request.POST.lists()
-        if key not in ("csrfmiddlewaretoken", "confirmed")
-    }
+    # getlist() keeps every value of multi-value fields (concerns, skin_goals).
+    # Never use request.POST.dict() / dict(request.POST): those keep one value per
+    # key (the Brief 01 bug). Only questionnaire fields are kept, within the caps
+    # (follow-up 4), so csrfmiddlewaretoken, confirmed and unknown keys are dropped.
+    raw_input = _capped_raw_input(request.POST)
 
     defaults = {
         "skin_type":         result.get("skin_type", ""),

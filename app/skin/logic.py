@@ -211,6 +211,9 @@ MARK_TENDENCY_NOTE = (
 
 # E-3 (D-3): optional pregnancy/breastfeeding answer. Only "yes" filters.
 VALID_PREGNANCY_ANSWERS = ("yes", "no", "prefer_not")
+
+# Follow-up 4 (security): free text is analysed only up to this many characters.
+PLAIN_TEXT_MAX_CHARS = 1000
 AGING_ELIGIBLE_AGE_GROUPS = ("adult_28_35", "adult_35_plus")
 
 
@@ -1956,6 +1959,7 @@ def run_skin_engine(data):
     plain_text = data.get("plain_text_input", "") if hasattr(data, "get") else ""
     if not isinstance(plain_text, str):
         plain_text = ""
+    plain_text = plain_text[:PLAIN_TEXT_MAX_CHARS]
     plain_text_signals, matched_keywords = extract_plain_text_signals(plain_text)
 
     # --- Step 2: Detect skin type ---

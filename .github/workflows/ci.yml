@@ -6,6 +6,10 @@ on:
   pull_request:
     branches: [ main ]
 
+# Follow-up 4 (security): the workflow only reads the repository.
+permissions:
+  contents: read
+
 jobs:
 
   django:
