@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% load static %}
+
+{% block title %}{% translate "Your style profile" %}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+<link rel="stylesheet" href="{% static 'css/fashion.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="dash fashion">
+  <div class="container">
+    <div class="dash-header">
+      <span class="dash-eyebrow">{% translate "✦ Fashion AI" %}</span>
+      <h1>{% translate "Your style profile" %}</h1>
+      <p>{% translate "A few questions about you, your body shape and your skin tone. It takes about three minutes." %}</p>
+    </div>
+
+    <form method="post" id="fashionProfileForm" class="fashion-form" novalidate data-testid="fashion-profile-form">
+      {% csrf_token %}
+      {{ form.depth_prefill }}
+      {% if form.non_field_errors %}<div class="fashion-error" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+
+      <fieldset class="dash-card fashion-step">
+        <legend class="card-title">{% translate "1. About you" %}</legend>
+        {% include "fashion/_choices.html" with field=form.gender %}
+        {% include "fashion/_choices.html" with field=form.persona %}
+        {% include "fashion/_choices.html" with field=form.occasions %}
+        {% include "fashion/_choices.html" with field=form.budget %}
+        {% include "fashion/_choices.html" with field=form.modesty %}
+        <div class="fashion-field{% if form.city.errors %} has-error{% endif %}">
+          <label class="fashion-label" for="{{ form.city.id_for_label }}">{{ form.city.label }}</label>
+          {% if form.city.errors %}<div class="fashion-error" role="alert">{{ form.city.errors|join:" " }}</div>{% endif %}
+          {{ form.city }}
+        </div>
+      </fieldset>
+
+      <fieldset class="dash-card fashion-step">
+        <legend class="card-title">{% translate "2. Body shape" %}</legend>
+        {% include "fashion/_choices.html" with field=form.shape_method %}
+
+        <div data-method="measure" class="fashion-measure">
+          <p class="card-desc">{% translate "Stand straight, breathe out normally and keep the tape flat and level, snug but not tight. Measure over thin clothes, not over a kameez or jacket." %}</p>
+          {% include "fashion/_choices.html" with field=form.measure_unit %}
+          {% for item in measure_fields %}{% include "fashion/_measure.html" with field=item.field gender=item.gender %}{% endfor %}
+        </div>
+
+        <div data-method="pick" class="fashion-picker{% if form.picked_shape.errors %} has-error{% endif %}" id="field-picked_shape">
+          <div class="fashion-label">{{ form.picked_shape.label }}</div>
+          {% if form.picked_shape.errors %}<div class="fashion-error" role="alert">{{ form.picked_shape.errors|join:" " }}</div>{% endif %}
+          <div class="fashion-silhouettes">
+            {% for card in picker %}
+            <label class="fashion-silhouette-card" data-gender="{{ card.gender }}">
+              <input type="radio" name="picked_shape" value="{{ card.key }}"{% if form.picked_shape.value == card.key %} checked{% endif %}>
+              <svg viewBox="0 0 100 156" aria-hidden="true" class="fashion-silhouette"><circle cx="50" cy="9" r="7"/><polygon points="{{ card.points }}"/></svg>
+              <span>{{ card.label }}</span>
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="dash-card fashion-step">
+        <legend class="card-title">{% translate "3. Skin tone" %}</legend>
+        {% if camera_prefilled %}<p class="card-desc fashion-note" data-testid="camera-prefill">{% translate "We filled this in from your skin camera check. Phone cameras can be off by a shade, so change it if it looks wrong." %}</p>{% endif %}
+        <div class="fashion-field{% if form.skin_depth.errors %} has-error{% endif %}" id="field-skin_depth">
+          <div class="fashion-label">{{ form.skin_depth.label }}</div>
+          {% if form.skin_depth.errors %}<div class="fashion-error" role="alert">{{ form.skin_depth.errors|join:" " }}</div>{% endif %}
+          <div class="fashion-options fashion-swatches">
+            {% for depth in depths %}
+            <label class="fashion-option">
+              <input type="radio" name="skin_depth" value="{{ depth.key }}"{% if form.skin_depth.value == depth.key %} checked{% endif %}>
+              <svg viewBox="0 0 24 24" aria-hidden="true" class="swatch"><circle cx="12" cy="12" r="11" fill="{{ depth.hex }}"/></svg>
+              <span>{{ depth.label }}</span>
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+        <p class="card-desc">{% translate 'Undertone: two quick checks in daylight. "Not sure" is fine.' %}</p>
+        {% include "fashion/_choices.html" with field=form.cloth_test %}
+        {% include "fashion/_choices.html" with field=form.metal_test %}
+      </fieldset>
+
+      <div class="dash-card fashion-step">
+        <div class="fashion-field{% if form.consent.errors %} has-error{% endif %}">
+          {% if form.consent.errors %}<div class="fashion-error" role="alert">{% translate "Please tick the box so we can save your profile." %}</div>{% endif %}
+          <label class="fashion-option">{{ form.consent }} <span>{{ form.consent.label }}</span></label>
+        </div>
+        <button type="submit" class="btn btn-primary">{% translate "See what suits me" %}</button>
+      </div>
+    </form>
+  </div>
+</section>
+{{ persona_genders|json_script:"fashionPersonaGenders" }}
+<script src="{% static 'fashion/profile.js' %}" defer></script>
+{% endblock %}

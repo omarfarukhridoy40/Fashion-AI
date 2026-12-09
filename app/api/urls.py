@@ -15,6 +15,7 @@ urlpatterns = [
     path("metrics/quiz-step/", views.QuizStepView.as_view(), name="api_quiz_step"),
     # FA-1: the Fashion pillar.
     path("fashion/", fashion_views.FashionIndexView.as_view(), name="api_fashion_index"),
+    path("fashion/profile/", fashion_views.FashionProfileView.as_view(), name="api_fashion_profile"),
 ]
 
 # Security review M1: schema and Swagger page only where the owner turned docs on

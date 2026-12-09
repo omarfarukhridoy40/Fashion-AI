@@ -1,0 +1,94 @@
+"""
+FA-2: Fashion content tables (edited only through data migrations, like the
+skin content) and the user's style profile.
+"""
+
+from django.conf import settings
+from django.db import models
+
+from . import logic
+
+
+def _choices(keys):
+    # Admin and validation only; the UI labels live in fashion/labels.py.
+    return [(key, key) for key in keys]
+
+
+class Palette(models.Model):
+    """RS-4b §5: one row per skin depth x undertone."""
+
+    depth = models.CharField(max_length=10, choices=_choices(logic.DEPTHS))
+    undertone = models.CharField(max_length=10, choices=_choices(logic.UNDERTONES))
+    contrast_tip = models.TextField()
+    contrast_tip_bn = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ["depth", "undertone"]
+        constraints = [models.UniqueConstraint(fields=["depth", "undertone"], name="fashion_palette_unique")]
+
+    def __str__(self):
+        return f"{self.depth} / {self.undertone}"
+
+
+class PaletteColour(models.Model):
+    ROLES = ("best", "neutral", "care")
+
+    palette = models.ForeignKey(Palette, on_delete=models.CASCADE, related_name="colours")
+    role = models.CharField(max_length=10, choices=_choices(ROLES))
+    position = models.PositiveSmallIntegerField(default=0)
+    name = models.CharField(max_length=60)
+    name_bn = models.CharField(max_length=80, blank=True)
+    hex = models.CharField(max_length=7)
+
+    class Meta:
+        ordering = ["palette", "role", "position"]
+
+    def __str__(self):
+        return f"{self.palette}: {self.role} {self.name}"
+
+
+class ShapeAdvice(models.Model):
+    """RS-4a §5.2: one tip per body shape and garment."""
+
+    shape = models.CharField(max_length=30, choices=_choices(logic.SHAPES))
+    garment = models.CharField(max_length=20)
+    position = models.PositiveSmallIntegerField(default=0)
+    advice = models.TextField()
+    advice_bn = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ["shape", "position"]
+        constraints = [models.UniqueConstraint(fields=["shape", "garment"], name="fashion_shape_advice_unique")]
+
+    def __str__(self):
+        return f"{self.shape}: {self.garment}"
+
+
+class FashionProfile(models.Model):
+    """
+    A signed-in user's style profile. Measurements are personal data: saved only
+    with the consent box ticked, deleted with the account (CASCADE).
+    """
+
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="fashion_profile")
+    gender = models.CharField(max_length=10, choices=_choices(logic.GENDERS), help_text="Which clothing set (gender presentation)")
+    persona = models.CharField(max_length=20, choices=_choices(logic.PERSONAS))
+    occasions = models.JSONField(default=list, blank=True)
+    budget = models.CharField(max_length=10, choices=_choices(logic.BUDGETS))
+    modesty = models.CharField(max_length=10, choices=_choices(logic.MODESTY_LEVELS))
+    city = models.CharField(max_length=20, choices=_choices(logic.CITIES))
+    measure_unit = models.CharField(max_length=2, choices=_choices(logic.UNITS), default="in")
+    measurements = models.JSONField(default=dict, blank=True, help_text="Inches, one decimal; only when the shape was measured")
+    body_shape = models.CharField(max_length=30, choices=_choices(logic.SHAPES))
+    shape_source = models.CharField(max_length=10, choices=_choices(("measured", "picked")))
+    skin_depth = models.CharField(max_length=10, choices=_choices(logic.DEPTHS))
+    depth_source = models.CharField(max_length=12, choices=_choices(("picked", "skin_result")), default="picked")
+    cloth_test = models.CharField(max_length=10, choices=_choices(logic.TONE_ANSWERS))
+    metal_test = models.CharField(max_length=10, choices=_choices(logic.TONE_ANSWERS))
+    undertone = models.CharField(max_length=10, choices=_choices(logic.UNDERTONES))
+    consent_at = models.DateTimeField(help_text="When the user ticked the consent box")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.user} — {self.body_shape} — {self.skin_depth}/{self.undertone}"

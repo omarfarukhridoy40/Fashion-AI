@@ -271,7 +271,9 @@ class CameraEndpointTests(ApiTestCase):
         body = response.json()
         self.assertTrue(body["quality_ok"])
         self.assertEqual(body["form_fields"]["camera_oiliness"], "marked")
-        self.assertEqual(set(body["form_fields"]), {"camera_oiliness", "camera_redness", "camera_dark_circles", "camera_uneven_tone"})
+        # FA-2: camera_skin_depth prefills the Fashion palette.
+        expected = {"camera_oiliness", "camera_redness", "camera_dark_circles", "camera_uneven_tone", "camera_skin_depth"}
+        self.assertEqual(set(body["form_fields"]), expected)
 
     def test_out_of_range_is_rejected(self):
         response = self.client.post(CAMERA, camera_payload(measurements__tzone_shine_fraction=1.5), format="json")

@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% load static %}
+
+{% block title %}{% translate "What suits you" %}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+<link rel="stylesheet" href="{% static 'css/fashion.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="dash fashion">
+  <div class="container">
+    <div class="dash-header">
+      <span class="dash-eyebrow">{% translate "✦ Your style profile" %}</span>
+      <h1>{% translate "What suits you" %}</h1>
+      <p>{% translate "Style rules are convention, not science. Use them as a starting point and wear what you love." %}</p>
+    </div>
+
+    <div class="fashion-grid">
+      <div class="dash-card dash-card--active" data-testid="fashion-shape">
+        <div class="card-title">{% translate "Body shape" %}</div>
+        <div class="fashion-shape">
+          <svg viewBox="0 0 100 156" role="img" aria-label="{{ result.body_shape.label }}" class="fashion-silhouette"><circle cx="50" cy="9" r="7"/><polygon points="{{ result.body_shape.outline }}"/></svg>
+          <div>
+            <p class="fashion-shape-name">{{ result.body_shape.label }}</p>
+            <p class="card-desc">{{ result.body_shape.note }}</p>
+          </div>
+        </div>
+        <ul class="fashion-advice">
+          {% for tip in result.body_shape.advice %}<li><strong>{{ tip.garment_label }}:</strong> {{ tip.text }}</li>{% endfor %}
+        </ul>
+      </div>
+
+      <div class="dash-card dash-card--active" data-testid="fashion-palette">
+        <div class="card-title">{% translate "Your colours" %}</div>
+        <p class="card-desc">{% blocktranslate with depth=result.palette.depth_label undertone=result.palette.undertone_label %}Skin tone: {{ depth }}, {{ undertone }} undertone.{% endblocktranslate %}</p>
+        <h3 class="fashion-subhead">{% translate "Colours that suit you" %}</h3>
+        {% include "fashion/_swatches.html" with colours=result.palette.best %}
+        <h3 class="fashion-subhead">{% translate "Easy neutrals" %}</h3>
+        {% include "fashion/_swatches.html" with colours=result.palette.neutrals %}
+        <h3 class="fashion-subhead">{% translate "Use with care" %}</h3>
+        <p class="card-desc">{% translate "These can still work: wear them away from your face, as trousers or a skirt, or add a contrasting dupatta or collar." %}</p>
+        {% include "fashion/_swatches.html" with colours=result.palette.use_with_care %}
+        {% if result.palette.tip %}<p class="fashion-tip">{{ result.palette.tip }}</p>{% endif %}
+      </div>
+    </div>
+
+    <p class="fashion-actions">
+      <a href="{% url 'fashion_profile' %}" class="btn btn-primary">{% translate "Edit my profile" %}</a>
+      <a href="{% url 'fashion_home' %}" class="btn btn-secondary">{% translate "Back to Fashion" %}</a>
+    </p>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,3 @@
+<ul class="fashion-swatch-list">
+  {% for colour in colours %}<li><svg viewBox="0 0 24 24" aria-hidden="true" class="swatch"><circle cx="12" cy="12" r="11" fill="{{ colour.hex }}"/></svg> {{ colour.name }}</li>{% endfor %}
+</ul>

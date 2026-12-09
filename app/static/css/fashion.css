@@ -5,3 +5,33 @@
   gap: 18px;
 }
 @media (min-width: 768px) { .fashion-grid { grid-template-columns: repeat(2, 1fr); } }
+
+/* FA-2: the style-profile form and result. */
+.fashion-form { display: grid; gap: 18px; }
+.fashion-step { border: 0; margin: 0; }
+.fashion-step legend { padding: 0; margin-bottom: 12px; }
+.fashion-field { margin: 14px 0; }
+.fashion-label { display: block; font-weight: 600; margin-bottom: 6px; }
+.fashion-options { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.fashion-options > div, .fashion-options > div > div { display: contents; }
+.fashion-option { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.fashion-field input[type="number"], .fashion-field select { width: 100%; max-width: 260px; padding: 8px 10px; border: 1px solid #d8d0c8; border-radius: 8px; }
+.fashion-hint { display: block; color: #7a6f66; margin-top: 4px; }
+.fashion-error { color: #a33a2b; font-weight: 500; margin: 4px 0; }
+.has-error input[type="number"] { border-color: #a33a2b; }
+.fashion-note { font-style: italic; }
+.fashion-silhouettes { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; }
+.fashion-silhouette-card { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px; border: 1px solid #e5ddd5; border-radius: 12px; cursor: pointer; text-align: center; }
+.fashion-silhouette-card:has(input:checked) { border-color: #b4885c; box-shadow: 0 0 0 2px #b4885c33; }
+.fashion-silhouette { width: 64px; height: 100px; fill: #f3ebe3; stroke: #5b4a3f; stroke-width: 1.5; }
+.swatch { width: 22px; height: 22px; flex: none; stroke: #00000022; stroke-width: 1; }
+.fashion-shape { display: flex; gap: 16px; align-items: center; }
+.fashion-shape-name { font-size: 1.2rem; font-weight: 600; margin: 0 0 4px; }
+.fashion-advice { padding-left: 18px; margin: 12px 0 0; }
+.fashion-advice li { margin: 6px 0; }
+.fashion-subhead { font-size: 1rem; margin: 16px 0 6px; }
+.fashion-swatch-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px 12px; }
+.fashion-swatch-list li { display: flex; align-items: center; gap: 8px; }
+.fashion-tip { margin-top: 14px; padding: 10px 12px; background: #f8f3ee; border-radius: 10px; }
+.fashion-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
+[hidden] { display: none !important; }

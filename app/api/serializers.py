@@ -14,6 +14,7 @@ from rest_framework import serializers
 
 from skin.goals import get_goal_choices
 from skin.logic import CAMERA_BANDS, CAMERA_STAND_IN_BANDS, PLAIN_TEXT_MAX_CHARS
+from skin.camera import SKIN_DEPTH_BANDS
 from django.utils.translation import gettext as _
 
 # CAM-1: every question accepts "unsure" ("Not sure"), counted as skipped.
@@ -60,6 +61,8 @@ class AnalyzeRequestSerializer(serializers.Serializer):
     camera_redness = serializers.ChoiceField(CAMERA_BANDS, required=False)
     camera_dark_circles = serializers.ChoiceField(CAMERA_BANDS, required=False)
     camera_uneven_tone = serializers.ChoiceField(CAMERA_BANDS, required=False)
+    # FA-2: not read by the engine; prefills the Fashion palette (RS-4b).
+    camera_skin_depth = serializers.ChoiceField(SKIN_DEPTH_BANDS, required=False)
     consent = serializers.BooleanField(
         help_text="S-10: the user agreed that their answers may be used to suggest a routine. Must be true.",
     )
