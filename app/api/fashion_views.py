@@ -197,7 +197,11 @@ class FashionShoesView(APIView):
         OpenApiParameter("budget", str, enum=list(logic.BUDGETS), required=False),
         OpenApiParameter("season", str, enum=list(logic.SEASONS), required=False, description="Default: the current season in Dhaka."),
         OpenApiParameter("kind", str, enum=list(shoes.KINDS), required=False, description="Default: formal and casual."),
-    ], responses={200: SHOES_RESPONSE})
+    ], responses={200: SHOES_RESPONSE, 400: OpenApiResponse(description="A parameter has a value outside its allowed set.")})
     def get(self, request):
+        bad = shoe_services.invalid(request.query_params)
+        if bad:
+            return Response({"errors": {name: _("Choose one of: %(choices)s.") % {"choices": ", ".join(shoe_services.ALLOWED[name])}
+                                        for name in bad}}, status=status.HTTP_400_BAD_REQUEST)
         profile = FashionProfile.objects.filter(user=request.user).first()
         return Response(shoe_services.guide(profile, shoe_services.options(profile, request.query_params)))

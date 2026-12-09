@@ -8,6 +8,8 @@ TIERS = ("budget", "mid", "premium")
 RAIN_ROW = "rain_day"
 MODEST_ROW = "abaya_modest"
 MODEST_PROFILES = ("modest", "hijab")
+# RS-4b §7: shoe colours by undertone, only a tie-breaker within an outfit's colours (RS-4e open question 4, PROVISIONAL).
+UNDERTONE_SHOE_COLOURS = {"warm": ["brown", "tan", "dark_brown"], "neutral": ["brown", "black"], "cool": ["black", "grey", "burgundy"]}
 
 
 def fits(row_gender, gender):

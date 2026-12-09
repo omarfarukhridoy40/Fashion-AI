@@ -214,6 +214,3 @@ SHOE_FIRST_BUYS = [
 
 # RS-4e §7 open question 1: the Apex search template returned no results on 10 Dec 2026, so links to it stop until checked.
 SHOP_UPDATES = {"apex": {"verified": False}}
-
-# RS-4b §7: shoe colours by undertone, only a tie-breaker within an outfit's colours (RS-4e open question 4, PROVISIONAL).
-UNDERTONE_SHOE_COLOURS = {"warm": ["brown", "tan", "dark_brown"], "neutral": ["brown", "black"], "cool": ["black", "grey", "burgundy"]}

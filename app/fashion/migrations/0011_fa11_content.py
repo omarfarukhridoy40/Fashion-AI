@@ -28,4 +28,5 @@ class Migration(migrations.Migration):
 
     dependencies = [("fashion", "0010_fa11_shoes")]
 
+    # Reverse is a no-op on purpose: reversing 0010 drops the shoe tables; the Apex flag is a data correction we keep (review M3).
     operations = [migrations.RunPython(forwards, migrations.RunPython.noop)]

@@ -729,6 +729,7 @@ inside sentences. Missing or empty Bangla always falls back to English.
 | 712 |  | Tip: <a href="%(profile_url)s">build your style profile</a> and we will use your clothes, budget and skin tone. | টিপস: <a href="%(profile_url)s">আপনার স্টাইল প্রোফাইল বানান</a>, আমরা আপনার পোশাক, বাজেট আর গায়ের রং কাজে লাগাব। | |
 | 713 |  | Clothes | পোশাক | |
 | 714 |  | Colours: | রং: | |
+| 715 |  | Choose one of: %(choices)s. | এগুলোর একটি বেছে নিন: %(choices)s। | |
 
 ## Skin result text: engine sentences and database content (I18N-2)
 

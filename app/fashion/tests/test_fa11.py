@@ -1,13 +1,18 @@
 """FA-11: the shoes guide (rules, content, web and API)."""
 
+from io import StringIO
+
 from django.contrib.auth import get_user_model
+from django.core.cache import cache
+from django.core.management import call_command
 from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 from django.utils import timezone
 
 from fashion import db_access, labels, shoes
 from fashion.migrations import _content_fa11
-from fashion.models import FashionProfile, Shop
+from fashion.models import FashionProfile, ShoeType, Shop
+from skin.content_cache import clear_local_content
 
 TYPES = [
     {"key": "oxford", "gender": "men", "monsoon_ok": False, "life_years": 3, "budget": [800, 1500], "mid": [2000, 3500], "premium": [6000, 15000]},
@@ -219,3 +224,39 @@ class ShoesApiTest(TestCase):
     def test_bangla(self):
         body = self.client.get(reverse("api_fashion_shoes"), {"season": "winter"}, HTTP_ACCEPT_LANGUAGE="bn").json()
         self.assertEqual(body["outfits"][0]["label"], _content_fa11.SHOE_PAIRINGS[0]["label_bn"])
+
+
+class ReviewFollowUpTest(TestCase):
+    """FA-11 django review: M5 (API rejects bad parameters), cache invalidation, idempotent loader, M1 (map lives in shoes.py)."""
+
+    def setUp(self):
+        self.client.force_login(_user())
+        self.addCleanup(clear_local_content)
+        self.addCleanup(cache.clear)
+
+    def test_api_rejects_invalid_parameters(self):
+        response = self.client.get(reverse("api_fashion_shoes"), {"kind": "formall", "budget": "cheap"})
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(set(response.json()["errors"]), {"kind", "budget"})
+
+    def test_api_empty_parameter_means_default(self):
+        self.assertEqual(self.client.get(reverse("api_fashion_shoes"), {"kind": ""}).status_code, 200)
+
+    def test_web_page_still_falls_back(self):
+        self.assertEqual(self.client.get(reverse("fashion_shoes"), {"kind": "formall"}).status_code, 200)
+
+    def test_saving_a_shoe_type_refreshes_the_guide(self):
+        db_access.get_shoe_content()
+        ShoeType.objects.filter(key="oxford").update(label="x")   # .update() skips signals: the cached copy stays
+        ShoeType.objects.get(key="oxford").save()                  # a save (admin) bumps the content version
+        self.assertEqual(next(row for row in db_access.get_shoe_content()["types"] if row["key"] == "oxford")["label"], "x")
+
+    def test_loader_is_idempotent(self):
+        call_command("load_fashion_data", stdout=StringIO())
+        call_command("load_fashion_data", stdout=StringIO())
+        self.assertEqual(ShoeType.objects.count(), len(_content_fa11.SHOE_TYPES))
+        self.assertFalse(Shop.objects.get(key="apex").verified)
+
+    def test_undertone_map_is_in_the_rules_module(self):
+        self.assertEqual(shoes.UNDERTONE_SHOE_COLOURS["cool"][0], "black")
+        self.assertFalse(hasattr(_content_fa11, "UNDERTONE_SHOE_COLOURS"))

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 19:40+0000\n"
+"POT-Creation-Date: 2026-12-09 19:46+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -35,6 +35,10 @@ msgstr "০ থেকে ২০-এর মধ্যে একটি পূর্
 
 msgid "No suit design yet."
 msgstr "এখনও কোনো স্যুট ডিজাইন নেই।"
+
+#, python-format
+msgid "Choose one of: %(choices)s."
+msgstr "এগুলোর একটি বেছে নিন: %(choices)s।"
 
 msgid "This field is required unless camera_oiliness is mild or marked."
 msgstr "camera_oiliness mild বা marked না হলে এই ঘরটি পূরণ করতে হবে।"

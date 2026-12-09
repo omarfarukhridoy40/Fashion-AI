@@ -3,10 +3,17 @@
 from django.utils.translation import gettext
 
 from . import db_access, labels, logic, shoes
-from .migrations._content_fa11 import UNDERTONE_SHOE_COLOURS
 from .services import _bangla, _pick, _taka, current_season
 
 GENDERS = ("men", "women")
+
+
+ALLOWED = {"gender": GENDERS, "budget": logic.BUDGETS, "season": logic.SEASONS, "kind": shoes.KINDS}
+
+
+def invalid(params):
+    """Parameters given with a value outside their allowed set (FA-11 review M5: the API says so; the web page falls back)."""
+    return sorted(name for name, allowed in ALLOWED.items() if params.get(name) and params.get(name) not in allowed)
 
 
 def options(profile, params):
@@ -51,7 +58,7 @@ def guide(profile, chosen):
 
     pairings = {row["key"]: row for row in data["pairings"]}
     rows = shoes.guide(data["types"], data["pairings"], gender, budget, season, kind or None, modesty,
-                       UNDERTONE_SHOE_COLOURS.get(undertone, ()))
+                       shoes.UNDERTONE_SHOE_COLOURS.get(undertone, ()))
     first_keys, first_row = shoes.first_buys(data["first_buys"], data["types"], gender, budget)
     return {
         **chosen,
