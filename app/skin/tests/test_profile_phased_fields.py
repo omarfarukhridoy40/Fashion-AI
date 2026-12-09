@@ -11,6 +11,7 @@ from django.db import connection
 from django.db.migrations.executor import MigrationExecutor
 from django.test import Client, TransactionTestCase
 from django.urls import reverse
+from django.utils import timezone
 
 from skin.models import UserSkinProfile
 from skin.views import QUESTIONNAIRE_VERSION
@@ -55,7 +56,8 @@ class DashboardUsesIsPhasedTest(SeededTestCase):
     def _dashboard(self, **fields):
         user = get_user_model().objects.create_user(
             first_name="T", last_name="U", email="t@example.test", username="tu", phone_number="01700000000", password="pw-test-1")
-        UserSkinProfile.objects.create(linked_user=user, skin_type="Oily", **fields)
+        # S-11: a profile without consent is hidden on the dashboard, so these rows carry consent.
+        UserSkinProfile.objects.create(linked_user=user, skin_type="Oily", consent_version="test", consent_given_at=timezone.now(), **fields)
         client = Client()
         client.force_login(user)
         return client.get(reverse("dashboard")).content.decode()

@@ -2,6 +2,7 @@ import json
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db.models import Q
 from django.http import QueryDict
 from django.shortcuts import redirect, render
 from django.urls import NoReverseMatch, reverse
@@ -14,6 +15,7 @@ from .goals import build_goal_roadmap, get_goal_choices
 from .routine import build_three_phase_plan
 from .db_access import get_ingredient_db
 from .models import Product, QuizStepCount, UserSkinProfile
+from .throttles import anonymous_save_allowed
 
 
 # Budget tiers ordered cheapest-first — the BD audience is budget-conscious, so we
@@ -197,10 +199,17 @@ QUESTIONNAIRE_VERSION = "2026-12"
 
 # S-10 (D-6, decision 3): the consent text on the questionnaire. Bump the
 # version whenever the wording in skin_form.html changes.
-CONSENT_VERSION = "2026-12"
+# S-12 (decision 8): "kept for 90 days" wording, 9 Dec 2026.
+CONSENT_VERSION = "2026-12-2"
 CONSENT_REQUIRED_MESSAGE = (
     "Please tick the box to agree that we may use your answers to suggest a routine. "
     "We need it before we can analyse your skin."
+)
+
+
+ANON_NOT_SAVED_NOTE = (
+    "We showed your result but didn't save it, because many results were sent from your network recently. "
+    "Sign in to keep your routine."
 )
 
 
@@ -384,8 +393,12 @@ def confirm_result(request):
                 "goal_choices": get_goal_choices(),
             })
 
-        # Persist only on the confirmed success path.
-        _persist_skin_profile(request, result)
+        # Persist only on the confirmed success path. S-12: anonymous saves are
+        # limited per IP; over the limit the result is shown but not kept.
+        if request.user.is_authenticated or anonymous_save_allowed(request):
+            _persist_skin_profile(request, result)
+        else:
+            result = dict(result, not_saved_note=ANON_NOT_SAVED_NOTE)
         QuizStepCount.bump("result")
 
         return render(request, "skin_profile/result.html", result)
@@ -406,6 +419,9 @@ def my_routine(request):
     be redundant and could clobber routine_start_date semantics).
     """
     profile = UserSkinProfile.objects.filter(linked_user=request.user).first()
+    # S-11: answers saved before consent existed are not used until the user agrees.
+    if profile is not None and not profile.has_consent:
+        return redirect("dashboard")
 
     result = _regenerate_result(profile)
     # No profile, an empty raw_input (a pre-Brief-01.5 row that never
@@ -423,6 +439,9 @@ def _regenerate_result(profile):
     regenerate from or the stored answers no longer validate.
     """
     if profile is None or not isinstance(profile.raw_input, dict) or not profile.raw_input:
+        return None
+    # S-11: never regenerate from answers saved without consent.
+    if not profile.has_consent:
         return None
 
     # Rebuild the exact QueryDict the engine originally consumed. setlist
@@ -454,6 +473,24 @@ def start_routine(request):
             # update_fields on a partial save.
             profile.save(update_fields=["routine_start_date", "updated_at"])
 
+    return redirect("dashboard")
+
+
+def stamp_consent(user):
+    """S-11: record consent (current version, now) on the user's profiles that lack it. Returns how many."""
+    return UserSkinProfile.objects.filter(linked_user=user).filter(
+        Q(consent_version="") | Q(consent_given_at__isnull=True),
+    ).update(consent_version=CONSENT_VERSION, consent_given_at=timezone.now())
+
+
+@login_required
+@require_POST
+def give_consent(request):
+    """S-11 (decision 5): the user agrees that their earlier answers may be used."""
+    if _has_consent(request.POST):
+        stamp_consent(request.user)
+        return redirect("my_routine")
+    messages.error(request, CONSENT_REQUIRED_MESSAGE)
     return redirect("dashboard")
 
 

@@ -1,0 +1,25 @@
+"""
+S-12 (Sprint 3 decision 8): a per-IP limit on anonymous web results that are saved.
+
+The web confirm flow stores a consented anonymous result for 90 days. Without a
+limit a script could fill the database. Over the limit the result is still shown,
+but not saved. Signed-in users are not limited here. The count lives in the
+default (shared) cache and keys on the client address the same way the API's
+throttles do (NUM_PROXIES), so it holds across workers once ARC-1's shared cache
+is in place.
+"""
+
+from rest_framework.request import Request
+from rest_framework.throttling import SimpleRateThrottle
+
+
+class AnonymousSaveThrottle(SimpleRateThrottle):
+    scope = "anon_web_save"
+
+    def get_cache_key(self, request, view):
+        return self.cache_format % {"scope": self.scope, "ident": self.get_ident(request)}
+
+
+def anonymous_save_allowed(django_request):
+    """True when this anonymous client may save one more result now (and counts it)."""
+    return AnonymousSaveThrottle().allow_request(Request(django_request), None)

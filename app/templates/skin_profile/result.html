@@ -157,6 +157,8 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
     <p>Personalized analysis based on your answers and behavioral signals</p>
   </div>
 
+  {% if not_saved_note %}<div class="card" role="status" data-testid="not-saved-note" style="font-size:13px">{{ not_saved_note }}</div>{% endif %}
+
   <!-- ═══ SKIN STORY ═══ -->
   <div class="card story-card">
     <div class="card-label">Your Skin Story</div>

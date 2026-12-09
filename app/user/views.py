@@ -119,6 +119,10 @@ def dashboard(request):
     skin_profile = None
     has_routine_started = False
     routine_day = None
+    # S-11 (decision 5): a profile without consent is not used until the user agrees.
+    consent_needed = profile is not None and not profile.has_consent
+    if consent_needed:
+        profile = None
     if profile is not None:
         # skin_states was persisted as json.dumps([{state, reason, ...}, ...]).
         # Wrap the load so a malformed or legacy blob degrades to [] instead of
@@ -158,5 +162,6 @@ def dashboard(request):
             "skin_profile":        skin_profile,
             "has_routine_started": has_routine_started,
             "routine_day":         routine_day,
+            "consent_needed":      consent_needed,
         },
     )

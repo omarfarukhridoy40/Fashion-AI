@@ -7,4 +7,5 @@ urlpatterns = [
     path('my-routine/', views.my_routine, name='my_routine'),
     path('start-routine/', views.start_routine, name='start_routine'),
     path('delete-my-data/', views.delete_my_data, name='delete_my_data'),
+    path('consent/', views.give_consent, name='skin_consent'),
 ]

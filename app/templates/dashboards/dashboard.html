@@ -279,7 +279,28 @@
           <h2>Skin AI</h2>
         </div>
 
-        {% if skin_profile %}
+        {% if consent_needed %}
+
+          <!-- S-11 (decision 5): a profile saved before consent existed. Its answers are not used until the user agrees. -->
+          <div class="dash-card dash-card--active" data-testid="consent-needed">
+            <div class="card-label">Before we continue</div>
+            <div class="card-title">May we use your saved skin answers?</div>
+            <p class="card-desc">You took the skin analysis before we asked for consent. We won't use those answers until you agree. You can also delete them, or take the analysis again.</p>
+            <form method="post" action="{% url 'skin_consent' %}">
+              {% csrf_token %}
+              <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:10px 0">
+                <input type="checkbox" name="consent" value="yes" required>
+                <span>I agree that Fashion AI may use my saved answers, including anything I wrote about my skin or health, to suggest a skincare routine. I can delete them from my dashboard at any time.</span>
+              </label>
+              <button type="submit" class="btn btn-primary">Agree and show my routine</button>
+            </form>
+            <form method="post" action="{% url 'delete_my_data' %}" style="margin-top:10px" onsubmit="return confirm('Delete your skin data? This cannot be undone.');">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-secondary">Delete my saved answers</button>
+            </form>
+          </div>
+
+        {% elif skin_profile %}
 
           <!-- Snapshot card — real persisted analysis -->
           <div class="dash-card dash-card--active">

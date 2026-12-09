@@ -671,6 +671,11 @@ class UserSkinProfile(models.Model):
     consent_version = models.CharField(max_length=20, blank=True, help_text="Consent text version the user agreed to; blank for rows saved before S-10")
     consent_given_at = models.DateTimeField(null=True, blank=True, help_text="When the user ticked the consent box")
 
+    @property
+    def has_consent(self):
+        """S-11 (decision 5): rows saved before S-10 have no consent; their answers are not used until the user agrees."""
+        return bool(self.consent_version and self.consent_given_at)
+
     # Set when the user taps the Start Routine button
     routine_start_date = models.DateTimeField(
         null=True,

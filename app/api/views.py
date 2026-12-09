@@ -28,7 +28,7 @@ from rest_framework.views import APIView
 from skin import face_ai
 from skin.camera import CameraDataError, analyse_camera_payload
 from skin.models import QuizStepCount, UserSkinProfile
-from skin.views import _persist_skin_profile, _regenerate_result, _run_full_analysis
+from skin.views import _persist_skin_profile, _regenerate_result, _run_full_analysis, stamp_consent
 
 from .throttles import LoginEmailThrottle
 from .serializers import (
@@ -233,8 +233,13 @@ class ProfileView(APIView):
         profile = UserSkinProfile.objects.filter(linked_user=request.user).first()
         if profile is None:
             return Response({"detail": "No skin profile yet. Take the skin quiz first."}, status=status.HTTP_404_NOT_FOUND)
+        if not profile.has_consent:
+            # S-11 (decision 5): answers saved before consent are not used until the user agrees.
+            return Response({"consent_required": True, "profile": None, "routine": None,
+                             "detail": "Agree to the use of your saved answers first: POST me/profile/consent/."})
         result = _regenerate_result(profile)
-        return Response({"profile": profile_payload(profile), "routine": jsonable(result) if result else None})
+        return Response({"consent_required": False, "profile": profile_payload(profile),
+                         "routine": jsonable(result) if result else None})
 
     @extend_schema(request=None, responses={200: inline_serializer("DeleteResponse", {"deleted": serializers.IntegerField()})})
     def delete(self, request):
@@ -267,3 +272,18 @@ class QuizStepView(APIView):
         if not isinstance(step, str) or step in ("confirm", "result") or not QuizStepCount.bump(step):
             return Response({"detail": "Unknown step."}, status=status.HTTP_400_BAD_REQUEST)
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class ProfileConsentView(APIView):
+    """S-11: agree that answers saved before consent existed may be used (body: {"consent": true})."""
+
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(
+        request=inline_serializer("ProfileConsent", {"consent": serializers.BooleanField()}),
+        responses={200: inline_serializer("ProfileConsentResponse", {"updated": serializers.IntegerField()}), 400: _DETAIL},
+    )
+    def post(self, request):
+        if not isinstance(request.data, dict) or request.data.get("consent") is not True:
+            return Response({"detail": "consent must be true."}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({"updated": stamp_consent(request.user)})
