@@ -117,6 +117,16 @@ So the live GitHub version gives **every real user a wrong analysis**. The free-
 
 The Docker gate is green on every commit: flake8, `check`, `makemigrations --check`, 314 tests, corpus 282/282, and 21 node tests for `measure.js` (new CI `js` job). New migrations: 0009 (E-15 keywords) and 0010 (consent fields, CASCADE). The camera thresholds are **provisional** (FC-5); redness is harder to see on brown skin. See `docs/reports/sprint-2.md`, including 15 open owner and clinical questions.
 
+**Sprint 3 (9 December 2026, unattended run):** branch `sprint-3/platform` is cut from `main` and pushed, **not merged**. It holds:
+- C-1 (part), E-16, CAM-1, S-11 + S-12, OPS-1;
+- ARC-1, ARC-2 and ARC-3: shared cache, gunicorn, indexes, timing log, Sentry via env, outbound wrapper, Idempotency-Key, CSP, PWA, self-hosted MediaPipe;
+- AI-0: the `ai/` app, fake provider only;
+- I18N-1 and I18N-2: English and Bangla everywhere, with Bangla/Banglish keywords;
+- SA-1b: the regenerated matrix with an AI pre-review column;
+- a security follow-up.
+
+The Docker gate is green on every commit: flake8, `check`, `makemigrations --check`, 530 tests, corpus 299/299, and 21 JS tests. New migrations: skin 0011–0015 and ai 0001–0002. All Bangla is a draft awaiting a native review (`docs/review/bangla-review.md`). Three English content fixes in 0015 are PROVISIONAL until a clinician confirms them. The SA-1b pre-review found two engine issues for the dermatologist: the phased template ignores skin type, and acne is often treated with niacinamide alone. See `docs/reports/sprint-3.md`.
+
 **After Sprint 0 (branch `sprint-0/green-build`, `f82a8e9`):**
 
 | Check | Docker (Python 3.11.18, Postgres 16) | Local CI simulation (`python:3.11` + `postgres:16` service, same steps as `ci.yml`) |
@@ -498,15 +508,15 @@ Every item lists **what**, **where**, **done when**. Items marked 🟨 need an o
 
 ### Sprint 3 items (owner-approved 9 December 2026; run file `docs/plans/run-sprints-3-5.md`)
 
-- **E-16 (decision 3): no salicylic acid cleanser on reactive skin.** When `reaction` is `redness` or `burning`, the oily-skin salicylic acid cleanser becomes a gentle non-active cleanser. It stays allowed for `slight`. A doctor can add it back (DR-6). Healthcare-reviewer; corpus triage in writing. *Done when:* corpus cases cover both reactions, `slight`, and pregnancy combined.
-- **CAM-1 (decisions 1 and 2): camera cautious-only.** The camera may make a routine gentler and drives the "Keep or change?" prompts, but on its own it never adds an active ingredient or raises a score that adds one. No shine in camera mode asks the `after_hours` question instead of assuming normal. Every quiz question gets a **"Not sure"** option that counts as skipped (lower confidence, suggests the camera). Privacy-safe, aggregate-only step drop-off counts. *Done when:* corpus cases prove the camera alone adds no active.
-- **S-11 (decision 5): legacy profiles without consent** ask for consent on the next visit and aren't used until then; they follow the normal 90-day purge.
-- **S-12 (decision 8): anonymous web results** are rate-limited per IP; the privacy text says anonymous results are kept for 90 days.
-- **OPS-1 (decision 9):** Render's `RENDER_EXTERNAL_HOSTNAME` goes into `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS` automatically; an HSTS flag with a short max-age option; API docs on staging only.
-- **ARC-1, ARC-2, ARC-3 (decisions 10 and 11):** see `docs/ARCHITECTURE.md` (work-items table, §2–§4, §8–§9). Shared cache with content-version invalidation; gunicorn config, indexes, query budgets, request timing, Sentry via `SENTRY_DSN` only, outbound-call helper, `Idempotency-Key`; inline CSS/JS to static (C-5), PWA, self-hosted MediaPipe loaded on demand, CSP. No paid services.
-- **AI-0 (decision 12):** the provider-agnostic `ai/` app (ARCHITECTURE.md §5) with the fake provider only. FC-3 moves onto it. No real provider, no keys.
-- **I18N-1, I18N-2 (decision 4):** English / বাংলা per ARCHITECTURE.md §7. Full Bangla for the questionnaire, results, routines and notes; Bangla and Banglish keywords including the pregnancy words (গর্ভবতী, gorbhoboti, pregnent, expecting, breast feeding, breastfeed, trying to conceive). Drafts go to `docs/review/bangla-review.md` for the owner; clinical strings also to healthcare-reviewer. English fallback, never empty.
-- **SA-1b (decisions 13 and 15):** regenerate `docs/review/engine_matrix.*` and add an `ai_prereview` column (OK or CHECK plus a one-line reason) filled by healthcare-reviewer. `doctors_verdict` is never touched; a human dermatologist's sign-off is still required before public launch.
+- ✅ **Done (Sprint 3, `e38f6f9`).** **E-16 (decision 3): no salicylic acid cleanser on reactive skin.** When `reaction` is `redness` or `burning`, the oily-skin salicylic acid cleanser becomes a gentle non-active cleanser. It stays allowed for `slight`. A doctor can add it back (DR-6). Healthcare-reviewer; corpus triage in writing. *Done when:* corpus cases cover both reactions, `slight`, and pregnancy combined.
+- ✅ **Done (Sprint 3, `1f46272`).** **CAM-1 (decisions 1 and 2): camera cautious-only.** The camera may make a routine gentler and drives the "Keep or change?" prompts, but on its own it never adds an active ingredient or raises a score that adds one. No shine in camera mode asks the `after_hours` question instead of assuming normal. Every quiz question gets a **"Not sure"** option that counts as skipped (lower confidence, suggests the camera). Privacy-safe, aggregate-only step drop-off counts. *Done when:* corpus cases prove the camera alone adds no active.
+- ✅ **Done (Sprint 3, `0d01eaf`).** **S-11 (decision 5): legacy profiles without consent** ask for consent on the next visit and aren't used until then; they follow the normal 90-day purge.
+- ✅ **Done (Sprint 3, `0d01eaf`).** **S-12 (decision 8): anonymous web results** are rate-limited per IP; the privacy text says anonymous results are kept for 90 days.
+- ✅ **Done (Sprint 3, `e0ad0cc`).** **OPS-1 (decision 9):** Render's `RENDER_EXTERNAL_HOSTNAME` goes into `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS` automatically; an HSTS flag with a short max-age option; API docs on staging only.
+- ✅ **Done (Sprint 3, `5c51525`, `ee380ab`, `277ca5f`).** **ARC-1, ARC-2, ARC-3 (decisions 10 and 11):** see `docs/ARCHITECTURE.md` (work-items table, §2–§4, §8–§9). Shared cache with content-version invalidation; gunicorn config, indexes, query budgets, request timing, Sentry via `SENTRY_DSN` only, outbound-call helper, `Idempotency-Key`; inline CSS/JS to static (C-5), PWA, self-hosted MediaPipe loaded on demand, CSP. No paid services.
+- ✅ **Done (Sprint 3, `71bdf69`; fake provider only).** **AI-0 (decision 12):** the provider-agnostic `ai/` app (ARCHITECTURE.md §5) with the fake provider only. FC-3 moves onto it. No real provider, no keys.
+- ✅ **Done (Sprint 3, `af18b5b`, `9570173`; all Bangla PROVISIONAL until a native review).** **I18N-1, I18N-2 (decision 4):** English / বাংলা per ARCHITECTURE.md §7. Full Bangla for the questionnaire, results, routines and notes; Bangla and Banglish keywords including the pregnancy words (গর্ভবতী, gorbhoboti, pregnent, expecting, breast feeding, breastfeed, trying to conceive). Drafts go to `docs/review/bangla-review.md` for the owner; clinical strings also to healthcare-reviewer. English fallback, never empty.
+- ✅ **Done (Sprint 3, `f244b46`; AI pre-review only, the doctor's verdict is still open).** **SA-1b (decisions 13 and 15):** regenerate `docs/review/engine_matrix.*` and add an `ai_prereview` column (OK or CHECK plus a one-line reason) filled by healthcare-reviewer. `doctors_verdict` is never touched; a human dermatologist's sign-off is still required before public launch.
 
 ---
 
