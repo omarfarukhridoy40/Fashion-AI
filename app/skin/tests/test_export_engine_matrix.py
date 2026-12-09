@@ -42,10 +42,22 @@ class ExportEngineMatrixTest(SeededTestCase):
 
     def test_html_escapes_and_csv_cells_cannot_be_formulas(self):
         row = {column: "x" for column in COLUMNS}
-        row["night"] = "<script>alert(1)</script>"
+        row["phase2_night"] = "<script>alert(1)</script>"
         page = Command()._html([row], 1, 0)
         self.assertNotIn("<script>", page)
         self.assertIn("&lt;script&gt;", page)
         self.assertEqual(_cell("=HYPERLINK(1)"), "'=HYPERLINK(1)")
         self.assertEqual(_cell("-1"), "'-1")
         self.assertEqual(_cell("Cleanser: gel"), "Cleanser: gel")
+
+    def test_phased_rows_carry_every_phase_and_note_text(self):
+        with tempfile.TemporaryDirectory() as folder:
+            _export(folder, samples=300, max_combos=1)
+            with open(Path(folder) / "engine_matrix.csv", encoding="utf-8") as handle:
+                rows = list(csv.DictReader(handle))
+        phased = [r for r in rows if r["mode"].startswith("phased")]
+        self.assertTrue(phased)
+        for row in phased:
+            for column in ("phase1_morning", "phase2_night", "phase3_night"):
+                self.assertTrue(row[column], (column, row["id"]))
+        self.assertTrue(any(r["notes"] and not r["notes"].isdigit() for r in rows))

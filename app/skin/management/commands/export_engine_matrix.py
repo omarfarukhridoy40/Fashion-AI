@@ -4,7 +4,8 @@ SA-1: export the engine's outcome matrix for a dermatologist to review.
 Runs the engine on every combination of the single-choice answers (concerns
 "none", no free text), plus a seeded random sample that adds 1-3 concerns and a
 free-text phrase. Results are grouped by outcome signature: the routine a
-person is given (mode, red flags, pregnancy swap, morning and night steps).
+person is given (mode, red flags, pregnancy swap, the morning and night steps
+of every phase, and the routine notes).
 Each row is one routine, with how many answer sets get it, the skin types,
 states and top concerns that lead to it (most common first), and one example,
 so the doctor can judge "is this routine right for these people?" once per
@@ -54,12 +55,14 @@ FREE_TEXT = (
 )
 COLUMNS = (
     "id", "answer_sets", "share", "skin_types", "skin_states", "top_concerns", "mode", "red_flags", "pregnancy_safe",
-    "morning", "night", "notes", "example_input", "doctors_verdict", "doctors_notes",
+    "phase1_morning", "phase1_night", "phase2_morning", "phase2_night", "phase3_morning", "phase3_night",
+    "notes", "example_input", "doctors_verdict", "doctors_notes",
 )
 
 
 REVIEW_COLUMNS = ("doctors_verdict", "doctors_notes")
-WIDE_COLUMNS = ("morning", "night")
+PHASE_COLUMNS = tuple(f"phase{n}_{time}" for n in (1, 2, 3) for time in ("morning", "night"))
+WIDE_COLUMNS = PHASE_COLUMNS + ("notes",)
 
 
 def _cell(value):
@@ -85,11 +88,11 @@ def _steps(steps):
 def _outcome(result):
     """(signature, display row) for one engine result."""
     rec = result.get("recommendation", {})
-    phases = rec.get("phases") or []
-    first = phases[0] if phases else rec
+    # Standard routines fill the phase-1 columns; phased plans fill one pair per phase.
+    phases = rec.get("phases") or [rec]
     mode = rec.get("mode", "")
     if result.get("phased_reason"):
-        mode = f"{mode} ({result['phased_reason']}, {len(phases)} phases)"
+        mode = f"{mode} ({result['phased_reason']}, {len(rec.get('phases') or [])} phases)"
     if rec.get("basics_only"):
         mode += " (basics only)"
     red_flags = ", ".join((result.get("red_flag") or {}).get("families", []))
@@ -102,11 +105,13 @@ def _outcome(result):
         "mode": mode,
         "red_flags": red_flags,
         "pregnancy_safe": "yes" if result.get("pregnancy") == "yes" else "",
-        "morning": _steps(first.get("morning", [])),
-        "night": _steps(first.get("night", [])),
-        "notes": len(rec.get("notes", [])),
+        "notes": " | ".join(rec.get("notes", [])),
     }
-    signature = (mode, red_flags, row["pregnancy_safe"], row["morning"], row["night"])
+    for number in (1, 2, 3):
+        phase = phases[number - 1] if number <= len(phases) else {}
+        row[f"phase{number}_morning"] = _steps(phase.get("morning", []))
+        row[f"phase{number}_night"] = _steps(phase.get("night", []))
+    signature = (mode, red_flags, row["pregnancy_safe"]) + tuple(row[c] for c in PHASE_COLUMNS) + (row["notes"],)
     return signature, row, profile
 
 
@@ -167,9 +172,11 @@ class Command(BaseCommand):
             record(answers)
 
         rows = []
-        ordered = sorted(groups.values(), key=lambda g: (-g["count"], g["row"]["mode"], g["row"]["red_flags"],
-                                                         g["row"]["pregnancy_safe"], g["row"]["morning"], g["row"]["night"]))
+        ordered = sorted(groups.values(), key=lambda g: (-g["count"], g["row"]["mode"], g["row"]["red_flags"], g["row"]["pregnancy_safe"],
+                                                         *(g["row"][c] for c in PHASE_COLUMNS), g["row"]["notes"]))
         grouped = runs - errors
+        phased = sum(g["count"] for g in groups.values() if g["row"]["mode"].startswith("phased"))
+        phased_share = f"{100 * phased / grouped:.1f}%" if grouped else "0%"
         for number, group in enumerate(ordered, 1):
             tallies = {key: _tally(counter) for key, counter in group["profiles"].items()}
             rows.append(dict(group["row"], **tallies, id=f"M-{number:04d}", answer_sets=group["count"],
@@ -182,11 +189,11 @@ class Command(BaseCommand):
             writer = csv.DictWriter(handle, fieldnames=COLUMNS)
             writer.writeheader()
             writer.writerows({key: _cell(value) for key, value in row.items()} for row in rows)
-        (out / "engine_matrix.html").write_text(self._html(rows, exhaustive, runs - exhaustive), encoding="utf-8")
+        (out / "engine_matrix.html").write_text(self._html(rows, exhaustive, runs - exhaustive, phased_share), encoding="utf-8")
         self.stdout.write(f"{runs} engine runs ({exhaustive} exhaustive, {runs - exhaustive} sampled, {errors} errors) "
-                          f"-> {len(rows)} distinct routines in {out.resolve()}")
+                          f"-> {len(rows)} distinct routines, phased share {phased_share}, in {out.resolve()}")
 
-    def _html(self, rows, exhaustive, sampled):
+    def _html(self, rows, exhaustive, sampled, phased_share="n/a"):
         head = "".join(f"<th>{html.escape(c.replace('_', ' '))}</th>" for c in COLUMNS)
 
         def td(column, value):
@@ -204,7 +211,8 @@ td.wide{{min-width:320px}}td.review{{min-width:140px;background:#fffbe6}}</style
 <p>{exhaustive} answer sets cover every single-choice combination (no concerns, no free text), and {sampled} more add random
 concerns and a free-text phrase. They lead to {len(rows)} distinct routines, most common first. Each row is one routine, with how many
 answer sets get it, the skin types, states and top-3 concerns that lead to it (counts in brackets), and one example answer set.
-Phased plans show Phase 1. Please fill in the doctor's verdict (OK / change / unsafe) and notes, in the CSV or here.</p>
+Standard routines are in the phase-1 columns; phased plans show all three phases. {phased_share} of answer sets get a
+phased plan. Please fill in the doctor's verdict (OK / change / unsafe) and notes, in the CSV or here.</p>
 <table><thead><tr>{head}</tr></thead><tbody>
 {body}
 </tbody></table></body></html>
