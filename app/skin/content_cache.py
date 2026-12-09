@@ -32,10 +32,21 @@ CONTENT_VERSION_KEY = "content_version"
 _request_memo = ContextVar("content_version_memo", default=None)
 
 
+# The highest version this process has seen: a version re-created after an
+# eviction must not reuse it, even within the same millisecond.
+_last_seen = {"version": 0}
+
+
 def _fresh_version():
     # Milliseconds: larger than any earlier version, so a version that was
     # evicted can't come back and match old cached entries.
-    return int(time.time() * 1000)
+    return max(int(time.time() * 1000), _last_seen["version"] + 1)
+
+
+def _seen(version):
+    if version is not None and int(version) > _last_seen["version"]:
+        _last_seen["version"] = int(version)
+    return version
 
 
 def content_version():
@@ -49,6 +60,7 @@ def content_version():
         version = cache.get(CONTENT_VERSION_KEY)
     if version is None:
         version = _fresh_version()
+    _seen(version)
     if memo is not None:
         memo["version"] = version
     return version
@@ -70,6 +82,7 @@ def bump_content_version():
             old = cache.get(CONTENT_VERSION_KEY) or 0
             version = max(int(old) + 1, _fresh_version())
             cache.set(CONTENT_VERSION_KEY, version, timeout=None)
+        _seen(version)
     except DatabaseError:
         logger.exception("content version bump failed")
         return None
