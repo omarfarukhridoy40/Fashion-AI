@@ -220,7 +220,12 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
   {% endif %}
 
   <!-- ═══ CONFLICT BANNER ═══ -->
-  {% if conflict_detected %}
+  {% if phased_reason == "barrier_state" %}
+  <div class="conflict-banner">
+    <div class="conflict-title">Your skin needs a phased approach</div>
+    <div class="conflict-text">Your skin barrier needs repair first — actives on irritated skin make things worse, not better. We've built a 3-phase plan that heals the barrier before introducing anything stronger. Follow each phase fully before moving to the next.</div>
+  </div>
+  {% elif phased_reason == "concern_conflict" %}
   <div class="conflict-banner">
     <div class="conflict-title">Your skin needs a phased approach</div>
     <div class="conflict-text">Your concerns conflict at the ingredient level — rushing actives will make things worse, not better. We've built a 3-phase plan that introduces ingredients in the correct order. Follow each phase fully before moving to the next.</div>

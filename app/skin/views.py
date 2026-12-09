@@ -130,7 +130,9 @@ def _run_full_analysis(post_data):
     goal_roadmap = build_goal_roadmap(
         selected_goals=selected_goals,
         top_concerns=result["top_concerns"],
-        conflict_detected=result["conflict_detected"],
+        # E-6: any phased routine (barrier state or concern conflict) holds
+        # goal actives until the skin is stable.
+        conflict_detected=result["phased_reason"] is not None,
     )
 
     masks = get_mask_recommendations(
@@ -178,8 +180,8 @@ def _persist_skin_profile(request, result):
       skin_states        -> json.dumps(result["skin_states"]) (list of dicts)
       top_concerns       -> comma-joined result["top_concerns"] (concern keys)
       primary_concern    -> first / highest-priority concern key
-      conflict_detected  -> result["conflict_detected"] (the engine has NO
-                            "conflicts" key, so we read the real boolean)
+      conflict_detected  -> result["phased_reason"] is not None (E-6: the plan
+                            is phased; the dashboard line describes exactly that)
       raw_input          -> verbatim questionnaire submission as a dict-of-lists
     """
     # Defensive guard: never write a failed analysis, even if mis-called.
@@ -214,7 +216,9 @@ def _persist_skin_profile(request, result):
         # Comma-separated concern keys — a consistent, parseable label list.
         "top_concerns":      ",".join(top_concerns),
         "primary_concern":   primary_concern,
-        "conflict_detected": bool(result.get("conflict_detected", False)),
+        # E-6: the dashboard flag means "the plan is phased" (barrier state or a
+        # conflicting concern pair), which is what the dashboard line describes.
+        "conflict_detected": result.get("phased_reason") is not None,
         # Lossless raw input; on re-analysis it is overwritten with the latest
         # submission, which is the correct behaviour.
         "raw_input":         raw_input,

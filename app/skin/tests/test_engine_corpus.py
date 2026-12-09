@@ -120,6 +120,12 @@ def _check_recommendation_mode(result, expected):
     return actual == expected, f"expected recommendation.mode={expected!r} | actual {actual!r}"
 
 
+def _check_phased_reason(result, expected):
+    """E-6 (D-1): why the routine is phased: "barrier_state", "concern_conflict" or null."""
+    actual = result.get("phased_reason")
+    return actual == expected, f"expected phased_reason={expected!r} | actual {actual!r}"
+
+
 def _check_conflict_detected(result, expected):
     if result.get("error"):
         return False, f"engine returned error: {result.get('message', '')}"
@@ -297,6 +303,7 @@ CHECKERS = {
     "error":                         _check_error,
     "skin_type":                     _check_skin_type,
     "recommendation_mode":           _check_recommendation_mode,
+    "phased_reason":                 _check_phased_reason,
     "conflict_detected":             _check_conflict_detected,
     "show_confidence_warning":       _check_show_confidence_warning,
     "primary_concern":               _check_primary_concern,

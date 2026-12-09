@@ -47,7 +47,8 @@
       "error": false,
       "skin_type": "Dry",
       "primary_concern": "dryness",
-      "recommendation_mode": "standard"
+      "recommendation_mode": "phased",
+      "phased_reason": "barrier_state"
     },
     "notes": ""
   },
@@ -6482,6 +6483,83 @@
       "top_concerns_exclude": [
         "pigmentation"
       ]
+    },
+    "notes": ""
+  },
+  {
+    "id": "S1-017",
+    "category": "E. CONFLICT / PHASED-MODE",
+    "intent": "E-6/D-1: Sensitized state alone (burning, no conflicting pair) -> phased, reason barrier_state",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "normal",
+      "pores": "not_visible",
+      "flaky": "no",
+      "reaction": "burning",
+      "sleep": "7-8",
+      "sun_exposure": "medium_sun",
+      "experience": "basic",
+      "age_group": "adult_20_27",
+      "concerns": [
+        "dryness"
+      ]
+    },
+    "expected": {
+      "error": false,
+      "recommendation_mode": "phased",
+      "phased_reason": "barrier_state"
+    },
+    "notes": ""
+  },
+  {
+    "id": "S1-018",
+    "category": "E. CONFLICT / PHASED-MODE",
+    "intent": "E-6/D-1: Compromised Barrier alone (flaky often + slight reaction) -> phased, reason barrier_state",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "normal",
+      "pores": "not_visible",
+      "flaky": "yes_often",
+      "reaction": "slight",
+      "sleep": "7-8",
+      "sun_exposure": "medium_sun",
+      "experience": "basic",
+      "age_group": "adult_20_27",
+      "concerns": [
+        "dullness"
+      ]
+    },
+    "expected": {
+      "error": false,
+      "recommendation_mode": "phased",
+      "phased_reason": "barrier_state"
+    },
+    "notes": ""
+  },
+  {
+    "id": "S1-019",
+    "category": "E. CONFLICT / PHASED-MODE",
+    "intent": "E-6/D-1 backup: acne + sensitivity pair without a barrier state -> phased, reason concern_conflict",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "normal",
+      "pores": "not_visible",
+      "flaky": "no",
+      "reaction": "redness",
+      "sleep": "7-8",
+      "sun_exposure": "medium_sun",
+      "experience": "basic",
+      "age_group": "adult_20_27",
+      "concerns": [
+        "acne",
+        "sensitivity"
+      ]
+    },
+    "expected": {
+      "error": false,
+      "recommendation_mode": "phased",
+      "phased_reason": "concern_conflict",
+      "conflict_detected": true
     },
     "notes": ""
   }

@@ -42,6 +42,8 @@ logger = logging.getLogger(__name__)
 
 
 def build_goal_roadmap(selected_goals, top_concerns, conflict_detected):
+    # E-6: `conflict_detected` here means "the plan is phased" (a barrier state
+    # or a conflicting concern pair); views passes phased_reason is not None.
 
     # Load goals from database (cached — fast after first load)
     GOALS_DB = get_goals_db()
@@ -82,7 +84,7 @@ def build_goal_roadmap(selected_goals, top_concerns, conflict_detected):
         if is_blocked:
             if conflict_detected:
                 blocking_reason = (
-                    "Your skin currently has conflicting concerns that require a phased repair approach. "
+                    "Your plan is phased: barrier repair and your current concerns come first. "
                     "This goal will become the focus of Phase 3 once your skin is stable."
                 )
             else:

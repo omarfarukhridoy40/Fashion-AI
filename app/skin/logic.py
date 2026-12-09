@@ -738,6 +738,25 @@ def get_top_concerns(scores):
 # STEP 7 — CONFLICT DETECTION
 # =============================================================================
 
+# D-1 (decided 9 Dec 2026): these states trigger phased mode on their own.
+PHASED_TRIGGER_STATES = ("Sensitized", "Compromised Barrier")
+
+
+def get_phased_reason(skin_states, conflict_detected):
+    """
+    E-6 (D-1): why the routine is phased, or None for a standard routine.
+
+    A Sensitized or Compromised Barrier state is the primary trigger: actives go
+    on hold until the barrier is repaired. A conflicting concern pair (e.g. acne
+    + sensitivity) stays as a backup trigger.
+    """
+    if any(state["state"] in PHASED_TRIGGER_STATES for state in skin_states):
+        return "barrier_state"
+    if conflict_detected:
+        return "concern_conflict"
+    return None
+
+
 def detect_conflict(top_concerns):
     """
     Check the top concerns against CONFLICT_PAIRS.
@@ -815,9 +834,9 @@ def attribute_dullness_cause(data, scores, skin_states):
 # STEP 9 — RECOMMENDATION ENGINE
 # =============================================================================
 
-def get_recommendation(data, skin_type, skin_states, top_concerns, conflict_detected, dullness_causes, age_group):
+def get_recommendation(data, skin_type, skin_states, top_concerns, use_phased, dullness_causes, age_group):
     """
-    Route to the correct routine builder based on whether a conflict exists.
+    Route to the phased builder when get_phased_reason() says so (E-6), else standard.
     """
 
     experience = data.get("experience", "basic")
@@ -830,7 +849,7 @@ def get_recommendation(data, skin_type, skin_states, top_concerns, conflict_dete
         if state["state"] == "Dehydrated":
             has_dehydration = True
 
-    if conflict_detected:
+    if use_phased:
         return _build_phased_routine(top_concerns, has_sensitivity, has_dehydration)
 
     return _build_standard_routine(
@@ -1395,12 +1414,12 @@ def check_consistency(data, skin_type, scores, skin_states, validation_notes):
 # STEP 12 — TIMELINE AND NEXT GOAL
 # =============================================================================
 
-def get_timeline(top_concerns, conflict_detected):
+def get_timeline(top_concerns, use_phased):
     """
     Return the expected improvement timeline for the primary concern.
     """
 
-    if conflict_detected:
+    if use_phased:
         return {
             "weeks":         "12-16",
             "popup":         "Your routine has 3 phases over 12+ weeks. Each phase has a specific purpose — do not rush ahead.",
@@ -1415,12 +1434,12 @@ def get_timeline(top_concerns, conflict_detected):
     return concern_timelines.get(primary_concern)
 
 
-def get_next_goal(top_concerns, conflict_detected):
+def get_next_goal(top_concerns, use_phased):
     """
     Return the next thing the user should focus on after their first milestone.
     """
 
-    if conflict_detected:
+    if use_phased:
         return "Complete Phase 1 (barrier repair) fully before thinking ahead. Your only goal for the next 6 weeks is stability."
 
     if not top_concerns:
@@ -1533,6 +1552,8 @@ def run_skin_engine(data):
 
     # --- Step 8: Detect conflicts ---
     conflict_detected, conflict_pair = detect_conflict(top_concerns)
+    phased_reason = get_phased_reason(skin_states, conflict_detected)
+    use_phased = phased_reason is not None
 
     # --- Step 9: Attribute dullness cause ---
     dullness_causes = attribute_dullness_cause(data, scores, skin_states)
@@ -1540,7 +1561,7 @@ def run_skin_engine(data):
     # --- Step 10: Build recommendation ---
     recommendation = get_recommendation(
         data, skin_type, skin_states, top_concerns,
-        conflict_detected, dullness_causes, age_group
+        use_phased, dullness_causes, age_group
     )
 
     # --- Step 11: Build skin story ---
@@ -1553,8 +1574,8 @@ def run_skin_engine(data):
         recommendation["notes"] = list(recommendation.get("notes", [])) + [PITTED_SCAR_NOTE]
 
     # --- Step 12: Get timeline and next goal ---
-    timeline = get_timeline(top_concerns, conflict_detected)
-    next_goal = get_next_goal(top_concerns, conflict_detected)
+    timeline = get_timeline(top_concerns, use_phased)
+    next_goal = get_next_goal(top_concerns, use_phased)
 
     # --- Step 13: Consistency check and reasoning trace ---
     issues = check_consistency(data, skin_type, scores, skin_states, validation_notes)
@@ -1569,6 +1590,7 @@ def run_skin_engine(data):
         "scores":             scores,
         "conflict_detected":  conflict_detected,
         "conflict_pair":      conflict_pair,
+        "phased_reason":      phased_reason,
         "recommendation":     recommendation,
         "dullness_causes":    dullness_causes,
         "timeline":           timeline,
