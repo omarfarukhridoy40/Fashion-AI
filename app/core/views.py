@@ -14,7 +14,8 @@ def home(request):
 def healthz(request):
     """OPS-0: health check for Render. 200 when the app can reach the database, else 503."""
     try:
-        connection.ensure_connection()
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT 1")
     except Exception:  # noqa: BLE001 - any DB failure means "not healthy"
         return JsonResponse({"status": "unavailable"}, status=503)
     return JsonResponse({"status": "ok"})

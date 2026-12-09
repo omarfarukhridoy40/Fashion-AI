@@ -25,11 +25,12 @@ services:
       cd app && python manage.py collectstatic --noinput
     # migrate on start (free plans have no pre-deploy command). The anonymous
     # profile purge (S-5, 90 days) also runs on every start; free instances
-    # restart after idling, so it runs often. For a daily run on a paid plan,
-    # add the cron job below.
+    # restart after idling, so it runs often; a purge failure never blocks the
+    # start. For a daily run on a paid plan, add the cron job below. On a paid
+    # plan with overlapping deploys, move migrate to preDeployCommand.
     startCommand: >-
       cd app && python manage.py migrate --noinput &&
-      python manage.py purge_anonymous_profiles &&
+      (python manage.py purge_anonymous_profiles || true) &&
       gunicorn core.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 60
     envVars:
       - key: PYTHON_VERSION

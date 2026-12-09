@@ -37,9 +37,13 @@ if load_dotenv:
 DEBUG = env_bool('DJANGO_DEBUG', False)
 
 SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', '')
+_WEAK_KEY = len(SECRET_KEY) < 32 or SECRET_KEY.startswith(('change-me', 'django-insecure'))
+if not DEBUG and _WEAK_KEY:
+    raise ImproperlyConfigured(
+        'Set DJANGO_SECRET_KEY to a long random value (32+ characters, not the .env.example placeholder), '
+        'or DJANGO_DEBUG=1 for local development.'
+    )
 if not SECRET_KEY:
-    if not DEBUG:
-        raise ImproperlyConfigured('Set DJANGO_SECRET_KEY (or DJANGO_DEBUG=1 for local development).')
     # Local development only: never used when DEBUG is off.
     SECRET_KEY = 'django-insecure-local-development-only-not-a-secret'
 
@@ -55,7 +59,10 @@ CSRF_TRUSTED_ORIGINS = env_list('DJANGO_CSRF_TRUSTED_ORIGINS')
 # the owner turns them on (they are hard to undo once browsers have seen them).
 SESSION_COOKIE_SECURE = env_bool('DJANGO_SECURE_COOKIES', not DEBUG)
 CSRF_COOKIE_SECURE = SESSION_COOKIE_SECURE
-SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+# Trust X-Forwarded-Proto only behind Render's proxy (Render sets RENDER=true)
+# or when told to; a directly reachable server would let clients spoof HTTPS.
+if env_bool('RENDER', False) or env_bool('DJANGO_BEHIND_HTTPS_PROXY', False):
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 SECURE_SSL_REDIRECT = env_bool('DJANGO_SECURE_SSL_REDIRECT', False)
 SECURE_REDIRECT_EXEMPT = [r'^healthz$']
 SECURE_HSTS_SECONDS = env_int('DJANGO_SECURE_HSTS_SECONDS', 0)

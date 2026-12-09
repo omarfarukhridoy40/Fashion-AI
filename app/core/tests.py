@@ -36,7 +36,7 @@ class EnvHelpersTest(SimpleTestCase):
 
 def _settings_probe(env, expr):
     """Import the settings in a clean interpreter with `env` and print `expr`."""
-    base = {k: v for k, v in os.environ.items() if not k.startswith("DJANGO_") and k != "RENDER_EXTERNAL_HOSTNAME"}
+    base = {k: v for k, v in os.environ.items() if not k.startswith("DJANGO_") and not k.startswith("RENDER")}
     code = f"import core.settings as s; print({expr})"
     return subprocess.run([sys.executable, "-c", code], cwd=APP_DIR, env=dict(base, **env), capture_output=True, text=True)
 
@@ -46,6 +46,18 @@ class ProductionSettingsTest(SimpleTestCase):
         result = _settings_probe({}, "s.DEBUG")
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("DJANGO_SECRET_KEY", result.stderr)
+
+    def test_placeholder_or_short_key_refuses_to_start(self):
+        for key in ("change-me", "short", "django-insecure-" + "x" * 40):
+            with self.subTest(key=key):
+                result = _settings_probe({"DJANGO_SECRET_KEY": key}, "s.DEBUG")
+                self.assertNotEqual(result.returncode, 0)
+
+    def test_proxy_header_only_behind_render(self):
+        key = {"DJANGO_SECRET_KEY": "x" * 50}
+        self.assertEqual(_settings_probe(key, "getattr(s, 'SECURE_PROXY_SSL_HEADER', None)").stdout.strip(), "None")
+        on_render = _settings_probe(dict(key, RENDER="true"), "s.SECURE_PROXY_SSL_HEADER").stdout.strip()
+        self.assertEqual(on_render, "('HTTP_X_FORWARDED_PROTO', 'https')")
 
     def test_production_values_come_from_env(self):
         env = {
@@ -69,7 +81,7 @@ class ProductionSettingsTest(SimpleTestCase):
     def test_check_deploy_with_production_env(self):
         # Only the HSTS subdomain and preload warnings may remain: those flags are
         # the owner's call once every subdomain serves HTTPS (.env.example).
-        env = {"DJANGO_SECRET_KEY": secrets.token_urlsafe(50), "DJANGO_ALLOWED_HOSTS": "staging.fashionai.bond",
+        env = {"DJANGO_SECRET_KEY": secrets.token_urlsafe(50), "DJANGO_ALLOWED_HOSTS": "staging.fashionai.bond", "RENDER": "true",
                "DJANGO_SECURE_SSL_REDIRECT": "1", "DJANGO_SECURE_HSTS_SECONDS": "3600"}
         base = {k: v for k, v in os.environ.items() if not k.startswith("DJANGO_")}
         result = subprocess.run([sys.executable, "manage.py", "check", "--deploy"],
@@ -88,7 +100,7 @@ class HealthzTest(TestCase):
         self.assertIn("no-cache", response["Cache-Control"])
 
     def test_database_down_is_503(self):
-        with mock.patch.object(connection, "ensure_connection", side_effect=Exception("down")):
+        with mock.patch.object(connection, "cursor", side_effect=Exception("down")):
             response = self.client.get(reverse("healthz"))
         self.assertEqual(response.status_code, 503)
 
