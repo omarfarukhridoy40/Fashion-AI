@@ -1,7 +1,8 @@
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
+from django.urls import reverse
 
-from . import services
+from . import labels, logic, services
 from .forms import FashionProfileForm
 from .models import FashionProfile
 from .sections import sections
@@ -25,6 +26,27 @@ def fashion_profile(request):
         form = FashionProfileForm(initial=services.form_initial(profile, request.user))
     prefilled = profile is None and services.camera_depth(request.user) is not None
     return render(request, "fashion/profile_form.html", services.form_context(form, prefilled))
+
+
+@login_required
+def fashion_planner(request):
+    """FA-9: the season's capsule, what the user owns, and the next 3 things worth buying."""
+    profile = FashionProfile.objects.filter(user=request.user).first()
+    if profile is None:
+        return redirect("fashion_profile")
+    season = request.GET.get("season")
+    if season not in logic.SEASONS:
+        season = services.current_season()
+    errors = {}
+    if request.method == "POST":
+        raw = {key[len("owned_"):]: request.POST.get(key) for key in request.POST if key.startswith("owned_")}
+        errors = services.save_owned(profile, raw)
+        if not errors:
+            return redirect(f"{reverse('fashion_planner')}?season={season}#next")
+    context = services.planner(profile, season)
+    context.update(seasons=[{"key": key, "label": labels.SEASON[key]} for key in logic.SEASONS], errors=errors,
+                   max_owned=logic.MAX_OWNED)
+    return render(request, "fashion/planner.html", context, status=400 if errors else 200)
 
 
 @login_required

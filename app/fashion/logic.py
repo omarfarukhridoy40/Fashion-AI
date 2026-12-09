@@ -156,3 +156,124 @@ def undertone(cloth, metal):
 
 def persona_fits(persona, gender):
     return PERSONAS.get(persona) in ("any", gender)
+
+
+# --- FA-9: Needs Planner (RS-4d) -------------------------------------------
+
+SEASONS = ("winter", "summer", "monsoon")
+# RS-4d §2.2: Dhaka months (November counts as winter so warm wear comes early; PROVISIONAL).
+SEASON_MONTHS = {"winter": (11, 12, 1, 2), "summer": (3, 4, 5), "monsoon": (6, 7, 8, 9, 10)}
+NEXT_SEASON = {"winter": "summer", "summer": "monsoon", "monsoon": "winter"}
+CATEGORIES = ("top", "bottom", "traditional", "outer", "accessory", "footwear", "rain")
+MAX_OWNED = 20
+NEXT_SEASON_FIT = 0.6        # RS-4d §6.3 (PROVISIONAL weights)
+UPGRADE_CPW_RATIO = 0.8      # mention the next tier only when its cost per wear is at least 20% lower (PROVISIONAL)
+PERSONA_FIT = 1.2            # an item listed for the user's own persona beats a generic one (RS-4d §6.2 rule 3; PROVISIONAL)
+TIER_ABOVE = {"budget": "mid", "mid": "premium"}
+
+
+def season_for_month(month):
+    return next(season for season, months in SEASON_MONTHS.items() if month in months)
+
+
+def item_fits(item, persona, gender, modesty):
+    """RS-4d §3.1 and §4.1: persona, clothing set and (for modest or hijab dress) modest-friendly items only."""
+    if item["gender"] not in ("any", gender):
+        return False
+    if "all" not in item["personas"] and persona not in item["personas"]:
+        return False
+    return modesty == "regular" or item["modest"]
+
+
+def cost_per_wear(item, tier):
+    """Mid-point price of the tier ÷ lifetime wears (life years × wears per year), in whole taka."""
+    low, high = item[tier]
+    return round((low + high) / 2 / (item["life_years"] * item["wears_per_year"]))
+
+
+def lifetime_wears(item):
+    return round(item["life_years"] * item["wears_per_year"])
+
+
+def clean_owned(raw, valid_keys):
+    """{item_key: count} from a user -> (counts, errors). Counts are whole numbers 0..MAX_OWNED; 0 is dropped."""
+    owned, errors = {}, {}
+    for key, value in raw.items():
+        if key not in valid_keys:
+            errors[key] = "unknown"
+            continue
+        if isinstance(value, bool) or (isinstance(value, float) and not value.is_integer()):
+            errors[key] = "number"
+            continue
+        try:
+            count = int(value)
+        except (TypeError, ValueError, OverflowError):
+            errors[key] = "number"
+            continue
+        if not 0 <= count <= MAX_OWNED:
+            errors[key] = "number"
+            continue
+        if count:
+            owned[key] = count
+    return owned, errors
+
+
+def plan(items, owned, persona, gender, modesty, budget, season, count=3):
+    """
+    RS-4d §6.2-6.3. Returns (capsule, next_items).
+
+    capsule: the items for `season` that fit the profile, in table order, each
+    with owned and gap. next_items: up to `count` items with a gap, from this
+    season or (weighted down) the next, best first: score = (4 - priority) x
+    gap share x season fit x (1 + 0.1 x seasons covered) x persona fit; ties
+    go to the lower cost per wear, then table order. At most one item per
+    category, so the three aren't all footwear (PROVISIONAL). Prices stay
+    inside the user's tier; the tier above is mentioned only when its cost per
+    wear is clearly lower.
+    """
+    upcoming = NEXT_SEASON[season]
+    capsule, candidates = [], []
+    for item in items:
+        if not item_fits(item, persona, gender, modesty):
+            continue
+        have = owned.get(item["key"], 0)
+        gap = max(0, item["qty"] - have)
+        entry = dict(item, owned=have, gap=gap, cost_per_wear=cost_per_wear(item, budget), lifetime_wears=lifetime_wears(item))
+        if season in item["seasons"]:
+            capsule.append(entry)
+            fit = 1.0
+        elif upcoming in item["seasons"]:
+            fit = NEXT_SEASON_FIT
+        else:
+            continue
+        if gap:
+            persona_fit = PERSONA_FIT if persona in item["personas"] else 1.0
+            entry["score"] = round((4 - item["priority"]) * (gap / item["qty"]) * fit * (1 + 0.1 * len(item["seasons"])) * persona_fit, 6)
+            entry["for_next_season"] = fit < 1
+            above = TIER_ABOVE.get(budget)
+            if above and cost_per_wear(item, above) <= UPGRADE_CPW_RATIO * entry["cost_per_wear"]:
+                entry["upgrade"] = {"tier": above, "cost_per_wear": cost_per_wear(item, above)}
+            candidates.append(entry)
+    candidates.sort(key=lambda entry: (-entry["score"], entry["cost_per_wear"]))
+    picked, categories = [], set()
+    for entry in candidates:
+        if entry["category"] not in categories:
+            picked.append(entry)
+            categories.add(entry["category"])
+        if len(picked) == count:
+            break
+    return capsule, picked
+
+
+def shop_links(item, gender, budget, shops, limit=3):
+    """Search links only (never a product): verified shops that sell this category, tier and clothing set."""
+    from urllib.parse import quote
+
+    links = []
+    for shop in shops:
+        if not shop["verified"] or budget not in shop["tiers"] or item["category"] not in shop["categories"] or gender not in shop["genders"]:
+            continue
+        links.append({"shop": shop["name"], "url": shop["template"].replace("{q}", quote(item["search"]))})
+        if len(links) == limit:
+            break
+    return links

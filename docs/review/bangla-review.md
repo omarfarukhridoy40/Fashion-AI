@@ -599,6 +599,42 @@ inside sentences. Missing or empty Bangla always falls back to English.
 | 582 |  | Back to Fashion | ফ্যাশনে ফিরে যান | |
 | 583 |  | No style profile yet. | এখনো কোনো স্টাইল প্রোফাইল নেই। | |
 | 584 |  | Send a JSON object. | একটি JSON অবজেক্ট পাঠান। | |
+| 585 |  | Send an object of item keys and counts. | আইটেমের কী আর সংখ্যা দিয়ে একটি অবজেক্ট পাঠান। | |
+| 586 |  | Unknown item. | অচেনা আইটেম। | |
+| 587 |  | Use a whole number from 0 to 20. | ০ থেকে ২০-এর মধ্যে একটি পূর্ণ সংখ্যা দিন। | |
+| 588 |  | Winter | শীত | |
+| 589 |  | Summer | গ্রীষ্ম | |
+| 590 |  | Monsoon | বর্ষা | |
+| 591 |  | November to February | নভেম্বর থেকে ফেব্রুয়ারি | |
+| 592 |  | March to May | মার্চ থেকে মে | |
+| 593 |  | June to October | জুন থেকে অক্টোবর | |
+| 594 |  | Traditional wear | দেশি পোশাক | |
+| 595 |  | Layers and outerwear | লেয়ার ও বাইরের পোশাক | |
+| 596 |  | Accessories | অ্যাক্সেসরিজ | |
+| 597 |  | Footwear | জুতা | |
+| 598 |  | Rain gear | বর্ষার সরঞ্জাম | |
+| 599 |  | ৳%(low)s to ৳%(high)s | ৳%(low)s থেকে ৳%(high)s | |
+| 600 |  | About ৳%(price)s ÷ %(wears)s wears ≈ ৳%(cpw)s per wear | প্রায় ৳%(price)s ÷ %(wears)s বার পরা ≈ প্রতিবার ৳%(cpw)s | |
+| 601 |  | You have %(owned)s of the %(qty)s you need. | দরকার %(qty)sটি, আপনার আছে %(owned)sটি। | |
+| 602 |  | Buy it before next season. | পরের মৌসুমের আগে কিনে নিন। | |
+| 603 |  | Worth a look: at %(tier)s prices it costs about ৳%(cpw)s per wear, because it lasts longer. | একবার দেখে নিন: %(tier)s দামে এটি বেশি দিন টেকে, তাই প্রতিবার পরতে খরচ প্রায় ৳%(cpw)s। | |
+| 604 |  | ✦ Needs Planner | ✦ প্রয়োজনের তালিকা | |
+| 605 |  | Buy less, <em>buy right</em> | কম কিনুন, <em>ঠিকটা কিনুন</em> | |
+| 606 |  | Tell us what you already own. We suggest the next things worth buying this season, with a fair price range for your budget and the cost per wear. | আপনার কী কী আছে জানান। এই মৌসুমে এর পরে কোনটা কেনা সবচেয়ে কাজের, তা আমরা বলব: আপনার বাজেটে ন্যায্য দামের সীমা আর প্রতিবার পরার খরচসহ। | |
+| 607 |  | Season | মৌসুম | |
+| 608 |  | now | এখন | |
+| 609 |  | %(season)s: %(months)s in Dhaka. | %(season)s: ঢাকায় %(months)s। | |
+| 610 |  | Next to buy | এর পরে কিনুন | |
+| 611 |  | Search: | খুঁজুন: | |
+| 612 |  | These are search links, not products we picked: we don't sell anything, and shop prices change. For budget buys, New Market and Bangabazar are worth a visit in person too. | এগুলো খোঁজার লিংক, আমাদের বাছাই করা পণ্য নয়: আমরা কিছু বিক্রি করি না, আর দোকানের দাম বদলায়। কম বাজেটে কিনতে নিউ মার্কেট আর বঙ্গবাজারেও একবার ঘুরে আসতে পারেন। | |
+| 613 |  | You have everything on the list for this season and the next. Nothing new to buy. | এই মৌসুম আর পরের মৌসুমের তালিকার সবকিছুই আপনার আছে। নতুন কিছু কেনার দরকার নেই। | |
+| 614 |  | What you own | আপনার যা আছে | |
+| 615 |  | Some counts weren't saved. Use whole numbers from 0 to 20. | কিছু সংখ্যা সেভ হয়নি। ০ থেকে ২০-এর মধ্যে পূর্ণ সংখ্যা দিন। | |
+| 616 |  | Item | আইটেম | |
+| 617 |  | You need | দরকার | |
+| 618 |  | You have | আছে | |
+| 619 |  | Save and update my list | সেভ করে তালিকা হালনাগাদ করুন | |
+| 620 |  | My style profile | আমার স্টাইল প্রোফাইল | |
 
 ## Skin result text: engine sentences and database content (I18N-2)
 
@@ -1265,3 +1301,55 @@ Rows marked **CHECK** had no settled Bangla word; the note says why.
 | 155 |  | shape_advice | A mid or slightly higher rise with a flat front sits better under the belly than low-rise styles. | লো-রাইজের চেয়ে মিড বা একটু হাই রাইজের ফ্ল্যাট-ফ্রন্ট প্যান্ট পেটের নিচে ভালো বসে। |  | |
 | 156 |  | shape_advice | A straight, not tight, panjabi falling below the knee creates a long, smooth line. | টাইট নয়, সোজা কাটের পাঞ্জাবি হাঁটুর নিচ পর্যন্ত নামলে লম্বা, মসৃণ একটা রেখা তৈরি হয়। |  | |
 | 157 |  | shape_advice | Single-breasted, one- or two-button jackets with a slightly lower button stance and a portly (drop 4) cut fit best. | সিঙ্গেল-ব্রেস্টেড, এক বা দুই বোতামের, বোতাম একটু নিচে বসানো পোর্টলি (ড্রপ ৪) কাটের জ্যাকেট সবচেয়ে ভালো ফিট হয়। |  | |
+| 158 |  | capsule_items | Cotton T-shirt | কটন টি-শার্ট |  | |
+| 159 |  | capsule_items | Polo shirt | পোলো শার্ট |  | |
+| 160 |  | capsule_items | Formal shirt, full sleeve | ফরমাল শার্ট, ফুল হাতা |  | |
+| 161 |  | capsule_items | Casual shirt (check or solid) | ক্যাজুয়াল শার্ট (চেক বা সলিড) |  | |
+| 162 | CHECK | capsule_items | Cotton vest (genji) | সুতির গেঞ্জি | Genji is already the Bangla word, so the English bracket was dropped. | |
+| 163 |  | capsule_items | Thermal inner / warm vest | থার্মাল ইনার / গরম গেঞ্জি |  | |
+| 164 |  | capsule_items | Long dress (western) | লং ড্রেস (ওয়েস্টার্ন) |  | |
+| 165 |  | capsule_items | House dress / maxi (home) | হাউজ ড্রেস / ম্যাক্সি (বাসায়) |  | |
+| 166 |  | capsule_items | Kurti / tunic | কুর্তি / টিউনিক |  | |
+| 167 |  | capsule_items | Chinos / gabardine trousers | চিনো / গ্যাবার্ডিন প্যান্ট |  | |
+| 168 |  | capsule_items | Formal trousers | ফরমাল প্যান্ট |  | |
+| 169 |  | capsule_items | Jeans | জিন্স |  | |
+| 170 |  | capsule_items | Quick-dry trousers | কুইক-ড্রাই প্যান্ট |  | |
+| 171 |  | capsule_items | Salwar / palazzo / ethnic pants | সালোয়ার / পালাজো / এথনিক প্যান্ট |  | |
+| 172 |  | capsule_items | Leggings | লেগিংস |  | |
+| 173 |  | capsule_items | Sweater / cardigan | সোয়েটার / কার্ডিগান |  | |
+| 174 |  | capsule_items | Light jacket (quilted, bomber or denim) | পাতলা জ্যাকেট (কুইল্টেড, বোম্বার বা ডেনিম) |  | |
+| 175 |  | capsule_items | Hoodie / sweatshirt | হুডি / সোয়েটশার্ট |  | |
+| 176 |  | capsule_items | Blazer | ব্লেজার |  | |
+| 177 |  | capsule_items | Shawl / chador (warm) | শাল / চাদর (গরম) |  | |
+| 178 |  | capsule_items | Long cardigan / shrug | লং কার্ডিগান / শ্রাগ |  | |
+| 179 |  | capsule_items | Abaya / borka | আবায়া / বোরকা |  | |
+| 180 | CHECK | capsule_items | Cotton panjabi (everyday, Friday) | কটন পাঞ্জাবি (প্রতিদিন, জুমা) | Friday written as জুমা (Friday prayer); use শুক্রবার if you prefer it literal. | |
+| 181 |  | capsule_items | Festive panjabi (Eid, wedding) | উৎসবের পাঞ্জাবি (ঈদ, বিয়ে) |  | |
+| 182 |  | capsule_items | Pajama for panjabi | পাঞ্জাবির পায়জামা |  | |
+| 183 |  | capsule_items | Fatua | ফতুয়া |  | |
+| 184 |  | capsule_items | Lungi (home) | লুঙ্গি (বাসায়) |  | |
+| 185 |  | capsule_items | Koti (vest over panjabi) | কটি (পাঞ্জাবির উপরে) |  | |
+| 186 |  | capsule_items | Three-piece / salwar kameez, daily (cotton or lawn) | থ্রি-পিস / সালোয়ার কামিজ, প্রতিদিন (কটন বা লন) |  | |
+| 187 |  | capsule_items | Three-piece, festive | থ্রি-পিস, উৎসবের |  | |
+| 188 |  | capsule_items | Cotton saree (daily, office) | সুতির শাড়ি (প্রতিদিন, অফিস) |  | |
+| 189 |  | capsule_items | Festive saree (jamdani, silk) | উৎসবের শাড়ি (জামদানি, সিল্ক) |  | |
+| 190 |  | capsule_items | Saree blouse + petticoat | শাড়ির ব্লাউজ + পেটিকোট |  | |
+| 191 |  | capsule_items | Winter three-piece (khaddar, linen or wool blend) | শীতের থ্রি-পিস (খদ্দর, লিনেন বা উলের মিশ্রণ) |  | |
+| 192 |  | capsule_items | Orna / dupatta | ওড়না / দোপাট্টা |  | |
+| 193 |  | capsule_items | Hijab / scarf | হিজাব / স্কার্ফ |  | |
+| 194 | CHECK | capsule_items | Hijab under-cap | হিজাবের আন্ডার-ক্যাপ | Not sure what shoppers call it; transliterated. | |
+| 195 | CHECK | capsule_items | Niqab / hand gloves / socks set | নিকাব / হাত-মোজা / পা-মোজা সেট | Listings often say হ্যান্ড গ্লাভস. | |
+| 196 | CHECK | capsule_items | Muffler and knit cap | মাফলার ও উলের টুপি | Knit cap written as উলের টুপি. | |
+| 197 |  | capsule_items | Leather belt | চামড়ার বেল্ট |  | |
+| 198 |  | capsule_items | Socks (per pair) | মোজা (প্রতি জোড়া) |  | |
+| 199 |  | capsule_items | Sun cap / hat | রোদের ক্যাপ / হ্যাট |  | |
+| 200 |  | capsule_items | Everyday sandal / chappal | রোজকার স্যান্ডেল / চপ্পল |  | |
+| 201 |  | capsule_items | Rubber slippers (home, bathroom) | রাবারের চপ্পল (বাসা, বাথরুম) |  | |
+| 202 |  | capsule_items | Formal leather shoes | ফরমাল চামড়ার জুতা |  | |
+| 203 |  | capsule_items | Casual loafers | ক্যাজুয়াল লোফার |  | |
+| 204 |  | capsule_items | Sneakers | স্নিকার্স |  | |
+| 205 | CHECK | capsule_items | Women's closed flats / pumps | মেয়েদের ক্লোজড ফ্ল্যাট / পাম্প শু | Transliterated; no single standard name. | |
+| 206 | CHECK | capsule_items | Rain-safe sandal or clogs (PVC, EVA) | বর্ষার স্যান্ডেল বা ক্লগ (পিভিসি, ইভিএ) | Clog is not an everyday Bangla word. | |
+| 207 |  | capsule_items | Folding umbrella | ফোল্ডিং ছাতা |  | |
+| 208 |  | capsule_items | Raincoat (two-piece or long) | রেইনকোট (টু-পিস বা লং) |  | |
+| 209 |  | capsule_items | Backpack rain cover | ব্যাকপ্যাক রেইন কভার |  | |

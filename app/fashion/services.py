@@ -6,6 +6,7 @@ function each, so both always agree).
 import logging
 
 from django.utils import timezone, translation
+from django.utils.translation import gettext
 
 from skin.models import UserSkinProfile
 
@@ -129,3 +130,71 @@ def profile_data(profile):
 
 def profile_payload(profile):
     return {"profile": profile_data(profile), "result": profile_result(profile)}
+
+
+# --- FA-9: Needs Planner ---------------------------------------------------
+
+def current_season():
+    return logic.season_for_month(timezone.localdate().month)
+
+
+def _taka(value):
+    return f"{value:,}"
+
+
+def planner(profile, season):
+    """The season's capsule (with what the user owns) and the next 3 items to buy, in the active language."""
+    bangla = _bangla()
+    capsule, next_items = logic.plan(db_access.get_capsule_items(), profile.owned_items, profile.persona, profile.gender,
+                                     profile.modesty, profile.budget, season)
+    shops = db_access.get_shops()
+
+    def describe(entry, suggestion):
+        low, high = entry[profile.budget]
+        data = {
+            "key": entry["key"],
+            "label": _pick(entry, "label", bangla),
+            "category": entry["category"],
+            "category_label": str(labels.CATEGORY[entry["category"]]),
+            "qty_needed": entry["qty"],
+            "owned": entry["owned"],
+            "gap": entry["gap"],
+            "price": {"tier": profile.budget, "low": low, "high": high, "currency": "BDT"},
+            "price_text": gettext("৳%(low)s to ৳%(high)s") % {"low": _taka(low), "high": _taka(high)},
+            "cost_per_wear": entry["cost_per_wear"],
+            "cost_per_wear_text": gettext("About ৳%(price)s ÷ %(wears)s wears ≈ ৳%(cpw)s per wear") % {
+                "price": _taka((low + high) // 2), "wears": entry["lifetime_wears"], "cpw": _taka(entry["cost_per_wear"])},
+        }
+        if suggestion:
+            data["why"] = gettext("You have %(owned)s of the %(qty)s you need.") % {"owned": entry["owned"], "qty": entry["qty"]}
+            data["for_next_season"] = entry["for_next_season"]
+            if entry["for_next_season"]:
+                data["why"] += " " + gettext("Buy it before next season.")
+            if entry.get("upgrade"):
+                data["upgrade"] = entry["upgrade"]
+                data["upgrade_text"] = gettext("Worth a look: at %(tier)s prices it costs about ৳%(cpw)s per wear, because it lasts longer.") % {
+                    "tier": str(labels.BUDGET[entry["upgrade"]["tier"]]), "cpw": _taka(entry["upgrade"]["cost_per_wear"])}
+            data["links"] = logic.shop_links(entry, profile.gender, profile.budget, shops)
+        return data
+
+    return {
+        "season": season,
+        "season_label": str(labels.SEASON[season]),
+        "season_months": str(labels.SEASON_MONTHS[season]),
+        "current_season": current_season(),
+        "budget": profile.budget,
+        "next_items": [describe(entry, True) for entry in next_items],
+        "capsule": [describe(entry, False) for entry in capsule],
+    }
+
+
+def save_owned(profile, raw):
+    """Merge {item_key: count} into the user's owned items. Returns the errors (empty when saved)."""
+    owned, errors = logic.clean_owned(raw, {item["key"] for item in db_access.get_capsule_items()})
+    if errors:
+        return errors
+    merged = {key: count for key, count in profile.owned_items.items() if key not in raw}
+    merged.update(owned)
+    profile.owned_items = merged
+    profile.save(update_fields=["owned_items", "updated_at"])
+    return {}

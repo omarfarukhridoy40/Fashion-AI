@@ -64,6 +64,56 @@ class ShapeAdvice(models.Model):
         return f"{self.shape}: {self.garment}"
 
 
+class CapsuleItem(models.Model):
+    """RS-4d §4.2: one capsule item type (never a product), with BDT price ranges per budget tier."""
+
+    key = models.SlugField(max_length=40, unique=True)
+    position = models.PositiveSmallIntegerField(default=0)
+    label = models.CharField(max_length=80)
+    label_bn = models.CharField(max_length=120, blank=True)
+    category = models.CharField(max_length=12, choices=_choices(logic.CATEGORIES))
+    gender = models.CharField(max_length=5, choices=_choices(("any",) + logic.GENDERS))
+    seasons = models.JSONField(default=list)
+    personas = models.JSONField(default=list)
+    qty_needed = models.PositiveSmallIntegerField()
+    life_years = models.FloatField()
+    wears_per_year = models.PositiveSmallIntegerField()
+    budget_min = models.PositiveIntegerField()
+    budget_max = models.PositiveIntegerField()
+    mid_min = models.PositiveIntegerField()
+    mid_max = models.PositiveIntegerField()
+    premium_min = models.PositiveIntegerField()
+    premium_max = models.PositiveIntegerField()
+    modest_friendly = models.BooleanField(default=True)
+    priority = models.PositiveSmallIntegerField()
+    search_terms = models.CharField(max_length=80)
+
+    class Meta:
+        ordering = ["position"]
+
+    def __str__(self):
+        return self.key
+
+
+class Shop(models.Model):
+    """RS-4d §5.2: a shop's search-URL template. Only verified shops get links."""
+
+    key = models.SlugField(max_length=20, unique=True)
+    position = models.PositiveSmallIntegerField(default=0)
+    name = models.CharField(max_length=60)
+    search_url_template = models.CharField(max_length=200, blank=True, help_text="{q} is replaced by the search words")
+    verified = models.BooleanField(default=False)
+    tiers = models.JSONField(default=list)
+    categories = models.JSONField(default=list)
+    genders = models.JSONField(default=list)
+
+    class Meta:
+        ordering = ["position"]
+
+    def __str__(self):
+        return self.name
+
+
 class FashionProfile(models.Model):
     """
     A signed-in user's style profile. Measurements are personal data: saved only
@@ -86,6 +136,7 @@ class FashionProfile(models.Model):
     cloth_test = models.CharField(max_length=10, choices=_choices(logic.TONE_ANSWERS))
     metal_test = models.CharField(max_length=10, choices=_choices(logic.TONE_ANSWERS))
     undertone = models.CharField(max_length=10, choices=_choices(logic.UNDERTONES))
+    owned_items = models.JSONField(default=dict, blank=True, help_text="FA-9: {capsule item key: how many the user owns}")
     consent_at = models.DateTimeField(help_text="When the user ticked the consent box")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

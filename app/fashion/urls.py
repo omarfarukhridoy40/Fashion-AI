@@ -6,4 +6,5 @@ urlpatterns = [
     path("", views.fashion_home, name="fashion_home"),
     path("profile/", views.fashion_profile, name="fashion_profile"),
     path("profile/result/", views.fashion_profile_result, name="fashion_profile_result"),
+    path("planner/", views.fashion_planner, name="fashion_planner"),
 ]

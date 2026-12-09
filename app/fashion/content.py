@@ -37,3 +37,23 @@ def _bump():
     except Exception:  # a cache outage must not abort a data migration
         import logging
         logging.getLogger(__name__).warning("fashion: content version bump failed", exc_info=True)
+
+
+def load_capsule_content(get_model, content):
+    """FA-9: replace the capsule items and shops (user data keeps item keys only, never row ids)."""
+    CapsuleItem, Shop = get_model("CapsuleItem"), get_model("Shop")
+    CapsuleItem.objects.all().delete()
+    Shop.objects.all().delete()
+    CapsuleItem.objects.bulk_create([CapsuleItem(
+        key=row["key"], position=index, label=row["label"], label_bn=row["label_bn"], category=row["category"],
+        gender=row["gender"], seasons=row["seasons"], personas=row["personas"], qty_needed=row["qty"],
+        life_years=row["life_years"], wears_per_year=row["wears_per_year"],
+        budget_min=row["budget"][0], budget_max=row["budget"][1], mid_min=row["mid"][0], mid_max=row["mid"][1],
+        premium_min=row["premium"][0], premium_max=row["premium"][1], modest_friendly=row["modest"],
+        priority=row["priority"], search_terms=row["search"],
+    ) for index, row in enumerate(content.CAPSULE_ITEMS)])
+    Shop.objects.bulk_create([Shop(
+        key=row["key"], position=index, name=row["name"], search_url_template=row["template"], verified=row["verified"],
+        tiers=row["tiers"], categories=row["categories"], genders=row["genders"],
+    ) for index, row in enumerate(content.SHOPS)])
+    _bump()

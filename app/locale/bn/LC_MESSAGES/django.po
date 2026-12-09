@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 18:41+0000\n"
+"POT-Creation-Date: 2026-12-09 18:50+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -23,6 +23,15 @@ msgstr "এখনো কোনো স্টাইল প্রোফাইল �
 
 msgid "Send a JSON object."
 msgstr "একটি JSON অবজেক্ট পাঠান।"
+
+msgid "Send an object of item keys and counts."
+msgstr "আইটেমের কী আর সংখ্যা দিয়ে একটি অবজেক্ট পাঠান।"
+
+msgid "Unknown item."
+msgstr "অচেনা আইটেম।"
+
+msgid "Use a whole number from 0 to 20."
+msgstr "০ থেকে ২০-এর মধ্যে একটি পূর্ণ সংখ্যা দিন।"
 
 msgid "This field is required unless camera_oiliness is mild or marked."
 msgstr "camera_oiliness mild বা marked না হলে এই ঘরটি পূরণ করতে হবে।"
@@ -416,6 +425,39 @@ msgstr ""
 "ঐচ্ছিক। কাউকে বলুন পিঠের ওপর দিয়ে এক কাঁধের হাড়ের কোণ থেকে অন্য কাঁধের কোণ"
 " পর্যন্ত মাপতে।"
 
+msgid "Winter"
+msgstr "শীত"
+
+msgid "Summer"
+msgstr "গ্রীষ্ম"
+
+msgid "Monsoon"
+msgstr "বর্ষা"
+
+msgid "November to February"
+msgstr "নভেম্বর থেকে ফেব্রুয়ারি"
+
+msgid "March to May"
+msgstr "মার্চ থেকে মে"
+
+msgid "June to October"
+msgstr "জুন থেকে অক্টোবর"
+
+msgid "Traditional wear"
+msgstr "দেশি পোশাক"
+
+msgid "Layers and outerwear"
+msgstr "লেয়ার ও বাইরের পোশাক"
+
+msgid "Accessories"
+msgstr "অ্যাক্সেসরিজ"
+
+msgid "Footwear"
+msgstr "জুতা"
+
+msgid "Rain gear"
+msgstr "বর্ষার সরঞ্জাম"
+
 msgid "Your style profile"
 msgstr "আপনার স্টাইল প্রোফাইল"
 
@@ -449,6 +491,29 @@ msgstr "জুতার গাইড"
 
 msgid "Which shoes go with what, formal and casual, for your budget."
 msgstr "আপনার বাজেটে কোন জুতা কিসের সাথে মানায় — ফরমাল ও ক্যাজুয়াল।"
+
+#, python-format
+msgid "৳%(low)s to ৳%(high)s"
+msgstr "৳%(low)s থেকে ৳%(high)s"
+
+#, python-format
+msgid "About ৳%(price)s ÷ %(wears)s wears ≈ ৳%(cpw)s per wear"
+msgstr "প্রায় ৳%(price)s ÷ %(wears)s বার পরা ≈ প্রতিবার ৳%(cpw)s"
+
+#, python-format
+msgid "You have %(owned)s of the %(qty)s you need."
+msgstr "দরকার %(qty)sটি, আপনার আছে %(owned)sটি।"
+
+msgid "Buy it before next season."
+msgstr "পরের মৌসুমের আগে কিনে নিন।"
+
+#, python-format
+msgid ""
+"Worth a look: at %(tier)s prices it costs about ৳%(cpw)s per wear, because "
+"it lasts longer."
+msgstr ""
+"একবার দেখে নিন: %(tier)s দামে এটি বেশি দিন টেকে, তাই প্রতিবার পরতে খরচ "
+"প্রায় ৳%(cpw)s।"
 
 msgid "The photo is too dark. Face a window or a bright light and try again."
 msgstr ""
@@ -2492,6 +2557,75 @@ msgstr ""
 msgid "Open"
 msgstr "খুলুন"
 
+msgid "✦ Needs Planner"
+msgstr "✦ প্রয়োজনের তালিকা"
+
+msgid "Buy less, <em>buy right</em>"
+msgstr "কম কিনুন, <em>ঠিকটা কিনুন</em>"
+
+msgid ""
+"Tell us what you already own. We suggest the next things worth buying this "
+"season, with a fair price range for your budget and the cost per wear."
+msgstr ""
+"আপনার কী কী আছে জানান। এই মৌসুমে এর পরে কোনটা কেনা সবচেয়ে কাজের, তা আমরা "
+"বলব: আপনার বাজেটে ন্যায্য দামের সীমা আর প্রতিবার পরার খরচসহ।"
+
+msgid "Season"
+msgstr "মৌসুম"
+
+msgid "now"
+msgstr "এখন"
+
+#, python-format
+msgid "%(season)s: %(months)s in Dhaka."
+msgstr "%(season)s: ঢাকায় %(months)s।"
+
+msgid "Next to buy"
+msgstr "এর পরে কিনুন"
+
+msgid "Search:"
+msgstr "খুঁজুন:"
+
+msgid ""
+"These are search links, not products we picked: we don't sell anything, and "
+"shop prices change. For budget buys, New Market and Bangabazar are worth a "
+"visit in person too."
+msgstr ""
+"এগুলো খোঁজার লিংক, আমাদের বাছাই করা পণ্য নয়: আমরা কিছু বিক্রি করি না, আর "
+"দোকানের দাম বদলায়। কম বাজেটে কিনতে নিউ মার্কেট আর বঙ্গবাজারেও একবার ঘুরে "
+"আসতে পারেন।"
+
+msgid ""
+"You have everything on the list for this season and the next. Nothing new to"
+" buy."
+msgstr ""
+"এই মৌসুম আর পরের মৌসুমের তালিকার সবকিছুই আপনার আছে। নতুন কিছু কেনার দরকার "
+"নেই।"
+
+msgid "What you own"
+msgstr "আপনার যা আছে"
+
+msgid "Some counts weren't saved. Use whole numbers from 0 to 20."
+msgstr "কিছু সংখ্যা সেভ হয়নি। ০ থেকে ২০-এর মধ্যে পূর্ণ সংখ্যা দিন।"
+
+msgid "Item"
+msgstr "আইটেম"
+
+msgid "You need"
+msgstr "দরকার"
+
+msgid "You have"
+msgstr "আছে"
+
+msgid "Save and update my list"
+msgstr "সেভ করে তালিকা হালনাগাদ করুন"
+
+msgid "My style profile"
+msgstr "আমার স্টাইল প্রোফাইল"
+
+msgid "Back to Fashion"
+msgstr "ফ্যাশনে ফিরে যান"
+
 msgid ""
 "A few questions about you, your body shape and your skin tone. It takes "
 "about three minutes."
@@ -2570,9 +2704,6 @@ msgstr ""
 
 msgid "Edit my profile"
 msgstr "প্রোফাইল বদলান"
-
-msgid "Back to Fashion"
-msgstr "ফ্যাশনে ফিরে যান"
 
 msgid "Fashion AI – Skincare & Style, Built for Bangladesh"
 msgstr "Fashion AI – বাংলাদেশের জন্য স্কিনকেয়ার ও স্টাইল"

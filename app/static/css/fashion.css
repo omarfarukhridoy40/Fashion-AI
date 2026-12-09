@@ -40,3 +40,15 @@
 fieldset.fashion-field { border: 0; padding: 0; min-width: 0; }
 .fashion-silhouette-card.is-selected { border-color: #b4885c; box-shadow: 0 0 0 2px #b4885c33; }
 .fashion-silhouette-card:focus-within, .fashion-option:focus-within { outline: 2px solid #b4885c; outline-offset: 2px; border-radius: 8px; }
+
+/* FA-9: the Needs Planner. */
+.fashion-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+.fashion-tabs .chip { text-decoration: none; }
+.chip--active { background: #5b4a3f; color: #fff; }
+.fashion-section-title { margin: 24px 0 12px; font-size: 1.3rem; }
+@media (min-width: 992px) { .fashion-grid--three { grid-template-columns: repeat(3, 1fr); } }
+.fashion-price { margin: 6px 0; font-size: 1.05rem; }
+.fashion-links a { margin: 0 2px; }
+.fashion-table { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
+.fashion-table th, .fashion-table td { padding: 8px 6px; border-bottom: 1px solid #eee6de; text-align: left; vertical-align: middle; }
+.fashion-table input[type="number"] { width: 72px; padding: 6px 8px; border: 1px solid #d8d0c8; border-radius: 8px; }

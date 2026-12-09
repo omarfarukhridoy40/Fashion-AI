@@ -7,7 +7,7 @@ from collections.abc import Mapping
 
 from django.urls import reverse
 from django.utils.translation import gettext as _
-from drf_spectacular.utils import OpenApiResponse, extend_schema, inline_serializer
+from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema, inline_serializer
 from rest_framework import serializers, status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
@@ -82,3 +82,47 @@ class FashionProfileView(APIView):
         if not form.is_valid():
             return Response({"errors": form.errors.get_json_data()}, status=status.HTTP_400_BAD_REQUEST)
         return Response(services.profile_payload(services.save_profile(request.user, form.cleaned_data)))
+
+
+PLANNER_RESPONSE = inline_serializer("FashionPlannerResponse", {
+    "season": serializers.CharField(), "season_label": serializers.CharField(), "season_months": serializers.CharField(),
+    "current_season": serializers.CharField(), "budget": serializers.CharField(),
+    "next_items": serializers.ListField(child=serializers.DictField()), "capsule": serializers.ListField(child=serializers.DictField()),
+})
+SEASON_PARAMETER = OpenApiParameter("season", str, enum=list(logic.SEASONS), required=False,
+                                    description="Default: the current season in Dhaka.")
+
+
+class FashionPlannerView(APIView):
+    """FA-9: the Needs Planner. GET the season's capsule and next items; POST {"owned": {item_key: count}}."""
+
+    permission_classes = [IsAuthenticated]
+
+    def _season(self, request):
+        season = request.query_params.get("season")
+        return season if season in logic.SEASONS else services.current_season()
+
+    @extend_schema(parameters=[SEASON_PARAMETER],
+                   responses={200: PLANNER_RESPONSE, 404: OpenApiResponse(description="No style profile yet.")})
+    def get(self, request):
+        profile = FashionProfile.objects.filter(user=request.user).first()
+        if profile is None:
+            return Response({"detail": _("No style profile yet.")}, status=status.HTTP_404_NOT_FOUND)
+        return Response(services.planner(profile, self._season(request)))
+
+    @extend_schema(parameters=[SEASON_PARAMETER],
+                   request=inline_serializer("FashionOwnedRequest", {"owned": serializers.DictField(child=serializers.IntegerField())}),
+                   responses={200: PLANNER_RESPONSE, 400: OpenApiResponse(description="Unknown item or bad count."),
+                              404: OpenApiResponse(description="No style profile yet.")})
+    def post(self, request):
+        profile = FashionProfile.objects.filter(user=request.user).first()
+        if profile is None:
+            return Response({"detail": _("No style profile yet.")}, status=status.HTTP_404_NOT_FOUND)
+        owned = request.data.get("owned") if isinstance(request.data, Mapping) else None
+        if not isinstance(owned, Mapping) or len(owned) > 200:
+            return Response({"errors": {"owned": _("Send an object of item keys and counts.")}}, status=status.HTTP_400_BAD_REQUEST)
+        errors = services.save_owned(profile, dict(owned))
+        if errors:
+            return Response({"errors": {key: _("Unknown item.") if code == "unknown" else _("Use a whole number from 0 to 20.")
+                                        for key, code in errors.items()}}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(services.planner(profile, self._season(request)))

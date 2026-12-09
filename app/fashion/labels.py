@@ -84,3 +84,12 @@ MEASUREMENT_HINT = {
 
 def choices(mapping):
     return list(mapping.items())
+
+
+# FA-9.
+SEASON = {"winter": _("Winter"), "summer": _("Summer"), "monsoon": _("Monsoon")}
+SEASON_MONTHS = {"winter": _("November to February"), "summer": _("March to May"), "monsoon": _("June to October")}
+CATEGORY = {
+    "top": _("Tops"), "bottom": _("Bottoms"), "traditional": _("Traditional wear"), "outer": _("Layers and outerwear"),
+    "accessory": _("Accessories"), "footwear": _("Footwear"), "rain": _("Rain gear"),
+}
