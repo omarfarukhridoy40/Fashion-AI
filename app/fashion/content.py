@@ -58,3 +58,19 @@ def load_capsule_content(get_model, content):
         last_checked=content.SHOPS_CHECKED_ON if row["verified"] else None,
     ) for index, row in enumerate(content.SHOPS)])
     _bump()
+
+
+SUIT_MODELS = ("SuitOption", "SuitColour", "SuitFabric", "SuitRule", "TailorMeasurement")
+
+
+def load_suit_content(get_model, content):
+    """FA-10: replace the Suit Studio content (saved designs keep option keys only, never row ids)."""
+    SuitOption, SuitColour, SuitFabric, SuitRule, TailorMeasurement = (get_model(name) for name in SUIT_MODELS)
+    for model in (SuitOption, SuitColour, SuitFabric, SuitRule, TailorMeasurement):
+        model.objects.all().delete()
+    SuitOption.objects.bulk_create([SuitOption(position=index, **row) for index, row in enumerate(content.SUIT_OPTIONS)])
+    SuitColour.objects.bulk_create([SuitColour(position=index, **row) for index, row in enumerate(content.SUIT_COLOURS)])
+    SuitFabric.objects.bulk_create([SuitFabric(position=index, **row) for index, row in enumerate(content.SUIT_FABRICS)])
+    SuitRule.objects.bulk_create([SuitRule(position=index, **row) for index, row in enumerate(content.SUIT_RULES)])
+    TailorMeasurement.objects.bulk_create([TailorMeasurement(position=index, **row) for index, row in enumerate(content.TAILOR_MEASUREMENTS)])
+    _bump()

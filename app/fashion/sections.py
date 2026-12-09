@@ -14,7 +14,7 @@ SECTIONS = (
     {"key": "planner", "url_name": "fashion_planner", "api": "api_fashion_planner",
      "title": _("Needs Planner"),
      "text": _("Buy less, buy right: tick what you own and see the next three things worth buying this season.")},
-    {"key": "suit", "url_name": None, "api": None,
+    {"key": "suit", "url_name": "fashion_suit", "api": "api_fashion_suit",
      "title": _("Suit Studio"),
      "text": _("Design a suit for your shape, skin tone and budget, then print a sheet for your tailor.")},
     {"key": "shoes", "url_name": None, "api": None,

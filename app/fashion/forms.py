@@ -3,7 +3,7 @@
 from django import forms
 from django.utils.translation import gettext_lazy as _
 
-from . import labels, logic
+from . import labels, logic, suit
 
 PICKER_CHOICES = [(key, labels.SHAPE[key]) for gender in logic.GENDERS for key in logic.PICKER[gender]]
 
@@ -74,4 +74,57 @@ class FashionProfileForm(forms.Form):
                 cleaned["measurements"] = {}
                 cleaned["body_shape"] = picked
                 cleaned["shape_source"] = "picked"
+        return cleaned
+
+
+SUIT_MESSAGES = {
+    "double_needs_peak": _("A double-breasted jacket has a peak lapel (or a shawl collar for a groom's reception). Choose peak."),
+    "range": _("This looks out of range. Check the number and the unit (inches or cm)."),
+}
+
+
+class SuitDesignForm(forms.Form):
+    """
+    FA-10: the Suit Studio. Its choices come from the content tables (RS-4c), so
+    the form is built per request in the active language. The web page and
+    PUT /api/v1/fashion/suit/ both validate with it.
+    """
+
+    measure_unit = forms.ChoiceField(label=_("Unit for lengths"), choices=labels.choices(labels.UNIT), widget=forms.RadioSelect,
+                                     initial="in", required=False)
+
+    def __init__(self, *args, content, bangla=False, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.content = content
+
+        def label(row):
+            return (row.get("label_bn") if bangla else None) or row["label"]
+
+        for group in suit.GROUPS:
+            self.fields[group] = forms.ChoiceField(label=labels.SUIT_GROUP[group], widget=forms.RadioSelect,
+                                                   choices=[(row["key"], label(row)) for row in content["options"].get(group, [])])
+        self.fields["colour"] = forms.ChoiceField(label=_("Cloth colour"), widget=forms.RadioSelect,
+                                                  choices=[(row["key"], label(row)) for row in content["colours"]])
+        self.fields["fabric"] = forms.ChoiceField(label=_("Cloth"), widget=forms.RadioSelect,
+                                                  choices=[(row["key"], label(row)) for row in content["fabrics"]])
+        occasions = content["rules"]["occasion"]
+        self.fields["occasion"] = forms.ChoiceField(label=_("What is it for?"), required=False,
+                                                    choices=[("", _("No particular occasion"))] + [(key, label(row)) for key, row in occasions.items()])
+        for row in content["measurements"]:
+            how_to = (row.get("how_to_bn") if bangla else None) or row["how_to"]
+            self.fields[f"m_{row['key']}"] = forms.FloatField(label=label(row), help_text=how_to, required=False, min_value=0.1, max_value=500)
+
+    def clean(self):
+        cleaned = super().clean()
+        cleaned["measure_unit"] = cleaned.get("measure_unit") or "in"
+        for group, code in suit.constraint_errors(cleaned).items():
+            self.add_error(group, SUIT_MESSAGES[code])
+        keys = [row["key"] for row in self.content["measurements"]]
+        values = {key: cleaned.get(f"m_{key}") for key in keys}
+        measurements, problems = suit.clean_measurements(values, cleaned["measure_unit"], keys)
+        for key in problems:
+            self.add_error(f"m_{key}", SUIT_MESSAGES["range"])
+        if cleaned.get("pieces") != "three":
+            measurements = {key: value for key, value in measurements.items() if not key.startswith("waistcoat")}
+        cleaned["measurements"] = measurements
         return cleaned

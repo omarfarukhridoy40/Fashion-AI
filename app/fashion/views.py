@@ -2,9 +2,9 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 from django.urls import reverse
 
-from . import labels, logic, services
+from . import labels, logic, services, suit_services
 from .forms import FashionProfileForm
-from .models import FashionProfile
+from .models import FashionProfile, SuitDesign
 from .sections import sections
 
 
@@ -48,6 +48,31 @@ def fashion_planner(request):
     context.update(seasons=[{"key": key, "label": labels.SEASON[key]} for key in logic.SEASONS], errors=errors,
                    max_owned=logic.MAX_OWNED)
     return render(request, "fashion/planner.html", context, status=400 if errors else 200)
+
+
+@login_required
+def fashion_suit(request):
+    """FA-10: the Suit Studio. Guided suggestion, a clickable SVG picture, measurements, then the tailor sheet."""
+    if request.method == "POST":
+        form = suit_services.build_form(request.user, data=request.POST)
+        if form.is_valid():
+            suit_services.save(request.user, form.cleaned_data)
+            return redirect("fashion_suit_sheet")
+    else:
+        occasion = request.GET.get("occasion")
+        valid = occasion in suit_services.content()["rules"]["occasion"]
+        form = suit_services.build_form(request.user, occasion=occasion if valid else None)
+    status = 400 if form.is_bound else 200
+    return render(request, "fashion/suit.html", suit_services.page_context(request.user, form), status=status)
+
+
+@login_required
+def fashion_suit_sheet(request):
+    """FA-10: the printable tailor sheet, in English and Bangla."""
+    design = SuitDesign.objects.filter(user=request.user).first()
+    if design is None:
+        return redirect("fashion_suit")
+    return render(request, "fashion/tailor_sheet.html", {"sheet": suit_services.tailor_sheet(design)})
 
 
 @login_required

@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% load static %}
+
+{% block title %}{% translate "Suit Studio" %}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+<link rel="stylesheet" href="{% static 'css/fashion.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="dash fashion">
+  <div class="container">
+    <div class="dash-header">
+      <span class="dash-eyebrow">{% translate "✦ Suit Studio" %}</span>
+      <h1>{% translate "Design your <em>suit</em>" %}</h1>
+      <p>{% translate "Start from our suggestion, change anything you like and watch the picture change. Then print a sheet for your tailor." %}</p>
+    </div>
+
+    {% if women %}<div class="dash-card fashion-note" data-testid="women-note"><p class="card-desc">{% translate "Suit Studio is cut for a men's suit for now. Guidance for women's blazers and trouser suits is coming." %}</p></div>{% endif %}
+    {% if not has_profile %}<p class="card-desc">{% url 'fashion_profile' as profile_url %}{% blocktranslate %}Tip: <a href="{{ profile_url }}">build your style profile</a> and we will suggest a cut for your shape and colours for your skin tone.{% endblocktranslate %}</p>{% endif %}
+
+    <form method="get" class="fashion-suggest">
+      <label for="suggest-occasion">{% translate "Suggest a suit for" %}</label>
+      <select id="suggest-occasion" name="occasion">
+        {% for key, label in occasions %}<option value="{{ key }}"{% if key == form.occasion.value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+      <button type="submit" class="btn btn-secondary">{% translate "Suggest" %}</button>
+    </form>
+
+    {% if guidance %}
+    <div class="dash-card" data-testid="suit-guidance">
+      <div class="card-title">{% translate "Why we suggest this" %}</div>
+      <ul class="fashion-list">{% for note in guidance %}<li>{{ note.text }}</li>{% endfor %}</ul>
+    </div>
+    {% endif %}
+
+    <div class="suit-studio">
+      <figure class="suit-figure">
+        <svg viewBox="0 0 200 270" class="suit-front" role="img" aria-label="{% translate 'Picture of your suit' %}" data-suit-figure>{{ front_svg|safe }}</svg>
+        <div class="suit-back">
+          <svg viewBox="0 0 80 100" role="img" aria-label="{% translate 'Back of the jacket' %}" data-suit-figure>{{ back_svg|safe }}</svg>
+          <figcaption>{% translate "Back" %}</figcaption>
+        </div>
+      </figure>
+
+      <form method="post" id="suitForm" class="suit-form">
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="fashion-error" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+        {% if warnings %}
+        <div class="dash-card fashion-warning" role="status" data-testid="suit-warnings">
+          <div class="card-title">{% translate "Worth a second thought" %}</div>
+          <ul class="fashion-list">{% for warning in warnings %}<li>{{ warning.text }}</li>{% endfor %}</ul>
+        </div>
+        {% endif %}
+
+        {% for group in groups %}
+        <fieldset class="fashion-field{% if group.field.errors %} has-error{% endif %}" id="field-{{ group.name }}">
+          <legend class="fashion-label">{{ group.field.label }}</legend>
+          {% if group.field.errors %}<div class="fashion-error" role="alert">{{ group.field.errors|join:" " }}</div>{% endif %}
+          <div class="suit-options">
+            {% for choice in group.choices %}
+            <label class="suit-option">{{ choice.widget.tag }}<span><strong>{{ choice.widget.choice_label }}</strong>{% if choice.description %}<small>{{ choice.description }}</small>{% endif %}{% if choice.best_for %}<small class="fashion-hint">{% translate "Best for:" %} {{ choice.best_for }}</small>{% endif %}</span></label>
+            {% endfor %}
+          </div>
+        </fieldset>
+        {% endfor %}
+
+        <fieldset class="fashion-field{% if form.colour.errors %} has-error{% endif %}" id="field-colour">
+          <legend class="fashion-label">{{ form.colour.label }}</legend>
+          {% if form.colour.errors %}<div class="fashion-error" role="alert">{{ form.colour.errors|join:" " }}</div>{% endif %}
+          <div class="suit-swatches">
+            {% for swatch in swatches %}
+            <label class="suit-swatch fashion-option">
+              <input type="radio" name="colour" value="{{ swatch.key }}" id="colour_{{ swatch.key }}"{% if swatch.checked %} checked{% endif %}
+                     data-hex="{{ swatch.hex }}" data-shade="{{ swatch.shade }}" data-shoe="{{ swatch.shoe }}">
+              <svg viewBox="0 0 24 24" aria-hidden="true" class="swatch"><circle cx="12" cy="12" r="11" fill="{{ swatch.hex }}" stroke="#00000033"/></svg>
+              <span>{{ swatch.label }}{% if swatch.fit == "best" %} <small class="chip">{% translate "suits you" %}</small>{% elif swatch.fit == "avoid" %} <small class="fashion-hint">{% translate "less flattering" %}</small>{% endif %}</span>
+            </label>
+            {% endfor %}
+          </div>
+        </fieldset>
+
+        <fieldset class="fashion-field{% if form.fabric.errors %} has-error{% endif %}" id="field-fabric">
+          <legend class="fashion-label">{{ form.fabric.label }}</legend>
+          {% if form.fabric.errors %}<div class="fashion-error" role="alert">{{ form.fabric.errors|join:" " }}</div>{% endif %}
+          <div class="suit-options">
+            {% for fabric in fabrics %}
+            <label class="suit-option">{{ fabric.widget.tag }}<span><strong>{{ fabric.label }}</strong> <small class="chip">{{ fabric.tier_label }}</small>
+              <small>{{ fabric.weight }} · {{ fabric.price_text }}</small><small>+ {{ fabric.pros }}</small><small>− {{ fabric.cons }}</small></span></label>
+            {% endfor %}
+          </div>
+          <p class="card-desc fashion-note">{% translate "Cloth prices are rough estimates. Check a few shops (Islampur, New Market, Elephant Road) before you buy." %}</p>
+        </fieldset>
+
+        <div class="fashion-field">
+          <label class="fashion-label" for="{{ form.occasion.id_for_label }}">{{ form.occasion.label }}</label>
+          {{ form.occasion }}
+        </div>
+
+        <fieldset class="fashion-field" id="field-measurements">
+          <legend class="fashion-label">{% translate "Your measurements (optional)" %}</legend>
+          <p class="card-desc">{% translate "Measure over a thin shirt with a helper. Leave anything blank: the tailor measures again anyway." %}</p>
+          <div class="fashion-options">{% for choice in form.measure_unit %}<label class="fashion-option">{{ choice.tag }} <span>{{ choice.choice_label }}</span></label>{% endfor %}</div>
+          <div class="suit-measures">
+            {% for item in measure_fields %}
+            <div class="fashion-field{% if item.field.errors %} has-error{% endif %}"{% if item.garment == "waistcoat" %} data-pieces="three"{% endif %}>
+              <label for="{{ item.field.id_for_label }}">{{ item.field.label }}</label>
+              {% if item.field.errors %}<div class="fashion-error" role="alert">{{ item.field.errors|join:" " }}</div>{% endif %}
+              {{ item.field }}
+              <small class="fashion-hint">{{ item.field.help_text }}</small>
+            </div>
+            {% endfor %}
+          </div>
+        </fieldset>
+
+        <button type="submit" class="btn btn-primary">{% translate "Save and see the tailor sheet" %}</button>
+      </form>
+    </div>
+
+    <p class="fashion-actions"><a href="{% url 'fashion_home' %}" class="btn btn-secondary">{% translate "Back to Fashion" %}</a></p>
+  </div>
+</section>
+<script src="{% static 'fashion/suit.js' %}" defer></script>
+{% endblock %}

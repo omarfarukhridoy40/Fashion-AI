@@ -13,9 +13,9 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from fashion import labels, logic, services
+from fashion import labels, logic, services, suit, suit_services
 from fashion.forms import FashionProfileForm
-from fashion.models import FashionProfile
+from fashion.models import FashionProfile, SuitDesign
 from fashion.sections import sections
 
 
@@ -126,3 +126,55 @@ class FashionPlannerView(APIView):
             return Response({"errors": {key: _("Unknown item.") if code == "unknown" else _("Use a whole number from 0 to 20.")
                                         for key, code in errors.items()}}, status=status.HTTP_400_BAD_REQUEST)
         return Response(services.planner(profile, self._season(request)))
+
+
+SUIT_RESPONSE = inline_serializer("FashionSuitStudio", {
+    "options": serializers.DictField(), "colours": serializers.ListField(child=serializers.DictField()),
+    "fabrics": serializers.ListField(child=serializers.DictField()), "occasions": serializers.ListField(child=serializers.DictField()),
+    "measurements": serializers.ListField(child=serializers.DictField()), "suggestion": serializers.DictField(),
+    "guidance": serializers.ListField(child=serializers.DictField()), "saved": serializers.DictField(allow_null=True),
+})
+SUIT_SAVED = inline_serializer("FashionSuitDesign", {"design": serializers.DictField(), "tailor_sheet": serializers.DictField()})
+SUIT_REQUEST = inline_serializer("FashionSuitRequest", {
+    **{group: serializers.CharField() for group in suit.GROUPS},
+    "colour": serializers.CharField(), "fabric": serializers.CharField(), "occasion": serializers.CharField(required=False),
+    "measure_unit": serializers.ChoiceField(choices=list(logic.UNITS), required=False),
+    "m_height": serializers.FloatField(required=False, help_text="Any tailor measurement as m_<key>, in measure_unit (weight in kg)."),
+})
+
+
+class FashionSuitView(APIView):
+    """FA-10: the Suit Studio. GET options, the suggestion and the saved design; PUT a design (same form as the web page)."""
+
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(parameters=[OpenApiParameter("occasion", str, required=False, description="Suggest for this occasion.")],
+                   responses={200: SUIT_RESPONSE})
+    def get(self, request):
+        occasion = request.query_params.get("occasion")
+        if occasion not in suit_services.content()["rules"]["occasion"]:
+            occasion = None
+        return Response(suit_services.studio_payload(request.user, occasion))
+
+    @extend_schema(request=SUIT_REQUEST, responses={200: SUIT_SAVED, 400: OpenApiResponse(description="Invalid choices.")})
+    def put(self, request):
+        if not isinstance(request.data, Mapping):
+            return Response({"errors": {"__all__": [{"message": _("Send a JSON object."), "code": "invalid"}]}},
+                            status=status.HTTP_400_BAD_REQUEST)
+        form = suit_services.build_form(request.user, data=request.data)
+        if not form.is_valid():
+            return Response({"errors": form.errors.get_json_data()}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(suit_services.design_payload(suit_services.save(request.user, form.cleaned_data)))
+
+
+class FashionSuitSheetView(APIView):
+    """FA-10: the tailor sheet of the saved design, in English and Bangla."""
+
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(responses={200: SUIT_SAVED, 404: OpenApiResponse(description="No suit design yet.")})
+    def get(self, request):
+        design = SuitDesign.objects.filter(user=request.user).first()
+        if design is None:
+            return Response({"detail": _("No suit design yet.")}, status=status.HTTP_404_NOT_FOUND)
+        return Response(suit_services.design_payload(design))

@@ -52,3 +52,35 @@ fieldset.fashion-field { border: 0; padding: 0; min-width: 0; }
 .fashion-table { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
 .fashion-table th, .fashion-table td { padding: 8px 6px; border-bottom: 1px solid #eee6de; text-align: left; vertical-align: middle; }
 .fashion-table input[type="number"] { width: 72px; padding: 6px 8px; border: 1px solid #d8d0c8; border-radius: 8px; }
+
+/* FA-10: Suit Studio and the tailor sheet. */
+.fashion-suggest { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0; }
+.fashion-suggest select { padding: 8px 10px; border: 1px solid #d8d0c8; border-radius: 8px; }
+.fashion-list { margin: 6px 0 0 18px; }
+.fashion-warning { border-left: 4px solid #c9893b; }
+.suit-studio { display: grid; gap: 20px; margin-top: 16px; }
+@media (min-width: 900px) { .suit-studio { grid-template-columns: 320px 1fr; align-items: start; } .suit-figure { position: sticky; top: 16px; } }
+.suit-figure { margin: 0; display: flex; gap: 12px; align-items: flex-end; justify-content: center; background: #faf7f3; border-radius: 16px; padding: 12px; }
+.suit-figure .suit-front { flex: 1 1 auto; width: 100%; max-width: 230px; height: auto; }
+.suit-back { width: 80px; text-align: center; font-size: .85rem; color: #7a6f66; }
+.suit-back svg { width: 80px; height: auto; }
+.suit-options { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.suit-option { display: flex; gap: 8px; align-items: flex-start; padding: 10px; border: 1px solid #e5ddd5; border-radius: 12px; cursor: pointer; }
+.suit-option span { display: flex; flex-direction: column; gap: 2px; }
+.suit-option small { color: #6f655d; }
+.suit-option.is-selected, .suit-swatch.is-selected { border-color: #b4885c; box-shadow: 0 0 0 2px #b4885c33; }
+.suit-option:focus-within, .suit-swatch:focus-within { outline: 2px solid #b4885c; outline-offset: 2px; }
+.suit-swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+.suit-swatch { padding: 6px 10px; border: 1px solid #e5ddd5; border-radius: 999px; }
+.suit-swatch .swatch { width: 20px; height: 20px; }
+.suit-measures { display: grid; gap: 4px 16px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.suit-measures input { width: 100%; max-width: 160px; padding: 6px 8px; border: 1px solid #d8d0c8; border-radius: 8px; }
+.sheet-table th { width: 32%; }
+.sheet-value { min-width: 70px; border-bottom: 1px dotted #b9ada2; }
+.sheet-note { padding: 10px 12px; background: #faf3e7; border-radius: 10px; }
+@media print {
+  nav, footer, .no-print { display: none !important; }
+  .tailor-sheet { padding: 0; }
+  .tailor-sheet h1 { font-size: 20pt; }
+  .sheet-table th, .sheet-table td { padding: 4px; }
+}

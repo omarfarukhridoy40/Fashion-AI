@@ -6,7 +6,7 @@ skin content) and the user's style profile.
 from django.conf import settings
 from django.db import models
 
-from . import logic
+from . import logic, suit
 
 
 def _choices(keys):
@@ -144,3 +144,136 @@ class FashionProfile(models.Model):
 
     def __str__(self):
         return f"{self.user} — {self.body_shape} — {self.skin_depth}/{self.undertone}"
+
+
+# --- FA-10: Suit Studio (RS-4c) --------------------------------------------
+
+class SuitOption(models.Model):
+    """RS-4c §3 cut_options and extra_options: one choice in one option group."""
+
+    group = models.CharField(max_length=20, choices=_choices(suit.GROUPS))
+    key = models.SlugField(max_length=20)
+    position = models.PositiveSmallIntegerField(default=0)
+    label = models.CharField(max_length=60)
+    label_bn = models.CharField(max_length=120, blank=True)
+    description = models.TextField()
+    description_bn = models.TextField(blank=True)
+    best_for = models.TextField()
+    best_for_bn = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ["group", "position"]
+        constraints = [models.UniqueConstraint(fields=["group", "key"], name="fashion_suitoption_group_key")]
+
+    def __str__(self):
+        return f"{self.group}:{self.key}"
+
+
+class SuitColour(models.Model):
+    """RS-4c §5 and §7: a suit colour, its swatch, and the shoe colours and styles that go with it."""
+
+    key = models.SlugField(max_length=20, unique=True)
+    position = models.PositiveSmallIntegerField(default=0)
+    label = models.CharField(max_length=40)
+    label_bn = models.CharField(max_length=80, blank=True)
+    hex = models.CharField(max_length=7)
+    shoes = models.JSONField(default=list)
+    shoe_styles = models.JSONField(default=list)
+
+    class Meta:
+        ordering = ["position"]
+
+    def __str__(self):
+        return self.key
+
+
+class SuitFabric(models.Model):
+    """RS-4c §6 fabric_by_budget. BDT per metre are estimates (PROVISIONAL)."""
+
+    key = models.SlugField(max_length=20, unique=True)
+    tier = models.CharField(max_length=10, choices=_choices(logic.BUDGETS))
+    position = models.PositiveSmallIntegerField(default=0)
+    label = models.CharField(max_length=60)
+    label_bn = models.CharField(max_length=120, blank=True)
+    weight = models.CharField(max_length=20)
+    price_min = models.PositiveIntegerField()
+    price_max = models.PositiveIntegerField()
+    pros = models.TextField()
+    pros_bn = models.TextField(blank=True)
+    cons = models.TextField()
+    cons_bn = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ["position"]
+
+    def __str__(self):
+        return self.key
+
+
+class SuitRule(models.Model):
+    """RS-4c §4-5: colour (depth:undertone), shape, height and occasion rows: what to suggest, avoid, and why."""
+
+    kind = models.CharField(max_length=10, choices=_choices(suit.RULE_KINDS))
+    key = models.CharField(max_length=30)
+    position = models.PositiveSmallIntegerField(default=0)
+    label = models.CharField(max_length=60, blank=True)
+    label_bn = models.CharField(max_length=120, blank=True)
+    suggest = models.JSONField(default=dict, blank=True)
+    avoid = models.JSONField(default=dict, blank=True)
+    colours = models.JSONField(default=list, blank=True)
+    note = models.TextField()
+    note_bn = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ["kind", "position"]
+        constraints = [models.UniqueConstraint(fields=["kind", "key"], name="fashion_suitrule_kind_key")]
+
+    def __str__(self):
+        return f"{self.kind}:{self.key}"
+
+
+class TailorMeasurement(models.Model):
+    """RS-4c §8: one line of the tailor sheet and how to measure it at home."""
+
+    key = models.SlugField(max_length=20, unique=True)
+    position = models.PositiveSmallIntegerField(default=0)
+    garment = models.CharField(max_length=10, choices=_choices(("all", "jacket", "trousers", "waistcoat")))
+    label = models.CharField(max_length=60)
+    label_bn = models.CharField(max_length=120, blank=True)
+    how_to = models.TextField()
+    how_to_bn = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ["position"]
+
+    def __str__(self):
+        return self.key
+
+
+class SuitDesign(models.Model):
+    """The user's saved suit (one per user; PROVISIONAL). Option keys point at content keys, never row ids."""
+
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="suit_design")
+    cut = models.CharField(max_length=20)
+    breasting = models.CharField(max_length=20)
+    buttons = models.CharField(max_length=20)
+    lapel = models.CharField(max_length=20)
+    lapel_width = models.CharField(max_length=20)
+    vents = models.CharField(max_length=20)
+    pockets = models.CharField(max_length=20)
+    trouser_break = models.CharField(max_length=20)
+    trouser_rise = models.CharField(max_length=20)
+    pieces = models.CharField(max_length=20)
+    colour = models.CharField(max_length=20)
+    fabric = models.CharField(max_length=20)
+    occasion = models.CharField(max_length=30, blank=True)
+    measure_unit = models.CharField(max_length=2, choices=_choices(logic.UNITS), default="in")
+    measurements = models.JSONField(default=dict, blank=True, help_text="Centimetres (weight in kg)")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"Suit design of user {self.user_id}"
+
+    def choices(self):
+        return {group: getattr(self, group) for group in suit.GROUPS + ("colour", "fabric", "occasion")}

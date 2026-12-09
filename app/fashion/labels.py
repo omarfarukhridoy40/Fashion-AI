@@ -93,3 +93,23 @@ CATEGORY = {
     "top": _("Tops"), "bottom": _("Bottoms"), "traditional": _("Traditional wear"), "outer": _("Layers and outerwear"),
     "accessory": _("Accessories"), "footwear": _("Footwear"), "rain": _("Rain gear"),
 }
+
+
+# FA-10.
+SUIT_GROUP = {
+    "cut": _("Cut"), "breasting": _("Front"), "buttons": _("Buttons"), "lapel": _("Lapel"), "lapel_width": _("Lapel width"),
+    "vents": _("Back vents"), "pockets": _("Pockets"), "trouser_break": _("Trouser length (break)"), "trouser_rise": _("Trouser rise"),
+    "pieces": _("Pieces"),
+}
+SHOE_COLOUR = {"black": _("black"), "dark_brown": _("dark brown"), "burgundy": _("burgundy"), "tan": _("tan")}
+SHOE_STYLE = {"oxford": _("oxford"), "derby": _("derby"), "monk": _("monk strap"), "loafer": _("loafer")}
+SUIT_GARMENT = {"all": _("You"), "jacket": _("Jacket"), "trousers": _("Trousers"), "waistcoat": _("Waistcoat")}
+COLOUR_FIT = {"best": _("Suits your skin tone"), "ok": _("Fine"), "avoid": _("Less flattering for your skin tone")}
+SHEET_TITLE = _("Tailor sheet")
+SHEET_CHOICES = _("Style")
+SHEET_CLOTH = _("Cloth")
+SHEET_MEASUREMENTS = _("Measurements")
+SHEET_REMEASURE = _("Tailor: please re-measure. These are home measurements.")
+SHEET_SHOES = _("Shoes and belt (belt colour = shoe colour)")
+SHEET_BUY = _("Cloth to buy (150 cm wide)")
+SHEET_BLANK = _("Blank lines: please measure at the shop.")
