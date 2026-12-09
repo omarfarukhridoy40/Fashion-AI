@@ -26,13 +26,8 @@ it is not frozen. Keep its behaviour backward compatible. If its semantics ever
 have to change, copy the old version into the migrations that rely on it first.
 """
 
-# Keep in step with db_access.clear_all_caches(). Duplicated here so data
-# migrations can clear the cache without importing live engine modules.
-CACHE_KEYS = [
-    "ingredient_db_v2", "concern_timelines", "conflict_pairs",
-    "avoid_map", "plain_text_keywords_v2", "next_goals",
-    "mask_db", "goals_db", "product_db",
-]
+# ARC-1: the cache is cleared by bumping the content version (skin/content_cache.py,
+# which imports no models, so data migrations can use it).
 
 _CSV = ",".join
 # (content field, model field, converter) per keyed table.
@@ -202,8 +197,11 @@ def content_is_seeded(get_model):
 
 
 def clear_content_cache():
-    """Clear the db_access cache keys once the surrounding transaction commits
-    (immediately under autocommit), so no request can re-cache stale rows."""
-    from django.core.cache import cache
+    """Make every db_access cache entry stale, in every worker (ARC-1)."""
     from django.db import transaction
-    transaction.on_commit(lambda: cache.delete_many(CACHE_KEYS))
+
+    from .content_cache import bump_content_version
+    # ARC-1: bump the shared content version now and again once the transaction
+    # commits, so no worker can re-cache rows from before the change.
+    bump_content_version()
+    transaction.on_commit(bump_content_version)

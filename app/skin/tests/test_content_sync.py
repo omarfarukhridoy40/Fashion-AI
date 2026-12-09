@@ -13,14 +13,13 @@ import os
 from io import StringIO
 
 from django.apps import apps
-from django.core.cache import cache
 from django.core.management import call_command
 from django.db import connection
 from django.db.migrations.executor import MigrationExecutor
 from django.test import TestCase
 
 from skin import models as skin_models
-from skin.content_sync import CACHE_KEYS, sync_content
+from skin.content_sync import sync_content
 from skin.db_access import clear_all_caches
 from skin.views import _run_full_analysis
 
@@ -141,11 +140,16 @@ class PreSeptemberDatabaseTest(TestCase):
         call_command("load_initial_data", "--update", stdout=out)
         self.assertIn("0 change(s)", out.getvalue())
 
-    def test_cache_keys_match_db_access(self):
-        for key in CACHE_KEYS:
-            cache.set(key, "stale")
+    def test_clear_content_cache_makes_db_access_reread(self):
+        # ARC-1: the fixed key list is gone; clearing bumps the shared content version.
+        from skin.content_cache import content_version
+        from skin.content_sync import clear_content_cache
+        before = content_version()
+        clear_content_cache()
+        self.assertGreater(content_version(), before)
+        before = content_version()
         clear_all_caches()
-        self.assertEqual([k for k in CACHE_KEYS if cache.get(k) is not None], [])
+        self.assertGreater(content_version(), before)
 
     def test_migration_runs_on_historical_models(self):
         """Migrate back to 0003, seed old content through the HISTORICAL models,

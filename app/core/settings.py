@@ -235,12 +235,22 @@ SPECTACULAR_SETTINGS = {
     # Swagger UI from the CDN; it only exists where API_DOCS_ENABLED is on.
 }
 
-CACHES = {
-    'default': {
-        'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
-        'LOCATION': 'skin-advisor-cache',
-    }
-}
+# ARC-1 (ARCHITECTURE.md §3): one cache shared by every worker, so a content
+# edit and the throttle counts reach all of them. Redis when REDIS_URL is set
+# (Render Key Value), otherwise the database cache (run `createcachetable`);
+# LocMem only in development and tests. DJANGO_CACHE=redis|database|locmem forces one.
+REDIS_URL = os.environ.get('REDIS_URL', '').strip()
+_CACHE = os.environ.get('DJANGO_CACHE', '').strip().lower() or ('redis' if REDIS_URL else 'locmem' if DEBUG else 'database')
+if _CACHE == 'redis':
+    if not REDIS_URL:
+        raise ImproperlyConfigured('DJANGO_CACHE=redis needs REDIS_URL.')
+    CACHES = {'default': {'BACKEND': 'django.core.cache.backends.redis.RedisCache', 'LOCATION': REDIS_URL}}
+elif _CACHE == 'database':
+    CACHES = {'default': {'BACKEND': 'django.core.cache.backends.db.DatabaseCache', 'LOCATION': 'django_cache'}}
+elif _CACHE == 'locmem':
+    CACHES = {'default': {'BACKEND': 'django.core.cache.backends.locmem.LocMemCache', 'LOCATION': 'skin-advisor-cache'}}
+else:
+    raise ImproperlyConfigured('DJANGO_CACHE must be redis, database or locmem.')
 
 
 # Password validation

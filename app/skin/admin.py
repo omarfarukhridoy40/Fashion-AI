@@ -1,5 +1,4 @@
 from django.contrib import admin
-from django.core.cache import cache
 
 from .models import (
     Ingredient, ConcernTimeline, ConflictPair, AvoidIngredient,
@@ -52,10 +51,6 @@ class IngredientAdmin(admin.ModelAdmin):
         ("Safety and Phase",   {"fields": ["sensitivity_safe", "dehydrated_safe", "phase_min"]}),
     ]
 
-    def save_model(self, request, obj, form, change):
-        super().save_model(request, obj, form, change)
-        cache.delete("ingredient_db_v2")
-
 
 # =============================================================================
 # CONCERN TIMELINE
@@ -68,10 +63,6 @@ class ConcernTimelineAdmin(admin.ModelAdmin):
     list_editable = ["is_active"]
     search_fields = ["concern_key", "popup_text"]
 
-    def save_model(self, request, obj, form, change):
-        super().save_model(request, obj, form, change)
-        cache.delete("concern_timelines")
-
 
 # =============================================================================
 # CONFLICT PAIR
@@ -82,10 +73,6 @@ class ConflictPairAdmin(admin.ModelAdmin):
     list_display = ["concern_a", "concern_b", "is_active"]
     list_editable = ["is_active"]
     search_fields = ["concern_a", "concern_b"]
-
-    def save_model(self, request, obj, form, change):
-        super().save_model(request, obj, form, change)
-        cache.delete("conflict_pairs")
 
 
 # =============================================================================
@@ -99,10 +86,6 @@ class AvoidIngredientAdmin(admin.ModelAdmin):
     list_editable = ["is_active"]
     search_fields = ["concern_key", "ingredient_name"]
 
-    def save_model(self, request, obj, form, change):
-        super().save_model(request, obj, form, change)
-        cache.delete("avoid_map")
-
 
 # =============================================================================
 # PLAIN TEXT KEYWORD
@@ -115,10 +98,6 @@ class PlainTextKeywordAdmin(admin.ModelAdmin):
     list_editable = ["is_active"]
     search_fields = ["keyword", "concern_key"]
 
-    def save_model(self, request, obj, form, change):
-        super().save_model(request, obj, form, change)
-        cache.delete("plain_text_keywords")
-
 
 # =============================================================================
 # NEXT GOAL
@@ -129,10 +108,6 @@ class NextGoalAdmin(admin.ModelAdmin):
     list_display = ["concern_key", "is_active"]
     list_editable = ["is_active"]
     search_fields = ["concern_key", "goal_text"]
-
-    def save_model(self, request, obj, form, change):
-        super().save_model(request, obj, form, change)
-        cache.delete("next_goals")
 
 
 # =============================================================================
@@ -152,10 +127,6 @@ class FaceMaskAdmin(admin.ModelAdmin):
                        "description": "Controls which users receive this mask."}),
     ]
 
-    def save_model(self, request, obj, form, change):
-        super().save_model(request, obj, form, change)
-        cache.delete("mask_db")
-
 
 # =============================================================================
 # SKIN GOAL
@@ -174,10 +145,6 @@ class SkinGoalAdmin(admin.ModelAdmin):
                       "description": "requires_stable: comma-separated concerns that block this goal. naturally_supported_by: concerns whose treatment also moves toward this goal."}),
     ]
 
-    def save_model(self, request, obj, form, change):
-        super().save_model(request, obj, form, change)
-        cache.delete("goals_db")
-
 
 # =============================================================================
 # PRODUCT
@@ -194,10 +161,6 @@ class ProductAdmin(admin.ModelAdmin):
         ("Matching", {"fields": ["compatible_skin_types", "sensitivity_safe", "budget_tier"],
                       "description": "Controls which users receive this product card."}),
     ]
-
-    def save_model(self, request, obj, form, change):
-        super().save_model(request, obj, form, change)
-        cache.delete("product_db")
 
 
 # =============================================================================

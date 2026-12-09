@@ -9,8 +9,9 @@
 #   3. Stores result in cache for 1 hour
 #   4. Returns data in the SAME FORMAT as the original Python dicts
 #
-# When admin saves a record, admin.py calls cache.delete(key) to force
-# fresh data on the next request. No stale data reaches the engine.
+# ARC-1: every key includes the shared content version. Any content save or
+# delete (signals in apps.py) or bulk load (clear_all_caches) bumps it, so
+# every worker reads fresh data on its next request.
 #
 # Cache keys:
 #   ingredient_db, concern_timelines, conflict_pairs, avoid_map,
@@ -18,6 +19,8 @@
 # =============================================================================
 
 from django.core.cache import cache
+
+from .content_cache import bump_content_version, versioned_key
 
 from .models import (
     Ingredient, ConcernTimeline, ConflictPair, AvoidIngredient,
@@ -47,7 +50,8 @@ def get_ingredient_db():
         ...
     }
     """
-    cached = cache.get(INGREDIENT_DB_CACHE_KEY)
+    cache_key = versioned_key(INGREDIENT_DB_CACHE_KEY)
+    cached = cache.get(cache_key)
     if cached is not None:
         return cached
 
@@ -67,7 +71,7 @@ def get_ingredient_db():
             "caution":          ingredient.caution,
         }
 
-    cache.set(INGREDIENT_DB_CACHE_KEY, result, timeout=3600)
+    cache.set(cache_key, result, timeout=3600)
     return result
 
 
@@ -79,7 +83,8 @@ def get_concern_timelines():
         ...
     }
     """
-    cached = cache.get("concern_timelines")
+    cache_key = versioned_key("concern_timelines")
+    cached = cache.get(cache_key)
     if cached is not None:
         return cached
 
@@ -92,7 +97,7 @@ def get_concern_timelines():
             "purge_warning": timeline.purge_warning,
         }
 
-    cache.set("concern_timelines", result, timeout=3600)
+    cache.set(cache_key, result, timeout=3600)
     return result
 
 
@@ -101,7 +106,8 @@ def get_conflict_pairs():
     Returns CONFLICT_PAIRS format list from database.
     [("acne", "dryness"), ("acne", "sensitivity"), ...]
     """
-    cached = cache.get("conflict_pairs")
+    cache_key = versioned_key("conflict_pairs")
+    cached = cache.get(cache_key)
     if cached is not None:
         return cached
 
@@ -110,7 +116,7 @@ def get_conflict_pairs():
     for pair in ConflictPair.objects.filter(is_active=True):
         result.append((pair.concern_a, pair.concern_b))
 
-    cache.set("conflict_pairs", result, timeout=3600)
+    cache.set(cache_key, result, timeout=3600)
     return result
 
 
@@ -123,7 +129,8 @@ def get_avoid_map():
         ...
     }
     """
-    cached = cache.get("avoid_map")
+    cache_key = versioned_key("avoid_map")
+    cached = cache.get(cache_key)
     if cached is not None:
         return cached
 
@@ -134,7 +141,7 @@ def get_avoid_map():
             result[item.concern_key] = []
         result[item.concern_key].append(item.ingredient_name)
 
-    cache.set("avoid_map", result, timeout=3600)
+    cache.set(cache_key, result, timeout=3600)
     return result
 
 
@@ -149,7 +156,8 @@ def get_plain_text_keywords():
     """
     # E-15: key bumped to _v2 so a worker that missed the migration's cache clear
     # (LocMemCache is per process) cannot serve the old red_flag pregnancy words.
-    cached = cache.get("plain_text_keywords_v2")
+    cache_key = versioned_key("plain_text_keywords_v2")
+    cached = cache.get(cache_key)
     if cached is not None:
         return cached
 
@@ -162,7 +170,7 @@ def get_plain_text_keywords():
             result[item.concern_key] = []
         result[item.concern_key].append(item.keyword)
 
-    cache.set("plain_text_keywords_v2", result, timeout=3600)
+    cache.set(cache_key, result, timeout=3600)
     return result
 
 
@@ -174,7 +182,8 @@ def get_next_goals():
         ...
     }
     """
-    cached = cache.get("next_goals")
+    cache_key = versioned_key("next_goals")
+    cached = cache.get(cache_key)
     if cached is not None:
         return cached
 
@@ -183,7 +192,7 @@ def get_next_goals():
     for item in NextGoal.objects.filter(is_active=True):
         result[item.concern_key] = item.goal_text
 
-    cache.set("next_goals", result, timeout=3600)
+    cache.set(cache_key, result, timeout=3600)
     return result
 
 
@@ -209,7 +218,8 @@ def get_mask_db():
         ...
     ]
     """
-    cached = cache.get("mask_db")
+    cache_key = versioned_key("mask_db")
+    cached = cache.get(cache_key)
     if cached is not None:
         return cached
 
@@ -242,7 +252,7 @@ def get_mask_db():
             "how_to_use":   step_list,
         })
 
-    cache.set("mask_db", result, timeout=3600)
+    cache.set(cache_key, result, timeout=3600)
     return result
 
 
@@ -263,7 +273,8 @@ def get_goals_db():
         ...
     }
     """
-    cached = cache.get("goals_db")
+    cache_key = versioned_key("goals_db")
+    cached = cache.get(cache_key)
     if cached is not None:
         return cached
 
@@ -287,7 +298,7 @@ def get_goals_db():
             "naturally_supported_by": goal.get_naturally_supported_by_list(),
         }
 
-    cache.set("goals_db", result, timeout=3600)
+    cache.set(cache_key, result, timeout=3600)
     return result
 
 
@@ -309,7 +320,8 @@ def get_product_db():
         ...
     }
     """
-    cached = cache.get("product_db")
+    cache_key = versioned_key("product_db")
+    cached = cache.get(cache_key)
     if cached is not None:
         return cached
 
@@ -328,19 +340,14 @@ def get_product_db():
             "budget_tier":           product.budget_tier,
         })
 
-    cache.set("product_db", result, timeout=3600)
+    cache.set(cache_key, result, timeout=3600)
     return result
 
 
 def clear_all_caches():
     """
-    Clear every db_access cache key.
-    Call this after bulk data loads to force fresh database reads.
+    ARC-1: make every db_access entry stale in every worker (bumps the shared
+    content version). Call this after bulk data loads (queryset updates and
+    bulk_create send no signals).
     """
-    keys = [
-        INGREDIENT_DB_CACHE_KEY, "concern_timelines", "conflict_pairs",
-        "avoid_map", "plain_text_keywords_v2", "next_goals",
-        "mask_db", "goals_db", "product_db",
-    ]
-    for key in keys:
-        cache.delete(key)
+    bump_content_version()

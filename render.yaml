@@ -23,6 +23,8 @@ services:
     buildCommand: >-
       pip install -r requirements.txt &&
       cd app && python manage.py collectstatic --noinput
+    # ARC-1: with no REDIS_URL the shared cache is the database cache, so its
+    # table is created on start (a no-op once it exists).
     # migrate on start (free plans have no pre-deploy command). The anonymous
     # profile purge (S-5, 90 days) also runs on every start; free instances
     # restart after idling, so it runs often; a purge failure never blocks the
@@ -30,6 +32,7 @@ services:
     # plan with overlapping deploys, move migrate to preDeployCommand.
     startCommand: >-
       cd app && python manage.py migrate --noinput &&
+      python manage.py createcachetable &&
       (python manage.py purge_anonymous_profiles || true) &&
       gunicorn core.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 60
     envVars:
