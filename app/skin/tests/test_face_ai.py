@@ -3,6 +3,7 @@
 import os
 import tempfile
 
+from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client, SimpleTestCase, override_settings
@@ -82,11 +83,26 @@ class EndpointTests(SeededTestCase):
         FakeClient.calls = []
         FakeClient.reply = GOOD_REPLY
         FakeClient.error = None
+        self.user = get_user_model().objects.create_user(
+            first_name="F", last_name="A", email="fa@example.com", username="fa", phone_number="01700000011", password="x-Pass-12345")
 
     def _post(self, consent="true", photo=None, content_type="image/jpeg"):
         data = {"face_ai_consent": consent}
         data["photo"] = photo or SimpleUploadedFile("face.jpg", FAKE_JPEG, content_type=content_type)
-        return APIClient().post(URL, data, format="multipart")
+        return self._client().post(URL, data, format="multipart")
+
+    def _client(self, signed_in=True):
+        client = APIClient()
+        if signed_in:
+            client.force_authenticate(self.user)
+        return client
+
+    @override_settings(**ON)
+    def test_signed_in_users_only(self):
+        photo = SimpleUploadedFile("face.jpg", FAKE_JPEG, content_type="image/jpeg")
+        response = self._client(signed_in=False).post(URL, {"face_ai_consent": "true", "photo": photo}, format="multipart")
+        self.assertIn(response.status_code, (401, 403))
+        self.assertEqual(FakeClient.calls, [])
 
     def test_off_is_a_404_and_the_client_is_never_called(self):
         self.assertEqual(self._post().status_code, 404)
@@ -115,8 +131,8 @@ class EndpointTests(SeededTestCase):
 
     @override_settings(**ON)
     def test_questionnaire_consent_is_not_enough(self):
-        response = APIClient().post(URL, {"consent": "true", "photo": SimpleUploadedFile("f.jpg", FAKE_JPEG, content_type="image/jpeg")},
-                                    format="multipart")
+        response = self._client().post(URL, {"consent": "true", "photo": SimpleUploadedFile("f.jpg", FAKE_JPEG, content_type="image/jpeg")},
+                                       format="multipart")
         self.assertEqual(response.status_code, 400)
 
     @override_settings(**ON)

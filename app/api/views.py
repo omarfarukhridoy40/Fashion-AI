@@ -166,7 +166,9 @@ class FaceAIView(APIView):
     client once and dropped: never written to disk, the database or logs.
     """
 
-    permission_classes = [AllowAny]
+    # Signed-in users only (security review M1): an open endpoint would expose
+    # paid third-party spend to anyone once the flag is on.
+    permission_classes = [IsAuthenticated]
     parser_classes = [MultiPartParser]
     throttle_scope = "face_ai"
 
