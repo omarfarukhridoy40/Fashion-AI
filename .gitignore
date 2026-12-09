@@ -208,3 +208,7 @@ __marimo__/
 
 # OPS-0: collectstatic output
 app/staticfiles/
+
+# C-1 (Sprint 3, decision 14): old upload folders, deleted; never commit photos here.
+app/face_photos/
+app/body_photos/
