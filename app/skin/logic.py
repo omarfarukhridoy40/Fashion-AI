@@ -1268,7 +1268,8 @@ def attribute_dullness_cause(data, scores, skin_states):
 # STEP 9 — RECOMMENDATION ENGINE
 # =============================================================================
 
-def get_recommendation(data, skin_type, skin_states, top_concerns, use_phased, dullness_causes, age_group):
+def get_recommendation(data, skin_type, skin_states, top_concerns, use_phased, dullness_causes, age_group,
+                       phased_reason=None):
     """
     Route to the phased builder when get_phased_reason() says so (E-6), else standard.
     """
@@ -1284,7 +1285,7 @@ def get_recommendation(data, skin_type, skin_states, top_concerns, use_phased, d
             has_dehydration = True
 
     if use_phased:
-        return _build_phased_routine(top_concerns, has_sensitivity, has_dehydration)
+        return _build_phased_routine(top_concerns, has_sensitivity, has_dehydration, phased_reason)
 
     return _build_standard_routine(
         data, skin_type, skin_states, top_concerns,
@@ -1293,9 +1294,19 @@ def get_recommendation(data, skin_type, skin_states, top_concerns, use_phased, d
     )
 
 
-def _build_phased_routine(top_concerns, has_sensitivity, has_dehydration):
+# Sprint 2 copy fix: the phased plan's first note gives the reason it is phased.
+# A barrier state (E-6, the primary trigger) is not a conflict between concerns.
+PHASED_REASON_NOTES = {
+    "barrier_state": "Your skin barrier needs repair first — actives on sensitive or irritated skin make things worse, not better.",
+    "concern_conflict": "Your skin has conflicting concerns — rushing actives will make things worse.",
+}
+
+
+def _build_phased_routine(top_concerns, has_sensitivity, has_dehydration, phased_reason=None):
     """
-    Build a 3-phase treatment routine for users with conflicting concerns.
+    Build a 3-phase treatment routine: barrier repair first, then actives. Used
+    for a Sensitized or Compromised Barrier state or a conflicting concern pair
+    (`phased_reason`, E-6); the first note says which.
     """
 
     if has_dehydration:
@@ -1442,7 +1453,7 @@ def _build_phased_routine(top_concerns, has_sensitivity, has_dehydration):
     ]
 
     base_notes = [
-        "Your skin has conflicting concerns — rushing actives will make things worse.",
+        PHASED_REASON_NOTES.get(phased_reason, PHASED_REASON_NOTES["concern_conflict"]),
         "Niacinamide and Azelaic Acid are your hero ingredients — they treat multiple concerns at the intersection.",
         "Do not skip phases. Stability first, treatment second.",
     ]
@@ -2001,7 +2012,7 @@ def run_skin_engine(data):
     else:
         recommendation = get_recommendation(
             data, skin_type, skin_states, top_concerns,
-            use_phased, dullness_causes, age_group
+            use_phased, dullness_causes, age_group, phased_reason,
         )
 
     # E-3 (D-3): "yes" to pregnant or breastfeeding swaps out every
