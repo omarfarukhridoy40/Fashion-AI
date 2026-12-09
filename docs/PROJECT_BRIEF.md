@@ -381,19 +381,19 @@ Every item lists **what**, **where**, **done when**. Items marked 🟨 need an o
 ### Phase 2: Engine correctness and safety (the "old bugs")
 
 - **E-1: Content reaches existing databases.** Add a data migration that applies the September review to an existing DB: deactivate the 2 dropped conflict pairs, add `spf`, and update the changed texts and keywords. Also add `load_initial_data --update`, which updates existing rows by key, plus a dry-run summary. *Done when:* a pre-September DB and a fresh DB produce identical engine output.
-- **E-2 🟨 Red-flag routing (D-2).** Wire the `red_flag` keywords. On a match, the result shows a clear "see a doctor" notice and the routine is limited to gentle basics (cleanser, moisturiser, SPF) with no actives. *Done when:* corpus cases cover each red-flag keyword family.
-- **E-3 🟨 Pregnancy (D-3).** Add a questionnaire item (pregnant or breastfeeding: yes / no / prefer not to say). If yes, never recommend `pregnancy_safe=False` ingredients and use the next safe alternative. Show `caution` text next to each ingredient on the result page. Requires E-4. *Done when:* tests prove no unsafe ingredient appears for "yes" in either mode.
+- **E-2 ✅ decided (D-2, 9 Dec 2026). Red-flag routing.** Wire the `red_flag` keywords. On a match, the result shows a clear "see a doctor" notice and the routine is limited to gentle basics (cleanser, moisturiser, SPF) with no actives. *Done when:* corpus cases cover each red-flag keyword family.
+- **E-3 ✅ decided (D-3, 9 Dec 2026). Pregnancy.** Add a questionnaire item (pregnant or breastfeeding: yes / no / prefer not to say). If yes, never recommend `pregnancy_safe=False` ingredients and use the next safe alternative. Show `caution` text next to each ingredient on the result page. Requires E-4. *Done when:* tests prove no unsafe ingredient appears for "yes" in either mode.
 - **E-4: Engine exposes ingredient keys.** Each routine (and each phase) returns `ingredient_keys`. SPF counts as `spf`. Product matching uses keys, and `_ingredient_keys_from_result` is deleted. *Done when:* phased mode shows products for Centella and Panthenol, every routine can show SPF products, and the corpus stays green.
 - **E-5: Phased hero card per user.** Build "hero ingredients" from the E-4 keys instead of the fixed list. *Done when:* two phased users with different concerns see different heroes where their routines differ.
-- **E-6 🟨 Phased trigger (D-1).** Decide between concern pairs and the Sensitized / Compromised Barrier state trigger, then implement it and update the corpus E-category cases.
-- **E-7 🟨 Detected states keep a top-3 slot (D-5).** If Dehydrated is detected, `dehydration` must appear in the top 3, or the skin story must stop calling it "most urgent". *Done when:* C-084 passes with the intended expectation.
+- **E-6 ✅ decided (D-1, 9 Dec 2026). Phased trigger.** Trigger on a Sensitized or Compromised Barrier state, keep the two sensitivity pairs as a backup, then update the corpus E-category cases.
+- **E-7 ✅ decided (D-5 + Q3, 9 Dec 2026). Detected states keep a top-3 slot.** If Dehydrated is detected, `dehydration` must appear in the top 3, or the skin story must stop calling it "most urgent". *Done when:* C-084 passes with the intended expectation.
 - **E-8:** Replace the invalid `adult_25_35` default with a real value or an explicit `unknown`. Make sure no age branch silently misfires.
-- **E-9 🟨 Normal skin type (D-4).** Either add a Normal branch for genuinely balanced answers, or document that Combination is the floor and remove "Normal" from copy and mask types.
+- **E-9 ✅ decided (D-4, 9 Dec 2026). Normal skin type.** Add a Normal branch for genuinely balanced answers (normal wash, normal later, pores not visible, no flaking).
 - **E-10:** `routine.build_phase1_routine` puts the *same* dict objects into both the morning and night lists, then renumbers them in place. Copy them first. *Done when:* a test reorders one list without changing the other.
 - **E-11:** `masks.py` falls back by a hard-coded mask name. Replace that with a data flag (for example `FaceMask.is_fallback`) or "first `safe_level=all` mask".
 - **E-12:** `seed_demo_products` help text names `initial_db_load`; the real command is `load_initial_data`.
-- **E-13 (proposed in T-5, owner to confirm):** free-text keyword matching is a plain substring test (`skin/logic.py`, `extract_plain_text_signals`). "tired" matches `red`, and singular and plural forms ("dark spot" / "dark spots") both count. Switch to word-boundary matching with plural folding, and decide whether phrases like "old acne" / "acne marks" map to pigmentation rather than acne (that part changes clinical content, so it needs healthcare review). *Done when:* corpus cases cover each fix and the existing corpus stays green or each change is triaged in writing.
-- **E-14 (proposed from RS-2, owner to confirm; safety):** three problems in `_build_standard_routine` (`skin/logic.py`):
+- **E-13 ✅ decided (Q1 + Q2, 9 Dec 2026):** free-text keyword matching is a plain substring test (`skin/logic.py`, `extract_plain_text_signals`). "tired" matches `red`, and singular and plural forms ("dark spot" / "dark spots") both count. Switch to word-boundary matching with plural folding, and decide whether phrases like "old acne" / "acne marks" map to pigmentation rather than acne (that part changes clinical content, so it needs healthcare review). *Done when:* corpus cases cover each fix and the existing corpus stays green or each change is triaged in writing.
+- **E-14 ✅ decided (Q5, 9 Dec 2026; safety, first engine item of Sprint 1):** three problems in `_build_standard_routine` (`skin/logic.py`):
   (a) the oily-skin cleanser "Gel cleanser with Salicylic Acid 0.5–1%" is plain text outside `used_keys`, so pregnancy filtering (E-3) and product matching can't see it;
   (b) salicylic acid toner and retinol can land in the same night routine (acne + aging, non-beginner);
   (c) the `has_barrier_dmg` → azelaic acid branch is dead code (it sits inside the `else` of `if has_sensitivity or has_barrier_dmg`).
@@ -468,7 +468,7 @@ Phase 5  L-1 … L-5
 Phase 6  F-1 … F-5  (only after launch metrics exist)
 ```
 
-**This phase order is superseded by the sprint order in `docs/MASTER_PLAN.md` §3.** Ask the owner for D-1 … D-6 at the start of Sprint 1; D-7 and D-8 are deferred to the lawyer.
+**This phase order is superseded by the sprint order in `docs/MASTER_PLAN.md` §3.** D-1 … D-6 and Q1 … Q6 were decided on 9 December 2026 (§13); D-7 and D-8 are deferred to the lawyer.
 
 ---
 
@@ -512,18 +512,31 @@ Phase 6  F-1 … F-5  (only after launch metrics exist)
 
 ## 13. Decisions the owner must make
 
-| ID | Question | Recommendation |
-|---|---|---|
-| **D-1** | What triggers phased mode? | Trigger on a **Sensitized or Compromised Barrier state**, and keep the two sensitivity pairs as a backup. That matches clinical reasoning and the September review's stated direction. |
-| **D-2** | What happens on a red-flag keyword? | A clear "see a doctor" notice plus a basics-only routine (cleanser, moisturiser, SPF). Never a full actives routine. |
-| **D-3** | Ask about pregnancy and breastfeeding? | **Yes**, as an optional question with "prefer not to say". "Yes" filters out `pregnancy_safe=False` ingredients. |
-| **D-4** | Add a "Normal" skin type? | **Yes**, for answers that are balanced across the board (normal wash, normal later, pores not visible, no flaking). Today those users are labelled Combination. |
-| **D-5** | Should a detected state guarantee its concern a top-3 slot? | **Yes, for Dehydrated.** It's the fastest win, and the skin story already promises it. |
-| **D-6** | Health-data policy? | CASCADE on account delete, auto-delete anonymous profiles after 90 days, and a one-line privacy notice on the questionnaire. |
-| **D-7** | Minimum age? | **Deferred by the owner (9 December 2026)** to the lawyer review before market launch. |
-| **D-8** | Hosting region? | **Render Singapore** for staging and soft launch. The lawyer confirms data residency before market launch (RS-3). |
+The owner approved every recommendation below on **9 December 2026** (copied from `docs/archive/sprint-1-decisions.md` at the start of Sprint 1). Each answer is dated.
 
-Record each answer here with its date, then implement it.
+### Brief decisions D-1 … D-8
+
+| ID | Question | Decision (date) | Item | Notes for the implementer |
+|---|---|---|---|---|
+| **D-1** | What triggers phased mode? | **Decided 9 Dec 2026:** phased mode triggers on a **Sensitized or Compromised Barrier** state. The two remaining sensitivity concern pairs stay as a backup trigger. | E-6 | Update the corpus E-category cases. Triage each changed expectation in writing. |
+| **D-2** | What happens on a red-flag keyword? | **Decided 9 Dec 2026:** a "see a dermatologist" banner, and the routine is limited to cleanser, moisturiser and SPF (no actives). The banner carries a **Book a dermatologist** button. | E-2 | The doctor route arrives in Sprint 4. Until then, render the button only if its URL name resolves; the banner text is enough without it. Never `{% url %}` a missing route. Add corpus cases for every red-flag keyword family. |
+| **D-3** | Ask about pregnancy and breastfeeding? | **Decided 9 Dec 2026:** optional question, answered yes / no / prefer not to say. **Yes** removes every `pregnancy_safe=False` ingredient and uses the next safe alternative. "Prefer not to say" doesn't filter. The `caution` text shows next to each ingredient for everyone. | E-3 (needs E-4 and E-14a) | Tests prove that no unsafe ingredient, including the salicylic acid cleanser, appears for "yes" in standard or phased mode. |
+| **D-4** | Add a "Normal" skin type? | **Decided 9 Dec 2026:** add **Normal** for fully balanced answers: normal after washing, normal later, pores not visible, no flaking. | E-9 | Update the masks and copy that mention Normal. Add corpus cases. |
+| **D-5** | Should a detected state guarantee its concern a top-3 slot? | **Decided 9 Dec 2026:** a detected state guarantees its concern a top-3 slot. **Dehydrated always keeps `dehydration` in the top 3.** | E-7 | Fixes C-084, F-105 and F-179. Triage each in writing. |
+| **D-6** | Health-data policy? | **Decided 9 Dec 2026:** delete-my-data for logged-in users; a consent checkbox stored with version and timestamp; CASCADE on account delete; anonymous profiles auto-deleted after 90 days. | S-5, S-10 | Recorded now and built in **Sprint 5**, as the master plan says. Not part of Sprint 1. |
+| **D-7** | Minimum age? | **Deferred by the owner (9 December 2026)** to the lawyer review before market launch. | S-9 | |
+| **D-8** | Hosting region? | **Render Singapore** for staging and soft launch. The lawyer confirms data residency before market launch (RS-3). | OPS-0 | |
+
+### Sprint 0 questions Q1 … Q6
+
+| ID | Decision (date) | Item |
+|---|---|---|
+| **Q1** | **Decided 9 Dec 2026:** "old acne", "acne marks", "acne scars" (singular and plural) count as **pigmentation**, not active acne. This is clinical content: write it as a data migration plus a `load_initial_data` update, reviewed by `healthcare-reviewer`. The reviewer also decides whether text about pitted or textured scars ("holes", "dents", "pits") adds a note that topical routines won't fix them and a dermatologist can. | E-13 |
+| **Q2** | **Decided 9 Dec 2026:** whole-word matching with plural folding for free text ("tired" must not match `red`). It's in Sprint 1. | E-13 |
+| **Q3** | **Decided 9 Dec 2026:** tie-break when concern scores are equal: concerns the user selected come first, then concerns linked to a detected state, then a fixed order. Write the fixed order in code and in brief §7. | E-7 |
+| **Q4** | **Decided 9 Dec 2026:** add `makemigrations --check` to CI. | CI chore |
+| **Q5** | **Decided 9 Dec 2026:** E-14 (the three routine safety bugs) is the first engine item in Sprint 1. | E-14 |
+| **Q6** | **Decided 9 Dec 2026:** SA-3 uses RS-11's dark-mark tendency question instead of the Fitzpatrick skin-type question, and implements the RS-11 questionnaire as written: new fields `mark_tendency` and `pregnancy`, age `unknown`, `sleep` dropped. Update the SA-3 text in `docs/MASTER_PLAN.md` §3 to match. | SA-3 |
 
 ---
 

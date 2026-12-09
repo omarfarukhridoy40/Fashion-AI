@@ -64,11 +64,12 @@ Done when: GitHub = local work, CI green, staging URL works.
 
   This is the dermatologist package for idea 3.
 - **SA-2 Confidence score:** 0–100 from missing answers, contradictions between answers, and (later) camera disagreement. It's shown on the result page, with "Improve accuracy: add a face scan" when it's low.
-- **SA-3 Question upgrades** from RS-11:
-  - a skin-tone question (Fitzpatrick-style, for dark-mark risk);
+- **SA-3 Question upgrades**, implementing the RS-11 questionnaire as written (`docs/research/RS-11-questions.md` §5; owner decision Q6, 9 December 2026):
+  - a **dark-mark tendency** question (`mark_tendency`: "what's left after a pimple, bite or scratch heals?") instead of a Fitzpatrick skin-type question, because Fitzpatrick doesn't predict dark marks in South Asian skin;
   - a "blotting paper at midday" question for oiliness;
-  - clearer wording;
-  - optional pregnancy question (E-3).
+  - clearer wording, with Banglish hints;
+  - optional pregnancy question (`pregnancy`, E-3);
+  - age gets a "prefer not to say" (`unknown`) option, and `sleep` is dropped from the questionnaire.
 
   The corpus is extended for every change.
 - **E-2 Red flags** → a referral banner, a basics-only routine, and a **"Book a dermatologist" button** (connects to Sprint 4).
