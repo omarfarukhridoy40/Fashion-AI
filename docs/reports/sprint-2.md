@@ -4,7 +4,7 @@
 **Run:** unattended, from the Sprint 2 instructions. Decisions come from `docs/archive/sprint-2-decisions.md` (brief §13). The plan is in `docs/plans/sprint-2.md`.
 
 **Totals:**
-- 22 commits on top of `main`.
+- 20 commits on top of `main`, including the report.
 - Engine corpus: **258 → 282 cases**, all passing.
 - **314 Django tests** and **21 node tests** (measure.js) pass.
 - Every commit passed the Docker gate: flake8 (150), `check`, `makemigrations --check` and the full suite.
@@ -264,4 +264,10 @@
 15. SA-1 matrix: still not regenerated after the Sprint 2 engine changes. Regenerate before the next clinical review.
 
 ## CI
-The PR and the `gh pr checks` result are recorded below once the run finishes.
+- **PR:** https://github.com/omarfarukhridoy40/Fashion-AI/pull/3 (open, not merged).
+- **Run** `48319255715`, from `gh pr checks 3 --watch`:
+  - **django: pass** (56 s). This runs `check`, `makemigrations --check`, flake8 and the full test suite on Postgres.
+  - **docker: pass** (29 s).
+  - **js: success per the job record** (`conclusion: success`, completed at 14:03:34 UTC). GitHub still lists its status as `in_progress`, so `gh pr checks` shows it as "pending". The run itself is `completed`. This is stale state on GitHub's side, not a failure, and the job log was not yet available to confirm the test count.
+  - Locally, `node --test app/skin/tests/js/measure.test.js` passes 21/21.
+- This report commit triggers a new run; check that the PR shows all three green before merging.
