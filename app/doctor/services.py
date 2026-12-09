@@ -263,6 +263,8 @@ def booking_card(booking, for_doctor=False):
     }
     if for_doctor:
         card["patient"] = {"first_name": booking.patient.first_name}
+    else:
+        card["payment"] = payment_card(booking)
     return card
 
 
@@ -287,4 +289,102 @@ def email_context(booking):
         "url": settings.SITE_URL + f"/bookings/{booking.pk}/",
         "doctor_url": settings.SITE_URL + f"/doctor/bookings/{booking.pk}/",
         "bkash_number": settings.BKASH_NUMBER,
+    }
+
+
+# ── DR-3 payment (bKash Stage A, manual) ─────────────────────────────────
+
+def payment_error_text(code):
+    return {
+        "txid": _("Enter the 10-character transaction ID (TrxID) from your bKash message."),
+        "txid_used": _("That transaction ID is already used for another booking. Please check it."),
+        "not_allowed": _("This booking can't be changed now."),
+    }[code]
+
+
+def submit_payment(booking, txid):
+    """The patient enters (or corrects) their bKash TxID. Returns error codes."""
+    from django.db import IntegrityError
+
+    from .models import Booking
+
+    txid = rules.normalise_txid(txid)
+    if not rules.txid_ok(txid):
+        return ["txid"]
+    try:
+        with transaction.atomic():
+            booking = Booking.objects.select_for_update().select_related("slot").get(pk=booking.pk)
+            if not rules.can_submit_payment(booking.status, booking.slot.starts_at, timezone.now()):
+                return ["not_allowed"]
+            booking.bkash_txid, booking.status, booking.payment_submitted_at = txid, rules.PAID, timezone.now()
+            booking.save(update_fields=["bkash_txid", "status", "payment_submitted_at", "updated_at"])
+    except IntegrityError:
+        return ["txid_used"]
+    notify.owner_email("payment_submitted", booking)
+    return []
+
+
+def confirm_payment(booking, by_user):
+    """The owner checked the bKash statement: confirm the booking. Only from 'payment sent'. True when confirmed."""
+    from .models import Booking
+
+    with transaction.atomic():
+        booking = Booking.objects.select_for_update().get(pk=booking.pk)
+        if booking.status != rules.PAID:
+            return False
+        booking.status, booking.payment_confirmed_at, booking.payment_confirmed_by = rules.CONFIRMED, timezone.now(), by_user
+        booking.save(update_fields=["status", "payment_confirmed_at", "payment_confirmed_by", "updated_at"])
+        on_confirmed(booking)
+    notify.booking_email("confirmed", booking)
+    notify.booking_email("confirmed", booking, to="doctor")
+    return True
+
+
+def on_confirmed(booking):
+    """Hook run inside the confirmation transaction (DR-4 adds the video link here)."""
+
+
+def reject_payment(booking):
+    """The owner couldn't find the payment: back to 'waiting for payment', TxID cleared, patient emailed."""
+    from .models import Booking
+
+    with transaction.atomic():
+        booking = Booking.objects.select_for_update().get(pk=booking.pk)
+        if booking.status != rules.PAID:
+            return False
+        booking.status, booking.bkash_txid, booking.payment_submitted_at = rules.PENDING, "", None
+        booking.save(update_fields=["status", "bkash_txid", "payment_submitted_at", "updated_at"])
+    notify.booking_email("payment_rejected", booking)
+    return True
+
+
+def release_unpaid(now=None):
+    """Cancel unpaid bookings past PAY_WITHIN (or whose time has come), freeing their slots. Returns the count."""
+    from .models import Booking
+
+    now = now or timezone.now()
+    released = 0
+    for booking in Booking.objects.select_related("slot", "patient", "doctor").filter(status=rules.PENDING):
+        if rules.unpaid_expired(booking.status, booking.created_at, booking.slot.starts_at, now):
+            with transaction.atomic():
+                locked = Booking.objects.select_for_update().get(pk=booking.pk)
+                if locked.status != rules.PENDING:
+                    continue
+                locked.status, locked.cancelled_at, locked.cancelled_by = rules.CANCELLED, now, "system"
+                locked.save(update_fields=["status", "cancelled_at", "cancelled_by", "updated_at"])
+            notify.booking_email("expired", locked)
+            released += 1
+    return released
+
+
+def payment_card(booking):
+    from django.conf import settings
+
+    return {
+        "bkash_number": settings.BKASH_NUMBER,
+        "txid": booking.bkash_txid,
+        "submitted_at": booking.payment_submitted_at.isoformat() if booking.payment_submitted_at else None,
+        "confirmed_at": booking.payment_confirmed_at.isoformat() if booking.payment_confirmed_at else None,
+        "pay_by": local_text(booking.created_at + rules.PAY_WITHIN) if booking.status == rules.PENDING else None,
+        "can_submit": rules.can_submit_payment(booking.status, booking.slot.starts_at, timezone.now()),
     }

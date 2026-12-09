@@ -1,0 +1,1 @@
+{% load i18n %}{% blocktranslate %}Confirmed: consultation on {{ when }}{% endblocktranslate %}

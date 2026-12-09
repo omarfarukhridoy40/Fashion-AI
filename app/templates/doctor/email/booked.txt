@@ -1,6 +1,6 @@
 {% load i18n %}{% autoescape off %}{% blocktranslate %}We have your booking with {{ doctor_name }} on {{ when }} (Bangladesh time, {{ minutes }} minutes). The fee is ৳{{ fee }}.{% endblocktranslate %}
 
-{% blocktranslate %}Next: pay the fee and send us the transaction ID from your booking page. We confirm the booking once we have checked the payment.{% endblocktranslate %}
+{% if bkash_number %}{% blocktranslate %}Next: send ৳{{ fee }} by bKash "Send Money" to {{ bkash_number }}, then enter the transaction ID (TrxID) on your booking page within 24 hours. We confirm the booking once we have checked the payment.{% endblocktranslate %}{% else %}{% blocktranslate %}Next: pay the fee and send us the transaction ID from your booking page. We confirm the booking once we have checked the payment.{% endblocktranslate %}{% endif %}
 
 {{ url }}
 {% endautoescape %}

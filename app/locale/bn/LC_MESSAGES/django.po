@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 20:47+0000\n"
+"POT-Creation-Date: 2026-12-09 20:55+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -113,6 +113,9 @@ msgstr ""
 " ছবি) এই ডাক্তার দেখতে পারবেন, এবং আমি মুছে না ফেলা পর্যন্ত এগুলো আমার "
 "অ্যাকাউন্টে থাকবে।"
 
+msgid "bKash transaction ID (TrxID)"
+msgstr "বিকাশ ট্রানজ্যাকশন আইডি (TrxID)"
+
 msgid "New time"
 msgstr "নতুন সময়"
 
@@ -189,6 +192,14 @@ msgstr "সম্পন্ন"
 msgid "Cancelled"
 msgstr "বাতিল"
 
+msgid "Enter the 10-character transaction ID (TrxID) from your bKash message."
+msgstr "বিকাশের মেসেজে থাকা ১০ অক্ষরের ট্রানজ্যাকশন আইডি (TrxID) লিখুন।"
+
+msgid ""
+"That transaction ID is already used for another booking. Please check it."
+msgstr ""
+"এই ট্রানজ্যাকশন আইডি আরেকটি বুকিংয়ে ব্যবহার হয়েছে। দয়া করে মিলিয়ে দেখুন।"
+
 #, python-format
 msgid "Slot added: %(when)s."
 msgstr "সময় যোগ হয়েছে: %(when)s।"
@@ -201,6 +212,9 @@ msgstr "এই সময়টি সরানো যাবে না।"
 
 msgid "Booked. Next: pay the fee so we can confirm it."
 msgstr "বুক হয়েছে। এবার ফি পরিশোধ করুন, যেন আমরা নিশ্চিত করতে পারি।"
+
+msgid "Thank you. We will check the payment and confirm your booking."
+msgstr "ধন্যবাদ। আমরা পেমেন্ট যাচাই করে আপনার বুকিং নিশ্চিত করব।"
 
 msgid "Your booking is cancelled."
 msgstr "আপনার বুকিং বাতিল হয়েছে।"
@@ -2846,6 +2860,42 @@ msgstr ""
 "ফ্যাশন, রং মেলানো আর স্টাইল নিয়ে যা খুশি জিজ্ঞেস করুন — সাথে সাথে পরামর্শ "
 "পান।"
 
+#, python-format
+msgid ""
+"Open bKash and use <strong>Send Money</strong> to send "
+"<strong>৳%(fee)s</strong> to <strong>%(number)s</strong>."
+msgstr ""
+"বিকাশ খুলে <strong>সেন্ড মানি</strong> দিয়ে <strong>%(number)s</strong> "
+"নম্বরে <strong>৳%(fee)s</strong> পাঠান।"
+
+msgid "Copy the transaction ID (TrxID) from the bKash message."
+msgstr "বিকাশের মেসেজ থেকে ট্রানজ্যাকশন আইডি (TrxID) কপি করুন।"
+
+#, python-format
+msgid "Enter it below by %(by)s. Unpaid bookings are released after that."
+msgstr "%(by)s-এর মধ্যে নিচে লিখুন। এরপর অপরিশোধিত বুকিং ছেড়ে দেওয়া হয়।"
+
+msgid "Payment details will be sent to you by email shortly."
+msgstr "পেমেন্টের বিস্তারিত শিগগিরই ইমেইলে পাঠানো হবে।"
+
+#, python-format
+msgid ""
+"We are checking your payment (TrxID %(txid)s). You will get an email when "
+"the booking is confirmed."
+msgstr ""
+"আমরা আপনার পেমেন্ট যাচাই করছি (TrxID %(txid)s)। বুকিং নিশ্চিত হলে ইমেইল "
+"পাবেন।"
+
+#, python-format
+msgid "Paid by bKash (TrxID %(txid)s)."
+msgstr "বিকাশে পরিশোধিত (TrxID %(txid)s)।"
+
+msgid "Correct the transaction ID"
+msgstr "ট্রানজ্যাকশন আইডি সংশোধন করুন"
+
+msgid "Send transaction ID"
+msgstr "ট্রানজ্যাকশন আইডি পাঠান"
+
 msgid "Book a consultation"
 msgstr "পরামর্শ বুক করুন"
 
@@ -3046,6 +3096,16 @@ msgstr ""
 "%(when)s-এ (বাংলাদেশ সময়, %(minutes)s মিনিট) %(doctor_name)s-এর সাথে আপনার "
 "বুকিং আমরা পেয়েছি। ফি ৳%(fee)s।"
 
+#, python-format
+msgid ""
+"Next: send ৳%(fee)s by bKash \"Send Money\" to %(bkash_number)s, then enter "
+"the transaction ID (TrxID) on your booking page within 24 hours. We confirm "
+"the booking once we have checked the payment."
+msgstr ""
+"এবার বিকাশের \"সেন্ড মানি\" দিয়ে %(bkash_number)s নম্বরে ৳%(fee)s পাঠান, "
+"তারপর ২৪ ঘণ্টার মধ্যে বুকিং পেজে ট্রানজ্যাকশন আইডি (TrxID) লিখুন। পেমেন্ট "
+"যাচাই করার পর আমরা বুকিং নিশ্চিত করব।"
+
 msgid ""
 "Next: pay the fee and send us the transaction ID from your booking page. We "
 "confirm the booking once we have checked the payment."
@@ -3077,14 +3137,53 @@ msgstr "বুকিং বাতিল: %(doctor_name)s"
 
 #, python-format
 msgid ""
+"The payment is checked and the video consultation with %(doctor_name)s on "
+"%(when)s (Bangladesh time, %(minutes)s minutes) is confirmed."
+msgstr ""
+"পেমেন্ট যাচাই হয়েছে এবং %(when)s-এ (বাংলাদেশ সময়, %(minutes)s মিনিট) "
+"%(doctor_name)s-এর সাথে ভিডিও পরামর্শ নিশ্চিত হয়েছে।"
+
+msgid "The call link is on the booking page."
+msgstr "কলের লিংক বুকিং পেজে আছে।"
+
+#, python-format
+msgid "Confirmed: consultation on %(when)s"
+msgstr "নিশ্চিত: %(when)s-এ পরামর্শ"
+
+#, python-format
+msgid ""
+"We didn't receive the payment for the consultation with %(doctor_name)s on "
+"%(when)s, so the time has been released for other patients. You can book "
+"again at any time."
+msgstr ""
+"%(when)s-এ %(doctor_name)s-এর সাথে পরামর্শের পেমেন্ট আমরা পাইনি, তাই সময়টি "
+"অন্য রোগীদের জন্য ছেড়ে দেওয়া হয়েছে। যেকোনো সময় আবার বুক করতে পারেন।"
+
+#, python-format
+msgid "Booking released: %(doctor_name)s"
+msgstr "বুকিং ছেড়ে দেওয়া হয়েছে: %(doctor_name)s"
+
+#, python-format
+msgid ""
+"We couldn't find a bKash payment with the transaction ID you entered for the"
+" consultation with %(doctor_name)s on %(when)s. Please check the ID in your "
+"bKash message and enter it again on your booking page."
+msgstr ""
+"%(when)s-এ %(doctor_name)s-এর সাথে পরামর্শের জন্য আপনার দেওয়া ট্রানজ্যাকশন "
+"আইডিতে কোনো বিকাশ পেমেন্ট আমরা পাইনি। বিকাশের মেসেজে আইডিটি মিলিয়ে বুকিং "
+"পেজে আবার লিখুন।"
+
+#, python-format
+msgid "We couldn't find your payment: %(doctor_name)s"
+msgstr "আপনার পেমেন্ট পাওয়া যায়নি: %(doctor_name)s"
+
+#, python-format
+msgid ""
 "This is a reminder of the video consultation with %(doctor_name)s on "
 "%(when)s (Bangladesh time, %(minutes)s minutes)."
 msgstr ""
 "মনে করিয়ে দিচ্ছি: %(when)s-এ (বাংলাদেশ সময়, %(minutes)s মিনিট) "
 "%(doctor_name)s-এর সাথে ভিডিও পরামর্শ আছে।"
-
-msgid "The call link is on the booking page."
-msgstr "কলের লিংক বুকিং পেজে আছে।"
 
 #, python-format
 msgid "Reminder: consultation on %(when)s"

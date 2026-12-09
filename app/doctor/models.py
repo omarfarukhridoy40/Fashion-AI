@@ -126,11 +126,18 @@ class Booking(models.Model):
     CANCELLED_BY = [("patient", "Patient"), ("doctor", "Doctor"), ("owner", "Owner"), ("system", "System")]
     cancelled_by = models.CharField(max_length=10, blank=True, choices=CANCELLED_BY)
     reminder_sent_at = models.DateTimeField(null=True, blank=True)
+    # DR-3: bKash Stage A (manual).
+    bkash_txid = models.CharField("bKash transaction ID", max_length=20, blank=True, db_index=True)
+    payment_submitted_at = models.DateTimeField(null=True, blank=True)
+    payment_confirmed_at = models.DateTimeField(null=True, blank=True)
+    payment_confirmed_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
 
     class Meta:
         ordering = ["-created_at"]
         constraints = [models.UniqueConstraint(fields=["slot"], condition=Q(status__in=rules.ACTIVE + (rules.COMPLETED,)),
-                                               name="doctor_one_booking_per_slot")]
+                                               name="doctor_one_booking_per_slot"),
+                       # DR-3: one transaction can pay for one booking only.
+                       models.UniqueConstraint(fields=["bkash_txid"], condition=~Q(bkash_txid=""), name="doctor_txid_used_once")]
 
     def __str__(self):
         return f"Booking {self.pk}: {self.doctor.display_name}, {self.get_status_display()}"

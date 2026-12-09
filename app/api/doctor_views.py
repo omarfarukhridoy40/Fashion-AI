@@ -135,6 +135,10 @@ class BookingSerializer(serializers.Serializer):
     reason = serializers.CharField()
     shared_result = serializers.JSONField(allow_null=True)
     photos = serializers.ListField(child=inline_serializer("BookingPhoto", {"id": serializers.IntegerField(), "url": serializers.CharField()}))
+    payment = inline_serializer("BookingPayment", {
+        "bkash_number": serializers.CharField(), "txid": serializers.CharField(), "submitted_at": serializers.DateTimeField(allow_null=True),
+        "confirmed_at": serializers.DateTimeField(allow_null=True), "pay_by": serializers.CharField(allow_null=True),
+        "can_submit": serializers.BooleanField()}, required=False, help_text="Patient view only.")
 
 
 def _errors(codes, status_code=status.HTTP_400_BAD_REQUEST):
@@ -280,3 +284,21 @@ class DoctorBookingCancelView(APIView):
         if not services.cancel_booking(booking, by="doctor"):
             return _errors(["not_allowed"])
         return Response(services.booking_card(own_doctor_booking(request, pk), for_doctor=True))
+
+
+# ── DR-3 payment ──────────────────────────────────────────────────────────
+
+class BookingPaymentView(APIView):
+    """Enter (or correct, before the owner confirms) the bKash transaction ID for one of your bookings."""
+
+    @extend_schema(request=inline_serializer("PaymentRequest", {"txid": serializers.CharField(help_text="The 10-character bKash TrxID.")}),
+                   responses={200: BookingSerializer, 400: OpenApiResponse(description="{'errors': {...}}")})
+    def post(self, request, pk):
+        booking = _own_booking(request, pk)
+        data = request.data if isinstance(request.data, dict) else {}
+        txid = data.get("txid") if isinstance(data.get("txid"), str) else ""
+        errors = services.submit_payment(booking, txid)
+        if errors:
+            return Response({"errors": {"txid": [services.payment_error_text(c) for c in errors], "codes": errors}},
+                            status=status.HTTP_400_BAD_REQUEST)
+        return Response(services.booking_card(_own_booking(request, pk)))

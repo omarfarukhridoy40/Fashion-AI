@@ -854,6 +854,25 @@ inside sentences. Missing or empty Bangla always falls back to English.
 | 837 |  | Move my booking | আমার বুকিং সরান | |
 | 838 |  | This doctor has no other open times right now. | এই ডাক্তারের এখন আর কোনো খালি সময় নেই। | |
 | 839 |  | Photo uploads are not available yet. Please book without photos. | ছবি আপলোড এখনো চালু হয়নি। ছবি ছাড়া বুক করুন। | |
+| 840 |  | bKash transaction ID (TrxID) | বিকাশ ট্রানজ্যাকশন আইডি (TrxID) | |
+| 841 |  | Enter the 10-character transaction ID (TrxID) from your bKash message. | বিকাশের মেসেজে থাকা ১০ অক্ষরের ট্রানজ্যাকশন আইডি (TrxID) লিখুন। | |
+| 842 |  | That transaction ID is already used for another booking. Please check it. | এই ট্রানজ্যাকশন আইডি আরেকটি বুকিংয়ে ব্যবহার হয়েছে। দয়া করে মিলিয়ে দেখুন। | |
+| 843 |  | Thank you. We will check the payment and confirm your booking. | ধন্যবাদ। আমরা পেমেন্ট যাচাই করে আপনার বুকিং নিশ্চিত করব। | |
+| 844 |  | Open bKash and use <strong>Send Money</strong> to send <strong>৳%(fee)s</strong> to <strong>%(number)s</strong>. | বিকাশ খুলে <strong>সেন্ড মানি</strong> দিয়ে <strong>%(number)s</strong> নম্বরে <strong>৳%(fee)s</strong> পাঠান। | |
+| 845 |  | Copy the transaction ID (TrxID) from the bKash message. | বিকাশের মেসেজ থেকে ট্রানজ্যাকশন আইডি (TrxID) কপি করুন। | |
+| 846 |  | Enter it below by %(by)s. Unpaid bookings are released after that. | %(by)s-এর মধ্যে নিচে লিখুন। এরপর অপরিশোধিত বুকিং ছেড়ে দেওয়া হয়। | |
+| 847 |  | Payment details will be sent to you by email shortly. | পেমেন্টের বিস্তারিত শিগগিরই ইমেইলে পাঠানো হবে। | |
+| 848 |  | We are checking your payment (TrxID %(txid)s). You will get an email when the booking is confirmed. | আমরা আপনার পেমেন্ট যাচাই করছি (TrxID %(txid)s)। বুকিং নিশ্চিত হলে ইমেইল পাবেন। | |
+| 849 |  | Paid by bKash (TrxID %(txid)s). | বিকাশে পরিশোধিত (TrxID %(txid)s)। | |
+| 850 |  | Correct the transaction ID | ট্রানজ্যাকশন আইডি সংশোধন করুন | |
+| 851 |  | Send transaction ID | ট্রানজ্যাকশন আইডি পাঠান | |
+| 852 |  | Next: send ৳%(fee)s by bKash "Send Money" to %(bkash_number)s, then enter the transaction ID (TrxID) on your booking page within 24 hours. We confirm the booking once we have checked the payment. | এবার বিকাশের "সেন্ড মানি" দিয়ে %(bkash_number)s নম্বরে ৳%(fee)s পাঠান, তারপর ২৪ ঘণ্টার মধ্যে বুকিং পেজে ট্রানজ্যাকশন আইডি (TrxID) লিখুন। পেমেন্ট যাচাই করার পর আমরা বুকিং নিশ্চিত করব। | |
+| 853 |  | The payment is checked and the video consultation with %(doctor_name)s on %(when)s (Bangladesh time, %(minutes)s minutes) is confirmed. | পেমেন্ট যাচাই হয়েছে এবং %(when)s-এ (বাংলাদেশ সময়, %(minutes)s মিনিট) %(doctor_name)s-এর সাথে ভিডিও পরামর্শ নিশ্চিত হয়েছে। | |
+| 854 |  | Confirmed: consultation on %(when)s | নিশ্চিত: %(when)s-এ পরামর্শ | |
+| 855 |  | We didn't receive the payment for the consultation with %(doctor_name)s on %(when)s, so the time has been released for other patients. You can book again at any time. | %(when)s-এ %(doctor_name)s-এর সাথে পরামর্শের পেমেন্ট আমরা পাইনি, তাই সময়টি অন্য রোগীদের জন্য ছেড়ে দেওয়া হয়েছে। যেকোনো সময় আবার বুক করতে পারেন। | |
+| 856 |  | Booking released: %(doctor_name)s | বুকিং ছেড়ে দেওয়া হয়েছে: %(doctor_name)s | |
+| 857 |  | We couldn't find a bKash payment with the transaction ID you entered for the consultation with %(doctor_name)s on %(when)s. Please check the ID in your bKash message and enter it again on your booking page. | %(when)s-এ %(doctor_name)s-এর সাথে পরামর্শের জন্য আপনার দেওয়া ট্রানজ্যাকশন আইডিতে কোনো বিকাশ পেমেন্ট আমরা পাইনি। বিকাশের মেসেজে আইডিটি মিলিয়ে বুকিং পেজে আবার লিখুন। | |
+| 858 |  | We couldn't find your payment: %(doctor_name)s | আপনার পেমেন্ট পাওয়া যায়নি: %(doctor_name)s | |
 
 ## Skin result text: engine sentences and database content (I18N-2)
 

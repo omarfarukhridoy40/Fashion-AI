@@ -111,3 +111,27 @@ def snapshot(result, taken_at):
         "confidence": confidence.get("level", "") if isinstance(confidence, dict) else "",
         "routine": steps,
     }
+
+
+# DR-3 payment, Stage A (manual): the patient sends the fee by bKash to the business
+# number and enters the transaction ID; the owner checks it and confirms in the admin.
+TXID_PATTERN = r"^[A-Z0-9]{10}$"        # PROVISIONAL: bKash TrxIDs are 10 letters and digits
+PAY_WITHIN = timedelta(hours=24)        # PROVISIONAL: an unpaid booking is released after 24 hours
+
+
+def normalise_txid(text):
+    return re.sub(r"\s+", "", text or "").upper()
+
+
+def txid_ok(text):
+    return bool(re.fullmatch(TXID_PATTERN, normalise_txid(text)))
+
+
+def can_submit_payment(status, slot_start, now):
+    """A TxID can be entered while waiting for payment, or corrected before the owner confirms."""
+    return status in (PENDING, PAID) and slot_start > now
+
+
+def unpaid_expired(status, created_at, slot_start, now):
+    """An unpaid booking is released after PAY_WITHIN, or once its time has come."""
+    return status == PENDING and (now - created_at >= PAY_WITHIN or slot_start <= now)

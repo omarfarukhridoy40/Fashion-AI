@@ -35,6 +35,11 @@ class BookingForm(forms.Form):
                                          "add them), and that it is kept with my account until I delete it."), required=True)
 
 
+class PaymentForm(forms.Form):
+    txid = forms.CharField(label=_("bKash transaction ID (TrxID)"), max_length=20,
+                           widget=forms.TextInput(attrs={"autocomplete": "off", "autocapitalize": "characters", "spellcheck": "false"}))
+
+
 class RescheduleForm(forms.Form):
     slot = forms.TypedChoiceField(label=_("New time"), coerce=int)
 

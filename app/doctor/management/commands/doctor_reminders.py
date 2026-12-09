@@ -2,7 +2,8 @@
 DR-2: send booking reminders. Run from cron (Render cron job), e.g. every 15 minutes:
     python manage.py doctor_reminders
 Confirmed bookings starting within the next 24 hours get one reminder each,
-to the patient and the doctor.
+to the patient and the doctor. DR-3: unpaid bookings older than 24 hours (or
+whose time has come) are released and the patient is told.
 """
 
 from datetime import timedelta
@@ -10,7 +11,7 @@ from datetime import timedelta
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 
-from doctor import notify, rules
+from doctor import notify, rules, services
 from doctor.models import Booking
 
 REMIND_AHEAD = timedelta(hours=24)
@@ -30,4 +31,5 @@ class Command(BaseCommand):
                 notify.booking_email("reminder", booking)
                 notify.booking_email("reminder", booking, to="doctor")
                 sent += 1
-        self.stdout.write(f"reminders sent: {sent}")
+        released = services.release_unpaid(now)
+        self.stdout.write(f"reminders sent: {sent}; unpaid released: {released}")

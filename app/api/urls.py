@@ -24,6 +24,7 @@ urlpatterns = [
     path("bookings/<int:pk>/cancel/", doctor_views.BookingCancelView.as_view(), name="api_booking_cancel"),
     path("bookings/<int:pk>/reschedule/", doctor_views.BookingRescheduleView.as_view(), name="api_booking_reschedule"),
     path("bookings/<int:pk>/photos/", doctor_views.BookingPhotosView.as_view(), name="api_booking_photos"),
+    path("bookings/<int:pk>/payment/", doctor_views.BookingPaymentView.as_view(), name="api_booking_payment"),
     path("bookings/<int:pk>/photos/<int:photo_id>/", doctor_views.BookingPhotoView.as_view(), name="api_booking_photo"),
     path("doctor/bookings/", doctor_views.DoctorBookingListView.as_view(), name="api_doctor_bookings"),
     path("doctor/bookings/<int:pk>/", doctor_views.DoctorBookingDetailView.as_view(), name="api_doctor_booking"),

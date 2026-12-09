@@ -11,7 +11,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
 from . import db_access, rules, services
-from .forms import BookingForm, RescheduleForm, SlotForm
+from .forms import BookingForm, PaymentForm, RescheduleForm, SlotForm
 
 
 def doctor_list(request):
@@ -113,7 +113,15 @@ def _own_booking(request, pk):
 @login_required
 def booking_detail(request, pk):
     booking = _own_booking(request, pk)
-    return render(request, "doctor/booking.html", {"booking": services.booking_card(booking), "obj": booking})
+    form = PaymentForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        errors = services.submit_payment(booking, form.cleaned_data["txid"])
+        if not errors:
+            messages.success(request, _("Thank you. We will check the payment and confirm your booking."))
+            return redirect("booking_detail", pk=pk)
+        for code in errors:
+            form.add_error("txid", services.payment_error_text(code))
+    return render(request, "doctor/booking.html", {"booking": services.booking_card(booking), "obj": booking, "payment_form": form})
 
 
 @login_required

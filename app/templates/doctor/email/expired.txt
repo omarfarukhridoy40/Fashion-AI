@@ -1,0 +1,4 @@
+{% load i18n %}{% autoescape off %}{% blocktranslate %}We didn't receive the payment for the consultation with {{ doctor_name }} on {{ when }}, so the time has been released for other patients. You can book again at any time.{% endblocktranslate %}
+
+{{ url }}
+{% endautoescape %}

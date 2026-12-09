@@ -45,6 +45,20 @@ def _send(kind, recipient, context):
         return False
 
 
+def owner_email(kind, booking):
+    """Tell the owner (settings.ADMINS) there is something to check in the admin. No patient details in the email."""
+    from django.core.mail import mail_admins
+
+    def go():
+        try:
+            mail_admins(f"Booking {booking.pk}: payment to check", f"Booking {booking.pk} has a bKash transaction ID to check in the admin "
+                        f"(Doctor booking > Bookings, status 'Payment sent').")
+        except Exception:
+            logger.exception("doctor.notify: owner email failed")
+
+    transaction.on_commit(go)
+
+
 def booking_email(kind, booking, to="patient"):
     """Queue a booking email for after the current transaction commits."""
     from . import services   # avoid an import cycle

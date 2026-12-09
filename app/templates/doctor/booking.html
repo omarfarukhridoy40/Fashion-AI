@@ -15,9 +15,8 @@
     </div>
     <div class="dash-card dash-card--active" data-testid="booking-status">
       <div class="card-title">{% translate "Status" %}: <span class="doctor-status doctor-status--{{ booking.status }}">{{ booking.status_text }}</span></div>
-      {% block payment %}{% endblock %}
+      {% include "doctor/_payment.html" %}
     </div>
-    {% block consultation %}{% endblock %}
     <div class="dash-card dash-card--active" data-testid="booking-shared">
       <div class="card-title">{% translate "What you shared" %}</div>
       {% if booking.reason %}<p class="card-desc">{{ booking.reason|linebreaksbr }}</p>{% endif %}
