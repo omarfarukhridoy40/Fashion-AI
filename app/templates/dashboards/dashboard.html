@@ -1,7 +1,8 @@
 {% extends 'base.html' %}
+{% load i18n %}
 {% load static %}
 
-{% block title %}Dashboard – Fashion AI{% endblock %}
+{% block title %}{% translate "Dashboard – Fashion AI" %}{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
@@ -14,9 +15,9 @@
 
     <!-- ── Welcome header ── -->
     <div class="dash-header">
-      <span class="dash-eyebrow">✦ Your Hub</span>
-      <h1>Welcome back, <em>{{ user.first_name }}</em></h1>
-      <p>Your skincare and style, in one place.</p>
+      <span class="dash-eyebrow">{% translate "✦ Your Hub" %}</span>
+      <h1>{% translate "Welcome back," %} <em>{{ user.first_name }}</em></h1>
+      <p>{% translate "Your skincare and style, in one place." %}</p>
     </div>
 
     <!-- ── Two pillars ── -->
@@ -25,28 +26,28 @@
       <!-- ════════ SKIN PILLAR (live, real data) ════════ -->
       <div class="dash-pillar">
         <div class="pillar-head">
-          <span class="pillar-tag pillar-tag--live"><span class="dot"></span> Live</span>
-          <h2>Skin AI</h2>
+          <span class="pillar-tag pillar-tag--live"><span class="dot"></span> {% translate "Live" %}</span>
+          <h2>{% translate "Skin AI" %}</h2>
         </div>
 
         {% if consent_needed %}
 
           <!-- S-11 (decision 5): a profile saved before consent existed. Its answers are not used until the user agrees. -->
           <div class="dash-card dash-card--active" data-testid="consent-needed">
-            <div class="card-label">Before we continue</div>
-            <div class="card-title">May we use your saved skin answers?</div>
-            <p class="card-desc">You took the skin analysis before we asked for consent. We won't use those answers until you agree. You can also delete them, or take the analysis again.</p>
+            <div class="card-label">{% translate "Before we continue" %}</div>
+            <div class="card-title">{% translate "May we use your saved skin answers?" %}</div>
+            <p class="card-desc">{% translate "You took the skin analysis before we asked for consent. We won't use those answers until you agree. You can also delete them, or take the analysis again." %}</p>
             <form method="post" action="{% url 'skin_consent' %}">
               {% csrf_token %}
               <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:10px 0">
                 <input type="checkbox" name="consent" value="yes" required>
-                <span>I agree that Fashion AI may use my saved answers, including anything I wrote about my skin or health, to suggest a skincare routine. I can delete them from my dashboard at any time.</span>
+                <span>{% translate "I agree that Fashion AI may use my saved answers, including anything I wrote about my skin or health, to suggest a skincare routine. I can delete them from my dashboard at any time." %}</span>
               </label>
-              <button type="submit" class="btn btn-primary">Agree and show my routine</button>
+              <button type="submit" class="btn btn-primary">{% translate "Agree and show my routine" %}</button>
             </form>
-            <form method="post" action="{% url 'delete_my_data' %}" style="margin-top:10px" data-confirm="Delete your skin data? This cannot be undone.">
+            <form method="post" action="{% url 'delete_my_data' %}" style="margin-top:10px" data-confirm="{% translate 'Delete your skin data? This cannot be undone.' %}">
               {% csrf_token %}
-              <button type="submit" class="btn btn-secondary">Delete my saved answers</button>
+              <button type="submit" class="btn btn-secondary">{% translate "Delete my saved answers" %}</button>
             </form>
           </div>
 
@@ -54,16 +55,16 @@
 
           <!-- Snapshot card — real persisted analysis -->
           <div class="dash-card dash-card--active">
-            <div class="card-label">Your Skin Snapshot</div>
+            <div class="card-label">{% translate "Your Skin Snapshot" %}</div>
 
             <div class="snap-grid">
               <div>
-                <div class="snap-key">Skin Type</div>
+                <div class="snap-key">{% translate "Skin Type" %}</div>
                 <div class="snap-val">{{ skin_profile.skin_type }}</div>
               </div>
               {% if skin_profile.primary_concern %}
               <div>
-                <div class="snap-key">Primary Concern</div>
+                <div class="snap-key">{% translate "Primary Concern" %}</div>
                 <div class="snap-val">{{ skin_profile.primary_concern|cut:"_"|title }}</div>
               </div>
               {% endif %}
@@ -71,7 +72,7 @@
 
             {% if skin_profile.skin_states %}
             <div class="snap-block">
-              <div class="snap-key">Skin States</div>
+              <div class="snap-key">{% translate "Skin States" %}</div>
               <div class="tag-row">
                 {% for s in skin_profile.skin_states %}
                   <span class="state-tag">{{ s.state }}</span>
@@ -85,7 +86,7 @@
 
             {% if skin_profile.top_concerns %}
             <div class="snap-block">
-              <div class="snap-key">Top Concerns</div>
+              <div class="snap-key">{% translate "Top Concerns" %}</div>
               <div class="tag-row">
                 {% for c in skin_profile.top_concerns %}
                   <span class="concern-tag">{{ c|cut:"_"|title }}</span>
@@ -95,47 +96,47 @@
             {% endif %}
 
             {% if skin_profile.is_phased %}
-            <p class="conflict-line">⚠ Your plan follows a phased, barrier-first approach.</p>
+            <p class="conflict-line">{% translate "⚠ Your plan follows a phased, barrier-first approach." %}</p>
             {% endif %}
 
-            <a href="{% url 'skin_form' %}" class="btn btn-primary">Update My Skin Analysis</a>
+            <a href="{% url 'skin_form' %}" class="btn btn-primary">{% translate "Update My Skin Analysis" %}</a>
           </div>
 
           <!-- Routine card — ACTIVE: links to the regenerated full routine -->
           <div class="dash-card dash-card--active">
-            <div class="card-title">Your Routine</div>
-            <p class="card-desc">Your full morning and night routine, ingredients, and phased plan — rebuilt from your saved analysis.</p>
-            <a href="{% url 'my_routine' %}" class="btn btn-primary">View My Full Routine</a>
+            <div class="card-title">{% translate "Your Routine" %}</div>
+            <p class="card-desc">{% translate "Your full morning and night routine, ingredients, and phased plan — rebuilt from your saved analysis." %}</p>
+            <a href="{% url 'my_routine' %}" class="btn btn-primary">{% translate "View My Full Routine" %}</a>
           </div>
 
           <!-- Progress card — ACTIVE: Day N + Start/Restart -->
           <div class="dash-card dash-card--active">
-            <div class="card-title">Your Progress</div>
+            <div class="card-title">{% translate "Your Progress" %}</div>
             {% if has_routine_started %}
               <div class="day-counter">
-                <div class="day-num">Day {{ routine_day }}</div>
-                <div class="day-label">of your routine</div>
+                <div class="day-num">{% translate "Day" %} {{ routine_day }}</div>
+                <div class="day-label">{% translate "of your routine" %}</div>
               </div>
               <form method="post" action="{% url 'start_routine' %}">
                 {% csrf_token %}
-                <button type="submit" class="btn btn-outline">Restart</button>
+                <button type="submit" class="btn btn-outline">{% translate "Restart" %}</button>
               </form>
             {% else %}
-              <p class="card-desc">Start your routine to track your progress day by day.</p>
+              <p class="card-desc">{% translate "Start your routine to track your progress day by day." %}</p>
               <form method="post" action="{% url 'start_routine' %}">
                 {% csrf_token %}
-                <button type="submit" class="btn btn-primary">Start My Routine</button>
+                <button type="submit" class="btn btn-primary">{% translate "Start My Routine" %}</button>
               </form>
             {% endif %}
           </div>
 
           <!-- S-10 (D-6): delete-my-data. Main-shell design language. -->
           <div class="dash-card dash-card--active" data-testid="delete-my-data">
-            <div class="card-title">Your Data</div>
-            <p class="card-desc">Delete your saved skin answers, results and routine progress. Your account stays; you can take the analysis again any time. Answers given while logged out that were not added to your account are deleted automatically after 90 days.</p>
-            <form method="post" action="{% url 'delete_my_data' %}" data-confirm="Delete your skin data? This cannot be undone.">
+            <div class="card-title">{% translate "Your Data" %}</div>
+            <p class="card-desc">{% translate "Delete your saved skin answers, results and routine progress. Your account stays; you can take the analysis again any time. Answers given while logged out that were not added to your account are deleted automatically after 90 days." %}</p>
+            <form method="post" action="{% url 'delete_my_data' %}" data-confirm="{% translate 'Delete your skin data? This cannot be undone.' %}">
               {% csrf_token %}
-              <button type="submit" class="btn btn-outline">Delete My Skin Data</button>
+              <button type="submit" class="btn btn-outline">{% translate "Delete My Skin Data" %}</button>
             </form>
           </div>
 
@@ -143,13 +144,12 @@
 
           <!-- Empty state — no profile yet -->
           <div class="dash-card dash-card--active">
-            <div class="card-label">Get Started</div>
-            <div class="card-title">Analyze your skin to get started</div>
+            <div class="card-label">{% translate "Get Started" %}</div>
+            <div class="card-title">{% translate "Analyze your skin to get started" %}</div>
             <p class="card-desc">
-              Answer a few quick questions to get your skin type, concerns, and a morning-and-night
-              routine built for Bangladesh's climate and your budget.
+              {% translate "Answer a few quick questions to get your skin type, concerns, and a morning-and-night routine built for Bangladesh's climate and your budget." %}
             </p>
-            <a href="{% url 'skin_form' %}" class="btn btn-primary">Analyze My Skin</a>
+            <a href="{% url 'skin_form' %}" class="btn btn-primary">{% translate "Analyze My Skin" %}</a>
           </div>
 
         {% endif %}
@@ -158,29 +158,29 @@
       <!-- ════════ FASHION PILLAR (all coming soon) ════════ -->
       <div class="dash-pillar">
         <div class="pillar-head">
-          <span class="pillar-tag pillar-tag--soon"><span class="dot"></span> Coming Soon</span>
-          <h2>Fashion AI</h2>
+          <span class="pillar-tag pillar-tag--soon"><span class="dot"></span> {% translate "Coming Soon" %}</span>
+          <h2>{% translate "Fashion AI" %}</h2>
         </div>
 
         <div class="dash-card dash-card--soon">
-          <span class="chip"><span class="dot"></span> Coming Soon</span>
-          <div class="card-title">Outfit Recommendation</div>
-          <p class="card-desc">Personalized outfits matched to your skin tone, body type, and the local climate.</p>
-          <button class="btn btn-soon" type="button" disabled aria-disabled="true">Coming Soon</button>
+          <span class="chip"><span class="dot"></span> {% translate "Coming Soon" %}</span>
+          <div class="card-title">{% translate "Outfit Recommendation" %}</div>
+          <p class="card-desc">{% translate "Personalized outfits matched to your skin tone, body type, and the local climate." %}</p>
+          <button class="btn btn-soon" type="button" disabled aria-disabled="true">{% translate "Coming Soon" %}</button>
         </div>
 
         <div class="dash-card dash-card--soon">
-          <span class="chip"><span class="dot"></span> Coming Soon</span>
-          <div class="card-title">Virtual Closet</div>
-          <p class="card-desc">Upload your wardrobe and let AI mix, match, and plan complete looks for you.</p>
-          <button class="btn btn-soon" type="button" disabled aria-disabled="true">Coming Soon</button>
+          <span class="chip"><span class="dot"></span> {% translate "Coming Soon" %}</span>
+          <div class="card-title">{% translate "Virtual Closet" %}</div>
+          <p class="card-desc">{% translate "Upload your wardrobe and let AI mix, match, and plan complete looks for you." %}</p>
+          <button class="btn btn-soon" type="button" disabled aria-disabled="true">{% translate "Coming Soon" %}</button>
         </div>
 
         <div class="dash-card dash-card--soon">
-          <span class="chip"><span class="dot"></span> Coming Soon</span>
-          <div class="card-title">Style Chatbot</div>
-          <p class="card-desc">Ask anything about fashion, colour matching, and styling — and get instant advice.</p>
-          <button class="btn btn-soon" type="button" disabled aria-disabled="true">Coming Soon</button>
+          <span class="chip"><span class="dot"></span> {% translate "Coming Soon" %}</span>
+          <div class="card-title">{% translate "Style Chatbot" %}</div>
+          <p class="card-desc">{% translate "Ask anything about fashion, colour matching, and styling — and get instant advice." %}</p>
+          <button class="btn btn-soon" type="button" disabled aria-disabled="true">{% translate "Coming Soon" %}</button>
         </div>
       </div>
 

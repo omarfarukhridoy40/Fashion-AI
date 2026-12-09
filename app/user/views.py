@@ -8,6 +8,7 @@ from django.utils import timezone
 
 from .forms import UserLoginForm, UserRegistrationForm
 from skin.models import UserSkinProfile
+from django.utils.translation import gettext as _
 
 
 def _claim_anonymous_skin_profile(request, user):
@@ -62,7 +63,7 @@ def register(request):
             _claim_anonymous_skin_profile(request, user)
 
             messages.success(
-                request, "Account created successfully! Please log in."
+                request, _("Account created successfully! Please log in.")
             )
             return redirect("login")
         else:
@@ -88,10 +89,10 @@ def login_view(request):
             # anonymous row is then purged after 90 days.
             _claim_anonymous_skin_profile(request, user)
             login(request, user)
-            messages.success(request, "You have successfully logged in.")
+            messages.success(request, _("You have successfully logged in."))
             return redirect("dashboard")
         else:
-            messages.error(request, "Invalid username or password.")
+            messages.error(request, _("Invalid username or password."))
     else:
         form = UserLoginForm()
     return render(request, "accounts/login.html", {"form": form})

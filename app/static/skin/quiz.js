@@ -1,14 +1,17 @@
 // C-5 / ARC-3: the questionnaire steps, moved out of skin_form.html so it caches.
+// I18N-1: text through Django's JavaScript catalogue (/jsi18n/), English when it isn't loaded.
+const _ = window.gettext || (text => text);
+const _fmt = (text, values) => text.replace(/%\((\w+)\)s/g, (match, key) => values[key]);
 // Every step in the page, camera check first; a mode picks which ones run.
 const TOTAL = 13;
 const allSteps = Array.from(document.querySelectorAll('.step'));
 
 const stepMeta = [
-  {label:'Camera check'},
-  {label:'After wash'},   {label:'After hours'},  {label:'Texture'},
-  {label:'Concerns'},     {label:'Your words'},   {label:'Sensitivity'},
-  {label:'Age group'},    {label:'Routine'},       {label:'Dark marks'},
-  {label:'Sun exposure'}, {label:'Your goals'},   {label:'Pregnancy'},
+  {label:_('Camera check')},
+  {label:_('After wash')},   {label:_('After hours')},  {label:_('Texture')},
+  {label:_('Concerns')},     {label:_('Your words')},   {label:_('Sensitivity')},
+  {label:_('Age group')},    {label:_('Routine')},       {label:_('Dark marks')},
+  {label:_('Sun exposure')}, {label:_('Your goals')},   {label:_('Pregnancy')},
 ];
 
 // FC-1: camera + 3 questions asks after-wash feel, reactions and age, plus the optional pregnancy question.
@@ -45,7 +48,7 @@ function updateUI(){
   const total = steps.length;
   const pct = ((cur+1)/total)*100;
   document.getElementById('progFill').style.width = pct+'%';
-  document.getElementById('progLabel').textContent = `Step ${cur+1} of ${total}`;
+  document.getElementById('progLabel').textContent = _fmt(_('Step %(n)s of %(total)s'), {n: cur + 1, total: total});
   document.getElementById('progCount').textContent = stepMeta[allSteps.indexOf(steps[cur])].label;
   document.getElementById('backBtn').style.visibility = cur > 0 ? 'visible' : 'hidden';
 }
@@ -115,10 +118,10 @@ function next(){
   const errEl = document.getElementById('errMsg');
   if(!validate()){
     if(cameraStepActive()){
-      errEl.textContent = 'Take a photo first, or tap “Answer questions instead”.';
+      errEl.textContent = _('Take a photo first, or tap “Answer questions instead”.');
       document.getElementById('camSkip').focus();
     } else {
-      errEl.textContent = 'Please make a selection to continue.';
+      errEl.textContent = _('Please make a selection to continue.');
     }
     errEl.classList.add('show');
     return;
@@ -162,7 +165,7 @@ document.getElementById('form').addEventListener('submit', function(e){
   if(!document.getElementById('consent').checked){
     e.preventDefault();
     const errEl = document.getElementById('errMsg');
-    errEl.textContent = 'Please tick the consent box to see your result.';
+    errEl.textContent = _('Please tick the consent box to see your result.');
     errEl.classList.add('show');
   }
 });
@@ -191,7 +194,7 @@ function updateConcernState(){
         c.closest('.opt').style.opacity = '.35';
       }
     });
-    cHint.textContent = 'Great — we\'ll build a prevention routine based on your skin type.';
+    cHint.textContent = _('Great — we\'ll build a prevention routine based on your skin type.');
   } else if(count >= 3){
     // Max 3 reached — disable unselected
     cbs.forEach(c => {
@@ -202,7 +205,7 @@ function updateConcernState(){
     });
     // Disable the none option too
     if(cNone){ cNone.disabled = true; nonOpt.style.opacity = '.4'; }
-    cHint.textContent = 'Maximum 3 selected.';
+    cHint.textContent = _('Maximum 3 selected.');
   } else {
     // Reset all
     cbs.forEach(c => {

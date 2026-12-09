@@ -1,11 +1,12 @@
-{% load static %}
+{% load i18n %}{% load static %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ LANGUAGE_CODE|default:'en' }}">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   {% include 'partials/pwa_head.html' %}
-<title>{% block title %}Fashion AI – Your Personal Style Assistant{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/lang-switch.css' %}">
+<title>{% block title %}{% translate "Fashion AI – Your Personal Style Assistant" %}{% endblock %}</title>
 
   <!-- Google Fonts -->
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
@@ -24,20 +25,21 @@
       <a href="{% url 'home' %}" class="nav-logo">Fashion <span>AI</span></a>
 
       <ul class="nav-links">
-        <li><a href="{% url 'home' %}" class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}">Home</a></li>
-        <li><a href="{% url 'home' %}#how-it-works">How It Works</a></li>
+        <li><a href="{% url 'home' %}" class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}">{% translate "Home" %}</a></li>
+        <li><a href="{% url 'home' %}#how-it-works">{% translate "How It Works" %}</a></li>
         {% if user.is_authenticated %}
-          <li><a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">Dashboard</a></li>
+          <li><a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">{% translate "Dashboard" %}</a></li>
         {% endif %}
       </ul>
 
       <div class="nav-actions">
+        {% include 'partials/language_switch.html' %}
         {% if user.is_authenticated %}
-          <span style="font-size:0.85rem; color:var(--muted); font-weight:400;">Hi, {{ user.first_name }}</span>
-          <a href="{% url 'logout' %}" class="btn btn-ghost">Logout</a>
+          <span style="font-size:0.85rem; color:var(--muted); font-weight:400;">{% blocktranslate with name=user.first_name %}Hi, {{ name }}{% endblocktranslate %}</span>
+          <a href="{% url 'logout' %}" class="btn btn-ghost">{% translate "Logout" %}</a>
         {% else %}
-          <a href="{% url 'login' %}" class="btn btn-ghost">Login</a>
-          <a href="{% url 'register' %}" class="btn btn-primary">Create Account</a>
+          <a href="{% url 'login' %}" class="btn btn-ghost">{% translate "Login" %}</a>
+          <a href="{% url 'register' %}" class="btn btn-primary">{% translate "Create Account" %}</a>
         {% endif %}
       </div>
 
@@ -66,11 +68,11 @@
     <div class="container footer-inner">
       <a href="{% url 'home' %}" class="footer-logo">Fashion <span>AI</span></a>
       <ul class="footer-links">
-        <li><a href="#">About</a></li>
-        <li><a href="#">Privacy</a></li>
-        <li><a href="#">Contact</a></li>
+        <li><a href="#">{% translate "About" %}</a></li>
+        <li><a href="#">{% translate "Privacy" %}</a></li>
+        <li><a href="#">{% translate "Contact" %}</a></li>
       </ul>
-      <span class="footer-copy">© {% now "Y" %} Fashion AI. All rights reserved.</span>
+      <span class="footer-copy">© {% now "Y" %} {% translate "Fashion AI. All rights reserved." %}</span>
     </div>
   </footer>
 

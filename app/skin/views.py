@@ -16,6 +16,7 @@ from .routine import build_three_phase_plan
 from .db_access import get_ingredient_db
 from .models import Product, QuizStepCount, UserSkinProfile
 from .throttles import anonymous_save_allowed
+from django.utils.translation import gettext, gettext_lazy
 
 
 # Budget tiers ordered cheapest-first — the BD audience is budget-conscious, so we
@@ -201,13 +202,13 @@ QUESTIONNAIRE_VERSION = "2026-12"
 # version whenever the wording in skin_form.html changes.
 # S-12 (decision 8): "kept for 90 days" wording, 9 Dec 2026.
 CONSENT_VERSION = "2026-12-2"
-CONSENT_REQUIRED_MESSAGE = (
+CONSENT_REQUIRED_MESSAGE = gettext_lazy(
     "Please tick the box to agree that we may use your answers to suggest a routine. "
     "We need it before we can analyse your skin."
 )
 
 
-ANON_NOT_SAVED_NOTE = (
+ANON_NOT_SAVED_NOTE = gettext_lazy(
     "We showed your result but didn't save it, because many results were sent from your network recently. "
     "Sign in to keep your routine."
 )
@@ -421,7 +422,7 @@ def my_routine(request):
     profile = UserSkinProfile.objects.filter(linked_user=request.user).first()
     # S-11: answers saved before consent existed are not used until the user agrees.
     if profile is not None and not profile.has_consent:
-        messages.info(request, "Please agree to the use of your saved answers first.")
+        messages.info(request, gettext("Please agree to the use of your saved answers first."))
         return redirect("dashboard")
 
     result = _regenerate_result(profile)
@@ -506,7 +507,7 @@ def delete_my_data(request):
     """
     deleted, _ = UserSkinProfile.objects.filter(linked_user=request.user).delete()
     if deleted:
-        messages.success(request, "Your skin data has been deleted.")
+        messages.success(request, gettext("Your skin data has been deleted."))
     else:
-        messages.info(request, "There was no skin data to delete.")
+        messages.info(request, gettext("There was no skin data to delete."))
     return redirect("dashboard")

@@ -14,15 +14,32 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
+import hashlib
+
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
+from django.views.decorators.cache import cache_page
+from django.views.i18n import JavaScriptCatalog
 
 from . import views
 
+
+def _catalogue_version():
+    """I18N-1: the JS catalogue is cached per language (the cache key includes it); a new .mo gives a new key."""
+    path = settings.BASE_DIR / "locale" / "bn" / "LC_MESSAGES" / "djangojs.mo"
+    try:
+        return hashlib.sha256(path.read_bytes()).hexdigest()[:12]
+    except OSError:
+        return "none"
+
+
 urlpatterns = [
     path("admin/", admin.site.urls),
+    # I18N-1: the language switch (POST, sets the cookie) and the JS catalogue for quiz.js/capture.js.
+    path("i18n/", include("django.conf.urls.i18n")),
+    path("jsi18n/", cache_page(3600, key_prefix=f"jsi18n-{_catalogue_version()}")(JavaScriptCatalog.as_view()), name="javascript-catalog"),
     path("", views.home, name="home"),
     path("healthz", views.healthz, name="healthz"),
     # ARC-3: PWA service worker (root scope).

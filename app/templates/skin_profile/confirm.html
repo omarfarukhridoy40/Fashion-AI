@@ -1,57 +1,59 @@
-{% load static %}
+{% load i18n %}{% load static %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ LANGUAGE_CODE|default:'en' }}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 {% include 'partials/pwa_head.html' %}
-<title>Confirm Your Skin Profile</title>
+<link rel="stylesheet" href="{% static 'css/lang-switch.css' %}">
+<title>{% translate "Confirm Your Skin Profile" %}</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{% static 'css/skin-confirm.css' %}">
 </head>
 <body>
 <div class="wrap">
+  <div class="lang-switch-bar">{% include 'partials/language_switch.html' %}</div>
 
   <div class="hdr">
-    <div class="hdr-tag">Review Before We Continue</div>
-    <h1>Here's What We Found</h1>
-    <p>Read through what your answers revealed about your skin.<br>Confirm if it sounds right — or go back and correct anything.</p>
+    <div class="hdr-tag">{% translate "Review Before We Continue" %}</div>
+    <h1>{% translate "Here's What We Found" %}</h1>
+    <p>{% translate "Read through what your answers revealed about your skin.<br>Confirm if it sounds right — or go back and correct anything." %}</p>
   </div>
 
   <!-- SA-2: confidence score (missing answers, contradictions). The face scan
        route doesn't exist yet, so the suggestion is text only (no link). -->
   {% if confidence %}
   <div class="card" data-testid="confidence-score"{% if confidence.level != "high" %} style="background:#FEF3E2;border:1.5px solid #F0C060"{% endif %}>
-    <div class="card-label">How confident is this result?</div>
-    <div style="font-size:15px;font-weight:600">{{ confidence.score }}/100 &middot; {% if confidence.level == "high" %}High{% elif confidence.level == "moderate" %}Moderate{% else %}Low{% endif %} confidence</div>
+    <div class="card-label">{% translate "How confident is this result?" %}</div>
+    <div style="font-size:15px;font-weight:600">{{ confidence.score }}{% translate "/100 &middot;" %} {% if confidence.level == "high" %}{% translate "High" %}{% elif confidence.level == "moderate" %}{% translate "Moderate" %}{% else %}{% translate "Low" %}{% endif %} {% translate "confidence" %}</div>
     {% for reason in confidence.reasons %}<div style="font-size:13px;color:var(--muted)">{{ reason }}</div>{% endfor %}
-    {% if confidence.suggest_face_scan %}<div style="font-size:13px;margin-top:6px" data-testid="face-scan-hint">Improve accuracy: add a face scan.</div>{% endif %}
+    {% if confidence.suggest_face_scan %}<div style="font-size:13px;margin-top:6px" data-testid="face-scan-hint">{% translate "Improve accuracy: add a face scan." %}</div>{% endif %}
   </div>
   {% endif %}
 
   <!-- Skin Story -->
   <div class="card story-card">
-    <div class="card-label">Your Skin Story</div>
+    <div class="card-label">{% translate "Your Skin Story" %}</div>
     <div class="story-text">{{ skin_story }}</div>
   </div>
 
   <!-- Skin Type -->
   <div class="card">
-    <div class="card-label">Detected Skin Type</div>
+    <div class="card-label">{% translate "Detected Skin Type" %}</div>
     <div class="type-value">{{ skin_type }}</div>
     <div class="type-desc">
-      {% if skin_type == "Oily" %}Consistent sebum overproduction — throughout the day, beyond the T-zone.
-      {% elif skin_type == "Dry" %}Below-average natural oil production with barrier weakness signals.
-      {% elif skin_type == "Combination" %}T-zone oily, cheeks normal or dry — the most common BD skin type.
-      {% elif skin_type == "Normal" %}Balanced: comfortable after washing, no shine or flaking. Less common in Bangladesh's humid climate.
-      {% else %}Relatively balanced — rare in Bangladesh's climate.{% endif %}
+      {% if skin_type == "Oily" %}{% translate "Consistent sebum overproduction — throughout the day, beyond the T-zone." %}
+      {% elif skin_type == "Dry" %}{% translate "Below-average natural oil production with barrier weakness signals." %}
+      {% elif skin_type == "Combination" %}{% translate "T-zone oily, cheeks normal or dry — the most common BD skin type." %}
+      {% elif skin_type == "Normal" %}{% translate "Balanced: comfortable after washing, no shine or flaking. Less common in Bangladesh's humid climate." %}
+      {% else %}{% translate "Relatively balanced — rare in Bangladesh's climate." %}{% endif %}
     </div>
   </div>
 
   <!-- Skin States -->
   {% if skin_states %}
   <div class="card">
-    <div class="card-label">Detected Skin States (Overlay Conditions)</div>
+    <div class="card-label">{% translate "Detected Skin States (Overlay Conditions)" %}</div>
     <div class="states-list">
       {% for state in skin_states %}
         <div class="state-tag">⚡ {{ state.state }}</div>
@@ -66,7 +68,7 @@
   <!-- Top Concerns -->
   {% if top_concerns %}
   <div class="card">
-    <div class="card-label">Detected Top Concerns</div>
+    <div class="card-label">{% translate "Detected Top Concerns" %}</div>
     <div class="concerns-row">
       {% for c in top_concerns %}
         <div class="c-tag">{{ c|title|cut:"_" }}</div>
@@ -83,10 +85,10 @@
   <!-- Plain Text Signals -->
   {% if plain_text_signals %}
   <div class="card">
-    <div class="card-label">Detected from Your Description</div>
+    <div class="card-label">{% translate "Detected from Your Description" %}</div>
     <div class="signal-row">
       {% for concern, count in plain_text_signals.items %}
-        <div class="sig-tag">{{ concern|cut:"_" }} ({{ count }} mention{% if count > 1 %}s{% endif %})</div>
+        <div class="sig-tag">{{ concern|cut:"_" }} ({% blocktranslate count counter=count %}{{ counter }} mention{% plural %}{{ counter }} mentions{% endblocktranslate %})</div>
       {% endfor %}
     </div>
   </div>
@@ -95,7 +97,7 @@
   <!-- Issues / Corrections -->
   {% if issues %}
   <div class="card issue-card">
-    <div class="card-label">Auto-Corrections & Notes</div>
+    <div class="card-label">{% translate "Auto-Corrections & Notes" %}</div>
     <ul class="issue-list">
       {% for issue in issues %}
         <li>{{ issue }}</li>
@@ -107,7 +109,7 @@
   <!-- Reasoning Trace -->
   {% if reasoning %}
   <div class="card">
-    <div class="card-label">Why These Results — Signal Trace</div>
+    <div class="card-label">{% translate "Why These Results — Signal Trace" %}</div>
     <ul class="reason-list">
       {% for r in reasoning %}
         <li>{{ r }}</li>
@@ -119,27 +121,27 @@
   <!-- FC-4: what the camera check saw, and where it disagrees with the answers -->
   {% if camera.used %}
   <div class="card" data-testid="camera-readings">
-    <div class="card-label">Your camera check</div>
+    <div class="card-label">{% translate "Your camera check" %}</div>
     <div style="font-size:14px;line-height:1.7">
       {% for signal, band in camera.bands.items %}
-        {% if signal == "oiliness" %}Shine{% elif signal == "redness" %}Redness{% elif signal == "dark_circles" %}Under-eye darkness{% else %}Uneven tone{% endif %}:
-        {% if band == "none" %}not picked up{% elif band == "mild" %}a little{% else %}more{% endif %}{% if not forloop.last %} &middot; {% endif %}
+        {% if signal == "oiliness" %}{% translate "Shine" %}{% elif signal == "redness" %}{% translate "Redness" %}{% elif signal == "dark_circles" %}{% translate "Under-eye darkness" %}{% else %}{% translate "Uneven tone" %}{% endif %}:
+        {% if band == "none" %}{% translate "not picked up" %}{% elif band == "mild" %}{% translate "a little" %}{% else %}{% translate "more" %}{% endif %}{% if not forloop.last %} {% translate "&middot;" %} {% endif %}
       {% endfor %}
     </div>
-    {% if camera.after_hours_from_camera %}<div style="font-size:13px;color:var(--muted);margin-top:6px">We used the shine in your photo instead of asking how your skin looks after a few hours.</div>{% endif %}
-    <div style="font-size:12px;color:var(--muted);margin-top:6px">Rough readings from one photo, not a diagnosis. Redness can be hard for a camera to pick up on medium and deeper skin tones, so if products make your skin red, sting or burn, say so in the questions: your answer counts more than the photo.</div>
+    {% if camera.after_hours_from_camera %}<div style="font-size:13px;color:var(--muted);margin-top:6px">{% translate "We used the shine in your photo instead of asking how your skin looks after a few hours." %}</div>{% endif %}
+    <div style="font-size:12px;color:var(--muted);margin-top:6px">{% translate "Rough readings from one photo, not a diagnosis. Redness can be hard for a camera to pick up on medium and deeper skin tones, so if products make your skin red, sting or burn, say so in the questions: your answer counts more than the photo." %}</div>
   </div>
   {% endif %}
 
   {% if camera.disagreements %}
   <div class="card" data-testid="camera-disagreements" style="background:#FEF3E2;border:1.5px solid #F0C060">
-    <div class="card-label">Your photo and your answers</div>
+    <div class="card-label">{% translate "Your photo and your answers" %}</div>
     {% for d in camera.disagreements %}
     <div style="margin:10px 0" data-testid="camera-disagreement">
-      <div style="font-size:15px;font-weight:500">{{ d.message }} Keep or change?</div>
-      {% if d.signal == "oiliness" %}<div style="font-size:12px;color:var(--muted);margin-top:4px">Shine can also come from moisturiser, sunscreen, sweat or a bright lamp.</div>{% endif %}
+      <div style="font-size:15px;font-weight:500">{{ d.message }} {% translate "Keep or change?" %}</div>
+      {% if d.signal == "oiliness" %}<div style="font-size:12px;color:var(--muted);margin-top:4px">{% translate "Shine can also come from moisturiser, sunscreen, sweat or a bright lamp." %}</div>{% endif %}
       <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px">
-        <span style="font-size:13px;color:var(--muted)">To keep your answer, just carry on below.</span>
+        <span style="font-size:13px;color:var(--muted)">{% translate "To keep your answer, just carry on below." %}</span>
         {% if d.field %}
         <form method="POST" action="{% url 'skin_form' %}">
           {% csrf_token %}
@@ -149,7 +151,7 @@
             {% endif %}
           {% endfor %}
           <input type="hidden" name="{{ d.field }}" value="{{ d.suggested }}">
-          <button type="submit" class="btn-correct">Use what the photo shows</button>
+          <button type="submit" class="btn-correct">{% translate "Use what the photo shows" %}</button>
         </form>
         {% elif d.signal == "redness" %}
         {# Redness has no single answer to swap: keep every answer and the photo bands, mark a mild reaction. #}
@@ -161,7 +163,7 @@
             {% endif %}
           {% endfor %}
           <input type="hidden" name="reaction" value="slight">
-          <button type="submit" class="btn-correct">My skin does react a little</button>
+          <button type="submit" class="btn-correct">{% translate "My skin does react a little" %}</button>
         </form>
         {% endif %}
       </div>
@@ -172,9 +174,9 @@
 
   <!-- Agreement CTA -->
   <div class="card agree-card">
-    <div class="card-label">Your Decision</div>
-    <div class="agree-title">Does this sound like your skin?</div>
-    <div class="agree-sub">If yes, we'll generate your personalized routine and ingredient plan.<br>If something is off, go back and adjust your answers.</div>
+    <div class="card-label">{% translate "Your Decision" %}</div>
+    <div class="agree-title">{% translate "Does this sound like your skin?" %}</div>
+    <div class="agree-sub">{% translate "If yes, we'll generate your personalized routine and ingredient plan.<br>If something is off, go back and adjust your answers." %}</div>
     <div class="agree-actions">
       <form method="POST" action="{% url 'confirm_result' %}">
         {% csrf_token %}
@@ -191,16 +193,16 @@
           {% endif %}
         {% endfor %}
         <input type="hidden" name="confirmed" value="true">
-        <button type="submit" class="btn-agree">Yes — Show My Routine ✦</button>
+        <button type="submit" class="btn-agree">{% translate "Yes — Show My Routine ✦" %}</button>
       </form>
       <a href="{% url 'skin_form' %}">
-        <button type="button" class="btn-correct">← Correct Something</button>
+        <button type="button" class="btn-correct">{% translate "← Correct Something" %}</button>
       </a>
     </div>
   </div>
 
 </div>
-<p data-testid="not-medical-advice" style="max-width:680px;margin:0 auto 32px;padding:0 20px;font-size:12px;color:#8a7f7a;text-align:center">Fashion AI gives skincare suggestions, not medical advice. It doesn't diagnose skin conditions; for anything that worries you, see a doctor.</p>
+<p data-testid="not-medical-advice" style="max-width:680px;margin:0 auto 32px;padding:0 20px;font-size:12px;color:#8a7f7a;text-align:center">{% translate "Fashion AI gives skincare suggestions, not medical advice. It doesn't diagnose skin conditions; for anything that worries you, see a doctor." %}</p>
 <script src="{% static 'js/site.js' %}" defer></script>
 </body>
 </html>

@@ -14,6 +14,7 @@ from rest_framework import serializers
 
 from skin.goals import get_goal_choices
 from skin.logic import CAMERA_BANDS, CAMERA_STAND_IN_BANDS, PLAIN_TEXT_MAX_CHARS
+from django.utils.translation import gettext as _
 
 # CAM-1: every question accepts "unsure" ("Not sure"), counted as skipped.
 QUIZ_CHOICES = {
@@ -72,12 +73,12 @@ class AnalyzeRequestSerializer(serializers.Serializer):
         # after-hours answer; with no shine the question must be answered.
         if not attrs.get("after_hours") and attrs.get("camera_oiliness") not in CAMERA_STAND_IN_BANDS:
             raise serializers.ValidationError(
-                {"after_hours": ["This field is required unless camera_oiliness is mild or marked."]})
+                {"after_hours": [_("This field is required unless camera_oiliness is mild or marked.")]})
         return attrs
 
     def validate_consent(self, value):
         if value is not True:
-            raise serializers.ValidationError("Consent is required before we can analyse your skin.")
+            raise serializers.ValidationError(_("Consent is required before we can analyse your skin."))
         return value
 
     def validate_concerns(self, value):
@@ -89,7 +90,7 @@ class AnalyzeRequestSerializer(serializers.Serializer):
         known = {choice["key"] for choice in get_goal_choices()}
         unknown = [goal for goal in value if goal not in known]
         if unknown:
-            raise serializers.ValidationError(f"Unknown goal(s): {', '.join(unknown[:5])}.")
+            raise serializers.ValidationError(_("Unknown goal(s): %(goals)s.") % {"goals": ", ".join(unknown[:5])})
         return value
 
 

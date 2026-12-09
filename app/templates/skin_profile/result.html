@@ -1,42 +1,44 @@
-{% load static %}
+{% load i18n %}{% load static %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ LANGUAGE_CODE|default:'en' }}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 {% include 'partials/pwa_head.html' %}
-<title>Your Skin Results</title>
+<link rel="stylesheet" href="{% static 'css/lang-switch.css' %}">
+<title>{% translate "Your Skin Results" %}</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{% static 'css/skin-result.css' %}">
 </head>
 <body>
 <div class="wrap">
+  <div class="lang-switch-bar">{% include 'partials/language_switch.html' %}</div>
 
   <div class="hdr">
-    <div class="hdr-tag">Analysis Complete</div>
-    <h1>Your Skin Profile</h1>
-    <p>Personalized analysis based on your answers and behavioral signals</p>
+    <div class="hdr-tag">{% translate "Analysis Complete" %}</div>
+    <h1>{% translate "Your Skin Profile" %}</h1>
+    <p>{% translate "Personalized analysis based on your answers and behavioral signals" %}</p>
   </div>
 
   {% if not_saved_note %}<div class="card" role="status" data-testid="not-saved-note" style="font-size:13px">{{ not_saved_note }}</div>{% endif %}
 
   <!-- ═══ SKIN STORY ═══ -->
   <div class="card story-card">
-    <div class="card-label">Your Skin Story</div>
+    <div class="card-label">{% translate "Your Skin Story" %}</div>
     <div class="story-text">{{ skin_story }}</div>
   </div>
 
   <!-- ═══ SKIN TYPE ═══ -->
   <div class="card type-hero">
     <div>
-      <div class="card-label">Skin Type</div>
+      <div class="card-label">{% translate "Skin Type" %}</div>
       <div class="type-val">{{ skin_type }}</div>
       <div class="type-desc">
-        {% if skin_type == "Oily" %}Consistent sebum overproduction throughout the day. Focus: regulation without stripping.
-        {% elif skin_type == "Dry" %}Below-average natural oil, barrier weakness. Focus: hydration and lipid repair.
-        {% elif skin_type == "Combination" %}T-zone oily, cheeks balanced or dry. Focus: zone-appropriate balance.
-        {% elif skin_type == "Normal" %}Balanced oil and moisture, no flaking. Focus: protection (SPF) and maintenance.
-        {% else %}Relatively balanced. Focus: maintenance and targeted concerns.{% endif %}
+        {% if skin_type == "Oily" %}{% translate "Consistent sebum overproduction throughout the day. Focus: regulation without stripping." %}
+        {% elif skin_type == "Dry" %}{% translate "Below-average natural oil, barrier weakness. Focus: hydration and lipid repair." %}
+        {% elif skin_type == "Combination" %}{% translate "T-zone oily, cheeks balanced or dry. Focus: zone-appropriate balance." %}
+        {% elif skin_type == "Normal" %}{% translate "Balanced oil and moisture, no flaking. Focus: protection (SPF) and maintenance." %}
+        {% else %}{% translate "Relatively balanced. Focus: maintenance and targeted concerns." %}{% endif %}
       </div>
     </div>
     <div class="type-emoji">
@@ -47,7 +49,7 @@
   <!-- ═══ SKIN STATES ═══ -->
   {% if skin_states %}
   <div class="card">
-    <div class="card-label">Active Skin States</div>
+    <div class="card-label">{% translate "Active Skin States" %}</div>
     <div class="states-wrap">
       {% for state in skin_states %}
         <div class="state-tag">⚡ {{ state.state }}</div>
@@ -62,7 +64,7 @@
   <!-- ═══ TOP CONCERNS ═══ -->
   {% if top_concerns %}
   <div class="card">
-    <div class="card-label">Your Top Concerns</div>
+    <div class="card-label">{% translate "Your Top Concerns" %}</div>
     <div class="concern-tags">
       {% for c in top_concerns %}
         <div class="c-tag">{{ c|title|cut:"_" }}</div>
@@ -74,7 +76,7 @@
   <!-- ═══ ISSUES / CORRECTIONS ═══ -->
   {% if issues %}
   <div class="card issue-card">
-    <div class="card-label">Auto-Corrections Applied</div>
+    <div class="card-label">{% translate "Auto-Corrections Applied" %}</div>
     <ul class="issue-list">
       {% for issue in issues %}
         <li>{{ issue }}</li>
@@ -87,10 +89,10 @@
        route doesn't exist yet, so the suggestion is text only (no link). -->
   {% if confidence %}
   <div class="card" data-testid="confidence-score"{% if confidence.level != "high" %} style="background:#FEF3E2;border:1.5px solid #F0C060"{% endif %}>
-    <div class="card-label">How confident is this result?</div>
-    <div style="font-size:15px;font-weight:600">{{ confidence.score }}/100 &middot; {% if confidence.level == "high" %}High{% elif confidence.level == "moderate" %}Moderate{% else %}Low{% endif %} confidence</div>
+    <div class="card-label">{% translate "How confident is this result?" %}</div>
+    <div style="font-size:15px;font-weight:600">{{ confidence.score }}{% translate "/100 &middot;" %} {% if confidence.level == "high" %}{% translate "High" %}{% elif confidence.level == "moderate" %}{% translate "Moderate" %}{% else %}{% translate "Low" %}{% endif %} {% translate "confidence" %}</div>
     {% for reason in confidence.reasons %}<div style="font-size:13px;color:var(--muted)">{{ reason }}</div>{% endfor %}
-    {% if confidence.suggest_face_scan %}<div style="font-size:13px;margin-top:6px" data-testid="face-scan-hint">Improve accuracy: add a face scan.</div>{% endif %}
+    {% if confidence.suggest_face_scan %}<div style="font-size:13px;margin-top:6px" data-testid="face-scan-hint">{% translate "Improve accuracy: add a face scan." %}</div>{% endif %}
   </div>
   {% endif %}
 
@@ -98,10 +100,10 @@
   {% if red_flag %}
   <!-- E-2 (D-2): red-flag keywords route the user to a dermatologist -->
   <div class="conflict-banner" data-testid="red-flag-banner" role="alert">
-    <div class="conflict-title">Please see a dermatologist</div>
+    <div class="conflict-title">{% translate "Please see a dermatologist" %}</div>
     <div class="conflict-text">{{ red_flag.intro }}</div>
     <ul class="conflict-text">{% for line in red_flag.advice %}<li>{{ line }}</li>{% endfor %}</ul>
-    {% if book_dermatologist_url %}<a class="btn" href="{{ book_dermatologist_url }}">Book a dermatologist</a>{% endif %}
+    {% if book_dermatologist_url %}<a class="btn" href="{{ book_dermatologist_url }}">{% translate "Book a dermatologist" %}</a>{% endif %}
   </div>
   {% endif %}
 
@@ -112,20 +114,20 @@
 
   {% if phased_reason == "barrier_state" %}
   <div class="conflict-banner">
-    <div class="conflict-title">Your skin needs a phased approach</div>
-    <div class="conflict-text">Your skin barrier needs repair first — actives on irritated skin make things worse, not better. We've built a 3-phase plan that heals the barrier before introducing anything stronger. Follow each phase fully before moving to the next.</div>
+    <div class="conflict-title">{% translate "Your skin needs a phased approach" %}</div>
+    <div class="conflict-text">{% translate "Your skin barrier needs repair first — actives on irritated skin make things worse, not better. We've built a 3-phase plan that heals the barrier before introducing anything stronger. Follow each phase fully before moving to the next." %}</div>
   </div>
   {% elif phased_reason == "concern_conflict" %}
   <div class="conflict-banner">
-    <div class="conflict-title">Your skin needs a phased approach</div>
-    <div class="conflict-text">Your concerns conflict at the ingredient level — rushing actives will make things worse, not better. We've built a 3-phase plan that introduces ingredients in the correct order. Follow each phase fully before moving to the next.</div>
+    <div class="conflict-title">{% translate "Your skin needs a phased approach" %}</div>
+    <div class="conflict-text">{% translate "Your concerns conflict at the ingredient level — rushing actives will make things worse, not better. We've built a 3-phase plan that introduces ingredients in the correct order. Follow each phase fully before moving to the next." %}</div>
   </div>
   {% endif %}
 
   <!-- ═══ ROUTINE — PHASED ═══ -->
   {% if recommendation.mode == "phased" %}
   <div class="card">
-    <div class="card-label">Your Phased Skincare Routine</div>
+    <div class="card-label">{% translate "Your Phased Skincare Routine" %}</div>
     {% for phase in recommendation.phases %}
     <div class="phase-card phase-{{ phase.number }}">
       <div class="phase-hdr">
@@ -135,7 +137,7 @@
       <div class="phase-focus">{{ phase.focus }}</div>
       <div class="routine-cols">
         <div>
-          <div class="col-label">☀ Morning</div>
+          <div class="col-label">{% translate "☀ Morning" %}</div>
           <ul class="steps-list">
             {% for step in phase.morning %}
             <li class="step-row">
@@ -150,7 +152,7 @@
           </ul>
         </div>
         <div>
-          <div class="col-label">🌙 Night</div>
+          <div class="col-label">{% translate "🌙 Night" %}</div>
           <ul class="steps-list">
             {% for step in phase.night %}
             <li class="step-row">
@@ -171,9 +173,9 @@
         <div style="background:#DBEAFE;border-radius:10px;padding:10px 14px;font-size:13px;color:#1E40AF;line-height:1.5;margin-top:12px" data-testid="sequencing-note">📋 {{ three_phase_plan.phase2.sequencing_note }}</div>
         {% endif %}
         {% if phase.number == 1 and three_phase_plan.phase1.what_to_expect %}
-        <div class="phase-focus" style="margin-top:10px"><strong>What to expect:</strong> {{ three_phase_plan.phase1.what_to_expect }}</div>
+        <div class="phase-focus" style="margin-top:10px">{% translate "<strong>What to expect:</strong>" %} {{ three_phase_plan.phase1.what_to_expect }}</div>
         {% elif phase.number == 2 and three_phase_plan.phase2.what_to_expect %}
-        <div class="phase-focus" style="margin-top:10px"><strong>What to expect:</strong> {{ three_phase_plan.phase2.what_to_expect }}</div>
+        <div class="phase-focus" style="margin-top:10px">{% translate "<strong>What to expect:</strong>" %} {{ three_phase_plan.phase2.what_to_expect }}</div>
         {% endif %}
       {% endif %}
     </div>
@@ -191,10 +193,10 @@
   <!-- ═══ ROUTINE — STANDARD ═══ -->
   {% elif recommendation.mode == "standard" %}
   <div class="card">
-    <div class="card-label">Your Daily Routine</div>
+    <div class="card-label">{% translate "Your Daily Routine" %}</div>
 
     <div class="routine-section">
-      <div class="routine-title">☀ Morning Routine</div>
+      <div class="routine-title">{% translate "☀ Morning Routine" %}</div>
       <ul class="steps-list">
         {% for step in recommendation.morning %}
         <li class="step-row">
@@ -210,7 +212,7 @@
     </div>
 
     <div class="routine-section">
-      <div class="routine-title">🌙 Night Routine</div>
+      <div class="routine-title">{% translate "🌙 Night Routine" %}</div>
       <ul class="steps-list">
         {% for step in recommendation.night %}
         <li class="step-row">
@@ -239,7 +241,7 @@
   <!-- ═══ INGREDIENT INTELLIGENCE ═══ -->
   {% if recommendation.mode == "standard" and recommendation.ingredients_used %}
   <div class="card">
-    <div class="card-label">Why Each Ingredient Was Chosen</div>
+    <div class="card-label">{% translate "Why Each Ingredient Was Chosen" %}</div>
     <div class="ing-list">
       {% for ing in recommendation.ingredients_used %}
       <div class="ing-item">
@@ -258,11 +260,11 @@
   {% if recommendation.mode == "phased" %}
   <!-- E-5: each phase's heroes come from the engine (phase.hero_ingredients, built from its own steps) -->
   <div class="card">
-    <div class="card-label">Hero Ingredients Across All Phases</div>
+    <div class="card-label">{% translate "Hero Ingredients Across All Phases" %}</div>
     <div class="ing-list" data-testid="phased-heroes">
       {% for phase in recommendation.phases %}{% if phase.hero_ingredients %}
       <div class="ing-item">
-        <div class="ing-badge">Ph {{ phase.number }}</div>
+        <div class="ing-badge">{% blocktranslate with number=phase.number %}Ph {{ number }}{% endblocktranslate %}</div>
         <div class="ing-info">
           <div class="ing-label">{{ phase.hero_ingredients|join:" · " }}</div>
           <div class="ing-why">{{ phase.hero_why }}</div>
@@ -277,8 +279,8 @@
   <!-- ═══ PRODUCT RECOMMENDATIONS ═══ -->
   {% if product_matches %}
   <div class="card">
-    <div class="card-label">Recommended Products</div>
-    <div style="font-size:13px;color:var(--muted);margin-bottom:16px;line-height:1.5">Curated picks for the ingredients in your routine. We only show products we have — nothing is auto-generated.</div>
+    <div class="card-label">{% translate "Recommended Products" %}</div>
+    <div style="font-size:13px;color:var(--muted);margin-bottom:16px;line-height:1.5">{% translate "Curated picks for the ingredients in your routine. We only show products we have — nothing is auto-generated." %}</div>
     {% for group in product_matches %}
     <div class="product-group">
       <div class="product-group-head">{{ group.ingredient_label }}</div>
@@ -290,7 +292,7 @@
         </div>
         {% if product.note %}<div class="product-note">{{ product.note }}</div>{% endif %}
         {% if product.buy_link %}
-        <a class="product-link" href="{{ product.buy_link }}" target="_blank" rel="noopener noreferrer sponsored">View Product →</a>
+        <a class="product-link" href="{{ product.buy_link }}" target="_blank" rel="noopener noreferrer sponsored">{% translate "View Product →" %}</a>
         {% endif %}
       </div>
       {% endfor %}
@@ -302,7 +304,7 @@
   <!-- ═══ DULLNESS CAUSES ═══ -->
   {% if dullness_causes %}
   <div class="card">
-    <div class="card-label">Why Your Skin Looks Dull</div>
+    <div class="card-label">{% translate "Why Your Skin Looks Dull" %}</div>
     <div class="cause-list">
       {% for cause in dullness_causes %}
         <div class="cause-tag">{{ cause.label }}</div>
@@ -314,7 +316,7 @@
   <!-- ═══ AVOID LIST ═══ -->
   {% if recommendation.avoid %}
   <div class="card">
-    <div class="card-label">Ingredients to Avoid</div>
+    <div class="card-label">{% translate "Ingredients to Avoid" %}</div>
     <div class="avoid-tags">
       {% for item in recommendation.avoid %}
         <div class="avoid-tag">✕ {{ item }}</div>
@@ -326,11 +328,11 @@
   <!-- ═══ TIMELINE ═══ -->
   {% if timeline %}
   <div class="card timeline-card">
-    <div class="card-label">What to Expect</div>
-    <div class="timeline-weeks">{{ timeline.weeks }} weeks <span>for first results</span></div>
+    <div class="card-label">{% translate "What to Expect" %}</div>
+    <div class="timeline-weeks">{{ timeline.weeks }} {% translate "weeks" %} <span>{% translate "for first results" %}</span></div>
     <div class="timeline-msg">{{ timeline.popup }}</div>
     {% if timeline.purge_warning %}
-    <div class="purge-warn">⚠ Purge warning: Your skin may look slightly worse in weeks 1–2. This is the active accelerating cell turnover and clearing congestion. It is normal. Do not stop.</div>
+    <div class="purge-warn">{% translate "⚠ Purge warning: Your skin may look slightly worse in weeks 1–2. This is the active accelerating cell turnover and clearing congestion. It is normal. Do not stop." %}</div>
     {% endif %}
   </div>
   {% endif %}
@@ -338,7 +340,7 @@
   <!-- ═══ NEXT GOAL ═══ -->
   {% if next_goal %}
   <div class="card goal-card">
-    <div class="card-label">Your Next Goal</div>
+    <div class="card-label">{% translate "Your Next Goal" %}</div>
     <div class="goal-text">{{ next_goal }}</div>
   </div>
   {% endif %}
@@ -349,7 +351,7 @@
   <!-- Popup warning (phased plans only: a standard routine has no phases to follow) -->
   {% if recommendation.mode == "phased" %}
   <div style="background:#FFF3CD;border:1.5px solid #FFC107;border-radius:14px;padding:18px 22px;margin-bottom:14px">
-    <div style="font-family:'Playfair Display',serif;font-size:17px;color:#856404;margin-bottom:6px">⚠ Follow the phases in order</div>
+    <div style="font-family:'Playfair Display',serif;font-size:17px;color:#856404;margin-bottom:6px">{% translate "⚠ Follow the phases in order" %}</div>
     <div style="font-size:13px;color:#664D03;line-height:1.6">{{ three_phase_plan.popup_warning }}</div>
   </div>
   {% endif %}
@@ -363,9 +365,9 @@
     <div class="card-label" style="color:#1E6B3A">{{ three_phase_plan.phase1.label }}</div>
     <div style="font-size:12px;font-weight:600;color:#5C7A5E;margin-bottom:10px;background:rgba(255,255,255,.6);display:inline-block;padding:3px 10px;border-radius:10px">{{ three_phase_plan.phase1.duration }}</div>
     <div style="font-size:14px;color:#1A3D1A;line-height:1.7;margin-bottom:18px;font-style:italic">{{ three_phase_plan.phase1.intro }}</div>
-    <div style="font-size:13px;line-height:1.5;margin-bottom:6px" data-testid="steps-pointer">Your steps are in <strong>Your Daily Routine</strong> above.</div>
+    <div style="font-size:13px;line-height:1.5;margin-bottom:6px" data-testid="steps-pointer">{% translate "Your steps are in <strong>Your Daily Routine</strong> above." %}</div>
     <div style="margin-top:14px;padding:12px;background:rgba(255,255,255,.5);border-radius:10px;font-size:13px;color:#2D5A2D;line-height:1.5">
-      <strong>What to expect:</strong> {{ three_phase_plan.phase1.what_to_expect }}
+      {% translate "<strong>What to expect:</strong>" %} {{ three_phase_plan.phase1.what_to_expect }}
     </div>
   </div>
 
@@ -378,9 +380,9 @@
     <div style="background:#DBEAFE;border-radius:10px;padding:10px 14px;font-size:13px;color:#1E40AF;line-height:1.5;margin-bottom:16px">
       📋 {{ three_phase_plan.phase2.sequencing_note }}
     </div>
-    <div style="font-size:13px;line-height:1.5;margin-bottom:6px" data-testid="steps-pointer">Your steps are in <strong>Your Daily Routine</strong> above.</div>
+    <div style="font-size:13px;line-height:1.5;margin-bottom:6px" data-testid="steps-pointer">{% translate "Your steps are in <strong>Your Daily Routine</strong> above." %}</div>
     <div style="margin-top:14px;padding:12px;background:rgba(255,255,255,.5);border-radius:10px;font-size:13px;color:#1E3A5F;line-height:1.5">
-      <strong>What to expect:</strong> {{ three_phase_plan.phase2.what_to_expect }}
+      {% translate "<strong>What to expect:</strong>" %} {{ three_phase_plan.phase2.what_to_expect }}
     </div>
   </div>
 
@@ -398,16 +400,16 @@
         <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
           <div style="font-size:13px;font-weight:700;color:#4A1A6B">✦ {{ goal_item.goal_label }}</div>
           {% if goal_item.is_blocked %}
-          <div style="background:#FEF3E2;border:1px solid #F0C060;border-radius:20px;padding:2px 10px;font-size:11px;color:#856404;font-weight:600">Awaiting Phase 2</div>
+          <div style="background:#FEF3E2;border:1px solid #F0C060;border-radius:20px;padding:2px 10px;font-size:11px;color:#856404;font-weight:600">{% translate "Awaiting Phase 2" %}</div>
           {% else %}
-          <div style="background:#E8F5EE;border:1px solid #A0C0A2;border-radius:20px;padding:2px 10px;font-size:11px;color:#1E6B3A;font-weight:600">Active in Phase 3</div>
+          <div style="background:#E8F5EE;border:1px solid #A0C0A2;border-radius:20px;padding:2px 10px;font-size:11px;color:#1E6B3A;font-weight:600">{% translate "Active in Phase 3" %}</div>
           {% endif %}
         </div>
         {% if goal_item.blocking_reason %}
         <div style="font-size:13px;color:#856404;line-height:1.5;margin-bottom:8px;background:#FEF9EC;padding:8px 10px;border-radius:8px">{{ goal_item.blocking_reason }}</div>
         {% endif %}
         <div style="font-size:13px;color:#3A1A5A;line-height:1.5;margin-bottom:8px">{{ goal_item.roadmap_text }}</div>
-        <div style="font-size:12px;color:#6B2D8B;font-weight:600;margin-bottom:4px">Phase 3 ingredients for this goal:</div>
+        <div style="font-size:12px;color:#6B2D8B;font-weight:600;margin-bottom:4px">{% translate "Phase 3 ingredients for this goal:" %}</div>
         <div style="display:flex;flex-wrap:wrap;gap:6px">
           {% for ing in goal_item.phase3_ingredients %}
           <div style="background:#F4EEF9;border:1px solid #C5A8E0;border-radius:20px;padding:4px 12px;font-size:12px;color:#4A1A6B">{{ ing }}</div>
@@ -416,11 +418,11 @@
       </div>
       {% endfor %}
     {% else %}
-      <div style="font-size:14px;color:#4A1A6B;line-height:1.6">No goals selected yet. When you are ready to define your skin goals, you can add them to your plan.</div>
+      <div style="font-size:14px;color:#4A1A6B;line-height:1.6">{% translate "No goals selected yet. When you are ready to define your skin goals, you can add them to your plan." %}</div>
     {% endif %}
 
     <div style="margin-top:14px;padding:12px;background:rgba(255,255,255,.5);border-radius:10px;font-size:13px;color:#2D0D4A;line-height:1.5">
-      <strong>What to expect:</strong> {{ three_phase_plan.phase3.what_to_expect }}
+      {% translate "<strong>What to expect:</strong>" %} {{ three_phase_plan.phase3.what_to_expect }}
     </div>
   </div>
 
@@ -429,13 +431,13 @@
   <!-- ═══ FACE MASKS ═══ -->
   {% if masks %}
   <div class="card">
-    <div class="card-label">Weekly Face Masks — Homemade</div>
-    <div style="font-size:13px;color:var(--muted);margin-bottom:16px;line-height:1.5">Use 1 to 2 times per week maximum. Never use on the same day you use strong actives.</div>
+    <div class="card-label">{% translate "Weekly Face Masks — Homemade" %}</div>
+    <div style="font-size:13px;color:var(--muted);margin-bottom:16px;line-height:1.5">{% translate "Use 1 to 2 times per week maximum. Never use on the same day you use strong actives." %}</div>
     {% for mask in masks %}
     <div style="background:var(--cream);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:12px">
       <div style="font-family:'Playfair Display',serif;font-size:17px;color:var(--ink);margin-bottom:4px">{{ mask.name }}</div>
-      <div style="font-size:12px;color:var(--rose);font-weight:600;margin-bottom:12px">{{ mask.frequency }} &nbsp;·&nbsp; {{ mask.benefit }}</div>
-      <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-bottom:6px">Ingredients</div>
+      <div style="font-size:12px;color:var(--rose);font-weight:600;margin-bottom:12px">{{ mask.frequency }} {% translate "&nbsp;·&nbsp;" %} {{ mask.benefit }}</div>
+      <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-bottom:6px">{% translate "Ingredients" %}</div>
       <ul style="list-style:none;margin-bottom:12px">
         {% for ing in mask.ingredients %}
         <li style="font-size:13px;color:var(--ink);padding:3px 0;padding-left:14px;position:relative">
@@ -443,7 +445,7 @@
         </li>
         {% endfor %}
       </ul>
-      <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-bottom:6px">How to Use</div>
+      <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-bottom:6px">{% translate "How to Use" %}</div>
       <ol style="padding-left:18px;margin-bottom:10px">
         {% for step in mask.how_to_use %}
         <li style="font-size:13px;color:var(--ink);padding:2px 0;line-height:1.4">{{ step }}</li>
@@ -460,7 +462,7 @@
   <!-- ═══ REASONING TRACE ═══ -->
   {% if reasoning %}
   <div class="card">
-    <div class="card-label">How We Reached This Result</div>
+    <div class="card-label">{% translate "How We Reached This Result" %}</div>
     <ul class="reason-list">
       {% for r in reasoning %}
         <li>{{ r }}</li>
@@ -471,20 +473,20 @@
 
   <!-- ═══ DOWNLOAD BUTTON (UI only — functionality coming in next phase) ═══ -->
   <div class="card" style="text-align:center;padding:28px 24px;background:linear-gradient(135deg,#EBF3FD,#F0F7FF);border-color:#93C5FD">
-    <div class="card-label" style="color:var(--blue)">Your Personal Report</div>
-    <div style="font-family:'Playfair Display',serif;font-size:18px;color:#1B3A5C;margin-bottom:8px">Download as PDF</div>
-    <div style="font-size:13px;color:#3B82F6;margin-bottom:20px;line-height:1.5">Save your complete skin profile, three-phase plan, mask guide, and goal roadmap as a personal report.</div>
+    <div class="card-label" style="color:var(--blue)">{% translate "Your Personal Report" %}</div>
+    <div style="font-family:'Playfair Display',serif;font-size:18px;color:#1B3A5C;margin-bottom:8px">{% translate "Download as PDF" %}</div>
+    <div style="font-size:13px;color:#3B82F6;margin-bottom:20px;line-height:1.5">{% translate "Save your complete skin profile, three-phase plan, mask guide, and goal roadmap as a personal report." %}</div>
     <button type="button" class="pdf-btn"
-      data-alert="PDF export is coming soon. Your report will be available to download in the next update."
+      data-alert="{% translate 'PDF export is coming soon. Your report will be available to download in the next update.' %}"
       style="background:linear-gradient(135deg,#2478B5,#1B3A5C);color:#fff;border:none;border-radius:12px;padding:13px 30px;font-family:'Jost',sans-serif;font-size:15px;font-weight:600;cursor:pointer;box-shadow:0 4px 14px rgba(36,120,181,.3);transition:all .18s ease">
-      ↓ Download My Skin Report
+      {% translate "↓ Download My Skin Report" %}
     </button>
-    <div style="font-size:11px;color:#93C5FD;margin-top:10px">PDF export — coming soon</div>
+    <div style="font-size:11px;color:#93C5FD;margin-top:10px">{% translate "PDF export — coming soon" %}</div>
   </div>
 
 </div>
 
-<p data-testid="not-medical-advice" style="max-width:680px;margin:0 auto 32px;padding:0 20px;font-size:12px;color:#8a7f7a;text-align:center">Fashion AI gives skincare suggestions, not medical advice. It doesn't diagnose skin conditions; for anything that worries you, see a doctor.</p>
+<p data-testid="not-medical-advice" style="max-width:680px;margin:0 auto 32px;padding:0 20px;font-size:12px;color:#8a7f7a;text-align:center">{% translate "Fashion AI gives skincare suggestions, not medical advice. It doesn't diagnose skin conditions; for anything that worries you, see a doctor." %}</p>
 <script src="{% static 'js/site.js' %}" defer></script>
 </body>
 </html>

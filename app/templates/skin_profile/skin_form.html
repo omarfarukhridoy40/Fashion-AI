@@ -1,26 +1,29 @@
+{% load i18n %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ LANGUAGE_CODE|default:'en' }}">
 <head>
 {% load static %}
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 {% include 'partials/pwa_head.html' %}
-<title>Skin Analysis</title>
+<link rel="stylesheet" href="{% static 'css/lang-switch.css' %}">
+<title>{% translate "Skin Analysis" %}</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{% static 'css/skin-form.css' %}">
 </head>
 <body>
 <div class="wrap">
+  <div class="lang-switch-bar">{% include 'partials/language_switch.html' %}</div>
 
   <div class="hdr">
-    <div class="hdr-tag">Skin Intelligence</div>
-    <h1>Your Personal<br><em>Skin Analysis</em></h1>
+    <div class="hdr-tag">{% translate "Skin Intelligence" %}</div>
+    <h1>{% translate "Your Personal<br><em>Skin Analysis</em>" %}</h1>
   </div>
 
   <div class="prog-wrap" id="progWrap" style="display:none">
     <div class="prog-top">
-      <span class="prog-label" id="progLabel">Step 1 of 12</span>
-      <span class="prog-count" id="progCount">After wash</span>
+      <span class="prog-label" id="progLabel">{% translate "Step 1 of 12" %}</span>
+      <span class="prog-count" id="progCount">{% translate "After wash" %}</span>
     </div>
     <div class="prog-track"><div class="prog-fill" id="progFill" style="width:11%"></div></div>
   </div>
@@ -32,14 +35,12 @@
 
     <!-- FC-1: how the user wants to start. "Both" is recommended. -->
     <div class="mode-screen" id="modeScreen" data-testid="mode-screen">
-      <div class="step-q">How would you like to start?</div>
-      <button type="button" class="mode-opt recommended" data-mode="both">Camera check + questions<span class="mode-badge">Recommended</span>
-        <small>Most accurate: a quick photo check of shine, redness, under-eyes and tone, then the full set of questions.</small></button>
-      <button type="button" class="mode-opt" data-mode="camera">Camera check + 3 questions
-        <small>Quickest: a photo check, then three short questions.</small></button>
-      <button type="button" class="mode-opt" data-mode="quiz">Questions only
-        <small>No camera: answer twelve short questions.</small></button>
-      <p class="cam-privacy">With the camera check, your photo stays on your phone. Only a few numbers are sent.</p>
+      <div class="step-q">{% translate "How would you like to start?" %}</div>
+      <button type="button" class="mode-opt recommended" data-mode="both">{% translate "Camera check + questions" %}<span class="mode-badge">{% translate "Recommended" %}</span>
+        {% translate "<small>Most accurate: a quick photo check of shine, redness, under-eyes and tone, then the full set of questions.</small>" %}</button>
+      <button type="button" class="mode-opt" data-mode="camera">{% translate "Camera check + 3 questions <small>Quickest: a photo check, then three short questions.</small>" %}</button>
+      <button type="button" class="mode-opt" data-mode="quiz">{% translate "Questions only <small>No camera: answer twelve short questions.</small>" %}</button>
+      <p class="cam-privacy">{% translate "With the camera check, your photo stays on your phone. Only a few numbers are sent." %}</p>
     </div>
 
     <form method="POST" id="form" style="display:none" data-step-count-url="{% url 'api_quiz_step' %}">
@@ -54,110 +55,110 @@
       <!-- ═══ CAMERA CHECK (FC-1) ═══ -->
       <div class="step" data-step="camera" data-required="camera" id="cameraStep" data-endpoint="{% url 'api_skin_camera' %}"
            data-mp-bundle="{{ mediapipe.bundle }}" data-mp-wasm="{{ mediapipe.wasm }}" data-mp-model="{{ mediapipe.model }}">
-        <div class="step-tag">Camera check</div>
-        <div class="step-q">Let's look at your skin</div>
+        <div class="step-tag">{% translate "Camera check" %}</div>
+        <div class="step-q">{% translate "Let's look at your skin" %}</div>
         <ul class="cam-tips">
-          <li>Wash your face and pat it dry. <strong>No makeup</strong>, cream or sunscreen.</li>
-          <li>Face a window or a bright light. Avoid a lamp behind you.</li>
-          <li>Hold the phone at arm's length and look straight at it.</li>
+          <li>{% translate "Wash your face and pat it dry. <strong>No makeup</strong>, cream or sunscreen." %}</li>
+          <li>{% translate "Face a window or a bright light. Avoid a lamp behind you." %}</li>
+          <li>{% translate "Hold the phone at arm's length and look straight at it." %}</li>
         </ul>
         <div class="cam-frame">
           <video id="camVideo" playsinline muted aria-hidden="true"></video>
           <canvas id="camOverlay" aria-hidden="true"></canvas>
-          <div class="cam-badge">No makeup · good light · look straight</div>
+          <div class="cam-badge">{% translate "No makeup · good light · look straight" %}</div>
         </div>
         <p id="camHint" class="cam-hint" aria-live="polite"></p>
         <div class="cam-actions">
-          <button type="button" class="btn-next" id="camShoot" disabled>Take photo</button>
-          <label class="cam-upload" style="position:relative">or upload a photo<input type="file" id="camUpload" accept="image/*"></label>
+          <button type="button" class="btn-next" id="camShoot" disabled>{% translate "Take photo" %}</button>
+          <label class="cam-upload" style="position:relative">{% translate "or upload a photo" %}<input type="file" id="camUpload" accept="image/*"></label>
         </div>
         <div id="camDone" style="display:none" data-testid="camera-result" tabindex="-1" role="status">
-          <div class="sub-label">What the camera saw</div>
+          <div class="sub-label">{% translate "What the camera saw" %}</div>
           <ul id="camResult"></ul>
-          <p class="step-hint">These are rough readings from one photo. Redness is harder to see on brown skin, so we weigh it carefully. You can still answer the questions your own way.</p>
-          <button type="button" class="btn-back" id="camRetake">Take it again</button>
+          <p class="step-hint">{% translate "These are rough readings from one photo. Redness is harder to see on brown skin, so we weigh it carefully. You can still answer the questions your own way." %}</p>
+          <button type="button" class="btn-back" id="camRetake">{% translate "Take it again" %}</button>
         </div>
         {% if face_ai_enabled %}
         {# FC-3: its own consent. Unticked by default, and no name: it is never part of the questionnaire POST. #}
         <label class="cam-privacy" data-testid="face-ai-consent" style="display:flex;gap:8px;align-items:flex-start">
           <input type="checkbox" id="faceAiConsent" data-endpoint="{% url 'api_skin_face_ai' %}">
-          <span>Also send this one photo for an AI read of acne, dark spots, shine, redness and under-eye darkness. Unlike the camera check, the photo leaves your phone for this. It is not saved by us, and you can skip it.</span>
+          <span>{% translate "Also send this one photo for an AI read of acne, dark spots, shine, redness and under-eye darkness. Unlike the camera check, the photo leaves your phone for this. It is not saved by us, and you can skip it." %}</span>
         </label>
         {% endif %}
-        <p class="cam-privacy" data-testid="camera-privacy">Your photo stays on your phone. We only send a few numbers, like how shiny your forehead is. Nothing is saved from the photo.</p>
+        <p class="cam-privacy" data-testid="camera-privacy">{% translate "Your photo stays on your phone. We only send a few numbers, like how shiny your forehead is. Nothing is saved from the photo." %}</p>
         <div class="cam-links">
-          <button type="button" class="btn-back" id="camSkip">Answer questions instead →</button>
-          <button type="button" class="btn-back" id="changeStart">Change how I start</button>
+          <button type="button" class="btn-back" id="camSkip">{% translate "Answer questions instead →" %}</button>
+          <button type="button" class="btn-back" id="changeStart">{% translate "Change how I start" %}</button>
         </div>
       </div>
 
       <!-- ═══ STEP 1 — After Wash ═══ -->
       <div class="step active" data-step="1" data-required="radio" data-name="after_wash">
-        <div class="step-tag">Step 1 — Skin Behavior</div>
-        <div class="step-q">Wash your face with your usual face wash and pat dry. Before putting anything on, how does it feel?</div>
-        <div class="step-hint">If your face wash is a bar soap, tightness may come from the soap.</div>
+        <div class="step-tag">{% translate "Step 1 — Skin Behavior" %}</div>
+        <div class="step-q">{% translate "Wash your face with your usual face wash and pat dry. Before putting anything on, how does it feel?" %}</div>
+        <div class="step-hint">{% translate "If your face wash is a bar soap, tightness may come from the soap." %}</div>
         <div class="opts">
-          <div class="opt"><input type="radio" name="after_wash" id="aw1" value="tight"><label for="aw1"><span class="dot"></span>Tight or rough (<em>tan tan lage</em>)</label></div>
-          <div class="opt"><input type="radio" name="after_wash" id="aw2" value="normal"><label for="aw2"><span class="dot"></span>Comfortable</label></div>
-          <div class="opt"><input type="radio" name="after_wash" id="aw3" value="oily"><label for="aw3"><span class="dot"></span>Already oily</label></div>
-          <div class="opt opt-unsure"><input type="radio" name="after_wash" id="aw_unsure" value="unsure"><label for="aw_unsure"><span class="dot"></span>Not sure</label></div>
+          <div class="opt"><input type="radio" name="after_wash" id="aw1" value="tight"><label for="aw1"><span class="dot"></span>{% translate "Tight or rough (<em>tan tan lage</em>)" %}</label></div>
+          <div class="opt"><input type="radio" name="after_wash" id="aw2" value="normal"><label for="aw2"><span class="dot"></span>{% translate "Comfortable" %}</label></div>
+          <div class="opt"><input type="radio" name="after_wash" id="aw3" value="oily"><label for="aw3"><span class="dot"></span>{% translate "Already oily" %}</label></div>
+          <div class="opt opt-unsure"><input type="radio" name="after_wash" id="aw_unsure" value="unsure"><label for="aw_unsure"><span class="dot"></span>{% translate "Not sure" %}</label></div>
         </div>
       </div>
 
       <!-- ═══ STEP 2 — After Hours ═══ -->
       <div class="step" data-step="2" data-required="radio" data-name="after_hours">
-        <div class="step-tag">Step 2 — Skin Behavior</div>
-        <div class="step-q">Around midday on a normal day, press a tissue on your forehead, nose and cheeks. What do you see?</div>
-        <div class="step-hint">Sweat dries clear. Oil leaves a see-through greasy spot. Answer for a normal day, not right after the gym or a long time in the sun.</div>
+        <div class="step-tag">{% translate "Step 2 — Skin Behavior" %}</div>
+        <div class="step-q">{% translate "Around midday on a normal day, press a tissue on your forehead, nose and cheeks. What do you see?" %}</div>
+        <div class="step-hint">{% translate "Sweat dries clear. Oil leaves a see-through greasy spot. Answer for a normal day, not right after the gym or a long time in the sun." %}</div>
         <div class="opts">
-          <div class="opt"><input type="radio" name="after_hours" id="ah1" value="dry"><label for="ah1"><span class="dot"></span>Nothing, and skin feels tight or dry</label></div>
-          <div class="opt"><input type="radio" name="after_hours" id="ah2" value="normal"><label for="ah2"><span class="dot"></span>Little or no oil anywhere</label></div>
-          <div class="opt"><input type="radio" name="after_hours" id="ah3" value="oily_tzone"><label for="ah3"><span class="dot"></span>Oil on forehead and nose only</label></div>
-          <div class="opt"><input type="radio" name="after_hours" id="ah4" value="very_oily"><label for="ah4"><span class="dot"></span>Oil on forehead, nose <strong>and</strong> cheeks (<em>mukh telte</em>)</label></div>
-          <div class="opt opt-unsure"><input type="radio" name="after_hours" id="ah_unsure" value="unsure"><label for="ah_unsure"><span class="dot"></span>Not sure</label></div>
+          <div class="opt"><input type="radio" name="after_hours" id="ah1" value="dry"><label for="ah1"><span class="dot"></span>{% translate "Nothing, and skin feels tight or dry" %}</label></div>
+          <div class="opt"><input type="radio" name="after_hours" id="ah2" value="normal"><label for="ah2"><span class="dot"></span>{% translate "Little or no oil anywhere" %}</label></div>
+          <div class="opt"><input type="radio" name="after_hours" id="ah3" value="oily_tzone"><label for="ah3"><span class="dot"></span>{% translate "Oil on forehead and nose only" %}</label></div>
+          <div class="opt"><input type="radio" name="after_hours" id="ah4" value="very_oily"><label for="ah4"><span class="dot"></span>{% translate "Oil on forehead, nose <strong>and</strong> cheeks (<em>mukh telte</em>)" %}</label></div>
+          <div class="opt opt-unsure"><input type="radio" name="after_hours" id="ah_unsure" value="unsure"><label for="ah_unsure"><span class="dot"></span>{% translate "Not sure" %}</label></div>
         </div>
       </div>
 
       <!-- ═══ STEP 3 — Texture ═══ -->
       <div class="step" data-step="3" data-required="double" data-names="pores,flaky">
-        <div class="step-tag">Step 3 — Texture Signals</div>
-        <div class="step-q">Two quick texture questions</div>
-        <div class="step-hint">These fine-tune your skin type accuracy — especially for the dehydration and oil detection.</div>
-        <div class="sub-label">Pore visibility on your nose and cheeks <span style="font-weight:400">(look in a mirror in daylight: tiny dots, not blackheads)</span></div>
+        <div class="step-tag">{% translate "Step 3 — Texture Signals" %}</div>
+        <div class="step-q">{% translate "Two quick texture questions" %}</div>
+        <div class="step-hint">{% translate "These fine-tune your skin type accuracy — especially for the dehydration and oil detection." %}</div>
+        <div class="sub-label">{% translate "Pore visibility on your nose and cheeks" %} <span style="font-weight:400">{% translate "(look in a mirror in daylight: tiny dots, not blackheads)" %}</span></div>
         <div class="opts">
-          <div class="opt"><input type="radio" name="pores" id="p1" value="not_visible"><label for="p1"><span class="dot"></span>Not really visible</label></div>
-          <div class="opt"><input type="radio" name="pores" id="p2" value="visible"><label for="p2"><span class="dot"></span>Somewhat visible, especially on nose</label></div>
-          <div class="opt"><input type="radio" name="pores" id="p3" value="very_visible"><label for="p3"><span class="dot"></span>Very visible on cheeks and nose</label></div>
-          <div class="opt opt-unsure"><input type="radio" name="pores" id="p_unsure" value="unsure"><label for="p_unsure"><span class="dot"></span>Not sure</label></div>
+          <div class="opt"><input type="radio" name="pores" id="p1" value="not_visible"><label for="p1"><span class="dot"></span>{% translate "Not really visible" %}</label></div>
+          <div class="opt"><input type="radio" name="pores" id="p2" value="visible"><label for="p2"><span class="dot"></span>{% translate "Somewhat visible, especially on nose" %}</label></div>
+          <div class="opt"><input type="radio" name="pores" id="p3" value="very_visible"><label for="p3"><span class="dot"></span>{% translate "Very visible on cheeks and nose" %}</label></div>
+          <div class="opt opt-unsure"><input type="radio" name="pores" id="p_unsure" value="unsure"><label for="p_unsure"><span class="dot"></span>{% translate "Not sure" %}</label></div>
         </div>
-        <div class="sub-label">Do you get dry, flaky patches?</div>
+        <div class="sub-label">{% translate "Do you get dry, flaky patches?" %}</div>
         <div class="opts">
           <!-- FIX: added "winter only" option to separate seasonal from chronic flaking -->
           <!-- In logic.py, flaky is ignored when oil >= 3, but better question = better data -->
-          <div class="opt"><input type="radio" name="flaky" id="f1" value="no"><label for="f1"><span class="dot"></span>Never</label></div>
-          <div class="opt"><input type="radio" name="flaky" id="f2" value="seasonal"><label for="f2"><span class="dot"></span>Only in AC or in the cooler months</label></div>
-          <div class="opt"><input type="radio" name="flaky" id="f3" value="sometimes"><label for="f3"><span class="dot"></span>Sometimes through the year</label></div>
-          <div class="opt"><input type="radio" name="flaky" id="f4" value="yes_often"><label for="f4"><span class="dot"></span>Often (<em>shukno</em>, peeling)</label></div>
-          <div class="opt opt-unsure"><input type="radio" name="flaky" id="f_unsure" value="unsure"><label for="f_unsure"><span class="dot"></span>Not sure</label></div>
+          <div class="opt"><input type="radio" name="flaky" id="f1" value="no"><label for="f1"><span class="dot"></span>{% translate "Never" %}</label></div>
+          <div class="opt"><input type="radio" name="flaky" id="f2" value="seasonal"><label for="f2"><span class="dot"></span>{% translate "Only in AC or in the cooler months" %}</label></div>
+          <div class="opt"><input type="radio" name="flaky" id="f3" value="sometimes"><label for="f3"><span class="dot"></span>{% translate "Sometimes through the year" %}</label></div>
+          <div class="opt"><input type="radio" name="flaky" id="f4" value="yes_often"><label for="f4"><span class="dot"></span>{% translate "Often (<em>shukno</em>, peeling)" %}</label></div>
+          <div class="opt opt-unsure"><input type="radio" name="flaky" id="f_unsure" value="unsure"><label for="f_unsure"><span class="dot"></span>{% translate "Not sure" %}</label></div>
         </div>
       </div>
 
       <!-- ═══ STEP 4 — Concerns ═══ -->
       <div class="step" data-step="4" data-required="concern" data-name="concerns">
-        <div class="step-tag">Step 4 — Your Concerns</div>
-        <div class="step-q">What are your biggest skin worries right now?</div>
-        <div class="step-hint">Pick up to 3. Or select "My skin is fine" if you have no specific concerns.</div>
+        <div class="step-tag">{% translate "Step 4 — Your Concerns" %}</div>
+        <div class="step-q">{% translate "What are your biggest skin worries right now?" %}</div>
+        <div class="step-hint">{% translate 'Pick up to 3. Or select "My skin is fine" if you have no specific concerns.' %}</div>
         <div class="grid-2" id="concernGrid">
-          <div class="opt"><input type="checkbox" name="concerns" id="c1" value="acne"><label for="c1"><span class="dot"></span>Pimples (<em>brono</em>)</label></div>
-          <div class="opt"><input type="checkbox" name="concerns" id="c2" value="pigmentation"><label for="c2"><span class="dot"></span>Dark spots or marks left by pimples (<em>dag</em>)</label></div>
-          <div class="opt"><input type="checkbox" name="concerns" id="c3" value="dullness"><label for="c3"><span class="dot"></span>Dull or tired (<em>nistej</em>)</label></div>
-          <div class="opt"><input type="checkbox" name="concerns" id="c4" value="dryness"><label for="c4"><span class="dot"></span>Dry or peeling (<em>shukno</em>)</label></div>
-          <div class="opt"><input type="checkbox" name="concerns" id="c5" value="excess_oil"><label for="c5"><span class="dot"></span>Too oily (<em>telte</em>)</label></div>
-          <div class="opt"><input type="checkbox" name="concerns" id="c6" value="sensitivity"><label for="c6"><span class="dot"></span>Redness or irritation</label></div>
-          <div class="opt"><input type="checkbox" name="concerns" id="c7" value="dark_circles"><label for="c7"><span class="dot"></span>Dark circles</label></div>
-          <div class="opt"><input type="checkbox" name="concerns" id="c8" value="comedones"><label for="c8"><span class="dot"></span>Blackheads or whiteheads</label></div>
+          <div class="opt"><input type="checkbox" name="concerns" id="c1" value="acne"><label for="c1"><span class="dot"></span>{% translate "Pimples (<em>brono</em>)" %}</label></div>
+          <div class="opt"><input type="checkbox" name="concerns" id="c2" value="pigmentation"><label for="c2"><span class="dot"></span>{% translate "Dark spots or marks left by pimples (<em>dag</em>)" %}</label></div>
+          <div class="opt"><input type="checkbox" name="concerns" id="c3" value="dullness"><label for="c3"><span class="dot"></span>{% translate "Dull or tired (<em>nistej</em>)" %}</label></div>
+          <div class="opt"><input type="checkbox" name="concerns" id="c4" value="dryness"><label for="c4"><span class="dot"></span>{% translate "Dry or peeling (<em>shukno</em>)" %}</label></div>
+          <div class="opt"><input type="checkbox" name="concerns" id="c5" value="excess_oil"><label for="c5"><span class="dot"></span>{% translate "Too oily (<em>telte</em>)" %}</label></div>
+          <div class="opt"><input type="checkbox" name="concerns" id="c6" value="sensitivity"><label for="c6"><span class="dot"></span>{% translate "Redness or irritation" %}</label></div>
+          <div class="opt"><input type="checkbox" name="concerns" id="c7" value="dark_circles"><label for="c7"><span class="dot"></span>{% translate "Dark circles" %}</label></div>
+          <div class="opt"><input type="checkbox" name="concerns" id="c8" value="comedones"><label for="c8"><span class="dot"></span>{% translate "Blackheads or whiteheads" %}</label></div>
           <!-- Aging only shown for 28+ — injected by JS after age step -->
-          <div class="opt" id="aging-opt" style="display:none"><input type="checkbox" name="concerns" id="c9" value="aging"><label for="c9"><span class="dot"></span>Fine lines (28+)</label></div>
+          <div class="opt" id="aging-opt" style="display:none"><input type="checkbox" name="concerns" id="c9" value="aging"><label for="c9"><span class="dot"></span>{% translate "Fine lines (28+)" %}</label></div>
         </div>
         <!-- None option — full width, visually separated -->
         <div style="margin-top:12px">
@@ -165,101 +166,101 @@
             <input type="checkbox" name="concerns" id="c_none" value="none">
             <label for="c_none" style="border-color:#A0C0A2;background:#F0F7F0">
               <span class="dot" style="border-color:#A0C0A2"></span>
-              My skin is generally fine — no major concerns
+              {% translate "My skin is generally fine — no major concerns" %}
             </label>
           </div>
         </div>
-        <div class="counter">Selected: <span id="cCount">0</span> / 3 &nbsp;·&nbsp; <span id="cHint" style="color:var(--sage)"></span></div>
+        <div class="counter">{% translate "Selected:" %} <span id="cCount">0</span> {% translate "/ 3 &nbsp;·&nbsp;" %} <span id="cHint" style="color:var(--sage)"></span></div>
       </div>
 
       <!-- ═══ STEP 5 — Skin Story (Plain Text) ═══ -->
       <div class="step" data-step="5" data-required="none">
-        <div class="step-tag">Step 5 — Your Skin in Your Words <span class="optional">Optional</span></div>
-        <div class="step-q">Describe your skin the way you'd tell a friend</div>
-        <div class="step-hint">Mention any medicines or creams a doctor gave you. Any problems, history, or things you've noticed that the questions didn't cover. The more detail you give, the more the engine can cross-check and catch what you might have missed.</div>
+        <div class="step-tag">{% translate "Step 5 — Your Skin in Your Words" %} <span class="optional">{% translate "Optional" %}</span></div>
+        <div class="step-q">{% translate "Describe your skin the way you'd tell a friend" %}</div>
+        <div class="step-hint">{% translate "Mention any medicines or creams a doctor gave you. Any problems, history, or things you've noticed that the questions didn't cover. The more detail you give, the more the engine can cross-check and catch what you might have missed." %}</div>
         <div class="plain-wrap">
           <textarea name="plain_text_input" id="plainText" maxlength="1000" placeholder="Example: my skin gets really oily by lunch but feels tight after washing. I get pimples around my chin every month. I have dark marks from old pimples that won't fade. My under-eyes always look dark even after sleep..."></textarea>
         </div>
         <div style="margin-top:14px;padding:12px 14px;background:var(--sagelt);border-radius:10px;border:1px solid #A0C0A2">
           <p style="font-size:12px;color:var(--sage);line-height:1.6">
-            <strong>Why we ask this:</strong> Your written description is scanned for skin keywords and cross-checked against your answers. If you mention something you didn't select — like dark spots or sensitivity — we'll detect it and add it to your analysis. You'll see exactly what we found on the next screen before your routine is shown.
+            {% translate "<strong>Why we ask this:</strong> Your written description is scanned for skin keywords and cross-checked against your answers. If you mention something you didn't select — like dark spots or sensitivity — we'll detect it and add it to your analysis. You'll see exactly what we found on the next screen before your routine is shown." %}
           </p>
         </div>
       </div>
 
       <!-- ═══ STEP 6 — Sensitivity ═══ -->
       <div class="step" data-step="6" data-required="radio" data-name="reaction">
-        <div class="step-tag">Step 6 — Sensitivity</div>
-        <div class="step-q">When you use a new product, or after sweat or sun, does your face sting, burn or itch?</div>
-        <div class="step-hint">Think about how your skin feels, not about breakouts.</div>
+        <div class="step-tag">{% translate "Step 6 — Sensitivity" %}</div>
+        <div class="step-q">{% translate "When you use a new product, or after sweat or sun, does your face sting, burn or itch?" %}</div>
+        <div class="step-hint">{% translate "Think about how your skin feels, not about breakouts." %}</div>
         <div class="opts">
-          <div class="opt"><input type="radio" name="reaction" id="r1" value="fine"><label for="r1"><span class="dot"></span>Rarely or never</label></div>
-          <div class="opt"><input type="radio" name="reaction" id="r2" value="slight"><label for="r2"><span class="dot"></span>Sometimes, mildly</label></div>
-          <div class="opt"><input type="radio" name="reaction" id="r3" value="redness"><label for="r3"><span class="dot"></span>Often, with redness</label></div>
-          <div class="opt"><input type="radio" name="reaction" id="r4" value="burning"><label for="r4"><span class="dot"></span>Very easily; many products burn (<em>jala kore</em>)</label></div>
-          <div class="opt opt-unsure"><input type="radio" name="reaction" id="r_unsure" value="unsure"><label for="r_unsure"><span class="dot"></span>Not sure</label></div>
+          <div class="opt"><input type="radio" name="reaction" id="r1" value="fine"><label for="r1"><span class="dot"></span>{% translate "Rarely or never" %}</label></div>
+          <div class="opt"><input type="radio" name="reaction" id="r2" value="slight"><label for="r2"><span class="dot"></span>{% translate "Sometimes, mildly" %}</label></div>
+          <div class="opt"><input type="radio" name="reaction" id="r3" value="redness"><label for="r3"><span class="dot"></span>{% translate "Often, with redness" %}</label></div>
+          <div class="opt"><input type="radio" name="reaction" id="r4" value="burning"><label for="r4"><span class="dot"></span>{% translate "Very easily; many products burn (<em>jala kore</em>)" %}</label></div>
+          <div class="opt opt-unsure"><input type="radio" name="reaction" id="r_unsure" value="unsure"><label for="r_unsure"><span class="dot"></span>{% translate "Not sure" %}</label></div>
         </div>
       </div>
 
       <!-- ═══ STEP 7 — Age Group ═══ -->
       <div class="step" data-step="7" data-required="radio" data-name="age_group" data-id="step-age">
-        <div class="step-tag">Step 7 — Age & Experience</div>
-        <div class="step-q">Which age group are you in?</div>
-        <div class="step-hint">Age determines which concerns and ingredients are relevant to you. Younger skin and mature skin need different approaches.</div>
+        <div class="step-tag">{% translate "Step 7 — Age & Experience" %}</div>
+        <div class="step-q">{% translate "Which age group are you in?" %}</div>
+        <div class="step-hint">{% translate "Age determines which concerns and ingredients are relevant to you. Younger skin and mature skin need different approaches." %}</div>
         <div class="opts">
-          <div class="opt"><input type="radio" name="age_group" id="ag1" value="teen"><label for="ag1"><span class="dot"></span>Under 20</label></div>
+          <div class="opt"><input type="radio" name="age_group" id="ag1" value="teen"><label for="ag1"><span class="dot"></span>{% translate "Under 20" %}</label></div>
           <div class="opt"><input type="radio" name="age_group" id="ag2" value="adult_20_27"><label for="ag2"><span class="dot"></span>20–27</label></div>
           <div class="opt"><input type="radio" name="age_group" id="ag3" value="adult_28_35"><label for="ag3"><span class="dot"></span>28–34</label></div>
-          <div class="opt"><input type="radio" name="age_group" id="ag4" value="adult_35_plus"><label for="ag4"><span class="dot"></span>35 or older</label></div>
-          <div class="opt"><input type="radio" name="age_group" id="ag5" value="unknown"><label for="ag5"><span class="dot"></span>Prefer not to say</label></div>
+          <div class="opt"><input type="radio" name="age_group" id="ag4" value="adult_35_plus"><label for="ag4"><span class="dot"></span>{% translate "35 or older" %}</label></div>
+          <div class="opt"><input type="radio" name="age_group" id="ag5" value="unknown"><label for="ag5"><span class="dot"></span>{% translate "Prefer not to say" %}</label></div>
         </div>
       </div>
 
       <!-- ═══ STEP 8 — Experience ═══ -->
       <div class="step" data-step="8" data-required="radio" data-name="experience">
-        <div class="step-tag">Step 8 — Current Routine</div>
-        <div class="step-q">What does your current skincare routine look like?</div>
-        <div class="step-hint">Be honest — your routine is matched to where you actually are, not where you want to be.</div>
+        <div class="step-tag">{% translate "Step 8 — Current Routine" %}</div>
+        <div class="step-q">{% translate "What does your current skincare routine look like?" %}</div>
+        <div class="step-hint">{% translate "Be honest — your routine is matched to where you actually are, not where you want to be." %}</div>
         <div class="opts">
-          <div class="opt"><input type="radio" name="experience" id="e1" value="none"><label for="e1"><span class="dot"></span>I use nothing right now</label></div>
-          <div class="opt"><input type="radio" name="experience" id="e2" value="basic"><label for="e2"><span class="dot"></span>Just face wash — nothing else</label></div>
-          <div class="opt"><input type="radio" name="experience" id="e3" value="intermediate"><label for="e3"><span class="dot"></span>A few products — wash, moisturizer, maybe SPF</label></div>
-          <div class="opt"><input type="radio" name="experience" id="e4" value="advanced"><label for="e4"><span class="dot"></span>Full routine — serums, actives, multiple steps</label></div>
-          <div class="opt opt-unsure"><input type="radio" name="experience" id="e_unsure" value="unsure"><label for="e_unsure"><span class="dot"></span>Not sure</label></div>
+          <div class="opt"><input type="radio" name="experience" id="e1" value="none"><label for="e1"><span class="dot"></span>{% translate "I use nothing right now" %}</label></div>
+          <div class="opt"><input type="radio" name="experience" id="e2" value="basic"><label for="e2"><span class="dot"></span>{% translate "Just face wash — nothing else" %}</label></div>
+          <div class="opt"><input type="radio" name="experience" id="e3" value="intermediate"><label for="e3"><span class="dot"></span>{% translate "A few products — wash, moisturizer, maybe SPF" %}</label></div>
+          <div class="opt"><input type="radio" name="experience" id="e4" value="advanced"><label for="e4"><span class="dot"></span>{% translate "Full routine — serums, actives, multiple steps" %}</label></div>
+          <div class="opt opt-unsure"><input type="radio" name="experience" id="e_unsure" value="unsure"><label for="e_unsure"><span class="dot"></span>{% translate "Not sure" %}</label></div>
         </div>
       </div>
 
       <!-- ═══ STEP 9 — Dark-mark tendency (SA-3, RS-11 Q6; replaces sleep) ═══ -->
       <div class="step" data-step="9" data-required="none">
-        <div class="step-tag">Step 9 — Dark Marks <span class="optional">Optional</span></div>
-        <div class="step-q">When a pimple, insect bite or scratch heals, what is usually left?</div>
-        <div class="step-hint"><em>Dag thake?</em> This tells us how careful to be with strong actives.</div>
+        <div class="step-tag">{% translate "Step 9 — Dark Marks" %} <span class="optional">{% translate "Optional" %}</span></div>
+        <div class="step-q">{% translate "When a pimple, insect bite or scratch heals, what is usually left?" %}</div>
+        <div class="step-hint">{% translate "<em>Dag thake?</em> This tells us how careful to be with strong actives." %}</div>
         <div class="opts">
-          <div class="opt"><input type="radio" name="mark_tendency" id="mt1" value="none"><label for="mt1"><span class="dot"></span>No mark</label></div>
-          <div class="opt"><input type="radio" name="mark_tendency" id="mt2" value="fades"><label for="mt2"><span class="dot"></span>A light mark that fades within a few weeks</label></div>
-          <div class="opt"><input type="radio" name="mark_tendency" id="mt3" value="lingers"><label for="mt3"><span class="dot"></span>A dark brown or black mark that stays for months (<em>kalo dag</em>)</label></div>
-          <div class="opt"><input type="radio" name="mark_tendency" id="mt4" value="unsure"><label for="mt4"><span class="dot"></span>Not sure</label></div>
+          <div class="opt"><input type="radio" name="mark_tendency" id="mt1" value="none"><label for="mt1"><span class="dot"></span>{% translate "No mark" %}</label></div>
+          <div class="opt"><input type="radio" name="mark_tendency" id="mt2" value="fades"><label for="mt2"><span class="dot"></span>{% translate "A light mark that fades within a few weeks" %}</label></div>
+          <div class="opt"><input type="radio" name="mark_tendency" id="mt3" value="lingers"><label for="mt3"><span class="dot"></span>{% translate "A dark brown or black mark that stays for months (<em>kalo dag</em>)" %}</label></div>
+          <div class="opt"><input type="radio" name="mark_tendency" id="mt4" value="unsure"><label for="mt4"><span class="dot"></span>{% translate "Not sure" %}</label></div>
         </div>
       </div>
 
       <!-- ═══ STEP 10 — Sun Exposure ═══ -->
       <div class="step" data-step="10" data-required="radio" data-name="sun_exposure">
-        <div class="step-tag">Step 10 — Sun Exposure</div>
-        <div class="step-q">How long are you outside in daylight on a normal day? Commuting by rickshaw, bus or on foot counts.</div>
-        <div class="step-hint">Bangladesh's UV Index reaches 9–11 from March to October. Your answer changes the SPF recommendation and affects pigmentation and dullness treatment.</div>
+        <div class="step-tag">{% translate "Step 10 — Sun Exposure" %}</div>
+        <div class="step-q">{% translate "How long are you outside in daylight on a normal day? Commuting by rickshaw, bus or on foot counts." %}</div>
+        <div class="step-hint">{% translate "Bangladesh's UV Index reaches 9–11 from March to October. Your answer changes the SPF recommendation and affects pigmentation and dullness treatment." %}</div>
         <div class="opts">
-          <div class="opt"><input type="radio" name="sun_exposure" id="sun1" value="low_sun"><label for="sun1"><span class="dot"></span>Mostly indoors — office or home</label></div>
-          <div class="opt"><input type="radio" name="sun_exposure" id="sun2" value="medium_sun"><label for="sun2"><span class="dot"></span>Outdoors 1–2 hours daily (commuting, errands)</label></div>
-          <div class="opt"><input type="radio" name="sun_exposure" id="sun3" value="high_sun"><label for="sun3"><span class="dot"></span>Outdoors most of the day</label></div>
-          <div class="opt opt-unsure"><input type="radio" name="sun_exposure" id="sun_unsure" value="unsure"><label for="sun_unsure"><span class="dot"></span>Not sure</label></div>
+          <div class="opt"><input type="radio" name="sun_exposure" id="sun1" value="low_sun"><label for="sun1"><span class="dot"></span>{% translate "Mostly indoors — office or home" %}</label></div>
+          <div class="opt"><input type="radio" name="sun_exposure" id="sun2" value="medium_sun"><label for="sun2"><span class="dot"></span>{% translate "Outdoors 1–2 hours daily (commuting, errands)" %}</label></div>
+          <div class="opt"><input type="radio" name="sun_exposure" id="sun3" value="high_sun"><label for="sun3"><span class="dot"></span>{% translate "Outdoors most of the day" %}</label></div>
+          <div class="opt opt-unsure"><input type="radio" name="sun_exposure" id="sun_unsure" value="unsure"><label for="sun_unsure"><span class="dot"></span>{% translate "Not sure" %}</label></div>
         </div>
       </div>
 
       <!-- ═══ STEP 11 — Skin Goals ═══ -->
       <div class="step" data-step="11" data-required="none">
-        <div class="step-tag">Step 11 — Your Skin Goals <span class="optional">Optional</span></div>
-        <div class="step-q">What do you want your skin to look and feel like?</div>
-        <div class="step-hint">Goals sit in Phase 3 of your plan — after your concerns are treated. Select as many as you want. The plan will show you when and how each goal becomes achievable.</div>
+        <div class="step-tag">{% translate "Step 11 — Your Skin Goals" %} <span class="optional">{% translate "Optional" %}</span></div>
+        <div class="step-q">{% translate "What do you want your skin to look and feel like?" %}</div>
+        <div class="step-hint">{% translate "Goals sit in Phase 3 of your plan — after your concerns are treated. Select as many as you want. The plan will show you when and how each goal becomes achievable." %}</div>
         <div class="grid-2" id="goalsGrid">
           {% for goal in goal_choices %}
           <div class="opt">
@@ -270,20 +271,20 @@
         </div>
         <div style="margin-top:14px;padding:12px 14px;background:var(--sagelt);border-radius:10px;border:1px solid #A0C0A2">
           <p style="font-size:12px;color:var(--sage);line-height:1.6">
-            Goals never override skin problems. If a goal requires your concerns to be resolved first, the plan will explain exactly when it becomes active and what needs to happen first.
+            {% translate "Goals never override skin problems. If a goal requires your concerns to be resolved first, the plan will explain exactly when it becomes active and what needs to happen first." %}
           </p>
         </div>
       </div>
 
       <!-- ═══ STEP 12 — Pregnancy (E-3, D-3) ═══ -->
       <div class="step" data-step="12" data-required="none">
-        <div class="step-tag">Step 12 — Pregnancy <span class="optional">Optional</span></div>
-        <div class="step-q">Are you pregnant or breastfeeding?</div>
-        <div class="step-hint">This only changes which ingredients we suggest. If you say yes, we leave out actives that aren't recommended during pregnancy or breastfeeding.</div>
+        <div class="step-tag">{% translate "Step 12 — Pregnancy" %} <span class="optional">{% translate "Optional" %}</span></div>
+        <div class="step-q">{% translate "Are you pregnant or breastfeeding?" %}</div>
+        <div class="step-hint">{% translate "This only changes which ingredients we suggest. If you say yes, we leave out actives that aren't recommended during pregnancy or breastfeeding." %}</div>
         <div class="opts">
-          <div class="opt"><input type="radio" name="pregnancy" id="pg1" value="yes"><label for="pg1"><span class="dot"></span>Yes</label></div>
-          <div class="opt"><input type="radio" name="pregnancy" id="pg2" value="no"><label for="pg2"><span class="dot"></span>No or not applicable</label></div>
-          <div class="opt"><input type="radio" name="pregnancy" id="pg3" value="prefer_not"><label for="pg3"><span class="dot"></span>Prefer not to say</label></div>
+          <div class="opt"><input type="radio" name="pregnancy" id="pg1" value="yes"><label for="pg1"><span class="dot"></span>{% translate "Yes" %}</label></div>
+          <div class="opt"><input type="radio" name="pregnancy" id="pg2" value="no"><label for="pg2"><span class="dot"></span>{% translate "No or not applicable" %}</label></div>
+          <div class="opt"><input type="radio" name="pregnancy" id="pg3" value="prefer_not"><label for="pg3"><span class="dot"></span>{% translate "Prefer not to say" %}</label></div>
         </div>
       </div>
 
@@ -291,22 +292,23 @@
       <div class="consent" data-testid="consent" id="consentBox" style="display:none;margin-top:18px;font-size:13px;line-height:1.5">
         <label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer">
           <input type="checkbox" name="consent" value="yes" id="consent" style="margin-top:3px">
-          <span>I agree that Fashion AI may use my answers, including anything I wrote about my skin or health, to suggest a skincare routine. If I am logged in, they are saved to my account and I can delete them from my dashboard at any time; otherwise they are kept for 90 days and then deleted.</span>
+          <span>{% translate "I agree that Fashion AI may use my answers, including anything I wrote about my skin or health, to suggest a skincare routine. If I am logged in, they are saved to my account and I can delete them from my dashboard at any time; otherwise they are kept for 90 days and then deleted." %}</span>
         </label>
       </div>
-      <p class="disclaimer" data-testid="not-medical-advice" style="font-size:12px;color:var(--muted);margin-top:12px">Fashion AI gives skincare suggestions, not medical advice. It doesn't diagnose skin conditions; for anything that worries you, see a doctor.</p>
+      <p class="disclaimer" data-testid="not-medical-advice" style="font-size:12px;color:var(--muted);margin-top:12px">{% translate "Fashion AI gives skincare suggestions, not medical advice. It doesn't diagnose skin conditions; for anything that worries you, see a doctor." %}</p>
 
-      <div id="errMsg" class="err">Please make a selection to continue.</div>
+      <div id="errMsg" class="err">{% translate "Please make a selection to continue." %}</div>
 
       <div class="nav">
-        <button type="button" class="btn-back" id="backBtn" style="visibility:hidden">← Back</button>
-        <button type="button" class="btn-next" id="nextBtn">Continue →</button>
-        <button type="submit" class="btn-submit" id="submitBtn" style="display:none">Analyse My Skin ✦</button>
+        <button type="button" class="btn-back" id="backBtn" style="visibility:hidden">{% translate "← Back" %}</button>
+        <button type="button" class="btn-next" id="nextBtn">{% translate "Continue →" %}</button>
+        <button type="submit" class="btn-submit" id="submitBtn" style="display:none">{% translate "Analyse My Skin ✦" %}</button>
       </div>
     </form>
   </div>
 </div>
 
+<script src="{% url 'javascript-catalog' %}"></script>
 <script src="{% static 'skin/camera/measure.js' %}"></script>
 <script src="{% static 'skin/camera/capture.js' %}"></script>
 <script src="{% static 'skin/quiz.js' %}"></script>

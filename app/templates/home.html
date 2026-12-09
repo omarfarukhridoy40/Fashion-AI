@@ -1,7 +1,8 @@
 {% extends 'base.html' %}
+{% load i18n %}
 {% load static %}
 
-{% block title %}Fashion AI – Skincare & Style, Built for Bangladesh{% endblock %}
+{% block title %}{% translate "Fashion AI – Skincare & Style, Built for Bangladesh" %}{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/home.css' %}">
@@ -13,12 +14,10 @@
   <!-- ── Hero ── -->
   <section class="hero">
     <div class="container">
-      <span class="hero-eyebrow">✦ Skincare &amp; Style for Bangladesh</span>
-      <h1>Your skin and style,<br><em>decoded by AI</em></h1>
+      <span class="hero-eyebrow">{% translate "✦ Skincare &amp; Style for Bangladesh" %}</span>
+      <h1>{% translate "Your skin and style,<br><em>decoded by AI</em>" %}</h1>
       <p class="hero-lead">
-        Personalized skincare and fashion guidance built for Bangladesh's climate,
-        local skin tones, and real-world budgets — so your routine and your wardrobe
-        actually fit your life.
+        {% translate "Personalized skincare and fashion guidance built for Bangladesh's climate, local skin tones, and real-world budgets — so your routine and your wardrobe actually fit your life." %}
       </p>
     </div>
   </section>
@@ -27,37 +26,32 @@
   <section class="home-section">
     <div class="container">
       <div class="section-header">
-        <span class="section-label">Two Pillars</span>
-        <h2>Where would you like to start?</h2>
+        <span class="section-label">{% translate "Two Pillars" %}</span>
+        <h2>{% translate "Where would you like to start?" %}</h2>
       </div>
 
       <div class="pillars-grid">
 
         <!-- Pillar 1: Skin AI (active) -->
         <div class="pillar pillar--skin">
-          <span class="pillar-tag pillar-tag--live"><span class="dot"></span> Live Now</span>
+          <span class="pillar-tag pillar-tag--live"><span class="dot"></span> {% translate "Live Now" %}</span>
           <span class="pillar-icon">🧴</span>
-          <h3>Skin AI</h3>
+          <h3>{% translate "Skin AI" %}</h3>
           <p>
-            Answer a few quick questions and get a personalized read on your skin type,
-            concerns, and a morning-and-night routine matched to Bangladesh's humidity
-            and your budget. Clear ingredients to use, ingredients to avoid, and a plan
-            you can actually follow.
+            {% translate "Answer a few quick questions and get a personalized read on your skin type, concerns, and a morning-and-night routine matched to Bangladesh's humidity and your budget. Clear ingredients to use, ingredients to avoid, and a plan you can actually follow." %}
           </p>
-          <a href="{% url 'skin_form' %}" class="btn btn-primary">Analyze My Skin</a>
+          <a href="{% url 'skin_form' %}" class="btn btn-primary">{% translate "Analyze My Skin" %}</a>
         </div>
 
         <!-- Pillar 2: Fashion AI (coming soon) -->
         <div class="pillar pillar--fashion">
-          <span class="pillar-tag pillar-tag--soon"><span class="dot"></span> Coming Soon</span>
+          <span class="pillar-tag pillar-tag--soon"><span class="dot"></span> {% translate "Coming Soon" %}</span>
           <span class="pillar-icon">👗</span>
-          <h3>Fashion AI</h3>
+          <h3>{% translate "Fashion AI" %}</h3>
           <p>
-            Soon you'll get colors, outfits, and styling guidance tuned to your skin
-            tone, body type, and the local climate — turning everyday choices into a
-            wardrobe that feels unmistakably yours. We're building it now.
+            {% translate "Soon you'll get colors, outfits, and styling guidance tuned to your skin tone, body type, and the local climate — turning everyday choices into a wardrobe that feels unmistakably yours. We're building it now." %}
           </p>
-          <button class="btn btn-soon" type="button" disabled aria-disabled="true">Coming Soon</button>
+          <button class="btn btn-soon" type="button" disabled aria-disabled="true">{% translate "Coming Soon" %}</button>
         </div>
 
       </div>
@@ -68,28 +62,28 @@
   <section class="home-section steps">
     <div class="container">
       <div class="section-header">
-        <span class="section-label">The Process</span>
-        <h2>How It Works</h2>
+        <span class="section-label">{% translate "The Process" %}</span>
+        <h2>{% translate "How It Works" %}</h2>
       </div>
 
       <div class="steps-grid">
 
         <div class="step">
           <div class="step-num">01</div>
-          <h3>Tell us about your skin</h3>
-          <p>Answer a short, mobile-friendly questionnaire — no photos or sign-up required to begin.</p>
+          <h3>{% translate "Tell us about your skin" %}</h3>
+          <p>{% translate "Answer a short, mobile-friendly questionnaire — no photos or sign-up required to begin." %}</p>
         </div>
 
         <div class="step">
           <div class="step-num">02</div>
-          <h3>Get your analysis</h3>
-          <p>See your skin type, primary concern, and a routine built for local weather and budgets.</p>
+          <h3>{% translate "Get your analysis" %}</h3>
+          <p>{% translate "See your skin type, primary concern, and a routine built for local weather and budgets." %}</p>
         </div>
 
         <div class="step">
           <div class="step-num">03</div>
-          <h3>Follow your plan</h3>
-          <p>Use your day and night steps, recommended ingredients, and goals to track real progress.</p>
+          <h3>{% translate "Follow your plan" %}</h3>
+          <p>{% translate "Use your day and night steps, recommended ingredients, and goals to track real progress." %}</p>
         </div>
 
       </div>
@@ -99,20 +93,20 @@
   <!-- ── Bottom CTA Band ── -->
   <section class="home-section cta-band">
     <div class="container">
-      <span class="section-label">Get Started</span>
+      <span class="section-label">{% translate "Get Started" %}</span>
       {% if user.is_authenticated %}
-        <h2>Welcome back — your skin<br>is ready when you are</h2>
-        <p>Jump back into your dashboard or run a fresh skin analysis in minutes.</p>
+        <h2>{% translate "Welcome back — your skin<br>is ready when you are" %}</h2>
+        <p>{% translate "Jump back into your dashboard or run a fresh skin analysis in minutes." %}</p>
         <div class="cta-actions">
-          <a href="{% url 'dashboard' %}" class="btn btn-accent">Go to Dashboard</a>
-          <a href="{% url 'skin_form' %}" class="btn btn-outline-light">Analyze My Skin</a>
+          <a href="{% url 'dashboard' %}" class="btn btn-accent">{% translate "Go to Dashboard" %}</a>
+          <a href="{% url 'skin_form' %}" class="btn btn-outline-light">{% translate "Analyze My Skin" %}</a>
         </div>
       {% else %}
-        <h2>Ready to understand<br>your skin?</h2>
-        <p>Create a free account to save your results, or log in to pick up where you left off.</p>
+        <h2>{% translate "Ready to understand<br>your skin?" %}</h2>
+        <p>{% translate "Create a free account to save your results, or log in to pick up where you left off." %}</p>
         <div class="cta-actions">
-          <a href="{% url 'register' %}" class="btn btn-accent">Create Your Account</a>
-          <a href="{% url 'login' %}" class="btn btn-outline-light">Login</a>
+          <a href="{% url 'register' %}" class="btn btn-accent">{% translate "Create Your Account" %}</a>
+          <a href="{% url 'login' %}" class="btn btn-outline-light">{% translate "Login" %}</a>
         </div>
       {% endif %}
     </div>

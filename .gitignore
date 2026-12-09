@@ -53,6 +53,8 @@ cover/
 
 # Translations
 *.mo
+# I18N-1: the compiled Bangla catalogues are committed (CI and Render have no gettext).
+!app/locale/*/LC_MESSAGES/*.mo
 *.pot
 
 # Django stuff:

@@ -1,0 +1,8 @@
+{% load i18n %}{% get_current_language as LANGUAGE_CODE %}
+{# I18N-1: English / বাংলা. Posts to Django's set_language (sets the language cookie) and comes back here. #}
+<form action="{% url 'set_language' %}" method="post" class="lang-switch" data-testid="language-switch">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+  <button type="submit" name="language" value="en" lang="en" {% if LANGUAGE_CODE == 'en' %}aria-current="true" disabled{% endif %}>English</button>
+  <button type="submit" name="language" value="bn" lang="bn" {% if LANGUAGE_CODE == 'bn' %}aria-current="true" disabled{% endif %}>বাংলা</button>
+</form>

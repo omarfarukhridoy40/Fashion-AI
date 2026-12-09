@@ -133,6 +133,8 @@ MIDDLEWARE = [
     # OPS-0: WhiteNoise serves collected static files in production.
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
+    # I18N-1: the language from the cookie or Accept-Language.
+    'django.middleware.locale.LocaleMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
@@ -150,6 +152,7 @@ TEMPLATES = [
         'OPTIONS': {
             'context_processors': [
                 'django.template.context_processors.request',
+                'django.template.context_processors.i18n',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'skin.face_ai.template_context',
@@ -316,7 +319,14 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # https://docs.djangoproject.com/en/5.2/topics/i18n/
 
-LANGUAGE_CODE = 'en-us'
+# I18N-1 (ARCHITECTURE.md §7): English and বাংলা. LocaleMiddleware picks the
+# language from the cookie set by the switch (set_language), else the browser's
+# Accept-Language (the API too). Missing Bangla falls back to English.
+LANGUAGE_CODE = 'en'
+LANGUAGES = [('en', 'English'), ('bn', 'বাংলা')]
+LOCALE_PATHS = [BASE_DIR / 'locale']
+LANGUAGE_COOKIE_SAMESITE = 'Lax'
+LANGUAGE_COOKIE_AGE = 365 * 24 * 60 * 60
 
 TIME_ZONE = 'UTC'
 

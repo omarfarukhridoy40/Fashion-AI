@@ -1,7 +1,8 @@
 {% extends 'base.html' %}
+{% load i18n %}
 {% load static %}
 
-{% block title %}Login – Fashion AI{% endblock %}
+{% block title %}{% translate "Login – Fashion AI" %}{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/accounts-login.css' %}">
@@ -14,9 +15,9 @@
 
     <div class="auth-header">
       <a href="{% url 'home' %}" class="auth-logo">Fashion <span>AI</span></a>
-      <div class="auth-eyebrow">✦ Welcome Back</div>
-      <h1>Sign In</h1>
-      <p>Enter your credentials to continue your style journey.</p>
+      <div class="auth-eyebrow">{% translate "✦ Welcome Back" %}</div>
+      <h1>{% translate "Sign In" %}</h1>
+      <p>{% translate "Enter your credentials to continue your style journey." %}</p>
     </div>
 
     {% if form.non_field_errors %}
@@ -44,19 +45,19 @@
       <p>
         <span class="field-row">
           {{ form.password.label_tag }}
-          <a href="#" class="forgot-link">Forgot password?</a>
+          <a href="#" class="forgot-link">{% translate "Forgot password?" %}</a>
         </span>
         {{ form.password }}
         {{ form.password.errors }}
       </p>
 
-      <button type="submit" class="auth-submit">Sign In →</button>
+      <button type="submit" class="auth-submit">{% translate "Sign In →" %}</button>
     </form>
 
-    <div class="auth-divider"><span>don't have an account?</span></div>
+    <div class="auth-divider"><span>{% translate "don't have an account?" %}</span></div>
 
     <div class="auth-footer">
-      <a href="{% url 'register' %}">Create a free account</a>
+      <a href="{% url 'register' %}">{% translate "Create a free account" %}</a>
     </div>
 
   </div>
