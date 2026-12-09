@@ -172,6 +172,7 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
         {% if skin_type == "Oily" %}Consistent sebum overproduction throughout the day. Focus: regulation without stripping.
         {% elif skin_type == "Dry" %}Below-average natural oil, barrier weakness. Focus: hydration and lipid repair.
         {% elif skin_type == "Combination" %}T-zone oily, cheeks balanced or dry. Focus: zone-appropriate balance.
+        {% elif skin_type == "Normal" %}Balanced oil and moisture, no flaking. Focus: protection (SPF) and maintenance.
         {% else %}Relatively balanced. Focus: maintenance and targeted concerns.{% endif %}
       </div>
     </div>
@@ -219,8 +220,34 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
   </div>
   {% endif %}
 
+  <!-- SA-2: confidence score (missing answers, contradictions). The face scan
+       route doesn't exist yet, so the suggestion is text only (no link). -->
+  {% if confidence %}
+  <div class="card" data-testid="confidence-score"{% if confidence.level != "high" %} style="background:#FEF3E2;border:1.5px solid #F0C060"{% endif %}>
+    <div class="card-label">How confident is this result?</div>
+    <div style="font-size:15px;font-weight:600">{{ confidence.score }}/100 &middot; {% if confidence.level == "high" %}High{% elif confidence.level == "moderate" %}Moderate{% else %}Low{% endif %} confidence</div>
+    {% for reason in confidence.reasons %}<div style="font-size:13px;color:var(--muted)">{{ reason }}</div>{% endfor %}
+    {% if confidence.suggest_face_scan %}<div style="font-size:13px;margin-top:6px" data-testid="face-scan-hint">Improve accuracy: add a face scan.</div>{% endif %}
+  </div>
+  {% endif %}
+
   <!-- ═══ CONFLICT BANNER ═══ -->
-  {% if conflict_detected %}
+  {% if red_flag %}
+  <!-- E-2 (D-2): red-flag keywords route the user to a dermatologist -->
+  <div class="conflict-banner" data-testid="red-flag-banner" role="alert">
+    <div class="conflict-title">Please see a dermatologist</div>
+    <div class="conflict-text">{{ red_flag.intro }}</div>
+    <ul class="conflict-text">{% for line in red_flag.advice %}<li>{{ line }}</li>{% endfor %}</ul>
+    {% if book_dermatologist_url %}<a class="btn" href="{{ book_dermatologist_url }}">Book a dermatologist</a>{% endif %}
+  </div>
+  {% endif %}
+
+  {% if phased_reason == "barrier_state" %}
+  <div class="conflict-banner">
+    <div class="conflict-title">Your skin needs a phased approach</div>
+    <div class="conflict-text">Your skin barrier needs repair first — actives on irritated skin make things worse, not better. We've built a 3-phase plan that heals the barrier before introducing anything stronger. Follow each phase fully before moving to the next.</div>
+  </div>
+  {% elif phased_reason == "concern_conflict" %}
   <div class="conflict-banner">
     <div class="conflict-title">Your skin needs a phased approach</div>
     <div class="conflict-text">Your concerns conflict at the ingredient level — rushing actives will make things worse, not better. We've built a 3-phase plan that introduces ingredients in the correct order. Follow each phase fully before moving to the next.</div>
@@ -270,6 +297,17 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
           </ul>
         </div>
       </div>
+      {# Follow-up 3 review: keep the guide's safety and onboarding text on the engine phase cards. #}
+      {% if three_phase_plan %}
+        {% if phase.number == 2 and three_phase_plan.phase2.sequencing_note %}
+        <div style="background:#DBEAFE;border-radius:10px;padding:10px 14px;font-size:13px;color:#1E40AF;line-height:1.5;margin-top:12px" data-testid="sequencing-note">📋 {{ three_phase_plan.phase2.sequencing_note }}</div>
+        {% endif %}
+        {% if phase.number == 1 and three_phase_plan.phase1.what_to_expect %}
+        <div class="phase-focus" style="margin-top:10px"><strong>What to expect:</strong> {{ three_phase_plan.phase1.what_to_expect }}</div>
+        {% elif phase.number == 2 and three_phase_plan.phase2.what_to_expect %}
+        <div class="phase-focus" style="margin-top:10px"><strong>What to expect:</strong> {{ three_phase_plan.phase2.what_to_expect }}</div>
+        {% endif %}
+      {% endif %}
     </div>
     {% endfor %}
 
@@ -318,6 +356,15 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
         {% endfor %}
       </ul>
     </div>
+
+    {% if recommendation.notes %}
+    <!-- Standard-mode notes (E-13: they were never rendered, so E-14's retinol note and the scar note didn't show) -->
+    <div data-testid="routine-notes" style="margin-top:14px;padding:14px;background:var(--cream);border-radius:10px">
+      {% for note in recommendation.notes %}
+        <div style="font-size:13px;color:var(--muted);padding:5px 0;border-bottom:1px solid var(--border);line-height:1.5">→ {{ note }}</div>
+      {% endfor %}
+    </div>
+    {% endif %}
   </div>
   {% endif %}
 
@@ -332,6 +379,7 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
         <div class="ing-info">
           <div class="ing-label">{{ ing.label }}</div>
           <div class="ing-why">{{ ing.why }}</div>
+          {% if ing.caution %}<div class="ing-why" data-testid="ingredient-caution">⚠ {{ ing.caution }}</div>{% endif %}
         </div>
       </div>
       {% endfor %}
@@ -340,31 +388,20 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
   {% endif %}
 
   {% if recommendation.mode == "phased" %}
-  <!-- FIX Bug 1: for phased routines, collect hero ingredients from each phase -->
+  <!-- E-5: each phase's heroes come from the engine (phase.hero_ingredients, built from its own steps) -->
   <div class="card">
     <div class="card-label">Hero Ingredients Across All Phases</div>
-    <div class="ing-list">
+    <div class="ing-list" data-testid="phased-heroes">
+      {% for phase in recommendation.phases %}{% if phase.hero_ingredients %}
       <div class="ing-item">
-        <div class="ing-badge">Ph 1</div>
+        <div class="ing-badge">Ph {{ phase.number }}</div>
         <div class="ing-info">
-          <div class="ing-label">Ceramides · Centella Asiatica · Panthenol{% if recommendation.phases.0.hero_ingredients %} · Hyaluronic Acid{% endif %}</div>
-          <div class="ing-why">Phase 1 barrier repair stack — no actives, all barrier-safe. These rebuild your skin's foundation before anything else is introduced.</div>
+          <div class="ing-label">{{ phase.hero_ingredients|join:" · " }}</div>
+          <div class="ing-why">{{ phase.hero_why }}</div>
+          {% for c in phase.hero_cautions %}<div class="ing-why" data-testid="ingredient-caution">⚠ {{ c.label }}: {{ c.caution }}</div>{% endfor %}
         </div>
       </div>
-      <div class="ing-item">
-        <div class="ing-badge">Ph 2</div>
-        <div class="ing-info">
-          <div class="ing-label">Niacinamide 5%</div>
-          <div class="ing-why">The bridge ingredient — simultaneously treats acne, pigmentation, and barrier without conflicting with either concern. Introduced only after Phase 1 is complete.</div>
-        </div>
-      </div>
-      <div class="ing-item">
-        <div class="ing-badge">Ph 3</div>
-        <div class="ing-info">
-          <div class="ing-label">Niacinamide 5% + Azelaic Acid 10%</div>
-          <div class="ing-why">Azelaic Acid is the only ingredient that treats acne AND fades marks while being gentle enough for sensitive and dry skin. Added only when barrier is fully stable.</div>
-        </div>
-      </div>
+      {% endif %}{% endfor %}
     </div>
   </div>
   {% endif %}
@@ -441,49 +478,24 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
   <!-- ═══ THREE PHASE PLAN ═══ -->
   {% if three_phase_plan %}
 
-  <!-- Popup warning -->
+  <!-- Popup warning (phased plans only: a standard routine has no phases to follow) -->
+  {% if recommendation.mode == "phased" %}
   <div style="background:#FFF3CD;border:1.5px solid #FFC107;border-radius:14px;padding:18px 22px;margin-bottom:14px">
     <div style="font-family:'Playfair Display',serif;font-size:17px;color:#856404;margin-bottom:6px">⚠ Follow the phases in order</div>
     <div style="font-size:13px;color:#664D03;line-height:1.6">{{ three_phase_plan.popup_warning }}</div>
   </div>
+  {% endif %}
 
+  <!-- Follow-up 3 (E-5): routine steps come only from the engine recommendation
+       (Your Routine above). Phased plans already show their own phase cards, so the
+       routine.py Phase 1/2 guide cards appear only for standard routines, without steps. -->
+  {% if recommendation.mode != "phased" %}
   <!-- Phase 1 -->
   <div class="card" style="background:var(--ph1);border-color:#B2D8B5">
     <div class="card-label" style="color:#1E6B3A">{{ three_phase_plan.phase1.label }}</div>
     <div style="font-size:12px;font-weight:600;color:#5C7A5E;margin-bottom:10px;background:rgba(255,255,255,.6);display:inline-block;padding:3px 10px;border-radius:10px">{{ three_phase_plan.phase1.duration }}</div>
     <div style="font-size:14px;color:#1A3D1A;line-height:1.7;margin-bottom:18px;font-style:italic">{{ three_phase_plan.phase1.intro }}</div>
-    <div class="routine-cols">
-      <div>
-        <div class="col-label">☀ Morning</div>
-        <ul class="steps-list">
-          {% for step in three_phase_plan.phase1.morning %}
-          <li class="step-row">
-            <div class="step-num">{{ step.step }}</div>
-            <div class="step-body">
-              <div class="step-type">{{ step.type }}</div>
-              <div class="step-inst">{{ step.instruction }}</div>
-              {% if step.why %}<div class="step-why">{{ step.why }}</div>{% endif %}
-            </div>
-          </li>
-          {% endfor %}
-        </ul>
-      </div>
-      <div>
-        <div class="col-label">🌙 Night</div>
-        <ul class="steps-list">
-          {% for step in three_phase_plan.phase1.night %}
-          <li class="step-row">
-            <div class="step-num">{{ step.step }}</div>
-            <div class="step-body">
-              <div class="step-type">{{ step.type }}</div>
-              <div class="step-inst">{{ step.instruction }}</div>
-              {% if step.why %}<div class="step-why">{{ step.why }}</div>{% endif %}
-            </div>
-          </li>
-          {% endfor %}
-        </ul>
-      </div>
-    </div>
+    <div style="font-size:13px;line-height:1.5;margin-bottom:6px" data-testid="steps-pointer">Your steps are in <strong>Your Daily Routine</strong> above.</div>
     <div style="margin-top:14px;padding:12px;background:rgba(255,255,255,.5);border-radius:10px;font-size:13px;color:#2D5A2D;line-height:1.5">
       <strong>What to expect:</strong> {{ three_phase_plan.phase1.what_to_expect }}
     </div>
@@ -498,42 +510,13 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
     <div style="background:#DBEAFE;border-radius:10px;padding:10px 14px;font-size:13px;color:#1E40AF;line-height:1.5;margin-bottom:16px">
       📋 {{ three_phase_plan.phase2.sequencing_note }}
     </div>
-    <div class="routine-cols">
-      <div>
-        <div class="col-label">☀ Morning</div>
-        <ul class="steps-list">
-          {% for step in three_phase_plan.phase2.morning %}
-          <li class="step-row">
-            <div class="step-num">{{ step.step }}</div>
-            <div class="step-body">
-              <div class="step-type">{{ step.type }}</div>
-              <div class="step-inst">{{ step.instruction }}</div>
-              {% if step.why %}<div class="step-why">{{ step.why }}</div>{% endif %}
-            </div>
-          </li>
-          {% endfor %}
-        </ul>
-      </div>
-      <div>
-        <div class="col-label">🌙 Night</div>
-        <ul class="steps-list">
-          {% for step in three_phase_plan.phase2.night %}
-          <li class="step-row">
-            <div class="step-num">{{ step.step }}</div>
-            <div class="step-body">
-              <div class="step-type">{{ step.type }}</div>
-              <div class="step-inst">{{ step.instruction }}</div>
-              {% if step.why %}<div class="step-why">{{ step.why }}</div>{% endif %}
-            </div>
-          </li>
-          {% endfor %}
-        </ul>
-      </div>
-    </div>
+    <div style="font-size:13px;line-height:1.5;margin-bottom:6px" data-testid="steps-pointer">Your steps are in <strong>Your Daily Routine</strong> above.</div>
     <div style="margin-top:14px;padding:12px;background:rgba(255,255,255,.5);border-radius:10px;font-size:13px;color:#1E3A5F;line-height:1.5">
       <strong>What to expect:</strong> {{ three_phase_plan.phase2.what_to_expect }}
     </div>
   </div>
+
+  {% endif %}
 
   <!-- Phase 3 — Goals -->
   <div class="card" style="background:var(--ph3);border-color:#C5A8E0">

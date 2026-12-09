@@ -3,6 +3,7 @@ import json
 from django.contrib.auth.decorators import login_required
 from django.http import QueryDict
 from django.shortcuts import redirect, render
+from django.urls import NoReverseMatch, reverse
 from django.utils import timezone
 
 from .logic import run_skin_engine
@@ -20,54 +21,6 @@ _BUDGET_ORDER = {"low": 0, "medium": 1, "high": 2}
 # Skin states that mark a user as sensitivity-restricted. Mirrors masks.py exactly
 # so product filtering and mask filtering use the SAME authoritative signal.
 _SENSITIVITY_STATES = {"Sensitized", "Compromised Barrier"}
-
-
-def _ingredient_keys_from_result(result):
-    """
-    Best-effort recovery of the ingredient KEY strings the routine recommends.
-
-    The engine does not expose a list of ingredient keys: run_skin_engine() has no
-    "ingredients_to_use" key, the rendered morning/night steps drop the per-serum
-    "ingredient" key, and recommendation["ingredients_used"] carries display LABELS
-    (standard mode: {label, why, time}; phased mode: hero-ingredient label strings),
-    not keys. Product.ingredient_key matches Ingredient.key, so we must map to keys.
-
-    We reverse the ingredient DB (key -> {label, ...}) into a label -> key map and
-    look each used label up. Labels that don't resolve are skipped — which simply
-    means no products for them (never a fabricated match). Order is preserved and
-    de-duplicated.
-    """
-    recommendation = result.get("recommendation") or {}
-    used = recommendation.get("ingredients_used") or []
-
-    # Pull the label out of each entry: standard mode entries are dicts with a
-    # "label"; phased mode entries are plain label strings.
-    used_labels = []
-    for entry in used:
-        if isinstance(entry, dict):
-            label = entry.get("label", "")
-        else:
-            label = entry
-        if label:
-            used_labels.append(label)
-
-    # Build a label -> key reversal from the ingredient DB (cached; keyed by key).
-    ingredient_db = get_ingredient_db()
-    label_to_key = {}
-    for key, data in ingredient_db.items():
-        label = (data or {}).get("label")
-        if label:
-            label_to_key.setdefault(label, key)
-
-    keys = []
-    seen = set()
-    for label in used_labels:
-        key = label_to_key.get(label)
-        if key and key not in seen:
-            keys.append(key)
-            seen.add(key)
-
-    return keys
 
 
 def _user_is_sensitivity_restricted(result):
@@ -96,7 +49,10 @@ def _attach_product_matches(result):
          "products": [<Product>, ...]}, ...
     ]
     """
-    keys = _ingredient_keys_from_result(result)
+    # E-4: the engine exposes ingredient KEYS (every routine and phase, SPF as
+    # "spf"), in routine order. Product.ingredient_key matches Ingredient.key, so
+    # no label-to-key guessing is needed.
+    keys = (result.get("recommendation") or {}).get("ingredient_keys") or []
     if not keys:
         result["product_matches"] = []
         return result
@@ -148,6 +104,19 @@ def _attach_product_matches(result):
     return result
 
 
+def _optional_url(name):
+    """
+    The URL for a route name, or None if the route doesn't exist yet. E-2: the
+    doctor booking route arrives in Sprint 4; never {% url %} a missing route.
+    The route must take no arguments (e.g. a doctor listing page); one that needs
+    arguments raises NoReverseMatch here and the button stays hidden.
+    """
+    try:
+        return reverse(name)
+    except NoReverseMatch:
+        return None
+
+
 def _run_full_analysis(post_data):
     """
     Run the skin engine and attach the full enrichment every template expects.
@@ -172,13 +141,18 @@ def _run_full_analysis(post_data):
     # getlist keeps EVERY selected goal, not just the last one (multi-select).
     selected_goals = post_data.getlist("skin_goals")
 
-    goal_roadmap = build_goal_roadmap(
+    # E-2 (D-2): a red-flag result gets no goal actives and no masks.
+    red_flag = result.get("red_flag")
+    goal_roadmap = [] if red_flag else build_goal_roadmap(
         selected_goals=selected_goals,
         top_concerns=result["top_concerns"],
-        conflict_detected=result["conflict_detected"],
+        # E-6: any phased routine (barrier state or concern conflict) holds
+        # goal actives until the skin is stable.
+        phased=result["phased_reason"] is not None,
+        pregnant=result.get("pregnancy") == "yes",
     )
 
-    masks = get_mask_recommendations(
+    masks = [] if red_flag else get_mask_recommendations(
         skin_type=result["skin_type"],
         top_concerns=result["top_concerns"],
         skin_states=result["skin_states"],
@@ -187,7 +161,8 @@ def _run_full_analysis(post_data):
     # Dehydration drives phase messaging — compute it once from the states list.
     has_dehydration = any(s["state"] == "Dehydrated" for s in result["skin_states"])
 
-    three_phase_plan = build_three_phase_plan(
+    # E-2: a red-flag result has no phases (its basics routine is the whole plan).
+    three_phase_plan = None if red_flag else build_three_phase_plan(
         skin_type=result["skin_type"],
         skin_states=result["skin_states"],
         top_concerns=result["top_concerns"],
@@ -202,6 +177,7 @@ def _run_full_analysis(post_data):
     result["masks"] = masks
     result["three_phase_plan"] = three_phase_plan
     result["selected_goals"] = selected_goals
+    result["book_dermatologist_url"] = _optional_url("book_dermatologist") if red_flag else None
 
     # Attach curated Product matches. Done here on the SUCCESS path so BOTH
     # confirm_result (fresh) and my_routine (regenerated) get products with no
@@ -209,6 +185,30 @@ def _run_full_analysis(post_data):
     _attach_product_matches(result)
 
     return result
+
+
+# Follow-up 5: the questionnaire version stored with each new profile (SA-3 / RS-11 form).
+QUESTIONNAIRE_VERSION = "2026-12"
+
+# Follow-up 4 (security): raw_input stores only the questionnaire's own fields
+# (plus legacy `sleep` for replays), at most RAW_INPUT_MAX_VALUES values each and
+# RAW_INPUT_MAX_VALUE_CHARS characters per value. Anything else in the POST is dropped.
+RAW_INPUT_FIELDS = (
+    "after_wash", "after_hours", "pores", "flaky", "reaction", "experience", "age_group", "sun_exposure",
+    "mark_tendency", "pregnancy", "concerns", "skin_goals", "plain_text_input", "sleep",
+)
+RAW_INPUT_MAX_FIELDS = len(RAW_INPUT_FIELDS)
+RAW_INPUT_MAX_VALUES = 12
+RAW_INPUT_MAX_VALUE_CHARS = 1000
+
+
+def _capped_raw_input(post):
+    """The questionnaire fields of a POST as a dict-of-lists (getlist), within the caps above."""
+    return {
+        key: [value[:RAW_INPUT_MAX_VALUE_CHARS] for value in post.getlist(key)[:RAW_INPUT_MAX_VALUES]]
+        for key in RAW_INPUT_FIELDS
+        if key in post
+    }
 
 
 def _persist_skin_profile(request, result):
@@ -223,8 +223,10 @@ def _persist_skin_profile(request, result):
       skin_states        -> json.dumps(result["skin_states"]) (list of dicts)
       top_concerns       -> comma-joined result["top_concerns"] (concern keys)
       primary_concern    -> first / highest-priority concern key
-      conflict_detected  -> result["conflict_detected"] (the engine has NO
-                            "conflicts" key, so we read the real boolean)
+      conflict_detected  -> result["conflict_detected"] (a conflicting concern pair)
+      is_phased          -> result["phased_reason"] is not None (E-6 triggers)
+      phased_reason      -> result["phased_reason"] or ""
+      questionnaire_version -> QUESTIONNAIRE_VERSION
       raw_input          -> verbatim questionnaire submission as a dict-of-lists
     """
     # Defensive guard: never write a failed analysis, even if mis-called.
@@ -239,18 +241,11 @@ def _persist_skin_profile(request, result):
     # "View full routine" brief can rebuild a QueryDict from it and re-run the
     # engine to regenerate the full routine on demand (we store INPUT, not output).
     #
-    # request.POST.lists() yields (key, [all values]); building a dict-of-lists
-    # this way preserves EVERY value of multi-value fields (concerns, skin_goals).
-    # We must NOT use request.POST.dict() / dict(request.POST) here: those keep
-    # only one value per key and would silently truncate multi-selects — the exact
-    # bug fixed in Brief 01. The result is JSON-serialisable (strings and lists of
-    # strings). csrfmiddlewaretoken (not data) and confirmed (a control flag, not
-    # questionnaire input) are dropped.
-    raw_input = {
-        key: values
-        for key, values in request.POST.lists()
-        if key not in ("csrfmiddlewaretoken", "confirmed")
-    }
+    # getlist() keeps every value of multi-value fields (concerns, skin_goals).
+    # Never use request.POST.dict() / dict(request.POST): those keep one value per
+    # key (the Brief 01 bug). Only questionnaire fields are kept, within the caps
+    # (follow-up 4), so csrfmiddlewaretoken, confirmed and unknown keys are dropped.
+    raw_input = _capped_raw_input(request.POST)
 
     defaults = {
         "skin_type":         result.get("skin_type", ""),
@@ -259,7 +254,12 @@ def _persist_skin_profile(request, result):
         # Comma-separated concern keys — a consistent, parseable label list.
         "top_concerns":      ",".join(top_concerns),
         "primary_concern":   primary_concern,
-        "conflict_detected": bool(result.get("conflict_detected", False)),
+        # Follow-up 5: conflict_detected is the concern-pair flag again; the plan
+        # mode is stored separately (the dashboard line reads is_phased).
+        "conflict_detected": bool(result.get("conflict_detected")),
+        "is_phased":         result.get("phased_reason") is not None,
+        "phased_reason":     result.get("phased_reason") or "",
+        "questionnaire_version": QUESTIONNAIRE_VERSION,
         # Lossless raw input; on re-analysis it is overwritten with the latest
         # submission, which is the correct behaviour.
         "raw_input":         raw_input,

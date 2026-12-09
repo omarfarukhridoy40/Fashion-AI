@@ -92,14 +92,14 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
     <p>Read through what your answers revealed about your skin.<br>Confirm if it sounds right — or go back and correct anything.</p>
   </div>
 
-  <!-- Reduced confidence warning — shown when 3+ recommended fields were skipped.
-       confidence_penalty is 5 per missing field, so show_confidence_warning is True at >= 15.
-       The banner tells the user their result may be less precise without being alarming.
-       (Single banner: the earlier duplicate of this block was removed in Brief 01.) -->
-  {% if show_confidence_warning %}
-  <div style="background:#FEF3E2;border:1.5px solid #F0C060;border-radius:14px;padding:16px 20px;margin-bottom:14px">
-    <div style="font-family:'Jost',sans-serif;font-weight:600;color:#856404;margin-bottom:5px;font-size:14px">⚠ Reduced confidence result</div>
-    <div style="font-size:13px;color:#664D03;line-height:1.6">You skipped several questions. This analysis is based on incomplete data and may be less precise than usual. Go back and answer all questions for a more accurate routine.</div>
+  <!-- SA-2: confidence score (missing answers, contradictions). The face scan
+       route doesn't exist yet, so the suggestion is text only (no link). -->
+  {% if confidence %}
+  <div class="card" data-testid="confidence-score"{% if confidence.level != "high" %} style="background:#FEF3E2;border:1.5px solid #F0C060"{% endif %}>
+    <div class="card-label">How confident is this result?</div>
+    <div style="font-size:15px;font-weight:600">{{ confidence.score }}/100 &middot; {% if confidence.level == "high" %}High{% elif confidence.level == "moderate" %}Moderate{% else %}Low{% endif %} confidence</div>
+    {% for reason in confidence.reasons %}<div style="font-size:13px;color:var(--muted)">{{ reason }}</div>{% endfor %}
+    {% if confidence.suggest_face_scan %}<div style="font-size:13px;margin-top:6px" data-testid="face-scan-hint">Improve accuracy: add a face scan.</div>{% endif %}
   </div>
   {% endif %}
 
@@ -117,6 +117,7 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
       {% if skin_type == "Oily" %}Consistent sebum overproduction — throughout the day, beyond the T-zone.
       {% elif skin_type == "Dry" %}Below-average natural oil production with barrier weakness signals.
       {% elif skin_type == "Combination" %}T-zone oily, cheeks normal or dry — the most common BD skin type.
+      {% elif skin_type == "Normal" %}Balanced: comfortable after washing, no shine or flaking. Less common in Bangladesh's humid climate.
       {% else %}Relatively balanced — rare in Bangladesh's climate.{% endif %}
     </div>
   </div>

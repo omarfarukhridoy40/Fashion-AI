@@ -8,6 +8,8 @@
 # Every function is documented. Every decision has a comment explaining why.
 # =============================================================================
 
+import re
+
 from .db_access import (
     get_ingredient_db,
     get_concern_timelines,
@@ -146,6 +148,25 @@ def _add_serum(serum_list, instruction, ingredient_key):
     })
 
 
+def _has_serum(serum_list, ingredient_key):
+    """True if a serum with this ingredient key is already in the list."""
+    return any(serum["ingredient"] == ingredient_key for serum in serum_list)
+
+
+def _unique(items):
+    """De-duplicate, keeping first-seen order."""
+    seen = []
+    for item in items:
+        if item not in seen:
+            seen.append(item)
+    return seen
+
+
+def _step_keys(steps):
+    """Ingredient keys of a step list, in step order, without blanks or repeats."""
+    return _unique([step["ingredient"] for step in steps if step.get("ingredient")])
+
+
 def _build_avoid_list(top_concerns):
     """
     Build the list of ingredients the user should avoid.
@@ -176,6 +197,26 @@ def _build_avoid_list(top_concerns):
 # If optional fields are missing, fill them with safe defaults.
 # =============================================================================
 
+# E-8: the quiz's age options. "unknown" is the default for a skipped question;
+# it gets no age boosts and keeps the aging gate closed.
+VALID_AGE_GROUPS = ("teen", "adult_20_27", "adult_28_35", "adult_35_plus")
+
+# SA-3 (RS-11 Q6): dark-mark (PIH) tendency. "unsure" and anything else act as "fades".
+VALID_MARK_TENDENCIES = ("none", "fades", "lingers", "unsure")
+
+MARK_TENDENCY_NOTE = (
+    "You said dark marks tend to stay for months after a spot heals. Daily sunscreen keeps marks from getting "
+    "darker and helps them fade sooner, and gentle actives at low strength are less likely to leave new marks than strong ones."
+)
+
+# E-3 (D-3): optional pregnancy/breastfeeding answer. Only "yes" filters.
+VALID_PREGNANCY_ANSWERS = ("yes", "no", "prefer_not")
+
+# Follow-up 4 (security): free text is analysed only up to this many characters.
+PLAIN_TEXT_MAX_CHARS = 1000
+AGING_ELIGIBLE_AGE_GROUPS = ("adult_28_35", "adult_35_plus")
+
+
 def validate_minimum_data(data):
     """
     Check that the two required fields are present.
@@ -189,7 +230,10 @@ def validate_minimum_data(data):
     """
 
     required_fields = ["after_wash", "after_hours"]
-    recommended_fields = ["pores", "flaky", "reaction", "experience", "sleep", "age_group"]
+    # SA-3 (RS-11): sleep left the quiz, so it is no longer recommended (no
+    # confidence penalty); the engine still reads it when present (legacy rows).
+    # mark_tendency and pregnancy are optional and never recommended.
+    recommended_fields = ["pores", "flaky", "reaction", "experience", "age_group"]
 
     # Check which required fields are missing
     missing_required = []
@@ -213,8 +257,7 @@ def validate_minimum_data(data):
         "flaky":        "sometimes",
         "reaction":     "slight",
         "experience":   "basic",
-        "sleep":        "6-7",
-        "age_group":    "adult_25_35",
+        "age_group":    "unknown",   # E-8: was "adult_25_35", which is not a quiz option
         "concerns":     [],
         "sun_exposure": "medium_sun",
     }
@@ -230,6 +273,19 @@ def validate_minimum_data(data):
         if not filled.get(field):
             filled[field] = defaults.get(field, "")
 
+    # E-8: any age the quiz does not offer (a stale "adult_25_35", a tampered
+    # POST) is treated as unknown, so no age branch can misfire on it.
+    if filled.get("age_group") not in VALID_AGE_GROUPS:
+        filled["age_group"] = "unknown"
+
+    # SA-3: optional dark-mark tendency; unanswered or unknown values are "unsure".
+    if filled.get("mark_tendency") not in VALID_MARK_TENDENCIES:
+        filled["mark_tendency"] = "unsure"
+
+    # E-3: optional and never required; anything else counts as unanswered.
+    if filled.get("pregnancy") not in VALID_PREGNANCY_ANSWERS:
+        filled["pregnancy"] = ""
+
     # Each missing field reduces confidence slightly
     confidence_penalty = len(missing_recommended) * 5
 
@@ -242,6 +298,84 @@ def validate_minimum_data(data):
 # Scan the user's free-text description for known skin concern keywords.
 # =============================================================================
 
+# Word characters, plus the whole Bengali block: Python's \w excludes combining
+# marks, so without it a Bengali word like "দাগ" would split at its vowel sign.
+_WORD_RE = re.compile(r"(?:[^\W_]|[ঀ-৿])+")
+# Keyword phrases never span a sentence or clause break: "I'm 19 years old. Acne
+# on my chin" must not read as the phrase "old acne".
+_CLAUSE_RE = re.compile(r"[.!?;:,()\n]+")
+# "old" right after an age ("19 years old acne", "19 yo") is the user's age, not
+# "old acne" (healthcare review of Q1). Words are plural-folded: years -> year.
+_AGE_WORDS = {"year", "yr", "yo", "y"}
+
+PITTED_SCAR_NOTE = (
+    "Some acne scars are small dips or holes in the skin. Creams and serums can't fill these in, "
+    "so this routine won't make them go away. A skin doctor (dermatologist) has treatments that can help. "
+    "Please don't try needles or derma-rollers at home. Your routine can still fade dark marks and help stop new scars."
+)
+
+
+def _fold_plural(word):
+    """Fold a simple English plural to its singular ("pimples" -> "pimple", "patches" -> "patch")."""
+    if len(word) > 4 and word.endswith(("ches", "shes", "sses", "xes")):
+        return word[:-2]
+    if len(word) > 3 and word.endswith("s") and not word.endswith(("ss", "us", "is")):
+        return word[:-1]
+    return word
+
+
+def _words(text):
+    return [_fold_plural(word) for word in _WORD_RE.findall(text.lower())]
+
+
+def match_keywords(text, keywords_by_concern):
+    """
+    E-13: whole-word keyword matching with plural folding.
+
+    Keywords and text are split into words and plurals folded, so "tired" never
+    matches "red" and "dark spot" / "dark spots" are one keyword. The text is
+    scanned left to right taking the LONGEST keyword phrase at each position and
+    consuming its words, so "acne scars" counts as the pigmentation phrase, not
+    also as bare "acne"; "tired eyes" counts once, as dark circles.
+
+    Returns (detected, matched): {concern: distinct keywords matched} and
+    [{keyword, maps_to}] with each keyword once, in order of first appearance.
+    """
+    index = {}
+    for concern, keywords in keywords_by_concern.items():
+        for keyword in keywords:
+            phrase = tuple(_words(keyword))
+            if phrase and phrase not in index:
+                index[phrase] = (concern, keyword)
+    if not text or not index:
+        return {}, []
+
+    longest = max(len(phrase) for phrase in index)
+    detected = {}
+    matched = []
+    seen = set()
+    for clause in _CLAUSE_RE.split(text):
+        words = _words(clause)
+        i = 0
+        while i < len(words):
+            for size in range(min(longest, len(words) - i), 0, -1):
+                phrase = tuple(words[i:i + size])
+                hit = index.get(phrase)
+                if hit and phrase[0] == "old" and i > 0 and (words[i - 1] in _AGE_WORDS or words[i - 1].isdigit()):
+                    hit = None
+                if hit:
+                    if hit not in seen:
+                        seen.add(hit)
+                        concern, keyword = hit
+                        detected[concern] = detected.get(concern, 0) + 1
+                        matched.append({"keyword": keyword, "maps_to": concern})
+                    i += size
+                    break
+            else:
+                i += 1
+    return detected, matched
+
+
 def extract_plain_text_signals(plain_text):
     """
     Look for skin concern keywords in the user's written description.
@@ -253,25 +387,7 @@ def extract_plain_text_signals(plain_text):
 
     if not plain_text:
         return {}, []
-
-    plain_text_keywords = get_plain_text_keywords()
-    text_lower = plain_text.lower()
-    detected = {}
-    matched = []
-
-    for concern, keywords in plain_text_keywords.items():
-        for keyword in keywords:
-            if keyword in text_lower:
-                # Count how many keywords matched for this concern
-                current_count = detected.get(concern, 0)
-                detected[concern] = current_count + 1
-
-                matched.append({
-                    "keyword":  keyword,
-                    "maps_to":  concern,
-                })
-
-    return detected, matched
+    return match_keywords(plain_text, get_plain_text_keywords())
 
 
 # =============================================================================
@@ -427,6 +543,12 @@ def calculate_skin_type(data):
         oil = max(oil, 2)
         dry = max(dry, 2)
 
+    # E-9 (D-4, decided 9 Dec 2026): fully balanced answers are Normal skin.
+    # Scores keep the balance floor above, so concern scoring is unchanged;
+    # only the type label (and the Combination type boost) differ.
+    if after_wash == "normal" and after_hours == "normal" and pores == "not_visible" and flaky == "no":
+        return "Normal", oil, dry
+
     # OVERRIDE 3: T-zone oily + non-tight wash = always Combination
     if after_hours == "oily_tzone" and after_wash in ["normal", "oily"]:
         return "Combination", oil, dry
@@ -503,20 +625,8 @@ def calculate_concerns(data, skin_type, skin_states, oil_score, dry_score, plain
     # --- SOURCE 3: User-selected concerns ---
     selected_concerns = [c for c in _get_list(data, "concerns") if c != "none"]
 
-    concern_map = {
-        "acne":        "acne",
-        "pigmentation": "pigmentation",
-        "dullness":    "dullness",
-        "dryness":     "dryness",
-        "excess_oil":  "oiliness",
-        "sensitivity": "sensitivity",
-        "dark_circles": "dark_circles",
-        "comedones":   "comedones",
-        "aging":       "aging",
-    }
-
     for concern_value in selected_concerns:
-        internal_key = concern_map.get(concern_value)
+        internal_key = CONCERN_FORM_TO_SCORE_KEY.get(concern_value)
         if internal_key:
             scores[internal_key] += SIGNAL_WEIGHTS["user_select"]
 
@@ -570,6 +680,14 @@ def calculate_concerns(data, skin_type, skin_states, oil_score, dry_score, plain
         scores["pigmentation"] += 2
         scores["dullness"] += 1
 
+    # --- SOURCE 6b: Dark-mark tendency (SA-3, RS-11 Q6) ---
+    # "Inform rather than forbid": marks that linger add +1 to pigmentation only
+    # when acne or pigmentation is already selected or detected.
+    if data.get("mark_tendency") == "lingers":
+        selected = _get_list(data, "concerns")
+        if {"acne", "pigmentation"} & set(selected) or scores["acne"] >= 2 or scores["pigmentation"] >= 2:
+            scores["pigmentation"] += 1
+
     # --- SOURCE 7: Barrier damage acne detection ---
     if scores["acne"] >= 2 and oil_score <= 1 and dry_score >= 2:
         scores["barrier_damage_acne"] += 3
@@ -582,6 +700,61 @@ def calculate_concerns(data, skin_type, skin_states, oil_score, dry_score, plain
 # STEP 5 — CONCERN VALIDATION
 # =============================================================================
 
+# SA-2: answers that contradict each other. Each lowers the confidence score.
+NOTE_DRYNESS_WITH_OILY_SKIN = (
+    "You selected dry patches — your skin's oily behavior suggests this is dehydration rather than true dryness. Niacinamide in your routine strengthens the skin barrier and addresses both conditions. Glycerin provides gentle hydration safe for oily skin."
+)
+NOTE_ACNE_WITHOUT_SIGNALS = (
+    "Acne was selected but behavioral signals show minimal breakout frequency and low oil. Priority slightly reduced."
+)
+NOTE_OIL_WITH_DRY_SKIN = (
+    "You selected oily skin but answers indicate dry skin. The shine may be from a damaged barrier rather than true oil production."
+)
+ISSUE_OILY_SIGNALS_ON_DRY = (
+    "Some oily signals detected despite dry classification — you may be experiencing barrier-related shine rather than true oil production."
+)
+ISSUE_OILY_WASH_DRY_LATER = (
+    "Your answers show an unusual pattern — oily right after washing but dry or tight within hours. This may indicate dehydrated combination skin, or the oily sensation right after washing may be from your cleanser rather than genuine sebum. Try switching to a gentler cleanser and observe whether the pattern changes."
+)
+# Each contradiction text maps to its cause and a short label. Two texts with
+# one root cause (oily answers on a Dry type) count once.
+CONTRADICTIONS = {
+    NOTE_DRYNESS_WITH_OILY_SKIN: ("dry_vs_oily", "you chose dry patches, but your answers point to oily skin"),
+    NOTE_ACNE_WITHOUT_SIGNALS:   ("acne_vs_oil", "you chose pimples, but your answers show little oil"),
+    NOTE_OIL_WITH_DRY_SKIN:      ("oily_vs_dry", "your answers mix oily and dry signs"),
+    ISSUE_OILY_SIGNALS_ON_DRY:   ("oily_vs_dry", "your answers mix oily and dry signs"),
+    ISSUE_OILY_WASH_DRY_LATER:   ("wash_vs_later", "oily right after washing but dry a few hours later"),
+}
+
+# SA-2: confidence score 0-100. Documented in brief §7.2.
+CONFIDENCE_MISSING_PENALTY = 10        # per recommended answer left blank
+CONFIDENCE_CONTRADICTION_PENALTY = 15  # per pair of answers that disagree
+CONFIDENCE_HIGH, CONFIDENCE_LOW = 80, 60
+
+
+def compute_confidence(missing_recommended, issues):
+    """
+    SA-2: how far the answers can be trusted, 0-100.
+
+    Starts at 100; each skipped recommended answer costs 10 and each
+    contradiction between answers costs 15. Level: high (80+), moderate
+    (60-79) or low (under 60). Low results suggest a face scan (no link: that
+    route doesn't exist yet).
+    """
+    causes = {}
+    for issue in issues:
+        if issue in CONTRADICTIONS:
+            cause, label = CONTRADICTIONS[issue]
+            causes.setdefault(cause, label)
+    contradictions = list(causes.values())
+    score = 100 - CONFIDENCE_MISSING_PENALTY * len(missing_recommended) - CONFIDENCE_CONTRADICTION_PENALTY * len(contradictions)
+    score = max(0, min(100, score))
+    level = "high" if score >= CONFIDENCE_HIGH else "moderate" if score >= CONFIDENCE_LOW else "low"
+    reasons = [f"You skipped: {', '.join(field.replace('_', ' ') for field in missing_recommended)}."] if missing_recommended else []
+    reasons += [f"Some answers disagree: {'; '.join(contradictions)}."] if contradictions else []
+    return {"score": score, "level": level, "reasons": reasons, "suggest_face_scan": level == "low"}
+
+
 def validate_concerns(data, scores, skin_type, oil_score, dry_score):
     """
     Cross-check user-selected concerns against behavioral evidence.
@@ -593,8 +766,9 @@ def validate_concerns(data, scores, skin_type, oil_score, dry_score):
     reaction = data.get("reaction", "")
     age_group = data.get("age_group", "")
 
-    # Server-side age gate for aging concern
-    if age_group in ["teen", "adult_20_27"]:
+    # Server-side age gate for aging concern (E-8): an allowlist, so an
+    # unknown or invalid age keeps the gate closed.
+    if age_group not in AGING_ELIGIBLE_AGE_GROUPS:
         selected = [c for c in selected if c != "aging"]
         adjusted["aging"] = 0
 
@@ -605,7 +779,7 @@ def validate_concerns(data, scores, skin_type, oil_score, dry_score):
     )
     if dryness_selected_with_oily_skin:
         adjusted["dryness"] = max(0, adjusted["dryness"] - 2)
-        notes.append("You selected dry patches — your skin's oily behavior suggests this is dehydration rather than true dryness. Niacinamide in your routine strengthens the skin barrier and addresses both conditions. Glycerin provides gentle hydration safe for oily skin.")
+        notes.append(NOTE_DRYNESS_WITH_OILY_SKIN)
 
     acne_selected_without_strong_signals = (
         "acne" in selected and
@@ -613,11 +787,11 @@ def validate_concerns(data, scores, skin_type, oil_score, dry_score):
     )
     if acne_selected_without_strong_signals:
         adjusted["acne"] = max(0, adjusted["acne"] - 1)
-        notes.append("Acne was selected but behavioral signals show minimal breakout frequency and low oil. Priority slightly reduced.")
+        notes.append(NOTE_ACNE_WITHOUT_SIGNALS)
 
     if "excess_oil" in selected and skin_type == "Dry":
         adjusted["oiliness"] = max(0, adjusted["oiliness"] - 2)
-        notes.append("You selected oily skin but answers indicate dry skin. The shine may be from a damaged barrier rather than true oil production.")
+        notes.append(NOTE_OIL_WITH_DRY_SKIN)
 
     if "excess_oil" in selected and reaction in ["burning", "redness"]:
         notes.append("You selected excess oil — your skin's current reactivity means oil-control actives could cause a flare right now. Niacinamide (introduced in Phase 2) regulates sebum while being gentle enough for reactive skin. You will see oil improvement from week 6-8.")
@@ -629,14 +803,364 @@ def validate_concerns(data, scores, skin_type, oil_score, dry_score):
 # STEP 6 — TOP CONCERNS
 # =============================================================================
 
-def get_top_concerns(scores):
-    """
-    Return the top 3 concerns with a score of 2 or higher.
-    """
+# E-2 (D-2, decided 9 Dec 2026): red-flag keyword families, in display order.
+# A keyword the content adds later without a family here reports as "other".
+RED_FLAG_FAMILIES = {
+    "severe_acne":    ("cystic", "nodule", "nodular", "boil"),
+    "infection":      ("bleeding", "pus", "oozing", "swollen face"),
+    "prescription":   ("accutane", "isotretinoin", "tretinoin", "prescribed by doctor", "steroid cream"),
+    "pregnancy":      ("melasma pregnancy", "pregnant", "pregnancy", "breastfeeding"),
+    "skin_condition": ("eczema", "psoriasis", "rosacea"),
+    "fungal":         ("fungal", "ringworm", "antifungal"),
+}
 
-    all_sorted = sorted(scores.items(), key=lambda item: item[1], reverse=True)
-    above_threshold = [item for item in all_sorted if item[1] >= 2]
-    top_3_names = [item[0] for item in above_threshold[: 3]]
+RED_FLAG_INTRO = (
+    "Something you described should be checked by a dermatologist. Until then, keep to the gentle basics "
+    "below: a mild cleanser, a moisturiser and sunscreen, with no actives."
+)
+
+# Family-specific advice shown in the banner (healthcare-reviewer, E-2).
+RED_FLAG_ADVICE = {
+    "severe_acne":    "Deep, painful or cystic spots can scar; a dermatologist can prescribe treatment that creams can't replace.",
+    "infection":      "Please see a doctor promptly, and don't apply products on open, bleeding or oozing skin.",
+    "prescription":   "Keep following your doctor's prescription, and don't stop or start anything without talking to them.",
+    "pregnancy":      "During pregnancy or breastfeeding, check any new skincare with your doctor.",
+    "skin_condition": "Conditions like eczema, psoriasis and rosacea need a diagnosis and a plan from a dermatologist.",
+    "fungal":         "Don't use steroid or mixed steroid-antifungal creams: they can make fungal infections worse.",
+    "other":          "A dermatologist can tell you what it is and how to treat it.",
+}
+
+SWOLLEN_FACE_ADVICE = (
+    "If your face is swollen, see a doctor today, and get emergency care if your lips or throat swell or breathing is hard."
+)
+
+RED_FLAG_NEXT_GOAL = (
+    "See a dermatologist first. Once they have looked at your skin, come back and redo the analysis "
+    "to get treatment steps that fit their advice."
+)
+
+
+def get_red_flag(matched_keywords):
+    """
+    E-2: the red-flag families the free text matched, or None.
+
+    Returns {"families": [...], "keywords": [...]}, families in RED_FLAG_FAMILIES
+    order, each listed once.
+    """
+    keywords = _unique([m["keyword"] for m in matched_keywords if m["maps_to"] == "red_flag"])
+    if not keywords:
+        return None
+    families = [family for family, words in RED_FLAG_FAMILIES.items() if any(k in words for k in keywords)]
+    if any(not any(k in words for words in RED_FLAG_FAMILIES.values()) for k in keywords):
+        families.append("other")
+    advice = [RED_FLAG_ADVICE[family] for family in families]
+    if "swollen face" in keywords:
+        advice.insert(0, SWOLLEN_FACE_ADVICE)
+    return {"families": families, "keywords": keywords, "intro": RED_FLAG_INTRO, "advice": advice}
+
+
+def _build_basics_routine(data, skin_type, skin_states, top_concerns, families=()):
+    """
+    E-2 (D-2): cleanser, moisturiser and SPF only, for a red-flag result.
+
+    No actives in any step: the cleanser is plain whatever the skin type. The
+    moisturiser is a ceramide barrier cream, except for a fungal flag (rich creams
+    can feed Malassezia) where it is a light oil-free gel. Reactive skin gets a
+    fragrance-free mineral sunscreen.
+    """
+    state_names = [s["state"] for s in skin_states]
+    reactive = ("Sensitized" in state_names or "Compromised Barrier" in state_names
+                or "skin_condition" in families)
+    if "fungal" in families:
+        moisturizer, moisturizer_key = "Light, oil-free gel moisturizer", "glycerin"
+    elif "severe_acne" in families:
+        moisturizer, moisturizer_key = "Non-comedogenic, fragrance-free ceramide moisturizer", "ceramides"
+    else:
+        moisturizer, moisturizer_key = "Fragrance-free ceramide moisturizer", "ceramides"
+    spf_kind = "Fragrance-free mineral (zinc oxide) SPF" if reactive else "SPF"
+    if "Sensitized" in state_names or "Compromised Barrier" in state_names:
+        cleanser = "Fragrance-free gentle milk cleanser — no actives, no foaming agents"
+    elif skin_type == "Dry":
+        cleanser = "Cream or milk cleanser — no SLS, no foaming agents"
+    else:
+        cleanser = "Gentle gel cleanser — no actives, no SLS"
+
+    def basics(moisturizer_text, include_spf):
+        steps = [
+            {"step": 1, "type": "Cleanser", "instruction": cleanser,
+             "why": "Removes residue without disrupting barrier", "ingredient": None},
+            {"step": 2, "type": "Moisturizer", "instruction": moisturizer_text,
+             "why": "Keeps the barrier calm and hydrated while you wait to see a dermatologist", "ingredient": moisturizer_key},
+        ]
+        if include_spf:
+            spf = (f"{spf_kind} 50 PA++++ — reapply every 2 hours outdoors." if data.get("sun_exposure") == "high_sun"
+                   else f"{spf_kind} 30-50 — last step every morning.")
+            steps.append({"step": 3, "type": "SPF", "instruction": spf,
+                          "why": "Protects skin while it is being assessed", "ingredient": "spf"})
+        return steps
+
+    morning = basics(moisturizer, include_spf=True)
+    night = basics(moisturizer + " (a little more at night)", include_spf=False)
+    morning_keys, night_keys = _step_keys(morning), _step_keys(night)
+    return {
+        "mode":             "standard",
+        "basics_only":      True,
+        "morning":          morning,
+        "night":            night,
+        "avoid":            _build_avoid_list(top_concerns),
+        "notes":            [],
+        "ingredients_used": [],
+        "morning_keys":     morning_keys,
+        "night_keys":       night_keys,
+        "ingredient_keys":  _unique(morning_keys + night_keys),
+    }
+
+
+def _set_phase_heroes(phases):
+    """
+    E-5: a phase's heroes come from the steps it actually contains (its
+    hero_step_types, without SPF), labelled from the Ingredient table, so a hero
+    is never promised that the routine lacks. Returns every hero label in order.
+    """
+    ingredient_db = get_ingredient_db()
+    all_hero_ingredients = []
+    for phase in phases:
+        hero_types = phase.get("hero_step_types", ("Serum",))
+        phase["hero_keys"] = _unique([
+            step["ingredient"] for step in phase["morning"] + phase["night"]
+            if step["type"] in hero_types and step.get("ingredient") and step["ingredient"] != "spf"
+        ])
+        phase["hero_ingredients"] = [
+            ingredient_db[key]["label"] if key in ingredient_db else key.replace("_", " ").title()
+            for key in phase["hero_keys"]
+        ]
+        # E-3 (D-3): caution text next to each ingredient, for everyone.
+        phase["hero_cautions"] = [
+            {"label": ingredient_db[key]["label"], "caution": ingredient_db[key].get("caution", "")}
+            for key in phase["hero_keys"] if key in ingredient_db and ingredient_db[key].get("caution")
+        ]
+        all_hero_ingredients = _unique(all_hero_ingredients + phase["hero_ingredients"])
+    return all_hero_ingredients
+
+
+# E-3 (D-3): the next safe alternative for each pregnancy-unsafe ingredient.
+# Followed as a chain until an ingredient is pregnancy_safe in the Ingredient
+# table; a step with no safe alternative (or one already in that routine slot)
+# is dropped. Reviewed by healthcare-reviewer.
+PREGNANCY_ALTERNATIVES = {
+    "salicylic_acid":  "azelaic_acid",   # acne / pores: azelaic acid is the pregnancy-safe acne active
+    "alpha_arbutin":   "azelaic_acid",   # dark spots
+    "tranexamic_acid": "niacinamide",    # melasma / pigmentation
+    "retinol":         "peptides",       # aging
+}
+
+PREGNANCY_CLEANSER = "Gentle gel cleanser (no actives)"
+
+PREGNANCY_NOTE = (
+    "Because you are pregnant or breastfeeding, this plan leaves out {removed} and uses alternatives "
+    "generally considered safe in pregnancy instead. Check any new product with your doctor."
+)
+
+PREGNANCY_NEXT_GOAL = (
+    "Keep going with your current routine. Azelaic acid and niacinamide are generally considered safe options "
+    "in pregnancy for breakouts and dark marks; check with your doctor before adding anything new."
+)
+
+
+# Other names for the unsafe ingredients that the copy uses (healthcare/django review, E-3).
+PREGNANCY_UNSAFE_ALIASES = {"bha", "retinoid", "retinoids", "retinal", "hydroquinone"}
+
+# Follow-up 1: a code floor so the filter never fails open. A deactivated or
+# edited Ingredient row (is_active=False, or pregnancy_safe flipped to True)
+# must not let these back in for pregnancy=yes. The DB can add keys, never remove these.
+PREGNANCY_UNSAFE_FLOOR = frozenset({"retinol", "salicylic_acid", "alpha_arbutin", "tranexamic_acid"})
+PREGNANCY_UNSAFE_FLOOR_WORDS = frozenset({
+    "retinol", "retinoid", "retinoids", "retinyl", "retinaldehyde", "tretinoin", "adapalene", "tazarotene",
+    "salicylic", "arbutin", "tranexamic",
+})
+# Readable names for floor keys whose Ingredient row is missing or inactive.
+PREGNANCY_FLOOR_NAMES = {
+    "retinol": "Retinol", "salicylic_acid": "Salicylic Acid", "alpha_arbutin": "Alpha Arbutin", "tranexamic_acid": "Tranexamic Acid",
+}
+
+
+def unsafe_word_pattern(ingredient_db=None):
+    """
+    A regex matching any word that names a pregnancy-unsafe ingredient: each
+    unsafe label minus strengths and generic words ("acid", "alpha"), e.g.
+    salicylic, arbutin, tranexamic, retinol, plus PREGNANCY_UNSAFE_ALIASES.
+    """
+    ingredient_db = get_ingredient_db() if ingredient_db is None else ingredient_db
+    generic = {"acid", "alpha"}
+    words = set(PREGNANCY_UNSAFE_ALIASES) | PREGNANCY_UNSAFE_FLOOR_WORDS
+    for key in pregnancy_unsafe_keys():
+        label = ingredient_db.get(key, {}).get("label", key.replace("_", " "))
+        words |= {w.lower() for w in label.split() if w.isalpha() and w.lower() not in generic}
+    return re.compile(r"\b(?:" + "|".join(sorted(map(re.escape, words))) + r")\b", re.IGNORECASE)
+
+
+def remove_unsafe_sentences(text, pattern):
+    """Drop the sentences of `text` that name a pregnancy-unsafe ingredient."""
+    sentences = re.split(r"(?<=[.!?])\s+", text)
+    return " ".join(sentence for sentence in sentences if not pattern.search(sentence))
+
+
+def pregnancy_unsafe_keys():
+    """
+    Pregnancy-unsafe ingredient keys: the code floor (PREGNANCY_UNSAFE_FLOOR)
+    plus every active Ingredient row marked pregnancy_safe=False.
+    """
+    return set(PREGNANCY_UNSAFE_FLOOR) | {key for key, row in get_ingredient_db().items() if not row.get("pregnancy_safe", True)}
+
+
+def _pregnancy_alternative(key, ingredient_db, unsafe, phase_number=None):
+    seen = set()
+    while key in unsafe and key not in seen:
+        seen.add(key)
+        key = PREGNANCY_ALTERNATIVES.get(key)
+    if key not in ingredient_db or key in unsafe:
+        return None
+    # Healthcare review: never pull an active into an earlier phase than it allows
+    # (e.g. azelaic acid, phase_min 3, must not replace arbutin in Phase 2).
+    if phase_number is not None and (ingredient_db[key].get("phase_min") or 1) > phase_number:
+        return None
+    return key
+
+
+def _make_steps_pregnancy_safe(steps, ingredient_db, unsafe, removed, pattern, phase_number=None):
+    safe_steps = []
+    for step in steps:
+        key = step.get("ingredient")
+        if key not in unsafe and pattern.search(step["instruction"]):
+            # A safe step whose text points at an unsafe one, e.g. "Peptide serum —
+            # pairs well with your salicylic acid toner": restate it plainly.
+            if step["type"] == "Cleanser" or key not in ingredient_db:
+                step = dict(step, instruction=PREGNANCY_CLEANSER if step["type"] == "Cleanser" else step["type"])
+            else:
+                step = dict(step, instruction=f"{ingredient_db[key]['label']} — generally considered safe in pregnancy")
+        elif key in unsafe:
+            removed.append(key)
+            if step["type"] == "Cleanser":
+                step = dict(step, instruction=PREGNANCY_CLEANSER, ingredient=None)
+            else:
+                alt = _pregnancy_alternative(key, ingredient_db, unsafe, phase_number)
+                if alt is None or alt in {s.get("ingredient") for s in safe_steps + steps}:
+                    continue
+                step = dict(step, instruction=f"{ingredient_db[alt]['label']} — generally considered safe in pregnancy",
+                            why=ingredient_db[alt]["why"], ingredient=alt)
+        safe_steps.append(dict(step, step=len(safe_steps) + 1))
+    return safe_steps
+
+
+def make_recommendation_pregnancy_safe(recommendation):
+    """
+    E-3 (D-3): replace every pregnancy_safe=False ingredient in a routine (both
+    modes), including the salicylic acid cleanser, with its next safe
+    alternative, and say so in a note. Returns a new recommendation dict.
+    """
+    ingredient_db = get_ingredient_db()
+    unsafe = pregnancy_unsafe_keys()
+    pattern = unsafe_word_pattern(ingredient_db)
+    removed = []
+    rec = dict(recommendation)
+    if rec["mode"] == "phased":
+        rec["phases"] = []
+        for phase in recommendation["phases"]:
+            phase = dict(phase)
+            number = phase.get("number")
+            phase["morning"] = _make_steps_pregnancy_safe(phase["morning"], ingredient_db, unsafe, removed, pattern, number)
+            phase["night"] = _make_steps_pregnancy_safe(phase["night"], ingredient_db, unsafe, removed, pattern, number)
+            phase["morning_keys"], phase["night_keys"] = _step_keys(phase["morning"]), _step_keys(phase["night"])
+            rec["phases"].append(phase)
+        rec["ingredients_used"] = _set_phase_heroes(rec["phases"])
+        rec["ingredient_keys"] = _unique([k for p in rec["phases"] for k in p["morning_keys"] + p["night_keys"]])
+    else:
+        rec["morning"] = _make_steps_pregnancy_safe(recommendation["morning"], ingredient_db, unsafe, removed, pattern)
+        rec["night"] = _make_steps_pregnancy_safe(recommendation["night"], ingredient_db, unsafe, removed, pattern)
+        rec["morning_keys"], rec["night_keys"] = _step_keys(rec["morning"]), _step_keys(rec["night"])
+        rec["ingredient_keys"] = _unique(rec["morning_keys"] + rec["night_keys"])
+        # Follow-up 1: match by word pattern, not DB labels, so an inactive row can't keep an unsafe entry.
+        used = [i for i in recommendation.get("ingredients_used", []) if not pattern.search(i["label"])]
+        used_labels = {i["label"] for i in used}
+        for key in rec["ingredient_keys"]:
+            row = ingredient_db.get(key)
+            if row and key not in ("spf", "ceramides", "glycerin") and row["label"] not in used_labels:
+                used.append({"label": row["label"], "why": row["why"], "time": row["time"], "caution": row.get("caution", "")})
+                used_labels.add(row["label"])
+        rec["ingredients_used"] = used
+    # Notes that name an unsafe ingredient (e.g. the retinol/BHA pairing note) no longer apply.
+    rec["notes"] = [n for n in recommendation.get("notes", []) if not pattern.search(n)]
+    if removed:
+        names = _unique([ingredient_db[k]["label"] if k in ingredient_db else PREGNANCY_FLOOR_NAMES.get(k, k.replace("_", " "))
+                         for k in removed])
+        rec["notes"].append(PREGNANCY_NOTE.format(removed=", ".join(names)))
+    return rec
+
+
+# Form `concerns` values -> internal score keys (the form says excess_oil).
+CONCERN_FORM_TO_SCORE_KEY = {
+    "acne":         "acne",
+    "pigmentation": "pigmentation",
+    "dullness":     "dullness",
+    "dryness":      "dryness",
+    "excess_oil":   "oiliness",
+    "sensitivity":  "sensitivity",
+    "dark_circles": "dark_circles",
+    "comedones":    "comedones",
+    "aging":        "aging",
+}
+
+# Q3 (decided 9 Dec 2026): the fixed last-resort tie-break order, safety first:
+# barrier and hydration problems, then active disease, then cosmetic concerns.
+# Also written in brief §7.2. Changing it changes results: triage the corpus.
+CONCERN_TIE_ORDER = (
+    "sensitivity", "barrier_damage_acne", "dehydration", "acne", "dryness", "pigmentation",
+    "comedones", "oiliness", "dullness", "aging", "dark_circles",
+)
+
+# D-5 never displaces these from the top 3 (they drive the phased safety plan).
+D5_PROTECTED_CONCERNS = ("sensitivity", "barrier_damage_acne")
+
+# Concerns linked to each detected skin state (Q3's second tie-break tier).
+STATE_CONCERNS = {
+    "Dehydrated":                "dehydration",
+    "Mild Dehydration Tendency": "dehydration",
+    "Sensitized":                "sensitivity",
+    "Compromised Barrier":       "sensitivity",
+    "Congested":                 "comedones",
+}
+
+
+def get_top_concerns(scores, selected=(), state_names=()):
+    """
+    Return the top 3 concerns with a score of 2 or higher (E-7).
+
+    Higher score first. Ties (Q3) go to concerns the user selected, then concerns
+    linked to a detected state, then CONCERN_TIE_ORDER, so the result never
+    depends on dict order. D-5: a Dehydrated state always keeps `dehydration` in
+    the top 3; it takes the third slot if it didn't earn one.
+    """
+    selected = set(selected)
+    state_linked = {STATE_CONCERNS[name] for name in state_names if name in STATE_CONCERNS}
+
+    def rank(item):
+        name, score = item
+        order = CONCERN_TIE_ORDER.index(name) if name in CONCERN_TIE_ORDER else len(CONCERN_TIE_ORDER)
+        return (-score, name not in selected, name not in state_linked, order, name)
+
+    ranked = sorted(scores.items(), key=rank)
+    top_3_names = [name for name, score in ranked if score >= 2][:3]
+
+    # D-5: Dehydrated keeps dehydration in the top 3 (a detected state is
+    # evidence, even when selected or text-boosted concerns outscore it). It
+    # displaces the lowest-ranked concern that is not safety-relevant, so the
+    # guarantee can never push out sensitivity and silently cancel phased mode.
+    if "Dehydrated" in state_names and "dehydration" not in top_3_names:
+        if len(top_3_names) == 3:
+            # Only two names are protected, so a full top 3 always has one to drop.
+            removable = [name for name in top_3_names if name not in D5_PROTECTED_CONCERNS]
+            top_3_names.remove(removable[-1])
+        top_3_names.append("dehydration")
 
     return top_3_names
 
@@ -644,6 +1168,25 @@ def get_top_concerns(scores):
 # =============================================================================
 # STEP 7 — CONFLICT DETECTION
 # =============================================================================
+
+# D-1 (decided 9 Dec 2026): these states trigger phased mode on their own.
+PHASED_TRIGGER_STATES = ("Sensitized", "Compromised Barrier")
+
+
+def get_phased_reason(skin_states, conflict_detected):
+    """
+    E-6 (D-1): why the routine is phased, or None for a standard routine.
+
+    A Sensitized or Compromised Barrier state is the primary trigger: actives go
+    on hold until the barrier is repaired. A conflicting concern pair (e.g. acne
+    + sensitivity) stays as a backup trigger.
+    """
+    if any(state["state"] in PHASED_TRIGGER_STATES for state in skin_states):
+        return "barrier_state"
+    if conflict_detected:
+        return "concern_conflict"
+    return None
+
 
 def detect_conflict(top_concerns):
     """
@@ -701,7 +1244,10 @@ def attribute_dullness_cause(data, scores, skin_states):
             "ingredients": ["hyaluronic_acid", "glycerin"],
         })
 
-    sleep_is_adequate = sleep in ["7-8", "6-7"]
+    # SA-3: sleep left the quiz, so "" (not asked) is treated like adequate
+    # sleep, exactly as the old "6-7" default did; only a reported short night
+    # makes sleep a dullness cause.
+    sleep_is_adequate = sleep in ["7-8", "6-7", ""]
     dullness_is_high = scores.get("dullness", 0) >= 3
 
     if sleep_is_adequate and dullness_is_high:
@@ -722,9 +1268,9 @@ def attribute_dullness_cause(data, scores, skin_states):
 # STEP 9 — RECOMMENDATION ENGINE
 # =============================================================================
 
-def get_recommendation(data, skin_type, skin_states, top_concerns, conflict_detected, dullness_causes, age_group):
+def get_recommendation(data, skin_type, skin_states, top_concerns, use_phased, dullness_causes, age_group):
     """
-    Route to the correct routine builder based on whether a conflict exists.
+    Route to the phased builder when get_phased_reason() says so (E-6), else standard.
     """
 
     experience = data.get("experience", "basic")
@@ -737,7 +1283,7 @@ def get_recommendation(data, skin_type, skin_states, top_concerns, conflict_dete
         if state["state"] == "Dehydrated":
             has_dehydration = True
 
-    if conflict_detected:
+    if use_phased:
         return _build_phased_routine(top_concerns, has_sensitivity, has_dehydration)
 
     return _build_standard_routine(
@@ -754,8 +1300,10 @@ def _build_phased_routine(top_concerns, has_sensitivity, has_dehydration):
 
     if has_dehydration:
         phase1_serum = "Hyaluronic Acid serum — apply to damp skin, dehydration is your first priority"
+        phase1_serum_key = "hyaluronic_acid"
     else:
         phase1_serum = "Panthenol (B5) serum — barrier repair focus"
+        phase1_serum_key = "panthenol"
 
     has_dark_circles = "dark_circles" in top_concerns
 
@@ -774,16 +1322,19 @@ def _build_phased_routine(top_concerns, has_sensitivity, has_dehydration):
             "type":        "Eye Cream",
             "instruction": "Caffeine eye cream — apply cold, morning only. Safe during all phases.",
             "why":         "Sensitivity-safe; no conflict with barrier repair ingredients",
+            "ingredient":  "caffeine",
         }
 
         new_steps = base_steps[: spf_position] + [caffeine_step] + base_steps[spf_position:]
         return new_steps
 
+    # Every step names its ingredient key (None = no keyed ingredient), so the
+    # engine can expose per-phase ingredient_keys for product matching (E-4).
     phase1_morning = [
-        {"step": 1, "type": "Cleanser",    "instruction": "Fragrance-free gentle milk cleanser",   "why": "No actives, no SLS, no fragrance"},
-        {"step": 2, "type": "Serum",       "instruction": phase1_serum,                            "why": "Core barrier or hydration repair"},
-        {"step": 3, "type": "Moisturizer", "instruction": "Ceramide-rich moisturizer",             "why": "Rebuild lipid barrier"},
-        {"step": 4, "type": "SPF",         "instruction": "SPF 30-50 — every morning",            "why": "Prevents further damage"},
+        {"step": 1, "type": "Cleanser",    "instruction": "Fragrance-free gentle milk cleanser",   "why": "No actives, no SLS, no fragrance", "ingredient": None},
+        {"step": 2, "type": "Serum",       "instruction": phase1_serum,                            "why": "Core barrier or hydration repair", "ingredient": phase1_serum_key},
+        {"step": 3, "type": "Moisturizer", "instruction": "Ceramide-rich moisturizer",             "why": "Rebuild lipid barrier",            "ingredient": "ceramides"},
+        {"step": 4, "type": "SPF",         "instruction": "SPF 30-50 — every morning",            "why": "Prevents further damage",          "ingredient": "spf"},
     ]
     phase1_morning = build_morning_steps_with_caffeine(phase1_morning)
 
@@ -795,18 +1346,18 @@ def _build_phased_routine(top_concerns, has_sensitivity, has_dehydration):
         phase2_focus = "Introduce Niacinamide — addresses acne, pigmentation, oiliness, dullness and barrier simultaneously."
 
     phase2_morning = [
-        {"step": 1, "type": "Cleanser",    "instruction": "Gentle fragrance-free cleanser",        "why": "Still fragrance-free"},
-        {"step": 2, "type": "Serum",       "instruction": "Niacinamide 5%",                        "why": "Multi-target: oil control, acne, pigmentation, barrier, and dullness"},
-        {"step": 3, "type": "Moisturizer", "instruction": "Light ceramide moisturizer",            "why": "Lock in active"},
-        {"step": 4, "type": "SPF",         "instruction": "SPF 30-50",                             "why": "Mandatory"},
+        {"step": 1, "type": "Cleanser",    "instruction": "Gentle fragrance-free cleanser",        "why": "Still fragrance-free", "ingredient": None},
+        {"step": 2, "type": "Serum",       "instruction": "Niacinamide 5%",                        "why": "Multi-target: oil control, acne, pigmentation, barrier, and dullness", "ingredient": "niacinamide"},
+        {"step": 3, "type": "Moisturizer", "instruction": "Light ceramide moisturizer",            "why": "Lock in active", "ingredient": "ceramides"},
+        {"step": 4, "type": "SPF",         "instruction": "SPF 30-50",                             "why": "Mandatory", "ingredient": "spf"},
     ]
     phase2_morning = build_morning_steps_with_caffeine(phase2_morning)
 
     phase3_morning = [
-        {"step": 1, "type": "Cleanser",    "instruction": "Gentle cleanser",      "why": ""},
-        {"step": 2, "type": "Serum",       "instruction": "Niacinamide 5%",       "why": "Maintain previous gains"},
-        {"step": 3, "type": "Moisturizer", "instruction": "Light moisturizer",    "why": ""},
-        {"step": 4, "type": "SPF",         "instruction": "SPF 30-50",            "why": ""},
+        {"step": 1, "type": "Cleanser",    "instruction": "Gentle cleanser",      "why": "", "ingredient": None},
+        {"step": 2, "type": "Serum",       "instruction": "Niacinamide 5%",       "why": "Maintain previous gains", "ingredient": "niacinamide"},
+        {"step": 3, "type": "Moisturizer", "instruction": "Light moisturizer",    "why": "", "ingredient": None},
+        {"step": 4, "type": "SPF",         "instruction": "SPF 30-50",            "why": "", "ingredient": "spf"},
     ]
     phase3_morning = build_morning_steps_with_caffeine(phase3_morning)
 
@@ -852,12 +1403,13 @@ def _build_phased_routine(top_concerns, has_sensitivity, has_dehydration):
             "focus":           "Stabilize your skin barrier before introducing any actives. No exceptions.",
             "morning":         phase1_morning,
             "night": [
-                {"step": 1, "type": "Cleanser",    "instruction": "Same gentle milk cleanser",          "why": "Consistency"},
-                {"step": 2, "type": "Serum",       "instruction": "Centella Asiatica serum",            "why": "Anti-inflammatory barrier repair"},
-                {"step": 3, "type": "Serum",       "instruction": "Panthenol (B5) serum",              "why": "Deep hydration overnight"},
-                {"step": 4, "type": "Moisturizer", "instruction": "Ceramide moisturizer — richer at night", "why": "Night repair mode"},
+                {"step": 1, "type": "Cleanser",    "instruction": "Same gentle milk cleanser",          "why": "Consistency", "ingredient": None},
+                {"step": 2, "type": "Serum",       "instruction": "Centella Asiatica serum",            "why": "Anti-inflammatory barrier repair", "ingredient": "centella"},
+                {"step": 3, "type": "Serum",       "instruction": "Panthenol (B5) serum",              "why": "Deep hydration overnight", "ingredient": "panthenol"},
+                {"step": 4, "type": "Moisturizer", "instruction": "Ceramide moisturizer — richer at night", "why": "Night repair mode", "ingredient": "ceramides"},
             ],
-            "hero_ingredients": ["Ceramides", "Centella Asiatica", "Panthenol", "Hyaluronic Acid"],
+            "hero_step_types":  ("Serum", "Moisturizer"),
+            "hero_why":         "Phase 1 barrier repair stack — no actives, all barrier-safe. These rebuild your skin's foundation before anything else is introduced.",
         },
         {
             "number":          2,
@@ -866,11 +1418,12 @@ def _build_phased_routine(top_concerns, has_sensitivity, has_dehydration):
             "focus":           phase2_focus,
             "morning":         phase2_morning,
             "night": [
-                {"step": 1, "type": "Cleanser",    "instruction": "Gentle cleanser",          "why": ""},
-                {"step": 2, "type": "Serum",       "instruction": "Niacinamide 5%",           "why": "Evening application — sebum regulation, pore clearing, and barrier support"},
-                {"step": 3, "type": "Moisturizer", "instruction": "Ceramide moisturizer",    "why": ""},
+                {"step": 1, "type": "Cleanser",    "instruction": "Gentle cleanser",          "why": "", "ingredient": None},
+                {"step": 2, "type": "Serum",       "instruction": "Niacinamide 5%",           "why": "Evening application — sebum regulation, pore clearing, and barrier support", "ingredient": "niacinamide"},
+                {"step": 3, "type": "Moisturizer", "instruction": "Ceramide moisturizer",    "why": "", "ingredient": "ceramides"},
             ],
-            "hero_ingredients": ["Niacinamide 5%"],
+            "hero_step_types":  ("Serum",),
+            "hero_why":         "The bridge ingredient — simultaneously treats acne, pigmentation, and barrier without conflicting with either concern. Introduced only after Phase 1 is complete.",
         },
         {
             "number":          3,
@@ -879,11 +1432,12 @@ def _build_phased_routine(top_concerns, has_sensitivity, has_dehydration):
             "focus":           "Add Azelaic Acid — treats acne and pigmentation without aggravating any conflict.",
             "morning":         phase3_morning,
             "night": [
-                {"step": 1, "type": "Cleanser",    "instruction": "Gentle cleanser",          "why": ""},
-                {"step": 2, "type": "Serum",       "instruction": "Azelaic Acid 10%",         "why": "Treats acne and pigmentation, safe for dry and sensitive skin"},
-                {"step": 3, "type": "Moisturizer", "instruction": "Ceramide moisturizer",    "why": ""},
+                {"step": 1, "type": "Cleanser",    "instruction": "Gentle cleanser",          "why": "", "ingredient": None},
+                {"step": 2, "type": "Serum",       "instruction": "Azelaic Acid 10%",         "why": "Treats acne and pigmentation, safe for dry and sensitive skin", "ingredient": "azelaic_acid"},
+                {"step": 3, "type": "Moisturizer", "instruction": "Ceramide moisturizer",    "why": "", "ingredient": "ceramides"},
             ],
-            "hero_ingredients": ["Niacinamide 5%", "Azelaic Acid 10%"],
+            "hero_step_types":  ("Serum",),
+            "hero_why":         "Azelaic Acid is the only ingredient that treats acne AND fades marks while being gentle enough for sensitive and dry skin. Added only when barrier is fully stable.",
         },
     ]
 
@@ -893,11 +1447,17 @@ def _build_phased_routine(top_concerns, has_sensitivity, has_dehydration):
         "Do not skip phases. Stability first, treatment second.",
     ]
 
-    all_hero_ingredients = []
+    all_keys = []
     for phase in phases:
-        for ingredient_name in phase.get("hero_ingredients", []):
-            if ingredient_name not in all_hero_ingredients:
-                all_hero_ingredients.append(ingredient_name)
+        phase["morning_keys"] = _step_keys(phase["morning"])
+        phase["night_keys"] = _step_keys(phase["night"])
+        phase["ingredient_keys"] = _unique(phase["morning_keys"] + phase["night_keys"])
+        all_keys = _unique(all_keys + phase["ingredient_keys"])
+
+    # E-5: heroes come from the steps each phase actually contains (Serum steps,
+    # plus the moisturizer in barrier-repair Phase 1), labelled from the
+    # Ingredient table, so a hero is never promised that the routine lacks.
+    all_hero_ingredients = _set_phase_heroes(phases)
 
     return {
         "mode":             "phased",
@@ -905,7 +1465,10 @@ def _build_phased_routine(top_concerns, has_sensitivity, has_dehydration):
         "current_phase":    1,
         "avoid":            _build_avoid_list(top_concerns),
         "notes":            base_notes + deferred_notes,
+        # Phased ingredients_used is a flat list of hero labels (standard mode
+        # uses dicts with label/why/time); only standard mode renders it.
         "ingredients_used": all_hero_ingredients,
+        "ingredient_keys":  all_keys,
     }
 
 
@@ -919,10 +1482,15 @@ def _build_standard_routine(data, skin_type, skin_states, top_concerns, is_begin
     state_names = [s["state"] for s in skin_states]
     skin_is_sensitive = has_sensitivity or "Compromised Barrier" in state_names
 
+    # cleanser_key names the active in the cleanser, if any. E-14(a): the
+    # salicylic acid cleanser used to be plain text outside used_keys, so
+    # pregnancy routing and product matching could not see it.
+    cleanser_key = None
     if skin_is_sensitive:
         cleanser = "Fragrance-free gentle milk cleanser — no actives, no foaming agents"
     elif skin_type == "Oily" and not has_dehydration:
         cleanser = "Gel cleanser with Salicylic Acid 0.5-1% — controls oil and clears pores"
+        cleanser_key = "salicylic_acid"
     elif skin_type == "Oily" and has_dehydration:
         cleanser = "Gentle gel cleanser (no SLS, no actives) — avoid stripping, skin is dehydrated despite oiliness"
     elif skin_type == "Dry":
@@ -930,12 +1498,16 @@ def _build_standard_routine(data, skin_type, skin_states, top_concerns, is_begin
     else:
         cleanser = "Gentle balanced gel cleanser"
 
+    # Moisturizer keys name the ingredient the moisturizer text promises (E-4).
+    moisturizer_morning_key = moisturizer_night_key = None
     if skin_type == "Dry" or has_sensitivity:
         moisturizer_morning = "Ceramide-rich moisturizer (medium weight)"
         moisturizer_night = "Ceramide-rich moisturizer (richer at night)"
+        moisturizer_morning_key = moisturizer_night_key = "ceramides"
     elif has_dehydration:
         moisturizer_morning = "Water-based gel moisturizer with Glycerin"
         moisturizer_night = "Slightly richer water-gel moisturizer with Ceramides"
+        moisturizer_morning_key, moisturizer_night_key = "glycerin", "ceramides"
     elif skin_type == "Oily":
         moisturizer_morning = "Oil-free gel moisturizer — never skip, dehydrated skin produces more oil"
         moisturizer_night = "Lightweight water-gel moisturizer"
@@ -951,6 +1523,9 @@ def _build_standard_routine(data, skin_type, skin_states, top_concerns, is_begin
     morning_serums = []
     night_serums = []
     used_keys = []
+    if cleanser_key:
+        used_keys.append(cleanser_key)
+    routine_notes = []
 
     # --- Dehydration — always the first serum if present ---
     if has_dehydration:
@@ -983,21 +1558,28 @@ def _build_standard_routine(data, skin_type, skin_states, top_concerns, is_begin
             _add_serum(night_serums, "Niacinamide 5% serum — oil control, anti-inflammatory, and brightening", "niacinamide")
             used_keys.append("niacinamide")
             if not is_beginner and reaction_safe and not none_selected:
-                strength = "0.5-1%" if data.get("experience") == "intermediate" else "1-2%"
+                # SA-3: users whose marks linger start at the low strength (PIH risk).
+                low = data.get("experience") == "intermediate" or data.get("mark_tendency") == "lingers"
+                strength = "0.5-1%" if low else "1-2%"
                 _add_serum(night_serums, f"Salicylic Acid {strength} toner — pore clearing, alternate nights if sensitive", "salicylic_acid")
                 used_keys.append("salicylic_acid")
 
-        # Barrier damage acne
-        if has_barrier_dmg:
-            _add_serum(night_serums, "Azelaic Acid 10% — barrier-driven acne without harsh actives", "azelaic_acid")
-            used_keys.append("azelaic_acid")
+        # E-14(c): an `if has_barrier_dmg:` -> Azelaic Acid branch used to sit
+        # here. It could never run, because this `else` only executes when
+        # has_barrier_dmg is False. It was removed rather than made reachable:
+        # barrier-damage acne takes the barrier-repair route above (Centella +
+        # Panthenol), which matches its timeline ("focus on barrier repair
+        # first") and next goal ("after barrier repair, reassess"), and adding a
+        # stinging-prone active to a damaged barrier is the opposite of that.
 
         # Comedones
         if "comedones" in top_concerns and "niacinamide" not in used_keys:
             _add_serum(night_serums, "Niacinamide 5% serum — pore regulation and sebum control (essential for comedones)", "niacinamide")
             used_keys.append("niacinamide")
             if not is_beginner and reaction_safe and not none_selected:
-                strength = "0.5-1%" if data.get("experience") == "intermediate" else "1-2%"
+                # SA-3: users whose marks linger start at the low strength (PIH risk).
+                low = data.get("experience") == "intermediate" or data.get("mark_tendency") == "lingers"
+                strength = "0.5-1%" if low else "1-2%"
                 _add_serum(night_serums, f"Salicylic Acid {strength} toner — dissolves sebum plugs in pores", "salicylic_acid")
                 used_keys.append("salicylic_acid")
 
@@ -1036,11 +1618,22 @@ def _build_standard_routine(data, skin_type, skin_states, top_concerns, is_begin
                 used_keys.append("niacinamide")
 
         # Aging
-        user_is_old_enough_for_aging = age_group in ["adult_28_35", "adult_35_plus"]
+        user_is_old_enough_for_aging = age_group in AGING_ELIGIBLE_AGE_GROUPS
         if "aging" in top_concerns and user_is_old_enough_for_aging:
             if is_beginner:
                 _add_serum(night_serums, "Peptide serum — gentle collagen support", "peptides")
                 used_keys.append("peptides")
+            elif reaction_safe and not none_selected and _has_serum(night_serums, "salicylic_acid"):
+                # E-14(b): never stack retinol on the same night as a salicylic
+                # acid toner. Stacked irritants raise irritation, and on darker
+                # skin irritation is the main route to dark marks (RS-2 #2).
+                _add_serum(night_serums, "Peptide serum — a gentle option that pairs well with your salicylic acid toner", "peptides")
+                used_keys.append("peptides")
+                routine_notes.append(
+                    "Retinol is not in this routine because your night routine already has a salicylic acid toner, "
+                    "and using both on the same night raises the risk of irritation and dark marks. "
+                    "If you want retinol, use it on nights you skip the salicylic acid toner."
+                )
             elif reaction_safe and not none_selected:
                 _add_serum(night_serums, "Retinol 0.025% — start 2x/week, increase gradually. Never daytime.", "retinol")
                 used_keys.append("retinol")
@@ -1053,8 +1646,19 @@ def _build_standard_routine(data, skin_type, skin_states, top_concerns, is_begin
         _add_serum(morning_serums, "Caffeine eye cream — apply cold, morning only", "caffeine")
         used_keys.append("caffeine")
 
+    # --- E-14(b): no salicylic acid cleanser on a night that already has
+    # retinol or a salicylic acid toner (the seed's own caution: never on the
+    # same night as another exfoliating acid). The morning cleanser is unchanged.
+    night_cleanser, night_cleanser_key = cleanser, cleanser_key
+    if cleanser_key == "salicylic_acid" and _has_serum(night_serums, "retinol"):
+        night_cleanser = "Gentle balanced gel cleanser — no actives on the nights you use retinol"
+        night_cleanser_key = None
+    elif cleanser_key == "salicylic_acid" and _has_serum(night_serums, "salicylic_acid"):
+        night_cleanser = "Gentle balanced gel cleanser — your salicylic acid toner already does this job at night"
+        night_cleanser_key = None
+
     # --- Build the final step-by-step routines ---
-    def build_routine_steps(serum_list, cleanser_text, moisturizer_text, include_spf):
+    def build_routine_steps(serum_list, cleanser_text, cleanser_ingredient, moisturizer_text, moisturizer_ingredient, include_spf):
         steps = []
 
         steps.append({
@@ -1062,6 +1666,7 @@ def _build_standard_routine(data, skin_type, skin_states, top_concerns, is_begin
             "type":        "Cleanser",
             "instruction": cleanser_text,
             "why":         "Removes residue without disrupting barrier",
+            "ingredient":  cleanser_ingredient,
         })
 
         for serum in serum_list:
@@ -1071,6 +1676,7 @@ def _build_standard_routine(data, skin_type, skin_states, top_concerns, is_begin
                 "type":        "Serum",
                 "instruction": serum["instruction"],
                 "why":         serum["why"],
+                "ingredient":  serum["ingredient"],
             })
 
         steps.append({
@@ -1078,6 +1684,7 @@ def _build_standard_routine(data, skin_type, skin_states, top_concerns, is_begin
             "type":        "Moisturizer",
             "instruction": moisturizer_text,
             "why":         "Seals in actives and maintains barrier hydration",
+            "ingredient":  moisturizer_ingredient,
         })
 
         if include_spf:
@@ -1092,17 +1699,17 @@ def _build_standard_routine(data, skin_type, skin_states, top_concerns, is_begin
                 "type":        "SPF",
                 "instruction": spf_instruction,
                 "why":         "Prevents UV-induced melanin overproduction and collagen breakdown",
+                "ingredient":  "spf",
             })
 
         return steps
 
-    morning_steps = build_routine_steps(morning_serums, cleanser, moisturizer_morning, include_spf=True)
-    night_steps = build_routine_steps(night_serums,   cleanser, moisturizer_night,   include_spf=False)
+    morning_steps = build_routine_steps(morning_serums, cleanser, cleanser_key, moisturizer_morning, moisturizer_morning_key, include_spf=True)
+    night_steps = build_routine_steps(night_serums, night_cleanser, night_cleanser_key, moisturizer_night, moisturizer_night_key, include_spf=False)
 
     # --- Build note for when routine is based on behavioral signals only ---
     explicitly_none = "none" in _get_list(data, "concerns")
     selected_by_user = [c for c in _get_list(data, "concerns") if c != "none"]
-    routine_notes = []
 
     if not selected_by_user and top_concerns:
         if explicitly_none:
@@ -1111,16 +1718,26 @@ def _build_standard_routine(data, skin_type, skin_states, top_concerns, is_begin
             routine_notes.append("These recommendations are based on your behavioral answers and age profile, not your selected concerns.")
 
     # --- Build ingredient intelligence list ---
+    # The cleanser's active is keyed (for product matching and pregnancy
+    # routing) but not listed here: its seed row describes the leave-on toner
+    # (strength, PM timing), which would contradict the AM/PM wash-off cleanser.
+    serum_keys = {serum["ingredient"] for serum in morning_serums + night_serums}
     ingredient_db = get_ingredient_db()
     ingredients_used = []
     for key in used_keys:
+        if key == cleanser_key and key not in serum_keys:
+            continue
         if key in ingredient_db:
             ingredient_data = ingredient_db[key]
             ingredients_used.append({
-                "label": ingredient_data["label"],
-                "why":   ingredient_data["why"],
-                "time":  ingredient_data["time"],
+                "label":   ingredient_data["label"],
+                "why":     ingredient_data["why"],
+                "time":    ingredient_data["time"],
+                "caution": ingredient_data.get("caution", ""),   # E-3: shown for everyone
             })
+
+    morning_keys = _step_keys(morning_steps)
+    night_keys = _step_keys(night_steps)
 
     return {
         "mode":             "standard",
@@ -1129,6 +1746,9 @@ def _build_standard_routine(data, skin_type, skin_states, top_concerns, is_begin
         "avoid":            _build_avoid_list(top_concerns),
         "notes":            routine_notes,
         "ingredients_used": ingredients_used,
+        "morning_keys":     morning_keys,
+        "night_keys":       night_keys,
+        "ingredient_keys":  _unique(morning_keys + night_keys),
     }
 
 
@@ -1153,6 +1773,8 @@ def build_skin_story(skin_type, skin_states, top_concerns, oil_score, dry_score,
         sentence_parts.append("Your skin produces less natural oil than average and shows signs of moisture barrier weakness. Hydration and barrier repair are your non-negotiable foundation.")
     elif skin_type == "Combination":
         sentence_parts.append("Your skin behaves differently across zones — oilier in the T-zone and drier or balanced on the cheeks. This is the most common skin type in Bangladesh's climate.")
+    elif skin_type == "Normal":
+        sentence_parts.append("Your skin appears balanced: comfortable after washing, no midday shine and no flaking. That is less common in Bangladesh's humid, high-UV environment, so protection is your main job.")
     else:
         sentence_parts.append("Your skin appears relatively balanced — less common in Bangladesh's humid, high-UV environment.")
 
@@ -1199,7 +1821,7 @@ def check_consistency(data, skin_type, scores, skin_states, validation_notes):
     after_hours = data.get("after_hours", "")
 
     if skin_type == "Dry" and scores.get("oiliness", 0) >= 2:
-        issues.append("Some oily signals detected despite dry classification — you may be experiencing barrier-related shine rather than true oil production.")
+        issues.append(ISSUE_OILY_SIGNALS_ON_DRY)
 
     if data.get("sleep") in ["7-8"] and scores.get("dullness", 0) >= 3:
         issues.append("You report adequate sleep but dullness is high — the cause is likely dehydration or sun damage, not lifestyle. The routine addresses this directly.")
@@ -1208,7 +1830,7 @@ def check_consistency(data, skin_type, scores, skin_states, validation_notes):
         issues.append("Your tight-after-washing + oily-later pattern is NOT a contradiction — it is dehydrated oily skin. Your routine is adjusted accordingly.")
 
     if after_wash == "oily" and after_hours == "dry":
-        issues.append("Your answers show an unusual pattern — oily right after washing but dry or tight within hours. This may indicate dehydrated combination skin, or the oily sensation right after washing may be from your cleanser rather than genuine sebum. Try switching to a gentler cleanser and observe whether the pattern changes.")
+        issues.append(ISSUE_OILY_WASH_DRY_LATER)
 
     selected = [c for c in _get_list(data, "concerns") if c != "none"]
     if not selected and sum(scores.values()) >= 6:
@@ -1221,12 +1843,12 @@ def check_consistency(data, skin_type, scores, skin_states, validation_notes):
 # STEP 12 — TIMELINE AND NEXT GOAL
 # =============================================================================
 
-def get_timeline(top_concerns, conflict_detected):
+def get_timeline(top_concerns, use_phased):
     """
     Return the expected improvement timeline for the primary concern.
     """
 
-    if conflict_detected:
+    if use_phased:
         return {
             "weeks":         "12-16",
             "popup":         "Your routine has 3 phases over 12+ weeks. Each phase has a specific purpose — do not rush ahead.",
@@ -1241,12 +1863,12 @@ def get_timeline(top_concerns, conflict_detected):
     return concern_timelines.get(primary_concern)
 
 
-def get_next_goal(top_concerns, conflict_detected):
+def get_next_goal(top_concerns, use_phased):
     """
     Return the next thing the user should focus on after their first milestone.
     """
 
-    if conflict_detected:
+    if use_phased:
         return "Complete Phase 1 (barrier repair) fully before thinking ahead. Your only goal for the next 6 weeks is stability."
 
     if not top_concerns:
@@ -1296,8 +1918,10 @@ def _build_reasoning_trace(data, skin_type, skin_states, scores, top_concerns, m
         reasons.append(f"{state['state']} detected: {state['reason'][: 70]}...")
 
     if matched_keywords:
-        unique_concerns = set(k["maps_to"] for k in matched_keywords[: 5])
-        reasons.append(f"Plain text analysis found signals for: {', '.join(unique_concerns)}")
+        # pitted_scars is information-only (it adds a note), not a concern signal.
+        unique_concerns = set(k["maps_to"] for k in matched_keywords[: 5] if k["maps_to"] != "pitted_scars")
+        if unique_concerns:
+            reasons.append(f"Plain text analysis found signals for: {', '.join(sorted(unique_concerns))}")
 
     for concern in top_concerns:
         reasons.append(f"'{concern}' in top concerns — score: {scores.get(concern, 0)}")
@@ -1335,6 +1959,7 @@ def run_skin_engine(data):
     plain_text = data.get("plain_text_input", "") if hasattr(data, "get") else ""
     if not isinstance(plain_text, str):
         plain_text = ""
+    plain_text = plain_text[:PLAIN_TEXT_MAX_CHARS]
     plain_text_signals, matched_keywords = extract_plain_text_signals(plain_text)
 
     # --- Step 2: Detect skin type ---
@@ -1344,7 +1969,7 @@ def run_skin_engine(data):
     skin_states = detect_skin_states(data, oil_score, dry_score)
 
     # --- Step 4: Get age group ---
-    age_group = data.get("age_group", "adult_25_35")
+    age_group = data.get("age_group") or "unknown"   # already normalized by validate_minimum_data (E-8)
 
     # --- Step 5: Score all concerns ---
     scores = calculate_concerns(data, skin_type, skin_states, oil_score, dry_score, plain_text_signals, age_group)
@@ -1353,29 +1978,65 @@ def run_skin_engine(data):
     scores, validation_notes = validate_concerns(data, scores, skin_type, oil_score, dry_score)
 
     # --- Step 7: Get top 3 concerns ---
-    top_concerns = get_top_concerns(scores)
+    top_concerns = get_top_concerns(
+        scores,
+        selected=[CONCERN_FORM_TO_SCORE_KEY[c] for c in _get_list(data, "concerns") if c in CONCERN_FORM_TO_SCORE_KEY],
+        state_names=[state["state"] for state in skin_states],
+    )
 
     # --- Step 8: Detect conflicts ---
     conflict_detected, conflict_pair = detect_conflict(top_concerns)
+    # E-2 (D-2): a red flag replaces the routine with the gentle basics, so it
+    # also overrides phased mode (no phases, no banner for them).
+    red_flag = get_red_flag(matched_keywords)
+    phased_reason = None if red_flag else get_phased_reason(skin_states, conflict_detected)
+    use_phased = phased_reason is not None
 
     # --- Step 9: Attribute dullness cause ---
     dullness_causes = attribute_dullness_cause(data, scores, skin_states)
 
     # --- Step 10: Build recommendation ---
-    recommendation = get_recommendation(
-        data, skin_type, skin_states, top_concerns,
-        conflict_detected, dullness_causes, age_group
-    )
+    if red_flag:
+        recommendation = _build_basics_routine(data, skin_type, skin_states, top_concerns, red_flag["families"])
+    else:
+        recommendation = get_recommendation(
+            data, skin_type, skin_states, top_concerns,
+            use_phased, dullness_causes, age_group
+        )
+
+    # E-3 (D-3): "yes" to pregnant or breastfeeding swaps out every
+    # pregnancy_safe=False ingredient. "no" and "prefer not to say" don't filter.
+    pregnant = data.get("pregnancy") == "yes"
+    if pregnant:
+        recommendation = make_recommendation_pregnancy_safe(recommendation)
+        unsafe = pregnancy_unsafe_keys()
+        dullness_causes = [
+            dict(cause, ingredients=[k for k in cause["ingredients"] if k not in unsafe]) for cause in dullness_causes
+        ]
 
     # --- Step 11: Build skin story ---
     skin_story = build_skin_story(skin_type, skin_states, top_concerns, oil_score, dry_score, data)
 
+    # SA-3 (RS-11 Q6): marks that linger get a sunscreen/low-strength note.
+    if data.get("mark_tendency") == "lingers" and not red_flag:
+        recommendation["notes"] = list(recommendation.get("notes", [])) + [MARK_TENDENCY_NOTE]
+
+    # Pitted or textured scars (E-13, decided by healthcare review of Q1): an
+    # information-only signal. It scores nothing and changes no step; it adds a
+    # note that creams can't fill these in and a dermatologist can help.
+    if "pitted_scars" in plain_text_signals:
+        recommendation["notes"] = list(recommendation.get("notes", [])) + [PITTED_SCAR_NOTE]
+
     # --- Step 12: Get timeline and next goal ---
-    timeline = get_timeline(top_concerns, conflict_detected)
-    next_goal = get_next_goal(top_concerns, conflict_detected)
+    # E-2: no "weeks to results" promise for a red-flag result.
+    timeline = None if red_flag else get_timeline(top_concerns, use_phased)
+    next_goal = RED_FLAG_NEXT_GOAL if red_flag else get_next_goal(top_concerns, use_phased)
+    if pregnant and not red_flag and next_goal and unsafe_word_pattern().search(next_goal):
+        next_goal = PREGNANCY_NEXT_GOAL
 
     # --- Step 13: Consistency check and reasoning trace ---
     issues = check_consistency(data, skin_type, scores, skin_states, validation_notes)
+    confidence = compute_confidence(missing, issues)
     reasoning = _build_reasoning_trace(data, skin_type, skin_states, scores, top_concerns, matched_keywords)
 
     return {
@@ -1387,6 +2048,10 @@ def run_skin_engine(data):
         "scores":             scores,
         "conflict_detected":  conflict_detected,
         "conflict_pair":      conflict_pair,
+        "phased_reason":      phased_reason,
+        "red_flag":           red_flag,
+        "pregnancy":          data.get("pregnancy", ""),
+        "mark_tendency":      data.get("mark_tendency", "unsure"),
         "recommendation":     recommendation,
         "dullness_causes":    dullness_causes,
         "timeline":           timeline,
@@ -1395,7 +2060,10 @@ def run_skin_engine(data):
         "reasoning":          reasoning,
         "plain_text_signals": plain_text_signals,
         "matched_keywords":   matched_keywords,
+        "confidence":         confidence,
         "confidence_penalty": confidence_penalty,
-        "show_confidence_warning": confidence_penalty >= 15,
+        # SA-2: one source of truth. The warning shows whenever the confidence
+        # card is below "high" (3+ skipped answers or any contradiction).
+        "show_confidence_warning": confidence["level"] != "high",
         "age_group":          age_group,
     }

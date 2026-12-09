@@ -317,9 +317,10 @@ def build_phase1_routine(skin_type, skin_states, has_dehydration):
     morning.append(moisturizer_am)
     morning.append(spf)
 
-    # Fix step numbers after assembly
-    for i, step in enumerate(morning):
-        step["step"] = i + 1
+    # E-10: copy before renumbering. The cleanser and hydration serum dicts go
+    # into both lists, so renumbering (or any later edit) in place would leak
+    # from one routine into the other.
+    morning = [dict(step, step=i + 1) for i, step in enumerate(morning)]
 
     night = [cleanser]
 
@@ -328,15 +329,10 @@ def build_phase1_routine(skin_type, skin_states, has_dehydration):
 
     if barrier_serum_pm:
         night.append(barrier_serum_pm)
-    elif barrier_serum_am:
-        # If only AM serum exists, still add a PM version
-        night.append(barrier_serum_pm or barrier_serum_am)
 
     night.append(moisturizer_pm)
 
-    # Fix step numbers after assembly
-    for i, step in enumerate(night):
-        step["step"] = i + 1
+    night = [dict(step, step=i + 1) for i, step in enumerate(night)]
 
     return morning, night
 

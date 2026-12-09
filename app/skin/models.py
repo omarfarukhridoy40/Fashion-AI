@@ -316,6 +316,13 @@ class FaceMask(models.Model):
         help_text="Who can receive this mask recommendation",
     )
 
+    # E-11: the mask shown when no mask matches the user's concerns. Replaces a
+    # hard-coded mask name in masks.py. Flag one safe_level="all" mask.
+    is_fallback = models.BooleanField(
+        default=False,
+        help_text="Shown when no mask matches the user's concerns. Flag one gentle, safe_level=all mask.",
+    )
+
     is_active = models.BooleanField(default=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -639,7 +646,24 @@ class UserSkinProfile(models.Model):
     # admin/forms. On PostgreSQL this maps to native JSONB.
     raw_input = models.JSONField(default=dict, blank=True)
 
+    # Follow-up 5: conflict_detected means only "the top concerns contain a
+    # conflicting pair" (the engine's own key). Whether the plan is phased, and
+    # why, lives in is_phased / phased_reason (E-6 triggers). Caveat: rows saved
+    # before migration 0008 during Sprint 1 stored "is phased" here, so the flag
+    # is not a reliable pair marker for rows with a blank questionnaire_version.
     conflict_detected = models.BooleanField(default=False)
+    is_phased = models.BooleanField(default=False)
+    phased_reason = models.CharField(
+        max_length=30,
+        blank=True,
+        choices=[("barrier_state", "Barrier state"), ("concern_conflict", "Conflicting concerns")],
+        help_text="Why the plan is phased; blank for standard plans and rows saved before follow-up 5",
+    )
+    questionnaire_version = models.CharField(
+        max_length=20,
+        blank=True,
+        help_text="Questionnaire the answers came from (2026-12 = RS-11 form); blank for older rows",
+    )
     primary_concern = models.CharField(max_length=100, blank=True)
 
     # Set when the user taps the Start Routine button

@@ -35,13 +35,24 @@
 # Data is cached by db_access.py for 1 hour.
 import logging
 
-from .db_access import get_goals_db
+from .db_access import get_goals_db, get_ingredient_db
+from .logic import remove_unsafe_sentences, unsafe_word_pattern
 
 
 logger = logging.getLogger(__name__)
 
 
-def build_goal_roadmap(selected_goals, top_concerns, conflict_detected):
+def _pregnancy_goal_note(ingredients, unsafe_pattern):
+    """E-3: say which Phase 3 ingredients were left out for pregnancy."""
+    skipped = [i for i in ingredients if unsafe_pattern.search(i)]
+    if not skipped:
+        return ""
+    return (f" During pregnancy or breastfeeding, skip {', '.join(skipped)}: we've left "
+            f"{'it' if len(skipped) == 1 else 'them'} out. Ask your doctor before adding anything new.")
+
+
+def build_goal_roadmap(selected_goals, top_concerns, phased, pregnant=False):
+    # `phased`: the plan is phased (E-6: a barrier state or a conflicting concern pair).
 
     # Load goals from database (cached — fast after first load)
     GOALS_DB = get_goals_db()
@@ -52,6 +63,11 @@ def build_goal_roadmap(selected_goals, top_concerns, conflict_detected):
         return []
 
     roadmap = []
+
+    ingredient_db = get_ingredient_db() if pregnant else {}
+    # Follow-up 1: match by word pattern (DB labels plus the code floor), so a
+    # deactivated or edited Ingredient row can't let an unsafe goal ingredient through.
+    unsafe_pattern = unsafe_word_pattern(ingredient_db) if pregnant else None
 
     for goal_key in selected_goals:
 
@@ -73,16 +89,16 @@ def build_goal_roadmap(selected_goals, top_concerns, conflict_detected):
 
         # Also mark as blocked if there is a conflict — because conflict means
         # the user is still in Phase 1 barrier repair and nothing else can start yet
-        if conflict_detected and goal["requires_stable"]:
+        if phased and goal["requires_stable"]:
             is_blocked = True
         else:
             is_blocked = len(blocking_concerns) > 0
 
         # Build the blocking reason text
         if is_blocked:
-            if conflict_detected:
+            if phased:
                 blocking_reason = (
-                    "Your skin currently has conflicting concerns that require a phased repair approach. "
+                    "Your plan is phased: barrier repair and your current concerns come first. "
                     "This goal will become the focus of Phase 3 once your skin is stable."
                 )
             else:
@@ -121,8 +137,10 @@ def build_goal_roadmap(selected_goals, top_concerns, conflict_detected):
             "goal_key":            goal_key,
             "is_blocked":          is_blocked,
             "blocking_reason":     blocking_reason,
-            "roadmap_text":        goal["roadmap_text"],
-            "phase3_ingredients":  goal["phase3_ingredients"],
+            "roadmap_text":        (remove_unsafe_sentences(goal["roadmap_text"], unsafe_pattern) if pregnant else goal["roadmap_text"])
+            + (_pregnancy_goal_note(goal["phase3_ingredients"], unsafe_pattern) if pregnant else ""),
+            # E-3 (D-3): "yes" to pregnancy drops pregnancy-unsafe Phase 3 ingredients.
+            "phase3_ingredients":  [i for i in goal["phase3_ingredients"] if not (pregnant and unsafe_pattern.search(i))],
             "already_helping":     already_helping,
         }
 

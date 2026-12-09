@@ -1,0 +1,55 @@
+"""
+Shared helpers for engine tests.
+
+SeededTestCase seeds the engine's content into the transactional test database
+once per class (load_initial_data), then clears the db_access cache so the first
+engine call reads the seeded rows. Use qd() to build the QueryDict the engine
+receives in production (multi-value fields stay lists).
+"""
+
+from django.core.management import call_command
+from django.http import QueryDict
+from django.test import TestCase
+
+from skin.db_access import clear_all_caches
+
+
+def qd(**fields):
+    """Build a mutable QueryDict; list values become multi-value fields."""
+    data = QueryDict("", mutable=True)
+    for key, value in fields.items():
+        if isinstance(value, (list, tuple)):
+            data.setlist(key, [str(v) for v in value])
+        elif value is not None:
+            data[key] = str(value)
+    return data
+
+
+def all_night_key_lists(recommendation):
+    """Every single-night key list in a recommendation (standard night or each phase night)."""
+    if recommendation.get("mode") == "phased":
+        return [phase["night_keys"] for phase in recommendation["phases"]]
+    return [recommendation["night_keys"]]
+
+
+def all_routine_keys(recommendation):
+    """Union of ingredient keys across every routine and phase."""
+    keys = list(recommendation.get("ingredient_keys", []))
+    for phase in recommendation.get("phases", []):
+        for key in phase.get("ingredient_keys", []):
+            if key not in keys:
+                keys.append(key)
+    return keys
+
+
+class SeededTestCase(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        call_command("load_initial_data", verbosity=0)
+        # The LocMem cache outlives the class transaction's rollback, so clear it
+        # when the class finishes too; later classes must not read stale content.
+        cls.addClassCleanup(clear_all_caches)
+
+    def setUp(self):
+        # A test may change content rows; start every test from the DB.
+        clear_all_caches()

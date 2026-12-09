@@ -25,6 +25,11 @@ from .models import (
 )
 
 
+# E-3: bumped when the cached row shape changed (pregnancy_safe, caution), so a
+# stale pre-deploy entry can't make every ingredient look pregnancy-safe.
+INGREDIENT_DB_CACHE_KEY = "ingredient_db_v2"
+
+
 def get_ingredient_db():
     """
     Returns INGREDIENT_DB format dict from database.
@@ -42,7 +47,7 @@ def get_ingredient_db():
         ...
     }
     """
-    cached = cache.get("ingredient_db")
+    cached = cache.get(INGREDIENT_DB_CACHE_KEY)
     if cached is not None:
         return cached
 
@@ -58,9 +63,11 @@ def get_ingredient_db():
             "phase_min":        ingredient.phase_min,
             "product_type":     ingredient.product_type,
             "time":             ingredient.time,
+            "pregnancy_safe":   ingredient.pregnancy_safe,
+            "caution":          ingredient.caution,
         }
 
-    cache.set("ingredient_db", result, timeout=3600)
+    cache.set(INGREDIENT_DB_CACHE_KEY, result, timeout=3600)
     return result
 
 
@@ -146,7 +153,9 @@ def get_plain_text_keywords():
 
     result = {}
 
-    for item in PlainTextKeyword.objects.filter(is_active=True):
+    # Ordered, so keyword matching (which keeps the first of two keywords that
+    # fold to the same phrase) is deterministic across cache refreshes (E-13).
+    for item in PlainTextKeyword.objects.filter(is_active=True).order_by("concern_key", "keyword"):
         if item.concern_key not in result:
             result[item.concern_key] = []
         result[item.concern_key].append(item.keyword)
@@ -226,6 +235,7 @@ def get_mask_db():
             "for_concerns": mask.get_for_concerns_list(),
             "avoid_if":     mask.get_avoid_if_list(),
             "safe_level":   mask.safe_level,
+            "is_fallback":  mask.is_fallback,
             "ingredients":  ingredient_list,
             "how_to_use":   step_list,
         })
@@ -326,7 +336,7 @@ def clear_all_caches():
     Call this after bulk data loads to force fresh database reads.
     """
     keys = [
-        "ingredient_db", "concern_timelines", "conflict_pairs",
+        INGREDIENT_DB_CACHE_KEY, "concern_timelines", "conflict_pairs",
         "avoid_map", "plain_text_keywords", "next_goals",
         "mask_db", "goals_db", "product_db",
     ]

@@ -47,7 +47,8 @@
       "error": false,
       "skin_type": "Dry",
       "primary_concern": "dryness",
-      "recommendation_mode": "standard"
+      "recommendation_mode": "phased",
+      "phased_reason": "barrier_state"
     },
     "notes": ""
   },
@@ -97,7 +98,7 @@
     },
     "expected": {
       "error": false,
-      "skin_type": "Combination",
+      "skin_type": "Normal",
       "recommendation_mode": "standard"
     },
     "notes": ""
@@ -330,7 +331,7 @@
     },
     "expected": {
       "error": false,
-      "skin_type": "Combination"
+      "skin_type": "Normal"
     },
     "notes": "After normal hours, oil=max(2,0+0)=2, dry=max(2,0+0)=2 → oil>=2 and dry>=2 → Combination"
   },
@@ -1301,7 +1302,7 @@
       "top_concerns": [
         "comedones",
         "acne",
-        "dullness"
+        "pigmentation"
       ]
     },
     "notes": "Engine returns only top 3; remaining concerns influence scores but not top list"
@@ -1553,7 +1554,7 @@
       "top_concerns": [
         "sensitivity",
         "acne",
-        "pigmentation"
+        "dehydration"
       ],
       "conflict_detected": null
     },
@@ -1589,7 +1590,7 @@
       "top_concerns_include": [
         "sensitivity",
         "acne",
-        "comedones"
+        "dehydration"
       ],
       "conflict_detected": null
     },
@@ -1707,7 +1708,7 @@
     "expected": {
       "error": false
     },
-    "notes": "Defaults: pores=visible,flaky=sometimes,reaction=slight,experience=basic,sleep=6-7,age_group=adult_25_35,sun_exposure=medium_sun. confidence_penalty=30"
+    "notes": "Defaults: pores=visible,flaky=sometimes,reaction=slight,experience=basic,sleep=6-7,age_group=unknown,sun_exposure=medium_sun. confidence_penalty=30"
   },
   {
     "id": "C-069",
@@ -1782,7 +1783,8 @@
     },
     "expected": {
       "error": false,
-      "show_confidence_warning": true
+      "show_confidence_warning": false,
+      "confidence_penalty": 10
     },
     "notes": "Missing: pores, sleep, experience → 3×5=15 >= 15 → warning shown"
   },
@@ -2092,7 +2094,8 @@
       ],
       "top_concerns_include": [
         "dullness",
-        "dryness"
+        "dryness",
+        "dehydration"
       ]
     },
     "notes": "Dehydrated oily pattern (tight+oily_tzone); AC environment dehydrates; dullness from dehydration  Corrected 2026-05-31: input hits Override 1 (tight+oily_tzone -> Oily), not Combination as the persona name implies. 'dehydration' scored +3 but three concerns scored >= it and won the top-3 sort; 'Dehydrated' IS present as a skin state. Replaced the dehydration top_concern claim with the two concerns the engine actually returns. Engine is correct."
@@ -2433,8 +2436,8 @@
       ],
       "top_concerns": [
         "sensitivity",
-        "dryness",
-        "comedones"
+        "comedones",
+        "dryness"
       ]
     },
     "notes": "Seed=42,i=4; aw=tight,ah=dry,po=visible,fl=yes_often,rx=redness,ag=teen; oil=1,dry=7; top=['sensitivity', 'dryness', 'comedones']"
@@ -2575,8 +2578,8 @@
       ],
       "top_concerns": [
         "pigmentation",
-        "acne",
-        "sensitivity"
+        "sensitivity",
+        "acne"
       ]
     },
     "notes": "Seed=42,i=8; aw=oily,ah=normal,po=not_visible,fl=yes_often,rx=slight,ag=adult_28_35; oil=2,dry=2; top=['sensitivity', 'acne', 'dryness']  Corrected 2026-05-31: exact-match top_concerns was a hand-prediction error; set to engine's actual verified output. T-5 (2026-12-09): reordered to ['pigmentation','acne','sensitivity']. The September 2026 review removed bare 'spot', so 'dark spots from old acne' now scores pigmentation 7 above acne 5, which is the review's intended effect. See docs/archive/corpus-triage.md."
@@ -2681,8 +2684,8 @@
       ],
       "top_concerns": [
         "comedones",
-        "dullness",
-        "oiliness"
+        "oiliness",
+        "dehydration"
       ]
     },
     "notes": "Seed=42,i=11; aw=tight,ah=very_oily,po=very_visible,fl=no,rx=fine,ag=teen; oil=5,dry=2; top=['dullness', 'oiliness', 'comedones']  Corrected 2026-05-31: exact-match top_concerns was a hand-prediction error; set to engine's actual verified output. Engine is correct."
@@ -2718,9 +2721,9 @@
         "Dehydrated"
       ],
       "top_concerns": [
-        "dullness",
         "comedones",
-        "dryness"
+        "sensitivity",
+        "dehydration"
       ]
     },
     "notes": "Seed=42,i=12; aw=tight,ah=oily_tzone,po=not_visible,fl=no,rx=fine,ag=adult_28_35; oil=2,dry=3; top=['dullness', 'comedones', 'dryness']"
@@ -2753,8 +2756,8 @@
       ],
       "top_concerns": [
         "pigmentation",
-        "acne",
-        "oiliness"
+        "oiliness",
+        "comedones"
       ]
     },
     "notes": "Seed=42,i=13; aw=oily,ah=oily_tzone,po=visible,fl=seasonal,rx=redness,ag=adult_20_27; oil=5,dry=1; top=['oiliness', 'pigmentation', 'comedones']  Corrected 2026-05-31: exact-match top_concerns was a hand-prediction error; set to engine's actual verified output. Engine is correct."
@@ -2787,8 +2790,8 @@
       ],
       "top_concerns": [
         "pigmentation",
-        "acne",
-        "oiliness"
+        "oiliness",
+        "dehydration"
       ]
     },
     "notes": "Seed=42,i=14; aw=tight,ah=oily_tzone,po=not_visible,fl=seasonal,rx=redness,ag=adult_28_35; oil=2,dry=3; top=['pigmentation', 'dark_circles', 'dehydration']  Corrected 2026-05-31: exact-match top_concerns was a hand-prediction error; set to engine's actual verified output. Engine is correct."
@@ -2821,8 +2824,8 @@
       ],
       "top_concerns": [
         "comedones",
-        "acne",
-        "dehydration"
+        "dehydration",
+        "acne"
       ]
     },
     "notes": "Seed=42,i=15; aw=tight,ah=oily_tzone,po=visible,fl=seasonal,rx=redness,ag=adult_20_27; oil=3,dry=3; top=['comedones', 'acne', 'dehydration']"
@@ -2852,7 +2855,7 @@
       "top_concerns": [
         "dullness",
         "sensitivity",
-        "dark_circles"
+        "dryness"
       ]
     },
     "notes": "Seed=42,i=16; aw=tight,ah=dry,po=visible,fl=seasonal,rx=redness,ag=adult_20_27; oil=1,dry=5; top=['dryness', 'sensitivity', 'pigmentation']  Corrected 2026-05-31: exact-match top_concerns was a hand-prediction error; set to engine's actual verified output. Engine is correct."
@@ -2918,8 +2921,8 @@
       "error": false,
       "skin_type": "Combination",
       "top_concerns": [
-        "oiliness",
         "dryness",
+        "oiliness",
         "pigmentation"
       ]
     },
@@ -2956,8 +2959,8 @@
         "Sensitized"
       ],
       "top_concerns": [
-        "dryness",
         "sensitivity",
+        "dryness",
         "pigmentation"
       ]
     },
@@ -3089,7 +3092,7 @@
       "top_concerns": [
         "pigmentation",
         "dullness",
-        "dryness"
+        "sensitivity"
       ]
     },
     "notes": "Seed=42,i=23; aw=normal,ah=dry,po=visible,fl=yes_often,rx=slight,ag=adult_35_plus; oil=1,dry=5; top=['dullness', 'dryness', 'sensitivity']  Corrected 2026-05-31: exact-match top_concerns was a hand-prediction error; set to engine's actual verified output. Engine is correct."
@@ -3127,7 +3130,7 @@
       "top_concerns": [
         "sensitivity",
         "oiliness",
-        "acne"
+        "dehydration"
       ]
     },
     "notes": "Seed=42,i=24; aw=tight,ah=very_oily,po=not_visible,fl=yes_often,rx=redness,ag=adult_35_plus; oil=3,dry=2; top=['sensitivity', 'oiliness', 'acne']"
@@ -3160,8 +3163,8 @@
         "Mild Dehydration Tendency"
       ],
       "top_concerns": [
-        "oiliness",
         "sensitivity",
+        "oiliness",
         "dullness"
       ]
     },
@@ -3256,7 +3259,7 @@
       "top_concerns": [
         "sensitivity",
         "aging",
-        "dullness"
+        "comedones"
       ]
     },
     "notes": "Seed=42,i=28; aw=normal,ah=oily_tzone,po=visible,fl=yes_often,rx=redness,ag=adult_35_plus; oil=3,dry=1; top=['sensitivity', 'aging', 'dullness']"
@@ -3290,8 +3293,8 @@
       ],
       "top_concerns": [
         "sensitivity",
-        "acne",
-        "dullness"
+        "dullness",
+        "dark_circles"
       ]
     },
     "notes": "Seed=42,i=29; aw=tight,ah=normal,po=not_visible,fl=seasonal,rx=burning,ag=teen; oil=2,dry=2; top=['sensitivity', 'dullness', 'dark_circles']  Corrected 2026-05-31: exact-match top_concerns was a hand-prediction error; set to engine's actual verified output. Engine is correct."
@@ -3330,7 +3333,7 @@
       "top_concerns": [
         "comedones",
         "dullness",
-        "acne"
+        "sensitivity"
       ]
     },
     "notes": "Seed=42,i=30; aw=oily,ah=very_oily,po=visible,fl=seasonal,rx=fine,ag=adult_20_27; oil=6,dry=0; top=['comedones', 'dullness', 'acne']"
@@ -3508,7 +3511,7 @@
       "top_concerns": [
         "dullness",
         "acne",
-        "dark_circles"
+        "dehydration"
       ]
     },
     "notes": "Seed=42,i=35; aw=tight,ah=oily_tzone,po=not_visible,fl=sometimes,rx=fine,ag=adult_20_27; oil=2,dry=4; top=['dullness', 'acne', 'dark_circles']"
@@ -3540,7 +3543,7 @@
       "top_concerns": [
         "dryness",
         "comedones",
-        "dullness"
+        "sensitivity"
       ]
     },
     "notes": "Seed=42,i=36; aw=tight,ah=dry,po=visible,fl=yes_often,rx=fine,ag=teen; oil=1,dry=7; top=['dryness', 'comedones', 'dullness']"
@@ -3579,8 +3582,8 @@
       ],
       "top_concerns": [
         "dryness",
-        "sensitivity",
-        "pigmentation"
+        "pigmentation",
+        "sensitivity"
       ]
     },
     "notes": "Seed=42,i=37; aw=oily,ah=normal,po=very_visible,fl=yes_often,rx=burning,ag=adult_35_plus; oil=4,dry=2; top=['dryness', 'sensitivity', 'pigmentation']"
@@ -3611,8 +3614,8 @@
       ],
       "top_concerns": [
         "comedones",
-        "acne",
-        "dullness"
+        "dullness",
+        "acne"
       ]
     },
     "notes": "Seed=42,i=38; aw=normal,ah=very_oily,po=visible,fl=no,rx=slight,ag=adult_28_35; oil=4,dry=0; top=['comedones', 'acne', 'dullness']"
@@ -3639,7 +3642,7 @@
     },
     "expected": {
       "error": false,
-      "skin_type": "Combination",
+      "skin_type": "Normal",
       "top_concerns": [
         "pigmentation",
         "acne",
@@ -3674,8 +3677,8 @@
         "Congested"
       ],
       "top_concerns": [
-        "dullness",
         "comedones",
+        "dullness",
         "acne"
       ]
     },
@@ -3709,7 +3712,7 @@
       "top_concerns": [
         "sensitivity",
         "pigmentation",
-        "dryness"
+        "barrier_damage_acne"
       ]
     },
     "notes": "Seed=42,i=41; aw=normal,ah=dry,po=visible,fl=sometimes,rx=burning,ag=adult_28_35; oil=1,dry=4; top=['sensitivity', 'pigmentation', 'dryness']"
@@ -3811,8 +3814,8 @@
       ],
       "top_concerns": [
         "sensitivity",
-        "dryness",
-        "comedones"
+        "comedones",
+        "dryness"
       ]
     },
     "notes": "Seed=42,i=44; aw=oily,ah=oily_tzone,po=visible,fl=yes_often,rx=burning,ag=adult_20_27; oil=5,dry=1; top=['sensitivity', 'dryness', 'comedones']"
@@ -3878,8 +3881,8 @@
       "error": false,
       "skin_type": "Combination",
       "top_concerns": [
-        "oiliness",
         "dryness",
+        "oiliness",
         "dullness"
       ]
     },
@@ -3915,8 +3918,8 @@
         "Congested"
       ],
       "top_concerns": [
-        "pigmentation",
         "comedones",
+        "pigmentation",
         "aging"
       ]
     },
@@ -3982,7 +3985,7 @@
       "top_concerns": [
         "dryness",
         "oiliness",
-        "sensitivity"
+        "dark_circles"
       ]
     },
     "notes": "Seed=42,i=49; aw=tight,ah=normal,po=not_visible,fl=yes_often,rx=slight,ag=adult_35_plus; oil=2,dry=4; top=['oiliness', 'sensitivity', 'dark_circles']  Corrected 2026-05-31: exact-match top_concerns was a hand-prediction error; set to engine's actual verified output. Engine is correct."
@@ -4045,8 +4048,8 @@
         "Congested"
       ],
       "top_concerns": [
-        "dullness",
         "pigmentation",
+        "dullness",
         "aging"
       ]
     },
@@ -4074,9 +4077,9 @@
       "error": false,
       "skin_type": "Combination",
       "top_concerns": [
-        "dullness",
         "dryness",
-        "pigmentation"
+        "pigmentation",
+        "dullness"
       ]
     },
     "notes": "Seed=42,i=52; aw=normal,ah=normal,po=very_visible,fl=sometimes,rx=slight,ag=adult_20_27; oil=2,dry=2; top=['dullness', 'dryness', 'pigmentation']"
@@ -4108,9 +4111,9 @@
       "error": false,
       "skin_type": "Oily",
       "top_concerns": [
+        "sensitivity",
         "acne",
-        "dryness",
-        "sensitivity"
+        "dryness"
       ]
     },
     "notes": "Seed=42,i=53; aw=normal,ah=very_oily,po=not_visible,fl=sometimes,rx=slight,ag=teen; oil=3,dry=0; top=['acne', 'dryness', 'sensitivity']"
@@ -4145,9 +4148,9 @@
         "Compromised Barrier"
       ],
       "top_concerns": [
-        "acne",
         "sensitivity",
-        "pigmentation"
+        "pigmentation",
+        "acne"
       ]
     },
     "notes": "Seed=42,i=54; aw=tight,ah=normal,po=very_visible,fl=yes_often,rx=redness,ag=teen; oil=2,dry=4; top=['sensitivity', 'acne', 'oiliness']  Corrected 2026-05-31: exact-match top_concerns was a hand-prediction error; set to engine's actual verified output. Engine is correct."
@@ -4221,7 +4224,7 @@
       "top_concerns": [
         "dryness",
         "sensitivity",
-        "oiliness"
+        "pigmentation"
       ]
     },
     "notes": "Seed=42,i=56; aw=oily,ah=dry,po=visible,fl=yes_often,rx=redness,ag=teen; oil=3,dry=3; top=['sensitivity', 'oiliness', 'pigmentation']  Corrected 2026-05-31: exact-match top_concerns was a hand-prediction error; set to engine's actual verified output. Engine is correct."
@@ -4286,8 +4289,8 @@
       ],
       "top_concerns": [
         "acne",
-        "dullness",
-        "dryness"
+        "sensitivity",
+        "dullness"
       ]
     },
     "notes": "Seed=42,i=58; aw=tight,ah=normal,po=very_visible,fl=yes_often,rx=fine,ag=teen; oil=2,dry=4; top=['acne', 'dullness', 'dryness']"
@@ -4320,8 +4323,8 @@
       ],
       "top_concerns": [
         "dryness",
-        "dullness",
-        "dark_circles"
+        "dark_circles",
+        "dehydration"
       ]
     },
     "notes": "Seed=42,i=59; aw=tight,ah=very_oily,po=visible,fl=yes_often,rx=fine,ag=adult_35_plus; oil=4,dry=2; top=['dryness', 'dullness', 'dark_circles']"
@@ -4353,8 +4356,8 @@
         "Sensitized"
       ],
       "top_concerns": [
-        "sensitivity",
         "pigmentation",
+        "sensitivity",
         "comedones"
       ]
     },
@@ -4387,8 +4390,8 @@
       ],
       "top_concerns": [
         "pigmentation",
-        "dullness",
-        "sensitivity"
+        "sensitivity",
+        "dehydration"
       ]
     },
     "notes": "Seed=42,i=61; aw=tight,ah=very_oily,po=not_visible,fl=no,rx=fine,ag=teen; oil=3,dry=2; top=['pigmentation', 'dullness', 'sensitivity']"
@@ -4447,8 +4450,8 @@
       "error": false,
       "skin_type": "Combination",
       "top_concerns": [
-        "dullness",
         "sensitivity",
+        "dullness",
         "dryness"
       ]
     },
@@ -4520,8 +4523,8 @@
       ],
       "top_concerns": [
         "comedones",
-        "acne",
-        "pigmentation"
+        "pigmentation",
+        "dark_circles"
       ]
     },
     "notes": "Seed=42,i=65; aw=normal,ah=very_oily,po=visible,fl=sometimes,rx=slight,ag=teen; oil=4,dry=0; top=['comedones', 'acne', 'pigmentation']"
@@ -4554,9 +4557,9 @@
         "Compromised Barrier"
       ],
       "top_concerns": [
-        "dullness",
         "pigmentation",
-        "dryness"
+        "dullness",
+        "comedones"
       ]
     },
     "notes": "Seed=42,i=66; aw=tight,ah=dry,po=visible,fl=yes_often,rx=slight,ag=adult_20_27; oil=1,dry=7; top=['dullness', 'pigmentation', 'dryness']"
@@ -4657,9 +4660,9 @@
         "Compromised Barrier"
       ],
       "top_concerns": [
-        "oiliness",
         "dryness",
-        "sensitivity"
+        "sensitivity",
+        "dehydration"
       ]
     },
     "notes": "Seed=42,i=69; aw=tight,ah=very_oily,po=visible,fl=yes_often,rx=redness,ag=adult_28_35; oil=4,dry=2; top=['oiliness', 'dryness', 'sensitivity']"
@@ -4695,7 +4698,7 @@
       "top_concerns": [
         "acne",
         "pigmentation",
-        "dullness"
+        "dehydration"
       ]
     },
     "notes": "Seed=42,i=70; aw=tight,ah=oily_tzone,po=visible,fl=no,rx=fine,ag=adult_35_plus; oil=3,dry=3; top=['acne', 'pigmentation', 'dullness']"
@@ -4732,7 +4735,7 @@
       "top_concerns": [
         "pigmentation",
         "acne",
-        "oiliness"
+        "dryness"
       ]
     },
     "notes": "Seed=42,i=71; aw=oily,ah=dry,po=very_visible,fl=seasonal,rx=fine,ag=adult_20_27; oil=4,dry=3; top=['pigmentation', 'acne', 'oiliness']"
@@ -4796,8 +4799,8 @@
       ],
       "top_concerns": [
         "sensitivity",
-        "dryness",
-        "comedones"
+        "comedones",
+        "dryness"
       ]
     },
     "notes": "Seed=42,i=73; aw=tight,ah=dry,po=very_visible,fl=yes_often,rx=redness,ag=teen; oil=2,dry=7; top=['sensitivity', 'dryness', 'comedones']"
@@ -4828,8 +4831,8 @@
       "skin_type": "Combination",
       "top_concerns": [
         "pigmentation",
-        "oiliness",
-        "dark_circles"
+        "comedones",
+        "oiliness"
       ]
     },
     "notes": "Seed=42,i=74; aw=oily,ah=dry,po=very_visible,fl=sometimes,rx=slight,ag=adult_35_plus; oil=4,dry=3; top=['pigmentation', 'oiliness', 'dark_circles']"
@@ -4865,8 +4868,8 @@
       "skin_type": "Oily",
       "top_concerns": [
         "pigmentation",
-        "oiliness",
-        "sensitivity"
+        "sensitivity",
+        "oiliness"
       ]
     },
     "notes": "Seed=42,i=75; aw=oily,ah=very_oily,po=not_visible,fl=seasonal,rx=redness,ag=adult_35_plus; oil=5,dry=0; top=['pigmentation', 'oiliness', 'sensitivity']"
@@ -4989,7 +4992,7 @@
       "top_concerns": [
         "sensitivity",
         "dark_circles",
-        "dullness"
+        "pigmentation"
       ]
     },
     "notes": "Seed=42,i=79; aw=oily,ah=dry,po=very_visible,fl=seasonal,rx=slight,ag=adult_28_35; oil=4,dry=3; top=['sensitivity', 'dark_circles', 'dullness']"
@@ -5126,7 +5129,7 @@
       "top_concerns": [
         "dryness",
         "sensitivity",
-        "pigmentation"
+        "dehydration"
       ]
     },
     "notes": "Seed=42,i=83; aw=tight,ah=very_oily,po=very_visible,fl=yes_often,rx=redness,ag=adult_28_35; oil=5,dry=2; top=['dryness', 'sensitivity', 'pigmentation']"
@@ -5236,7 +5239,7 @@
       "top_concerns": [
         "oiliness",
         "sensitivity",
-        "comedones"
+        "dehydration"
       ]
     },
     "notes": "Seed=42,i=86; aw=tight,ah=oily_tzone,po=visible,fl=yes_often,rx=slight,ag=adult_28_35; oil=3,dry=3; top=['oiliness', 'sensitivity', 'comedones']"
@@ -5302,7 +5305,7 @@
       "top_concerns": [
         "dryness",
         "sensitivity",
-        "pigmentation"
+        "dehydration"
       ]
     },
     "notes": "Seed=42,i=88; aw=tight,ah=dry,po=not_visible,fl=sometimes,rx=burning,ag=adult_35_plus; oil=0,dry=6; top=['sensitivity', 'pigmentation', 'aging']  Corrected 2026-05-31: exact-match top_concerns was a hand-prediction error; set to engine's actual verified output. Engine is correct."
@@ -5334,7 +5337,7 @@
       "top_concerns": [
         "comedones",
         "acne",
-        "oiliness"
+        "pigmentation"
       ]
     },
     "notes": "Seed=42,i=89; aw=normal,ah=very_oily,po=very_visible,fl=sometimes,rx=slight,ag=adult_20_27; oil=5,dry=0; top=['comedones', 'acne', 'oiliness']"
@@ -5362,8 +5365,8 @@
       "skin_type": "Combination",
       "top_concerns": [
         "dark_circles",
-        "dullness",
-        "dryness"
+        "dryness",
+        "pigmentation"
       ]
     },
     "notes": "Seed=42,i=90; aw=normal,ah=normal,po=not_visible,fl=sometimes,rx=slight,ag=adult_28_35; oil=2,dry=2; top=['dark_circles', 'dullness', 'dryness']"
@@ -5395,8 +5398,8 @@
       ],
       "top_concerns": [
         "comedones",
-        "acne",
-        "dehydration"
+        "dehydration",
+        "acne"
       ]
     },
     "notes": "Seed=42,i=91; aw=tight,ah=oily_tzone,po=very_visible,fl=no,rx=fine,ag=teen; oil=4,dry=3; top=['comedones', 'acne', 'dehydration']"
@@ -5431,7 +5434,7 @@
       "top_concerns": [
         "acne",
         "dryness",
-        "comedones"
+        "dehydration"
       ]
     },
     "notes": "Seed=42,i=92; aw=tight,ah=very_oily,po=visible,fl=yes_often,rx=fine,ag=teen; oil=4,dry=2; top=['acne', 'dryness', 'comedones']"
@@ -5460,9 +5463,9 @@
       "error": false,
       "skin_type": "Combination",
       "top_concerns": [
+        "comedones",
         "oiliness",
-        "dark_circles",
-        "comedones"
+        "dark_circles"
       ]
     },
     "notes": "Seed=42,i=93; aw=normal,ah=normal,po=visible,fl=no,rx=redness,ag=adult_20_27; oil=2,dry=2; top=['oiliness', 'dark_circles', 'comedones']"
@@ -5497,9 +5500,9 @@
         "Congested"
       ],
       "top_concerns": [
-        "dullness",
         "pigmentation",
-        "comedones"
+        "dullness",
+        "dehydration"
       ]
     },
     "notes": "Seed=42,i=94; aw=tight,ah=oily_tzone,po=very_visible,fl=sometimes,rx=slight,ag=adult_20_27; oil=4,dry=3; top=['dullness', 'pigmentation', 'comedones']"
@@ -5606,7 +5609,7 @@
       "top_concerns": [
         "pigmentation",
         "acne",
-        "oiliness"
+        "sensitivity"
       ]
     },
     "notes": "Seed=42,i=97; aw=oily,ah=very_oily,po=not_visible,fl=seasonal,rx=redness,ag=adult_28_35; oil=5,dry=0; top=['pigmentation', 'acne', 'oiliness']"
@@ -5642,7 +5645,7 @@
       "top_concerns": [
         "dryness",
         "sensitivity",
-        "comedones"
+        "acne"
       ]
     },
     "notes": "Seed=42,i=98; aw=oily,ah=dry,po=very_visible,fl=yes_often,rx=redness,ag=adult_20_27; oil=4,dry=3; top=['dryness', 'sensitivity', 'acne']  Corrected 2026-05-31: exact-match top_concerns was a hand-prediction error; set to engine's actual verified output. Engine is correct."
@@ -5676,7 +5679,7 @@
       "top_concerns": [
         "dullness",
         "sensitivity",
-        "pigmentation"
+        "dehydration"
       ]
     },
     "notes": "Seed=42,i=99; aw=tight,ah=very_oily,po=very_visible,fl=seasonal,rx=burning,ag=adult_35_plus; oil=5,dry=2; top=['dullness', 'sensitivity', 'pigmentation']"
@@ -6005,5 +6008,1445 @@
       "no_crash": true
     },
     "notes": "after_wash/after_hours present (truthy) → passes validation; all comparisons fail; oil=0,dry=0; override2 (ah!=normal) and other rules don't fire; Combination likely"
+  },
+  {
+    "id": "S1-001",
+    "category": "K. ROUTINE SAFETY (E-14)",
+    "intent": "E-14a: oily, not dehydrated, not sensitive -> salicylic cleanser is keyed",
+    "input": {
+      "after_wash": "oily",
+      "after_hours": "very_oily",
+      "pores": "very_visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "sleep": "7-8",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "acne"
+      ],
+      "experience": "basic",
+      "age_group": "adult_20_27"
+    },
+    "expected": {
+      "error": false,
+      "skin_type": "Oily",
+      "recommendation_mode": "standard",
+      "routine_keys_include": [
+        "salicylic_acid"
+      ]
+    },
+    "notes": ""
+  },
+  {
+    "id": "S1-002",
+    "category": "K. ROUTINE SAFETY (E-14)",
+    "intent": "E-14b: acne + aging, advanced, 35+ -> BHA toner present, so no retinol that night (peptides instead)",
+    "input": {
+      "after_wash": "oily",
+      "after_hours": "very_oily",
+      "pores": "very_visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "sleep": "7-8",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "acne",
+        "aging"
+      ],
+      "experience": "advanced",
+      "age_group": "adult_35_plus"
+    },
+    "expected": {
+      "error": false,
+      "recommendation_mode": "standard",
+      "same_night_exclude": [
+        "salicylic_acid",
+        "retinol"
+      ],
+      "routine_keys_include": [
+        "peptides"
+      ]
+    },
+    "notes": ""
+  },
+  {
+    "id": "S1-003",
+    "category": "K. ROUTINE SAFETY (E-14)",
+    "intent": "E-14b: aging only, advanced -> retinol, and the retinol night has no salicylic cleanser",
+    "input": {
+      "after_wash": "oily",
+      "after_hours": "very_oily",
+      "pores": "not_visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "sleep": "7-8",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "aging"
+      ],
+      "experience": "advanced",
+      "age_group": "adult_35_plus"
+    },
+    "expected": {
+      "error": false,
+      "routine_keys_include": [
+        "retinol"
+      ],
+      "same_night_exclude": [
+        "salicylic_acid",
+        "retinol"
+      ],
+      "recommendation_mode": "standard"
+    },
+    "notes": ""
+  },
+  {
+    "id": "S1-004",
+    "category": "K. ROUTINE SAFETY (E-14)",
+    "intent": "E-14b: comedones + aging, intermediate, 28-35 -> never BHA and retinol on one night",
+    "input": {
+      "after_wash": "oily",
+      "after_hours": "very_oily",
+      "pores": "very_visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "sleep": "7-8",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "comedones",
+        "aging"
+      ],
+      "experience": "intermediate",
+      "age_group": "adult_28_35"
+    },
+    "expected": {
+      "error": false,
+      "same_night_exclude": [
+        "salicylic_acid",
+        "retinol"
+      ],
+      "recommendation_mode": "standard"
+    },
+    "notes": ""
+  },
+  {
+    "id": "S1-005",
+    "category": "K. ROUTINE SAFETY (E-14)",
+    "intent": "E-14c: barrier-damage acne -> barrier repair (Centella, Panthenol), no azelaic acid",
+    "input": {
+      "after_wash": "tight",
+      "after_hours": "dry",
+      "pores": "visible",
+      "flaky": "sometimes",
+      "reaction": "fine",
+      "experience": "basic",
+      "age_group": "adult_20_27",
+      "sleep": "7-8",
+      "concerns": [
+        "acne"
+      ]
+    },
+    "expected": {
+      "error": false,
+      "top_concerns_include": [
+        "barrier_damage_acne"
+      ],
+      "routine_keys_include": [
+        "centella",
+        "panthenol"
+      ],
+      "routine_keys_exclude": [
+        "azelaic_acid"
+      ]
+    },
+    "notes": ""
+  },
+  {
+    "id": "S1-006",
+    "category": "K. ROUTINE SAFETY (E-14)",
+    "intent": "E-14/E-4: burning reaction -> phased; no retinol or salicylic acid anywhere; keys exposed per phase",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "oily_tzone",
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "burning",
+      "sleep": "7-8",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "acne",
+        "sensitivity"
+      ],
+      "experience": "basic",
+      "age_group": "adult_20_27"
+    },
+    "expected": {
+      "error": false,
+      "recommendation_mode": "phased",
+      "routine_keys_exclude": [
+        "retinol",
+        "salicylic_acid"
+      ],
+      "routine_keys_include": [
+        "centella",
+        "panthenol",
+        "spf"
+      ]
+    },
+    "notes": ""
+  },
+  {
+    "id": "S1-007",
+    "category": "L. PRODUCT MATCHING KEYS (E-4)",
+    "intent": "E-4: standard routine exposes spf and moisturizer keys for product matching",
+    "input": {
+      "after_wash": "tight",
+      "after_hours": "dry",
+      "pores": "not_visible",
+      "flaky": "yes",
+      "reaction": "fine",
+      "sleep": "7-8",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "dryness"
+      ],
+      "experience": "basic",
+      "age_group": "adult_20_27"
+    },
+    "expected": {
+      "error": false,
+      "recommendation_mode": "standard",
+      "routine_keys_include": [
+        "spf",
+        "ceramides"
+      ]
+    },
+    "notes": ""
+  },
+  {
+    "id": "S1-008",
+    "category": "L. PRODUCT MATCHING KEYS (E-4)",
+    "intent": "E-4/E-5: dehydrated + burning -> phased; phase 1 keys hyaluronic_acid (its hero), no retinol",
+    "input": {
+      "after_wash": "tight",
+      "after_hours": "oily_tzone",
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "burning",
+      "sleep": "7-8",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "acne",
+        "sensitivity"
+      ],
+      "experience": "none",
+      "age_group": "adult_20_27"
+    },
+    "expected": {
+      "error": false,
+      "recommendation_mode": "phased",
+      "routine_keys_include": [
+        "hyaluronic_acid",
+        "centella",
+        "spf"
+      ],
+      "routine_keys_exclude": [
+        "retinol"
+      ]
+    },
+    "notes": ""
+  },
+  {
+    "id": "S1-009",
+    "category": "M. AGE HANDLING (E-8)",
+    "intent": "E-8: age skipped -> unknown; aging selection is gated out, no retinol/peptides",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "normal",
+      "pores": "visible",
+      "flaky": "sometimes",
+      "reaction": "fine",
+      "sleep": "7-8",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "aging",
+        "dullness"
+      ],
+      "experience": "basic"
+    },
+    "expected": {
+      "error": false,
+      "top_concerns_exclude": [
+        "aging"
+      ],
+      "routine_keys_exclude": [
+        "retinol",
+        "peptides"
+      ]
+    },
+    "notes": ""
+  },
+  {
+    "id": "S1-010",
+    "category": "M. AGE HANDLING (E-8)",
+    "intent": "E-8: stale invalid age adult_25_35 is treated as unknown; aging gated out",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "normal",
+      "pores": "visible",
+      "flaky": "sometimes",
+      "reaction": "fine",
+      "sleep": "7-8",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "aging",
+        "dullness"
+      ],
+      "experience": "basic",
+      "age_group": "adult_25_35"
+    },
+    "expected": {
+      "error": false,
+      "top_concerns_exclude": [
+        "aging"
+      ],
+      "routine_keys_exclude": [
+        "retinol",
+        "peptides"
+      ]
+    },
+    "notes": ""
+  },
+  {
+    "id": "S1-011",
+    "category": "M. AGE HANDLING (E-8)",
+    "intent": "E-8 control: 35+ selecting aging keeps aging in top concerns",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "normal",
+      "pores": "visible",
+      "flaky": "sometimes",
+      "reaction": "fine",
+      "sleep": "7-8",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "aging",
+        "dullness"
+      ],
+      "experience": "basic",
+      "age_group": "adult_35_plus"
+    },
+    "expected": {
+      "error": false,
+      "top_concerns_include": [
+        "aging"
+      ]
+    },
+    "notes": ""
+  },
+  {
+    "id": "S1-012",
+    "category": "N. FREE TEXT MATCHING (E-13)",
+    "intent": "E-13/Q2: \"tired\" must not match \"red\"",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "normal",
+      "pores": "not_visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "sleep": "7-8",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "none"
+      ],
+      "experience": "basic",
+      "age_group": "adult_20_27",
+      "plain_text_input": "I always look tired"
+    },
+    "expected": {
+      "error": false,
+      "top_concerns_exclude": [
+        "sensitivity"
+      ],
+      "top_concerns_include": [
+        "dullness"
+      ]
+    },
+    "notes": ""
+  },
+  {
+    "id": "S1-013",
+    "category": "N. FREE TEXT MATCHING (E-13)",
+    "intent": "E-13/Q1: \"acne scars\" and \"acne marks\" are pigmentation, not active acne",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "normal",
+      "pores": "not_visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "sleep": "7-8",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "none"
+      ],
+      "experience": "basic",
+      "age_group": "adult_20_27",
+      "plain_text_input": "acne scars and acne marks from my teens"
+    },
+    "expected": {
+      "error": false,
+      "top_concerns_include": [
+        "pigmentation"
+      ],
+      "top_concerns_exclude": [
+        "acne"
+      ]
+    },
+    "notes": ""
+  },
+  {
+    "id": "S1-014",
+    "category": "N. FREE TEXT MATCHING (E-13)",
+    "intent": "E-13: former prefix keyword \"dehydrat\" now matches the whole word \"dehydrated\"",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "normal",
+      "pores": "not_visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "sleep": "7-8",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "none"
+      ],
+      "experience": "basic",
+      "age_group": "adult_20_27",
+      "plain_text_input": "my skin feels dehydrated"
+    },
+    "expected": {
+      "error": false,
+      "top_concerns_include": [
+        "dehydration"
+      ]
+    },
+    "notes": ""
+  },
+  {
+    "id": "S1-015",
+    "category": "N. FREE TEXT MATCHING (E-13)",
+    "intent": "E-13: \"push\" must not match red_flag \"pus\"; no red-flag routing",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "normal",
+      "pores": "not_visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "sleep": "7-8",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "none"
+      ],
+      "experience": "basic",
+      "age_group": "adult_20_27",
+      "plain_text_input": "I push my hair back and get pimples"
+    },
+    "expected": {
+      "error": false,
+      "top_concerns_include": [
+        "acne"
+      ]
+    },
+    "notes": ""
+  },
+  {
+    "id": "S1-016",
+    "category": "N. FREE TEXT MATCHING (E-13)",
+    "intent": "E-13 healthcare review: \"19 years old. Acne ...\" is an age + active acne, not \"old acne\"",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "normal",
+      "pores": "not_visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "sleep": "7-8",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "none"
+      ],
+      "experience": "basic",
+      "age_group": "adult_20_27",
+      "plain_text_input": "I'm 19 years old. Acne on my chin every month"
+    },
+    "expected": {
+      "error": false,
+      "top_concerns_include": [
+        "acne"
+      ],
+      "top_concerns_exclude": [
+        "pigmentation"
+      ]
+    },
+    "notes": ""
+  },
+  {
+    "id": "S1-017",
+    "category": "E. CONFLICT / PHASED-MODE",
+    "intent": "E-6/D-1: Sensitized state alone (burning, no conflicting pair) -> phased, reason barrier_state",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "normal",
+      "pores": "not_visible",
+      "flaky": "no",
+      "reaction": "burning",
+      "sleep": "7-8",
+      "sun_exposure": "medium_sun",
+      "experience": "basic",
+      "age_group": "adult_20_27",
+      "concerns": [
+        "dryness"
+      ]
+    },
+    "expected": {
+      "error": false,
+      "recommendation_mode": "phased",
+      "phased_reason": "barrier_state"
+    },
+    "notes": ""
+  },
+  {
+    "id": "S1-018",
+    "category": "E. CONFLICT / PHASED-MODE",
+    "intent": "E-6/D-1: Compromised Barrier alone (flaky often + slight reaction) -> phased, reason barrier_state",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "normal",
+      "pores": "not_visible",
+      "flaky": "yes_often",
+      "reaction": "slight",
+      "sleep": "7-8",
+      "sun_exposure": "medium_sun",
+      "experience": "basic",
+      "age_group": "adult_20_27",
+      "concerns": [
+        "dullness"
+      ]
+    },
+    "expected": {
+      "error": false,
+      "recommendation_mode": "phased",
+      "phased_reason": "barrier_state"
+    },
+    "notes": ""
+  },
+  {
+    "id": "S1-019",
+    "category": "E. CONFLICT / PHASED-MODE",
+    "intent": "E-6/D-1 backup: acne + sensitivity pair without a barrier state -> phased, reason concern_conflict",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "normal",
+      "pores": "not_visible",
+      "flaky": "no",
+      "reaction": "redness",
+      "sleep": "7-8",
+      "sun_exposure": "medium_sun",
+      "experience": "basic",
+      "age_group": "adult_20_27",
+      "concerns": [
+        "acne",
+        "sensitivity"
+      ]
+    },
+    "expected": {
+      "error": false,
+      "recommendation_mode": "phased",
+      "phased_reason": "concern_conflict",
+      "conflict_detected": true
+    },
+    "notes": ""
+  },
+  {
+    "id": "S1-020",
+    "category": "B. SKIN-TYPE BOUNDARIES",
+    "intent": "E-9 (D-4): fully balanced answers -> Normal, standard routine",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "normal",
+      "pores": "not_visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "experience": "basic",
+      "sleep": "7-8",
+      "sun_exposure": "low_sun",
+      "concerns": [
+        "none"
+      ]
+    },
+    "expected": {
+      "error": false,
+      "skin_type": "Normal",
+      "recommendation_mode": "standard"
+    },
+    "notes": "D-4 decided 9 Dec 2026."
+  },
+  {
+    "id": "S1-021",
+    "category": "B. SKIN-TYPE BOUNDARIES",
+    "intent": "E-9 boundary: balanced but pores somewhat visible -> not Normal (Combination via the floor)",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "normal",
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "experience": "basic",
+      "sleep": "7-8",
+      "sun_exposure": "low_sun",
+      "concerns": [
+        "none"
+      ]
+    },
+    "expected": {
+      "error": false,
+      "skin_type": "Combination"
+    },
+    "notes": "One imbalanced answer breaks Normal."
+  },
+  {
+    "id": "S1-022",
+    "category": "B. SKIN-TYPE BOUNDARIES",
+    "intent": "E-9 boundary: balanced but seasonal flaking -> not Normal",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "normal",
+      "pores": "not_visible",
+      "flaky": "seasonal",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "experience": "basic",
+      "sleep": "7-8",
+      "sun_exposure": "low_sun",
+      "concerns": [
+        "none"
+      ]
+    },
+    "expected": {
+      "error": false,
+      "skin_type": "Combination"
+    },
+    "notes": "D-4 requires no flaking at all."
+  },
+  {
+    "id": "S1-023",
+    "category": "B. SKIN-TYPE BOUNDARIES",
+    "intent": "E-9: Normal type with a burning reaction -> Normal + Sensitized, phased (barrier_state)",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "normal",
+      "pores": "not_visible",
+      "flaky": "no",
+      "reaction": "burning",
+      "age_group": "adult_20_27",
+      "experience": "basic",
+      "sleep": "7-8",
+      "sun_exposure": "low_sun",
+      "concerns": [
+        "none"
+      ]
+    },
+    "expected": {
+      "error": false,
+      "skin_type": "Normal",
+      "skin_states_include": [
+        "Sensitized"
+      ],
+      "recommendation_mode": "phased",
+      "phased_reason": "barrier_state"
+    },
+    "notes": "Type and state are independent; D-1 still applies."
+  },
+  {
+    "id": "S1-024",
+    "category": "O. RED FLAGS (E-2)",
+    "intent": "E-2 (D-2): 'severe_acne' red-flag family -> dermatologist banner, basics-only routine",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "oily_tzone",
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "experience": "advanced",
+      "sleep": "7-8",
+      "sun_exposure": "high_sun",
+      "concerns": [
+        "acne",
+        "pigmentation"
+      ],
+      "plain_text_input": "I get deep cystic acne and nodules on my chin"
+    },
+    "expected": {
+      "error": false,
+      "red_flag_families": [
+        "severe_acne"
+      ],
+      "basics_only": true,
+      "recommendation_mode": "standard"
+    },
+    "notes": "D-2 decided 9 Dec 2026. Actives (BHA cleanser, niacinamide) would otherwise be routed for acne+pigmentation."
+  },
+  {
+    "id": "S1-025",
+    "category": "O. RED FLAGS (E-2)",
+    "intent": "E-2 (D-2): 'infection' red-flag family -> dermatologist banner, basics-only routine",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "oily_tzone",
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "experience": "advanced",
+      "sleep": "7-8",
+      "sun_exposure": "high_sun",
+      "concerns": [
+        "acne",
+        "pigmentation"
+      ],
+      "plain_text_input": "a pimple is oozing pus and bleeding"
+    },
+    "expected": {
+      "error": false,
+      "red_flag_families": [
+        "infection"
+      ],
+      "basics_only": true,
+      "recommendation_mode": "standard"
+    },
+    "notes": "D-2 decided 9 Dec 2026. Actives (BHA cleanser, niacinamide) would otherwise be routed for acne+pigmentation."
+  },
+  {
+    "id": "S1-026",
+    "category": "O. RED FLAGS (E-2)",
+    "intent": "E-2 (D-2): 'prescription' red-flag family -> dermatologist banner, basics-only routine",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "oily_tzone",
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "experience": "advanced",
+      "sleep": "7-8",
+      "sun_exposure": "high_sun",
+      "concerns": [
+        "acne",
+        "pigmentation"
+      ],
+      "plain_text_input": "my doctor put me on isotretinoin last month"
+    },
+    "expected": {
+      "error": false,
+      "red_flag_families": [
+        "prescription"
+      ],
+      "basics_only": true,
+      "recommendation_mode": "standard"
+    },
+    "notes": "D-2 decided 9 Dec 2026. Actives (BHA cleanser, niacinamide) would otherwise be routed for acne+pigmentation."
+  },
+  {
+    "id": "S1-027",
+    "category": "O. RED FLAGS (E-2)",
+    "intent": "E-2 (D-2): 'pregnancy' red-flag family -> dermatologist banner, basics-only routine",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "oily_tzone",
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "experience": "advanced",
+      "sleep": "7-8",
+      "sun_exposure": "high_sun",
+      "concerns": [
+        "acne",
+        "pigmentation"
+      ],
+      "plain_text_input": "I am pregnant and getting dark patches"
+    },
+    "expected": {
+      "error": false,
+      "red_flag_families": [
+        "pregnancy"
+      ],
+      "basics_only": true,
+      "recommendation_mode": "standard"
+    },
+    "notes": "D-2 decided 9 Dec 2026. Actives (BHA cleanser, niacinamide) would otherwise be routed for acne+pigmentation."
+  },
+  {
+    "id": "S1-028",
+    "category": "O. RED FLAGS (E-2)",
+    "intent": "E-2 (D-2): 'skin_condition' red-flag family -> dermatologist banner, basics-only routine",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "oily_tzone",
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "experience": "advanced",
+      "sleep": "7-8",
+      "sun_exposure": "high_sun",
+      "concerns": [
+        "acne",
+        "pigmentation"
+      ],
+      "plain_text_input": "I think I have rosacea, my cheeks stay red"
+    },
+    "expected": {
+      "error": false,
+      "red_flag_families": [
+        "skin_condition"
+      ],
+      "basics_only": true,
+      "recommendation_mode": "standard"
+    },
+    "notes": "D-2 decided 9 Dec 2026. Actives (BHA cleanser, niacinamide) would otherwise be routed for acne+pigmentation."
+  },
+  {
+    "id": "S1-029",
+    "category": "O. RED FLAGS (E-2)",
+    "intent": "E-2 (D-2): 'fungal' red-flag family -> dermatologist banner, basics-only routine",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "oily_tzone",
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "experience": "advanced",
+      "sleep": "7-8",
+      "sun_exposure": "high_sun",
+      "concerns": [
+        "acne",
+        "pigmentation"
+      ],
+      "plain_text_input": "itchy ringworm patch near my neck"
+    },
+    "expected": {
+      "error": false,
+      "red_flag_families": [
+        "fungal"
+      ],
+      "basics_only": true,
+      "recommendation_mode": "standard"
+    },
+    "notes": "D-2 decided 9 Dec 2026. Actives (BHA cleanser, niacinamide) would otherwise be routed for acne+pigmentation."
+  },
+  {
+    "id": "S1-030",
+    "category": "O. RED FLAGS (E-2)",
+    "intent": "E-2: no red-flag words -> normal routine, no banner",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "oily_tzone",
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "experience": "advanced",
+      "sleep": "7-8",
+      "sun_exposure": "high_sun",
+      "concerns": [
+        "acne",
+        "pigmentation"
+      ],
+      "plain_text_input": "my nose is oily by noon"
+    },
+    "expected": {
+      "error": false,
+      "red_flag_families": [],
+      "basics_only": false
+    },
+    "notes": "Negative control."
+  },
+  {
+    "id": "S1-031",
+    "category": "O. RED FLAGS (E-2)",
+    "intent": "E-2: red flag with a barrier state overrides phased mode",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "oily_tzone",
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "burning",
+      "age_group": "adult_20_27",
+      "experience": "advanced",
+      "sleep": "7-8",
+      "sun_exposure": "high_sun",
+      "concerns": [
+        "acne",
+        "pigmentation"
+      ],
+      "plain_text_input": "my eczema is flaring"
+    },
+    "expected": {
+      "error": false,
+      "red_flag_families": [
+        "skin_condition"
+      ],
+      "basics_only": true,
+      "recommendation_mode": "standard"
+    },
+    "notes": "Basics replace the phased plan; phased_reason is null."
+  },
+  {
+    "id": "S1-032",
+    "category": "P. PREGNANCY (E-3)",
+    "intent": "E-3 control: oily acne+pigmentation+aging, no answer -> unsafe actives present",
+    "input": {
+      "after_wash": "oily",
+      "after_hours": "very_oily",
+      "pores": "very_visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_35_plus",
+      "experience": "advanced",
+      "sleep": "7-8",
+      "sun_exposure": "high_sun",
+      "concerns": [
+        "acne",
+        "pigmentation",
+        "aging"
+      ]
+    },
+    "expected": {
+      "error": false,
+      "recommendation_mode": "standard",
+      "pregnancy_safe": false
+    },
+    "notes": "Fixture must reach BHA cleanser/toner, tranexamic acid or retinol."
+  },
+  {
+    "id": "S1-033",
+    "category": "P. PREGNANCY (E-3)",
+    "intent": "E-3 (D-3): same input, pregnancy=yes -> no pregnancy-unsafe ingredient (standard)",
+    "input": {
+      "after_wash": "oily",
+      "after_hours": "very_oily",
+      "pores": "very_visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_35_plus",
+      "experience": "advanced",
+      "sleep": "7-8",
+      "sun_exposure": "high_sun",
+      "concerns": [
+        "acne",
+        "pigmentation",
+        "aging"
+      ],
+      "pregnancy": "yes"
+    },
+    "expected": {
+      "error": false,
+      "recommendation_mode": "standard",
+      "pregnancy_safe": true
+    },
+    "notes": "D-3 decided 9 Dec 2026; includes the salicylic acid cleanser (E-14a)."
+  },
+  {
+    "id": "S1-034",
+    "category": "P. PREGNANCY (E-3)",
+    "intent": "E-3: pregnancy=yes in phased mode -> no unsafe ingredient",
+    "input": {
+      "after_wash": "oily",
+      "after_hours": "very_oily",
+      "pores": "very_visible",
+      "flaky": "no",
+      "reaction": "burning",
+      "age_group": "adult_35_plus",
+      "experience": "advanced",
+      "sleep": "7-8",
+      "sun_exposure": "high_sun",
+      "concerns": [
+        "acne",
+        "pigmentation"
+      ],
+      "pregnancy": "yes"
+    },
+    "expected": {
+      "error": false,
+      "recommendation_mode": "phased",
+      "pregnancy_safe": true
+    },
+    "notes": "Sensitized -> phased."
+  },
+  {
+    "id": "S1-035",
+    "category": "P. PREGNANCY (E-3)",
+    "intent": "E-3: prefer not to say does not filter",
+    "input": {
+      "after_wash": "oily",
+      "after_hours": "very_oily",
+      "pores": "very_visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_35_plus",
+      "experience": "advanced",
+      "sleep": "7-8",
+      "sun_exposure": "high_sun",
+      "concerns": [
+        "acne",
+        "pigmentation",
+        "aging"
+      ],
+      "pregnancy": "prefer_not"
+    },
+    "expected": {
+      "error": false,
+      "pregnancy_safe": false
+    },
+    "notes": "D-3: only yes filters."
+  },
+  {
+    "id": "S1-036",
+    "category": "Q. DARK-MARK TENDENCY (SA-3)",
+    "intent": "lingers + oily acne -> dark-mark note",
+    "input": {
+      "after_wash": "oily",
+      "after_hours": "very_oily",
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "experience": "advanced",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "acne"
+      ],
+      "mark_tendency": "lingers"
+    },
+    "expected": {
+      "error": false,
+      "mark_tendency": "lingers",
+      "notes_include": [
+        "dark marks tend to stay for months"
+      ]
+    },
+    "notes": "RS-11 Q6; SA-3 (owner decision Q6, 9 Dec 2026)."
+  },
+  {
+    "id": "S1-037",
+    "category": "Q. DARK-MARK TENDENCY (SA-3)",
+    "intent": "lingers + pigmentation selected -> note, pigmentation in top 3",
+    "input": {
+      "after_wash": "oily",
+      "after_hours": "very_oily",
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "experience": "advanced",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "pigmentation"
+      ],
+      "mark_tendency": "lingers"
+    },
+    "expected": {
+      "error": false,
+      "notes_include": [
+        "dark marks tend to stay for months"
+      ],
+      "top_concerns_include": [
+        "pigmentation"
+      ]
+    },
+    "notes": "RS-11 Q6; SA-3 (owner decision Q6, 9 Dec 2026)."
+  },
+  {
+    "id": "S1-038",
+    "category": "Q. DARK-MARK TENDENCY (SA-3)",
+    "intent": "lingers + sensitive (redness) -> note still shown",
+    "input": {
+      "after_wash": "oily",
+      "after_hours": "very_oily",
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "redness",
+      "age_group": "adult_20_27",
+      "experience": "advanced",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "sensitivity"
+      ],
+      "mark_tendency": "lingers"
+    },
+    "expected": {
+      "error": false,
+      "notes_include": [
+        "dark marks tend to stay for months"
+      ]
+    },
+    "notes": "RS-11 Q6; SA-3 (owner decision Q6, 9 Dec 2026)."
+  },
+  {
+    "id": "S1-039",
+    "category": "Q. DARK-MARK TENDENCY (SA-3)",
+    "intent": "lingers + balanced skin, nothing selected or detected -> note, no pigmentation boost",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "normal",
+      "pores": "not_visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "experience": "basic",
+      "sun_exposure": "low_sun",
+      "concerns": [
+        "none"
+      ],
+      "mark_tendency": "lingers"
+    },
+    "expected": {
+      "error": false,
+      "notes_include": [
+        "dark marks tend to stay for months"
+      ],
+      "top_concerns_exclude": [
+        "pigmentation"
+      ]
+    },
+    "notes": "RS-11 Q6; SA-3 (owner decision Q6, 9 Dec 2026)."
+  },
+  {
+    "id": "S1-040",
+    "category": "Q. DARK-MARK TENDENCY (SA-3)",
+    "intent": "fades + acne -> no note",
+    "input": {
+      "after_wash": "oily",
+      "after_hours": "very_oily",
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "experience": "advanced",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "acne"
+      ],
+      "mark_tendency": "fades"
+    },
+    "expected": {
+      "error": false,
+      "mark_tendency": "fades",
+      "notes_exclude": [
+        "dark marks tend to stay for months"
+      ]
+    },
+    "notes": "RS-11 Q6; SA-3 (owner decision Q6, 9 Dec 2026)."
+  },
+  {
+    "id": "S1-041",
+    "category": "Q. DARK-MARK TENDENCY (SA-3)",
+    "intent": "none + pigmentation -> no note",
+    "input": {
+      "after_wash": "oily",
+      "after_hours": "very_oily",
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "experience": "advanced",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "pigmentation"
+      ],
+      "mark_tendency": "none"
+    },
+    "expected": {
+      "error": false,
+      "notes_exclude": [
+        "dark marks tend to stay for months"
+      ]
+    },
+    "notes": "RS-11 Q6; SA-3 (owner decision Q6, 9 Dec 2026)."
+  },
+  {
+    "id": "S1-042",
+    "category": "Q. DARK-MARK TENDENCY (SA-3)",
+    "intent": "unsure (and unanswered) act as fades",
+    "input": {
+      "after_wash": "oily",
+      "after_hours": "very_oily",
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "experience": "advanced",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "acne"
+      ],
+      "mark_tendency": "unsure"
+    },
+    "expected": {
+      "error": false,
+      "mark_tendency": "unsure",
+      "notes_exclude": [
+        "dark marks tend to stay for months"
+      ]
+    },
+    "notes": "RS-11 Q6; SA-3 (owner decision Q6, 9 Dec 2026)."
+  },
+  {
+    "id": "S1-043",
+    "category": "Q. DARK-MARK TENDENCY (SA-3)",
+    "intent": "lingers + phased mode -> note in the phased plan",
+    "input": {
+      "after_wash": "oily",
+      "after_hours": "very_oily",
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "burning",
+      "age_group": "adult_20_27",
+      "experience": "advanced",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "acne"
+      ],
+      "mark_tendency": "lingers"
+    },
+    "expected": {
+      "error": false,
+      "recommendation_mode": "phased",
+      "notes_include": [
+        "dark marks tend to stay for months"
+      ]
+    },
+    "notes": "RS-11 Q6; SA-3 (owner decision Q6, 9 Dec 2026)."
+  },
+  {
+    "id": "S1-044",
+    "category": "Q. DARK-MARK TENDENCY (SA-3)",
+    "intent": "an invalid mark_tendency value becomes unsure",
+    "input": {
+      "after_wash": "oily",
+      "after_hours": "very_oily",
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "experience": "advanced",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "acne"
+      ],
+      "mark_tendency": "maybe"
+    },
+    "expected": {
+      "error": false,
+      "mark_tendency": "unsure"
+    },
+    "notes": "RS-11 Q6; SA-3 (owner decision Q6, 9 Dec 2026)."
+  },
+  {
+    "id": "S1-045",
+    "category": "G. SENSITIVITY",
+    "intent": "SA-3 (RS-11 Q5): acne-prone, reaction=fine -> not Sensitized",
+    "input": {
+      "after_wash": "oily",
+      "after_hours": "very_oily",
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "experience": "advanced",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "acne",
+        "comedones"
+      ]
+    },
+    "expected": {
+      "error": false,
+      "skin_states_exclude": [
+        "Sensitized",
+        "Compromised Barrier"
+      ]
+    },
+    "notes": "Breakouts are no longer part of the reaction question."
+  },
+  {
+    "id": "S1-046",
+    "category": "G. SENSITIVITY",
+    "intent": "SA-3 (RS-11 Q5): acne-prone, reaction=slight -> not Sensitized",
+    "input": {
+      "after_wash": "oily",
+      "after_hours": "very_oily",
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "slight",
+      "age_group": "adult_20_27",
+      "experience": "advanced",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "acne"
+      ]
+    },
+    "expected": {
+      "error": false,
+      "skin_states_exclude": [
+        "Sensitized",
+        "Compromised Barrier"
+      ]
+    },
+    "notes": "Mild stinging alone isn't a sensitized state."
+  },
+  {
+    "id": "S1-047",
+    "category": "F. SKIPPED / INCOMPLETE",
+    "intent": "SA-3: sleep absent (dropped from the quiz) -> no confidence penalty",
+    "input": {
+      "after_wash": "oily",
+      "after_hours": "very_oily",
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "experience": "advanced",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "acne"
+      ]
+    },
+    "expected": {
+      "error": false,
+      "confidence_penalty": 0,
+      "show_confidence_warning": false
+    },
+    "notes": "RS-11: sleep left recommended_fields."
+  },
+  {
+    "id": "S1-048",
+    "category": "Q. DARK-MARK TENDENCY (SA-3)",
+    "intent": "lingers + aging (35+) + advanced, oily acne -> low-strength BHA, retinol kept off BHA nights",
+    "input": {
+      "after_wash": "oily",
+      "after_hours": "very_oily",
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_35_plus",
+      "experience": "advanced",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "acne",
+        "aging"
+      ],
+      "mark_tendency": "lingers"
+    },
+    "expected": {
+      "error": false,
+      "notes_include": [
+        "dark marks tend to stay for months"
+      ],
+      "same_night_exclude": [
+        [
+          "salicylic_acid",
+          "retinol"
+        ]
+      ]
+    },
+    "notes": "Healthcare review of SA-3: pin BHA/retinol de-stacking for PIH-prone users."
+  },
+  {
+    "id": "S1-049",
+    "category": "R. CONFIDENCE (SA-2)",
+    "intent": "SA-2: every answer, no contradiction -> high",
+    "input": {
+      "after_wash": "oily",
+      "after_hours": "very_oily",
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "experience": "basic",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "excess_oil"
+      ]
+    },
+    "expected": {
+      "error": false,
+      "confidence_level": "high"
+    },
+    "notes": "100/100."
+  },
+  {
+    "id": "S1-050",
+    "category": "R. CONFIDENCE (SA-2)",
+    "intent": "SA-2: three recommended answers skipped -> moderate (70)",
+    "input": {
+      "after_wash": "oily",
+      "after_hours": "very_oily",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "excess_oil"
+      ]
+    },
+    "expected": {
+      "error": false,
+      "confidence_level": "moderate"
+    },
+    "notes": "3 x 10."
+  },
+  {
+    "id": "S1-051",
+    "category": "R. CONFIDENCE (SA-2)",
+    "intent": "SA-2: oily after wash but dry later + skips -> low (face scan hint)",
+    "input": {
+      "after_wash": "oily",
+      "after_hours": "dry",
+      "concerns": [
+        "acne"
+      ]
+    },
+    "expected": {
+      "error": false,
+      "confidence_level": "low"
+    },
+    "notes": "5 skipped (50) + contradiction(s)."
+  },
+  {
+    "id": "S1-052",
+    "category": "R. CONFIDENCE (SA-2)",
+    "intent": "SA-2: selected excess oil but dry skin -> one contradiction (85) stays high but lists the reason",
+    "input": {
+      "after_wash": "tight",
+      "after_hours": "dry",
+      "pores": "not_visible",
+      "flaky": "yes_often",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "experience": "basic",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "excess_oil"
+      ]
+    },
+    "expected": {
+      "error": false,
+      "skin_type": "Dry",
+      "confidence_level": "high"
+    },
+    "notes": "NOTE_OIL_WITH_DRY_SKIN: 100 - 15 = 85."
   }
 ]

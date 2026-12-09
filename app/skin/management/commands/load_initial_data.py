@@ -1,5 +1,8 @@
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
+from django.db import transaction
 
+from skin import models as skin_models
+from skin.content_sync import merge_retired, sync_content
 from skin.db_access import clear_all_caches
 from skin.models import (
     AvoidIngredient,
@@ -244,19 +247,29 @@ PLAIN_TEXT_KEYWORDS = {
     # comedones for the same reason ("my pores are fine" scored a concern).
     # Added common Banglish spellings, since users type this way here.
     "acne":           ["pimple", "pimples", "acne", "breakout", "breakouts", "zit", "zits", "blemish", "brono", "bron"],
-    "pigmentation":   ["dark spot", "dark spots", "patch", "patches", "uneven", "discoloration", "dark mark", "marks", "scar", "melasma", "dag", "kalo dag"],
-    "dullness":       ["dull", "tired", "glow", "bright", "brightness", "radiance", "flat", "lifeless", "nistej"],
-    "dryness":        ["dry", "tight", "flaky", "flaking", "rough", "peeling", "peel", "shukno"],
-    "oiliness":       ["oily", "greasy", "shine", "shiny", "sebum", "telte"],
-    "sensitivity":    ["sensitive", "react", "reaction", "burn", "burning", "sting", "itch", "itchy", "red", "redness", "irritat", "jala"],
+    # E-13 + Q1 (migration 0007): matching is whole-word with plural folding, so
+    # prefix keywords became whole words, and word forms the old substring test
+    # caught implicitly ("dry" in "dryness") are listed. "old acne", "acne mark(s)",
+    # "acne scar(s)" are pigmentation; the longest phrase wins over bare "acne".
+    "pigmentation":   ["dark spot", "dark spots", "patch", "patches", "uneven", "discoloration", "dark mark", "marks", "scar", "melasma", "dag", "kalo dag",
+                       "old acne", "acne mark", "acne marks", "acne scar", "acne scars", "scarring", "patchy"],
+    "dullness":       ["dull", "tired", "glow", "bright", "brightness", "radiance", "flat", "lifeless", "nistej", "dullness", "glowing", "brightening"],
+    "dryness":        ["dry", "tight", "flaky", "flaking", "rough", "peeling", "peel", "shukno", "dryness", "tightness"],
+    "oiliness":       ["oily", "greasy", "shine", "shiny", "sebum", "telte", "oiliness"],
+    "sensitivity":    ["sensitive", "react", "reaction", "burn", "burning", "sting", "itch", "itchy", "red", "redness", "jala",
+                       "irritated", "irritation", "irritating", "irritate", "sensitivity", "reactive", "itching", "stinging"],
     "dark_circles":   ["dark circle", "dark circles", "under eye", "eye bag", "eye bags", "tired eyes"],
     "comedones":      ["blackhead", "blackheads", "whitehead", "whiteheads", "clogged pore", "open pore"],
-    "aging":          ["wrinkle", "wrinkles", "fine line", "fine lines", "aging", "ageing", "sagging", "collagen"],
-    "dehydration":    ["dehydrat", "lacks moisture", "thirsty skin"],
+    "aging":          ["wrinkle", "wrinkles", "fine line", "fine lines", "aging", "ageing", "sagging", "collagen", "wrinkled"],
+    "dehydration":    ["dehydrated", "dehydration", "lacks moisture", "thirsty skin"],
     # [REVIEW] NEW category. These are seeded now and safely ignored by the scoring
     # loop, which only scores keys that exist in `scores`. Wire them in the engine to
     # route the user to "see a doctor" instead of handing them a routine.
-    "red_flag":       ["cystic", "nodule", "nodular", "boil", "bleeding", "pus", "oozing", "swollen face", "accutane", "isotretinoin", "tretinoin", "prescribed by doctor", "steroid cream", "melasma pregnancy", "pregnant", "pregnancy", "breastfeeding", "eczema", "psoriasis", "rosacea", "fungal", "ringworm"],
+    "red_flag":       ["cystic", "nodule", "nodular", "boil", "bleeding", "pus", "oozing", "swollen face", "accutane", "isotretinoin", "tretinoin", "prescribed by doctor", "steroid cream", "melasma pregnancy", "pregnant", "pregnancy", "breastfeeding", "eczema", "psoriasis", "rosacea", "fungal", "ringworm",
+                       "antifungal"],
+    # Information-only (E-13, healthcare decision on Q1): adds a dermatologist note
+    # for pitted/textured scars; not a scored concern.
+    "pitted_scars":   ["pitted", "pit", "pits", "ice pick", "boxcar", "hole", "holes", "dent", "dents", "dented", "crater", "craters", "gorto"],
 }
 
 NEXT_GOALS = {
@@ -432,6 +445,7 @@ MASK_DB = [
 
     {
         "name": "Aloe Vera and Cucumber Calm Mask",
+        "is_fallback": True,   # E-11: shown when no mask matches (gentlest, safe_level=all, all types)
         "for_concerns": ["sensitivity", "dryness", "dehydration", "dullness"],
         "for_types": ["Oily", "Combination", "Normal", "Dry"],
         "avoid_if": [],
@@ -514,9 +528,8 @@ GOALS_DB = {
         "key": "glow",
         "requires_stable": ["sensitivity", "barrier_damage_acne"],
         # [REVIEW] All phase3_ingredients across this file now use exact Ingredient
-        # labels. views._ingredient_keys_from_result() reverse-maps labels to keys, so
-        # a near-miss string like "AHA exfoliant (Lactic Acid 5%)" matched nothing and
-        # silently produced no product cards.
+        # labels, so the result page can name them consistently. (Product matching
+        # now uses the engine's ingredient_keys, not these labels: E-4.)
         "phase3_ingredients": ["Vitamin C 10%", "Niacinamide 5%", "Lactic Acid 5%"],
         "roadmap_text": (
             "A natural glow comes from good hydration, regular gentle exfoliation, and antioxidant protection. "
@@ -632,10 +645,54 @@ GOALS_DB = {
 }
 
 
+CONTENT = {
+    "INGREDIENT_DB": INGREDIENT_DB,
+    "CONCERN_TIMELINES": CONCERN_TIMELINES,
+    "CONFLICT_PAIRS": CONFLICT_PAIRS,
+    "AVOID_MAP": AVOID_MAP,
+    "PLAIN_TEXT_KEYWORDS": PLAIN_TEXT_KEYWORDS,
+    "NEXT_GOALS": NEXT_GOALS,
+    "MASK_DB": MASK_DB,
+    "GOALS_DB": GOALS_DB,
+}
+
+# Rows a content review removed. `--update` deactivates them, so an old database
+# ends up with exactly the content above. Each entry mirrors the RETIRED list of
+# the data migration that removed it; add to this list, never edit history.
+RETIRED = merge_retired(
+    # September 2026 review (migration 0004).
+    {
+        "conflict_pairs": [("acne", "dryness"), ("dryness", "pigmentation")],
+        "keywords": [("acne", "spot"), ("comedones", "pore"), ("pigmentation", "mark")],
+        "avoid": [
+            ("aging", "Skipping SPF"),
+            ("pigmentation", "Citrus oils on skin (phototoxic)"),
+            ("sensitivity", "Essential oils (lemon, peppermint)"),
+        ],
+    },
+    # E-13 whole-word keywords (migration 0007).
+    {"keywords": [("dehydration", "dehydrat"), ("sensitivity", "irritat")]},
+)
+
+
 class Command(BaseCommand):
-    help = "Load initial skin data from Python dictionaries into the database."
+    help = (
+        "Load the skin engine's content into the database. By default only missing rows are created. "
+        "--update also updates existing rows by key and deactivates retired rows; add --dry-run to see "
+        "what --update would change without writing anything."
+    )
+
+    def add_arguments(self, parser):
+        parser.add_argument("--update", action="store_true", help="Update existing rows to the current content and retire removed rows.")
+        parser.add_argument("--dry-run", action="store_true", help="With --update: list the changes, then roll them back.")
 
     def handle(self, *args, **options):
+        if options.get("dry_run") and not options.get("update"):
+            raise CommandError("--dry-run only works together with --update.")
+        if options.get("update"):
+            self._update(dry_run=options.get("dry_run", False))
+            return
+
         self.stdout.write("Loading initial skin data...")
 
         self._load_ingredients()
@@ -649,6 +706,19 @@ class Command(BaseCommand):
 
         clear_all_caches()
         self.stdout.write(self.style.SUCCESS("Done. Verify at /admin/."))
+
+    def _update(self, dry_run):
+        with transaction.atomic():
+            changes = sync_content(lambda name: getattr(skin_models, name), CONTENT, RETIRED)
+            if dry_run:
+                transaction.set_rollback(True)
+        for line in changes:
+            self.stdout.write(f"  {line}")
+        if dry_run:
+            self.stdout.write(self.style.WARNING(f"Dry run: {len(changes)} change(s) found, nothing written."))
+            return
+        clear_all_caches()
+        self.stdout.write(self.style.SUCCESS(f"Content updated: {len(changes)} change(s)."))
 
     def _load_ingredients(self):
         created = skipped = 0
@@ -753,6 +823,7 @@ class Command(BaseCommand):
                     "for_concerns": ",".join(mask_data["for_concerns"]),
                     "avoid_if": ",".join(mask_data["avoid_if"]),
                     "safe_level": mask_data["safe_level"],
+                    "is_fallback": mask_data.get("is_fallback", False),
                 },
             )
             if was_created:

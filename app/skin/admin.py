@@ -54,7 +54,7 @@ class IngredientAdmin(admin.ModelAdmin):
 
     def save_model(self, request, obj, form, change):
         super().save_model(request, obj, form, change)
-        cache.delete("ingredient_db")
+        cache.delete("ingredient_db_v2")
 
 
 # =============================================================================
@@ -141,8 +141,8 @@ class NextGoalAdmin(admin.ModelAdmin):
 
 @admin.register(FaceMask)
 class FaceMaskAdmin(admin.ModelAdmin):
-    list_display = ["name", "safe_level", "frequency", "is_active"]
-    list_filter = ["safe_level", "is_active"]
+    list_display = ["name", "safe_level", "frequency", "is_fallback", "is_active"]
+    list_filter = ["safe_level", "is_fallback", "is_active"]
     list_editable = ["is_active"]
     search_fields = ["name", "benefit"]
     inlines = [FaceMaskIngredientInline, FaceMaskStepInline]
@@ -206,12 +206,12 @@ class ProductAdmin(admin.ModelAdmin):
 
 @admin.register(UserSkinProfile)
 class UserSkinProfileAdmin(admin.ModelAdmin):
-    list_display = ["__str__", "skin_type", "conflict_detected", "primary_concern", "created_at"]
-    list_filter = ["skin_type", "conflict_detected"]
+    list_display = ["__str__", "skin_type", "is_phased", "phased_reason", "conflict_detected", "primary_concern", "created_at"]
+    list_filter = ["skin_type", "is_phased", "phased_reason", "conflict_detected", "questionnaire_version"]
     search_fields = ["skin_type", "primary_concern", "session_key"]
     readonly_fields = ["created_at", "updated_at"]
     fieldsets = [
         ("Profile",           {"fields": ["linked_user", "session_key", "skin_type", "skin_states", "top_concerns"]}),
-        ("Analysis Result",   {"fields": ["conflict_detected", "primary_concern", "routine_start_date"]}),
+        ("Analysis Result",   {"fields": ["is_phased", "phased_reason", "conflict_detected", "primary_concern", "questionnaire_version", "routine_start_date"]}),
         ("Timestamps",        {"fields": ["created_at", "updated_at"]}),
     ]

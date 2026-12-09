@@ -120,6 +120,70 @@ def _check_recommendation_mode(result, expected):
     return actual == expected, f"expected recommendation.mode={expected!r} | actual {actual!r}"
 
 
+def _check_phased_reason(result, expected):
+    """E-6 (D-1): why the routine is phased: "barrier_state", "concern_conflict" or null."""
+    actual = result.get("phased_reason")
+    return actual == expected, f"expected phased_reason={expected!r} | actual {actual!r}"
+
+
+def _check_red_flag_families(result, expected):
+    """E-2 (D-2): red-flag families matched, in order; [] means no red flag."""
+    red_flag = result.get("red_flag")
+    actual = red_flag["families"] if red_flag else []
+    return actual == expected, f"expected red_flag_families={expected!r} | actual {actual!r}"
+
+
+def _check_basics_only(result, expected):
+    """E-2 (D-2): the routine is limited to cleanser, moisturiser and SPF."""
+    rec = result.get("recommendation", {})
+    actual = bool(rec.get("basics_only"))
+    if actual and expected:
+        types = {step["type"] for slot in ("morning", "night") for step in rec.get(slot, [])}
+        if not types <= {"Cleanser", "Moisturizer", "SPF"}:
+            return False, f"basics_only routine has other steps: {sorted(types)}"
+    return actual == expected, f"expected basics_only={expected!r} | actual {actual!r}"
+
+
+def _check_pregnancy_safe(result, expected):
+    """E-3 (D-3): True when no pregnancy_safe=False ingredient is in the routine."""
+    from skin.logic import pregnancy_unsafe_keys
+    found = sorted(pregnancy_unsafe_keys() & set(result.get("recommendation", {}).get("ingredient_keys", [])))
+    return (not found) == expected, f"expected pregnancy_safe={expected!r} | unsafe keys {found}"
+
+
+def _check_confidence_penalty(result, expected):
+    """SA-3: sleep left recommended_fields, so a missing sleep answer costs nothing."""
+    actual = result.get("confidence_penalty")
+    return actual == expected, f"expected confidence_penalty={expected!r} | actual {actual!r}"
+
+
+def _check_mark_tendency(result, expected):
+    """SA-3 (RS-11 Q6): the normalized dark-mark tendency."""
+    actual = result.get("mark_tendency")
+    return actual == expected, f"expected mark_tendency={expected!r} | actual {actual!r}"
+
+
+def _notes(result):
+    return result.get("recommendation", {}).get("notes", [])
+
+
+def _check_notes_include(result, expected):
+    """Each expected substring appears in some recommendation note."""
+    missing = [e for e in expected if not any(e in note for note in _notes(result))]
+    return not missing, f"expected notes to mention {expected} | MISSING {missing} | notes {_notes(result)}"
+
+
+def _check_notes_exclude(result, expected):
+    found = [e for e in expected if any(e in note for note in _notes(result))]
+    return not found, f"expected notes not to mention {expected} | FOUND {found}"
+
+
+def _check_confidence_level(result, expected):
+    """SA-2: high (80+), moderate (60-79) or low (under 60)."""
+    actual = (result.get("confidence") or {}).get("level")
+    return actual == expected, f"expected confidence_level={expected!r} | actual {actual!r} ({result.get('confidence')})"
+
+
 def _check_conflict_detected(result, expected):
     if result.get("error"):
         return False, f"engine returned error: {result.get('message', '')}"
@@ -229,6 +293,60 @@ def _check_plain_text_signals_detected(result, expected):
     return actual == expected, f"expected plain_text_signals_detected={expected} | actual {actual}"
 
 
+def _routine_key_lists(result):
+    """(all_keys, nights): every ingredient key in the routine, and each single night's keys."""
+    rec = result.get("recommendation") or {}
+    keys = list(rec.get("ingredient_keys", []))
+    nights = []
+    if rec.get("mode") == "phased":
+        for phase in rec.get("phases", []):
+            keys += [k for k in phase.get("ingredient_keys", []) if k not in keys]
+            nights.append(phase.get("night_keys", []))
+    else:
+        nights.append(rec.get("night_keys", []))
+    return keys, nights
+
+
+def _keys_missing(result):
+    """A routine without key lists would make the key checkers pass vacuously."""
+    rec = result.get("recommendation") or {}
+    routines = rec.get("phases", []) if rec.get("mode") == "phased" else [rec]
+    if not routines or any("night_keys" not in r or "ingredient_keys" not in r for r in routines):
+        return f"recommendation (mode {rec.get('mode')!r}) exposes no ingredient key lists"
+    return None
+
+
+def _check_routine_keys_include(result, expected):
+    if result.get("error"):
+        return False, f"engine returned error: {result.get('message', '')}"
+    if _keys_missing(result):
+        return False, _keys_missing(result)
+    keys, _ = _routine_key_lists(result)
+    missing = [k for k in expected if k not in keys]
+    return not missing, f"expected routine keys ⊇ {expected} | actual {keys} | MISSING {missing}"
+
+
+def _check_routine_keys_exclude(result, expected):
+    if result.get("error"):
+        return False, f"engine returned error: {result.get('message', '')}"
+    if _keys_missing(result):
+        return False, _keys_missing(result)
+    keys, _ = _routine_key_lists(result)
+    present = [k for k in expected if k in keys]
+    return not present, f"expected none of {expected} in routine keys | actual {keys} | PRESENT {present}"
+
+
+def _check_same_night_exclude(result, expected):
+    """The listed keys must never ALL appear on one night (standard night or any phase night)."""
+    if result.get("error"):
+        return False, f"engine returned error: {result.get('message', '')}"
+    if _keys_missing(result):
+        return False, _keys_missing(result)
+    _, nights = _routine_key_lists(result)
+    clashes = [night for night in nights if all(k in night for k in expected)]
+    return not clashes, f"expected {expected} never on one night | clashing nights {clashes}"
+
+
 def _check_no_crash(result, expected):
     # Satisfied as long as the engine returned a dict (did not raise). The crash
     # case is represented by the _CRASH sentinel, handled before checkers run, so
@@ -243,6 +361,15 @@ CHECKERS = {
     "error":                         _check_error,
     "skin_type":                     _check_skin_type,
     "recommendation_mode":           _check_recommendation_mode,
+    "phased_reason":                 _check_phased_reason,
+    "red_flag_families":             _check_red_flag_families,
+    "basics_only":                   _check_basics_only,
+    "pregnancy_safe":                _check_pregnancy_safe,
+    "confidence_penalty":            _check_confidence_penalty,
+    "confidence_level":              _check_confidence_level,
+    "mark_tendency":                 _check_mark_tendency,
+    "notes_include":                 _check_notes_include,
+    "notes_exclude":                 _check_notes_exclude,
     "conflict_detected":             _check_conflict_detected,
     "show_confidence_warning":       _check_show_confidence_warning,
     "primary_concern":               _check_primary_concern,
@@ -256,6 +383,9 @@ CHECKERS = {
     "issues_include":                _check_issues_include,
     "plain_text_signals_detected":   _check_plain_text_signals_detected,
     "no_crash":                      _check_no_crash,
+    "routine_keys_include":          _check_routine_keys_include,
+    "routine_keys_exclude":          _check_routine_keys_exclude,
+    "same_night_exclude":            _check_same_night_exclude,
 }
 
 

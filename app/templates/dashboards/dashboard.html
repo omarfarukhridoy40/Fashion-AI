@@ -323,8 +323,8 @@
             </div>
             {% endif %}
 
-            {% if skin_profile.conflict_detected %}
-            <p class="conflict-line">⚠ Conflicting concerns detected — your plan follows a phased, barrier-first approach.</p>
+            {% if skin_profile.is_phased %}
+            <p class="conflict-line">⚠ Your plan follows a phased, barrier-first approach.</p>
             {% endif %}
 
             <a href="{% url 'skin_form' %}" class="btn btn-primary">Update My Skin Analysis</a>
