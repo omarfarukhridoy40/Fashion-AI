@@ -340,31 +340,19 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
   {% endif %}
 
   {% if recommendation.mode == "phased" %}
-  <!-- FIX Bug 1: for phased routines, collect hero ingredients from each phase -->
+  <!-- E-5: each phase's heroes come from the engine (phase.hero_ingredients, built from its own steps) -->
   <div class="card">
     <div class="card-label">Hero Ingredients Across All Phases</div>
-    <div class="ing-list">
+    <div class="ing-list" data-testid="phased-heroes">
+      {% for phase in recommendation.phases %}{% if phase.hero_ingredients %}
       <div class="ing-item">
-        <div class="ing-badge">Ph 1</div>
+        <div class="ing-badge">Ph {{ phase.number }}</div>
         <div class="ing-info">
-          <div class="ing-label">Ceramides · Centella Asiatica · Panthenol{% if recommendation.phases.0.hero_ingredients %} · Hyaluronic Acid{% endif %}</div>
-          <div class="ing-why">Phase 1 barrier repair stack — no actives, all barrier-safe. These rebuild your skin's foundation before anything else is introduced.</div>
+          <div class="ing-label">{{ phase.hero_ingredients|join:" · " }}</div>
+          <div class="ing-why">{{ phase.hero_why }}</div>
         </div>
       </div>
-      <div class="ing-item">
-        <div class="ing-badge">Ph 2</div>
-        <div class="ing-info">
-          <div class="ing-label">Niacinamide 5%</div>
-          <div class="ing-why">The bridge ingredient — simultaneously treats acne, pigmentation, and barrier without conflicting with either concern. Introduced only after Phase 1 is complete.</div>
-        </div>
-      </div>
-      <div class="ing-item">
-        <div class="ing-badge">Ph 3</div>
-        <div class="ing-info">
-          <div class="ing-label">Niacinamide 5% + Azelaic Acid 10%</div>
-          <div class="ing-why">Azelaic Acid is the only ingredient that treats acne AND fades marks while being gentle enough for sensitive and dry skin. Added only when barrier is fully stable.</div>
-        </div>
-      </div>
+      {% endif %}{% endfor %}
     </div>
   </div>
   {% endif %}

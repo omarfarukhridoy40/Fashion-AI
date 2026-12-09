@@ -881,7 +881,8 @@ def _build_phased_routine(top_concerns, has_sensitivity, has_dehydration):
                 {"step": 3, "type": "Serum",       "instruction": "Panthenol (B5) serum",              "why": "Deep hydration overnight", "ingredient": "panthenol"},
                 {"step": 4, "type": "Moisturizer", "instruction": "Ceramide moisturizer — richer at night", "why": "Night repair mode", "ingredient": "ceramides"},
             ],
-            "hero_ingredients": ["Ceramides", "Centella Asiatica", "Panthenol", "Hyaluronic Acid"],
+            "hero_step_types":  ("Serum", "Moisturizer"),
+            "hero_why":         "Phase 1 barrier repair stack — no actives, all barrier-safe. These rebuild your skin's foundation before anything else is introduced.",
         },
         {
             "number":          2,
@@ -894,7 +895,8 @@ def _build_phased_routine(top_concerns, has_sensitivity, has_dehydration):
                 {"step": 2, "type": "Serum",       "instruction": "Niacinamide 5%",           "why": "Evening application — sebum regulation, pore clearing, and barrier support", "ingredient": "niacinamide"},
                 {"step": 3, "type": "Moisturizer", "instruction": "Ceramide moisturizer",    "why": "", "ingredient": "ceramides"},
             ],
-            "hero_ingredients": ["Niacinamide 5%"],
+            "hero_step_types":  ("Serum",),
+            "hero_why":         "The bridge ingredient — simultaneously treats acne, pigmentation, and barrier without conflicting with either concern. Introduced only after Phase 1 is complete.",
         },
         {
             "number":          3,
@@ -907,7 +909,8 @@ def _build_phased_routine(top_concerns, has_sensitivity, has_dehydration):
                 {"step": 2, "type": "Serum",       "instruction": "Azelaic Acid 10%",         "why": "Treats acne and pigmentation, safe for dry and sensitive skin", "ingredient": "azelaic_acid"},
                 {"step": 3, "type": "Moisturizer", "instruction": "Ceramide moisturizer",    "why": "", "ingredient": "ceramides"},
             ],
-            "hero_ingredients": ["Niacinamide 5%", "Azelaic Acid 10%"],
+            "hero_step_types":  ("Serum",),
+            "hero_why":         "Azelaic Acid is the only ingredient that treats acne AND fades marks while being gentle enough for sensitive and dry skin. Added only when barrier is fully stable.",
         },
     ]
 
@@ -924,11 +927,22 @@ def _build_phased_routine(top_concerns, has_sensitivity, has_dehydration):
         phase["ingredient_keys"] = _unique(phase["morning_keys"] + phase["night_keys"])
         all_keys = _unique(all_keys + phase["ingredient_keys"])
 
+    # E-5: heroes come from the steps each phase actually contains (Serum steps,
+    # plus the moisturizer in barrier-repair Phase 1), labelled from the
+    # Ingredient table, so a hero is never promised that the routine lacks.
+    ingredient_db = get_ingredient_db()
     all_hero_ingredients = []
     for phase in phases:
-        for ingredient_name in phase.get("hero_ingredients", []):
-            if ingredient_name not in all_hero_ingredients:
-                all_hero_ingredients.append(ingredient_name)
+        hero_types = phase.pop("hero_step_types")
+        phase["hero_keys"] = _unique([
+            step["ingredient"] for step in phase["morning"] + phase["night"]
+            if step["type"] in hero_types and step.get("ingredient") and step["ingredient"] != "spf"
+        ])
+        phase["hero_ingredients"] = [
+            ingredient_db[key]["label"] if key in ingredient_db else key.replace("_", " ").title()
+            for key in phase["hero_keys"]
+        ]
+        all_hero_ingredients = _unique(all_hero_ingredients + phase["hero_ingredients"])
 
     return {
         "mode":             "phased",
@@ -936,6 +950,8 @@ def _build_phased_routine(top_concerns, has_sensitivity, has_dehydration):
         "current_phase":    1,
         "avoid":            _build_avoid_list(top_concerns),
         "notes":            base_notes + deferred_notes,
+        # Phased ingredients_used is a flat list of hero labels (standard mode
+        # uses dicts with label/why/time); only standard mode renders it.
         "ingredients_used": all_hero_ingredients,
         "ingredient_keys":  all_keys,
     }

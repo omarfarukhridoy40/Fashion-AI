@@ -6219,5 +6219,38 @@
       ]
     },
     "notes": ""
+  },
+  {
+    "id": "S1-008",
+    "category": "L. PRODUCT MATCHING KEYS (E-4)",
+    "intent": "E-4/E-5: dehydrated + burning -> phased; phase 1 keys hyaluronic_acid (its hero), no retinol",
+    "input": {
+      "after_wash": "tight",
+      "after_hours": "oily_tzone",
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "burning",
+      "sleep": "7-8",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "acne",
+        "sensitivity"
+      ],
+      "experience": "none",
+      "age_group": "adult_20_27"
+    },
+    "expected": {
+      "error": false,
+      "recommendation_mode": "phased",
+      "routine_keys_include": [
+        "hyaluronic_acid",
+        "centella",
+        "spf"
+      ],
+      "routine_keys_exclude": [
+        "retinol"
+      ]
+    },
+    "notes": ""
   }
 ]
