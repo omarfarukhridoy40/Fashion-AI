@@ -203,7 +203,12 @@ class EndpointTests(SeededTestCase):
         self._post()
         log = AICallLog.objects.get()
         self.assertEqual((log.outcome, log.provider, log.schema_ok), ("ok", "fake", True))
-        self.assertNotIn(str(self.user.pk), log.subject)
+        # The subject is a salted hash of the user id, never the id or the email. A substring check on the
+        # hex digest was flaky: user pk 164 appeared by chance inside '446aa0dd6633bb2164...' on CI.
+        from ai.service import subject_for
+        self.assertEqual(log.subject, subject_for(self.user))
+        self.assertRegex(log.subject, r"^[0-9a-f]{32}$")
+        self.assertNotEqual(log.subject, str(self.user.pk))
         self.assertNotIn(self.user.email, log.subject)
 
     @override_settings(**ON)
