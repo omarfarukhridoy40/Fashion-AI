@@ -105,6 +105,18 @@ So the live GitHub version gives **every real user a wrong analysis**. The free-
 
 **Sprint 1 (9 December 2026):** `sprint-0/green-build` is merged to `main` (PR #1, `a5ed9f1`). Branch `sprint-1/skin-accuracy` is cut from it and pushed, **not merged**. It holds CI (Q4), E-1 … E-14 and SA-1 … SA-3. The Docker gate is green on every commit: flake8, `check`, `makemigrations --check`, 162 tests and a corpus of 258/258 after the follow-ups (FU-1 … FU-5). New migrations: 0004 (content sync), 0005 and 0006 (`FaceMask.is_fallback`), 0007 (keyword content), and 0008 (`UserSkinProfile.is_phased`, `phased_reason`, `questionnaire_version`). See `docs/reports/sprint-1.md`.
 
+**Sprint 2 (9 December 2026):** branch `sprint-2/camera` is cut from `main` and pushed, **not merged**. It holds:
+- the phased-plan copy fix;
+- E-15;
+- S-5 + S-10;
+- OPS-0 prep;
+- API-1 (`/api/v1/`);
+- FC-1 (camera capture), FC-2 (on-device measurements) and FC-4 (camera fusion);
+- FC-3, built but off (`FACE_AI_ENABLED=False`, no client);
+- the FC-5 plan (`docs/research/FC-5-validation-plan.md`).
+
+The Docker gate is green on every commit: flake8, `check`, `makemigrations --check`, 314 tests, corpus 282/282, and 21 node tests for `measure.js` (new CI `js` job). New migrations: 0009 (E-15 keywords) and 0010 (consent fields, CASCADE). The camera thresholds are **provisional** (FC-5); redness is harder to see on brown skin. See `docs/reports/sprint-2.md`, including 15 open owner and clinical questions.
+
 **After Sprint 0 (branch `sprint-0/green-build`, `f82a8e9`):**
 
 | Check | Docker (Python 3.11.18, Postgres 16) | Local CI simulation (`python:3.11` + `postgres:16` service, same steps as `ci.yml`) |
@@ -418,7 +430,7 @@ Every item lists **what**, **where**, **done when**. Items marked 🟨 need an o
   (c) the `has_barrier_dmg` → azelaic acid branch is dead code (it sits inside the `else` of `if has_sensitivity or has_barrier_dmg`).
   Needs healthcare review. Pairs naturally with E-4. *Done when:* tests prove (a) is keyed, (b) can't co-occur on one night, and (c) is either reachable or removed with a written reason.
 
-- **E-15 ✅ decided (decision 6, 9 Dec 2026). Pregnancy in free text.** "pregnant", "pregnancy", "breastfeeding" and "melasma pregnancy" in the free text are no longer red flags: the user gets the full routine with no "see a doctor" block. A match switches on the same pregnancy filter as answering "yes" (even if the question was answered "no" or skipped) and shows one awareness line: "Because you mentioned pregnancy, we chose ingredients generally considered safe in pregnancy. Please check any new product with your doctor." Clinical content: data migration plus `load_initial_data`, `healthcare-reviewer`. *Done when:* corpus cases cover text alone, text against a "no" answer and text with another red flag.
+- **E-15 ✅ done (Sprint 2, `f022b37`; decision 6, 9 Dec 2026). Pregnancy in free text.** "pregnant", "pregnancy", "breastfeeding" and "melasma pregnancy" in the free text are no longer red flags: the user gets the full routine with no "see a doctor" block. A match switches on the same pregnancy filter as answering "yes" (even if the question was answered "no" or skipped) and shows one awareness line: "Because you mentioned pregnancy, we chose ingredients generally considered safe in pregnancy. Please check any new product with your doctor." Clinical content: data migration plus `load_initial_data`, `healthcare-reviewer`. *Done when:* corpus cases cover text alone, text against a "no" answer and text with another red flag.
 
 ### Phase 3: Data integrity, security and privacy
 
@@ -435,7 +447,7 @@ Every item lists **what**, **where**, **done when**. Items marked 🟨 need an o
 - **S-7:** Put `MEDIA_ROOT` inside a writable volume in the container. This is a prerequisite for Fashion uploads.
 - **S-8: PDPO compliance pack** (Bangladesh Personal Data Protection Ordinance 2025, amended February 2026). Covers the data map, an explicit stored consent for health-related answers (`ConsentRecord`), privacy and terms pages, download-my-data and delete-my-account, the anonymous retention job, and a breach procedure. Research in RS-3. **Deferred by the owner to the lawyer review before market launch.** The three cheap trust items (consent checkbox, "not medical advice" text, delete-my-data) ship in **Sprint 2** as S-10 (decision 3, 9 December 2026).
 - **S-9 Age gate (D-7, deferred).** Decide with the lawyer before market launch. PDPO restricts profiling and targeted advertising aimed at children, and the questionnaire currently has a `teen` band.
-- **S-10: Trust basics (Sprint 2, decision 3).** A consent checkbox on the questionnaire (stored with a version and timestamp), "suggestions, not medical advice" text, and delete-my-data for logged-in users.
+- **S-10 ✅ done (Sprint 2, `0f6c222`): Trust basics (decision 3).** A consent checkbox on the questionnaire (stored with a version and timestamp), "suggestions, not medical advice" text, and delete-my-data for logged-in users.
 
 ### Phase 4: Cleanup and consistency
 
@@ -466,16 +478,22 @@ Every item lists **what**, **where**, **done when**. Items marked 🟨 need an o
 
 ### API
 
-- **API-1 ✅ decided (decision 9, Sprint 2). Versioned REST API at `/api/v1/`.** DRF with token auth and an OpenAPI schema (drf-spectacular). Endpoints: skin analyze (answers in, full result JSON out), my profile and routine, and the camera measurements endpoint FC-4 uses. The web form keeps server rendering. Every new feature from now on ships with its endpoint. *Done when:* each endpoint has API tests and `security-reviewer` has checked the auth.
+- **API-1 ✅ done (Sprint 2, `b0ef816`; decision 9). Versioned REST API at `/api/v1/`.** DRF with token auth and an OpenAPI schema (drf-spectacular). Endpoints: skin analyze (answers in, full result JSON out), my profile and routine, and the camera measurements endpoint FC-4 uses. The web form keeps server rendering. Every new feature from now on ships with its endpoint. *Done when:* each endpoint has API tests and `security-reviewer` has checked the auth.
 
 ### Items defined in `docs/MASTER_PLAN.md`
 
 - **SA-1 … SA-3 ✅ (Sprint 1):** skin accuracy: engine output matrix for the dermatologist (`export_engine_matrix`, output in `docs/review/`), confidence score (§7.1), question upgrades (RS-11, §7.1).
-- **FC-1 … FC-5:** camera check: in-browser capture, on-device measurements, optional AI read, fusion into the engine, validation.
+- **FC-1 … FC-5:** camera check. Sprint 2 status:
+  - **FC-1 ✅** in-browser capture: three modes, MediaPipe, quality gate, upload fallback, retake.
+  - **FC-2 ✅** on-device measurements; only numbers go to `/api/v1/skin/camera/`.
+  - **FC-4 ✅** fusion: a camera signal source with lower weights; confirm-screen disagreements lower SA-2 confidence by 15; healthcare-review safety caps.
+  - **FC-3 ⏸ built, OFF** behind `FACE_AI_ENABLED` with no client. An owner decision is needed on provider, cost and data terms.
+  - **FC-5 📝 plan only** (`docs/research/FC-5-validation-plan.md`).
+  - Open: whether camera bands should drive routines before FC-5 (sprint-2 report, question 1).
 - **FA-1, FA-2, FA-9 … FA-12:** Fashion v1: scaffold, profile, Needs Planner, Suit Studio, shoes guide, fashion corpus. FA-3, FA-4 and FA-7 come after the soft launch.
 - **DR-1 … DR-5:** doctor profiles, booking, payment (manual, then bKash), consultation, entry points.
 - **TR-1, GR-1 … GR-3:** trend picks, shareable cards, 28-day challenge, occasion planners.
-- **P-1** (affiliate redirect with click logging), **L-2/L-4**, **OPS-0 … OPS-4:** deployment to fashionai.bond on Render Singapore.
+- **P-1** (affiliate redirect with click logging), **L-2/L-4**, **OPS-0 … OPS-4** (OPS-0 prep ✅ in Sprint 2: env settings, WhiteNoise, gunicorn, /healthz, render.yaml; no accounts or deploy yet): deployment to fashionai.bond on Render Singapore.
 - **BZ-***: business streams. **RS-***: research tasks. ECC writes each to `docs/research/`, and the owner has Claude review it.
 
 ---
