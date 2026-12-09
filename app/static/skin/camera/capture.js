@@ -125,11 +125,24 @@
     ctx.stroke();
   }
 
+  /** I18N-1 review: the quality hints in the user's language (same msgids as skin/camera.py), English if unknown. */
+  function qualityText(code) {
+    var text = {
+      too_dark: _("The photo is too dark. Face a window or a bright light and try again."),
+      too_bright: _("The photo is too bright. Move out of direct sunlight or away from the lamp."),
+      blurry: _("The photo is blurry. Hold the phone still, or rest it on something, and try again."),
+      angled: _("Your face is turned or tilted. Look straight at the camera."),
+      too_far: _("Move the phone a little closer so your face fills the oval."),
+      too_close: _("Move the phone a little further away so your whole face fits in the oval.")
+    }[code];
+    return text || M.QUALITY_MESSAGES[code];
+  }
+
   /** {quality, problems, message} for one frame; message is null when the shot is usable. */
   function check(image, face) {
     var quality = M.measureQuality(image, face.landmarks, face.matrix);
     var problems = M.qualityProblems(quality);
-    var message = problems.length ? M.QUALITY_MESSAGES[problems[0]] : (M.faceInFrame(face.landmarks) ? null : OUT_OF_FRAME);
+    var message = problems.length ? qualityText(problems[0]) : (M.faceInFrame(face.landmarks) ? null : OUT_OF_FRAME);
     return { quality: quality, problems: problems, message: message };
   }
 
@@ -210,7 +223,8 @@
     Object.keys(SIGNAL_LABELS).forEach(function (key) {
       if (!body.signals[key]) return;
       var li = document.createElement("li");
-      li.textContent = SIGNAL_LABELS[key] + ": " + BAND_LABELS[body.signals[key].band];
+      var band = body.signals[key].band;
+      li.textContent = _("%(signal)s: %(band)s").replace("%(signal)s", SIGNAL_LABELS[key]).replace("%(band)s", BAND_LABELS[band] || band);
       list.appendChild(li);
     });
     $("camDone").style.display = "";

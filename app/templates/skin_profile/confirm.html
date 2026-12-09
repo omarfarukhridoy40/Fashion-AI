@@ -12,7 +12,8 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="lang-switch-bar">{% include 'partials/language_switch.html' %}</div>
+  {# I18N-1 review: rendered from a POST, so switching here would drop the result; the switch shows when the page is a GET. #}
+  {% if request.method == 'GET' %}<div class="lang-switch-bar">{% include 'partials/language_switch.html' %}</div>{% endif %}
 
   <div class="hdr">
     <div class="hdr-tag">{% translate "Review Before We Continue" %}</div>

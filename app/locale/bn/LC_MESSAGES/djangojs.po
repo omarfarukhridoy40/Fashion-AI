@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 16:56+0000\n"
+"POT-Creation-Date: 2026-12-09 17:09+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -42,6 +42,30 @@ msgstr "স্পষ্টভাবে"
 msgid "Move so your whole face is inside the oval."
 msgstr "এমনভাবে সরুন যাতে পুরো মুখ ডিম্বাকার ঘরের ভেতরে থাকে।"
 
+msgid "The photo is too dark. Face a window or a bright light and try again."
+msgstr ""
+"ছবিটি খুব অন্ধকার। জানালা বা উজ্জ্বল আলোর দিকে মুখ করে আবার চেষ্টা করুন।"
+
+msgid ""
+"The photo is too bright. Move out of direct sunlight or away from the lamp."
+msgstr "ছবিটি খুব উজ্জ্বল। সরাসরি রোদ বা বাতি থেকে একটু সরে দাঁড়ান।"
+
+msgid ""
+"The photo is blurry. Hold the phone still, or rest it on something, and try "
+"again."
+msgstr "ছবিটি ঝাপসা। ফোন স্থির রাখুন বা কিছুর উপর রেখে আবার চেষ্টা করুন।"
+
+msgid "Your face is turned or tilted. Look straight at the camera."
+msgstr "আপনার মুখ ঘোরানো বা কাত হয়ে আছে। সোজা ক্যামেরার দিকে তাকান।"
+
+msgid "Move the phone a little closer so your face fills the oval."
+msgstr "ফোনটি একটু কাছে আনুন, যাতে মুখ ডিম্বাকার ঘরটি ভরে যায়।"
+
+#| msgid "Move so your whole face is inside the oval."
+msgid ""
+"Move the phone a little further away so your whole face fits in the oval."
+msgstr "ফোনটি একটু দূরে নিন, যাতে পুরো মুখ ডিম্বাকার ঘরের ভেতরে আসে।"
+
 msgid "Put your whole face inside the oval."
 msgstr "পুরো মুখ ডিম্বাকার ঘরের ভেতরে আনুন।"
 
@@ -58,6 +82,9 @@ msgid ""
 "We couldn't check that photo. Please try again, or answer the questions "
 "instead."
 msgstr "ছবিটি দেখা যায়নি। আবার চেষ্টা করুন, বা এর বদলে প্রশ্নের উত্তর দিন।"
+
+msgid "%(signal)s: %(band)s"
+msgstr "%(signal)s: %(band)s"
 
 msgid "Done. Your photo was not sent or saved, only these readings."
 msgstr "হয়ে গেছে। আপনার ছবি পাঠানো বা সেভ করা হয়নি, শুধু এই হিসাবগুলো।"
@@ -135,8 +162,8 @@ msgstr "রোদে থাকা"
 msgid "Your goals"
 msgstr "আপনার লক্ষ্য"
 
-msgid "Pregnancy"
-msgstr "গর্ভাবস্থা"
+msgid "Pregnancy & breastfeeding"
+msgstr "গর্ভাবস্থা ও বুকের দুধ খাওয়ানো"
 
 msgid "Step %(n)s of %(total)s"
 msgstr "%(total)sটির মধ্যে ধাপ %(n)s"

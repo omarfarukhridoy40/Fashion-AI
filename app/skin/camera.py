@@ -14,7 +14,7 @@ brown skin (more melanin lowers the a* contrast), so the redness bands use the
 cheek-minus-forehead difference rather than an absolute a* value. FC-5
 (docs/research/FC-5-validation-plan.md) describes how they get tuned.
 """
-from django.utils.translation import gettext_lazy
+from django.utils.translation import gettext, gettext_lazy
 
 MEASUREMENT_VERSION = "fc2-2026-12"
 
@@ -109,20 +109,20 @@ def validate_numbers(data, ranges):
     clean = {}
     for field, (low, high) in ranges.items():
         if field not in data:
-            errors[field] = "This field is required."
+            errors[field] = gettext("This field is required.")
             continue
         try:
             value = _number(data[field])
         except TypeError:
-            errors[field] = "Must be a number."
+            errors[field] = gettext("Must be a number.")
             continue
         if not low <= value <= high:
-            errors[field] = f"Must be between {low:g} and {high:g}."
+            errors[field] = gettext("Must be between %(low)s and %(high)s.") % {"low": f"{low:g}", "high": f"{high:g}"}
             continue
         clean[field] = value
     unknown = [field for field in data if field not in ranges]
     for field in unknown[:MAX_REPORTED_ERRORS]:
-        errors[str(field)[:40]] = "Unknown field."
+        errors[str(field)[:40]] = gettext("Unknown field.")
     if errors:
         raise CameraDataError(errors)
     return clean
@@ -190,7 +190,7 @@ def analyse_camera_payload(payload):
     except CameraDataError as exc:
         errors.update({f"quality.{k}": v for k, v in exc.errors.items()})
     for field in sorted(set(payload) - {"version", "measurements", "quality"}, key=str)[:MAX_REPORTED_ERRORS]:
-        errors[str(field)[:40]] = "Unknown field."
+        errors[str(field)[:40]] = gettext("Unknown field.")
     if errors:
         raise CameraDataError(errors)
 

@@ -111,12 +111,28 @@ class LanguageSwitchTest(TestCase):
 
     def test_switch_refuses_an_outside_next_url(self):
         response = self.client.post(reverse("set_language"), {"language": "bn", "next": "https://evil.example/"})
-        self.assertNotIn("evil.example", response.get("Location", ""))
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response["Location"], "/")
+
+    def test_js_catalogue_cache_is_per_language(self):
+        url = reverse("javascript-catalog")
+        english = self.client.get(url, HTTP_ACCEPT_LANGUAGE="en").content
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "bn"
+        bangla = self.client.get(url).content
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "en"
+        english_again = self.client.get(url).content
+        self.assertNotEqual(english, bangla)
+        self.assertIn(json.dumps("ক্যামেরা চেক").encode(), bangla)
+        self.assertNotIn(json.dumps("ক্যামেরা চেক").encode(), english_again)
+
+    def test_language_cookie_is_http_only(self):
+        response = self.client.post(reverse("set_language"), {"language": "bn", "next": "/"})
+        self.assertTrue(response.cookies[settings.LANGUAGE_COOKIE_NAME]["httponly"])
 
     def test_questionnaire_in_bangla_including_the_pregnancy_step(self):
         self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "bn"
         page = self.client.get(reverse("skin_form"))
-        self.assertContains(page, "আপনি কি গর্ভবতী বা বুকের দুধ খাওয়াচ্ছেন?")
+        self.assertContains(page, "আপনি কি এখন গর্ভবতী, অথবা শিশুকে বুকের দুধ খাওয়াচ্ছেন?")
         self.assertContains(page, 'data-testid="language-switch"')
         self.assertContains(page, reverse("javascript-catalog"))
 
@@ -136,3 +152,29 @@ class LanguageSwitchTest(TestCase):
         self.assertEqual(bangla.json()["detail"], "অজানা ধাপ।")
         english = self.client.post(url, {"step": "not-a-step"}, content_type="application/json", HTTP_ACCEPT_LANGUAGE="en")
         self.assertEqual(english.json()["detail"], "Unknown step.")
+
+
+class ReviewFollowUpTest(TestCase):
+    """I18N-1 reviews: camera hints, placeholder, purge warning, switch only on GET pages."""
+
+    def test_live_camera_hints_go_through_the_catalogue(self):
+        source = (Path(settings.BASE_DIR) / "static" / "skin" / "camera" / "capture.js").read_text(encoding="utf-8")
+        self.assertIn("qualityText(problems[0])", source)
+        self.assertNotIn("M.QUALITY_MESSAGES[problems[0]]", source)
+        entries = {e["msgid"] for e in read_po(LOCALE_DIR / "djangojs.po")}
+        self.assertIn("The photo is too dark. Face a window or a bright light and try again.", entries)
+
+    def test_free_text_placeholder_is_translated(self):
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "bn"
+        page = self.client.get(reverse("skin_form"))
+        self.assertContains(page, "উদাহরণ: দুপুরের মধ্যে")
+
+    def test_purge_warning_tells_the_user_when_to_stop(self):
+        source = (Path(settings.BASE_DIR) / "templates" / "skin_profile" / "result.html").read_text(encoding="utf-8")
+        self.assertIn("stop and see a doctor if your skin burns, swells, gets a rash", source)
+        self.assertNotIn("It is normal. Do not stop.", source)
+
+    def test_switch_is_hidden_on_pages_rendered_from_a_post(self):
+        for name in ("confirm.html", "result.html"):
+            source = (Path(settings.BASE_DIR) / "templates" / "skin_profile" / name).read_text(encoding="utf-8")
+            self.assertIn("{% if request.method == 'GET' %}<div class=\"lang-switch-bar\">", source)

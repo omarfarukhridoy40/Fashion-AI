@@ -12,7 +12,8 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="lang-switch-bar">{% include 'partials/language_switch.html' %}</div>
+  {# I18N-1 review: rendered from a POST, so switching here would drop the result; the switch shows when the page is a GET. #}
+  {% if request.method == 'GET' %}<div class="lang-switch-bar">{% include 'partials/language_switch.html' %}</div>{% endif %}
 
   <div class="hdr">
     <div class="hdr-tag">{% translate "Analysis Complete" %}</div>
@@ -332,7 +333,7 @@
     <div class="timeline-weeks">{{ timeline.weeks }} {% translate "weeks" %} <span>{% translate "for first results" %}</span></div>
     <div class="timeline-msg">{{ timeline.popup }}</div>
     {% if timeline.purge_warning %}
-    <div class="purge-warn">{% translate "⚠ Purge warning: Your skin may look slightly worse in weeks 1–2. This is the active accelerating cell turnover and clearing congestion. It is normal. Do not stop." %}</div>
+    <div class="purge-warn">{# I18N-1 healthcare review (PROVISIONAL, clinician to confirm): "Do not stop" now has a safety exception. #}{% translate "⚠ Purge warning: Your skin may look slightly worse in weeks 1–2. This is the active accelerating cell turnover and clearing congestion. It is normal. Don't stop because of a few extra small pimples, but stop and see a doctor if your skin burns, swells, gets a rash, or is still getting worse after 4 weeks." %}</div>
     {% endif %}
   </div>
   {% endif %}

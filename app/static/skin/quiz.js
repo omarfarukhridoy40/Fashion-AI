@@ -1,7 +1,9 @@
 // C-5 / ARC-3: the questionnaire steps, moved out of skin_form.html so it caches.
 // I18N-1: text through Django's JavaScript catalogue (/jsi18n/), English when it isn't loaded.
+// Wrapped in a function so `_` and the rest never become page globals (review: no clash with other scripts).
+(function () {
 const _ = window.gettext || (text => text);
-const _fmt = (text, values) => text.replace(/%\((\w+)\)s/g, (match, key) => values[key]);
+const _fmt = (text, values) => text.replace(/%\((\w+)\)s/g, (match, key) => (key in values ? String(values[key]) : match));
 // Every step in the page, camera check first; a mode picks which ones run.
 const TOTAL = 13;
 const allSteps = Array.from(document.querySelectorAll('.step'));
@@ -11,7 +13,7 @@ const stepMeta = [
   {label:_('After wash')},   {label:_('After hours')},  {label:_('Texture')},
   {label:_('Concerns')},     {label:_('Your words')},   {label:_('Sensitivity')},
   {label:_('Age group')},    {label:_('Routine')},       {label:_('Dark marks')},
-  {label:_('Sun exposure')}, {label:_('Your goals')},   {label:_('Pregnancy')},
+  {label:_('Sun exposure')}, {label:_('Your goals')},   {label:_('Pregnancy & breastfeeding')},
 ];
 
 // FC-1: camera + 3 questions asks after-wash feel, reactions and age, plus the optional pregnancy question.
@@ -236,3 +238,4 @@ document.getElementById('camSkip').addEventListener('click', () => setMode('quiz
 document.getElementById('changeStart').addEventListener('click', backToStart);
 document.getElementById('backBtn').addEventListener('click', prev);
 document.getElementById('nextBtn').addEventListener('click', next);
+})();

@@ -70,6 +70,7 @@ if _RENDER_HOST:
 # the owner turns them on (they are hard to undo once browsers have seen them).
 SESSION_COOKIE_SECURE = env_bool('DJANGO_SECURE_COOKIES', not DEBUG)
 CSRF_COOKIE_SECURE = SESSION_COOKIE_SECURE
+LANGUAGE_COOKIE_SECURE = SESSION_COOKIE_SECURE
 # Trust X-Forwarded-Proto only behind Render's proxy (Render sets RENDER=true)
 # or when told to; a directly reachable server would let clients spoof HTTPS.
 if env_bool('RENDER', False) or env_bool('DJANGO_BEHIND_HTTPS_PROXY', False):
@@ -327,6 +328,7 @@ LANGUAGES = [('en', 'English'), ('bn', 'বাংলা')]
 LOCALE_PATHS = [BASE_DIR / 'locale']
 LANGUAGE_COOKIE_SAMESITE = 'Lax'
 LANGUAGE_COOKIE_AGE = 365 * 24 * 60 * 60
+LANGUAGE_COOKIE_HTTPONLY = True
 
 TIME_ZONE = 'UTC'
 

@@ -173,7 +173,7 @@ inside sentences. Missing or empty Bangla always falls back to English.
 | 156 |  | more | বেশি | |
 | 157 |  | &middot; | &middot; | |
 | 158 |  | We used the shine in your photo instead of asking how your skin looks after a few hours. | কয়েক ঘণ্টা পরে ত্বক কেমন দেখায় তা জিজ্ঞেস না করে আমরা আপনার ছবির তেলতেলে ভাব ব্যবহার করেছি। | |
-| 159 | CLINICAL | Rough readings from one photo, not a diagnosis. Redness can be hard for a camera to pick up on medium and deeper skin tones, so if products make your skin red, sting or burn, say so in the questions: your answer counts more than the photo. | একটি ছবি থেকে মোটামুটি হিসাব, রোগনির্ণয় নয়। মাঝারি ও গাঢ় গায়ের রঙে ক্যামেরা লালচে ভাব সহজে ধরতে পারে না, তাই কোনো প্রোডাক্টে ত্বক লাল হলে, জ্বালা বা পোড়া লাগলে প্রশ্নে তা বলুন: ছবির চেয়ে আপনার উত্তরের গুরুত্ব বেশি। | |
+| 159 | CLINICAL | Rough readings from one photo, not a diagnosis. Redness can be hard for a camera to pick up on medium and deeper skin tones, so if products make your skin red, sting or burn, say so in the questions: your answer counts more than the photo. | একটি ছবি থেকে মোটামুটি হিসাব, রোগনির্ণয় নয়। মাঝারি ও গাঢ় গায়ের রঙে ক্যামেরার পক্ষে লালচে ভাব ধরা কঠিন হতে পারে, তাই কোনো প্রোডাক্টে ত্বক লাল হলে, জ্বালা বা পোড়া লাগলে প্রশ্নে তা বলুন: ছবির চেয়ে আপনার উত্তরের গুরুত্ব বেশি। | |
 | 160 |  | Your photo and your answers | আপনার ছবি আর আপনার উত্তর | |
 | 161 |  | Keep or change? | রাখবেন না বদলাবেন? | |
 | 162 |  | Shine can also come from moisturiser, sunscreen, sweat or a bright lamp. | তেলতেলে ভাব ময়েশ্চারাইজার, সানস্ক্রিন, ঘাম বা উজ্জ্বল বাতি থেকেও আসতে পারে। | |
@@ -185,13 +185,13 @@ inside sentences. Missing or empty Bangla always falls back to English.
 | 168 |  | If yes, we'll generate your personalized routine and ingredient plan.<br>If something is off, go back and adjust your answers. | হ্যাঁ হলে আমরা আপনার নিজস্ব রুটিন আর উপাদানের প্ল্যান তৈরি করব।<br>কিছু ভুল মনে হলে ফিরে গিয়ে উত্তর বদলান। | |
 | 169 |  | Yes — Show My Routine ✦ | হ্যাঁ — আমার রুটিন দেখান ✦ | |
 | 170 |  | ← Correct Something | ← কিছু ঠিক করুন | |
-| 171 | CLINICAL | Fashion AI gives skincare suggestions, not medical advice. It doesn't diagnose skin conditions; for anything that worries you, see a doctor. | Fashion AI স্কিনকেয়ারের পরামর্শ দেয়, চিকিৎসা পরামর্শ নয়। এটি ত্বকের রোগ নির্ণয় করে না; চিন্তার কিছু থাকলে ডাক্তার দেখান। | |
+| 171 | CLINICAL | Fashion AI gives skincare suggestions, not medical advice. It doesn't diagnose skin conditions; for anything that worries you, see a doctor. | Fashion AI স্কিনকেয়ারের পরামর্শ দেয়, চিকিৎসা পরামর্শ নয়। এটি ত্বকের কোনো রোগ নির্ণয় করে না; যেকোনো বিষয়ে আপনার দুশ্চিন্তা হলে ডাক্তার দেখান। | |
 | 172 |  | Your Skin Results | আপনার ত্বকের ফলাফল | |
 | 173 |  | Analysis Complete | বিশ্লেষণ সম্পূর্ণ | |
 | 174 |  | Your Skin Profile | আপনার স্কিন প্রোফাইল | |
 | 175 |  | Personalized analysis based on your answers and behavioral signals | আপনার উত্তর আর ত্বকের আচরণের সংকেত থেকে নিজস্ব বিশ্লেষণ | |
 | 176 |  | Consistent sebum overproduction throughout the day. Focus: regulation without stripping. | সারা দিন বেশি তেল তৈরি হয়। লক্ষ্য: ত্বক শুষ্ক না করে তেল নিয়ন্ত্রণ। | |
-| 177 |  | Below-average natural oil, barrier weakness. Focus: hydration and lipid repair. | স্বাভাবিকের চেয়ে কম তেল, দুর্বল সুরক্ষা-স্তর। লক্ষ্য: আর্দ্রতা আর লিপিড মেরামত। | |
+| 177 |  | Below-average natural oil, barrier weakness. Focus: hydration and lipid repair. | স্বাভাবিকের চেয়ে কম তেল, দুর্বল সুরক্ষা-স্তর। লক্ষ্য: আর্দ্রতা আর ত্বকের প্রাকৃতিক তেল-স্তর (লিপিড) মেরামত। | |
 | 178 |  | T-zone oily, cheeks balanced or dry. Focus: zone-appropriate balance. | T-জোন তৈলাক্ত, গাল ভারসাম্যপূর্ণ বা শুষ্ক। লক্ষ্য: জায়গা অনুযায়ী ভারসাম্য। | |
 | 179 |  | Balanced oil and moisture, no flaking. Focus: protection (SPF) and maintenance. | তেল আর আর্দ্রতা ভারসাম্যপূর্ণ, খসখসে নয়। লক্ষ্য: সুরক্ষা (SPF) আর যত্ন বজায় রাখা। | |
 | 180 |  | Relatively balanced. Focus: maintenance and targeted concerns. | মোটামুটি ভারসাম্যপূর্ণ। লক্ষ্য: যত্ন বজায় রাখা আর নির্দিষ্ট সমস্যা। | |
@@ -201,8 +201,8 @@ inside sentences. Missing or empty Bangla always falls back to English.
 | 184 | CLINICAL | Please see a dermatologist | অনুগ্রহ করে একজন চর্মরোগ বিশেষজ্ঞ দেখান | |
 | 185 |  | Book a dermatologist | চর্মরোগ বিশেষজ্ঞের অ্যাপয়েন্টমেন্ট নিন | |
 | 186 |  | Your skin needs a phased approach | আপনার ত্বকের জন্য ধাপে ধাপে যত্ন দরকার | |
-| 187 | CLINICAL | Your skin barrier needs repair first — actives on irritated skin make things worse, not better. We've built a 3-phase plan that heals the barrier before introducing anything stronger. Follow each phase fully before moving to the next. | আগে আপনার ত্বকের সুরক্ষা-স্তর মেরামত দরকার — জ্বালা হওয়া ত্বকে অ্যাকটিভ দিলে অবস্থা ভালো না হয়ে খারাপ হয়। আমরা ৩ ধাপের একটি প্ল্যান বানিয়েছি, যা শক্তিশালী কিছু দেওয়ার আগে সুরক্ষা-স্তর সারিয়ে তোলে। পরের ধাপে যাওয়ার আগে প্রতিটি ধাপ পুরোপুরি মেনে চলুন। | |
-| 188 | CLINICAL | Your concerns conflict at the ingredient level — rushing actives will make things worse, not better. We've built a 3-phase plan that introduces ingredients in the correct order. Follow each phase fully before moving to the next. | আপনার সমস্যাগুলোর উপাদান একে অপরের সাথে মেলে না — তাড়াহুড়া করে অ্যাকটিভ দিলে অবস্থা খারাপ হবে। আমরা ৩ ধাপের একটি প্ল্যান বানিয়েছি, যা সঠিক ক্রমে উপাদান যোগ করে। পরের ধাপে যাওয়ার আগে প্রতিটি ধাপ পুরোপুরি মেনে চলুন। | |
+| 187 | CLINICAL | Your skin barrier needs repair first — actives on irritated skin make things worse, not better. We've built a 3-phase plan that heals the barrier before introducing anything stronger. Follow each phase fully before moving to the next. | আগে আপনার ত্বকের সুরক্ষা-স্তর (ব্যারিয়ার) মেরামত দরকার — জ্বালা হওয়া ত্বকে অ্যাকটিভ (শক্তিশালী কার্যকর উপাদান) দিলে অবস্থা ভালো না হয়ে খারাপ হয়। আমরা ৩ ধাপের একটি প্ল্যান বানিয়েছি, যা আরও শক্তিশালী কিছু দেওয়ার আগে সুরক্ষা-স্তর সারিয়ে তোলে। পরের ধাপে যাওয়ার আগে প্রতিটি ধাপ পুরোপুরি মেনে চলুন। | |
+| 188 | CLINICAL | Your concerns conflict at the ingredient level — rushing actives will make things worse, not better. We've built a 3-phase plan that introduces ingredients in the correct order. Follow each phase fully before moving to the next. | আপনার বিভিন্ন সমস্যার জন্য দরকারি উপাদানগুলো একসাথে ব্যবহার করা ঠিক নয় — তাড়াহুড়া করে অ্যাকটিভ (শক্তিশালী কার্যকর উপাদান) দিলে অবস্থা ভালো না হয়ে খারাপ হবে। আমরা ৩ ধাপের একটি প্ল্যান বানিয়েছি, যা সঠিক ক্রমে উপাদান যোগ করে। পরের ধাপে যাওয়ার আগে প্রতিটি ধাপ পুরোপুরি মেনে চলুন। | |
 | 189 |  | Your Phased Skincare Routine | আপনার ধাপে ধাপে স্কিনকেয়ার রুটিন | |
 | 190 |  | ☀ Morning | ☀ সকাল | |
 | 191 |  | 🌙 Night | 🌙 রাত | |
@@ -221,7 +221,7 @@ inside sentences. Missing or empty Bangla always falls back to English.
 | 204 |  | What to Expect | কী আশা করবেন | |
 | 205 |  | weeks | সপ্তাহ | |
 | 206 |  | for first results | প্রথম ফলাফলের জন্য | |
-| 207 | CLINICAL | ⚠ Purge warning: Your skin may look slightly worse in weeks 1–2. This is the active accelerating cell turnover and clearing congestion. It is normal. Do not stop. | ⚠ পার্জিং সতর্কতা: প্রথম ১–২ সপ্তাহে ত্বক একটু খারাপ দেখাতে পারে। অ্যাকটিভ উপাদান কোষ বদলের গতি বাড়ায় আর বন্ধ লোমকূপ পরিষ্কার করে, তাই এমন হয়। এটা স্বাভাবিক। বন্ধ করবেন না। | |
+| 207 | CLINICAL | ⚠ Purge warning: Your skin may look slightly worse in weeks 1–2. This is the active accelerating cell turnover and clearing congestion. It is normal. Don't stop because of a few extra small pimples, but stop and see a doctor if your skin burns, swells, gets a rash, or is still getting worse after 4 weeks. | ⚠ পার্জিং (শুরুতে ব্রণ সাময়িক বেড়ে যাওয়া) সতর্কতা: প্রথম ১–২ সপ্তাহে ত্বক একটু খারাপ দেখাতে পারে। অ্যাকটিভ উপাদান কোষ বদলের গতি বাড়ায় আর বন্ধ লোমকূপ পরিষ্কার করে, তাই এমন হয়। এটা স্বাভাবিক। কয়েকটা ছোট ব্রণ বাড়লে বন্ধ করবেন না, কিন্তু ত্বকে জ্বালাপোড়া, ফোলা বা র‍্যাশ হলে, বা ৪ সপ্তাহ পরেও খারাপ হতে থাকলে ব্যবহার বন্ধ করে ডাক্তার দেখান। | |
 | 208 |  | Your Next Goal | আপনার পরের লক্ষ্য | |
 | 209 |  | ⚠ Follow the phases in order | ⚠ ধাপগুলো ক্রম অনুযায়ী মেনে চলুন | |
 | 210 |  | Your steps are in <strong>Your Daily Routine</strong> above. | আপনার ধাপগুলো উপরে <strong>আপনার প্রতিদিনের রুটিন</strong>-এ আছে। | |
@@ -262,7 +262,7 @@ inside sentences. Missing or empty Bangla always falls back to English.
 | 245 |  | Take photo | ছবি তুলুন | |
 | 246 |  | or upload a photo | বা একটি ছবি আপলোড করুন | |
 | 247 |  | What the camera saw | ক্যামেরা যা দেখেছে | |
-| 248 |  | These are rough readings from one photo. Redness is harder to see on brown skin, so we weigh it carefully. You can still answer the questions your own way. | এগুলো একটি ছবি থেকে মোটামুটি হিসাব। বাদামি ত্বকে লালচে ভাব দেখা কঠিন, তাই আমরা এটি সাবধানে বিবেচনা করি। আপনি তবুও নিজের মতো প্রশ্নের উত্তর দিতে পারেন। | |
+| 248 |  | These are rough readings from one photo. Redness is harder to see on brown skin, so we weigh it carefully. You can still answer the questions your own way. | এগুলো একটি ছবি থেকে মোটামুটি হিসাব। বাদামি ত্বকে লালচে ভাব দেখা বেশি কঠিন, তাই আমরা এটি সাবধানে বিবেচনা করি। আপনি তবুও নিজের মতো প্রশ্নের উত্তর দিতে পারেন। | |
 | 249 |  | Take it again | আবার তুলুন | |
 | 250 |  | Also send this one photo for an AI read of acne, dark spots, shine, redness and under-eye darkness. Unlike the camera check, the photo leaves your phone for this. It is not saved by us, and you can skip it. | ব্রণ, কালো দাগ, তেলতেলে ভাব, লালচে ভাব আর চোখের নিচের কালচে ভাব AI দিয়ে দেখতে এই একটি ছবিও পাঠান। ক্যামেরা চেকের মতো নয়, এর জন্য ছবিটি আপনার ফোন থেকে বাইরে যায়। আমরা এটি সেভ করি না, আর চাইলে বাদ দিতে পারেন। | |
 | 251 |  | Your photo stays on your phone. We only send a few numbers, like how shiny your forehead is. Nothing is saved from the photo. | আপনার ছবি ফোনেই থাকে। আমরা শুধু কয়েকটি সংখ্যা পাঠাই, যেমন কপাল কতটা তেলতেলে। ছবি থেকে কিছুই সেভ হয় না। | |
@@ -284,7 +284,7 @@ inside sentences. Missing or empty Bangla always falls back to English.
 | 267 |  | Oil on forehead, nose <strong>and</strong> cheeks (<em>mukh telte</em>) | কপাল, নাক <strong>আর</strong> গালে তেল (<em>মুখ তেলতেলে</em>) | |
 | 268 |  | Step 3 — Texture Signals | ধাপ ৩ — ত্বকের গঠন | |
 | 269 |  | Two quick texture questions | ত্বকের গঠন নিয়ে দুটি ছোট প্রশ্ন | |
-| 270 |  | These fine-tune your skin type accuracy — especially for the dehydration and oil detection. | এগুলো ত্বকের ধরন আরও নির্ভুল করে — বিশেষ করে পানিশূন্যতা আর তেল বোঝার জন্য। | |
+| 270 |  | These fine-tune your skin type accuracy — especially for the dehydration and oil detection. | এগুলো ত্বকের ধরন আরও নির্ভুল করে — বিশেষ করে ত্বকে পানির ঘাটতি (আর্দ্রতার অভাব) আর তেল বোঝার জন্য। | |
 | 271 |  | Pore visibility on your nose and cheeks | নাক আর গালে লোমকূপ কতটা দেখা যায় | |
 | 272 |  | (look in a mirror in daylight: tiny dots, not blackheads) | (দিনের আলোয় আয়নায় দেখুন: ছোট ছোট বিন্দু, ব্ল্যাকহেড নয়) | |
 | 273 |  | Not really visible | তেমন দেখা যায় না | |
@@ -298,13 +298,13 @@ inside sentences. Missing or empty Bangla always falls back to English.
 | 281 |  | Step 4 — Your Concerns | ধাপ ৪ — আপনার সমস্যা | |
 | 282 |  | What are your biggest skin worries right now? | এখন ত্বক নিয়ে আপনার সবচেয়ে বড় চিন্তা কী? | |
 | 283 |  | Pick up to 3. Or select "My skin is fine" if you have no specific concerns. | সর্বোচ্চ ৩টি বেছে নিন। নির্দিষ্ট কোনো সমস্যা না থাকলে "আমার ত্বক ঠিক আছে" বেছে নিন। | |
-| 284 |  | Pimples (<em>brono</em>) | ব্রণ (<em>ব্রণ</em>) | |
-| 285 |  | Dark spots or marks left by pimples (<em>dag</em>) | কালো দাগ বা ব্রণের দাগ (<em>দাগ</em>) | |
-| 286 |  | Dull or tired (<em>nistej</em>) | নিস্তেজ বা ক্লান্ত (<em>নিস্তেজ</em>) | |
-| 287 |  | Dry or peeling (<em>shukno</em>) | শুষ্ক বা চামড়া ওঠা (<em>শুকনো</em>) | |
-| 288 |  | Too oily (<em>telte</em>) | খুব তেলতেলে (<em>তেলতেলে</em>) | |
+| 284 |  | Pimples (<em>brono</em>) | <em>ব্রণ</em> (পিম্পল) | |
+| 285 |  | Dark spots or marks left by pimples (<em>dag</em>) | কালো দাগ বা ব্রণের পরে থাকা <em>দাগ</em> | |
+| 286 |  | Dull or tired (<em>nistej</em>) | <em>নিস্তেজ</em> বা ক্লান্ত দেখায় | |
+| 287 |  | Dry or peeling (<em>shukno</em>) | <em>শুকনো</em> বা চামড়া ওঠা | |
+| 288 |  | Too oily (<em>telte</em>) | খুব <em>তেলতেলে</em> | |
 | 289 |  | Redness or irritation | লালচে ভাব বা জ্বালা | |
-| 290 |  | Dark circles | চোখের নিচে কালো দাগ | |
+| 290 |  | Dark circles | চোখের নিচে কালি (কালচে ভাব) | |
 | 291 |  | Blackheads or whiteheads | ব্ল্যাকহেড বা হোয়াইটহেড | |
 | 292 |  | Fine lines (28+) | সূক্ষ্ম রেখা (২৮+) | |
 | 293 |  | My skin is generally fine — no major concerns | আমার ত্বক মোটামুটি ঠিক আছে — বড় কোনো সমস্যা নেই | |
@@ -321,7 +321,7 @@ inside sentences. Missing or empty Bangla always falls back to English.
 | 304 |  | Rarely or never | কদাচিৎ বা কখনো না | |
 | 305 |  | Sometimes, mildly | মাঝে মাঝে, হালকা | |
 | 306 |  | Often, with redness | প্রায়ই, লালচে ভাবসহ | |
-| 307 | CLINICAL | Very easily; many products burn (<em>jala kore</em>) | খুব সহজেই; অনেক প্রোডাক্টে জ্বালা করে (<em>জ্বালা করে</em>) | |
+| 307 | CLINICAL | Very easily; many products burn (<em>jala kore</em>) | খুব সহজেই; অনেক প্রোডাক্টে <em>জ্বালা করে</em> | |
 | 308 |  | Step 7 — Age & Experience | ধাপ ৭ — বয়স ও অভিজ্ঞতা | |
 | 309 |  | Which age group are you in? | আপনার বয়স কোন গ্রুপে? | |
 | 310 |  | Age determines which concerns and ingredients are relevant to you. Younger skin and mature skin need different approaches. | কোন সমস্যা আর উপাদান আপনার জন্য প্রাসঙ্গিক তা বয়সের উপর নির্ভর করে। কম বয়সী আর বেশি বয়সী ত্বকের যত্ন আলাদা। | |
@@ -343,7 +343,7 @@ inside sentences. Missing or empty Bangla always falls back to English.
 | 326 |  | A dark brown or black mark that stays for months (<em>kalo dag</em>) | গাঢ় বাদামি বা কালো দাগ, মাসের পর মাস থাকে (<em>কালো দাগ</em>) | |
 | 327 |  | Step 10 — Sun Exposure | ধাপ ১০ — রোদে থাকা | |
 | 328 |  | How long are you outside in daylight on a normal day? Commuting by rickshaw, bus or on foot counts. | সাধারণ একটি দিনে কতক্ষণ দিনের আলোয় বাইরে থাকেন? রিকশা, বাস বা হেঁটে যাতায়াতও ধরবেন। | |
-| 329 | CLINICAL | Bangladesh's UV Index reaches 9–11 from March to October. Your answer changes the SPF recommendation and affects pigmentation and dullness treatment. | মার্চ থেকে অক্টোবর বাংলাদেশে UV ইনডেক্স ৯–১১ পর্যন্ত ওঠে। আপনার উত্তরে SPF-এর পরামর্শ বদলায়, আর দাগ ও নিস্তেজ ভাবের যত্নেও প্রভাব পড়ে। | |
+| 329 | CLINICAL | Bangladesh's UV Index reaches 9–11 from March to October. Your answer changes the SPF recommendation and affects pigmentation and dullness treatment. | মার্চ থেকে অক্টোবর বাংলাদেশে UV ইনডেক্স (সূর্যের অতিবেগুনি রশ্মির মাত্রা) ৯–১১ পর্যন্ত ওঠে। আপনার উত্তরে SPF-এর পরামর্শ বদলায়, আর দাগ-ছোপ (পিগমেন্টেশন) ও নিস্তেজ ভাবের যত্নেও প্রভাব পড়ে। | |
 | 330 |  | Mostly indoors — office or home | বেশিরভাগ সময় ঘরের ভেতরে — অফিস বা বাসা | |
 | 331 |  | Outdoors 1–2 hours daily (commuting, errands) | প্রতিদিন ১–২ ঘণ্টা বাইরে (যাতায়াত, কাজকর্ম) | |
 | 332 |  | Outdoors most of the day | দিনের বেশিরভাগ সময় বাইরে | |
@@ -351,8 +351,8 @@ inside sentences. Missing or empty Bangla always falls back to English.
 | 334 |  | What do you want your skin to look and feel like? | আপনার ত্বক দেখতে আর অনুভবে কেমন চান? | |
 | 335 |  | Goals sit in Phase 3 of your plan — after your concerns are treated. Select as many as you want. The plan will show you when and how each goal becomes achievable. | লক্ষ্যগুলো আপনার প্ল্যানের ধাপ ৩-এ থাকে — সমস্যাগুলোর যত্নের পরে। যত খুশি বেছে নিন। কখন আর কীভাবে প্রতিটি লক্ষ্য পূরণ করা যাবে, প্ল্যানে তা দেখানো হবে। | |
 | 336 |  | Goals never override skin problems. If a goal requires your concerns to be resolved first, the plan will explain exactly when it becomes active and what needs to happen first. | লক্ষ্য কখনো ত্বকের সমস্যার আগে আসে না। কোনো লক্ষ্যের জন্য আগে সমস্যা মেটানো দরকার হলে, প্ল্যানে বলা থাকবে কখন সেটি চালু হবে আর আগে কী করতে হবে। | |
-| 337 | CLINICAL | Step 12 — Pregnancy | ধাপ ১২ — গর্ভাবস্থা | |
-| 338 | CLINICAL | Are you pregnant or breastfeeding? | আপনি কি গর্ভবতী বা বুকের দুধ খাওয়াচ্ছেন? | |
+| 337 | CLINICAL | Step 12 — Pregnancy & breastfeeding | ধাপ ১২ — গর্ভাবস্থা ও বুকের দুধ খাওয়ানো | |
+| 338 | CLINICAL | Are you pregnant or breastfeeding? | আপনি কি এখন গর্ভবতী, অথবা শিশুকে বুকের দুধ খাওয়াচ্ছেন? | |
 | 339 | CLINICAL | This only changes which ingredients we suggest. If you say yes, we leave out actives that aren't recommended during pregnancy or breastfeeding. | এতে শুধু কোন উপাদান সাজেস্ট করব তা বদলায়। হ্যাঁ বললে, গর্ভাবস্থায় বা বুকের দুধ খাওয়ানোর সময় যে অ্যাকটিভ উপাদান ব্যবহারের পরামর্শ দেওয়া হয় না, সেগুলো বাদ দিই। | |
 | 340 |  | Yes | হ্যাঁ | |
 | 341 |  | No or not applicable | না বা প্রযোজ্য নয় | |
@@ -391,9 +391,18 @@ inside sentences. Missing or empty Bangla always falls back to English.
 | 374 |  | Dark marks | কালো দাগ | |
 | 375 |  | Sun exposure | রোদে থাকা | |
 | 376 |  | Your goals | আপনার লক্ষ্য | |
-| 377 |  | Pregnancy | গর্ভাবস্থা | |
+| 377 |  | Pregnancy & breastfeeding | গর্ভাবস্থা ও বুকের দুধ খাওয়ানো | |
 | 378 |  | Step %(n)s of %(total)s | %(total)sটির মধ্যে ধাপ %(n)s | |
 | 379 |  | Take a photo first, or tap “Answer questions instead”. | আগে একটি ছবি তুলুন, বা “এর বদলে প্রশ্নের উত্তর দিন” চাপুন। | |
 | 380 |  | Please tick the consent box to see your result. | ফলাফল দেখতে সম্মতির বক্সে টিক দিন। | |
 | 381 |  | Great — we'll build a prevention routine based on your skin type. | চমৎকার — আপনার ত্বকের ধরন অনুযায়ী আমরা সমস্যা প্রতিরোধের রুটিন বানাব। | |
 | 382 |  | Maximum 3 selected. | সর্বোচ্চ ৩টি বেছে নেওয়া হয়েছে। | |
+| 383 |  | Example: my skin gets really oily by lunch but feels tight after washing. I get pimples around my chin every month. I have dark marks from old pimples that will not fade. My under-eyes always look dark even after sleep... | উদাহরণ: দুপুরের মধ্যে মুখ খুব তেলতেলে হয়ে যায়, কিন্তু ধোয়ার পর টান টান লাগে। প্রতি মাসে থুতনির চারপাশে ব্রণ ওঠে। পুরনো ব্রণের কালো দাগ যায় না। ঘুমানোর পরেও চোখের নিচে কালি থাকে... | |
+| 384 |  | This field is required. | এই ঘরটি পূরণ করতে হবে। | |
+| 385 |  | Must be a number. | একটি সংখ্যা হতে হবে। | |
+| 386 |  | Must be between %(low)s and %(high)s. | %(low)s থেকে %(high)s-এর মধ্যে হতে হবে। | |
+| 387 |  | Unknown field. | অজানা ঘর। | |
+| 388 |  | Unsupported image type. | এই ধরনের ছবি চলবে না। | |
+| 389 |  | Image is empty or too large. | ছবিটি খালি বা অনেক বড়। | |
+| 390 |  | The file is not the image type it claims to be. | ফাইলটি যে ধরনের ছবি বলে দাবি করছে, আসলে তা নয়। | |
+| 391 |  | %(signal)s: %(band)s | %(signal)s: %(band)s | |

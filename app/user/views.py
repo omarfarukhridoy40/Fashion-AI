@@ -69,7 +69,8 @@ def register(request):
         else:
             for field, errors in form.errors.items():
                 for error in errors:
-                    messages.error(request, f"{field}: {error}")
+                    label = form.fields[field].label or field.replace("_", " ").capitalize() if field in form.fields else ""
+                    messages.error(request, f"{label}: {error}" if label else error)
     else:
         form = UserRegistrationForm()
     return render(request, "accounts/register.html", {"form": form})

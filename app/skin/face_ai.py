@@ -16,6 +16,8 @@ FC-3: optional AI read of a face photo. Built, but OFF.
 No models here: configuration, limits and the call log live in the ai app.
 """
 
+from django.utils.translation import gettext
+
 from ai import service
 from ai.service import AILimitReached, AIOutputError, AIProviderError, AIUnavailable
 
@@ -98,11 +100,11 @@ def read_face(image_bytes, content_type, user=None):
     The bytes are only passed through; this function keeps no copy.
     """
     if content_type not in ALLOWED_CONTENT_TYPES:
-        raise FaceAIInputError("Unsupported image type.")
+        raise FaceAIInputError(gettext("Unsupported image type."))
     if not image_bytes or len(image_bytes) > MAX_IMAGE_BYTES:
-        raise FaceAIInputError("Image is empty or too large.")
+        raise FaceAIInputError(gettext("Image is empty or too large."))
     if not _SIGNATURES[content_type](image_bytes):
-        raise FaceAIInputError("The file is not the image type it claims to be.")
+        raise FaceAIInputError(gettext("The file is not the image type it claims to be."))
     inputs = {"image": image_bytes, "content_type": content_type, "prompt": PROMPT}
     read = service.run_task(TASK_KEY, inputs, user=user, has_photo=True, validate=validate_reply)
     return {"version": FACE_AI_VERSION, "read": read}
