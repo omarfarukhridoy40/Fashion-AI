@@ -279,6 +279,10 @@ Each missing recommended field adds 5 to `confidence_penalty`. A penalty of 15 o
 8. Dullness cause attribution.
 9. **Red flag first (E-2, D-2):** a `red_flag` keyword produces `result["red_flag"]` with families, an intro and advice per family. It also forces the basics routine (`_build_basics_routine`: cleanser, moisturiser and SPF; `basics_only: True`). In that case there is no phased mode, timeline, masks, goal roadmap or three-phase plan, and the next goal says to see a dermatologist. The "Book a dermatologist" button shows only if the `book_dermatologist` URL name resolves.
    Otherwise, build the routine: `_build_phased_routine` (3 phases: barrier repair → niacinamide → azelaic acid) or `_build_standard_routine`.
+   **Pregnancy (E-3, D-3):** `pregnancy` is the optional quiz step 12 (yes / no / prefer_not; anything else becomes ""). "yes" runs `make_recommendation_pregnancy_safe` in both modes.
+   - Every `pregnancy_safe=False` ingredient is swapped through `PREGNANCY_ALTERNATIVES`: salicylic → azelaic, arbutin → azelaic, tranexamic → niacinamide, retinol → peptides. An alternative never goes into a phase below its `phase_min`. The salicylic cleanser becomes a plain cleanser.
+   - Text naming an unsafe ingredient (or an alias such as BHA or retinoid) is removed from steps, notes, goal roadmap text and the next goal, and a note lists what was left out.
+   - Goals drop unsafe Phase 3 ingredients. `caution` text shows next to ingredients for everyone. The cache key is now `ingredient_db_v2`.
 10. Skin story text.
 11. Consistency notes.
 12. Timeline and next goal.

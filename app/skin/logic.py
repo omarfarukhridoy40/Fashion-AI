@@ -200,6 +200,9 @@ def _build_avoid_list(top_concerns):
 # E-8: the quiz's age options. "unknown" is the default for a skipped question;
 # it gets no age boosts and keeps the aging gate closed.
 VALID_AGE_GROUPS = ("teen", "adult_20_27", "adult_28_35", "adult_35_plus")
+
+# E-3 (D-3): optional pregnancy/breastfeeding answer. Only "yes" filters.
+VALID_PREGNANCY_ANSWERS = ("yes", "no", "prefer_not")
 AGING_ELIGIBLE_AGE_GROUPS = ("adult_28_35", "adult_35_plus")
 
 
@@ -261,6 +264,10 @@ def validate_minimum_data(data):
     # POST) is treated as unknown, so no age branch can misfire on it.
     if filled.get("age_group") not in VALID_AGE_GROUPS:
         filled["age_group"] = "unknown"
+
+    # E-3: optional and never required; anything else counts as unanswered.
+    if filled.get("pregnancy") not in VALID_PREGNANCY_ANSWERS:
+        filled["pregnancy"] = ""
 
     # Each missing field reduces confidence slightly
     confidence_penalty = len(missing_recommended) * 5
@@ -829,6 +836,170 @@ def _build_basics_routine(data, skin_type, skin_states, top_concerns, families=(
     }
 
 
+def _set_phase_heroes(phases):
+    """
+    E-5: a phase's heroes come from the steps it actually contains (its
+    hero_step_types, without SPF), labelled from the Ingredient table, so a hero
+    is never promised that the routine lacks. Returns every hero label in order.
+    """
+    ingredient_db = get_ingredient_db()
+    all_hero_ingredients = []
+    for phase in phases:
+        hero_types = phase.get("hero_step_types", ("Serum",))
+        phase["hero_keys"] = _unique([
+            step["ingredient"] for step in phase["morning"] + phase["night"]
+            if step["type"] in hero_types and step.get("ingredient") and step["ingredient"] != "spf"
+        ])
+        phase["hero_ingredients"] = [
+            ingredient_db[key]["label"] if key in ingredient_db else key.replace("_", " ").title()
+            for key in phase["hero_keys"]
+        ]
+        # E-3 (D-3): caution text next to each ingredient, for everyone.
+        phase["hero_cautions"] = [
+            {"label": ingredient_db[key]["label"], "caution": ingredient_db[key].get("caution", "")}
+            for key in phase["hero_keys"] if key in ingredient_db and ingredient_db[key].get("caution")
+        ]
+        all_hero_ingredients = _unique(all_hero_ingredients + phase["hero_ingredients"])
+    return all_hero_ingredients
+
+
+# E-3 (D-3): the next safe alternative for each pregnancy-unsafe ingredient.
+# Followed as a chain until an ingredient is pregnancy_safe in the Ingredient
+# table; a step with no safe alternative (or one already in that routine slot)
+# is dropped. Reviewed by healthcare-reviewer.
+PREGNANCY_ALTERNATIVES = {
+    "salicylic_acid":  "azelaic_acid",   # acne / pores: azelaic acid is the pregnancy-safe acne active
+    "alpha_arbutin":   "azelaic_acid",   # dark spots
+    "tranexamic_acid": "niacinamide",    # melasma / pigmentation
+    "retinol":         "peptides",       # aging
+}
+
+PREGNANCY_CLEANSER = "Gentle gel cleanser (no actives)"
+
+PREGNANCY_NOTE = (
+    "Because you are pregnant or breastfeeding, this plan leaves out {removed} and uses alternatives "
+    "generally considered safe in pregnancy instead. Check any new product with your doctor."
+)
+
+PREGNANCY_NEXT_GOAL = (
+    "Keep going with your current routine. Azelaic acid and niacinamide are generally considered safe options "
+    "in pregnancy for breakouts and dark marks; check with your doctor before adding anything new."
+)
+
+
+# Other names for the unsafe ingredients that the copy uses (healthcare/django review, E-3).
+PREGNANCY_UNSAFE_ALIASES = {"bha", "retinoid", "retinoids", "retinal", "hydroquinone"}
+
+
+def unsafe_word_pattern(ingredient_db=None):
+    """
+    A regex matching any word that names a pregnancy-unsafe ingredient: each
+    unsafe label minus strengths and generic words ("acid", "alpha"), e.g.
+    salicylic, arbutin, tranexamic, retinol, plus PREGNANCY_UNSAFE_ALIASES.
+    """
+    ingredient_db = get_ingredient_db() if ingredient_db is None else ingredient_db
+    generic = {"acid", "alpha"}
+    words = set(PREGNANCY_UNSAFE_ALIASES)
+    for key in pregnancy_unsafe_keys():
+        label = ingredient_db.get(key, {}).get("label", key.replace("_", " "))
+        words |= {w.lower() for w in label.split() if w.isalpha() and w.lower() not in generic}
+    return re.compile(r"\b(?:" + "|".join(sorted(map(re.escape, words))) + r")\b", re.IGNORECASE)
+
+
+def remove_unsafe_sentences(text, pattern):
+    """Drop the sentences of `text` that name a pregnancy-unsafe ingredient."""
+    sentences = re.split(r"(?<=[.!?])\s+", text)
+    return " ".join(sentence for sentence in sentences if not pattern.search(sentence))
+
+
+def pregnancy_unsafe_keys():
+    """Ingredient keys marked pregnancy_safe=False in the Ingredient table."""
+    return {key for key, row in get_ingredient_db().items() if not row.get("pregnancy_safe", True)}
+
+
+def _pregnancy_alternative(key, ingredient_db, unsafe, phase_number=None):
+    seen = set()
+    while key in unsafe and key not in seen:
+        seen.add(key)
+        key = PREGNANCY_ALTERNATIVES.get(key)
+    if key not in ingredient_db or key in unsafe:
+        return None
+    # Healthcare review: never pull an active into an earlier phase than it allows
+    # (e.g. azelaic acid, phase_min 3, must not replace arbutin in Phase 2).
+    if phase_number is not None and (ingredient_db[key].get("phase_min") or 1) > phase_number:
+        return None
+    return key
+
+
+def _make_steps_pregnancy_safe(steps, ingredient_db, unsafe, removed, pattern, phase_number=None):
+    safe_steps = []
+    for step in steps:
+        key = step.get("ingredient")
+        if key not in unsafe and pattern.search(step["instruction"]):
+            # A safe step whose text points at an unsafe one, e.g. "Peptide serum —
+            # pairs well with your salicylic acid toner": restate it plainly.
+            if step["type"] == "Cleanser" or key not in ingredient_db:
+                step = dict(step, instruction=PREGNANCY_CLEANSER if step["type"] == "Cleanser" else step["type"])
+            else:
+                step = dict(step, instruction=f"{ingredient_db[key]['label']} — generally considered safe in pregnancy")
+        elif key in unsafe:
+            removed.append(key)
+            if step["type"] == "Cleanser":
+                step = dict(step, instruction=PREGNANCY_CLEANSER, ingredient=None)
+            else:
+                alt = _pregnancy_alternative(key, ingredient_db, unsafe, phase_number)
+                if alt is None or alt in {s.get("ingredient") for s in safe_steps + steps}:
+                    continue
+                step = dict(step, instruction=f"{ingredient_db[alt]['label']} — generally considered safe in pregnancy",
+                            why=ingredient_db[alt]["why"], ingredient=alt)
+        safe_steps.append(dict(step, step=len(safe_steps) + 1))
+    return safe_steps
+
+
+def make_recommendation_pregnancy_safe(recommendation):
+    """
+    E-3 (D-3): replace every pregnancy_safe=False ingredient in a routine (both
+    modes), including the salicylic acid cleanser, with its next safe
+    alternative, and say so in a note. Returns a new recommendation dict.
+    """
+    ingredient_db = get_ingredient_db()
+    unsafe = pregnancy_unsafe_keys()
+    pattern = unsafe_word_pattern(ingredient_db)
+    removed = []
+    rec = dict(recommendation)
+    if rec["mode"] == "phased":
+        rec["phases"] = []
+        for phase in recommendation["phases"]:
+            phase = dict(phase)
+            number = phase.get("number")
+            phase["morning"] = _make_steps_pregnancy_safe(phase["morning"], ingredient_db, unsafe, removed, pattern, number)
+            phase["night"] = _make_steps_pregnancy_safe(phase["night"], ingredient_db, unsafe, removed, pattern, number)
+            phase["morning_keys"], phase["night_keys"] = _step_keys(phase["morning"]), _step_keys(phase["night"])
+            rec["phases"].append(phase)
+        rec["ingredients_used"] = _set_phase_heroes(rec["phases"])
+        rec["ingredient_keys"] = _unique([k for p in rec["phases"] for k in p["morning_keys"] + p["night_keys"]])
+    else:
+        rec["morning"] = _make_steps_pregnancy_safe(recommendation["morning"], ingredient_db, unsafe, removed, pattern)
+        rec["night"] = _make_steps_pregnancy_safe(recommendation["night"], ingredient_db, unsafe, removed, pattern)
+        rec["morning_keys"], rec["night_keys"] = _step_keys(rec["morning"]), _step_keys(rec["night"])
+        rec["ingredient_keys"] = _unique(rec["morning_keys"] + rec["night_keys"])
+        unsafe_labels = {ingredient_db[k]["label"] for k in unsafe if k in ingredient_db}
+        used = [i for i in recommendation.get("ingredients_used", []) if i["label"] not in unsafe_labels]
+        used_labels = {i["label"] for i in used}
+        for key in rec["ingredient_keys"]:
+            row = ingredient_db.get(key)
+            if row and key not in ("spf", "ceramides", "glycerin") and row["label"] not in used_labels:
+                used.append({"label": row["label"], "why": row["why"], "time": row["time"], "caution": row.get("caution", "")})
+                used_labels.add(row["label"])
+        rec["ingredients_used"] = used
+    # Notes that name an unsafe ingredient (e.g. the retinol/BHA pairing note) no longer apply.
+    rec["notes"] = [n for n in recommendation.get("notes", []) if not pattern.search(n)]
+    if removed:
+        names = _unique([ingredient_db[k]["label"] if k in ingredient_db else k for k in removed])
+        rec["notes"].append(PREGNANCY_NOTE.format(removed=", ".join(names)))
+    return rec
+
+
 # Form `concerns` values -> internal score keys (the form says excess_oil).
 CONCERN_FORM_TO_SCORE_KEY = {
     "acne":         "acne",
@@ -1186,19 +1357,7 @@ def _build_phased_routine(top_concerns, has_sensitivity, has_dehydration):
     # E-5: heroes come from the steps each phase actually contains (Serum steps,
     # plus the moisturizer in barrier-repair Phase 1), labelled from the
     # Ingredient table, so a hero is never promised that the routine lacks.
-    ingredient_db = get_ingredient_db()
-    all_hero_ingredients = []
-    for phase in phases:
-        hero_types = phase.pop("hero_step_types")
-        phase["hero_keys"] = _unique([
-            step["ingredient"] for step in phase["morning"] + phase["night"]
-            if step["type"] in hero_types and step.get("ingredient") and step["ingredient"] != "spf"
-        ])
-        phase["hero_ingredients"] = [
-            ingredient_db[key]["label"] if key in ingredient_db else key.replace("_", " ").title()
-            for key in phase["hero_keys"]
-        ]
-        all_hero_ingredients = _unique(all_hero_ingredients + phase["hero_ingredients"])
+    all_hero_ingredients = _set_phase_heroes(phases)
 
     return {
         "mode":             "phased",
@@ -1467,9 +1626,10 @@ def _build_standard_routine(data, skin_type, skin_states, top_concerns, is_begin
         if key in ingredient_db:
             ingredient_data = ingredient_db[key]
             ingredients_used.append({
-                "label": ingredient_data["label"],
-                "why":   ingredient_data["why"],
-                "time":  ingredient_data["time"],
+                "label":   ingredient_data["label"],
+                "why":     ingredient_data["why"],
+                "time":    ingredient_data["time"],
+                "caution": ingredient_data.get("caution", ""),   # E-3: shown for everyone
             })
 
     morning_keys = _step_keys(morning_steps)
@@ -1739,6 +1899,16 @@ def run_skin_engine(data):
             use_phased, dullness_causes, age_group
         )
 
+    # E-3 (D-3): "yes" to pregnant or breastfeeding swaps out every
+    # pregnancy_safe=False ingredient. "no" and "prefer not to say" don't filter.
+    pregnant = data.get("pregnancy") == "yes"
+    if pregnant:
+        recommendation = make_recommendation_pregnancy_safe(recommendation)
+        unsafe = pregnancy_unsafe_keys()
+        dullness_causes = [
+            dict(cause, ingredients=[k for k in cause["ingredients"] if k not in unsafe]) for cause in dullness_causes
+        ]
+
     # --- Step 11: Build skin story ---
     skin_story = build_skin_story(skin_type, skin_states, top_concerns, oil_score, dry_score, data)
 
@@ -1752,6 +1922,8 @@ def run_skin_engine(data):
     # E-2: no "weeks to results" promise for a red-flag result.
     timeline = None if red_flag else get_timeline(top_concerns, use_phased)
     next_goal = RED_FLAG_NEXT_GOAL if red_flag else get_next_goal(top_concerns, use_phased)
+    if pregnant and not red_flag and next_goal and unsafe_word_pattern().search(next_goal):
+        next_goal = PREGNANCY_NEXT_GOAL
 
     # --- Step 13: Consistency check and reasoning trace ---
     issues = check_consistency(data, skin_type, scores, skin_states, validation_notes)
@@ -1768,6 +1940,7 @@ def run_skin_engine(data):
         "conflict_pair":      conflict_pair,
         "phased_reason":      phased_reason,
         "red_flag":           red_flag,
+        "pregnancy":          data.get("pregnancy", ""),
         "recommendation":     recommendation,
         "dullness_causes":    dullness_causes,
         "timeline":           timeline,

@@ -35,13 +35,23 @@
 # Data is cached by db_access.py for 1 hour.
 import logging
 
-from .db_access import get_goals_db
+from .db_access import get_goals_db, get_ingredient_db
+from .logic import remove_unsafe_sentences, unsafe_word_pattern
 
 
 logger = logging.getLogger(__name__)
 
 
-def build_goal_roadmap(selected_goals, top_concerns, conflict_detected):
+def _pregnancy_goal_note(ingredients, unsafe_labels):
+    """E-3: say which Phase 3 ingredients were left out for pregnancy."""
+    skipped = [i for i in ingredients if i in unsafe_labels]
+    if not skipped:
+        return ""
+    return (f" During pregnancy or breastfeeding, skip {', '.join(skipped)}: we've left "
+            f"{'it' if len(skipped) == 1 else 'them'} out. Ask your doctor before adding anything new.")
+
+
+def build_goal_roadmap(selected_goals, top_concerns, conflict_detected, pregnant=False):
     # E-6: `conflict_detected` here means "the plan is phased" (a barrier state
     # or a conflicting concern pair); views passes phased_reason is not None.
 
@@ -54,6 +64,10 @@ def build_goal_roadmap(selected_goals, top_concerns, conflict_detected):
         return []
 
     roadmap = []
+
+    ingredient_db = get_ingredient_db() if pregnant else {}
+    unsafe_labels = {row["label"] for row in ingredient_db.values() if not row.get("pregnancy_safe", True)}
+    unsafe_pattern = unsafe_word_pattern(ingredient_db) if pregnant else None
 
     for goal_key in selected_goals:
 
@@ -123,8 +137,10 @@ def build_goal_roadmap(selected_goals, top_concerns, conflict_detected):
             "goal_key":            goal_key,
             "is_blocked":          is_blocked,
             "blocking_reason":     blocking_reason,
-            "roadmap_text":        goal["roadmap_text"],
-            "phase3_ingredients":  goal["phase3_ingredients"],
+            "roadmap_text":        (remove_unsafe_sentences(goal["roadmap_text"], unsafe_pattern) if pregnant else goal["roadmap_text"])
+            + _pregnancy_goal_note(goal["phase3_ingredients"], unsafe_labels),
+            # E-3 (D-3): "yes" to pregnancy drops pregnancy-unsafe Phase 3 ingredients.
+            "phase3_ingredients":  [i for i in goal["phase3_ingredients"] if i not in unsafe_labels],
             "already_helping":     already_helping,
         }
 

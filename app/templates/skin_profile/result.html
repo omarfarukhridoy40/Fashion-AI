@@ -357,6 +357,7 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
         <div class="ing-info">
           <div class="ing-label">{{ ing.label }}</div>
           <div class="ing-why">{{ ing.why }}</div>
+          {% if ing.caution %}<div class="ing-why" data-testid="ingredient-caution">⚠ {{ ing.caution }}</div>{% endif %}
         </div>
       </div>
       {% endfor %}
@@ -375,6 +376,7 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
         <div class="ing-info">
           <div class="ing-label">{{ phase.hero_ingredients|join:" · " }}</div>
           <div class="ing-why">{{ phase.hero_why }}</div>
+          {% for c in phase.hero_cautions %}<div class="ing-why" data-testid="ingredient-caution">⚠ {{ c.label }}: {{ c.caution }}</div>{% endfor %}
         </div>
       </div>
       {% endif %}{% endfor %}

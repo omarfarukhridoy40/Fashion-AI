@@ -54,7 +54,7 @@ class IngredientAdmin(admin.ModelAdmin):
 
     def save_model(self, request, obj, form, change):
         super().save_model(request, obj, form, change)
-        cache.delete("ingredient_db")
+        cache.delete("ingredient_db_v2")
 
 
 # =============================================================================

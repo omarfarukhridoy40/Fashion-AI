@@ -6902,5 +6902,114 @@
       "recommendation_mode": "standard"
     },
     "notes": "Basics replace the phased plan; phased_reason is null."
+  },
+  {
+    "id": "S1-032",
+    "category": "P. PREGNANCY (E-3)",
+    "intent": "E-3 control: oily acne+pigmentation+aging, no answer -> unsafe actives present",
+    "input": {
+      "after_wash": "oily",
+      "after_hours": "very_oily",
+      "pores": "very_visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_35_plus",
+      "experience": "advanced",
+      "sleep": "7-8",
+      "sun_exposure": "high_sun",
+      "concerns": [
+        "acne",
+        "pigmentation",
+        "aging"
+      ]
+    },
+    "expected": {
+      "error": false,
+      "recommendation_mode": "standard",
+      "pregnancy_safe": false
+    },
+    "notes": "Fixture must reach BHA cleanser/toner, tranexamic acid or retinol."
+  },
+  {
+    "id": "S1-033",
+    "category": "P. PREGNANCY (E-3)",
+    "intent": "E-3 (D-3): same input, pregnancy=yes -> no pregnancy-unsafe ingredient (standard)",
+    "input": {
+      "after_wash": "oily",
+      "after_hours": "very_oily",
+      "pores": "very_visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_35_plus",
+      "experience": "advanced",
+      "sleep": "7-8",
+      "sun_exposure": "high_sun",
+      "concerns": [
+        "acne",
+        "pigmentation",
+        "aging"
+      ],
+      "pregnancy": "yes"
+    },
+    "expected": {
+      "error": false,
+      "recommendation_mode": "standard",
+      "pregnancy_safe": true
+    },
+    "notes": "D-3 decided 9 Dec 2026; includes the salicylic acid cleanser (E-14a)."
+  },
+  {
+    "id": "S1-034",
+    "category": "P. PREGNANCY (E-3)",
+    "intent": "E-3: pregnancy=yes in phased mode -> no unsafe ingredient",
+    "input": {
+      "after_wash": "oily",
+      "after_hours": "very_oily",
+      "pores": "very_visible",
+      "flaky": "no",
+      "reaction": "burning",
+      "age_group": "adult_35_plus",
+      "experience": "advanced",
+      "sleep": "7-8",
+      "sun_exposure": "high_sun",
+      "concerns": [
+        "acne",
+        "pigmentation"
+      ],
+      "pregnancy": "yes"
+    },
+    "expected": {
+      "error": false,
+      "recommendation_mode": "phased",
+      "pregnancy_safe": true
+    },
+    "notes": "Sensitized -> phased."
+  },
+  {
+    "id": "S1-035",
+    "category": "P. PREGNANCY (E-3)",
+    "intent": "E-3: prefer not to say does not filter",
+    "input": {
+      "after_wash": "oily",
+      "after_hours": "very_oily",
+      "pores": "very_visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_35_plus",
+      "experience": "advanced",
+      "sleep": "7-8",
+      "sun_exposure": "high_sun",
+      "concerns": [
+        "acne",
+        "pigmentation",
+        "aging"
+      ],
+      "pregnancy": "prefer_not"
+    },
+    "expected": {
+      "error": false,
+      "pregnancy_safe": false
+    },
+    "notes": "D-3: only yes filters."
   }
 ]

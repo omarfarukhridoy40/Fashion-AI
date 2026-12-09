@@ -164,7 +164,7 @@ body::before{
 
   <div class="prog-wrap">
     <div class="prog-top">
-      <span class="prog-label" id="progLabel">Step 1 of 11</span>
+      <span class="prog-label" id="progLabel">Step 1 of 12</span>
       <span class="prog-count" id="progCount">After wash</span>
     </div>
     <div class="prog-track"><div class="prog-fill" id="progFill" style="width:11%"></div></div>
@@ -354,6 +354,18 @@ body::before{
         </div>
       </div>
 
+      <!-- ═══ STEP 12 — Pregnancy (E-3, D-3) ═══ -->
+      <div class="step" data-step="12" data-required="none">
+        <div class="step-tag">Step 12 — Pregnancy <span class="optional">Optional</span></div>
+        <div class="step-q">Are you pregnant or breastfeeding?</div>
+        <div class="step-hint">Some actives aren't recommended during pregnancy or breastfeeding. If you say yes, we'll leave them out and use safe alternatives.</div>
+        <div class="opts">
+          <div class="opt"><input type="radio" name="pregnancy" id="pg1" value="yes"><label for="pg1"><span class="dot"></span>Yes</label></div>
+          <div class="opt"><input type="radio" name="pregnancy" id="pg2" value="no"><label for="pg2"><span class="dot"></span>No</label></div>
+          <div class="opt"><input type="radio" name="pregnancy" id="pg3" value="prefer_not"><label for="pg3"><span class="dot"></span>Prefer not to say</label></div>
+        </div>
+      </div>
+
       <div id="errMsg" class="err">Please make a selection to continue.</div>
 
       <div class="nav">
@@ -366,7 +378,7 @@ body::before{
 </div>
 
 <script>
-const TOTAL = 11;
+const TOTAL = 12;
 let cur = 0;
 const steps = document.querySelectorAll('.step');
 
@@ -374,7 +386,7 @@ const stepMeta = [
   {label:'After wash'},   {label:'After hours'},  {label:'Texture'},
   {label:'Concerns'},     {label:'Your words'},   {label:'Sensitivity'},
   {label:'Age group'},    {label:'Routine'},       {label:'Sleep'},
-  {label:'Sun exposure'}, {label:'Your goals'},
+  {label:'Sun exposure'}, {label:'Your goals'},   {label:'Pregnancy'},
 ];
 
 function updateUI(){

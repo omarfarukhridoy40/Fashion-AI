@@ -144,6 +144,13 @@ def _check_basics_only(result, expected):
     return actual == expected, f"expected basics_only={expected!r} | actual {actual!r}"
 
 
+def _check_pregnancy_safe(result, expected):
+    """E-3 (D-3): True when no pregnancy_safe=False ingredient is in the routine."""
+    from skin.logic import pregnancy_unsafe_keys
+    found = sorted(pregnancy_unsafe_keys() & set(result.get("recommendation", {}).get("ingredient_keys", [])))
+    return (not found) == expected, f"expected pregnancy_safe={expected!r} | unsafe keys {found}"
+
+
 def _check_conflict_detected(result, expected):
     if result.get("error"):
         return False, f"engine returned error: {result.get('message', '')}"
@@ -324,6 +331,7 @@ CHECKERS = {
     "phased_reason":                 _check_phased_reason,
     "red_flag_families":             _check_red_flag_families,
     "basics_only":                   _check_basics_only,
+    "pregnancy_safe":                _check_pregnancy_safe,
     "conflict_detected":             _check_conflict_detected,
     "show_confidence_warning":       _check_show_confidence_warning,
     "primary_concern":               _check_primary_concern,
