@@ -18,7 +18,9 @@ class FashionIndexView(APIView):
 
     permission_classes = [AllowAny]
 
-    @extend_schema(responses=inline_serializer("FashionIndex", {"sections": serializers.ListField()}))
+    @extend_schema(responses=inline_serializer("FashionIndex", {"sections": serializers.ListField(child=inline_serializer("FashionSection", {
+        "key": serializers.CharField(), "title": serializers.CharField(), "text": serializers.CharField(),
+        "live": serializers.BooleanField(), "api": serializers.CharField(allow_null=True)}))}))
     def get(self, request):
         items = []
         for section in sections():
