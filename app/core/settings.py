@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
+import mimetypes
 import os
 from pathlib import Path
 
@@ -228,6 +229,11 @@ REST_FRAMEWORK = {
 # if the flag is flipped.
 FACE_AI_ENABLED = env_bool('FACE_AI_ENABLED', False)
 FACE_AI_CLIENT = os.environ.get('FACE_AI_CLIENT', '')
+
+# ARC-3: the self-hosted MediaPipe bundle is a JavaScript module (import() needs a
+# JavaScript type) and the PWA manifest has its own type; some Python builds know neither.
+mimetypes.add_type('text/javascript', '.mjs')
+mimetypes.add_type('application/manifest+json', '.webmanifest')
 
 # ARC-3: Content-Security-Policy mode (core/csp.py).
 CSP_MODE = os.environ.get('DJANGO_CSP', 'enforce').strip().lower() or 'enforce'

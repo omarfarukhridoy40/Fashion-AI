@@ -12,8 +12,11 @@ ARC-3: download the pinned MediaPipe files into static/vendor/mediapipe/<version
 
 import base64
 import hashlib
+import http.client
 import io
 import os
+import re
+import shutil
 import tarfile
 import urllib.request
 
@@ -23,6 +26,9 @@ from skin import camera_assets
 
 TIMEOUT = 60
 MAX_BYTES = 80 * 1024 * 1024
+# The source maps aren't shipped: Django's manifest storage would fail on a
+# sourceMappingURL that points at a missing file.
+SOURCE_MAP = re.compile(rb"^[ \t]*//# sourceMappingURL=.*$", re.M)
 
 
 def _download(url):
@@ -46,7 +52,7 @@ class Command(BaseCommand):
             return
         try:
             self._fetch()
-        except (OSError, ValueError, tarfile.TarError) as exc:
+        except (OSError, ValueError, tarfile.TarError, http.client.HTTPException) as exc:
             message = f"MediaPipe self-hosting skipped ({exc}); the camera loads from the CDN."
             if options["strict"]:
                 raise CommandError(message)
@@ -78,8 +84,16 @@ class Command(BaseCommand):
             raise ValueError("tasks-vision tarball is missing the bundle or wasm files")
         files[camera_assets.MODEL_FILE] = model
 
-        (folder / "wasm").mkdir(parents=True, exist_ok=True)
+        # Written to a temporary folder and moved into place at once: a crash
+        # half-way never leaves a folder that looks complete.
+        staging = folder.with_name(folder.name + ".partial")
+        shutil.rmtree(staging, ignore_errors=True)
+        (staging / "wasm").mkdir(parents=True)
         for relative, data in files.items():
-            (folder / relative).write_bytes(data)
+            if relative.endswith((".js", ".mjs")):
+                data = SOURCE_MAP.sub(b"", data)
+            (staging / relative).write_bytes(data)
+        shutil.rmtree(folder, ignore_errors=True)
+        os.replace(staging, folder)
         self.stdout.write(f"MediaPipe {camera_assets.MP_VERSION}: {len(files)} files in {folder}")
         self.stdout.write(f"face model sha256 {model_sha}" + ("" if pinned else " (set MEDIAPIPE_MODEL_SHA256 to pin it)"))

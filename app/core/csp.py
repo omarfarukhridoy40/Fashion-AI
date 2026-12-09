@@ -8,7 +8,8 @@ use many style="" attributes (PROVISIONAL; moving them is follow-up work, and
 inline styles can't run code).
 
 DJANGO_CSP: "enforce" (default), "report" (Report-Only, for trying a change on
-staging) or "off". The admin and the API docs (Swagger UI from a CDN with inline
+staging; violations show in the browser console, there's no report endpoint)
+or "off". The admin and the API docs (Swagger UI from a CDN with inline
 script) are left out.
 """
 
@@ -49,6 +50,9 @@ class ContentSecurityPolicyMiddleware:
     def __call__(self, request):
         response = self.get_response(request)
         if self.mode == "off" or request.path.startswith(EXEMPT_PREFIXES):
+            return response
+        # Pages only: JSON, redirects and files gain nothing from it.
+        if not response.get("Content-Type", "").startswith("text/html"):
             return response
         header = "Content-Security-Policy-Report-Only" if self.mode == "report" else "Content-Security-Policy"
         response.headers.setdefault(header, self.policy)

@@ -147,3 +147,45 @@ class FetchMediaPipeTest(SimpleTestCase):
         self.assertIn("loads from the CDN", err)
         with self.assertRaises(CommandError):
             self._run(OSError("offline"), "--strict")
+
+
+class ArcThreeReviewFollowUpTest(TestCase):
+    def test_policy_only_on_pages_and_never_on_api_docs(self):
+        self.assertNotIn("Content-Security-Policy", self.client.get("/healthz").headers)
+        self.assertNotIn("Content-Security-Policy", self.client.get("/sw.js").headers)
+        with override_settings(API_DOCS_ENABLED=True):
+            for url in ("/api/v1/schema/", "/api/v1/docs/"):
+                self.assertNotIn("Content-Security-Policy", self.client.get(url).headers)
+
+    def test_module_and_manifest_types(self):
+        import mimetypes
+        self.assertEqual(mimetypes.guess_type("vision_bundle.mjs")[0], "text/javascript")
+        self.assertEqual(mimetypes.guess_type("manifest.webmanifest")[0], "application/manifest+json")
+
+    def test_service_worker_never_caches_pages(self):
+        source = self.client.get("/sw.js").content.decode()
+        self.assertIn('indexOf("/static/") !== 0) return;', source)
+        self.assertIn('request.method !== "GET"', source)
+
+
+class FetchMediaPipeFollowUpTest(FetchMediaPipeTest):
+    def test_source_maps_are_stripped_and_nothing_partial_is_left(self):
+        self.tar = _tarball({"package/vision_bundle.mjs": b"export {}\n//# sourceMappingURL=vision_bundle.mjs.map\n",
+                             "package/wasm/vision_wasm_internal.js": b"var a;\n//# sourceMappingURL=x.map", "package/wasm/a.wasm": b"\0asm"})
+        self.sha = base64.b64encode(hashlib.sha512(self.tar).digest()).decode()
+        self._run([self.tar, b"model"])
+        self.assertNotIn(b"sourceMappingURL", (self.tmp / "mp" / "vision_bundle.mjs").read_bytes())
+        self.assertNotIn(b"sourceMappingURL", (self.tmp / "mp" / "wasm" / "vision_wasm_internal.js").read_bytes())
+        self.assertFalse((self.tmp / "mp.partial").exists())
+
+    def test_tarball_without_the_bundle_is_refused(self):
+        self.tar = _tarball({"package/README.md": b"r"})
+        self.sha = base64.b64encode(hashlib.sha512(self.tar).digest()).decode()
+        _, err = self._run([self.tar, b"model"])
+        self.assertIn("missing the bundle", err)
+        self.assertFalse((self.tmp / "mp").exists())
+
+    def test_truncated_download_is_a_warning(self):
+        import http.client
+        _, err = self._run(http.client.IncompleteRead(b""))
+        self.assertIn("loads from the CDN", err)
