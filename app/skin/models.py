@@ -690,3 +690,40 @@ class UserSkinProfile(models.Model):
         ordering = ["-created_at"]
         verbose_name = "User Skin Profile"
         verbose_name_plural = "User Skin Profiles"
+
+
+class QuizStepCount(models.Model):
+    """
+    CAM-1: privacy-safe questionnaire drop-off counts. One row per step per day
+    with a running total. No user, session, IP or answer is stored: only how
+    many times each step was shown.
+    """
+
+    step = models.CharField(max_length=20)
+    day = models.DateField()
+    count = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["step", "day"], name="uniq_quiz_step_day")]
+        ordering = ["-day", "step"]
+
+    def __str__(self):
+        return f"{self.day} {self.step}: {self.count}"
+
+    # Steps the questionnaire can report ("camera" and 1-12), plus the two the
+    # server counts itself: the confirm screen and a saved result.
+    STEPS = ("camera",) + tuple(str(n) for n in range(1, 13)) + ("confirm", "result")
+
+    @classmethod
+    def bump(cls, step):
+        """Add one to today's count for `step` (ignored unless it is a known step)."""
+        from django.db.models import F
+        from django.utils import timezone
+
+        if step not in cls.STEPS:
+            return False
+        today = timezone.localdate()
+        row, created = cls.objects.get_or_create(step=step, day=today, defaults={"count": 1})
+        if not created:
+            cls.objects.filter(pk=row.pk).update(count=F("count") + 1)
+        return True

@@ -221,6 +221,12 @@ def _check_morning_keys_include(result, expected):
     return not missing, f"expected morning_keys to include {expected} | MISSING {missing} | actual {actual}"
 
 
+def _check_suggest_face_scan(result, expected):
+    """CAM-1: the confidence card suggests the camera ("Not sure" answers or low confidence)."""
+    actual = (result.get("confidence") or {}).get("suggest_face_scan")
+    return actual == expected, f"expected suggest_face_scan={expected} | actual {actual} ({result.get('confidence')})"
+
+
 def _check_next_goal_exclude(result, expected):
     """E-16: substrings (case-insensitive) that must not appear in the next goal."""
     goal = (result.get("next_goal") or "").lower()
@@ -428,6 +434,7 @@ CHECKERS = {
     "notes_exclude":                 _check_notes_exclude,
     "morning_keys_include":          _check_morning_keys_include,
     "next_goal_exclude":             _check_next_goal_exclude,
+    "suggest_face_scan":             _check_suggest_face_scan,
     "conflict_detected":             _check_conflict_detected,
     "show_confidence_warning":       _check_show_confidence_warning,
     "primary_concern":               _check_primary_concern,

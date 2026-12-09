@@ -13,7 +13,7 @@ from .masks import get_mask_recommendations
 from .goals import build_goal_roadmap, get_goal_choices
 from .routine import build_three_phase_plan
 from .db_access import get_ingredient_db
-from .models import Product, UserSkinProfile
+from .models import Product, QuizStepCount, UserSkinProfile
 
 
 # Budget tiers ordered cheapest-first — the BD audience is budget-conscious, so we
@@ -353,6 +353,8 @@ def skin_form(request):
                 "goal_choices": goal_choices,
             })
 
+        # CAM-1: aggregate drop-off count (no personal data).
+        QuizStepCount.bump("confirm")
         # Success always goes to the confirmation screen first.
         return render(request, "skin_profile/confirm.html", result)
 
@@ -384,6 +386,7 @@ def confirm_result(request):
 
         # Persist only on the confirmed success path.
         _persist_skin_profile(request, result)
+        QuizStepCount.bump("result")
 
         return render(request, "skin_profile/result.html", result)
 

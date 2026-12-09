@@ -66,6 +66,30 @@ CAMERA_SCORE_KEYS = {
 # shine from moisturiser, sunscreen, sweat or a lamp must not stand in for the
 # strongest oil answer.
 CAMERA_AFTER_HOURS = {"none": "normal", "mild": "oily_tzone", "marked": "oily_tzone"}
+# CAM-1 (Sprint 3 decision 2): no shine in the photo is not evidence of normal
+# skin (a camera can't see dryness), so only shine stands in; with no shine the
+# after-hours question is asked. "none" above is only the confirm-screen
+# suggestion when the user described very oily skin.
+CAMERA_STAND_IN_BANDS = ("mild", "marked")
+# CAM-1 (Sprint 3 decision 1): the camera is cautious-only until FC-5 validates
+# it. Only redness (which makes a routine gentler through the sensitivity
+# score) adds to a score; shine, under-eye darkness and uneven tone are shown
+# and drive the "Keep or change?" prompts, but never raise a score that adds an
+# active ingredient.
+CAMERA_SCORING_SIGNALS = ("redness",)
+# Ingredients that never count as "an active" for the cautious-only guarantee:
+# hydrators, barrier repair and sunscreen.
+CAMERA_GENTLE_KEYS = frozenset({"hyaluronic_acid", "glycerin", "ceramides", "centella", "panthenol", "spf"})
+CAMERA_CAUTIOUS_NOTE = (
+    "Your photo's readings are shown, but on their own they don't add active ingredients "
+    "until the camera check has been tested on more skin tones."
+)
+
+# CAM-1 (owner's note on decision 1): every quiz question offers "Not sure".
+# It counts as skipped: lower confidence and a face-scan suggestion. For the two
+# required questions the answer is kept and scored as neutral (PROVISIONAL).
+UNSURE = "unsure"
+UNSURE_FIELDS = ("after_wash", "after_hours", "pores", "flaky", "reaction", "experience", "sun_exposure")
 _AFTER_HOURS_OIL_LEVEL = {"dry": 0, "normal": 0, "oily_tzone": 1, "very_oily": 2}
 
 
@@ -261,7 +285,7 @@ def validate_minimum_data(data):
 
     # FC-4: in camera mode the photo's shine stands in for the after-hours answer.
     camera_after_hours = None
-    if not data.get("after_hours") and data.get("camera_oiliness") in CAMERA_BANDS:
+    if not data.get("after_hours") and data.get("camera_oiliness") in CAMERA_STAND_IN_BANDS:
         camera_after_hours = CAMERA_AFTER_HOURS[data.get("camera_oiliness")]
     # SA-3 (RS-11): sleep left the quiz, so it is no longer recommended (no
     # confidence penalty); the engine still reads it when present (legacy rows).
@@ -278,10 +302,14 @@ def validate_minimum_data(data):
     if missing_required:
         return False, missing_required, None, 0
 
+    # CAM-1: "Not sure" counts as skipped. A required question answered "Not
+    # sure" stays answered (neutral in scoring) but costs the same confidence.
+    unsure = [field for field in UNSURE_FIELDS if data.get(field) == UNSURE]
+
     # Check which recommended fields are missing
-    missing_recommended = []
+    missing_recommended = [field for field in required_fields if data.get(field) == UNSURE]
     for field in recommended_fields:
-        if not data.get(field):
+        if not data.get(field) or data.get(field) == UNSURE:
             missing_recommended.append(field)
 
     # Safe defaults for missing recommended fields
@@ -303,6 +331,11 @@ def validate_minimum_data(data):
     filled = _normalize_input(data)
     # after_hours_source is internal: a posted value is never trusted.
     filled.pop("after_hours_source", None)
+    filled.pop("unsure_fields", None)
+    filled["unsure_fields"] = unsure
+    for field in ("pores", "flaky", "reaction", "experience", "sun_exposure"):
+        if filled.get(field) == UNSURE:
+            filled[field] = ""
     if camera_after_hours:
         filled["after_hours"] = camera_after_hours
         filled["after_hours_source"] = "camera"
@@ -725,6 +758,8 @@ def calculate_concerns(data, skin_type, skin_states, oil_score, dry_score, plain
     # not counted a second time.
     disagreeing = {d["signal"] for d in camera_disagreements(data)}
     for signal, band in camera_bands(data).items():
+        if signal not in CAMERA_SCORING_SIGNALS:
+            continue  # CAM-1: display and "Keep or change?" only
         if signal == "oiliness" and data.get("after_hours_source") == "camera":
             continue
         weight = CAMERA_WEIGHTS[band]
@@ -854,7 +889,7 @@ CONFIDENCE_CONTRADICTION_PENALTY = 15  # per pair of answers that disagree
 CONFIDENCE_HIGH, CONFIDENCE_LOW = 80, 60
 
 
-def compute_confidence(missing_recommended, issues, camera_disagreements=()):
+def compute_confidence(missing_recommended, issues, camera_disagreements=(), unsure=()):
     """
     SA-2: how far the answers can be trusted, 0-100.
 
@@ -874,10 +909,13 @@ def compute_confidence(missing_recommended, issues, camera_disagreements=()):
              - CONFIDENCE_CONTRADICTION_PENALTY * (len(contradictions) + len(camera_messages)))
     score = max(0, min(100, score))
     level = "high" if score >= CONFIDENCE_HIGH else "moderate" if score >= CONFIDENCE_LOW else "low"
-    reasons = [f"You skipped: {', '.join(field.replace('_', ' ') for field in missing_recommended)}."] if missing_recommended else []
+    skipped = [field for field in missing_recommended if field not in unsure]
+    reasons = [f"You skipped: {', '.join(field.replace('_', ' ') for field in skipped)}."] if skipped else []
+    reasons += [f"You weren't sure about: {', '.join(field.replace('_', ' ') for field in unsure)}."] if unsure else []
     reasons += [f"Some answers disagree: {'; '.join(contradictions)}."] if contradictions else []
     reasons += camera_messages  # FC-4: the photo and the answers disagree
-    return {"score": score, "level": level, "reasons": reasons, "suggest_face_scan": level == "low"}
+    # CAM-1: "Not sure" suggests the camera, whatever the score.
+    return {"score": score, "level": level, "reasons": reasons, "suggest_face_scan": level == "low" or bool(unsure)}
 
 
 def validate_concerns(data, scores, skin_type, oil_score, dry_score):
@@ -2120,7 +2158,47 @@ def _build_reasoning_trace(data, skin_type, skin_states, scores, top_concerns, m
 # MAIN ENTRY POINT
 # =============================================================================
 
+def _immediate_keys(recommendation):
+    """
+    CAM-1: the ingredients a routine starts with. A phased plan starts with
+    Phase 1 (barrier repair); its later actives only begin once the skin is calm
+    (PROVISIONAL reading of "the camera may make a routine gentler").
+    """
+    if recommendation.get("mode") == "phased" and recommendation.get("phases"):
+        return set(recommendation["phases"][0].get("ingredient_keys", []))
+    return set(recommendation.get("ingredient_keys", []))
+
+
 def run_skin_engine(data):
+    """
+    Run the engine, then enforce CAM-1's cautious-only guarantee.
+
+    When the camera was used, the same answers are also run without it (and, if
+    the photo's shine stood in for the after-hours answer, with a neutral
+    "normal" in its place). If the camera run has any active ingredient the
+    camera-free run doesn't, the camera-free routine is used and the photo's
+    readings stay on show. So the camera alone never adds an active.
+    """
+    result = _run_skin_engine_core(data)
+    if result.get("error") or not result.get("camera", {}).get("used"):
+        return result
+    plain = {key: (data.getlist(key) if hasattr(data, "getlist") and key in ("concerns", "skin_goals") else data.get(key))
+             for key in data.keys() if not key.startswith("camera_")}
+    if result["camera"]["after_hours_from_camera"]:
+        plain["after_hours"] = "normal"
+    baseline = _run_skin_engine_core(plain)
+    if baseline.get("error"):
+        return result
+    added = _immediate_keys(result["recommendation"]) - _immediate_keys(baseline["recommendation"]) - CAMERA_GENTLE_KEYS
+    if not added:
+        return result
+    baseline["camera"] = dict(result["camera"], cautious_fallback=True)
+    baseline["confidence"] = result["confidence"]
+    baseline["recommendation"]["notes"] = list(baseline["recommendation"].get("notes", [])) + [CAMERA_CAUTIOUS_NOTE]
+    return baseline
+
+
+def _run_skin_engine_core(data):
     """
     Run the complete skin analysis engine.
 
@@ -2238,7 +2316,7 @@ def run_skin_engine(data):
     # --- Step 13: Consistency check and reasoning trace ---
     issues = check_consistency(data, skin_type, scores, skin_states, validation_notes)
     disagreements = camera_disagreements(data)
-    confidence = compute_confidence(missing, issues, disagreements)
+    confidence = compute_confidence(missing, issues, disagreements, data.get("unsure_fields") or ())
     reasoning = _build_reasoning_trace(data, skin_type, skin_states, scores, top_concerns, matched_keywords)
 
     return {

@@ -7672,7 +7672,7 @@
   {
     "id": "FC4-002",
     "category": "T. CAMERA SIGNAL (FC-4)",
-    "intent": "Camera + 3 questions: no shine stands in for 'normal after hours'",
+    "intent": "CAM-1: camera + 3 questions with no shine asks the after-hours question (no stand-in)",
     "input": {
       "after_wash": "normal",
       "reaction": "fine",
@@ -7680,10 +7680,10 @@
       "camera_oiliness": "none"
     },
     "expected": {
-      "error": false,
-      "camera_after_hours": true,
-      "camera_used": true,
-      "camera_disagreements": []
+      "error": true,
+      "missing_fields_include": [
+        "after_hours"
+      ]
     },
     "notes": "FC-4, Sprint 2. Camera thresholds are provisional (FC-5)."
   },
@@ -7858,7 +7858,7 @@
   {
     "id": "FC4-010",
     "category": "T. CAMERA SIGNAL (FC-4)",
-    "intent": "Marked under-eye darkness from the photo surfaces dark circles",
+    "intent": "CAM-1: marked under-eye darkness from the photo is display-only (adds no score)",
     "input": {
       "pores": "visible",
       "flaky": "no",
@@ -7875,7 +7875,8 @@
     },
     "expected": {
       "error": false,
-      "top_concerns_include": [
+      "camera_used": true,
+      "top_concerns_exclude": [
         "dark_circles"
       ]
     },
@@ -7884,7 +7885,7 @@
   {
     "id": "FC4-011",
     "category": "T. CAMERA SIGNAL (FC-4)",
-    "intent": "Marked uneven tone from the photo surfaces pigmentation",
+    "intent": "CAM-1: marked uneven tone from the photo is display-only (adds no score)",
     "input": {
       "pores": "visible",
       "flaky": "no",
@@ -7901,7 +7902,8 @@
     },
     "expected": {
       "error": false,
-      "top_concerns_include": [
+      "camera_used": true,
+      "top_concerns_exclude": [
         "pigmentation"
       ]
     },
@@ -8263,5 +8265,166 @@
       ]
     },
     "notes": "E-16 healthcare follow-up, 9 Dec 2026."
+  },
+  {
+    "id": "CAM1-001",
+    "category": "V. CAMERA CAUTIOUS-ONLY AND NOT SURE (CAM-1)",
+    "intent": "CAM-1: No shine in the photo and no after-hours answer: the question must be asked",
+    "input": {
+      "after_wash": "normal",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "concerns": [
+        "acne"
+      ],
+      "camera_oiliness": "none"
+    },
+    "expected": {
+      "error": true,
+      "missing_fields_include": [
+        "after_hours"
+      ]
+    },
+    "notes": "Sprint 3 decisions 1 and 2, 9 Dec 2026."
+  },
+  {
+    "id": "CAM1-002",
+    "category": "V. CAMERA CAUTIOUS-ONLY AND NOT SURE (CAM-1)",
+    "intent": "CAM-1: No shine plus the user's own after-hours answer: no stand-in",
+    "input": {
+      "after_wash": "normal",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "concerns": [
+        "acne"
+      ],
+      "camera_oiliness": "none",
+      "after_hours": "dry"
+    },
+    "expected": {
+      "error": false,
+      "camera_used": true,
+      "camera_after_hours": false
+    },
+    "notes": "Sprint 3 decisions 1 and 2, 9 Dec 2026."
+  },
+  {
+    "id": "CAM1-003",
+    "category": "V. CAMERA CAUTIOUS-ONLY AND NOT SURE (CAM-1)",
+    "intent": "CAM-1: Marked shine, under-eye darkness and uneven tone add no score on their own",
+    "input": {
+      "after_wash": "normal",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "concerns": [
+        "acne"
+      ],
+      "camera_oiliness": "marked",
+      "camera_dark_circles": "marked",
+      "camera_uneven_tone": "marked"
+    },
+    "expected": {
+      "error": false,
+      "camera_after_hours": true,
+      "top_concerns_exclude": [
+        "dark_circles",
+        "pigmentation",
+        "oiliness"
+      ]
+    },
+    "notes": "Sprint 3 decisions 1 and 2, 9 Dec 2026."
+  },
+  {
+    "id": "CAM1-004",
+    "category": "V. CAMERA CAUTIOUS-ONLY AND NOT SURE (CAM-1)",
+    "intent": "CAM-1: 'Not sure' on pores counts as skipped and suggests the camera",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "oily_tzone",
+      "pores": "unsure",
+      "flaky": "no",
+      "reaction": "fine",
+      "experience": "basic",
+      "age_group": "adult_20_27",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "acne"
+      ]
+    },
+    "expected": {
+      "error": false,
+      "suggest_face_scan": true,
+      "confidence_score": 90
+    },
+    "notes": "Sprint 3 decisions 1 and 2, 9 Dec 2026."
+  },
+  {
+    "id": "CAM1-005",
+    "category": "V. CAMERA CAUTIOUS-ONLY AND NOT SURE (CAM-1)",
+    "intent": "CAM-1: 'Not sure' on both required questions is accepted",
+    "input": {
+      "after_wash": "unsure",
+      "after_hours": "unsure",
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "experience": "basic",
+      "age_group": "adult_20_27",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "acne"
+      ]
+    },
+    "expected": {
+      "error": false,
+      "suggest_face_scan": true
+    },
+    "notes": "Sprint 3 decisions 1 and 2, 9 Dec 2026."
+  },
+  {
+    "id": "CAM1-006",
+    "category": "V. CAMERA CAUTIOUS-ONLY AND NOT SURE (CAM-1)",
+    "intent": "CAM-1: Control: all answers sure, no face-scan suggestion",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "oily_tzone",
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "experience": "basic",
+      "age_group": "adult_20_27",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "acne"
+      ]
+    },
+    "expected": {
+      "error": false,
+      "suggest_face_scan": false,
+      "confidence_score": 100
+    },
+    "notes": "Sprint 3 decisions 1 and 2, 9 Dec 2026."
+  },
+  {
+    "id": "CAM1-007",
+    "category": "V. CAMERA CAUTIOUS-ONLY AND NOT SURE (CAM-1)",
+    "intent": "CAM-1: Photo redness alone may make the routine gentler (sensitivity kept)",
+    "input": {
+      "after_wash": "normal",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "concerns": [
+        "acne"
+      ],
+      "camera_oiliness": "mild",
+      "camera_redness": "marked"
+    },
+    "expected": {
+      "error": false,
+      "top_concerns_include": [
+        "sensitivity"
+      ]
+    },
+    "notes": "Sprint 3 decisions 1 and 2, 9 Dec 2026."
   }
 ]

@@ -6,7 +6,7 @@ from .models import (
     PlainTextKeyword, NextGoal,
     FaceMask, FaceMaskIngredient, FaceMaskStep,
     SkinGoal, SkinGoalIngredient,
-    Product, UserSkinProfile,
+    Product, QuizStepCount, UserSkinProfile,
 )
 
 
@@ -216,3 +216,18 @@ class UserSkinProfileAdmin(admin.ModelAdmin):
         ("Analysis Result",   {"fields": ["is_phased", "phased_reason", "conflict_detected", "primary_concern", "questionnaire_version", "routine_start_date"]}),
         ("Timestamps",        {"fields": ["created_at", "updated_at"]}),
     ]
+
+
+@admin.register(QuizStepCount)
+class QuizStepCountAdmin(admin.ModelAdmin):
+    """CAM-1: questionnaire drop-off counts, read-only (aggregate, no personal data)."""
+
+    list_display = ["day", "step", "count"]
+    list_filter = ["step"]
+    date_hierarchy = "day"
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False

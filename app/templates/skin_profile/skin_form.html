@@ -210,7 +210,7 @@ body::before{
       <p class="cam-privacy">With the camera check, your photo stays on your phone. Only a few numbers are sent.</p>
     </div>
 
-    <form method="POST" id="form" style="display:none">
+    <form method="POST" id="form" style="display:none" data-step-count-url="{% url 'api_quiz_step' %}">
       {% csrf_token %}
       <input type="hidden" name="capture_mode" id="captureMode" value="">
       <!-- FC-2 bands from the camera check (filled by capture.js; empty without it) -->
@@ -267,6 +267,7 @@ body::before{
           <div class="opt"><input type="radio" name="after_wash" id="aw1" value="tight"><label for="aw1"><span class="dot"></span>Tight or rough (<em>tan tan lage</em>)</label></div>
           <div class="opt"><input type="radio" name="after_wash" id="aw2" value="normal"><label for="aw2"><span class="dot"></span>Comfortable</label></div>
           <div class="opt"><input type="radio" name="after_wash" id="aw3" value="oily"><label for="aw3"><span class="dot"></span>Already oily</label></div>
+          <div class="opt opt-unsure"><input type="radio" name="after_wash" id="aw_unsure" value="unsure"><label for="aw_unsure"><span class="dot"></span>Not sure</label></div>
         </div>
       </div>
 
@@ -280,6 +281,7 @@ body::before{
           <div class="opt"><input type="radio" name="after_hours" id="ah2" value="normal"><label for="ah2"><span class="dot"></span>Little or no oil anywhere</label></div>
           <div class="opt"><input type="radio" name="after_hours" id="ah3" value="oily_tzone"><label for="ah3"><span class="dot"></span>Oil on forehead and nose only</label></div>
           <div class="opt"><input type="radio" name="after_hours" id="ah4" value="very_oily"><label for="ah4"><span class="dot"></span>Oil on forehead, nose <strong>and</strong> cheeks (<em>mukh telte</em>)</label></div>
+          <div class="opt opt-unsure"><input type="radio" name="after_hours" id="ah_unsure" value="unsure"><label for="ah_unsure"><span class="dot"></span>Not sure</label></div>
         </div>
       </div>
 
@@ -293,6 +295,7 @@ body::before{
           <div class="opt"><input type="radio" name="pores" id="p1" value="not_visible"><label for="p1"><span class="dot"></span>Not really visible</label></div>
           <div class="opt"><input type="radio" name="pores" id="p2" value="visible"><label for="p2"><span class="dot"></span>Somewhat visible, especially on nose</label></div>
           <div class="opt"><input type="radio" name="pores" id="p3" value="very_visible"><label for="p3"><span class="dot"></span>Very visible on cheeks and nose</label></div>
+          <div class="opt opt-unsure"><input type="radio" name="pores" id="p_unsure" value="unsure"><label for="p_unsure"><span class="dot"></span>Not sure</label></div>
         </div>
         <div class="sub-label">Do you get dry, flaky patches?</div>
         <div class="opts">
@@ -302,6 +305,7 @@ body::before{
           <div class="opt"><input type="radio" name="flaky" id="f2" value="seasonal"><label for="f2"><span class="dot"></span>Only in AC or in the cooler months</label></div>
           <div class="opt"><input type="radio" name="flaky" id="f3" value="sometimes"><label for="f3"><span class="dot"></span>Sometimes through the year</label></div>
           <div class="opt"><input type="radio" name="flaky" id="f4" value="yes_often"><label for="f4"><span class="dot"></span>Often (<em>shukno</em>, peeling)</label></div>
+          <div class="opt opt-unsure"><input type="radio" name="flaky" id="f_unsure" value="unsure"><label for="f_unsure"><span class="dot"></span>Not sure</label></div>
         </div>
       </div>
 
@@ -360,6 +364,7 @@ body::before{
           <div class="opt"><input type="radio" name="reaction" id="r2" value="slight"><label for="r2"><span class="dot"></span>Sometimes, mildly</label></div>
           <div class="opt"><input type="radio" name="reaction" id="r3" value="redness"><label for="r3"><span class="dot"></span>Often, with redness</label></div>
           <div class="opt"><input type="radio" name="reaction" id="r4" value="burning"><label for="r4"><span class="dot"></span>Very easily; many products burn (<em>jala kore</em>)</label></div>
+          <div class="opt opt-unsure"><input type="radio" name="reaction" id="r_unsure" value="unsure"><label for="r_unsure"><span class="dot"></span>Not sure</label></div>
         </div>
       </div>
 
@@ -387,6 +392,7 @@ body::before{
           <div class="opt"><input type="radio" name="experience" id="e2" value="basic"><label for="e2"><span class="dot"></span>Just face wash — nothing else</label></div>
           <div class="opt"><input type="radio" name="experience" id="e3" value="intermediate"><label for="e3"><span class="dot"></span>A few products — wash, moisturizer, maybe SPF</label></div>
           <div class="opt"><input type="radio" name="experience" id="e4" value="advanced"><label for="e4"><span class="dot"></span>Full routine — serums, actives, multiple steps</label></div>
+          <div class="opt opt-unsure"><input type="radio" name="experience" id="e_unsure" value="unsure"><label for="e_unsure"><span class="dot"></span>Not sure</label></div>
         </div>
       </div>
 
@@ -412,6 +418,7 @@ body::before{
           <div class="opt"><input type="radio" name="sun_exposure" id="sun1" value="low_sun"><label for="sun1"><span class="dot"></span>Mostly indoors — office or home</label></div>
           <div class="opt"><input type="radio" name="sun_exposure" id="sun2" value="medium_sun"><label for="sun2"><span class="dot"></span>Outdoors 1–2 hours daily (commuting, errands)</label></div>
           <div class="opt"><input type="radio" name="sun_exposure" id="sun3" value="high_sun"><label for="sun3"><span class="dot"></span>Outdoors most of the day</label></div>
+          <div class="opt opt-unsure"><input type="radio" name="sun_exposure" id="sun_unsure" value="unsure"><label for="sun_unsure"><span class="dot"></span>Not sure</label></div>
         </div>
       </div>
 
@@ -483,11 +490,29 @@ const stepMeta = [
 ];
 
 // FC-1: camera + 3 questions asks after-wash feel, reactions and age, plus the optional pregnancy question.
+// CAM-1 (decision 2): when the photo shows no shine, camera mode also asks the
+// after-hours question (step 2): a camera can't see dryness.
+function cameraNoShine(){
+  const f = document.querySelector('input[name="camera_oiliness"]');
+  return !!f && f.value === 'none';
+}
 const MODE_STEPS = {
   quiz:   n => n !== 'camera',
-  camera: n => ['camera', '1', '6', '7', '12'].includes(n),
+  camera: n => ['camera', '1', '6', '7', '12'].includes(n) || (n === '2' && cameraNoShine()),
   both:   () => true,
 };
+
+// CAM-1: privacy-safe drop-off counts. Only the step name is sent, once per
+// step per page view, with no cookies; the server keeps a daily total per step.
+const seenSteps = new Set();
+function countStep(name){
+  if(seenSteps.has(name) || !window.fetch) return;
+  seenSteps.add(name);
+  const url = document.getElementById('form').dataset.stepCountUrl;
+  if(!url) return;
+  fetch(url, {method: 'POST', credentials: 'omit', keepalive: true,
+    headers: {'Content-Type': 'application/json'}, body: JSON.stringify({step: name})}).catch(() => {});
+}
 
 let steps = [];
 let cur = 0;
@@ -508,6 +533,7 @@ function showStep(i){
   cur = i;
   steps[cur].classList.add('active');
   updateUI();
+  countStep(steps[cur].dataset.step);
   const last = cur === steps.length - 1;
   document.getElementById('nextBtn').style.display = last ? 'none' : 'inline-block';
   document.getElementById('submitBtn').style.display = last ? 'inline-block' : 'none';
@@ -584,6 +610,12 @@ function next(){
     document.getElementById('aging-opt').style.display = showAging ? '' : 'none';
     // A hidden "aging" box must not stay ticked (e.g. after changing the age to "Prefer not to say").
     if(!showAging) document.getElementById('c9').checked = false;
+  }
+
+  // CAM-1: the camera result decides whether the after-hours question is asked.
+  if(cameraStepActive()){
+    const mode = document.getElementById('captureMode').value;
+    steps = allSteps.filter(s => MODE_STEPS[mode](s.dataset.step));
   }
 
   if(cur < steps.length - 1) showStep(cur + 1);

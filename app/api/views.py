@@ -27,7 +27,7 @@ from rest_framework.views import APIView
 
 from skin import face_ai
 from skin.camera import CameraDataError, analyse_camera_payload
-from skin.models import UserSkinProfile
+from skin.models import QuizStepCount, UserSkinProfile
 from skin.views import _persist_skin_profile, _regenerate_result, _run_full_analysis
 
 from .throttles import LoginEmailThrottle
@@ -243,3 +243,27 @@ class ProfileView(APIView):
         count = profiles.count()
         profiles.delete()
         return Response({"deleted": count})
+
+
+class QuizStepView(APIView):
+    """
+    CAM-1: count that a questionnaire step was shown (privacy-safe drop-off).
+
+    Anonymous and cookie-free: no authentication, so no session and no CSRF.
+    Only the step name is read and it must be a known step; nothing about the
+    caller is stored. Throttled per IP like every anonymous endpoint.
+    """
+
+    authentication_classes = []
+    permission_classes = [AllowAny]
+    throttle_scope = "quiz_step"
+
+    @extend_schema(
+        request=inline_serializer("QuizStep", {"step": serializers.ChoiceField(QuizStepCount.STEPS)}),
+        responses={204: None, 400: _DETAIL},
+    )
+    def post(self, request):
+        step = request.data.get("step") if isinstance(request.data, dict) else None
+        if not isinstance(step, str) or step in ("confirm", "result") or not QuizStepCount.bump(step):
+            return Response({"detail": "Unknown step."}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(status=status.HTTP_204_NO_CONTENT)
