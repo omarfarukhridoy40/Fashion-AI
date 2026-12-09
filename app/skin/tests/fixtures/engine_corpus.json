@@ -7654,7 +7654,7 @@
   {
     "id": "FC4-001",
     "category": "T. CAMERA SIGNAL (FC-4)",
-    "intent": "Camera + 3 questions: marked shine stands in for 'very oily after hours'",
+    "intent": "Camera + 3 questions: marked shine stands in for after-hours oil, capped at T-zone",
     "input": {
       "after_wash": "oily",
       "reaction": "fine",
@@ -7663,11 +7663,11 @@
     },
     "expected": {
       "error": false,
-      "skin_type": "Oily",
+      "skin_type": "Combination",
       "camera_after_hours": true,
       "camera_disagreements": []
     },
-    "notes": "FC-4, Sprint 2. Camera thresholds are provisional (FC-5)."
+    "notes": "FC-4, Sprint 2. Camera thresholds are provisional (FC-5). Expectation changed after the healthcare review: stand-in capped at oily_tzone (see corpus-triage.md)."
   },
   {
     "id": "FC4-002",
@@ -7960,5 +7960,97 @@
       "pregnancy_safe": true
     },
     "notes": "FC-4, Sprint 2. Camera thresholds are provisional (FC-5)."
+  },
+  {
+    "id": "FC4-014",
+    "category": "T. CAMERA SIGNAL (FC-4)",
+    "intent": "Photo readings never crowd out the user's own redness reaction (no salicylic cleanser on reactive skin)",
+    "input": {
+      "after_wash": "normal",
+      "reaction": "redness",
+      "age_group": "adult_20_27",
+      "camera_oiliness": "marked",
+      "camera_uneven_tone": "marked",
+      "camera_redness": "none"
+    },
+    "expected": {
+      "error": false,
+      "top_concerns_include": [
+        "sensitivity"
+      ]
+    },
+    "notes": "FC-4 healthcare review, 9 Dec 2026."
+  },
+  {
+    "id": "FC4-015",
+    "category": "T. CAMERA SIGNAL (FC-4)",
+    "intent": "Camera mode: one marked shine reading stands in only as T-zone oil and is not counted again",
+    "input": {
+      "after_wash": "normal",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "camera_oiliness": "marked"
+    },
+    "expected": {
+      "error": false,
+      "camera_after_hours": true,
+      "skin_states_exclude": [
+        "Congested"
+      ]
+    },
+    "notes": "FC-4 healthcare review, 9 Dec 2026."
+  },
+  {
+    "id": "FC4-016",
+    "category": "T. CAMERA SIGNAL (FC-4)",
+    "intent": "Camera shine never lifts oil past the barrier-damage-acne gate",
+    "input": {
+      "pores": "visible",
+      "flaky": "no",
+      "age_group": "adult_20_27",
+      "experience": "basic",
+      "sun_exposure": "low_sun",
+      "after_wash": "tight",
+      "after_hours": "dry",
+      "reaction": "fine",
+      "concerns": [
+        "acne"
+      ],
+      "camera_oiliness": "mild"
+    },
+    "expected": {
+      "error": false,
+      "camera_disagreements": []
+    },
+    "notes": "FC-4 healthcare review, 9 Dec 2026."
+  },
+  {
+    "id": "FC4-017",
+    "category": "T. CAMERA SIGNAL (FC-4)",
+    "intent": "A disagreeing red photo still counts a little (cautious direction)",
+    "input": {
+      "pores": "visible",
+      "flaky": "no",
+      "age_group": "adult_20_27",
+      "experience": "basic",
+      "sun_exposure": "low_sun",
+      "after_wash": "normal",
+      "after_hours": "normal",
+      "reaction": "fine",
+      "concerns": [
+        "acne"
+      ],
+      "camera_redness": "marked"
+    },
+    "expected": {
+      "error": false,
+      "camera_disagreements": [
+        "redness"
+      ],
+      "top_concerns_include": [
+        "sensitivity"
+      ]
+    },
+    "notes": "FC-4 healthcare review, 9 Dec 2026."
   }
 ]

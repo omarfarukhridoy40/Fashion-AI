@@ -60,10 +60,10 @@ class CameraSignalTests(SeededTestCase):
         result = run_skin_engine(qd(**dict(CAMERA_MODE, camera_oiliness="marked")))
         self.assertFalse(result["error"])
         self.assertTrue(result["camera"]["after_hours_from_camera"])
-        answered = run_skin_engine(qd(**dict(CAMERA_MODE, after_hours="very_oily")))
-        # Same oil evidence as answering "very oily": the photo is not counted twice.
+        answered = run_skin_engine(qd(**dict(CAMERA_MODE, after_hours="oily_tzone", pores="not_visible")))
+        # Marked shine stands in only as T-zone oil (capped), and is not counted a second time.
         self.assertEqual(result["skin_type"], answered["skin_type"])
-        self.assertEqual(result["scores"]["oiliness"] - answered["scores"]["oiliness"], 2)
+        self.assertEqual(result["scores"]["oiliness"], answered["scores"]["oiliness"])
 
     def test_logic_still_imports_no_models(self):
         tree = ast.parse((Path(settings.BASE_DIR) / "skin" / "logic.py").read_text(encoding="utf-8"))
@@ -93,13 +93,13 @@ class ConfirmScreenTests(SeededTestCase):
         html = response.content.decode()
         block = html[html.index('data-testid="camera-disagreement"'):]
         form = block[:block.index("</form>")]
-        self.assertIn('name="after_hours" value="very_oily"', form)
+        self.assertIn('name="after_hours" value="oily_tzone"', form)
         self.assertNotIn('name="after_hours" value="dry"', form)
         self.assertEqual(len(re.findall(r'name="concerns"', form)), 1)
         self.assertIn('name="consent" value="yes"', form)
 
     def test_using_the_photo_reading_clears_the_disagreement(self):
-        changed = with_consent(dict(DRY_ANSWERS, camera_oiliness="marked", after_hours="very_oily"))
+        changed = with_consent(dict(DRY_ANSWERS, camera_oiliness="marked", after_hours="oily_tzone"))
         response = Client().post(reverse("skin_form"), changed)
         self.assertNotContains(response, 'data-testid="camera-disagreements"')
 
@@ -107,7 +107,37 @@ class ConfirmScreenTests(SeededTestCase):
         answers = dict(DRY_ANSWERS, after_wash="normal", after_hours="normal", camera_redness="marked")
         response = Client().post(reverse("skin_form"), with_consent(answers))
         self.assertContains(response, "Your photo shows more redness than you described. Keep or change?")
-        self.assertContains(response, "Change my answers")
+        self.assertContains(response, "My skin does react a little")
+
+    def test_posted_after_hours_source_is_ignored(self):
+        honest = run_skin_engine(qd(**dict(DRY_ANSWERS, camera_oiliness="marked")))
+        spoofed = run_skin_engine(qd(**dict(DRY_ANSWERS, camera_oiliness="marked", after_hours_source="camera")))
+        self.assertEqual(spoofed["confidence"], honest["confidence"])
+        self.assertFalse(spoofed["camera"]["after_hours_from_camera"])
+
+    def test_less_shine_suggests_normal(self):
+        data = dict(DRY_ANSWERS, after_wash="oily", after_hours="very_oily", camera_oiliness="none")
+        [d] = camera_disagreements(data)
+        self.assertEqual((d["signal"], d["suggested"]), ("oiliness", "normal"))
+        self.assertIn("less shine", d["message"])
+
+    def test_two_disagreements_cost_thirty(self):
+        base = run_skin_engine(qd(**DRY_ANSWERS))["confidence"]["score"]
+        both = run_skin_engine(qd(**dict(DRY_ANSWERS, camera_oiliness="marked", camera_redness="marked")))
+        self.assertEqual(len(both["camera"]["disagreements"]), 2)
+        self.assertEqual(both["confidence"]["score"], max(0, base - 30))
+
+    def test_using_the_photo_reading_end_to_end(self):
+        first = Client().post(reverse("skin_form"), with_consent(dict(DRY_ANSWERS, camera_oiliness="marked")))
+        html = first.content.decode()
+        block = html[html.index('data-testid="camera-disagreement"'):]
+        form = block[:block.index("</form>")]
+        fields = {}
+        for name, value in re.findall(r'<input type="hidden" name="([^"]+)" value="([^"]*)">', form):
+            fields.setdefault(name, []).append(value)
+        again = Client().post(reverse("skin_form"), fields)
+        self.assertNotContains(again, 'data-testid="camera-disagreements"')
+        self.assertGreater(again.context["confidence"]["score"], first.context["confidence"]["score"])
 
     def test_bands_are_saved_and_the_routine_regenerates(self):
         user = get_user_model().objects.create_user(

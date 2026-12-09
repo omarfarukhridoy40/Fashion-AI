@@ -62,7 +62,10 @@ CAMERA_SCORE_KEYS = {
 }
 # Camera + 3 questions mode has no "after a few hours" answer: the photo's shine
 # stands in for it.
-CAMERA_AFTER_HOURS = {"none": "normal", "mild": "oily_tzone", "marked": "very_oily"}
+# Capped at "oily_tzone" (healthcare review): one photo has no time anchor, and
+# shine from moisturiser, sunscreen, sweat or a lamp must not stand in for the
+# strongest oil answer.
+CAMERA_AFTER_HOURS = {"none": "normal", "mild": "oily_tzone", "marked": "oily_tzone"}
 _AFTER_HOURS_OIL_LEVEL = {"dry": 0, "normal": 0, "oily_tzone": 1, "very_oily": 2}
 
 
@@ -298,9 +301,15 @@ def validate_minimum_data(data):
     # {key: [value]} and broke every downstream scalar comparison. The rest of the
     # engine reads filled_data exactly as before — it just now reads correct types.
     filled = _normalize_input(data)
+    # after_hours_source is internal: a posted value is never trusted.
+    filled.pop("after_hours_source", None)
     if camera_after_hours:
         filled["after_hours"] = camera_after_hours
         filled["after_hours_source"] = "camera"
+        # Camera mode never asks about pores: a "visible" default plus the photo's
+        # shine would invent a Congested state.
+        if not data.get("pores"):
+            defaults["pores"] = "not_visible"
 
     for field in missing_recommended:
         if not filled.get(field):
@@ -558,13 +567,9 @@ def calculate_skin_type(data):
     elif pores == "visible":
         oil += 1
 
-    # --- CAMERA signal (FC-4) ---
-    # Extra oil evidence from the photo, unless the photo already stood in for
-    # the after-hours answer (that would count the same shine twice) or clearly
-    # disagrees with it: then the user's answer decides until they choose to
-    # change it on the confirm screen.
-    if data.get("after_hours_source") != "camera" and _camera_shine_gap(data) is not None and abs(_camera_shine_gap(data)) < 2:
-        oil += CAMERA_WEIGHTS[camera_bands(data)["oiliness"]]
+    # FC-4: the camera never adds to oil here. oil_score drives safety gates
+    # (barrier-damage acne, the flaky gate, acne-without-signals), and those
+    # stay on the user's own answers (healthcare review).
 
     # --- FLAKY signal ---
     if flaky != "seasonal" and oil < 3:
@@ -713,12 +718,19 @@ def calculate_concerns(data, skin_type, skin_states, oil_score, dry_score, plain
             scores[concern_key] += capped_count * SIGNAL_WEIGHTS["plain_text"]
 
     # --- SOURCE 5b: Camera check (FC-4) ---
-    # A reading that clearly disagrees with the answers scores nothing: the
-    # confirm screen asks the user to keep their answer or use the photo's.
+    # A shine reading that clearly disagrees with the answers scores nothing
+    # until the user picks the photo's reading on the confirm screen. Redness
+    # errs the cautious way: a disagreeing reading still adds the mild weight.
+    # When the photo already stood in for the after-hours answer, its shine is
+    # not counted a second time.
     disagreeing = {d["signal"] for d in camera_disagreements(data)}
     for signal, band in camera_bands(data).items():
-        if signal not in disagreeing:
-            scores[CAMERA_SCORE_KEYS[signal]] += CAMERA_WEIGHTS[band]
+        if signal == "oiliness" and data.get("after_hours_source") == "camera":
+            continue
+        weight = CAMERA_WEIGHTS[band]
+        if signal in disagreeing:
+            weight = min(weight, CAMERA_WEIGHTS["mild"]) if signal == "redness" else 0
+        scores[CAMERA_SCORE_KEYS[signal]] += weight
 
     # --- SOURCE 6: Age-gated boosts ---
     if age_group == "adult_28_35":
@@ -784,6 +796,16 @@ def camera_bands(data):
         if value in CAMERA_BANDS:
             bands[signal] = value
     return bands
+
+
+def _protect_sensitivity(data, scores, top_concerns):
+    """FC-4: when the camera was used, keep sensitivity in the top three if the user reports reactions or the photo shows redness."""
+    bands = camera_bands(data)
+    if not bands or "sensitivity" in top_concerns or scores.get("sensitivity", 0) <= 0:
+        return top_concerns
+    if data.get("reaction") in ("redness", "burning") or bands.get("redness") in ("mild", "marked"):
+        return list(top_concerns[:2]) + ["sensitivity"]
+    return top_concerns
 
 
 def _camera_shine_gap(data):
@@ -2122,6 +2144,10 @@ def run_skin_engine(data):
         selected=[CONCERN_FORM_TO_SCORE_KEY[c] for c in _get_list(data, "concerns") if c in CONCERN_FORM_TO_SCORE_KEY],
         state_names=[state["state"] for state in skin_states],
     )
+
+    # FC-4: photo readings must never crowd the user's own reported reactivity
+    # (or a red photo) out of the top three; that would unlock stronger actives.
+    top_concerns = _protect_sensitivity(data, scores, top_concerns)
 
     # --- Step 8: Detect conflicts ---
     conflict_detected, conflict_pair = detect_conflict(top_concerns)

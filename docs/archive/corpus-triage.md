@@ -131,3 +131,8 @@ The fuzz cases (F-*) were generated as "random valid combination — breadth cov
 - **FC4-001 … FC4-013 added** (category "T. CAMERA SIGNAL (FC-4)"). New expectations, no existing case changed. New checkers: `camera_used`, `camera_after_hours`, `camera_disagreements`, `confidence_score`.
 - **FC4-005 input adjusted before its first commit.** The first draft reused base answers (pimples chosen on dry skin, visible pores) that carry two contradictions of their own, so the case measured those as well as the photo. The input now uses clean dry-skin answers, so the case checks only the −15 for the photo disagreement.
 - **Design rule found by FC4-005:** a camera reading that clearly disagrees with an answer scores nothing (skin type and concern scores) until the user chooses "Use what the photo shows" on the confirm screen. Otherwise the same cause was penalised twice (the photo disagreement plus the existing oily-vs-dry contradiction).
+
+### FC-4 healthcare review follow-up (9 Dec 2026)
+
+- **FC4-001 skin_type Oily → Combination.** Reason: the healthcare reviewer found that marked photo shine standing in for "very oily after a few hours" (the strongest oil signal) led to an Oily type and a salicylic acid cleanser from one photo with no time anchor. Shine can come from moisturiser, sunscreen, sweat or a lamp. The stand-in is now capped at `oily_tzone`, so this case is Combination. This is a safety change, not a fix to make the test pass. Owner and dermatologist to confirm the mapping in FC-5.
+- **FC4-014 … FC4-017 added:** sensitivity stays in the top three when the user reports redness (camera mode), no invented Congested state in camera mode, camera shine no longer moves the barrier-damage-acne gate, and a disagreeing red photo still counts a little.

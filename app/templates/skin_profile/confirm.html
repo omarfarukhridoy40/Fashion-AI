@@ -197,11 +197,11 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
     <div style="font-size:14px;line-height:1.7">
       {% for signal, band in camera.bands.items %}
         {% if signal == "oiliness" %}Shine{% elif signal == "redness" %}Redness{% elif signal == "dark_circles" %}Under-eye darkness{% else %}Uneven tone{% endif %}:
-        {% if band == "none" %}not seen{% elif band == "mild" %}a little{% else %}clearly{% endif %}{% if not forloop.last %} &middot; {% endif %}
+        {% if band == "none" %}not picked up{% elif band == "mild" %}a little{% else %}more{% endif %}{% if not forloop.last %} &middot; {% endif %}
       {% endfor %}
     </div>
     {% if camera.after_hours_from_camera %}<div style="font-size:13px;color:var(--muted);margin-top:6px">We used the shine in your photo instead of asking how your skin looks after a few hours.</div>{% endif %}
-    <div style="font-size:12px;color:var(--muted);margin-top:6px">Rough readings from one photo. Redness is harder to see on brown skin.</div>
+    <div style="font-size:12px;color:var(--muted);margin-top:6px">Rough readings from one photo, not a diagnosis. Redness can be hard for a camera to pick up on medium and deeper skin tones, so if products make your skin red, sting or burn, say so in the questions: your answer counts more than the photo.</div>
   </div>
   {% endif %}
 
@@ -211,6 +211,7 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
     {% for d in camera.disagreements %}
     <div style="margin:10px 0" data-testid="camera-disagreement">
       <div style="font-size:15px;font-weight:500">{{ d.message }} Keep or change?</div>
+      {% if d.signal == "oiliness" %}<div style="font-size:12px;color:var(--muted);margin-top:4px">Shine can also come from moisturiser, sunscreen, sweat or a bright lamp.</div>{% endif %}
       <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px">
         <span style="font-size:13px;color:var(--muted)">To keep your answer, just carry on below.</span>
         {% if d.field %}
@@ -225,7 +226,17 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
           <button type="submit" class="btn-correct">Use what the photo shows</button>
         </form>
         {% else %}
-        <a href="{% url 'skin_form' %}"><button type="button" class="btn-correct">Change my answers</button></a>
+        {# Redness has no single answer to swap: keep every answer and the photo bands, mark a mild reaction. #}
+        <form method="POST" action="{% url 'skin_form' %}">
+          {% csrf_token %}
+          {% for key, values in request.POST.lists %}
+            {% if key != 'csrfmiddlewaretoken' and key != 'reaction' %}
+              {% for value in values %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
+            {% endif %}
+          {% endfor %}
+          <input type="hidden" name="reaction" value="slight">
+          <button type="submit" class="btn-correct">My skin does react a little</button>
+        </form>
         {% endif %}
       </div>
     </div>
