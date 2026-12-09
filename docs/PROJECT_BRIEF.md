@@ -103,6 +103,8 @@ So the live GitHub version gives **every real user a wrong analysis**. The free-
 
 **R-1 re-run (9 December 2026, Docker Compose, Postgres 16, Django 5.2.20, Python 3.10.16):** identical to the table above on every line: `check` OK, `makemigrations --check` no changes, the same 4 × W292, the same test ImportError, corpus 204/206 (C-003, F-099). The only difference: the Docker image ran Python 3.10.16 while CI uses 3.11 (O-4). The GitHub CI run for the R-2 push to `main` (`4807392`) failed at the flake8 step, as predicted.
 
+**Sprint 1 (9 December 2026):** `sprint-0/green-build` is merged to `main` (PR #1, `a5ed9f1`). Branch `sprint-1/skin-accuracy` is cut from it and pushed, **not merged**. It holds CI (Q4), E-1 … E-14 and SA-1 … SA-3. The Docker gate is green on every commit: flake8, `check`, `makemigrations --check`, 141 tests and a corpus of 258/258. New migrations: 0004 (content sync), 0005 and 0006 (`FaceMask.is_fallback`), 0007 (keyword content). See `docs/reports/sprint-1.md`.
+
 **After Sprint 0 (branch `sprint-0/green-build`, `f82a8e9`):**
 
 | Check | Docker (Python 3.11.18, Postgres 16) | Local CI simulation (`python:3.11` + `postgres:16` service, same steps as `ci.yml`) |
@@ -241,14 +243,16 @@ Media is served only while `DEBUG` is on.
 | `flaky` | no, seasonal, sometimes, yes_often | recommended |
 | `reaction` | fine, slight, redness, burning | recommended |
 | `experience` | none, basic, intermediate, advanced | recommended |
-| `sleep` | <5, 5-6, 6-7, 7-8 | recommended |
-| `age_group` | teen, adult_20_27, adult_28_35, adult_35_plus | recommended |
+| `sleep` | <5, 5-6, 6-7, 7-8 | **legacy only** (SA-3 removed it from the form; still scored when present) |
+| `age_group` | teen, adult_20_27, adult_28_35, adult_35_plus, unknown ("prefer not to say"; also any skipped or invalid value, E-8) | recommended |
+| `mark_tendency` | none, fades, lingers, unsure (anything else → unsure) | optional (SA-3) |
+| `pregnancy` | yes, no, prefer_not (anything else → "") | optional (E-3) |
 | `sun_exposure` | low_sun, medium_sun, high_sun | optional |
 | `concerns` (multi, max 3) | acne, pigmentation, dullness, dryness, excess_oil, sensitivity, dark_circles, comedones, aging, none | optional |
 | `plain_text_input` | free text | optional |
 | `skin_goals` (multi) | keys from `SkinGoal` | optional |
 
-Each missing recommended field adds 5 to `confidence_penalty` (kept for the corpus). **SA-2:** `confidence` is a score from 0 to 100. Each skipped recommended answer costs 10, and each contradiction costs 15, counted once per root cause. The levels are high (80 or more), moderate (60–79) and low (under 60). The score is shown on the confirm and result pages. A low score shows "Improve accuracy: add a face scan." as text only. `show_confidence_warning` is now `level != "high"`. The default `age_group` is `adult_25_35`, **which isn't a real option** (E-8).
+Each missing recommended field adds 5 to `confidence_penalty` (kept for the corpus). **SA-2:** `confidence` is a score from 0 to 100. Each skipped recommended answer costs 10, and each contradiction costs 15, counted once per root cause. The levels are high (80 or more), moderate (60–79) and low (under 60). The score is shown on the confirm and result pages. A low score shows "Improve accuracy: add a face scan." as text only. `show_confidence_warning` is now `level != "high"`. Since E-8, a missing or invalid `age_group` becomes `unknown`, which never unlocks the aging concern.
 
 ### 7.2 Pipeline
 
@@ -393,6 +397,8 @@ Every item lists **what**, **where**, **done when**. Items marked 🟨 need an o
 
 ### Phase 2: Engine correctness and safety (the "old bugs")
 
+> **Phase 2 + SA status (9 December 2026, Sprint 1):** E-1 … E-14 and SA-1 … SA-3 are all done on branch `sprint-1/skin-accuracy` (pushed, **not merged**), one commit per item. The corpus grew from 206 to 258 cases, all passing; there are 141 tests. Report: `docs/reports/sprint-1.md`. Open owner and clinical questions are listed at the end of that report. The dermatologist review sheet is `docs/review/engine_matrix.html` (SA-1).
+
 - **E-1: Content reaches existing databases.** Add a data migration that applies the September review to an existing DB: deactivate the 2 dropped conflict pairs, add `spf`, and update the changed texts and keywords. Also add `load_initial_data --update`, which updates existing rows by key, plus a dry-run summary. *Done when:* a pre-September DB and a fresh DB produce identical engine output.
 - **E-2 ✅ decided (D-2, 9 Dec 2026). Red-flag routing.** Wire the `red_flag` keywords. On a match, the result shows a clear "see a doctor" notice and the routine is limited to gentle basics (cleanser, moisturiser, SPF) with no actives. *Done when:* corpus cases cover each red-flag keyword family.
 - **E-3 ✅ decided (D-3, 9 Dec 2026). Pregnancy.** Add a questionnaire item (pregnant or breastfeeding: yes / no / prefer not to say). If yes, never recommend `pregnancy_safe=False` ingredients and use the next safe alternative. Show `caution` text next to each ingredient on the result page. Requires E-4. *Done when:* tests prove no unsafe ingredient appears for "yes" in either mode.
@@ -458,7 +464,7 @@ Every item lists **what**, **where**, **done when**. Items marked 🟨 need an o
 
 ### Items defined in `docs/MASTER_PLAN.md`
 
-- **SA-1 … SA-3:** skin accuracy: engine output matrix for the dermatologist, confidence score, question upgrades.
+- **SA-1 … SA-3 ✅ (Sprint 1):** skin accuracy: engine output matrix for the dermatologist (`export_engine_matrix`, output in `docs/review/`), confidence score (§7.1), question upgrades (RS-11, §7.1).
 - **FC-1 … FC-5:** camera check: in-browser capture, on-device measurements, optional AI read, fusion into the engine, validation.
 - **FA-1, FA-2, FA-9 … FA-12:** Fashion v1: scaffold, profile, Needs Planner, Suit Studio, shoes guide, fashion corpus. FA-3, FA-4 and FA-7 come after the soft launch.
 - **DR-1 … DR-5:** doctor profiles, booking, payment (manual, then bKash), consultation, entry points.
