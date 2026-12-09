@@ -42,9 +42,9 @@ from .logic import remove_unsafe_sentences, unsafe_word_pattern
 logger = logging.getLogger(__name__)
 
 
-def _pregnancy_goal_note(ingredients, unsafe_labels):
+def _pregnancy_goal_note(ingredients, unsafe_pattern):
     """E-3: say which Phase 3 ingredients were left out for pregnancy."""
-    skipped = [i for i in ingredients if i in unsafe_labels]
+    skipped = [i for i in ingredients if unsafe_pattern.search(i)]
     if not skipped:
         return ""
     return (f" During pregnancy or breastfeeding, skip {', '.join(skipped)}: we've left "
@@ -66,7 +66,8 @@ def build_goal_roadmap(selected_goals, top_concerns, conflict_detected, pregnant
     roadmap = []
 
     ingredient_db = get_ingredient_db() if pregnant else {}
-    unsafe_labels = {row["label"] for row in ingredient_db.values() if not row.get("pregnancy_safe", True)}
+    # Follow-up 1: match by word pattern (DB labels plus the code floor), so a
+    # deactivated or edited Ingredient row can't let an unsafe goal ingredient through.
     unsafe_pattern = unsafe_word_pattern(ingredient_db) if pregnant else None
 
     for goal_key in selected_goals:
@@ -138,9 +139,9 @@ def build_goal_roadmap(selected_goals, top_concerns, conflict_detected, pregnant
             "is_blocked":          is_blocked,
             "blocking_reason":     blocking_reason,
             "roadmap_text":        (remove_unsafe_sentences(goal["roadmap_text"], unsafe_pattern) if pregnant else goal["roadmap_text"])
-            + _pregnancy_goal_note(goal["phase3_ingredients"], unsafe_labels),
+            + (_pregnancy_goal_note(goal["phase3_ingredients"], unsafe_pattern) if pregnant else ""),
             # E-3 (D-3): "yes" to pregnancy drops pregnancy-unsafe Phase 3 ingredients.
-            "phase3_ingredients":  [i for i in goal["phase3_ingredients"] if i not in unsafe_labels],
+            "phase3_ingredients":  [i for i in goal["phase3_ingredients"] if not (pregnant and unsafe_pattern.search(i))],
             "already_helping":     already_helping,
         }
 

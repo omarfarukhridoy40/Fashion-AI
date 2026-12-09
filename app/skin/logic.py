@@ -967,6 +967,19 @@ PREGNANCY_NEXT_GOAL = (
 # Other names for the unsafe ingredients that the copy uses (healthcare/django review, E-3).
 PREGNANCY_UNSAFE_ALIASES = {"bha", "retinoid", "retinoids", "retinal", "hydroquinone"}
 
+# Follow-up 1: a code floor so the filter never fails open. A deactivated or
+# edited Ingredient row (is_active=False, or pregnancy_safe flipped to True)
+# must not let these back in for pregnancy=yes. The DB can add keys, never remove these.
+PREGNANCY_UNSAFE_FLOOR = frozenset({"retinol", "salicylic_acid", "alpha_arbutin", "tranexamic_acid"})
+PREGNANCY_UNSAFE_FLOOR_WORDS = frozenset({
+    "retinol", "retinoid", "retinoids", "retinyl", "retinaldehyde", "tretinoin", "adapalene", "tazarotene",
+    "salicylic", "arbutin", "tranexamic",
+})
+# Readable names for floor keys whose Ingredient row is missing or inactive.
+PREGNANCY_FLOOR_NAMES = {
+    "retinol": "Retinol", "salicylic_acid": "Salicylic Acid", "alpha_arbutin": "Alpha Arbutin", "tranexamic_acid": "Tranexamic Acid",
+}
+
 
 def unsafe_word_pattern(ingredient_db=None):
     """
@@ -976,7 +989,7 @@ def unsafe_word_pattern(ingredient_db=None):
     """
     ingredient_db = get_ingredient_db() if ingredient_db is None else ingredient_db
     generic = {"acid", "alpha"}
-    words = set(PREGNANCY_UNSAFE_ALIASES)
+    words = set(PREGNANCY_UNSAFE_ALIASES) | PREGNANCY_UNSAFE_FLOOR_WORDS
     for key in pregnancy_unsafe_keys():
         label = ingredient_db.get(key, {}).get("label", key.replace("_", " "))
         words |= {w.lower() for w in label.split() if w.isalpha() and w.lower() not in generic}
@@ -990,8 +1003,11 @@ def remove_unsafe_sentences(text, pattern):
 
 
 def pregnancy_unsafe_keys():
-    """Ingredient keys marked pregnancy_safe=False in the Ingredient table."""
-    return {key for key, row in get_ingredient_db().items() if not row.get("pregnancy_safe", True)}
+    """
+    Pregnancy-unsafe ingredient keys: the code floor (PREGNANCY_UNSAFE_FLOOR)
+    plus every active Ingredient row marked pregnancy_safe=False.
+    """
+    return set(PREGNANCY_UNSAFE_FLOOR) | {key for key, row in get_ingredient_db().items() if not row.get("pregnancy_safe", True)}
 
 
 def _pregnancy_alternative(key, ingredient_db, unsafe, phase_number=None):
@@ -1060,8 +1076,8 @@ def make_recommendation_pregnancy_safe(recommendation):
         rec["night"] = _make_steps_pregnancy_safe(recommendation["night"], ingredient_db, unsafe, removed, pattern)
         rec["morning_keys"], rec["night_keys"] = _step_keys(rec["morning"]), _step_keys(rec["night"])
         rec["ingredient_keys"] = _unique(rec["morning_keys"] + rec["night_keys"])
-        unsafe_labels = {ingredient_db[k]["label"] for k in unsafe if k in ingredient_db}
-        used = [i for i in recommendation.get("ingredients_used", []) if i["label"] not in unsafe_labels]
+        # Follow-up 1: match by word pattern, not DB labels, so an inactive row can't keep an unsafe entry.
+        used = [i for i in recommendation.get("ingredients_used", []) if not pattern.search(i["label"])]
         used_labels = {i["label"] for i in used}
         for key in rec["ingredient_keys"]:
             row = ingredient_db.get(key)
@@ -1072,7 +1088,8 @@ def make_recommendation_pregnancy_safe(recommendation):
     # Notes that name an unsafe ingredient (e.g. the retinol/BHA pairing note) no longer apply.
     rec["notes"] = [n for n in recommendation.get("notes", []) if not pattern.search(n)]
     if removed:
-        names = _unique([ingredient_db[k]["label"] if k in ingredient_db else k for k in removed])
+        names = _unique([ingredient_db[k]["label"] if k in ingredient_db else PREGNANCY_FLOOR_NAMES.get(k, k.replace("_", " "))
+                         for k in removed])
         rec["notes"].append(PREGNANCY_NOTE.format(removed=", ".join(names)))
     return rec
 
