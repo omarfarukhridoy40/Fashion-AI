@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 19:30+0000\n"
+"POT-Creation-Date: 2026-12-09 19:40+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -572,6 +572,39 @@ msgstr "কত কাপড় কিনবেন (১৫০ সেমি বহ
 
 msgid "Blank lines: please measure at the shop."
 msgstr "খালি ঘর: দোকানে মাপ নিন।"
+
+msgid "brown"
+msgstr "বাদামি"
+
+msgid "navy"
+msgstr "নেভি"
+
+msgid "white"
+msgstr "সাদা"
+
+msgid "grey"
+msgstr "ধূসর"
+
+msgid "beige"
+msgstr "বেইজ"
+
+msgid "gold"
+msgstr "সোনালি"
+
+msgid "silver"
+msgstr "রুপালি"
+
+msgid "nude"
+msgstr "ন্যুড"
+
+msgid "Formal"
+msgstr "ফরমাল"
+
+msgid "Casual"
+msgstr "ক্যাজুয়াল"
+
+msgid "All"
+msgstr "সব"
 
 msgid "Your style profile"
 msgstr "আপনার স্টাইল প্রোফাইল"
@@ -2830,6 +2863,58 @@ msgstr ""
 
 msgid "Edit my profile"
 msgstr "প্রোফাইল বদলান"
+
+msgid "✦ Shoes guide"
+msgstr "✦ জুতার গাইড"
+
+msgid "The right <em>shoes</em> for every outfit"
+msgstr "প্রতিটি পোশাকের জন্য ঠিক <em>জুতা</em>"
+
+msgid ""
+"Which shoes go with what, formal and casual, with a fair price range for "
+"your budget."
+msgstr ""
+"কোন জুতা কিসের সাথে মানায়, ফরমাল আর ক্যাজুয়াল, আপনার বাজেটে ন্যায্য দামের "
+"সীমাসহ।"
+
+#, python-format
+msgid ""
+"Tip: <a href=\"%(profile_url)s\">build your style profile</a> and we will "
+"use your clothes, budget and skin tone."
+msgstr ""
+"টিপস: <a href=\"%(profile_url)s\">আপনার স্টাইল প্রোফাইল বানান</a>, আমরা "
+"আপনার পোশাক, বাজেট আর গায়ের রং কাজে লাগাব।"
+
+msgid "Clothes"
+msgstr "পোশাক"
+
+msgid "Show"
+msgstr "দেখান"
+
+msgid "Update"
+msgstr "হালনাগাদ করুন"
+
+#, python-format
+msgid "Buy these first (%(budget)s)"
+msgstr "আগে এগুলো কিনুন (%(budget)s)"
+
+msgid "What to wear with what"
+msgstr "কীসের সাথে কী পরবেন"
+
+msgid "not for rain days"
+msgstr "বৃষ্টির দিনের জন্য নয়"
+
+msgid "Colours:"
+msgstr "রং:"
+
+msgid "Avoid:"
+msgstr "এড়িয়ে চলুন:"
+
+msgid "Nothing to show for these choices."
+msgstr "এই পছন্দগুলোর জন্য দেখানোর কিছু নেই।"
+
+msgid "Good habits"
+msgstr "ভালো অভ্যাস"
 
 msgid "✦ Suit Studio"
 msgstr "✦ স্যুট স্টুডিও"

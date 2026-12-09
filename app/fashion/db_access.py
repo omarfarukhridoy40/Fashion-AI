@@ -6,7 +6,7 @@ version (ARC-1), so a content save in any worker makes every cache stale.
 from skin.content_cache import content_get, content_set, versioned_key
 
 from . import suit
-from .models import CapsuleItem, Palette, ShapeAdvice, Shop, SuitColour, SuitFabric, SuitOption, SuitRule, TailorMeasurement
+from .models import CapsuleItem, Palette, ShapeAdvice, ShoeFirstBuy, ShoePairing, ShoeRule, ShoeType, Shop, SuitColour, SuitFabric, SuitOption, SuitRule, TailorMeasurement
 
 
 def get_palettes():
@@ -92,6 +92,32 @@ def get_suit_content():
         "rules": rules,
         "measurements": [{"key": row.key, "garment": row.garment, "label": row.label, "label_bn": row.label_bn, "how_to": row.how_to,
                           "how_to_bn": row.how_to_bn} for row in TailorMeasurement.objects.all()],
+    }
+    content_set(key, result)
+    return result
+
+
+def get_shoe_content():
+    """FA-11: {types: [row with budget/mid/premium as [min, max]], pairings: [row], rules: [row], first_buys: [row]}."""
+    key = versioned_key("fashion_shoe_content")
+    cached = content_get(key)
+    if cached is not None:
+        return cached
+    result = {
+        "types": [{
+            "key": row.key, "label": row.label, "label_bn": row.label_bn, "gender": row.gender, "formality": row.formality,
+            "monsoon_ok": row.monsoon_ok, "life_years": row.life_years, "budget": [row.budget_min, row.budget_max],
+            "mid": [row.mid_min, row.mid_max], "premium": [row.premium_min, row.premium_max], "search": row.search_terms,
+            "note": row.note, "note_bn": row.note_bn,
+        } for row in ShoeType.objects.all()],
+        "pairings": [{
+            "key": row.key, "label": row.label, "label_bn": row.label_bn, "gender": row.gender, "kind": row.kind, "shoes": row.shoes,
+            "colours": row.colours, "avoid_shoes": row.avoid_shoes, "avoid_colours": row.avoid_colours,
+            "note": row.note, "note_bn": row.note_bn,
+        } for row in ShoePairing.objects.all()],
+        "rules": [{"key": row.key, "applies": row.applies, "text": row.text, "text_bn": row.text_bn} for row in ShoeRule.objects.all()],
+        "first_buys": [{"tier": row.tier, "gender": row.gender, "shoes": row.shoes, "why": row.why, "why_bn": row.why_bn}
+                       for row in ShoeFirstBuy.objects.all()],
     }
     content_set(key, result)
     return result

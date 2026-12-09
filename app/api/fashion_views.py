@@ -13,7 +13,7 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from fashion import labels, logic, services, suit, suit_services
+from fashion import labels, logic, services, shoe_services, shoes, suit, suit_services
 from fashion.forms import FashionProfileForm
 from fashion.models import FashionProfile, SuitDesign
 from fashion.sections import sections
@@ -178,3 +178,26 @@ class FashionSuitSheetView(APIView):
         if design is None:
             return Response({"detail": _("No suit design yet.")}, status=status.HTTP_404_NOT_FOUND)
         return Response(suit_services.design_payload(design))
+
+
+SHOES_RESPONSE = inline_serializer("FashionShoesGuide", {
+    "gender": serializers.CharField(), "budget": serializers.CharField(), "season": serializers.CharField(), "kind": serializers.CharField(),
+    "outfits": serializers.ListField(child=serializers.DictField()), "first_buys": serializers.DictField(),
+    "rules": serializers.ListField(child=serializers.CharField()),
+})
+
+
+class FashionShoesView(APIView):
+    """FA-11: the shoes guide. Defaults come from the style profile (optional); query parameters override them."""
+
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(parameters=[
+        OpenApiParameter("gender", str, enum=list(shoe_services.GENDERS), required=False),
+        OpenApiParameter("budget", str, enum=list(logic.BUDGETS), required=False),
+        OpenApiParameter("season", str, enum=list(logic.SEASONS), required=False, description="Default: the current season in Dhaka."),
+        OpenApiParameter("kind", str, enum=list(shoes.KINDS), required=False, description="Default: formal and casual."),
+    ], responses={200: SHOES_RESPONSE})
+    def get(self, request):
+        profile = FashionProfile.objects.filter(user=request.user).first()
+        return Response(shoe_services.guide(profile, shoe_services.options(profile, request.query_params)))

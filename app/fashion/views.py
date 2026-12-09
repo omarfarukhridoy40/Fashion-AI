@@ -2,7 +2,7 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 from django.urls import reverse
 
-from . import labels, logic, services, suit_services
+from . import labels, logic, services, shoe_services, shoes, suit_services
 from .forms import FashionProfileForm
 from .models import FashionProfile, SuitDesign
 from .sections import sections
@@ -48,6 +48,22 @@ def fashion_planner(request):
     context.update(seasons=[{"key": key, "label": labels.SEASON[key]} for key in logic.SEASONS], errors=errors,
                    max_owned=logic.MAX_OWNED)
     return render(request, "fashion/planner.html", context, status=400 if errors else 200)
+
+
+@login_required
+def fashion_shoes(request):
+    """FA-11: which shoes go with what, formal and casual, for the user's budget. The style profile is optional."""
+    profile = FashionProfile.objects.filter(user=request.user).first()
+    chosen = shoe_services.options(profile, request.GET)
+    context = shoe_services.guide(profile, chosen)
+    context.update(
+        has_profile=profile is not None,
+        genders=[(key, labels.GENDER[key]) for key in shoe_services.GENDERS],
+        budgets=[(key, labels.BUDGET[key]) for key in logic.BUDGETS],
+        seasons=[(key, labels.SEASON[key]) for key in logic.SEASONS],
+        kinds=[("", labels.SHOE_ALL)] + [(key, labels.SHOE_KIND[key]) for key in shoes.KINDS],
+    )
+    return render(request, "fashion/shoes.html", context)
 
 
 @login_required

@@ -113,3 +113,11 @@ SHEET_REMEASURE = _("Tailor: please re-measure. These are home measurements.")
 SHEET_SHOES = _("Shoes and belt (belt colour = shoe colour)")
 SHEET_BUY = _("Cloth to buy (150 cm wide)")
 SHEET_BLANK = _("Blank lines: please measure at the shop.")
+
+# FA-11.
+SHOE_COLOUR.update({
+    "brown": _("brown"), "navy": _("navy"), "white": _("white"), "grey": _("grey"), "beige": _("beige"), "gold": _("gold"),
+    "silver": _("silver"), "nude": _("nude"),
+})
+SHOE_KIND = {"formal": _("Formal"), "casual": _("Casual")}
+SHOE_ALL = _("All")

@@ -17,7 +17,7 @@ SECTIONS = (
     {"key": "suit", "url_name": "fashion_suit", "api": "api_fashion_suit",
      "title": _("Suit Studio"),
      "text": _("Design a suit for your shape, skin tone and budget, then print a sheet for your tailor.")},
-    {"key": "shoes", "url_name": None, "api": None,
+    {"key": "shoes", "url_name": "fashion_shoes", "api": "api_fashion_shoes",
      "title": _("Shoes guide"),
      "text": _("Which shoes go with what, formal and casual, for your budget.")},
 )

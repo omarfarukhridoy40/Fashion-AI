@@ -278,3 +278,84 @@ class SuitDesign(models.Model):
 
     def choices(self):
         return {group: getattr(self, group) for group in suit.GROUPS + ("colour", "fabric", "occasion")}
+
+
+# FA-11 shoes guide content (RS-4e §6). Loaded by data migration 0011 and load_fashion_data.
+GENDER_ROW = [("men", "Men"), ("women", "Women"), ("any", "Any")]
+
+
+class ShoeType(models.Model):
+    key = models.SlugField(max_length=30, unique=True)
+    position = models.PositiveSmallIntegerField(default=0)
+    label = models.CharField(max_length=80)
+    label_bn = models.CharField(max_length=120, blank=True)
+    gender = models.CharField(max_length=6, choices=GENDER_ROW)
+    formality = models.PositiveSmallIntegerField(help_text="1 (most casual) to 5 (most formal)")
+    monsoon_ok = models.BooleanField(default=False)
+    life_years = models.FloatField()
+    budget_min = models.PositiveIntegerField()
+    budget_max = models.PositiveIntegerField()
+    mid_min = models.PositiveIntegerField()
+    mid_max = models.PositiveIntegerField()
+    premium_min = models.PositiveIntegerField()
+    premium_max = models.PositiveIntegerField()
+    search_terms = models.CharField(max_length=80)
+    note = models.CharField(max_length=200, blank=True)
+    note_bn = models.CharField(max_length=300, blank=True)
+
+    class Meta:
+        ordering = ["position"]
+
+    def __str__(self):
+        return self.key
+
+
+class ShoePairing(models.Model):
+    key = models.SlugField(max_length=30, unique=True)
+    position = models.PositiveSmallIntegerField(default=0)
+    label = models.CharField(max_length=80)
+    label_bn = models.CharField(max_length=120, blank=True)
+    gender = models.CharField(max_length=6, choices=GENDER_ROW)
+    kind = models.CharField(max_length=6, choices=[("formal", "Formal"), ("casual", "Casual")])
+    shoes = models.JSONField(default=list, help_text="ShoeType keys, best first")
+    colours = models.JSONField(default=list)
+    avoid_shoes = models.JSONField(default=list)
+    avoid_colours = models.JSONField(default=list)
+    note = models.CharField(max_length=200, blank=True)
+    note_bn = models.CharField(max_length=300, blank=True)
+
+    class Meta:
+        ordering = ["position"]
+
+    def __str__(self):
+        return self.key
+
+
+class ShoeRule(models.Model):
+    key = models.SlugField(max_length=30, unique=True)
+    position = models.PositiveSmallIntegerField(default=0)
+    applies = models.CharField(max_length=6, choices=GENDER_ROW)
+    text = models.CharField(max_length=200)
+    text_bn = models.CharField(max_length=300, blank=True)
+
+    class Meta:
+        ordering = ["position"]
+
+    def __str__(self):
+        return self.key
+
+
+class ShoeFirstBuy(models.Model):
+    tier = models.CharField(max_length=8, choices=[(key, key) for key in logic.BUDGETS])
+    gender = models.CharField(max_length=6, choices=GENDER_ROW[:2])
+    position = models.PositiveSmallIntegerField(default=0)
+    shoes = models.JSONField(default=list)
+    why = models.CharField(max_length=200)
+    why_bn = models.CharField(max_length=300, blank=True)
+
+    class Meta:
+        ordering = ["position"]
+        constraints = [models.UniqueConstraint(fields=["tier", "gender"], name="fashion_shoefirstbuy_tier_gender")]
+
+    def __str__(self):
+        return f"{self.tier}:{self.gender}"

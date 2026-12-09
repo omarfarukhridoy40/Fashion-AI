@@ -1,7 +1,8 @@
 from django.apps import AppConfig
 
 # ARC-1: content models db_access caches; a save or delete bumps the shared content version.
-CONTENT_MODELS = ("Palette", "PaletteColour", "ShapeAdvice", "CapsuleItem", "Shop", "SuitOption", "SuitColour", "SuitFabric", "SuitRule", "TailorMeasurement")
+CONTENT_MODELS = ("Palette", "PaletteColour", "ShapeAdvice", "CapsuleItem", "Shop", "SuitOption", "SuitColour", "SuitFabric", "SuitRule", "TailorMeasurement",
+                  "ShoeType", "ShoePairing", "ShoeRule", "ShoeFirstBuy")
 
 
 class FashionConfig(AppConfig):

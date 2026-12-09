@@ -74,3 +74,30 @@ def load_suit_content(get_model, content):
     SuitRule.objects.bulk_create([SuitRule(position=index, **row) for index, row in enumerate(content.SUIT_RULES)])
     TailorMeasurement.objects.bulk_create([TailorMeasurement(position=index, **row) for index, row in enumerate(content.TAILOR_MEASUREMENTS)])
     _bump()
+
+
+SHOE_MODELS = ("ShoeType", "ShoePairing", "ShoeRule", "ShoeFirstBuy")
+
+
+def _shoe_type(row):
+    return dict(key=row["key"], label=row["label"], label_bn=row["label_bn"], gender=row["gender"], formality=row["formality"],
+                monsoon_ok=row["monsoon_ok"], life_years=row["life_years"], budget_min=row["budget"][0], budget_max=row["budget"][1],
+                mid_min=row["mid"][0], mid_max=row["mid"][1], premium_min=row["premium"][0], premium_max=row["premium"][1],
+                search_terms=row["search"], note=row["note"], note_bn=row["note_bn"])
+
+
+def load_shoe_content(get_model, content):
+    """FA-11: replace the shoes guide content, and apply the RS-4e shop corrections."""
+    ShoeType, ShoePairing, ShoeRule, ShoeFirstBuy = (get_model(name) for name in SHOE_MODELS)
+    for model in (ShoeType, ShoePairing, ShoeRule, ShoeFirstBuy):
+        model.objects.all().delete()
+    ShoeType.objects.bulk_create([ShoeType(position=index, **_shoe_type(row)) for index, row in enumerate(content.SHOE_TYPES)])
+    ShoePairing.objects.bulk_create([ShoePairing(position=index, **row) for index, row in enumerate(content.SHOE_PAIRINGS)])
+    ShoeRule.objects.bulk_create([ShoeRule(position=index, **row) for index, row in enumerate(content.SHOE_RULES)])
+    ShoeFirstBuy.objects.bulk_create([ShoeFirstBuy(position=index, **row) for index, row in enumerate(content.SHOE_FIRST_BUYS)])
+    Shop = get_model("Shop")
+    for key, changes in content.SHOP_UPDATES.items():
+        if changes.get("verified") is False:
+            changes = dict(changes, last_checked=None)
+        Shop.objects.filter(key=key).update(**changes)
+    _bump()

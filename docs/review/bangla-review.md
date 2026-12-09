@@ -704,6 +704,31 @@ inside sentences. Missing or empty Bangla always falls back to English.
 | 687 |  | about ৳%(low)s to ৳%(high)s | আনুমানিক ৳%(low)s থেকে ৳%(high)s | |
 | 688 |  | cm | সেমি | |
 | 689 |  | inch | ইঞ্চি | |
+| 690 |  | navy | নেভি | |
+| 691 |  | white | সাদা | |
+| 692 |  | grey | ধূসর | |
+| 693 |  | beige | বেইজ | |
+| 694 |  | gold | সোনালি | |
+| 695 |  | silver | রুপালি | |
+| 696 |  | nude | ন্যুড | |
+| 697 |  | Casual | ক্যাজুয়াল | |
+| 698 |  | All | সব | |
+| 699 |  | The right <em>shoes</em> for every outfit | প্রতিটি পোশাকের জন্য ঠিক <em>জুতা</em> | |
+| 700 |  | Show | দেখান | |
+| 701 |  | Update | হালনাগাদ করুন | |
+| 702 |  | Buy these first (%(budget)s) | আগে এগুলো কিনুন (%(budget)s) | |
+| 703 |  | What to wear with what | কীসের সাথে কী পরবেন | |
+| 704 |  | not for rain days | বৃষ্টির দিনের জন্য নয় | |
+| 705 |  | Avoid: | এড়িয়ে চলুন: | |
+| 706 |  | Nothing to show for these choices. | এই পছন্দগুলোর জন্য দেখানোর কিছু নেই। | |
+| 707 |  | Good habits | ভালো অভ্যাস | |
+| 708 |  | brown | বাদামি | |
+| 709 |  | Formal | ফরমাল | |
+| 710 |  | ✦ Shoes guide | ✦ জুতার গাইড | |
+| 711 |  | Which shoes go with what, formal and casual, with a fair price range for your budget. | কোন জুতা কিসের সাথে মানায়, ফরমাল আর ক্যাজুয়াল, আপনার বাজেটে ন্যায্য দামের সীমাসহ। | |
+| 712 |  | Tip: <a href="%(profile_url)s">build your style profile</a> and we will use your clothes, budget and skin tone. | টিপস: <a href="%(profile_url)s">আপনার স্টাইল প্রোফাইল বানান</a>, আমরা আপনার পোশাক, বাজেট আর গায়ের রং কাজে লাগাব। | |
+| 713 |  | Clothes | পোশাক | |
+| 714 |  | Colours: | রং: | |
 
 ## Skin result text: engine sentences and database content (I18N-2)
 
@@ -1403,212 +1428,305 @@ Rows marked **CHECK** had no settled Bangla word; the note says why.
 | 188 |  | tailor_measurements | From the base of the neck at the side, over the chest, to just below the trouser waistband. | গলার গোড়ার পাশ থেকে বুকের উপর দিয়ে প্যান্টের কোমরবন্ধের একটু নিচ পর্যন্ত। |  | |
 | 189 |  | tailor_measurements | Waistcoat back length | ওয়েস্টকোটের পেছনের লম্বা |  | |
 | 190 |  | tailor_measurements | From the base of the back of the neck straight down to the trouser waistband. | ঘাড়ের পেছনের গোড়া থেকে সোজা নিচে প্যান্টের কোমরবন্ধ পর্যন্ত। |  | |
-| 191 |  | palettes | Pair one mid-tone colour with a darker neutral instead of wearing two very pale colours together. | দুটো খুব হালকা রং একসঙ্গে না পরে একটি মাঝারি শেডের রঙের সঙ্গে একটি গাঢ় নিউট্রাল রং মেলান। |  | |
-| 192 |  | palettes | coral | কোরাল |  | |
-| 193 |  | palettes | terracotta | টেরাকোটা |  | |
-| 194 |  | palettes | rust | রাস্ট |  | |
-| 195 |  | palettes | mustard | মাস্টার্ড |  | |
-| 196 |  | palettes | olive green | অলিভ গ্রিন |  | |
-| 197 |  | palettes | warm teal | উষ্ণ টিল |  | |
-| 198 |  | palettes | tomato red | টমেটো লাল |  | |
-| 199 |  | palettes | turquoise | টার্কোয়াইজ |  | |
-| 200 |  | palettes | cream | ক্রিম |  | |
-| 201 |  | palettes | camel | ক্যামেল |  | |
-| 202 |  | palettes | chocolate | চকলেট |  | |
-| 203 |  | palettes | navy | নেভি |  | |
-| 204 |  | palettes | beige | বেইজ |  | |
-| 205 |  | palettes | peach nude | পিচ ন্যুড |  | |
-| 206 | CHECK | palettes | icy blue | বরফ-নীল | Icy: written as ice-blue. | |
-| 207 |  | palettes | neon yellow | নিয়ন হলুদ |  | |
-| 208 |  | palettes | Medium contrast works best: a clear colour with a soft neutral. | মাঝারি কনট্রাস্ট সবচেয়ে ভালো মানায়: একটি স্পষ্ট রঙের সঙ্গে একটি নরম নিউট্রাল। |  | |
-| 209 |  | palettes | teal | টিল |  | |
-| 210 |  | palettes | jade | জেড সবুজ |  | |
-| 211 |  | palettes | rose pink | রোজ পিংক |  | |
-| 212 |  | palettes | cornflower blue | কর্নফ্লাওয়ার নীল |  | |
-| 213 | CHECK | palettes | soft red | কোমল লাল | Soft red: literal. | |
-| 214 |  | palettes | plum | প্লাম |  | |
-| 215 |  | palettes | sage green | সেজ সবুজ |  | |
-| 216 |  | palettes | periwinkle | পেরিউইঙ্কল |  | |
-| 217 |  | palettes | off-white | অফ-হোয়াইট |  | |
-| 218 | CHECK | palettes | taupe | টোপ (ধূসর-বাদামি) | Taupe: transliterated with a gloss (grey-brown). | |
-| 219 |  | palettes | mid grey | মাঝারি ধূসর |  | |
-| 220 |  | palettes | pale yellow | ফিকে হলুদ |  | |
-| 221 |  | palettes | pale pink | ফিকে গোলাপি |  | |
-| 222 |  | palettes | neon orange | নিয়ন কমলা |  | |
-| 223 |  | palettes | Blue-based colours with white or charcoal give a clean medium-to-high contrast. | নীলঘেঁষা রঙের সঙ্গে সাদা বা চারকোল পরলে পরিচ্ছন্ন, মাঝারি থেকে বেশি কনট্রাস্ট আসে। |  | |
-| 224 |  | palettes | sapphire | স্যাফায়ার নীল |  | |
-| 225 |  | palettes | emerald | এমারেল্ড সবুজ |  | |
-| 226 |  | palettes | raspberry | র‍্যাস্পবেরি |  | |
-| 227 |  | palettes | lavender | ল্যাভেন্ডার |  | |
-| 228 |  | palettes | fuchsia | ফুশিয়া |  | |
-| 229 |  | palettes | cobalt | কোবাল্ট নীল |  | |
-| 230 |  | palettes | true red | খাঁটি লাল |  | |
-| 231 |  | palettes | pure white | ধবধবে সাদা |  | |
-| 232 |  | palettes | charcoal | চারকোল |  | |
-| 233 | CHECK | palettes | cool grey | নীলচে ধূসর | Cool grey: written as bluish grey. | |
-| 234 |  | palettes | orange | কমলা |  | |
-| 235 |  | palettes | neon green | নিয়ন সবুজ |  | |
-| 236 |  | palettes | Keep camel and beige away from the face; put a stronger colour near the face instead. | ক্যামেল আর বেইজ মুখের কাছ থেকে দূরে রাখুন; মুখের কাছে বরং একটু জোরালো রং রাখুন। |  | |
-| 237 |  | palettes | burnt orange | বার্ন্ট অরেঞ্জ |  | |
-| 238 | CHECK | palettes | marigold | গাঁদা হলুদ | Marigold: written as marigold yellow. | |
-| 239 |  | palettes | bottle green | বোতল সবুজ |  | |
-| 240 |  | palettes | chilli red | মরিচ লাল |  | |
-| 241 |  | palettes | ivory | আইভরি |  | |
-| 242 | CHECK | palettes | olive drab | ম্যাটমেটে অলিভ | Olive drab: written as matte olive. | |
-| 243 |  | palettes | lemon yellow | লেবু হলুদ |  | |
-| 244 |  | palettes | baby pink | বেবি পিংক |  | |
-| 245 |  | palettes | Medium contrast: a clear colour on top with a darker neutral below. | মাঝারি কনট্রাস্ট: ওপরে একটি স্পষ্ট রং, নিচে একটি গাঢ় নিউট্রাল। |  | |
-| 246 |  | palettes | coral red | কোরাল লাল |  | |
-| 247 |  | palettes | royal blue | রয়্যাল ব্লু |  | |
-| 248 |  | palettes | berry | বেরি |  | |
-| 249 | CHECK | palettes | aubergine | অবার্জিন (গাঢ় বেগুনি) | Aubergine: no common Bangla colour word; transliterated with a gloss. | |
-| 250 |  | palettes | khaki | খাকি |  | |
-| 251 |  | palettes | pastel yellow | প্যাস্টেল হলুদ |  | |
-| 252 |  | palettes | Jewel tones with white or charcoal give enough contrast without looking harsh. | জুয়েল টোন রঙের সঙ্গে সাদা বা চারকোল যথেষ্ট কনট্রাস্ট দেয়, অথচ চোখে কড়া লাগে না। |  | |
-| 253 |  | palettes | magenta | ম্যাজেন্টা |  | |
-| 254 |  | palettes | amethyst | অ্যামেথিস্ট বেগুনি |  | |
-| 255 |  | palettes | ruby | রুবি লাল |  | |
-| 256 |  | palettes | pine green | পাইন সবুজ |  | |
-| 257 |  | palettes | Saturated warm colours stand out well; keep skin-like tans and camels below the waist. | গাঢ়, উষ্ণ রংগুলো ভালোভাবে ফুটে ওঠে; ত্বকের রঙের কাছাকাছি ট্যান আর ক্যামেল কোমরের নিচে রাখুন। |  | |
-| 258 |  | palettes | saffron | জাফরানি |  | |
-| 259 |  | palettes | maroon | মেরুন |  | |
-| 260 | CHECK | palettes | peacock blue | ময়ূরকণ্ঠী নীল | Peacock blue: traditional name used. | |
-| 261 |  | palettes | tan | ট্যান |  | |
-| 262 |  | palettes | muddy brown | কাদাটে বাদামি |  | |
-| 263 |  | palettes | Medium-to-high contrast suits you: one rich colour with a crisp light or dark neutral. | মাঝারি থেকে বেশি কনট্রাস্ট আপনাকে মানায়: একটি গাঢ় রঙের সঙ্গে ঝকঝকে হালকা বা গাঢ় নিউট্রাল। |  | |
-| 264 |  | palettes | purple | বেগুনি |  | |
-| 265 |  | palettes | dark brown | গাঢ় বাদামি |  | |
-| 266 |  | palettes | Rich blue-based colours against white or charcoal give clear contrast. | সাদা বা চারকোলের পাশে গাঢ় নীলঘেঁষা রং স্পষ্ট কনট্রাস্ট দেয়। |  | |
-| 267 | CHECK | palettes | royal purple | রয়্যাল পার্পল | Royal purple: transliterated. | |
-| 268 |  | palettes | Bright warm colours and ivory give strong, flattering contrast; keep mid browns away from the face. | উজ্জ্বল উষ্ণ রং আর আইভরি জোরালো, মানানসই কনট্রাস্ট দেয়; মাঝারি বাদামি রং মুখের কাছ থেকে দূরে রাখুন। |  | |
-| 269 |  | palettes | cream yellow | ক্রিম হলুদ |  | |
-| 270 |  | palettes | mid brown | মাঝারি বাদামি |  | |
-| 271 |  | palettes | copper | তামাটে |  | |
-| 272 | CHECK | palettes | dull khaki | ম্যাটমেটে খাকি | Dull khaki: written as matte khaki. | |
-| 273 |  | palettes | High contrast works: pair a bright colour with white or a dark neutral. | বেশি কনট্রাস্ট ভালো মানায়: একটি উজ্জ্বল রঙের সঙ্গে সাদা বা গাঢ় নিউট্রাল মেলান। |  | |
-| 274 |  | palettes | white | সাদা |  | |
-| 275 |  | palettes | stone grey | পাথুরে ধূসর |  | |
-| 276 |  | palettes | dusty beige | ডাস্টি বেইজ |  | |
-| 277 |  | palettes | Bright blue-based colours and crisp white give high contrast; keep warm browns minimal. | উজ্জ্বল নীলঘেঁষা রং আর ঝকঝকে সাদা বেশি কনট্রাস্ট দেয়; উষ্ণ বাদামি রং কম রাখুন। |  | |
-| 278 | CHECK | palettes | icy pink | বরফ-গোলাপি | Icy: written as ice-pink. | |
-| 279 |  | palettes | High contrast suits you: bright warm colours and ivory stand out beautifully. | বেশি কনট্রাস্ট আপনাকে মানায়: উজ্জ্বল উষ্ণ রং আর আইভরি দারুণভাবে ফুটে ওঠে। |  | |
-| 280 | CHECK | palettes | kelly green | কেলি সবুজ | Kelly green: transliterated. | |
-| 281 |  | palettes | gold yellow | সোনালি হলুদ |  | |
-| 282 |  | palettes | deep chocolate | গাঢ় চকলেট |  | |
-| 283 |  | palettes | Lean into high contrast: bright colours, clear pastels and white all stand out well. | বেশি কনট্রাস্টের দিকে ঝুঁকুন: উজ্জ্বল রং, স্পষ্ট প্যাস্টেল আর সাদা, সবই ভালোভাবে ফুটে ওঠে। |  | |
-| 284 |  | palettes | light grey | হালকা ধূসর |  | |
-| 285 |  | palettes | black head to toe | আপাদমস্তক কালো |  | |
-| 286 |  | palettes | High contrast: jewel tones, icy pastels and crisp white sit very well on you. | বেশি কনট্রাস্ট: জুয়েল টোন, বরফ-হালকা প্যাস্টেল আর ঝকঝকে সাদা আপনাকে খুব ভালো মানায়। |  | |
-| 287 |  | palettes | orchid | অর্কিড |  | |
-| 288 |  | shape_advice | Choose tops that follow the waist, such as wrap or darted styles, rather than boxy cuts that hide it. | কোমর ঢেকে দেয় এমন বক্সি কাটের বদলে কোমরের গড়ন বোঝা যায় এমন টপ বেছে নিন, যেমন র‍্যাপ বা ডার্ট দেওয়া স্টাইল। |  | |
-| 289 |  | shape_advice | Mid- or high-rise straight or bootcut trousers and A-line skirts keep top and bottom balanced. | মিড বা হাই-রাইজ স্ট্রেট বা বুটকাট প্যান্ট আর এ-লাইন স্কার্ট ওপর-নিচের ভারসাম্য ঠিক রাখে। |  | |
-| 290 |  | shape_advice | A fitted, waist-shaped kameez at knee length or just below suits you; side slits keep it easy to move in. | কোমরে ফিট করা, হাঁটু পর্যন্ত বা হাঁটুর একটু নিচ পর্যন্ত লম্বা কামিজ আপনাকে মানায়; পাশে কাটা থাকলে চলাফেরা সহজ হয়। |  | |
-| 291 |  | shape_advice | Most drapes work; a neat Nivi drape with a fitted blouse shows your waist. | প্রায় সব ধরনের শাড়ি পরার স্টাইলই মানায়; ফিটেড ব্লাউজের সঙ্গে গোছানো নিভি স্টাইলে পরলে কোমর ফুটে ওঠে। |  | |
-| 292 |  | shape_advice | Add detail at the neckline or shoulders, such as boat necks or puff sleeves, to balance fuller hips. | ভরাট হিপের সঙ্গে ভারসাম্য আনতে গলা বা কাঁধে ডিটেইল রাখুন, যেমন বোট নেক বা পাফ হাতা। |  | |
-| 293 |  | shape_advice | Straight or bootcut trousers and A-line skirts skim the hips; avoid very tight pencil cuts with stiff fabric. | স্ট্রেট বা বুটকাট প্যান্ট আর এ-লাইন স্কার্ট হিপের ওপর দিয়ে আলতো করে নামে; শক্ত কাপড়ের খুব টাইট পেনসিল কাট এড়িয়ে চলুন। |  | |
-| 294 |  | shape_advice | An A-line or Anarkali kameez fitted at the waist and flaring over the hips, ending at or below the knee, works well. | কোমরে ফিট করা আর হিপের ওপর ঘের নিয়ে নামা এ-লাইন বা আনারকলি কামিজ, হাঁটু পর্যন্ত বা তার নিচে, ভালো মানায়। |  | |
-| 295 |  | shape_advice | A Nivi or seedha pallu with a structured or detailed blouse draws the eye up and balances the hips. | স্ট্রাকচার্ড বা কারুকাজ করা ব্লাউজের সঙ্গে নিভি বা সিধা আঁচল চোখকে ওপরের দিকে টানে আর হিপের সঙ্গে ভারসাম্য আনে। |  | |
-| 296 |  | shape_advice | V or scoop necks and softly fitted tops keep a fuller bust from looking boxy. | ভি বা স্কুপ নেক আর হালকা ফিটেড টপ পরলে ভরাট বুক বক্সি দেখায় না। |  | |
-| 297 |  | shape_advice | Wide-leg trousers or flared skirts add some volume below to match the bust. | ওয়াইড-লেগ প্যান্ট বা ফ্লেয়ার্ড স্কার্ট নিচের দিকে খানিকটা ভলিউম আনে, যাতে বুকের সঙ্গে মিল থাকে। |  | |
-| 298 |  | shape_advice | A kameez with a V or keyhole neck, shaped at the waist and flaring slightly, balances the bust. | ভি বা কি-হোল গলার কামিজ, কোমরে শেপ করা আর নিচে হালকা ঘেরওয়ালা, বুকের সঙ্গে ভারসাম্য আনে। |  | |
-| 299 |  | shape_advice | A pleated pallu worn flat over the bust, with a V-neck blouse, keeps the top streamlined. | ভি-নেক ব্লাউজের সঙ্গে কুঁচি দেওয়া আঁচল বুকের ওপর সমান করে রাখলে ওপরের অংশ ছিমছাম দেখায়। |  | |
-| 300 | CHECK | shape_advice | Brighter colours or details on top, like yokes, collars and sleeves, balance a hip shelf below the waist. | ওপরে উজ্জ্বল রং বা ডিটেইল, যেমন ইয়োক, কলার আর হাতার কাজ, কোমরের ঠিক নিচে হিপের উঁচু অংশের সঙ্গে ভারসাম্য আনে। | "Hip shelf" has no common Bangla term. | |
-| 301 | CHECK | shape_advice | Flat-front, mid-rise trousers and A-line skirts glide past the high hip; avoid pleats or pockets at the hip. | ফ্ল্যাট-ফ্রন্ট, মিড-রাইজ প্যান্ট আর এ-লাইন স্কার্ট হাই হিপের ওপর দিয়ে মসৃণভাবে নামে; হিপের কাছে প্লিট বা পকেট এড়িয়ে চলুন। | "Flat-front" transliterated; shoppers may say "no pleats in front". | |
-| 302 |  | shape_advice | An A-line kameez that starts flaring at the waist, not the hip, and falls below the knee looks smooth. | যে এ-লাইন কামিজ হিপ থেকে নয়, কোমর থেকেই ঘের নিতে শুরু করে আর হাঁটুর নিচে নামে, সেটা মসৃণ দেখায়। |  | |
-| 303 |  | shape_advice | Keep pleats flat and tucked firmly; soft fabrics like chiffon or georgette fall better than stiff cotton over the hip. | কুঁচিগুলো সমান করে শক্তভাবে গুঁজে রাখুন; হিপের ওপর শক্ত সুতির চেয়ে শিফন বা জর্জেটের মতো নরম কাপড় ভালো ঝোলে। |  | |
-| 304 |  | shape_advice | Add width on top with boat necks, light colours or shoulder detail to balance wider hips. | চওড়া হিপের সঙ্গে ভারসাম্য আনতে বোট নেক, হালকা রং বা কাঁধে ডিটেইল দিয়ে ওপরের দিকটা একটু চওড়া দেখান। |  | |
-| 305 |  | shape_advice | Darker, plain trousers in straight or bootcut legs and A-line skirts keep the lower half simple. | গাঢ়, প্লেইন স্ট্রেট বা বুটকাট প্যান্ট আর এ-লাইন স্কার্ট নিচের অংশ সাদামাটা রাখে। |  | |
-| 306 |  | shape_advice | An A-line kameez falling to the knee or longer, with detail at the neck, balances wider hips. | হাঁটু পর্যন্ত বা আরও লম্বা এ-লাইন কামিজ, গলায় ডিটেইলসহ, চওড়া হিপের সঙ্গে ভারসাম্য আনে। |  | |
-| 307 |  | shape_advice | The Gujarati seedha pallu or a pallu pinned to add volume at the shoulder balances the hips. | গুজরাটি সিধা আঁচল, কিংবা কাঁধে ভলিউম আনতে পিন করা আঁচল, হিপের সঙ্গে ভারসাম্য আনে। |  | |
-| 308 |  | shape_advice | Plain or darker tops with V necks and simple shoulders soften broad shoulders. | ভি নেক আর সাদামাটা কাঁধের প্লেইন বা গাঢ় টপ চওড়া কাঁধকে নরম দেখায়। |  | |
-| 309 |  | shape_advice | Wide-leg trousers, palazzos and flared or pleated skirts add volume below the waist. | ওয়াইড-লেগ প্যান্ট, প্যালাজো আর ফ্লেয়ার্ড বা প্লিটেড স্কার্ট কোমরের নিচে ভলিউম যোগ করে। |  | |
-| 310 |  | shape_advice | A kameez with a flared or panelled hem and a V or round neck, at knee length or longer, balances the shoulders. | নিচে ঘেরওয়ালা বা প্যানেল করা আর ভি বা গোল গলার কামিজ, হাঁটু পর্যন্ত বা আরও লম্বা, কাঁধের সঙ্গে ভারসাম্য আনে। |  | |
-| 311 |  | shape_advice | Let the pallu fall loose and long, and choose a saree with a heavier border or print at the hem. | আঁচল ঢিলে আর লম্বা করে ছেড়ে দিন, আর এমন শাড়ি বেছে নিন যার নিচের দিকে ভারী পাড় বা প্রিন্ট আছে। |  | |
-| 312 |  | shape_advice | Peplums, belts or wrap tops create a waistline if you want one. | চাইলে পেপলাম, বেল্ট বা র‍্যাপ টপ দিয়ে কোমরের রেখা তৈরি করতে পারেন। |  | |
-| 313 |  | shape_advice | Pleated or flared skirts and paperbag-waist trousers add curve at the hip. | প্লিটেড বা ফ্লেয়ার্ড স্কার্ট আর পেপারব্যাগ-ওয়েস্ট প্যান্ট হিপে বাঁক যোগ করে। |  | |
-| 314 |  | shape_advice | A kameez with a defined waist seam, belt or Anarkali flare adds shape; a straight cut also suits a clean look. | কোমরে স্পষ্ট সেলাই, বেল্ট বা আনারকলি ঘের থাকা কামিজ শেপ আনে; ছিমছাম লুকের জন্য স্ট্রেট কাটও মানায়। |  | |
-| 315 | CHECK | shape_advice | Crisp fabrics and many pleats add volume; a belted saree defines the waist. | কড়কড়ে কাপড় আর বেশি কুঁচি ভলিউম যোগ করে; বেল্ট দেওয়া শাড়ি কোমরকে স্পষ্ট করে। | "Crisp" rendered as stiff/crisp cloth. | |
-| 316 |  | shape_advice | Tops that skim, not cling, with V necks and some length below the waist look easy and comfortable. | গায়ে লেপ্টে না থেকে আলতো করে ছুঁয়ে যায় এমন টপ, ভি নেক আর কোমরের নিচ পর্যন্ত একটু লম্বা হলে দেখতে সহজ আর আরামদায়ক লাগে। |  | |
-| 317 |  | shape_advice | Straight-leg trousers with a flat front and a comfortable waistband show off slimmer legs. | ফ্ল্যাট-ফ্রন্ট আর আরামদায়ক কোমরবন্ধের স্ট্রেট-লেগ প্যান্ট সরু পা সুন্দরভাবে ফুটিয়ে তোলে। |  | |
-| 318 |  | shape_advice | A straight or gently A-line kameez below the knee, without a tight waist seam, falls cleanly. | হাঁটুর নিচ পর্যন্ত স্ট্রেট বা হালকা এ-লাইন কামিজ, কোমরে টাইট সেলাই ছাড়া, পরিপাটিভাবে নামে। |  | |
-| 319 |  | shape_advice | Let the pallu fall loose and long to make a vertical line; firmer fabrics drape better than clingy ones. | লম্বা খাড়া রেখা তৈরি করতে আঁচল ঢিলে আর লম্বা করে ছেড়ে দিন; গায়ে লেপ্টে যাওয়া কাপড়ের চেয়ে একটু ভারী কাপড় ভালো ঝোলে। |  | |
-| 320 |  | shape_advice | Structured shoulders and open V necks balance a fuller middle. | স্ট্রাকচার্ড কাঁধ আর খোলা ভি নেক পেট-কোমরের ভরাট অংশের সঙ্গে ভারসাম্য আনে। |  | |
-| 321 |  | shape_advice | Straight or slightly wide trousers with a smooth, flat front balance the middle. | মসৃণ, ফ্ল্যাট-ফ্রন্ট স্ট্রেট বা একটু চওড়া প্যান্ট মাঝের অংশের সঙ্গে ভারসাম্য আনে। |  | |
-| 322 |  | shape_advice | A straight or empire-line kameez that flows from under the bust, at knee length or longer, is comfortable and flattering. | বুকের ঠিক নিচ থেকে ঢিলেভাবে নেমে আসা স্ট্রেট বা এম্পায়ার-লাইন কামিজ, হাঁটু পর্যন্ত বা আরও লম্বা, আরামদায়ক আর মানানসই। |  | |
-| 323 |  | shape_advice | A loose, long pallu and a blouse with some shoulder structure draw the eye up and down. | ঢিলে, লম্বা আঁচল আর কাঁধে একটু স্ট্রাকচারওয়ালা ব্লাউজ চোখকে ওপর-নিচে টানে। |  | |
-| 324 |  | shape_advice | Choose by fit: tops should sit flat at the shoulder seam and move freely at the bust and waist. | ফিট দেখে বাছুন: টপের কাঁধের সেলাই যেন কাঁধে সমানভাবে বসে, আর বুক ও কোমরে যেন আরামে নড়াচড়া করা যায়। |  | |
-| 325 |  | shape_advice | Choose trousers and skirts that fit the fullest part of your hips first, then take in the waist if needed. | প্যান্ট আর স্কার্ট আগে হিপের সবচেয়ে চওড়া জায়গায় ফিট হয় কি না দেখে নিন, তারপর দরকার হলে কোমর ছোট করিয়ে নিন। |  | |
-| 326 |  | shape_advice | Ask your tailor to fit bust, waist and hip separately rather than using one standard size. | একটা স্ট্যান্ডার্ড সাইজ না ধরে দর্জিকে বুক, কোমর আর হিপ আলাদা আলাদা মাপে ফিট করতে বলুন। |  | |
-| 327 |  | shape_advice | A classic Nivi drape works on every body; adjust pleat depth and pallu length to taste. | ক্লাসিক নিভি স্টাইল সব শরীরেই মানায়; কুঁচির গভীরতা আর আঁচলের দৈর্ঘ্য নিজের পছন্দমতো ঠিক করে নিন। |  | |
-| 328 |  | shape_advice | Regular or slim-fit shirts usually fit off the peg; most styles work. | রেগুলার বা স্লিম-ফিট শার্ট সাধারণত রেডিমেডেই ফিট হয়; প্রায় সব স্টাইলই মানায়। |  | |
-| 329 |  | shape_advice | Straight or slim trousers with a mid rise keep the balanced line. | মিড-রাইজের স্ট্রেট বা স্লিম প্যান্ট শরীরের সুষম গড়ন ধরে রাখে। |  | |
-| 330 |  | shape_advice | A regular-fit panjabi that follows the body without pulling, ending at or just below the knee, suits you. | শরীরের সঙ্গে মিলে থাকে কিন্তু টান পড়ে না, হাঁটু পর্যন্ত বা হাঁটুর একটু নিচে শেষ হয়, এমন রেগুলার-ফিট পাঞ্জাবি আপনাকে মানায়। |  | |
-| 331 |  | shape_advice | Standard drop-6 jackets usually fit; single- or double-breasted both work with a mid button stance. | স্ট্যান্ডার্ড ড্রপ-৬ জ্যাকেট সাধারণত ফিট হয়; বোতাম মাঝামাঝি উচ্চতায় থাকলে সিঙ্গেল বা ডাবল-ব্রেস্টেড দুটোই মানায়। |  | |
-| 332 |  | shape_advice | Choose shirts that fit the shoulders and chest, then have the waist taken in; avoid very tight sleeves. | কাঁধ আর বুকে ফিট হয় এমন শার্ট বেছে নিন, তারপর কোমর ছোট করিয়ে নিন; খুব টাইট হাতা এড়িয়ে চলুন। |  | |
-| 333 |  | shape_advice | Straight or relaxed trousers, not skinny ones, balance broad shoulders. | স্কিনি নয়, স্ট্রেট বা রিল্যাক্সড প্যান্ট চওড়া কাঁধের সঙ্গে ভারসাম্য আনে। |  | |
-| 334 |  | shape_advice | Pick a panjabi that fits the shoulders and tapers slightly, with a longer length to balance the chest. | কাঁধে ফিট আর নিচের দিকে হালকা সরু হয়ে আসা পাঞ্জাবি বাছুন, বুকের সঙ্গে ভারসাম্য রাখতে একটু লম্বা দৈর্ঘ্যে। |  | |
-| 335 |  | shape_advice | Look for athletic-cut (drop 8) jackets with soft, unpadded shoulders; avoid short, cropped styles. | নরম, প্যাড ছাড়া কাঁধের অ্যাথলেটিক-কাট (ড্রপ ৮) জ্যাকেট খুঁজুন; ছোট, ক্রপড স্টাইল এড়িয়ে চলুন। |  | |
-| 336 |  | shape_advice | Slim-fit shirts, layers and horizontal details at the chest add some shape. | স্লিম-ফিট শার্ট, লেয়ারিং আর বুকের কাছে আড়াআড়ি ডিটেইল শরীরে কিছুটা গড়ন আনে। |  | |
-| 337 |  | shape_advice | Straight or slightly tapered trousers keep proportions neat. | স্ট্রেট বা হালকা টেপারড প্যান্ট শরীরের অনুপাত পরিপাটি রাখে। |  | |
-| 338 |  | shape_advice | A slightly fitted panjabi with a yoke or chest detail adds shape; a koti (vest) over it works well. | ইয়োক বা বুকে কাজ করা হালকা ফিটেড পাঞ্জাবি গড়ন আনে; ওপরে একটা কোটি পরলেও ভালো লাগে। |  | |
-| 339 |  | shape_advice | A structured shoulder and a jacket slightly suppressed at the waist add a gentle V; double-breasted can look boxy. | স্ট্রাকচার্ড কাঁধ আর কোমরে হালকা চাপা জ্যাকেট শরীরে একটা মৃদু ভি-শেপ আনে; ডাবল-ব্রেস্টেড বক্সি দেখাতে পারে। |  | |
-| 340 |  | shape_advice | Structured or patterned tops, layers and chest pockets widen the upper body. | স্ট্রাকচার্ড বা প্যাটার্নওয়ালা টপ, লেয়ারিং আর বুকপকেট শরীরের ওপরের অংশ চওড়া দেখায়। |  | |
-| 341 |  | shape_advice | Darker, plain, straight-leg trousers with a flat front keep the lower half quiet. | গাঢ়, প্লেইন, ফ্ল্যাট-ফ্রন্ট স্ট্রেট-লেগ প্যান্ট নিচের অংশ সাদামাটা রাখে। |  | |
-| 342 |  | shape_advice | A panjabi with shoulder or yoke detail that falls straight past the hips, below the knee, balances the shape. | কাঁধে বা ইয়োকে কাজ করা, হিপ ছাড়িয়ে সোজা হাঁটুর নিচ পর্যন্ত নামা পাঞ্জাবি গড়নের ভারসাম্য আনে। |  | |
-| 343 | CHECK | shape_advice | Choose single-breasted jackets with structured shoulders that cover the seat. | স্ট্রাকচার্ড কাঁধের সিঙ্গেল-ব্রেস্টেড জ্যাকেট বাছুন, যা পেছনের দিকটা ঢেকে রাখে। | "Cover the seat" softened for politeness. | |
-| 344 |  | shape_advice | Shirts that skim the middle, in darker or vertically patterned fabric, with an open collar, look clean. | পেটের কাছে লেপ্টে না থেকে আলতো করে নামে এমন শার্ট, গাঢ় বা লম্বালম্বি প্যাটার্নের কাপড়ে আর খোলা কলারে, পরিচ্ছন্ন দেখায়। |  | |
-| 345 |  | shape_advice | A mid or slightly higher rise with a flat front sits better under the belly than low-rise styles. | লো-রাইজের চেয়ে মিড বা একটু হাই রাইজের ফ্ল্যাট-ফ্রন্ট প্যান্ট পেটের নিচে ভালো বসে। |  | |
-| 346 |  | shape_advice | A straight, not tight, panjabi falling below the knee creates a long, smooth line. | টাইট নয়, সোজা কাটের পাঞ্জাবি হাঁটুর নিচ পর্যন্ত নামলে লম্বা, মসৃণ একটা রেখা তৈরি হয়। |  | |
-| 347 |  | shape_advice | Single-breasted, one- or two-button jackets with a slightly lower button stance and a portly (drop 4) cut fit best. | সিঙ্গেল-ব্রেস্টেড, এক বা দুই বোতামের, বোতাম একটু নিচে বসানো পোর্টলি (ড্রপ ৪) কাটের জ্যাকেট সবচেয়ে ভালো ফিট হয়। |  | |
-| 348 |  | capsule_items | Cotton T-shirt | কটন টি-শার্ট |  | |
-| 349 |  | capsule_items | Polo shirt | পোলো শার্ট |  | |
-| 350 |  | capsule_items | Formal shirt, full sleeve | ফরমাল শার্ট, ফুল হাতা |  | |
-| 351 |  | capsule_items | Casual shirt (check or solid) | ক্যাজুয়াল শার্ট (চেক বা সলিড) |  | |
-| 352 | CHECK | capsule_items | Cotton vest (genji) | সুতির গেঞ্জি | Genji is already the Bangla word, so the English bracket was dropped. | |
-| 353 |  | capsule_items | Thermal inner / warm vest | থার্মাল ইনার / গরম গেঞ্জি |  | |
-| 354 |  | capsule_items | Long dress (western) | লং ড্রেস (ওয়েস্টার্ন) |  | |
-| 355 |  | capsule_items | House dress / maxi (home) | হাউজ ড্রেস / ম্যাক্সি (বাসায়) |  | |
-| 356 |  | capsule_items | Kurti / tunic | কুর্তি / টিউনিক |  | |
-| 357 |  | capsule_items | Chinos / gabardine trousers | চিনো / গ্যাবার্ডিন প্যান্ট |  | |
-| 358 |  | capsule_items | Formal trousers | ফরমাল প্যান্ট |  | |
-| 359 |  | capsule_items | Jeans | জিন্স |  | |
-| 360 |  | capsule_items | Quick-dry trousers | কুইক-ড্রাই প্যান্ট |  | |
-| 361 |  | capsule_items | Salwar / palazzo / ethnic pants | সালোয়ার / পালাজো / এথনিক প্যান্ট |  | |
-| 362 |  | capsule_items | Leggings | লেগিংস |  | |
-| 363 |  | capsule_items | Sweater / cardigan | সোয়েটার / কার্ডিগান |  | |
-| 364 |  | capsule_items | Light jacket (quilted, bomber or denim) | পাতলা জ্যাকেট (কুইল্টেড, বোম্বার বা ডেনিম) |  | |
-| 365 |  | capsule_items | Hoodie / sweatshirt | হুডি / সোয়েটশার্ট |  | |
-| 366 |  | capsule_items | Blazer | ব্লেজার |  | |
-| 367 |  | capsule_items | Shawl / chador (warm) | শাল / চাদর (গরম) |  | |
-| 368 |  | capsule_items | Long cardigan / shrug | লং কার্ডিগান / শ্রাগ |  | |
-| 369 |  | capsule_items | Abaya / borka | আবায়া / বোরকা |  | |
-| 370 | CHECK | capsule_items | Cotton panjabi (everyday, Friday) | কটন পাঞ্জাবি (প্রতিদিন, জুমা) | Friday written as জুমা (Friday prayer); use শুক্রবার if you prefer it literal. | |
-| 371 |  | capsule_items | Festive panjabi (Eid, wedding) | উৎসবের পাঞ্জাবি (ঈদ, বিয়ে) |  | |
-| 372 |  | capsule_items | Pajama for panjabi | পাঞ্জাবির পায়জামা |  | |
-| 373 |  | capsule_items | Fatua | ফতুয়া |  | |
-| 374 |  | capsule_items | Lungi (home) | লুঙ্গি (বাসায়) |  | |
-| 375 |  | capsule_items | Koti (vest over panjabi) | কটি (পাঞ্জাবির উপরে) |  | |
-| 376 |  | capsule_items | Three-piece / salwar kameez, daily (cotton or lawn) | থ্রি-পিস / সালোয়ার কামিজ, প্রতিদিন (কটন বা লন) |  | |
-| 377 |  | capsule_items | Three-piece, festive | থ্রি-পিস, উৎসবের |  | |
-| 378 |  | capsule_items | Cotton saree (daily, office) | সুতির শাড়ি (প্রতিদিন, অফিস) |  | |
-| 379 |  | capsule_items | Festive saree (jamdani, silk) | উৎসবের শাড়ি (জামদানি, সিল্ক) |  | |
-| 380 |  | capsule_items | Saree blouse + petticoat | শাড়ির ব্লাউজ + পেটিকোট |  | |
-| 381 |  | capsule_items | Winter three-piece (khaddar, linen or wool blend) | শীতের থ্রি-পিস (খদ্দর, লিনেন বা উলের মিশ্রণ) |  | |
-| 382 |  | capsule_items | Orna / dupatta | ওড়না / দোপাট্টা |  | |
-| 383 |  | capsule_items | Hijab / scarf | হিজাব / স্কার্ফ |  | |
-| 384 | CHECK | capsule_items | Hijab under-cap | হিজাবের আন্ডার-ক্যাপ | Not sure what shoppers call it; transliterated. | |
-| 385 | CHECK | capsule_items | Niqab / hand gloves / socks set | নিকাব / হাত-মোজা / পা-মোজা সেট | Listings often say হ্যান্ড গ্লাভস. | |
-| 386 | CHECK | capsule_items | Muffler and knit cap | মাফলার ও উলের টুপি | Knit cap written as উলের টুপি. | |
-| 387 |  | capsule_items | Leather belt | চামড়ার বেল্ট |  | |
-| 388 |  | capsule_items | Socks (per pair) | মোজা (প্রতি জোড়া) |  | |
-| 389 |  | capsule_items | Sun cap / hat | রোদের ক্যাপ / হ্যাট |  | |
-| 390 |  | capsule_items | Everyday sandal / chappal | রোজকার স্যান্ডেল / চপ্পল |  | |
-| 391 |  | capsule_items | Rubber slippers (home, bathroom) | রাবারের চপ্পল (বাসা, বাথরুম) |  | |
-| 392 |  | capsule_items | Formal leather shoes | ফরমাল চামড়ার জুতা |  | |
-| 393 |  | capsule_items | Casual loafers | ক্যাজুয়াল লোফার |  | |
-| 394 |  | capsule_items | Sneakers | স্নিকার্স |  | |
-| 395 | CHECK | capsule_items | Women's closed flats / pumps | মেয়েদের ক্লোজড ফ্ল্যাট / পাম্প শু | Transliterated; no single standard name. | |
-| 396 | CHECK | capsule_items | Rain-safe sandal or clogs (PVC, EVA) | বর্ষার স্যান্ডেল বা ক্লগ (পিভিসি, ইভিএ) | Clog is not an everyday Bangla word. | |
-| 397 |  | capsule_items | Folding umbrella | ফোল্ডিং ছাতা |  | |
-| 398 |  | capsule_items | Raincoat (two-piece or long) | রেইনকোট (টু-পিস বা লং) |  | |
-| 399 |  | capsule_items | Backpack rain cover | ব্যাকপ্যাক রেইন কভার |  | |
+| 191 |  | shoe_first_buys | One black lace-up for the office and events, one rain pair, one everyday sandal. | অফিস আর অনুষ্ঠানের জন্য একটা কালো ফিতার জুতা, একটা বৃষ্টির জোড়া, একটা রোজকার স্যান্ডেল। |  | |
+| 192 |  | shoe_first_buys | A closed flat covers the office and campus; a sandal for every day; a rain pair for the monsoon. | অফিস আর ক্যাম্পাসে একটা বন্ধ ফ্ল্যাট; রোজকার জন্য স্যান্ডেল; বর্ষায় বৃষ্টির জোড়া। |  | |
+| 193 |  | shoe_first_buys | A black leather oxford for formal days, a brown loafer for Eid and smart casual, a sneaker for weekends. | ফরমাল দিনের জন্য কালো চামড়ার অক্সফোর্ড, ঈদ আর স্মার্ট-ক্যাজুয়ালে বাদামি লোফার, ছুটির দিনে স্নিকার। |  | |
+| 194 |  | shoe_first_buys | A nude or black flat for work, a gold or nude block heel for weddings and Eid. | কাজের জন্য ন্যুড বা কালো ফ্ল্যাট, বিয়ে আর ঈদে সোনালি বা ন্যুড ব্লক হিল। |  | |
+| 195 |  | shoe_first_buys | Spend most on the black oxford you wear most; add a festive nagra and a winter boot. | সবচেয়ে বেশি পরা কালো অক্সফোর্ডে বেশি খরচ করুন; সাথে উৎসবের নাগরা আর শীতের বুট। |  | |
+| 196 |  | shoe_first_buys | A nude pump for the office, a block heel and a jutti for festive days, a white sneaker for casual. | অফিসে ন্যুড পাম্প, উৎসবে ব্লক হিল আর জুত্তি, ক্যাজুয়ালে সাদা স্নিকার। |  | |
+| 197 |  | shoe_pairings | Dark suit (navy, charcoal, black) | গাঢ় স্যুট (নেভি, চারকোল, কালো) |  | |
+| 198 |  | shoe_pairings | A black oxford is the safest choice. | কালো অক্সফোর্ড সবচেয়ে নিরাপদ। |  | |
+| 199 |  | shoe_pairings | Light or summer suit | হালকা বা গরমের স্যুট |  | |
+| 200 |  | shoe_pairings | Brown tones; black only with black trousers. | বাদামি রং; কালো শুধু কালো প্যান্টের সাথে। |  | |
+| 201 |  | shoe_pairings | Formal trousers and shirt | ফরমাল প্যান্ট আর শার্ট |  | |
+| 202 |  | shoe_pairings | Socks match the trousers; a loafer on smart-casual days. | মোজা প্যান্টের রঙে; স্মার্ট-ক্যাজুয়াল দিনে লোফার। |  | |
+| 203 |  | shoe_pairings | Chinos | চিনো |  | |
+| 204 |  | shoe_pairings | A brown loafer is the easy default. | বাদামি লোফার সহজ পছন্দ। |  | |
+| 205 |  | capsule_items | Jeans | জিন্স |  | |
+| 206 |  | shoe_pairings | Boots in winter, sneakers all year. | শীতে বুট, সারা বছর স্নিকার। |  | |
+| 207 |  | shoe_pairings | Shorts | শর্টস |  | |
+| 208 |  | shoe_pairings | No socks with sandals; no-show socks with sneakers. | স্যান্ডেলে মোজা নয়; স্নিকারে লুকানো মোজা। |  | |
+| 209 |  | shoe_pairings | Panjabi (Eid) | পাঞ্জাবি (ঈদ) |  | |
+| 210 |  | shoe_pairings | Slip-ons, because you take your shoes off for Eid prayer. | ঈদের নামাজে জুতা খুলতে হয়, তাই পা গলিয়ে পরার জুতা। |  | |
+| 211 |  | shoe_pairings | Panjabi (Friday, everyday) | পাঞ্জাবি (জুমা, প্রতিদিন) |  | |
+| 212 |  | shoe_pairings | A sandal for the mosque; a rain sandal in the monsoon. | মসজিদে স্যান্ডেল; বর্ষায় বৃষ্টির স্যান্ডেল। |  | |
+| 213 |  | shoe_pairings | Sherwani or wedding panjabi | শেরওয়ানি বা বিয়ের পাঞ্জাবি |  | |
+| 214 |  | shoe_pairings | An embroidered nagra that matches the sherwani trim. | শেরওয়ানির কাজের সাথে মিলিয়ে কারুকাজ করা নাগরা। |  | |
+| 215 |  | shoe_pairings | Kurta-pajama | কুর্তা-পায়জামা |  | |
+| 216 |  | shoe_pairings | Flat ethnic shoes, no socks. | চ্যাপ্টা দেশি জুতা, মোজা ছাড়া। |  | |
+| 217 |  | shoe_pairings | Saree (festive, wedding) | শাড়ি (উৎসব, বিয়ে) |  | |
+| 218 |  | shoe_pairings | A block heel for long days; metallic to match your jewellery. | লম্বা দিনের জন্য ব্লক হিল; গয়নার সাথে মিলিয়ে সোনালি বা রুপালি। |  | |
+| 219 |  | shoe_pairings | Saree (everyday, office) | শাড়ি (প্রতিদিন, অফিস) |  | |
+| 220 |  | shoe_pairings | Flat or a low heel; keep it simple. | চ্যাপ্টা বা নিচু হিল; সাদামাটা রাখুন। |  | |
+| 221 |  | shoe_pairings | Salwar kameez / three-piece | সালোয়ার কামিজ / থ্রি-পিস |  | |
+| 222 |  | shoe_pairings | A jutti dresses it up; a block heel for events. | জুত্তিতে একটু সাজানো লাগে; অনুষ্ঠানে ব্লক হিল। |  | |
+| 223 |  | shoe_pairings | Kurti with jeans or trousers | জিন্স বা প্যান্টের সাথে কুর্তি |  | |
+| 224 |  | shoe_pairings | Sneakers or flats for campus and errands. | ক্যাম্পাস আর কাজে বের হতে স্নিকার বা ফ্ল্যাট। |  | |
+| 225 |  | shoe_pairings | Abaya / modest wear | আবায়া / শালীন পোশাক |  | |
+| 226 |  | shoe_pairings | Closed shoes; socks if you prefer. | বন্ধ জুতা; চাইলে মোজা। |  | |
+| 227 |  | shoe_pairings | Western office wear (women) | ওয়েস্টার্ন অফিস পোশাক (মেয়েদের) |  | |
+| 228 |  | shoe_pairings | Closed toe; a heel of 5 cm or less. | আঙুল ঢাকা; হিল ৫ সেমি বা কম। |  | |
+| 229 |  | shoe_pairings | Party or wedding (women) | পার্টি বা বিয়ে (মেয়েদের) |  | |
+| 230 |  | shoe_pairings | Comfort first for long events. | লম্বা অনুষ্ঠানে আগে আরাম। |  | |
+| 231 |  | shoe_pairings | Any outfit on a rain day | বৃষ্টির দিনে যেকোনো পোশাক |  | |
+| 232 |  | shoe_pairings | June to October when it rains: this comes before every other row. | জুন থেকে অক্টোবর, বৃষ্টি হলে: এটা বাকি সবকিছুর আগে। |  | |
+| 233 |  | shoe_rules | Your belt should match your shoes in colour and finish. | বেল্টের রং আর ফিনিশ জুতার সাথে মিলিয়ে নিন। |  | |
+| 234 |  | shoe_rules | Choose shoes at least as dark as your suit or trousers. | জুতা স্যুট বা প্যান্টের মতো বা তার চেয়ে গাঢ় রাখুন। |  | |
+| 235 |  | shoe_rules | Match your socks to your trousers, not your shoes. | মোজা জুতার নয়, প্যান্টের রঙে মেলান। |  | |
+| 236 |  | shoe_rules | Wear no-show socks with loafers and low sneakers. | লোফার আর নিচু স্নিকারের সাথে লুকানো মোজা পরুন। |  | |
+| 237 |  | shoe_rules | Do not wear socks with sandals, kolhapuris, nagras or juttis. | স্যান্ডেল, কোলাপুরি, নাগরা বা জুত্তির সাথে মোজা পরবেন না। |  | |
+| 238 |  | shoe_rules | For Eid prayers, pick slip-ons like loafers, nagras or sandals. | ঈদের নামাজে লোফার, নাগরা বা স্যান্ডেলের মতো পা গলিয়ে পরার জুতা বেছে নিন। |  | |
+| 239 |  | shoe_rules | Keep leather and suede for dry days; wear rubber or EVA in the rain. | চামড়া আর সোয়েড শুকনো দিনের জন্য; বৃষ্টিতে রাবার বা ইভা পরুন। |  | |
+| 240 |  | shoe_rules | Stuff wet shoes with newspaper and let them dry at room temperature, never near a heater. | ভেজা জুতায় খবরের কাগজ গুঁজে ঘরের তাপমাত্রায় শুকান, হিটারের কাছে কখনো নয়। |  | |
+| 241 |  | shoe_rules | Never wear a new pair out in the rain. | নতুন জুতা কখনো বৃষ্টিতে পরে বের হবেন না। |  | |
+| 242 |  | shoe_rules | Give leather shoes a day of rest between wears. | চামড়ার জুতা একদিন পরলে পরের দিন বিশ্রাম দিন। |  | |
+| 243 |  | shoe_rules | Use shoe trees or newspaper to keep the shape and absorb sweat. | আকার ঠিক রাখতে আর ঘাম শুষতে শু-ট্রি বা খবরের কাগজ ব্যবহার করুন। |  | |
+| 244 |  | shoe_rules | For daily wear, keep heels to about 5 cm or less and prefer block or kitten heels. | রোজ পরার জন্য হিল ৫ সেমির মতো বা কম রাখুন, ব্লক বা কিটেন হিল ভালো। |  | |
+| 245 |  | shoe_types | Oxford (closed lacing) | অক্সফোর্ড (বন্ধ ফিতা) |  | |
+| 246 |  | shoe_types | Most formal; black cap-toe for interviews and weddings. | সবচেয়ে ফরমাল; ইন্টারভিউ আর বিয়েতে কালো ক্যাপ-টো। |  | |
+| 247 |  | shoe_types | Derby (open lacing) | ডার্বি (খোলা ফিতা) |  | |
+| 248 |  | shoe_types | Easier fit for wide feet; the office default. | চওড়া পায়ে সহজে ফিট হয়; অফিসের সাধারণ পছন্দ। |  | |
+| 249 |  | shoe_types | Monk strap | মংক স্ট্র্যাপ |  | |
+| 250 |  | shoe_types | A buckle instead of laces; few local listings. | ফিতার বদলে বকলস; দেশি দোকানে কম পাওয়া যায়। |  | |
+| 251 |  | shoe_types | Loafer / moccasin | লোফার / মোকাসিন |  | |
+| 252 |  | shoe_types | Slip-on; the best match for a panjabi on Eid. | পা গলিয়ে পরা যায়; ঈদে পাঞ্জাবির সাথে সবচেয়ে মানানসই। |  | |
+| 253 |  | shoe_types | Chelsea boot | চেলসি বুট |  | |
+| 254 |  | shoe_types | Winter only; never wear suede ones in rain. | শুধু শীতে; সোয়েডের বুট কখনো বৃষ্টিতে নয়। |  | |
+| 255 |  | shoe_types | Desert / chukka boot | ডেজার্ট / চাক্কা বুট |  | |
+| 256 |  | shoe_types | Winter, with chinos and jeans. | শীতে, চিনো আর জিন্সের সাথে। |  | |
+| 257 |  | shoe_types | Leather sneaker | চামড়ার স্নিকার |  | |
+| 258 |  | shoe_types | Plain white or black goes with the most. | সাদামাটা সাদা বা কালোটা সবচেয়ে বেশি কিছুর সাথে চলে। |  | |
+| 259 |  | shoe_types | Canvas sneaker | ক্যানভাস স্নিকার |  | |
+| 260 |  | shoe_types | Cheap and breathable; soaks through in rain. | কম দামি, বাতাস চলাচল করে; বৃষ্টিতে ভিজে যায়। |  | |
+| 261 |  | shoe_types | Leather sandal | চামড়ার স্যান্ডেল |  | |
+| 262 |  | shoe_types | The summer default; dry it fully if it gets wet. | গরমের সাধারণ পছন্দ; ভিজলে পুরো শুকিয়ে নিন। |  | |
+| 263 |  | shoe_types | Peshawari chappal | পেশোয়ারি চপ্পল |  | |
+| 264 |  | shoe_types | Budget ones are artificial leather. | কম দামিগুলো কৃত্রিম চামড়ার। |  | |
+| 265 |  | shoe_types | Kolhapuri | কোলাপুরি |  | |
+| 266 |  | shoe_types | Ethnic and casual. | দেশি ধাঁচের, ক্যাজুয়াল। |  | |
+| 267 |  | shoe_types | Nagra / khussa (men) | নাগরা / খুসসা (ছেলেদের) |  | |
+| 268 |  | shoe_types | Festive, with a panjabi or sherwani. | উৎসবে, পাঞ্জাবি বা শেরওয়ানির সাথে। |  | |
+| 269 |  | shoe_types | Jutti / nagra (women) | জুত্তি / নাগরা (মেয়েদের) |  | |
+| 270 |  | shoe_types | Closed back; works with a saree and a three-piece. | পেছন ঢাকা; শাড়ি আর থ্রি-পিসের সাথে চলে। |  | |
+| 271 |  | shoe_types | Closed flat / ballerina | বন্ধ ফ্ল্যাট / ব্যালেরিনা |  | |
+| 272 |  | shoe_types | The office and campus default. | অফিস আর ক্যাম্পাসের সাধারণ পছন্দ। |  | |
+| 273 |  | shoe_types | Pump (closed heel) | পাম্প (বন্ধ হিল) |  | |
+| 274 |  | shoe_types | The most formal women's shoe; keep the heel to 5 cm for daily wear. | মেয়েদের সবচেয়ে ফরমাল জুতা; রোজ পরার জন্য হিল ৫ সেমির মধ্যে রাখুন। |  | |
+| 275 |  | shoe_types | Block heel | ব্লক হিল |  | |
+| 276 |  | shoe_types | Stable for long saree and wedding days. | লম্বা সময় শাড়ি পরা আর বিয়ের দিনে স্থির থাকে। |  | |
+| 277 |  | shoe_types | Kitten heel | কিটেন হিল |  | |
+| 278 |  | shoe_types | A low heel for the office and short events. | অফিস আর ছোট অনুষ্ঠানের জন্য নিচু হিল। |  | |
+| 279 |  | shoe_types | Wedge | ওয়েজ |  | |
+| 280 |  | shoe_types | Casual height. | ক্যাজুয়াল উচ্চতা। |  | |
+| 281 |  | shoe_types | Women's sandal / chappal | মেয়েদের স্যান্ডেল / চপ্পল |  | |
+| 282 |  | shoe_types | Rain-safe only in synthetic or PU. | শুধু সিনথেটিক বা পিইউ হলে বৃষ্টিতে চলে। |  | |
+| 283 |  | shoe_types | Rain sandal / clog (PVC, EVA, rubber) | বৃষ্টির স্যান্ডেল / ক্লগ (পিভিসি, ইভা, রাবার) |  | |
+| 284 |  | shoe_types | The monsoon default; wear it instead of leather on rain days. | বর্ষার সাধারণ পছন্দ; বৃষ্টির দিনে চামড়ার বদলে পরুন। |  | |
+| 285 |  | palettes | Pair one mid-tone colour with a darker neutral instead of wearing two very pale colours together. | দুটো খুব হালকা রং একসঙ্গে না পরে একটি মাঝারি শেডের রঙের সঙ্গে একটি গাঢ় নিউট্রাল রং মেলান। |  | |
+| 286 |  | palettes | coral | কোরাল |  | |
+| 287 |  | palettes | terracotta | টেরাকোটা |  | |
+| 288 |  | palettes | rust | রাস্ট |  | |
+| 289 |  | palettes | mustard | মাস্টার্ড |  | |
+| 290 |  | palettes | olive green | অলিভ গ্রিন |  | |
+| 291 |  | palettes | warm teal | উষ্ণ টিল |  | |
+| 292 |  | palettes | tomato red | টমেটো লাল |  | |
+| 293 |  | palettes | turquoise | টার্কোয়াইজ |  | |
+| 294 |  | palettes | cream | ক্রিম |  | |
+| 295 |  | palettes | camel | ক্যামেল |  | |
+| 296 |  | palettes | chocolate | চকলেট |  | |
+| 297 |  | palettes | navy | নেভি |  | |
+| 298 |  | palettes | beige | বেইজ |  | |
+| 299 |  | palettes | peach nude | পিচ ন্যুড |  | |
+| 300 | CHECK | palettes | icy blue | বরফ-নীল | Icy: written as ice-blue. | |
+| 301 |  | palettes | neon yellow | নিয়ন হলুদ |  | |
+| 302 |  | palettes | Medium contrast works best: a clear colour with a soft neutral. | মাঝারি কনট্রাস্ট সবচেয়ে ভালো মানায়: একটি স্পষ্ট রঙের সঙ্গে একটি নরম নিউট্রাল। |  | |
+| 303 |  | palettes | teal | টিল |  | |
+| 304 |  | palettes | jade | জেড সবুজ |  | |
+| 305 |  | palettes | rose pink | রোজ পিংক |  | |
+| 306 |  | palettes | cornflower blue | কর্নফ্লাওয়ার নীল |  | |
+| 307 | CHECK | palettes | soft red | কোমল লাল | Soft red: literal. | |
+| 308 |  | palettes | plum | প্লাম |  | |
+| 309 |  | palettes | sage green | সেজ সবুজ |  | |
+| 310 |  | palettes | periwinkle | পেরিউইঙ্কল |  | |
+| 311 |  | palettes | off-white | অফ-হোয়াইট |  | |
+| 312 | CHECK | palettes | taupe | টোপ (ধূসর-বাদামি) | Taupe: transliterated with a gloss (grey-brown). | |
+| 313 |  | palettes | mid grey | মাঝারি ধূসর |  | |
+| 314 |  | palettes | pale yellow | ফিকে হলুদ |  | |
+| 315 |  | palettes | pale pink | ফিকে গোলাপি |  | |
+| 316 |  | palettes | neon orange | নিয়ন কমলা |  | |
+| 317 |  | palettes | Blue-based colours with white or charcoal give a clean medium-to-high contrast. | নীলঘেঁষা রঙের সঙ্গে সাদা বা চারকোল পরলে পরিচ্ছন্ন, মাঝারি থেকে বেশি কনট্রাস্ট আসে। |  | |
+| 318 |  | palettes | sapphire | স্যাফায়ার নীল |  | |
+| 319 |  | palettes | emerald | এমারেল্ড সবুজ |  | |
+| 320 |  | palettes | raspberry | র‍্যাস্পবেরি |  | |
+| 321 |  | palettes | lavender | ল্যাভেন্ডার |  | |
+| 322 |  | palettes | fuchsia | ফুশিয়া |  | |
+| 323 |  | palettes | cobalt | কোবাল্ট নীল |  | |
+| 324 |  | palettes | true red | খাঁটি লাল |  | |
+| 325 |  | palettes | pure white | ধবধবে সাদা |  | |
+| 326 |  | palettes | charcoal | চারকোল |  | |
+| 327 | CHECK | palettes | cool grey | নীলচে ধূসর | Cool grey: written as bluish grey. | |
+| 328 |  | palettes | orange | কমলা |  | |
+| 329 |  | palettes | neon green | নিয়ন সবুজ |  | |
+| 330 |  | palettes | Keep camel and beige away from the face; put a stronger colour near the face instead. | ক্যামেল আর বেইজ মুখের কাছ থেকে দূরে রাখুন; মুখের কাছে বরং একটু জোরালো রং রাখুন। |  | |
+| 331 |  | palettes | burnt orange | বার্ন্ট অরেঞ্জ |  | |
+| 332 | CHECK | palettes | marigold | গাঁদা হলুদ | Marigold: written as marigold yellow. | |
+| 333 |  | palettes | bottle green | বোতল সবুজ |  | |
+| 334 |  | palettes | chilli red | মরিচ লাল |  | |
+| 335 |  | palettes | ivory | আইভরি |  | |
+| 336 | CHECK | palettes | olive drab | ম্যাটমেটে অলিভ | Olive drab: written as matte olive. | |
+| 337 |  | palettes | lemon yellow | লেবু হলুদ |  | |
+| 338 |  | palettes | baby pink | বেবি পিংক |  | |
+| 339 |  | palettes | Medium contrast: a clear colour on top with a darker neutral below. | মাঝারি কনট্রাস্ট: ওপরে একটি স্পষ্ট রং, নিচে একটি গাঢ় নিউট্রাল। |  | |
+| 340 |  | palettes | coral red | কোরাল লাল |  | |
+| 341 |  | palettes | royal blue | রয়্যাল ব্লু |  | |
+| 342 |  | palettes | berry | বেরি |  | |
+| 343 | CHECK | palettes | aubergine | অবার্জিন (গাঢ় বেগুনি) | Aubergine: no common Bangla colour word; transliterated with a gloss. | |
+| 344 |  | palettes | khaki | খাকি |  | |
+| 345 |  | palettes | pastel yellow | প্যাস্টেল হলুদ |  | |
+| 346 |  | palettes | Jewel tones with white or charcoal give enough contrast without looking harsh. | জুয়েল টোন রঙের সঙ্গে সাদা বা চারকোল যথেষ্ট কনট্রাস্ট দেয়, অথচ চোখে কড়া লাগে না। |  | |
+| 347 |  | palettes | magenta | ম্যাজেন্টা |  | |
+| 348 |  | palettes | amethyst | অ্যামেথিস্ট বেগুনি |  | |
+| 349 |  | palettes | ruby | রুবি লাল |  | |
+| 350 |  | palettes | pine green | পাইন সবুজ |  | |
+| 351 |  | palettes | Saturated warm colours stand out well; keep skin-like tans and camels below the waist. | গাঢ়, উষ্ণ রংগুলো ভালোভাবে ফুটে ওঠে; ত্বকের রঙের কাছাকাছি ট্যান আর ক্যামেল কোমরের নিচে রাখুন। |  | |
+| 352 |  | palettes | saffron | জাফরানি |  | |
+| 353 |  | palettes | maroon | মেরুন |  | |
+| 354 | CHECK | palettes | peacock blue | ময়ূরকণ্ঠী নীল | Peacock blue: traditional name used. | |
+| 355 |  | palettes | tan | ট্যান |  | |
+| 356 |  | palettes | muddy brown | কাদাটে বাদামি |  | |
+| 357 |  | palettes | Medium-to-high contrast suits you: one rich colour with a crisp light or dark neutral. | মাঝারি থেকে বেশি কনট্রাস্ট আপনাকে মানায়: একটি গাঢ় রঙের সঙ্গে ঝকঝকে হালকা বা গাঢ় নিউট্রাল। |  | |
+| 358 |  | palettes | purple | বেগুনি |  | |
+| 359 |  | palettes | dark brown | গাঢ় বাদামি |  | |
+| 360 |  | palettes | Rich blue-based colours against white or charcoal give clear contrast. | সাদা বা চারকোলের পাশে গাঢ় নীলঘেঁষা রং স্পষ্ট কনট্রাস্ট দেয়। |  | |
+| 361 | CHECK | palettes | royal purple | রয়্যাল পার্পল | Royal purple: transliterated. | |
+| 362 |  | palettes | Bright warm colours and ivory give strong, flattering contrast; keep mid browns away from the face. | উজ্জ্বল উষ্ণ রং আর আইভরি জোরালো, মানানসই কনট্রাস্ট দেয়; মাঝারি বাদামি রং মুখের কাছ থেকে দূরে রাখুন। |  | |
+| 363 |  | palettes | cream yellow | ক্রিম হলুদ |  | |
+| 364 |  | palettes | mid brown | মাঝারি বাদামি |  | |
+| 365 |  | palettes | copper | তামাটে |  | |
+| 366 | CHECK | palettes | dull khaki | ম্যাটমেটে খাকি | Dull khaki: written as matte khaki. | |
+| 367 |  | palettes | High contrast works: pair a bright colour with white or a dark neutral. | বেশি কনট্রাস্ট ভালো মানায়: একটি উজ্জ্বল রঙের সঙ্গে সাদা বা গাঢ় নিউট্রাল মেলান। |  | |
+| 368 |  | palettes | white | সাদা |  | |
+| 369 |  | palettes | stone grey | পাথুরে ধূসর |  | |
+| 370 |  | palettes | dusty beige | ডাস্টি বেইজ |  | |
+| 371 |  | palettes | Bright blue-based colours and crisp white give high contrast; keep warm browns minimal. | উজ্জ্বল নীলঘেঁষা রং আর ঝকঝকে সাদা বেশি কনট্রাস্ট দেয়; উষ্ণ বাদামি রং কম রাখুন। |  | |
+| 372 | CHECK | palettes | icy pink | বরফ-গোলাপি | Icy: written as ice-pink. | |
+| 373 |  | palettes | High contrast suits you: bright warm colours and ivory stand out beautifully. | বেশি কনট্রাস্ট আপনাকে মানায়: উজ্জ্বল উষ্ণ রং আর আইভরি দারুণভাবে ফুটে ওঠে। |  | |
+| 374 | CHECK | palettes | kelly green | কেলি সবুজ | Kelly green: transliterated. | |
+| 375 |  | palettes | gold yellow | সোনালি হলুদ |  | |
+| 376 |  | palettes | deep chocolate | গাঢ় চকলেট |  | |
+| 377 |  | palettes | Lean into high contrast: bright colours, clear pastels and white all stand out well. | বেশি কনট্রাস্টের দিকে ঝুঁকুন: উজ্জ্বল রং, স্পষ্ট প্যাস্টেল আর সাদা, সবই ভালোভাবে ফুটে ওঠে। |  | |
+| 378 |  | palettes | light grey | হালকা ধূসর |  | |
+| 379 |  | palettes | black head to toe | আপাদমস্তক কালো |  | |
+| 380 |  | palettes | High contrast: jewel tones, icy pastels and crisp white sit very well on you. | বেশি কনট্রাস্ট: জুয়েল টোন, বরফ-হালকা প্যাস্টেল আর ঝকঝকে সাদা আপনাকে খুব ভালো মানায়। |  | |
+| 381 |  | palettes | orchid | অর্কিড |  | |
+| 382 |  | shape_advice | Choose tops that follow the waist, such as wrap or darted styles, rather than boxy cuts that hide it. | কোমর ঢেকে দেয় এমন বক্সি কাটের বদলে কোমরের গড়ন বোঝা যায় এমন টপ বেছে নিন, যেমন র‍্যাপ বা ডার্ট দেওয়া স্টাইল। |  | |
+| 383 |  | shape_advice | Mid- or high-rise straight or bootcut trousers and A-line skirts keep top and bottom balanced. | মিড বা হাই-রাইজ স্ট্রেট বা বুটকাট প্যান্ট আর এ-লাইন স্কার্ট ওপর-নিচের ভারসাম্য ঠিক রাখে। |  | |
+| 384 |  | shape_advice | A fitted, waist-shaped kameez at knee length or just below suits you; side slits keep it easy to move in. | কোমরে ফিট করা, হাঁটু পর্যন্ত বা হাঁটুর একটু নিচ পর্যন্ত লম্বা কামিজ আপনাকে মানায়; পাশে কাটা থাকলে চলাফেরা সহজ হয়। |  | |
+| 385 |  | shape_advice | Most drapes work; a neat Nivi drape with a fitted blouse shows your waist. | প্রায় সব ধরনের শাড়ি পরার স্টাইলই মানায়; ফিটেড ব্লাউজের সঙ্গে গোছানো নিভি স্টাইলে পরলে কোমর ফুটে ওঠে। |  | |
+| 386 |  | shape_advice | Add detail at the neckline or shoulders, such as boat necks or puff sleeves, to balance fuller hips. | ভরাট হিপের সঙ্গে ভারসাম্য আনতে গলা বা কাঁধে ডিটেইল রাখুন, যেমন বোট নেক বা পাফ হাতা। |  | |
+| 387 |  | shape_advice | Straight or bootcut trousers and A-line skirts skim the hips; avoid very tight pencil cuts with stiff fabric. | স্ট্রেট বা বুটকাট প্যান্ট আর এ-লাইন স্কার্ট হিপের ওপর দিয়ে আলতো করে নামে; শক্ত কাপড়ের খুব টাইট পেনসিল কাট এড়িয়ে চলুন। |  | |
+| 388 |  | shape_advice | An A-line or Anarkali kameez fitted at the waist and flaring over the hips, ending at or below the knee, works well. | কোমরে ফিট করা আর হিপের ওপর ঘের নিয়ে নামা এ-লাইন বা আনারকলি কামিজ, হাঁটু পর্যন্ত বা তার নিচে, ভালো মানায়। |  | |
+| 389 |  | shape_advice | A Nivi or seedha pallu with a structured or detailed blouse draws the eye up and balances the hips. | স্ট্রাকচার্ড বা কারুকাজ করা ব্লাউজের সঙ্গে নিভি বা সিধা আঁচল চোখকে ওপরের দিকে টানে আর হিপের সঙ্গে ভারসাম্য আনে। |  | |
+| 390 |  | shape_advice | V or scoop necks and softly fitted tops keep a fuller bust from looking boxy. | ভি বা স্কুপ নেক আর হালকা ফিটেড টপ পরলে ভরাট বুক বক্সি দেখায় না। |  | |
+| 391 |  | shape_advice | Wide-leg trousers or flared skirts add some volume below to match the bust. | ওয়াইড-লেগ প্যান্ট বা ফ্লেয়ার্ড স্কার্ট নিচের দিকে খানিকটা ভলিউম আনে, যাতে বুকের সঙ্গে মিল থাকে। |  | |
+| 392 |  | shape_advice | A kameez with a V or keyhole neck, shaped at the waist and flaring slightly, balances the bust. | ভি বা কি-হোল গলার কামিজ, কোমরে শেপ করা আর নিচে হালকা ঘেরওয়ালা, বুকের সঙ্গে ভারসাম্য আনে। |  | |
+| 393 |  | shape_advice | A pleated pallu worn flat over the bust, with a V-neck blouse, keeps the top streamlined. | ভি-নেক ব্লাউজের সঙ্গে কুঁচি দেওয়া আঁচল বুকের ওপর সমান করে রাখলে ওপরের অংশ ছিমছাম দেখায়। |  | |
+| 394 | CHECK | shape_advice | Brighter colours or details on top, like yokes, collars and sleeves, balance a hip shelf below the waist. | ওপরে উজ্জ্বল রং বা ডিটেইল, যেমন ইয়োক, কলার আর হাতার কাজ, কোমরের ঠিক নিচে হিপের উঁচু অংশের সঙ্গে ভারসাম্য আনে। | "Hip shelf" has no common Bangla term. | |
+| 395 | CHECK | shape_advice | Flat-front, mid-rise trousers and A-line skirts glide past the high hip; avoid pleats or pockets at the hip. | ফ্ল্যাট-ফ্রন্ট, মিড-রাইজ প্যান্ট আর এ-লাইন স্কার্ট হাই হিপের ওপর দিয়ে মসৃণভাবে নামে; হিপের কাছে প্লিট বা পকেট এড়িয়ে চলুন। | "Flat-front" transliterated; shoppers may say "no pleats in front". | |
+| 396 |  | shape_advice | An A-line kameez that starts flaring at the waist, not the hip, and falls below the knee looks smooth. | যে এ-লাইন কামিজ হিপ থেকে নয়, কোমর থেকেই ঘের নিতে শুরু করে আর হাঁটুর নিচে নামে, সেটা মসৃণ দেখায়। |  | |
+| 397 |  | shape_advice | Keep pleats flat and tucked firmly; soft fabrics like chiffon or georgette fall better than stiff cotton over the hip. | কুঁচিগুলো সমান করে শক্তভাবে গুঁজে রাখুন; হিপের ওপর শক্ত সুতির চেয়ে শিফন বা জর্জেটের মতো নরম কাপড় ভালো ঝোলে। |  | |
+| 398 |  | shape_advice | Add width on top with boat necks, light colours or shoulder detail to balance wider hips. | চওড়া হিপের সঙ্গে ভারসাম্য আনতে বোট নেক, হালকা রং বা কাঁধে ডিটেইল দিয়ে ওপরের দিকটা একটু চওড়া দেখান। |  | |
+| 399 |  | shape_advice | Darker, plain trousers in straight or bootcut legs and A-line skirts keep the lower half simple. | গাঢ়, প্লেইন স্ট্রেট বা বুটকাট প্যান্ট আর এ-লাইন স্কার্ট নিচের অংশ সাদামাটা রাখে। |  | |
+| 400 |  | shape_advice | An A-line kameez falling to the knee or longer, with detail at the neck, balances wider hips. | হাঁটু পর্যন্ত বা আরও লম্বা এ-লাইন কামিজ, গলায় ডিটেইলসহ, চওড়া হিপের সঙ্গে ভারসাম্য আনে। |  | |
+| 401 |  | shape_advice | The Gujarati seedha pallu or a pallu pinned to add volume at the shoulder balances the hips. | গুজরাটি সিধা আঁচল, কিংবা কাঁধে ভলিউম আনতে পিন করা আঁচল, হিপের সঙ্গে ভারসাম্য আনে। |  | |
+| 402 |  | shape_advice | Plain or darker tops with V necks and simple shoulders soften broad shoulders. | ভি নেক আর সাদামাটা কাঁধের প্লেইন বা গাঢ় টপ চওড়া কাঁধকে নরম দেখায়। |  | |
+| 403 |  | shape_advice | Wide-leg trousers, palazzos and flared or pleated skirts add volume below the waist. | ওয়াইড-লেগ প্যান্ট, প্যালাজো আর ফ্লেয়ার্ড বা প্লিটেড স্কার্ট কোমরের নিচে ভলিউম যোগ করে। |  | |
+| 404 |  | shape_advice | A kameez with a flared or panelled hem and a V or round neck, at knee length or longer, balances the shoulders. | নিচে ঘেরওয়ালা বা প্যানেল করা আর ভি বা গোল গলার কামিজ, হাঁটু পর্যন্ত বা আরও লম্বা, কাঁধের সঙ্গে ভারসাম্য আনে। |  | |
+| 405 |  | shape_advice | Let the pallu fall loose and long, and choose a saree with a heavier border or print at the hem. | আঁচল ঢিলে আর লম্বা করে ছেড়ে দিন, আর এমন শাড়ি বেছে নিন যার নিচের দিকে ভারী পাড় বা প্রিন্ট আছে। |  | |
+| 406 |  | shape_advice | Peplums, belts or wrap tops create a waistline if you want one. | চাইলে পেপলাম, বেল্ট বা র‍্যাপ টপ দিয়ে কোমরের রেখা তৈরি করতে পারেন। |  | |
+| 407 |  | shape_advice | Pleated or flared skirts and paperbag-waist trousers add curve at the hip. | প্লিটেড বা ফ্লেয়ার্ড স্কার্ট আর পেপারব্যাগ-ওয়েস্ট প্যান্ট হিপে বাঁক যোগ করে। |  | |
+| 408 |  | shape_advice | A kameez with a defined waist seam, belt or Anarkali flare adds shape; a straight cut also suits a clean look. | কোমরে স্পষ্ট সেলাই, বেল্ট বা আনারকলি ঘের থাকা কামিজ শেপ আনে; ছিমছাম লুকের জন্য স্ট্রেট কাটও মানায়। |  | |
+| 409 | CHECK | shape_advice | Crisp fabrics and many pleats add volume; a belted saree defines the waist. | কড়কড়ে কাপড় আর বেশি কুঁচি ভলিউম যোগ করে; বেল্ট দেওয়া শাড়ি কোমরকে স্পষ্ট করে। | "Crisp" rendered as stiff/crisp cloth. | |
+| 410 |  | shape_advice | Tops that skim, not cling, with V necks and some length below the waist look easy and comfortable. | গায়ে লেপ্টে না থেকে আলতো করে ছুঁয়ে যায় এমন টপ, ভি নেক আর কোমরের নিচ পর্যন্ত একটু লম্বা হলে দেখতে সহজ আর আরামদায়ক লাগে। |  | |
+| 411 |  | shape_advice | Straight-leg trousers with a flat front and a comfortable waistband show off slimmer legs. | ফ্ল্যাট-ফ্রন্ট আর আরামদায়ক কোমরবন্ধের স্ট্রেট-লেগ প্যান্ট সরু পা সুন্দরভাবে ফুটিয়ে তোলে। |  | |
+| 412 |  | shape_advice | A straight or gently A-line kameez below the knee, without a tight waist seam, falls cleanly. | হাঁটুর নিচ পর্যন্ত স্ট্রেট বা হালকা এ-লাইন কামিজ, কোমরে টাইট সেলাই ছাড়া, পরিপাটিভাবে নামে। |  | |
+| 413 |  | shape_advice | Let the pallu fall loose and long to make a vertical line; firmer fabrics drape better than clingy ones. | লম্বা খাড়া রেখা তৈরি করতে আঁচল ঢিলে আর লম্বা করে ছেড়ে দিন; গায়ে লেপ্টে যাওয়া কাপড়ের চেয়ে একটু ভারী কাপড় ভালো ঝোলে। |  | |
+| 414 |  | shape_advice | Structured shoulders and open V necks balance a fuller middle. | স্ট্রাকচার্ড কাঁধ আর খোলা ভি নেক পেট-কোমরের ভরাট অংশের সঙ্গে ভারসাম্য আনে। |  | |
+| 415 |  | shape_advice | Straight or slightly wide trousers with a smooth, flat front balance the middle. | মসৃণ, ফ্ল্যাট-ফ্রন্ট স্ট্রেট বা একটু চওড়া প্যান্ট মাঝের অংশের সঙ্গে ভারসাম্য আনে। |  | |
+| 416 |  | shape_advice | A straight or empire-line kameez that flows from under the bust, at knee length or longer, is comfortable and flattering. | বুকের ঠিক নিচ থেকে ঢিলেভাবে নেমে আসা স্ট্রেট বা এম্পায়ার-লাইন কামিজ, হাঁটু পর্যন্ত বা আরও লম্বা, আরামদায়ক আর মানানসই। |  | |
+| 417 |  | shape_advice | A loose, long pallu and a blouse with some shoulder structure draw the eye up and down. | ঢিলে, লম্বা আঁচল আর কাঁধে একটু স্ট্রাকচারওয়ালা ব্লাউজ চোখকে ওপর-নিচে টানে। |  | |
+| 418 |  | shape_advice | Choose by fit: tops should sit flat at the shoulder seam and move freely at the bust and waist. | ফিট দেখে বাছুন: টপের কাঁধের সেলাই যেন কাঁধে সমানভাবে বসে, আর বুক ও কোমরে যেন আরামে নড়াচড়া করা যায়। |  | |
+| 419 |  | shape_advice | Choose trousers and skirts that fit the fullest part of your hips first, then take in the waist if needed. | প্যান্ট আর স্কার্ট আগে হিপের সবচেয়ে চওড়া জায়গায় ফিট হয় কি না দেখে নিন, তারপর দরকার হলে কোমর ছোট করিয়ে নিন। |  | |
+| 420 |  | shape_advice | Ask your tailor to fit bust, waist and hip separately rather than using one standard size. | একটা স্ট্যান্ডার্ড সাইজ না ধরে দর্জিকে বুক, কোমর আর হিপ আলাদা আলাদা মাপে ফিট করতে বলুন। |  | |
+| 421 |  | shape_advice | A classic Nivi drape works on every body; adjust pleat depth and pallu length to taste. | ক্লাসিক নিভি স্টাইল সব শরীরেই মানায়; কুঁচির গভীরতা আর আঁচলের দৈর্ঘ্য নিজের পছন্দমতো ঠিক করে নিন। |  | |
+| 422 |  | shape_advice | Regular or slim-fit shirts usually fit off the peg; most styles work. | রেগুলার বা স্লিম-ফিট শার্ট সাধারণত রেডিমেডেই ফিট হয়; প্রায় সব স্টাইলই মানায়। |  | |
+| 423 |  | shape_advice | Straight or slim trousers with a mid rise keep the balanced line. | মিড-রাইজের স্ট্রেট বা স্লিম প্যান্ট শরীরের সুষম গড়ন ধরে রাখে। |  | |
+| 424 |  | shape_advice | A regular-fit panjabi that follows the body without pulling, ending at or just below the knee, suits you. | শরীরের সঙ্গে মিলে থাকে কিন্তু টান পড়ে না, হাঁটু পর্যন্ত বা হাঁটুর একটু নিচে শেষ হয়, এমন রেগুলার-ফিট পাঞ্জাবি আপনাকে মানায়। |  | |
+| 425 |  | shape_advice | Standard drop-6 jackets usually fit; single- or double-breasted both work with a mid button stance. | স্ট্যান্ডার্ড ড্রপ-৬ জ্যাকেট সাধারণত ফিট হয়; বোতাম মাঝামাঝি উচ্চতায় থাকলে সিঙ্গেল বা ডাবল-ব্রেস্টেড দুটোই মানায়। |  | |
+| 426 |  | shape_advice | Choose shirts that fit the shoulders and chest, then have the waist taken in; avoid very tight sleeves. | কাঁধ আর বুকে ফিট হয় এমন শার্ট বেছে নিন, তারপর কোমর ছোট করিয়ে নিন; খুব টাইট হাতা এড়িয়ে চলুন। |  | |
+| 427 |  | shape_advice | Straight or relaxed trousers, not skinny ones, balance broad shoulders. | স্কিনি নয়, স্ট্রেট বা রিল্যাক্সড প্যান্ট চওড়া কাঁধের সঙ্গে ভারসাম্য আনে। |  | |
+| 428 |  | shape_advice | Pick a panjabi that fits the shoulders and tapers slightly, with a longer length to balance the chest. | কাঁধে ফিট আর নিচের দিকে হালকা সরু হয়ে আসা পাঞ্জাবি বাছুন, বুকের সঙ্গে ভারসাম্য রাখতে একটু লম্বা দৈর্ঘ্যে। |  | |
+| 429 |  | shape_advice | Look for athletic-cut (drop 8) jackets with soft, unpadded shoulders; avoid short, cropped styles. | নরম, প্যাড ছাড়া কাঁধের অ্যাথলেটিক-কাট (ড্রপ ৮) জ্যাকেট খুঁজুন; ছোট, ক্রপড স্টাইল এড়িয়ে চলুন। |  | |
+| 430 |  | shape_advice | Slim-fit shirts, layers and horizontal details at the chest add some shape. | স্লিম-ফিট শার্ট, লেয়ারিং আর বুকের কাছে আড়াআড়ি ডিটেইল শরীরে কিছুটা গড়ন আনে। |  | |
+| 431 |  | shape_advice | Straight or slightly tapered trousers keep proportions neat. | স্ট্রেট বা হালকা টেপারড প্যান্ট শরীরের অনুপাত পরিপাটি রাখে। |  | |
+| 432 |  | shape_advice | A slightly fitted panjabi with a yoke or chest detail adds shape; a koti (vest) over it works well. | ইয়োক বা বুকে কাজ করা হালকা ফিটেড পাঞ্জাবি গড়ন আনে; ওপরে একটা কোটি পরলেও ভালো লাগে। |  | |
+| 433 |  | shape_advice | A structured shoulder and a jacket slightly suppressed at the waist add a gentle V; double-breasted can look boxy. | স্ট্রাকচার্ড কাঁধ আর কোমরে হালকা চাপা জ্যাকেট শরীরে একটা মৃদু ভি-শেপ আনে; ডাবল-ব্রেস্টেড বক্সি দেখাতে পারে। |  | |
+| 434 |  | shape_advice | Structured or patterned tops, layers and chest pockets widen the upper body. | স্ট্রাকচার্ড বা প্যাটার্নওয়ালা টপ, লেয়ারিং আর বুকপকেট শরীরের ওপরের অংশ চওড়া দেখায়। |  | |
+| 435 |  | shape_advice | Darker, plain, straight-leg trousers with a flat front keep the lower half quiet. | গাঢ়, প্লেইন, ফ্ল্যাট-ফ্রন্ট স্ট্রেট-লেগ প্যান্ট নিচের অংশ সাদামাটা রাখে। |  | |
+| 436 |  | shape_advice | A panjabi with shoulder or yoke detail that falls straight past the hips, below the knee, balances the shape. | কাঁধে বা ইয়োকে কাজ করা, হিপ ছাড়িয়ে সোজা হাঁটুর নিচ পর্যন্ত নামা পাঞ্জাবি গড়নের ভারসাম্য আনে। |  | |
+| 437 | CHECK | shape_advice | Choose single-breasted jackets with structured shoulders that cover the seat. | স্ট্রাকচার্ড কাঁধের সিঙ্গেল-ব্রেস্টেড জ্যাকেট বাছুন, যা পেছনের দিকটা ঢেকে রাখে। | "Cover the seat" softened for politeness. | |
+| 438 |  | shape_advice | Shirts that skim the middle, in darker or vertically patterned fabric, with an open collar, look clean. | পেটের কাছে লেপ্টে না থেকে আলতো করে নামে এমন শার্ট, গাঢ় বা লম্বালম্বি প্যাটার্নের কাপড়ে আর খোলা কলারে, পরিচ্ছন্ন দেখায়। |  | |
+| 439 |  | shape_advice | A mid or slightly higher rise with a flat front sits better under the belly than low-rise styles. | লো-রাইজের চেয়ে মিড বা একটু হাই রাইজের ফ্ল্যাট-ফ্রন্ট প্যান্ট পেটের নিচে ভালো বসে। |  | |
+| 440 |  | shape_advice | A straight, not tight, panjabi falling below the knee creates a long, smooth line. | টাইট নয়, সোজা কাটের পাঞ্জাবি হাঁটুর নিচ পর্যন্ত নামলে লম্বা, মসৃণ একটা রেখা তৈরি হয়। |  | |
+| 441 |  | shape_advice | Single-breasted, one- or two-button jackets with a slightly lower button stance and a portly (drop 4) cut fit best. | সিঙ্গেল-ব্রেস্টেড, এক বা দুই বোতামের, বোতাম একটু নিচে বসানো পোর্টলি (ড্রপ ৪) কাটের জ্যাকেট সবচেয়ে ভালো ফিট হয়। |  | |
+| 442 |  | capsule_items | Cotton T-shirt | কটন টি-শার্ট |  | |
+| 443 |  | capsule_items | Polo shirt | পোলো শার্ট |  | |
+| 444 |  | capsule_items | Formal shirt, full sleeve | ফরমাল শার্ট, ফুল হাতা |  | |
+| 445 |  | capsule_items | Casual shirt (check or solid) | ক্যাজুয়াল শার্ট (চেক বা সলিড) |  | |
+| 446 | CHECK | capsule_items | Cotton vest (genji) | সুতির গেঞ্জি | Genji is already the Bangla word, so the English bracket was dropped. | |
+| 447 |  | capsule_items | Thermal inner / warm vest | থার্মাল ইনার / গরম গেঞ্জি |  | |
+| 448 |  | capsule_items | Long dress (western) | লং ড্রেস (ওয়েস্টার্ন) |  | |
+| 449 |  | capsule_items | House dress / maxi (home) | হাউজ ড্রেস / ম্যাক্সি (বাসায়) |  | |
+| 450 |  | capsule_items | Kurti / tunic | কুর্তি / টিউনিক |  | |
+| 451 |  | capsule_items | Chinos / gabardine trousers | চিনো / গ্যাবার্ডিন প্যান্ট |  | |
+| 452 |  | capsule_items | Formal trousers | ফরমাল প্যান্ট |  | |
+| 453 |  | capsule_items | Quick-dry trousers | কুইক-ড্রাই প্যান্ট |  | |
+| 454 |  | capsule_items | Salwar / palazzo / ethnic pants | সালোয়ার / পালাজো / এথনিক প্যান্ট |  | |
+| 455 |  | capsule_items | Leggings | লেগিংস |  | |
+| 456 |  | capsule_items | Sweater / cardigan | সোয়েটার / কার্ডিগান |  | |
+| 457 |  | capsule_items | Light jacket (quilted, bomber or denim) | পাতলা জ্যাকেট (কুইল্টেড, বোম্বার বা ডেনিম) |  | |
+| 458 |  | capsule_items | Hoodie / sweatshirt | হুডি / সোয়েটশার্ট |  | |
+| 459 |  | capsule_items | Blazer | ব্লেজার |  | |
+| 460 |  | capsule_items | Shawl / chador (warm) | শাল / চাদর (গরম) |  | |
+| 461 |  | capsule_items | Long cardigan / shrug | লং কার্ডিগান / শ্রাগ |  | |
+| 462 |  | capsule_items | Abaya / borka | আবায়া / বোরকা |  | |
+| 463 | CHECK | capsule_items | Cotton panjabi (everyday, Friday) | কটন পাঞ্জাবি (প্রতিদিন, জুমা) | Friday written as জুমা (Friday prayer); use শুক্রবার if you prefer it literal. | |
+| 464 |  | capsule_items | Festive panjabi (Eid, wedding) | উৎসবের পাঞ্জাবি (ঈদ, বিয়ে) |  | |
+| 465 |  | capsule_items | Pajama for panjabi | পাঞ্জাবির পায়জামা |  | |
+| 466 |  | capsule_items | Fatua | ফতুয়া |  | |
+| 467 |  | capsule_items | Lungi (home) | লুঙ্গি (বাসায়) |  | |
+| 468 |  | capsule_items | Koti (vest over panjabi) | কটি (পাঞ্জাবির উপরে) |  | |
+| 469 |  | capsule_items | Three-piece / salwar kameez, daily (cotton or lawn) | থ্রি-পিস / সালোয়ার কামিজ, প্রতিদিন (কটন বা লন) |  | |
+| 470 |  | capsule_items | Three-piece, festive | থ্রি-পিস, উৎসবের |  | |
+| 471 |  | capsule_items | Cotton saree (daily, office) | সুতির শাড়ি (প্রতিদিন, অফিস) |  | |
+| 472 |  | capsule_items | Festive saree (jamdani, silk) | উৎসবের শাড়ি (জামদানি, সিল্ক) |  | |
+| 473 |  | capsule_items | Saree blouse + petticoat | শাড়ির ব্লাউজ + পেটিকোট |  | |
+| 474 |  | capsule_items | Winter three-piece (khaddar, linen or wool blend) | শীতের থ্রি-পিস (খদ্দর, লিনেন বা উলের মিশ্রণ) |  | |
+| 475 |  | capsule_items | Orna / dupatta | ওড়না / দোপাট্টা |  | |
+| 476 |  | capsule_items | Hijab / scarf | হিজাব / স্কার্ফ |  | |
+| 477 | CHECK | capsule_items | Hijab under-cap | হিজাবের আন্ডার-ক্যাপ | Not sure what shoppers call it; transliterated. | |
+| 478 | CHECK | capsule_items | Niqab / hand gloves / socks set | নিকাব / হাত-মোজা / পা-মোজা সেট | Listings often say হ্যান্ড গ্লাভস. | |
+| 479 | CHECK | capsule_items | Muffler and knit cap | মাফলার ও উলের টুপি | Knit cap written as উলের টুপি. | |
+| 480 |  | capsule_items | Leather belt | চামড়ার বেল্ট |  | |
+| 481 |  | capsule_items | Socks (per pair) | মোজা (প্রতি জোড়া) |  | |
+| 482 |  | capsule_items | Sun cap / hat | রোদের ক্যাপ / হ্যাট |  | |
+| 483 |  | capsule_items | Everyday sandal / chappal | রোজকার স্যান্ডেল / চপ্পল |  | |
+| 484 |  | capsule_items | Rubber slippers (home, bathroom) | রাবারের চপ্পল (বাসা, বাথরুম) |  | |
+| 485 |  | capsule_items | Formal leather shoes | ফরমাল চামড়ার জুতা |  | |
+| 486 |  | capsule_items | Casual loafers | ক্যাজুয়াল লোফার |  | |
+| 487 |  | capsule_items | Sneakers | স্নিকার্স |  | |
+| 488 | CHECK | capsule_items | Women's closed flats / pumps | মেয়েদের ক্লোজড ফ্ল্যাট / পাম্প শু | Transliterated; no single standard name. | |
+| 489 | CHECK | capsule_items | Rain-safe sandal or clogs (PVC, EVA) | বর্ষার স্যান্ডেল বা ক্লগ (পিভিসি, ইভিএ) | Clog is not an everyday Bangla word. | |
+| 490 |  | capsule_items | Folding umbrella | ফোল্ডিং ছাতা |  | |
+| 491 |  | capsule_items | Raincoat (two-piece or long) | রেইনকোট (টু-পিস বা লং) |  | |
+| 492 |  | capsule_items | Backpack rain cover | ব্যাকপ্যাক রেইন কভার |  | |

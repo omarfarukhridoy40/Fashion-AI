@@ -18,6 +18,7 @@ urlpatterns = [
     path("fashion/profile/", fashion_views.FashionProfileView.as_view(), name="api_fashion_profile"),
     path("fashion/planner/", fashion_views.FashionPlannerView.as_view(), name="api_fashion_planner"),
     path("fashion/suit/", fashion_views.FashionSuitView.as_view(), name="api_fashion_suit"),
+    path("fashion/shoes/", fashion_views.FashionShoesView.as_view(), name="api_fashion_shoes"),
     path("fashion/suit/tailor-sheet/", fashion_views.FashionSuitSheetView.as_view(), name="api_fashion_suit_sheet"),
 ]
 
