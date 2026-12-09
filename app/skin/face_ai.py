@@ -47,6 +47,10 @@ class FaceAIUnavailable(Exception):
     """The feature is off, or no client is configured."""
 
 
+class FaceAIInputError(ValueError):
+    """The photo itself was refused (type, size or file signature)."""
+
+
 class FaceAIReplyError(ValueError):
     """The model's reply did not match the schema; nothing from it may be used."""
 
@@ -59,8 +63,13 @@ def get_client():
     """The configured client instance (an object with read(image_bytes, content_type, prompt) -> dict)."""
     if not is_enabled():
         raise FaceAIUnavailable("The AI read is turned off.")
+    # Contract: FACE_AI_CLIENT names a class taking no arguments; the class sets
+    # its own network timeout (20 s or less) before the feature is turned on.
     module_path, _, attr = settings.FACE_AI_CLIENT.rpartition(".")
-    return getattr(importlib.import_module(module_path), attr)()
+    try:
+        return getattr(importlib.import_module(module_path), attr)()
+    except (ImportError, AttributeError, ValueError) as exc:
+        raise FaceAIUnavailable("The AI read client is misconfigured.") from exc
 
 
 def validate_reply(reply):
@@ -83,15 +92,25 @@ def validate_reply(reply):
     return clean
 
 
+# File signatures, so the declared content type has to match the bytes.
+_SIGNATURES = {
+    "image/jpeg": lambda b: b[:3] == b"\xff\xd8\xff",
+    "image/png": lambda b: b[:8] == b"\x89PNG\r\n\x1a\n",
+    "image/webp": lambda b: b[:4] == b"RIFF" and b[8:12] == b"WEBP",
+}
+
+
 def read_face(image_bytes, content_type, client=None):
     """
     Send the photo to the client once and return the validated reply.
     The bytes are only passed through; this function keeps no copy.
     """
     if content_type not in ALLOWED_CONTENT_TYPES:
-        raise ValueError("Unsupported image type.")
+        raise FaceAIInputError("Unsupported image type.")
     if not image_bytes or len(image_bytes) > MAX_IMAGE_BYTES:
-        raise ValueError("Image is empty or too large.")
+        raise FaceAIInputError("Image is empty or too large.")
+    if not _SIGNATURES[content_type](image_bytes):
+        raise FaceAIInputError("The file is not the image type it claims to be.")
     client = client or get_client()
     return {"version": FACE_AI_VERSION, "read": validate_reply(client.read(image_bytes, content_type, PROMPT))}
 

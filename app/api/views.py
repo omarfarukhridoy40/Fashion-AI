@@ -11,6 +11,8 @@ and the Android app (AND-1) call the same engine through the same rules.
                    DELETE removes it (delete-my-data, S-10).
 """
 
+import logging
+
 from django.contrib.auth import authenticate
 from django.core.files.uploadhandler import MemoryFileUploadHandler
 from django.http import Http404, QueryDict
@@ -39,6 +41,9 @@ from .serializers import (
 )
 
 _DETAIL = inline_serializer("Detail", {"detail": serializers.CharField()})
+
+
+logger = logging.getLogger(__name__)
 
 
 class TokenView(APIView):
@@ -168,6 +173,14 @@ class FaceAIView(APIView):
     def initial(self, request, *args, **kwargs):
         if not face_ai.is_enabled():
             raise Http404
+        # Refuse an oversized body before anything reads it (the memory handler alone
+        # would still stream a huge body to the end before dropping the file).
+        try:
+            length = int(request.META.get("CONTENT_LENGTH") or 0)
+        except ValueError:
+            length = -1
+        if not 0 < length <= face_ai.MAX_IMAGE_BYTES + 64 * 1024:
+            raise ValidationError({"photo": ["No photo, or the photo is larger than 2 MB."]})
         # Memory only: an upload too big for memory is dropped, never spooled to a temp file.
         request._request.upload_handlers = [MemoryFileUploadHandler(request._request)]
         super().initial(request, *args, **kwargs)
@@ -191,14 +204,16 @@ class FaceAIView(APIView):
         if photo is None:
             raise ValidationError({"photo": ["No photo, or the photo is larger than 2 MB."]})
         try:
-            image = photo.read(face_ai.MAX_IMAGE_BYTES + 1)
-            result = face_ai.read_face(image, photo.content_type)
-        except face_ai.FaceAIReplyError:
-            return Response({"detail": "The AI read could not be used. Nothing was saved."}, status=status.HTTP_502_BAD_GATEWAY)
-        except ValueError as exc:
+            result = face_ai.read_face(photo.read(face_ai.MAX_IMAGE_BYTES + 1), photo.content_type)
+        except face_ai.FaceAIInputError as exc:
             raise ValidationError({"photo": [str(exc)]})
+        except face_ai.FaceAIUnavailable:
+            logger.error("FC-3 AI read unavailable: client misconfigured")
+            return Response({"detail": "The AI read is not available right now."}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+        except Exception as exc:  # noqa: BLE001 - never echo provider text; log only the class name
+            logger.warning("FC-3 AI read failed: %s", type(exc).__name__)
+            return Response({"detail": "The AI read could not be used. Nothing was saved."}, status=status.HTTP_502_BAD_GATEWAY)
         finally:
-            image = None
             photo.close()
         return Response(result)
 

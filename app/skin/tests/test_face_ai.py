@@ -21,6 +21,7 @@ GOOD_REPLY = {
     "under_eye": {"value": "mild", "confidence": 0.7},
 }
 FAKE_JPEG = b"\xff\xd8\xff\xe0" + b"0" * 2000
+FAKE_PNG_AS_JPEG = b"\x89PNG\r\n\x1a\n" + b"0" * 2000
 URL = "/api/v1/skin/face-ai/"
 
 
@@ -28,10 +29,13 @@ class FakeClient:
     """Stands in for a provider. Records what it was given; never touches the network."""
 
     reply = GOOD_REPLY
+    error = None
     calls = []
 
     def read(self, image_bytes, content_type, prompt):
         FakeClient.calls.append((len(image_bytes), content_type, prompt))
+        if FakeClient.error:
+            raise FakeClient.error
         return FakeClient.reply
 
 
@@ -77,6 +81,7 @@ class EndpointTests(SeededTestCase):
         cache.clear()
         FakeClient.calls = []
         FakeClient.reply = GOOD_REPLY
+        FakeClient.error = None
 
     def _post(self, consent="true", photo=None, content_type="image/jpeg"):
         data = {"face_ai_consent": consent}
@@ -120,6 +125,53 @@ class EndpointTests(SeededTestCase):
         big = SimpleUploadedFile("big.jpg", b"0" * (face_ai.MAX_IMAGE_BYTES + 10), content_type="image/jpeg")
         self.assertEqual(self._post(photo=big).status_code, 400)
         self.assertEqual(FakeClient.calls, [])
+
+    @override_settings(**ON)
+    def test_body_over_the_cap_is_refused_before_parsing(self):
+        big = SimpleUploadedFile("big.jpg", b"\xff\xd8\xff" + b"0" * (3 * 1024 * 1024), content_type="image/jpeg")
+        response = self._post(photo=big)
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("2 MB", response.json()["photo"][0])
+        self.assertEqual(FakeClient.calls, [])
+
+    @override_settings(**ON)
+    def test_declared_type_must_match_the_bytes(self):
+        fake = SimpleUploadedFile("x.jpg", FAKE_PNG_AS_JPEG, content_type="image/jpeg")
+        self.assertEqual(self._post(photo=fake).status_code, 400)
+        self.assertEqual(FakeClient.calls, [])
+
+    @override_settings(**ON)
+    def test_client_errors_never_leak(self):
+        FakeClient.error = ValueError("provider says: secret internal detail")
+        with self.assertLogs("api.views", level="WARNING") as logs:
+            response = self._post()
+        self.assertEqual(response.status_code, 502)
+        self.assertNotIn("secret", response.content.decode())
+        self.assertNotIn("secret", "".join(logs.output))
+
+    @override_settings(FACE_AI_ENABLED=True, FACE_AI_CLIENT="skin.tests.nope.Missing")
+    def test_misconfigured_client_is_a_503(self):
+        with self.assertLogs("api.views", level="ERROR"):
+            self.assertEqual(self._post().status_code, 503)
+
+    @override_settings(**ON)
+    def test_photo_is_held_in_memory(self):
+        from django.core.files.uploadedfile import InMemoryUploadedFile
+
+        from api.views import FaceAIView
+        seen = {}
+        original = FaceAIView.post
+
+        def spy(view, request):
+            seen["type"] = type(request.FILES["photo"])
+            return original(view, request)
+
+        FaceAIView.post = spy
+        try:
+            self._post()
+        finally:
+            FaceAIView.post = original
+        self.assertIs(seen["type"], InMemoryUploadedFile)
 
     @override_settings(**ON)
     def test_bad_reply_is_a_502_and_nothing_is_used(self):
