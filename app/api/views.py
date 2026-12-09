@@ -16,7 +16,7 @@ import logging
 from django.contrib.auth import authenticate
 from django.core.files.uploadhandler import MemoryFileUploadHandler
 from django.http import Http404, QueryDict
-from drf_spectacular.utils import OpenApiResponse, extend_schema, inline_serializer
+from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema, inline_serializer
 from rest_framework import serializers, status
 from rest_framework.exceptions import ValidationError
 from rest_framework.authtoken.models import Token
@@ -26,6 +26,7 @@ from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.parsers import MultiPartParser
 from rest_framework.views import APIView
 
+from core.idempotency import idempotent
 from skin import face_ai
 from skin.camera import CameraDataError, analyse_camera_payload
 from skin.models import QuizStepCount, UserSkinProfile
@@ -104,11 +105,15 @@ class AnalyzeView(APIView):
 
     @extend_schema(
         request=AnalyzeRequestSerializer,
+        parameters=[OpenApiParameter(
+            "Idempotency-Key", str, OpenApiParameter.HEADER, required=False,
+            description="ARC-2: send the same key when retrying; the first answer is returned again (24 h).")],
         responses={
             200: inline_serializer("AnalyzeResponse", {"result": serializers.DictField(), "saved": serializers.BooleanField()}),
             400: OpenApiResponse(description="Invalid answers or no consent."),
         },
     )
+    @idempotent
     def post(self, request):
         serializer = AnalyzeRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)

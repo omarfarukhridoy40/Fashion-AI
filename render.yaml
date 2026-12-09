@@ -35,7 +35,7 @@ services:
       cd app && python manage.py createcachetable &&
       python manage.py migrate --noinput &&
       (python manage.py purge_anonymous_profiles || true) &&
-      gunicorn core.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 60
+      gunicorn core.wsgi:application -c gunicorn.conf.py
     envVars:
       - key: PYTHON_VERSION
         value: "3.11.11"

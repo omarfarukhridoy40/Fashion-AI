@@ -16,6 +16,7 @@ from pathlib import Path
 from django.core.exceptions import ImproperlyConfigured
 
 from .env import env_bool, env_int, env_list
+from .observability import init_sentry
 
 try:
     from dotenv import load_dotenv
@@ -121,6 +122,8 @@ INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    # ARC-2: method, route, status, duration and query count per request (no personal data).
+    'core.middleware.RequestTimingMiddleware',
     # ARC-1: the content version is read once per request.
     'skin.content_cache.ContentVersionMiddleware',
     # OPS-0: WhiteNoise serves collected static files in production.
@@ -222,6 +225,25 @@ REST_FRAMEWORK = {
 # if the flag is flipped.
 FACE_AI_ENABLED = env_bool('FACE_AI_ENABLED', False)
 FACE_AI_CLIENT = os.environ.get('FACE_AI_CLIENT', '')
+
+# ARC-2 (ARCHITECTURE.md §9): observability. Requests slower than this go to
+# the "core.slow" log. Sentry only when SENTRY_DSN is set (bodies, cookies,
+# headers and user details are stripped before sending).
+SLOW_REQUEST_MS = env_int('DJANGO_SLOW_REQUEST_MS', 500)
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {'plain': {'format': '%(asctime)s %(levelname)s %(name)s %(message)s'}},
+    'handlers': {'console': {'class': 'logging.StreamHandler', 'formatter': 'plain'}},
+    'root': {'handlers': ['console'], 'level': 'WARNING'},
+    'loggers': {
+        # One line per request; INFO only when asked for (DJANGO_REQUEST_LOG=1), else slow requests only.
+        'core.timing': {'level': 'INFO' if env_bool('DJANGO_REQUEST_LOG', False) else 'WARNING'},
+        'core.slow': {'level': 'WARNING'},
+    },
+}
+init_sentry(os.environ.get('SENTRY_DSN', '').strip(), ENVIRONMENT, os.environ.get('RENDER_GIT_COMMIT', ''),
+            float(os.environ.get('SENTRY_TRACES_SAMPLE_RATE', '0') or 0))
 
 # API-1 / OPS-1: the OpenAPI schema and Swagger page are served when DEBUG is on
 # and on staging, never in production by default. "development" without DEBUG

@@ -699,6 +699,14 @@ class UserSkinProfile(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
+        # ARC-2: an index for every per-request lookup. linked_user already has
+        # one (ForeignKey); anonymous rows are found by session key, listed by
+        # date, and purged by age (linked_user IS NULL AND updated_at < cutoff).
+        indexes = [
+            models.Index(fields=["session_key"], name="profile_session_key_idx"),
+            models.Index(fields=["-created_at"], name="profile_created_idx"),
+            models.Index(fields=["updated_at"], name="profile_anon_updated_idx", condition=models.Q(linked_user__isnull=True)),
+        ]
         verbose_name = "User Skin Profile"
         verbose_name_plural = "User Skin Profiles"
 
