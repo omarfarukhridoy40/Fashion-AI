@@ -266,14 +266,20 @@ def plan(items, owned, persona, gender, modesty, budget, season, count=3):
 
 
 def shop_links(item, gender, budget, shops, limit=3):
-    """Search links only (never a product): verified shops that sell this category, tier and clothing set."""
-    from urllib.parse import quote
+    """Search links only (never a product): verified https shops that sell this category, tier and clothing set.
+    RS-4d §5.1: a query-string template gets quote_plus, a path template quote(safe="")."""
+    from urllib.parse import quote, quote_plus
 
     links = []
     for shop in shops:
-        if not shop["verified"] or budget not in shop["tiers"] or item["category"] not in shop["categories"] or gender not in shop["genders"]:
+        template = shop["template"]
+        if not (shop["verified"] and template.startswith("https://") and "{q}" in template):
             continue
-        links.append({"shop": shop["name"], "url": shop["template"].replace("{q}", quote(item["search"]))})
+        if budget not in shop["tiers"] or item["category"] not in shop["categories"] or gender not in shop["genders"]:
+            continue
+        in_query = "?" in template.split("{q}", 1)[0]
+        words = quote_plus(item["search"]) if in_query else quote(item["search"], safe="")
+        links.append({"shop": shop["name"], "url": template.replace("{q}", words)})
         if len(links) == limit:
             break
     return links

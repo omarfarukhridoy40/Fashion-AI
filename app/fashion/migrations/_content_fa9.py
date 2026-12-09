@@ -940,3 +940,6 @@ SHOPS = [{'key': 'daraz',
   'tiers': ['mid'],
   'categories': ['top', 'bottom', 'traditional', 'outer', 'accessory'],
   'genders': ['women', 'men']}]
+
+# Added by the FA-9 review follow-up (M2); migration 0004 ignores it, 0006 and load_fashion_data use it.
+SHOPS_CHECKED_ON = "2026-12-10"

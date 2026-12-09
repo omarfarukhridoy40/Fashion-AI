@@ -55,5 +55,6 @@ def load_capsule_content(get_model, content):
     Shop.objects.bulk_create([Shop(
         key=row["key"], position=index, name=row["name"], search_url_template=row["template"], verified=row["verified"],
         tiers=row["tiers"], categories=row["categories"], genders=row["genders"],
+        last_checked=content.SHOPS_CHECKED_ON if row["verified"] else None,
     ) for index, row in enumerate(content.SHOPS)])
     _bump()

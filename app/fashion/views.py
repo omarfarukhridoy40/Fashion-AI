@@ -39,7 +39,8 @@ def fashion_planner(request):
         season = services.current_season()
     errors = {}
     if request.method == "POST":
-        raw = {key[len("owned_"):]: request.POST.get(key) for key in request.POST if key.startswith("owned_")}
+        # A cleared number input posts "": that means none (review M1).
+        raw = {key[len("owned_"):]: request.POST.get(key).strip() or 0 for key in request.POST if key.startswith("owned_")}
         errors = services.save_owned(profile, raw)
         if not errors:
             return redirect(f"{reverse('fashion_planner')}?season={season}#next")

@@ -109,13 +109,13 @@ class OwnedCleaningTest(SimpleTestCase):
 class ShopLinkTest(SimpleTestCase):
     def test_only_verified_shops_for_the_tier_category_and_clothing_set(self):
         links = logic.shop_links(_item("x", search="cotton kurti"), "women", "budget", SHOPS)
-        self.assertEqual(links, [{"shop": "A", "url": "https://a.example/s?q=cotton%20kurti"}])
+        self.assertEqual(links, [{"shop": "A", "url": "https://a.example/s?q=cotton+kurti"}])
         self.assertEqual(logic.shop_links(_item("x"), "women", "mid", SHOPS), [])
         self.assertEqual([link["shop"] for link in logic.shop_links(_item("x"), "men", "mid", SHOPS)], ["C"])
 
     def test_search_words_are_encoded(self):
         url = logic.shop_links(_item("x", search="a&b=c d"), "women", "budget", SHOPS)[0]["url"]
-        self.assertEqual(url, "https://a.example/s?q=a%26b%3Dc%20d")
+        self.assertEqual(url, "https://a.example/s?q=a%26b%3Dc+d")   # quote_plus in a query string (RS-4d §5.1)
 
 
 class CapsuleContentTest(TestCase):
@@ -271,3 +271,35 @@ class PlannerApiTest(TestCase):
     def test_index_marks_the_planner_live(self):
         sections = {row["key"]: row for row in self.client.get(reverse("api_fashion_index")).json()["sections"]}
         self.assertTrue(sections["planner"]["live"])
+
+
+class ReviewFollowUpTest(TestCase):
+    """FA-9 review follow-up: each test failed before its fix."""
+
+    def setUp(self):
+        self.user = _user("fa9fix@example.com", "01700000929")
+        self.client.force_login(self.user)
+
+    def test_blank_count_does_not_lose_the_other_counts(self):
+        # M1: a cleared number input posts "".
+        profile = _profile(self.user, owned_items={"chinos": 1})
+        response = self.client.post(reverse("fashion_planner"), {"owned_chinos": "", "owned_formal_shirt": "2"})
+        self.assertEqual(response.status_code, 302)
+        profile.refresh_from_db()
+        self.assertEqual(profile.owned_items, {"formal_shirt": 2})
+
+    def test_search_words_with_a_slash_stay_one_path_segment(self):
+        # M3: path templates need quote(safe=""); query templates use quote_plus.
+        shops = [dict(SHOPS[0], template="https://p.example/search/{q}")]
+        self.assertEqual(logic.shop_links(_item("x", search="a/b c"), "women", "budget", shops)[0]["url"], "https://p.example/search/a%2Fb%20c")
+        self.assertEqual(logic.shop_links(_item("x", search="a/b c"), "women", "budget", SHOPS)[0]["url"], "https://a.example/s?q=a%2Fb+c")
+
+    def test_non_https_templates_never_become_links(self):
+        # L1.
+        shops = [dict(SHOPS[0], template="javascript:alert('{q}')"), dict(SHOPS[0], template="https://a.example/no-query")]
+        self.assertEqual(logic.shop_links(_item("x"), "women", "budget", shops), [])
+
+    def test_shops_record_when_they_were_checked(self):
+        # M2: RS-4d §5.2 asks for a last_checked date.
+        from fashion.models import Shop
+        self.assertTrue(all(shop.last_checked for shop in Shop.objects.filter(verified=True)))

@@ -106,6 +106,7 @@ class Shop(models.Model):
     tiers = models.JSONField(default=list)
     categories = models.JSONField(default=list)
     genders = models.JSONField(default=list)
+    last_checked = models.DateField(null=True, blank=True, help_text="RS-4d §5.2: when the search link was last checked")
 
     class Meta:
         ordering = ["position"]

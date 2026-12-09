@@ -5,6 +5,7 @@ function each, so both always agree).
 
 import logging
 
+from django.db import transaction
 from django.utils import timezone, translation
 from django.utils.translation import gettext
 
@@ -193,8 +194,11 @@ def save_owned(profile, raw):
     owned, errors = logic.clean_owned(raw, {item["key"] for item in db_access.get_capsule_items()})
     if errors:
         return errors
-    merged = {key: count for key, count in profile.owned_items.items() if key not in raw}
-    merged.update(owned)
+    with transaction.atomic():   # review L2: two tabs saving at once must not drop each other's counts
+        locked = FashionProfile.objects.select_for_update().get(pk=profile.pk)
+        merged = {key: count for key, count in locked.owned_items.items() if key not in raw}
+        merged.update(owned)
+        locked.owned_items = merged
+        locked.save(update_fields=["owned_items", "updated_at"])
     profile.owned_items = merged
-    profile.save(update_fields=["owned_items", "updated_at"])
     return {}
