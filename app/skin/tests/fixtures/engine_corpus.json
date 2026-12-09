@@ -8052,5 +8052,145 @@
       ]
     },
     "notes": "FC-4 healthcare review, 9 Dec 2026."
+  },
+  {
+    "id": "E16-001",
+    "category": "U. REACTIVE SKIN CLEANSER (E-16)",
+    "intent": "E-16: oily skin, reaction 'Often, with redness' gets the gentle non-active cleanser",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "very_oily",
+      "pores": "not_visible",
+      "flaky": "sometimes",
+      "concerns": [
+        "comedones"
+      ],
+      "reaction": "redness",
+      "age_group": "adult_35_plus",
+      "experience": "advanced",
+      "sun_exposure": "medium_sun"
+    },
+    "expected": {
+      "error": false,
+      "skin_type": "Oily",
+      "recommendation_mode": "standard",
+      "routine_keys_exclude": [
+        "salicylic_acid"
+      ],
+      "notes_include": [
+        "your cleanser has no exfoliating acid"
+      ]
+    },
+    "notes": "Sprint 3 decision 3, 9 Dec 2026 (same answers as F-117)."
+  },
+  {
+    "id": "E16-002",
+    "category": "U. REACTIVE SKIN CLEANSER (E-16)",
+    "intent": "E-16: reaction 'Sometimes, mildly' keeps the salicylic acid cleanser",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "very_oily",
+      "pores": "not_visible",
+      "flaky": "sometimes",
+      "concerns": [
+        "comedones"
+      ],
+      "reaction": "slight",
+      "age_group": "adult_35_plus",
+      "experience": "advanced",
+      "sun_exposure": "medium_sun"
+    },
+    "expected": {
+      "error": false,
+      "skin_type": "Oily",
+      "recommendation_mode": "standard",
+      "routine_keys_include": [
+        "salicylic_acid"
+      ],
+      "notes_exclude": [
+        "your cleanser has no exfoliating acid"
+      ]
+    },
+    "notes": "Sprint 3 decision 3: it stays allowed for 'Sometimes, mildly'."
+  },
+  {
+    "id": "E16-003",
+    "category": "U. REACTIVE SKIN CLEANSER (E-16)",
+    "intent": "E-16: redness with no concerns selected (F-138 answers) has no acid cleanser",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "very_oily",
+      "pores": "very_visible",
+      "flaky": "no",
+      "concerns": [
+        "none"
+      ],
+      "reaction": "redness",
+      "age_group": "adult_35_plus",
+      "experience": "intermediate",
+      "sun_exposure": "high_sun"
+    },
+    "expected": {
+      "error": false,
+      "skin_type": "Oily",
+      "recommendation_mode": "standard",
+      "routine_keys_exclude": [
+        "salicylic_acid"
+      ]
+    },
+    "notes": "Sprint 3 decision 3 (same answers as F-138, goals dropped)."
+  },
+  {
+    "id": "E16-004",
+    "category": "U. REACTIVE SKIN CLEANSER (E-16)",
+    "intent": "E-16: burning goes to barrier repair; no salicylic acid anywhere",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "very_oily",
+      "pores": "not_visible",
+      "flaky": "sometimes",
+      "concerns": [
+        "comedones"
+      ],
+      "reaction": "burning",
+      "age_group": "adult_35_plus",
+      "experience": "advanced",
+      "sun_exposure": "medium_sun"
+    },
+    "expected": {
+      "error": false,
+      "routine_keys_exclude": [
+        "salicylic_acid"
+      ]
+    },
+    "notes": "Sprint 3 decision 3."
+  },
+  {
+    "id": "E16-005",
+    "category": "U. REACTIVE SKIN CLEANSER (E-16)",
+    "intent": "E-16 with pregnancy: no salicylic acid, awareness line shown",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "very_oily",
+      "pores": "not_visible",
+      "flaky": "sometimes",
+      "concerns": [
+        "comedones"
+      ],
+      "reaction": "redness",
+      "age_group": "adult_28_35",
+      "experience": "advanced",
+      "sun_exposure": "medium_sun",
+      "pregnancy": "yes"
+    },
+    "expected": {
+      "error": false,
+      "routine_keys_exclude": [
+        "salicylic_acid"
+      ],
+      "pregnancy_safe": true,
+      "pregnancy_awareness": true
+    },
+    "notes": "Sprint 3 decision 3 combined with E-3."
   }
 ]

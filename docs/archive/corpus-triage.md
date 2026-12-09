@@ -136,3 +136,8 @@ The fuzz cases (F-*) were generated as "random valid combination — breadth cov
 
 - **FC4-001 skin_type Oily → Combination.** Reason: the healthcare reviewer found that marked photo shine standing in for "very oily after a few hours" (the strongest oil signal) led to an Oily type and a salicylic acid cleanser from one photo with no time anchor. Shine can come from moisturiser, sunscreen, sweat or a lamp. The stand-in is now capped at `oily_tzone`, so this case is Combination. This is a safety change, not a fix to make the test pass. Owner and dermatologist to confirm the mapping in FC-5.
 - **FC4-014 … FC4-017 added:** sensitivity stays in the top three when the user reports redness (camera mode), no invented Congested state in camera mode, camera shine no longer moves the barrier-damage-acne gate, and a disagreeing red photo still counts a little.
+
+## Sprint 3 (9 December 2026)
+
+- **E-16 (decision 3).** No salicylic acid cleanser when the reaction answer is `redness` or `burning`; a gentle non-active cleanser and one note instead. `slight` keeps it.
+  - New cases E16-001 … E16-005 (category U). No existing expectation changed: F-117 and F-138 (the two existing cases that reached the acid cleanser with `redness`) only pin skin type and top concerns, which E-16 does not touch. With `burning`, no standard-mode input reaches the oily cleanser branch today (an exhaustive probe of 1,440 oily-leaning answer sets found none; they all go phased or sensitive), so the gate there is defensive and is pinned by a unit test of the builder.

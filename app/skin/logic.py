@@ -1625,6 +1625,17 @@ def _build_phased_routine(top_concerns, has_sensitivity, has_dehydration, phased
     }
 
 
+# E-16 (Sprint 3 decision 3, 9 Dec 2026): the salicylic acid cleanser is left
+# out when the user reports "Often, with redness" or "Very easily; many products
+# burn". "Sometimes, mildly" keeps it. A doctor can add it back (DR-6).
+REACTIVE_REACTIONS = ("redness", "burning")
+REACTIVE_CLEANSER = "Gentle gel cleanser (no actives) — your skin reacts easily, so no acid cleanser"
+REACTIVE_CLEANSER_NOTE = (
+    "Because your skin often reacts, your cleanser has no exfoliating acid. "
+    "Acid cleansers can sting and redden reactive skin."
+)
+
+
 def _build_standard_routine(data, skin_type, skin_states, top_concerns, is_beginner,
                             has_sensitivity, has_dehydration, has_barrier_dmg,
                             dullness_causes, age_group):
@@ -1639,8 +1650,13 @@ def _build_standard_routine(data, skin_type, skin_states, top_concerns, is_begin
     # salicylic acid cleanser used to be plain text outside used_keys, so
     # pregnancy routing and product matching could not see it.
     cleanser_key = None
+    reactive_cleanser_swap = False
     if skin_is_sensitive:
         cleanser = "Fragrance-free gentle milk cleanser — no actives, no foaming agents"
+    elif skin_type == "Oily" and not has_dehydration and data.get("reaction") in REACTIVE_REACTIONS:
+        # E-16 (Sprint 3 decision 3): exfoliating acids irritate reactive skin.
+        cleanser = REACTIVE_CLEANSER
+        reactive_cleanser_swap = True
     elif skin_type == "Oily" and not has_dehydration:
         cleanser = "Gel cleanser with Salicylic Acid 0.5-1% — controls oil and clears pores"
         cleanser_key = "salicylic_acid"
@@ -1679,6 +1695,8 @@ def _build_standard_routine(data, skin_type, skin_states, top_concerns, is_begin
     if cleanser_key:
         used_keys.append(cleanser_key)
     routine_notes = []
+    if reactive_cleanser_swap:
+        routine_notes.append(REACTIVE_CLEANSER_NOTE)
 
     # --- Dehydration — always the first serum if present ---
     if has_dehydration:
