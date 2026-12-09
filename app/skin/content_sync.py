@@ -48,6 +48,9 @@ _MASK_FIELDS = [
     ("for_types", "for_types", _CSV), ("for_concerns", "for_concerns", _CSV), ("avoid_if", "avoid_if", _CSV),
     ("safe_level", "safe_level", None), ("is_fallback", "is_fallback", None),
 ]
+# Fields an admin owns once a row exists: set when the row is created, never
+# overwritten by a sync (E-11: moving the fallback flag in admin must stick).
+_CREATE_ONLY_FIELDS = {"is_fallback"}
 _GOAL_FIELDS = [
     ("label", "label", None), ("roadmap_text", "roadmap_text", None),
     ("requires_stable", "requires_stable", _CSV), ("naturally_supported_by", "naturally_supported_by", _CSV),
@@ -75,6 +78,7 @@ def _upsert(model, lookup, values, label, changes):
         obj = model.objects.create(**lookup, **values, is_active=True)
         changes.append(f"created {label}")
         return obj
+    values = {name: value for name, value in values.items() if name not in _CREATE_ONLY_FIELDS}
     diff = [name for name, value in values.items() if getattr(obj, name) != value]
     if not obj.is_active:
         diff.append("is_active")
@@ -146,6 +150,12 @@ def sync_content(get_model, content, retired=None):
             _sync_children(FaceMaskIngredient, "mask", mask, data["ingredients"], f"mask {name}: ingredients", changes)
         if "how_to_use" in data:
             _sync_children(FaceMaskStep, "mask", mask, data["how_to_use"], f"mask {name}: steps", changes)
+    # is_fallback is create-only, so an existing DB with no flagged mask gets the
+    # content's fallback here; a mask an admin already flagged always wins (E-11).
+    fallback_names = [data["name"] for data in content.get("MASK_DB", []) if data.get("is_fallback")]
+    if fallback_names and _model_has_field(FaceMask, "is_fallback") and not FaceMask.objects.filter(is_fallback=True).exists():
+        if FaceMask.objects.filter(name=fallback_names[0]).update(is_fallback=True):
+            changes.append(f"flagged fallback mask {fallback_names[0]}")
 
     SkinGoal = get_model("SkinGoal")
     SkinGoalIngredient = get_model("SkinGoalIngredient")

@@ -435,6 +435,7 @@ MASK_DB = [
 
     {
         "name": "Aloe Vera and Cucumber Calm Mask",
+        "is_fallback": True,   # E-11: shown when no mask matches (gentlest, safe_level=all, all types)
         "for_concerns": ["sensitivity", "dryness", "dehydration", "dullness"],
         "for_types": ["Oily", "Combination", "Normal", "Dry"],
         "avoid_if": [],
@@ -810,6 +811,7 @@ class Command(BaseCommand):
                     "for_concerns": ",".join(mask_data["for_concerns"]),
                     "avoid_if": ",".join(mask_data["avoid_if"]),
                     "safe_level": mask_data["safe_level"],
+                    "is_fallback": mask_data.get("is_fallback", False),
                 },
             )
             if was_created:

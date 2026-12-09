@@ -226,6 +226,7 @@ def get_mask_db():
             "for_concerns": mask.get_for_concerns_list(),
             "avoid_if":     mask.get_avoid_if_list(),
             "safe_level":   mask.safe_level,
+            "is_fallback":  mask.is_fallback,
             "ingredients":  ingredient_list,
             "how_to_use":   step_list,
         })

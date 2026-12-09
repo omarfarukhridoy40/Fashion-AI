@@ -141,8 +141,8 @@ class NextGoalAdmin(admin.ModelAdmin):
 
 @admin.register(FaceMask)
 class FaceMaskAdmin(admin.ModelAdmin):
-    list_display = ["name", "safe_level", "frequency", "is_active"]
-    list_filter = ["safe_level", "is_active"]
+    list_display = ["name", "safe_level", "frequency", "is_fallback", "is_active"]
+    list_filter = ["safe_level", "is_fallback", "is_active"]
     list_editable = ["is_active"]
     search_fields = ["name", "benefit"]
     inlines = [FaceMaskIngredientInline, FaceMaskStepInline]

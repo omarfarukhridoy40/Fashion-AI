@@ -81,19 +81,20 @@ def get_mask_recommendations(skin_type, top_concerns, skin_states):
     # or vice versa. The two checks are now explicit and separate.
     valid_skin_types = {"Oily", "Dry", "Combination", "Normal"}
 
-    for mask in MASK_DB:
-
-        # RULE 1: Skip if this mask should be avoided for this user
-        mask_should_be_avoided = False
+    def _must_avoid(mask):
         for avoid_item in mask["avoid_if"]:
             # Check against skin states and sensitivity concern (state names)
             if avoid_item in things_to_avoid:
-                mask_should_be_avoided = True
+                return True
             # Check against skin type explicitly — only when avoid_item is a skin type string
             if avoid_item in valid_skin_types and avoid_item == skin_type:
-                mask_should_be_avoided = True
+                return True
+        return False
 
-        if mask_should_be_avoided:
+    for mask in MASK_DB:
+
+        # RULE 1: Skip if this mask should be avoided for this user
+        if _must_avoid(mask):
             continue
 
         # RULE 2: If user has sensitivity — only allow safe_level="all" masks
@@ -129,15 +130,16 @@ def get_mask_recommendations(skin_type, top_concerns, skin_states):
     for item in scored_masks[:2]:
         top_masks.append(item["mask"])
 
-    # Issue 8 fallback: if no mask matched (e.g. sensitivity state + dark_circles only),
-    # return the Aloe Vera and Cucumber mask as a safe universal default.
-    # It has safe_level="all", avoid_if=[], and suits every skin type.
-    # NOTE: also add "dark_circles" to the Aloe mask's for_concerns in the database admin
-    # so it gets scored correctly before reaching this fallback.
+    # E-11 fallback: when nothing matched (e.g. sensitivity state + dark_circles
+    # only), show the mask flagged is_fallback in the data; if none is flagged or
+    # the user can't use it, the first safe_level="all" mask the user may use.
     if not top_masks:
-        for mask in MASK_DB:
-            if mask["name"] == "Aloe Vera and Cucumber Calm Mask":
-                top_masks.append(mask)
-                break
+        usable = [
+            mask for mask in MASK_DB
+            if mask["safe_level"] == "all" and skin_type in mask["for_types"] and not _must_avoid(mask)
+        ]
+        flagged = [mask for mask in usable if mask.get("is_fallback")]
+        if flagged or usable:
+            top_masks.append((flagged or usable)[0])
 
     return top_masks

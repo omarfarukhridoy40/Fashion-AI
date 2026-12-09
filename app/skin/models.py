@@ -316,6 +316,13 @@ class FaceMask(models.Model):
         help_text="Who can receive this mask recommendation",
     )
 
+    # E-11: the mask shown when no mask matches the user's concerns. Replaces a
+    # hard-coded mask name in masks.py. Flag one safe_level="all" mask.
+    is_fallback = models.BooleanField(
+        default=False,
+        help_text="Shown when no mask matches the user's concerns. Flag one gentle, safe_level=all mask.",
+    )
+
     is_active = models.BooleanField(default=True)
     updated_at = models.DateTimeField(auto_now=True)
 

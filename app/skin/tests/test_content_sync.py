@@ -31,6 +31,7 @@ FIXTURES = os.path.join(os.path.dirname(__file__), "fixtures")
 # Every data migration that changes content, in order. Append new ones here.
 CONTENT_MIGRATIONS = [
     "skin.migrations.0004_apply_september_2026_content_review",
+    "skin.migrations.0006_flag_fallback_mask",
 ]
 
 CONTENT_MODELS = [
