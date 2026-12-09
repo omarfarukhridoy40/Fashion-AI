@@ -3,6 +3,8 @@ FA-1 onwards: the Fashion API under /api/v1/fashion/. The web pages call the
 same functions (ARCHITECTURE.md §1: a feature isn't done without its endpoint).
 """
 
+from collections.abc import Mapping
+
 from django.urls import reverse
 from django.utils.translation import gettext as _
 from drf_spectacular.utils import OpenApiResponse, extend_schema, inline_serializer
@@ -73,6 +75,9 @@ class FashionProfileView(APIView):
 
     @extend_schema(request=PROFILE_REQUEST, responses={200: PROFILE_RESPONSE, 400: OpenApiResponse(description="Invalid answers.")})
     def put(self, request):
+        if not isinstance(request.data, Mapping):
+            return Response({"errors": {"__all__": [{"message": _("Send a JSON object."), "code": "invalid"}]}},
+                            status=status.HTTP_400_BAD_REQUEST)
         form = FashionProfileForm(data=request.data)
         if not form.is_valid():
             return Response({"errors": form.errors.get_json_data()}, status=status.HTTP_400_BAD_REQUEST)

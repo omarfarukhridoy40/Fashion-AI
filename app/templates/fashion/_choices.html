@@ -1,6 +1,6 @@
-{# FA-2: one form field as a labelled group of radios or checkboxes, with its errors. #}
-<div class="fashion-field{% if field.errors %} has-error{% endif %}" id="field-{{ field.name }}">
-  <div class="fashion-label">{{ field.label }}</div>
-  {% if field.errors %}<div class="fashion-error" role="alert">{{ field.errors|join:" " }}</div>{% endif %}
+{# FA-2: one form field as a fieldset of radios or checkboxes, with its errors. #}
+<fieldset class="fashion-field{% if field.errors %} has-error{% endif %}" id="field-{{ field.name }}"{% if field.errors %} aria-describedby="error-{{ field.name }}"{% endif %}>
+  <legend class="fashion-label">{{ field.label }}</legend>
+  {% if field.errors %}<div class="fashion-error" id="error-{{ field.name }}" role="alert">{{ field.errors|join:" " }}</div>{% endif %}
   <div class="fashion-options">{% for choice in field %}<label class="fashion-option">{{ choice.tag }} <span>{{ choice.choice_label }}</span></label>{% endfor %}</div>
-</div>
+</fieldset>

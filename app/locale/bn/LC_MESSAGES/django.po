@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 18:30+0000\n"
+"POT-Creation-Date: 2026-12-09 18:41+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -20,6 +20,9 @@ msgstr ""
 
 msgid "No style profile yet."
 msgstr "এখনো কোনো স্টাইল প্রোফাইল নেই।"
+
+msgid "Send a JSON object."
+msgstr "একটি JSON অবজেক্ট পাঠান।"
 
 msgid "This field is required unless camera_oiliness is mild or marked."
 msgstr "camera_oiliness mild বা marked না হলে এই ঘরটি পূরণ করতে হবে।"

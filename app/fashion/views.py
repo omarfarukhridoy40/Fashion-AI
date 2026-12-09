@@ -21,11 +21,9 @@ def fashion_profile(request):
         if form.is_valid():
             services.save_profile(request.user, form.cleaned_data)
             return redirect("fashion_profile_result")
-        prefilled = bool(request.POST.get("depth_prefill"))
     else:
-        initial = services.form_initial(profile, request.user)
-        form = FashionProfileForm(initial=initial)
-        prefilled = profile is None and bool(initial.get("depth_prefill"))
+        form = FashionProfileForm(initial=services.form_initial(profile, request.user))
+    prefilled = profile is None and services.camera_depth(request.user) is not None
     return render(request, "fashion/profile_form.html", services.form_context(form, prefilled))
 
 

@@ -36,8 +36,9 @@ class WomenShapeRulesTest(SimpleTestCase):
         self.assertEqual(logic.women_shape(34.5, 30, 38), "w_rectangle")
 
     def test_high_hip_ratio_splits_bottom_hourglass_and_spoon(self):
-        self.assertEqual(logic.women_shape(34, 26, 40, 26 * 1.193 - 0.01), "w_bottom_hourglass")
-        self.assertEqual(logic.women_shape(34, 26, 40, 26 * 1.193), "w_spoon")
+        # Inputs arrive rounded to tenths of an inch; 31.0 / 26 = 1.192, 31.1 / 26 = 1.196.
+        self.assertEqual(logic.women_shape(34, 26, 40, 31.0), "w_bottom_hourglass")
+        self.assertEqual(logic.women_shape(34, 26, 40, 31.1), "w_spoon")
 
     def test_missing_high_hip_defaults_to_bottom_hourglass(self):
         self.assertEqual(logic.women_shape(34, 26, 40), "w_bottom_hourglass")
@@ -252,3 +253,41 @@ class FashionProfileApiTest(TestCase):
         self.client.put(self.url, dict(MEASURED, consent=True), content_type="application/json")
         self.client.force_login(_user("other@example.com", "01700000904"))
         self.assertEqual(self.client.get(self.url).status_code, 404)
+
+
+class ReviewFollowUpTest(TestCase):
+    """FA-2 review follow-up: each test failed before its fix."""
+
+    def setUp(self):
+        self.user = _user("fa2fix@example.com", "01700000905")
+        self.client.force_login(self.user)
+
+    def test_pick_path_saves_without_a_unit(self):
+        # JS review H1: choosing "pick" unchecks the unit radios, so no measure_unit is posted.
+        data = dict(MEASURED, shape_method="pick", picked_shape="w_rectangle")
+        del data["measure_unit"]
+        response = self.client.post(reverse("fashion_profile"), data)
+        self.assertRedirects(response, reverse("fashion_profile_result"))
+
+    def test_depth_source_is_not_client_controlled(self):
+        # Django review M1: a posted depth_prefill must not mark the depth as from the Skin result.
+        self.client.post(reverse("fashion_profile"), dict(MEASURED, skin_depth="tan", depth_prefill="tan"))
+        self.assertEqual(FashionProfile.objects.get(user=self.user).depth_source, "picked")
+
+    def test_non_object_json_body_is_400(self):
+        # Django review M3.
+        response = self.client.put(reverse("api_fashion_profile"), [], content_type="application/json")
+        self.assertEqual(response.status_code, 400)
+
+
+class ThresholdRoundingTest(SimpleTestCase):
+    """Django review M4: differences of one-decimal inputs must hit the thresholds exactly."""
+
+    def test_women_hip_minus_bust_of_3_6_from_misrounding_floats(self):
+        # 33.8 - 30.2 is 3.5999... in binary floats.
+        self.assertEqual(logic.women_shape(30.2, 28, 33.8), "w_triangle")
+
+    def test_men_drop_of_8_from_misrounding_floats(self):
+        hits = [(w / 10, (w + 80) / 10) for w in range(280, 450) if (w + 80) / 10 - w / 10 < 8]
+        waist, chest = hits[0]
+        self.assertEqual(logic.men_shape(chest, waist), "m_inverted_triangle")

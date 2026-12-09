@@ -23,5 +23,17 @@ def load_content(get_model, content):
         ShapeAdvice(shape=row["shape"], garment=row["garment"], position=index, advice=row["advice"], advice_bn=row["advice_bn"])
         for index, row in enumerate(content.SHAPE_ADVICE)
     ])
+    _bump()
+
+
+def _bump():
+    """Bump the content version now and again after the commit (ARC-1), so no worker caches pre-commit rows."""
+    from django.db import transaction
+
     from skin.content_cache import bump_content_version
-    bump_content_version()
+    try:
+        bump_content_version()
+        transaction.on_commit(bump_content_version)
+    except Exception:  # a cache outage must not abort a data migration
+        import logging
+        logging.getLogger(__name__).warning("fashion: content version bump failed", exc_info=True)

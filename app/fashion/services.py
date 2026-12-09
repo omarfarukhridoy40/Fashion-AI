@@ -3,6 +3,8 @@ FA-2: profile save and result, shared by the web views and the API (one
 function each, so both always agree).
 """
 
+import logging
+
 from django.utils import timezone, translation
 
 from skin.models import UserSkinProfile
@@ -11,6 +13,7 @@ from . import db_access, labels, logic, svg
 from .models import FashionProfile
 
 MEASURE_LAYOUT = (("bust", "women"), ("chest", "men"), ("waist", ""), ("high_hip", "women"), ("hip", ""), ("shoulder", "men"))
+logger = logging.getLogger(__name__)
 PROFILE_FIELDS = ("gender", "persona", "budget", "modesty", "city", "measure_unit", "skin_depth", "cloth_test", "metal_test")
 
 
@@ -24,18 +27,17 @@ def _pick(row, field, bangla):
 
 def camera_depth(user):
     """The skin-depth band of the user's latest consented Skin result with a camera reading (RS-4b: a prefill only)."""
-    profile = UserSkinProfile.objects.filter(linked_user=user).first()
-    if profile is None or not profile.has_consent:
-        return None
-    values = (profile.raw_input or {}).get("camera_skin_depth") or []
-    return values[0] if values and values[0] in logic.DEPTHS else None
+    for profile in UserSkinProfile.objects.filter(linked_user=user).only("raw_input", "consent_version", "consent_given_at")[:10]:
+        values = (profile.raw_input or {}).get("camera_skin_depth") or []
+        if profile.has_consent and values and values[0] in logic.DEPTHS:
+            return values[0]
+    return None
 
 
 def form_initial(profile, user):
     if profile is None:
         depth = camera_depth(user)
-        return {"shape_method": "measure", "measure_unit": "in", "occasions": ["everyday"],
-                "skin_depth": depth, "depth_prefill": depth}
+        return {"shape_method": "measure", "measure_unit": "in", "occasions": ["everyday"], "skin_depth": depth}
     initial = {field: getattr(profile, field) for field in PROFILE_FIELDS}
     initial["occasions"] = profile.occasions
     initial["shape_method"] = "measure" if profile.shape_source == "measured" else "pick"
@@ -67,7 +69,8 @@ def save_profile(user, data):
         measurements=data["measurements"],
         body_shape=data["body_shape"],
         shape_source=data["shape_source"],
-        depth_source="skin_result" if data.get("depth_prefill") and data["depth_prefill"] == data["skin_depth"] else "picked",
+        # Server-side (review M1): the depth counts as from the Skin result only when it matches the camera reading.
+        depth_source="skin_result" if camera_depth(user) == data["skin_depth"] else "picked",
         undertone=logic.undertone(data["cloth_test"], data["metal_test"]),
         consent_at=timezone.now(),
     )
@@ -84,7 +87,10 @@ def _shape_note(profile):
 def profile_result(profile):
     """The shape (with advice) and the colour palette for a saved profile, in the active language."""
     bangla = _bangla()
-    palette = db_access.get_palettes().get(f"{profile.skin_depth}:{profile.undertone}") or {"tip": "", "best": [], "neutral": [], "care": []}
+    palette = db_access.get_palettes().get(f"{profile.skin_depth}:{profile.undertone}")
+    if palette is None:
+        logger.warning("fashion: no palette for %s:%s", profile.skin_depth, profile.undertone)
+        palette = {"tip": "", "best": [], "neutral": [], "care": []}
     advice = db_access.get_shape_advice().get(profile.body_shape, [])
 
     def colours(role):

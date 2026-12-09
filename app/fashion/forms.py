@@ -29,7 +29,9 @@ class FashionProfileForm(forms.Form):
     city = forms.ChoiceField(label=_("Where do you live?"), choices=labels.choices(labels.CITY))
 
     shape_method = forms.ChoiceField(label=_("Body shape"), choices=labels.choices(labels.SHAPE_METHOD), widget=forms.RadioSelect)
-    measure_unit = forms.ChoiceField(label=_("Unit"), choices=labels.choices(labels.UNIT), widget=forms.RadioSelect, initial="in")
+    # Optional: the pick path hides the unit radios (JS review H1); defaults to inches.
+    measure_unit = forms.ChoiceField(label=_("Unit"), choices=labels.choices(labels.UNIT), widget=forms.RadioSelect,
+                                     initial="in", required=False)
     bust = _measurement_field("bust")
     chest = _measurement_field("chest")
     waist = _measurement_field("waist")
@@ -39,7 +41,6 @@ class FashionProfileForm(forms.Form):
     picked_shape = forms.ChoiceField(label=_("The silhouette closest to you"), choices=PICKER_CHOICES, required=False, widget=forms.RadioSelect)
 
     skin_depth = forms.ChoiceField(label=_("Your skin tone"), choices=labels.choices(labels.DEPTH), widget=forms.RadioSelect)
-    depth_prefill = forms.ChoiceField(choices=labels.choices(labels.DEPTH), required=False, widget=forms.HiddenInput)
     cloth_test = forms.ChoiceField(label=_("Hold a pure white cloth, then an off-white or cream one, under your chin in daylight."),
                                    choices=labels.choices(labels.CLOTH_TEST), widget=forms.RadioSelect)
     metal_test = forms.ChoiceField(label=_("Hold gold, then silver jewellery near your face."),
@@ -49,6 +50,7 @@ class FashionProfileForm(forms.Form):
 
     def clean(self):
         cleaned = super().clean()
+        cleaned["measure_unit"] = cleaned.get("measure_unit") or "in"
         gender = cleaned.get("gender")
         if not gender:
             return cleaned
@@ -57,7 +59,7 @@ class FashionProfileForm(forms.Form):
             self.add_error("persona", _("This one is for the other clothing set. Choose another."))
         if cleaned.get("shape_method") == "measure":
             values = {field: cleaned.get(field) for field in logic.MEASUREMENTS[gender]}
-            inches, problems = logic.clean_measurements(gender, values, cleaned.get("measure_unit") or "in")
+            inches, problems = logic.clean_measurements(gender, values, cleaned["measure_unit"])
             for field, code in problems.items():
                 self.add_error(field, MEASUREMENT_MESSAGES[code])
             if not problems:

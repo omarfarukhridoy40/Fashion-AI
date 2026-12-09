@@ -35,3 +35,8 @@
 .fashion-tip { margin-top: 14px; padding: 10px 12px; background: #f8f3ee; border-radius: 10px; }
 .fashion-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
 [hidden] { display: none !important; }
+
+/* FA-2 review: fieldsets look like the old groups; selected and focus cues without :has(). */
+fieldset.fashion-field { border: 0; padding: 0; min-width: 0; }
+.fashion-silhouette-card.is-selected { border-color: #b4885c; box-shadow: 0 0 0 2px #b4885c33; }
+.fashion-silhouette-card:focus-within, .fashion-option:focus-within { outline: 2px solid #b4885c; outline-offset: 2px; border-radius: 8px; }

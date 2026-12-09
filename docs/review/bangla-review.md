@@ -598,6 +598,7 @@ inside sentences. Missing or empty Bangla always falls back to English.
 | 581 |  | Edit my profile | প্রোফাইল বদলান | |
 | 582 |  | Back to Fashion | ফ্যাশনে ফিরে যান | |
 | 583 |  | No style profile yet. | এখনো কোনো স্টাইল প্রোফাইল নেই। | |
+| 584 |  | Send a JSON object. | একটি JSON অবজেক্ট পাঠান। | |
 
 ## Skin result text: engine sentences and database content (I18N-2)
 
