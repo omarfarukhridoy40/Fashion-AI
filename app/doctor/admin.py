@@ -24,4 +24,5 @@ class DoctorAdmin(admin.ModelAdmin):
 class SlotAdmin(admin.ModelAdmin):
     list_display = ("doctor", "starts_at", "minutes")
     list_filter = ("doctor",)
+    list_select_related = ("doctor",)
     date_hierarchy = "starts_at"

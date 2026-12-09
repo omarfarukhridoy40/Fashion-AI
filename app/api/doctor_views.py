@@ -92,11 +92,12 @@ class DoctorSlotCreateView(APIView):
     def post(self, request):
         doctor = own_doctor(request)
         data = request.data if isinstance(request.data, dict) else {}
-        starts_at = parse_datetime(str(data.get("starts_at", ""))) if data.get("starts_at") else None
-        try:
-            minutes = int(data.get("minutes", 0))
-        except (TypeError, ValueError):
-            minutes = 0
+        try:     # DR-1 review H1: parse_datetime raises ValueError on well-formed but impossible dates
+            starts_at = parse_datetime(str(data.get("starts_at", ""))) if data.get("starts_at") else None
+        except ValueError:
+            starts_at = None
+        minutes = data.get("minutes")
+        minutes = minutes if isinstance(minutes, int) and not isinstance(minutes, bool) else 0
         if starts_at is None or starts_at.tzinfo is None:
             return Response({"errors": {"starts_at": ["An ISO 8601 time with a time zone is required."]}}, status=status.HTTP_400_BAD_REQUEST)
         slot, errors = services.add_slot(doctor, starts_at.replace(second=0, microsecond=0), minutes)

@@ -176,3 +176,63 @@ class DoctorDashboardTest(TestCase):
         past = Slot.objects.create(doctor=self.doctor, starts_at=timezone.now() - timedelta(hours=2), minutes=20)
         self.client.force_login(self.doctor.user)
         self.assertEqual(self.client.delete(reverse("api_doctor_slot", args=[past.pk])).status_code, 404)
+
+
+class ReviewFollowUpTest(TestCase):
+    """DR-1 django-reviewer follow-up: H1, M3, M5, L11 and test gaps."""
+
+    def setUp(self):
+        self.doctor = make_doctor(30)
+
+    def test_impossible_date_is_a_400_not_a_500(self):
+        self.client.force_login(self.doctor.user)
+        for bad in ("2026-13-45T10:00:00+06:00", "2026-02-30T10:00:00+06:00", "nonsense"):
+            response = self.client.post(reverse("api_doctor_slot_create"), {"starts_at": bad, "minutes": 20}, content_type="application/json")
+            self.assertEqual(response.status_code, 400, bad)
+        response = self.client.post(reverse("api_doctor_slot_create"), {"starts_at": (timezone.now() + timedelta(days=1)).isoformat(),
+                                                                        "minutes": True}, content_type="application/json")
+        self.assertEqual(response.status_code, 400)
+
+    def test_a_running_slot_still_blocks_overlaps(self):
+        from doctor import services
+        running = Slot.objects.create(doctor=self.doctor, starts_at=timezone.now() - timedelta(minutes=30), minutes=60)
+        slot, errors = services.add_slot(self.doctor, running.starts_at + timedelta(minutes=45), 15)
+        self.assertIsNone(slot)
+        self.assertEqual(errors, ["overlap"])
+        # A slot starting just after "now" but inside the running slot is refused for overlapping.
+        start = (timezone.now() + timedelta(minutes=5)).replace(second=0, microsecond=0)
+        slot, errors = services.add_slot(self.doctor, start, 15)
+        self.assertEqual(errors, ["overlap"])
+
+    def test_verified_needs_verified_at_in_the_database(self):
+        from django.db import IntegrityError, transaction
+        from doctor.models import Doctor
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            Doctor.objects.filter(pk=self.doctor.pk).update(verified=True, verified_at=None)
+
+    def test_bmdc_number_is_normalised(self):
+        from doctor.models import Doctor
+        doctor = make_doctor(31)
+        doctor.bmdc_number = " a-00123 "
+        doctor.save()
+        self.assertEqual(Doctor.objects.get(pk=doctor.pk).bmdc_number, "A-123")
+
+    def test_revoking_verification_hides_slots(self):
+        make_slot(self.doctor)
+        self.doctor.verified = False
+        self.doctor.save()
+        self.assertEqual(self.client.get(reverse("api_doctor_slots", args=[self.doctor.pk])).status_code, 404)
+
+    def test_anonymous_cannot_use_the_doctor_api(self):
+        self.assertIn(self.client.get(reverse("api_doctor_me")).status_code, (401, 403))
+        self.assertIn(self.client.post(reverse("api_doctor_slot_create"), {}, content_type="application/json").status_code, (401, 403))
+
+    def test_admin_unverify_action(self):
+        from django.contrib.admin.sites import site
+        from doctor.models import Doctor
+        admin = site._registry[Doctor]
+        admin.message_user = lambda *a, **k: None
+        admin.unverify(None, Doctor.objects.filter(pk=self.doctor.pk))
+        self.doctor.refresh_from_db()
+        self.assertFalse(self.doctor.verified)
+        self.assertIsNone(self.doctor.verified_at)

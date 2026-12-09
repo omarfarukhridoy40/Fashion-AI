@@ -1,6 +1,7 @@
 from datetime import datetime
 
 from django import forms
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from . import rules
@@ -16,4 +17,5 @@ class SlotForm(forms.Form):
 
     def starts_at(self):
         data = self.cleaned_data
-        return datetime.combine(data["date"], data["time"]).replace(second=0, microsecond=0, tzinfo=rules.DHAKA)
+        # Asia/Dhaka has no daylight saving (fixed UTC+6), so every local time exists exactly once.
+        return timezone.make_aware(datetime.combine(data["date"], data["time"]).replace(second=0, microsecond=0), rules.DHAKA)

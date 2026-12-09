@@ -1,5 +1,7 @@
 """Sprint 5: doctor-app actions shared by the web views and /api/v1/ (ARCHITECTURE.md §1)."""
 
+from datetime import timedelta
+
 from django.db import transaction
 from django.utils import formats, timezone
 from django.utils.translation import gettext as _
@@ -52,8 +54,10 @@ def add_slot(doctor, starts_at, minutes):
     with transaction.atomic():
         Doctor.objects.select_for_update().filter(pk=doctor.pk).first()
         now = timezone.now()
-        upcoming = list(db_access.upcoming_slots(doctor, now).values_list("starts_at", "minutes"))
-        errors = rules.slot_errors(starts_at, minutes, now, existing=upcoming, open_count=len(upcoming))
+        # DR-1 review M3: a slot that started but hasn't ended still blocks overlaps.
+        nearby = list(db_access.upcoming_slots(doctor, now - timedelta(minutes=max(rules.SLOT_MINUTES))).values_list("starts_at", "minutes"))
+        open_count = sum(1 for start, _length in nearby if start > now)
+        errors = rules.slot_errors(starts_at, minutes, now, existing=nearby, open_count=open_count)
         if errors:
             return None, errors
         return Slot.objects.create(doctor=doctor, starts_at=starts_at, minutes=minutes), []

@@ -8,6 +8,7 @@ unverified doctors are never listed and can't be booked.
 from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator, RegexValidator
 from django.db import models
+from django.db.models import Q
 from django.utils import timezone
 from django.utils.translation import get_language
 
@@ -32,11 +33,17 @@ class Doctor(models.Model):
 
     class Meta:
         ordering = ["display_name"]
+        constraints = [
+            # DR-1 review M5/M4: the audit time and the fee bounds hold even for QuerySet.update() and data migrations.
+            models.CheckConstraint(condition=Q(verified=False) | Q(verified_at__isnull=False), name="doctor_verified_has_time"),
+            models.CheckConstraint(condition=Q(fee_bdt__gte=rules.FEE_MIN, fee_bdt__lte=rules.FEE_MAX), name="doctor_fee_range"),
+        ]
 
     def __str__(self):
         return f"{self.display_name} (BMDC {self.bmdc_number})"
 
     def save(self, *args, **kwargs):
+        self.bmdc_number = rules.normalise_bmdc(self.bmdc_number)     # DR-1 review L11: "0123" and "123" are one number
         if self.verified and self.verified_at is None:
             self.verified_at = timezone.now()
         elif not self.verified:
@@ -59,7 +66,8 @@ class Slot(models.Model):
 
     class Meta:
         ordering = ["starts_at"]
-        constraints = [models.UniqueConstraint(fields=["doctor", "starts_at"], name="doctor_slot_unique_start")]
+        constraints = [models.UniqueConstraint(fields=["doctor", "starts_at"], name="doctor_slot_unique_start"),
+                       models.CheckConstraint(condition=Q(minutes__in=rules.SLOT_MINUTES), name="doctor_slot_minutes")]
 
     def __str__(self):
         return f"{self.doctor.display_name} {timezone.localtime(self.starts_at, rules.DHAKA):%Y-%m-%d %H:%M}"

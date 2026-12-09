@@ -23,6 +23,14 @@ def bmdc_ok(number):
     return bool(re.fullmatch(BMDC_PATTERN, (number or "").strip()))
 
 
+def normalise_bmdc(number):
+    """Trim, upper-case the 'A-' prefix and drop leading zeros: ' a-00123 ' -> 'A-123'."""
+    text = (number or "").strip().upper()
+    prefix = "A-" if text.startswith("A-") else ""
+    digits = text[len(prefix):]
+    return prefix + (digits.lstrip("0") or "0") if digits.isdigit() else text
+
+
 def overlaps(start_a, minutes_a, start_b, minutes_b):
     """True when two slots share any time (touching end-to-start is fine)."""
     return start_a < start_b + timedelta(minutes=minutes_b) and start_b < start_a + timedelta(minutes=minutes_a)

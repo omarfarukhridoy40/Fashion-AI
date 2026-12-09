@@ -18,7 +18,10 @@ def doctor_for(user):
     """The user's Doctor row (verified or not), or None. This is the doctor role."""
     if not getattr(user, "is_authenticated", False):
         return None
-    return Doctor.objects.filter(user=user).first()
+    try:     # DR-1 review L10: the cached reverse one-to-one, no ORDER BY
+        return user.doctor_profile
+    except Doctor.DoesNotExist:
+        return None
 
 
 def upcoming_slots(doctor, now=None):
