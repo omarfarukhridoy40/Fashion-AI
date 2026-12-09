@@ -329,9 +329,6 @@ def build_phase1_routine(skin_type, skin_states, has_dehydration):
 
     if barrier_serum_pm:
         night.append(barrier_serum_pm)
-    elif barrier_serum_am:
-        # If only AM serum exists, still add a PM version
-        night.append(barrier_serum_pm or barrier_serum_am)
 
     night.append(moisturizer_pm)
 
