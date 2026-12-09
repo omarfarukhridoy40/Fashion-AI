@@ -189,3 +189,52 @@ class FetchMediaPipeFollowUpTest(FetchMediaPipeTest):
         import http.client
         _, err = self._run(http.client.IncompleteRead(b""))
         self.assertIn("loads from the CDN", err)
+
+
+class SprintThreeSecurityFollowUpTest(TestCase):
+    """Security review of Sprint 3: M1, M2, L1, L8."""
+
+    def test_permissions_policy_on_pages(self):
+        response = self.client.get("/")
+        self.assertIn("camera=(self)", response["Permissions-Policy"])
+        self.assertIn("microphone=()", response["Permissions-Policy"])
+
+    def test_download_refuses_plain_http(self):
+        with self.assertRaises(ValueError):
+            fetch_mediapipe._download("http://example.com/x.tgz")
+
+    def test_redirect_to_http_is_refused(self):
+        handler = fetch_mediapipe._HttpsOnlyRedirects()
+        with self.assertRaises(ValueError):
+            handler.redirect_request(mock.Mock(), None, 302, "Found", {}, "http://example.com/x")
+
+    def test_sentry_drops_exception_messages(self):
+        from core.observability import scrub_event
+        event = {"exception": {"values": [{"type": "ValueError", "value": "bad answer: pregnant, acne",
+                                           "stacktrace": {"frames": [{"vars": {"answers": "x"}}]}}]}}
+        cleaned = scrub_event(event)["exception"]["values"][0]
+        self.assertEqual(cleaned["type"], "ValueError")
+        self.assertEqual(cleaned["value"], "[scrubbed]")
+        self.assertNotIn("vars", cleaned["stacktrace"]["frames"][0])
+
+    @override_settings(CACHES={"default": {"BACKEND": "django.core.cache.backends.db.DatabaseCache", "LOCATION": "test_purge_cache"}})
+    def test_purge_cache_removes_only_expired_rows(self):
+        from django.core.cache import caches
+        from django.db import connection
+        call_command("createcachetable", verbosity=0)
+        self.addCleanup(lambda: connection.cursor().execute("DROP TABLE IF EXISTS test_purge_cache"))
+        db_cache = caches.create_connection("default")
+        db_cache.set("fresh", 1, timeout=600)
+        db_cache.set("stale", 1, timeout=600)
+        with connection.cursor() as cursor:
+            cursor.execute("UPDATE test_purge_cache SET expires = %s WHERE cache_key LIKE %s",
+                           ["2000-01-01T00:00:00+00:00", "%stale"])
+        out = io.StringIO()
+        call_command("purge_cache", stdout=out)
+        self.assertIn("Removed 1 expired cache rows.", out.getvalue())
+        self.assertEqual(db_cache.get("fresh"), 1)
+
+    def test_purge_cache_ignores_other_caches(self):
+        out = io.StringIO()
+        call_command("purge_cache", stdout=out)
+        self.assertIn("nothing to purge", out.getvalue())

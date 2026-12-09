@@ -160,6 +160,12 @@ def run_task(key, inputs, *, user=None, has_photo=False, has_personal_data=False
         _log(task.id, task.provider, task.model, "refused", subject)
         raise AIRefused(f"The {key} task may not receive this data.")
 
+    if task.daily_limit_per_user and not subject:
+        # Security review L2: the daily limit is per signed-in user; an anonymous
+        # caller would never be counted, so a limited task refuses them.
+        _log(task.id, task.provider, task.model, "refused", subject)
+        raise AIRefused(f"The {key} task needs a signed-in user.")
+
     if _over_limit(task, subject):
         _log_limit_once(task, subject)
         raise AILimitReached(f"Daily limit for {key} reached.")

@@ -18,6 +18,7 @@ from django.conf import settings
 from skin import camera_assets
 
 EXEMPT_PREFIXES = ("/admin/", "/api/v1/docs/", "/api/v1/schema/")
+PERMISSIONS_POLICY = "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
 
 
 def build_policy():
@@ -56,4 +57,6 @@ class ContentSecurityPolicyMiddleware:
             return response
         header = "Content-Security-Policy-Report-Only" if self.mode == "report" else "Content-Security-Policy"
         response.headers.setdefault(header, self.policy)
+        # Security review L8: the camera for our own pages only; no microphone, location or payment.
+        response.headers.setdefault("Permissions-Policy", PERMISSIONS_POLICY)
         return response

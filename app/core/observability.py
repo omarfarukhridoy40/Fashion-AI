@@ -25,6 +25,10 @@ def scrub_event(event, hint=None):
     for field in ("user", "breadcrumbs", "extra"):
         event.pop(field, None)
     for exception in (event.get("exception") or {}).get("values") or []:
+        # Security review L1: an exception's message can quote the input (a quiz
+        # answer, free text). The type and the stack are enough to find the bug.
+        if exception.get("value"):
+            exception["value"] = "[scrubbed]"
         for frame in (exception.get("stacktrace") or {}).get("frames") or []:
             frame.pop("vars", None)
     return event

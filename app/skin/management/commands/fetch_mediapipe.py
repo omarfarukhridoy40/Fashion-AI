@@ -31,8 +31,21 @@ MAX_BYTES = 80 * 1024 * 1024
 SOURCE_MAP = re.compile(rb"^[ \t]*//# sourceMappingURL=.*$", re.M)
 
 
+class _HttpsOnlyRedirects(urllib.request.HTTPRedirectHandler):
+    # Security review M2: a redirect may not drop to plain http (or any other scheme).
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if not newurl.lower().startswith("https://"):
+            raise ValueError(f"refusing a redirect to a non-https URL: {newurl}")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+_OPENER = urllib.request.build_opener(_HttpsOnlyRedirects)
+
+
 def _download(url):
-    with urllib.request.urlopen(url, timeout=TIMEOUT) as response:  # noqa: S310 - fixed https URLs
+    if not url.lower().startswith("https://"):
+        raise ValueError(f"{url}: only https downloads are allowed")
+    with _OPENER.open(url, timeout=TIMEOUT) as response:  # noqa: S310 - https only, redirects checked
         data = response.read(MAX_BYTES + 1)
     if len(data) > MAX_BYTES:
         raise ValueError(f"{url}: larger than {MAX_BYTES} bytes")

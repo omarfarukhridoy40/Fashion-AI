@@ -109,7 +109,7 @@ class AnalyzeView(APIView):
         request=AnalyzeRequestSerializer,
         parameters=[OpenApiParameter(
             "Idempotency-Key", str, OpenApiParameter.HEADER, required=False,
-            description="ARC-2: send the same key when retrying; the first answer is returned again (24 h).")],
+            description="ARC-2: send the same key when retrying; the first answer is returned again (1 h).")],
         responses={
             200: inline_serializer("AnalyzeResponse", {"result": serializers.DictField(), "saved": serializers.BooleanField()}),
             400: OpenApiResponse(description="Invalid answers or no consent."),

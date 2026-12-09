@@ -22,7 +22,7 @@ services:
     healthCheckPath: /healthz
     buildCommand: >-
       pip install -r requirements.txt &&
-      cd app && python manage.py fetch_mediapipe &&
+      cd app && python manage.py fetch_mediapipe --strict &&
       python manage.py collectstatic --noinput
     # ARC-1: with no REDIS_URL the shared cache is the database cache, so its
     # table is created on start, before migrate (data migrations bump the
@@ -37,6 +37,7 @@ services:
       python manage.py migrate --noinput &&
       (python manage.py purge_anonymous_profiles || true) &&
       (python manage.py purge_ai_logs || true) &&
+      (python manage.py purge_cache || true) &&
       gunicorn core.wsgi:application -c gunicorn.conf.py
     envVars:
       - key: PYTHON_VERSION

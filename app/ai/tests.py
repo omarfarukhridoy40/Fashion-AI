@@ -124,6 +124,15 @@ class RunTaskTest(TestCase):
                                                      phone_number="01700000778", password="pw-test-12345")
         self.assertEqual(service.run_task("demo", {"x": 3}, user=other), {"echo": 3})
 
+    def test_limited_task_refuses_anonymous_callers(self):
+        # Security review L2: the per-user limit can't count an anonymous caller.
+        AITask.objects.filter(pk=self.task.pk).update(daily_limit_per_user=5)
+        cache.clear()
+        with self.assertRaises(service.AIRefused):
+            service.run_task("demo", {"x": 1})
+        self.assertEqual(AICallLog.objects.filter(outcome="refused").count(), 1)
+        self.assertEqual(service.run_task("demo", {"x": 2}, user=self.user), {"echo": 2})
+
     def test_task_cache_is_cleared_on_save(self):
         self.assertTrue(service.task_available("demo"))
         self.task.enabled = False
