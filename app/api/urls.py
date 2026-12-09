@@ -8,6 +8,7 @@ urlpatterns = [
     path("auth/token/", views.TokenView.as_view(), name="api_token"),
     path("skin/analyze/", views.AnalyzeView.as_view(), name="api_skin_analyze"),
     path("skin/camera/", views.CameraView.as_view(), name="api_skin_camera"),
+    path("skin/face-ai/", views.FaceAIView.as_view(), name="api_skin_face_ai"),
     path("me/profile/", views.ProfileView.as_view(), name="api_me_profile"),
 ]
 

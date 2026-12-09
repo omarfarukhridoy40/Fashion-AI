@@ -12,15 +12,18 @@ and the Android app (AND-1) call the same engine through the same rules.
 """
 
 from django.contrib.auth import authenticate
-from django.http import QueryDict
+from django.core.files.uploadhandler import MemoryFileUploadHandler
+from django.http import Http404, QueryDict
 from drf_spectacular.utils import OpenApiResponse, extend_schema, inline_serializer
 from rest_framework import serializers, status
 from rest_framework.exceptions import ValidationError
 from rest_framework.authtoken.models import Token
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
+from rest_framework.parsers import MultiPartParser
 from rest_framework.views import APIView
 
+from skin import face_ai
 from skin.camera import CameraDataError, analyse_camera_payload
 from skin.models import UserSkinProfile
 from skin.views import _persist_skin_profile, _regenerate_result, _run_full_analysis
@@ -148,6 +151,56 @@ class CameraView(APIView):
             # Same shape as every other validation error: {field: [message]}.
             raise ValidationError({field: [message] for field, message in exc.errors.items()})
         return Response(analysis)
+
+
+class FaceAIView(APIView):
+    """
+    FC-3: optional AI read of one face photo. OFF (404) unless FACE_AI_ENABLED
+    and a FACE_AI_CLIENT are configured. Needs its own consent
+    (face_ai_consent=true). The photo is read into memory, passed to the
+    client once and dropped: never written to disk, the database or logs.
+    """
+
+    permission_classes = [AllowAny]
+    parser_classes = [MultiPartParser]
+    throttle_scope = "face_ai"
+
+    def initial(self, request, *args, **kwargs):
+        if not face_ai.is_enabled():
+            raise Http404
+        # Memory only: an upload too big for memory is dropped, never spooled to a temp file.
+        request._request.upload_handlers = [MemoryFileUploadHandler(request._request)]
+        super().initial(request, *args, **kwargs)
+
+    @extend_schema(
+        request=inline_serializer("FaceAIRequest", {
+            "photo": serializers.ImageField(),
+            "face_ai_consent": serializers.BooleanField(),
+        }),
+        responses={
+            200: inline_serializer("FaceAIResponse", {"version": serializers.CharField(), "read": serializers.DictField()}),
+            400: OpenApiResponse(description="No consent, or a missing, unsupported or too large photo."),
+            404: OpenApiResponse(description="The AI read is turned off."),
+            502: OpenApiResponse(description="The AI reply did not match the schema; nothing was used."),
+        },
+    )
+    def post(self, request):
+        if str(request.data.get("face_ai_consent", "")).lower() not in ("true", "yes", "1", "on"):
+            raise ValidationError({"face_ai_consent": ["Please agree to send this one photo for the AI read."]})
+        photo = request.FILES.get("photo")
+        if photo is None:
+            raise ValidationError({"photo": ["No photo, or the photo is larger than 2 MB."]})
+        try:
+            image = photo.read(face_ai.MAX_IMAGE_BYTES + 1)
+            result = face_ai.read_face(image, photo.content_type)
+        except face_ai.FaceAIReplyError:
+            return Response({"detail": "The AI read could not be used. Nothing was saved."}, status=status.HTTP_502_BAD_GATEWAY)
+        except ValueError as exc:
+            raise ValidationError({"photo": [str(exc)]})
+        finally:
+            image = None
+            photo.close()
+        return Response(result)
 
 
 class ProfileView(APIView):

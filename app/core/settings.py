@@ -124,6 +124,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'skin.face_ai.template_context',
             ],
         },
     },
@@ -181,6 +182,7 @@ REST_FRAMEWORK = {
         'auth': '10/minute',
         'analyze': '60/hour',
         'camera': '60/hour',
+        'face_ai': '20/hour',
         'login_email': '5/15m',
     },
     # Throttles key on the client address. Behind Render's proxy the address is
@@ -188,6 +190,13 @@ REST_FRAMEWORK = {
     # new fake X-Forwarded-For on every request and never be throttled.
     'NUM_PROXIES': env_int('DJANGO_NUM_PROXIES', 1 if env_bool('RENDER', False) else 0),
 }
+
+# FC-3: optional AI read of a face photo. Built but OFF (owner decision needed
+# before it is turned on: provider, cost, data-processing terms). FACE_AI_CLIENT is
+# a dotted path to a client class; none exists yet, so the feature stays off even
+# if the flag is flipped.
+FACE_AI_ENABLED = env_bool('FACE_AI_ENABLED', False)
+FACE_AI_CLIENT = os.environ.get('FACE_AI_CLIENT', '')
 
 # API-1: the OpenAPI schema and Swagger page are served in development, or in
 # production only when DJANGO_API_DOCS=1 (owner decision; off by default).

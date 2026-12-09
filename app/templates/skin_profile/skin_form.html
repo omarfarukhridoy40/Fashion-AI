@@ -244,6 +244,13 @@ body::before{
           <p class="step-hint">These are rough readings from one photo. Redness is harder to see on brown skin, so we weigh it carefully. You can still answer the questions your own way.</p>
           <button type="button" class="btn-back" id="camRetake">Take it again</button>
         </div>
+        {% if face_ai_enabled %}
+        {# FC-3: its own consent. Unticked by default, and no name: it is never part of the questionnaire POST. #}
+        <label class="cam-privacy" data-testid="face-ai-consent" style="display:flex;gap:8px;align-items:flex-start">
+          <input type="checkbox" id="faceAiConsent" data-endpoint="{% url 'api_skin_face_ai' %}">
+          <span>Also send this one photo for an AI read of acne, dark spots, shine, redness and under-eye darkness. Unlike the camera check, the photo leaves your phone for this. It is not saved by us, and you can skip it.</span>
+        </label>
+        {% endif %}
         <p class="cam-privacy" data-testid="camera-privacy">Your photo stays on your phone. We only send a few numbers, like how shiny your forehead is. Nothing is saved from the photo.</p>
         <div class="cam-links">
           <button type="button" class="btn-back" id="camSkip" onclick="setMode('quiz')">Answer questions instead →</button>
