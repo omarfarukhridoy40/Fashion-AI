@@ -17,7 +17,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from skin.logic import (
-    CAMERA_CAUTIOUS_NOTE, CAMERA_GENTLE_KEYS, UNSURE_FIELDS, _all_keys, _run_skin_engine_core, run_skin_engine,
+    CAMERA_CAUTIOUS_NOTE, CAMERA_GENTLE_KEYS, CAMERA_REDNESS_FALLBACK_NOTE, UNSURE_FIELDS, _all_keys, _run_skin_engine_core, run_skin_engine,
 )
 from skin.models import QuizStepCount
 
@@ -74,8 +74,11 @@ class CameraNeverAddsAnActiveTest(SeededTestCase):
         core = _run_skin_engine_core(qd(**fields))
         plain = _run_skin_engine_core(qd(**_camera_free(fields)))
         result = run_skin_engine(qd(**fields))
-        if "azelaic_acid" in _all_keys(core["recommendation"]) and "azelaic_acid" not in _all_keys(plain["recommendation"]):
-            self.assertTrue(result["camera"]["cautious_fallback"])
+        # The fixture must really be the H1 case (re-review issue 3: no conditional check).
+        self.assertIn("azelaic_acid", _all_keys(core["recommendation"]))
+        self.assertNotIn("azelaic_acid", _all_keys(plain["recommendation"]))
+        self.assertTrue(result["camera"]["cautious_fallback"])
+        self.assertIn(CAMERA_REDNESS_FALLBACK_NOTE, result["recommendation"]["notes"])
         self.assertEqual(_all_keys(result["recommendation"]) - _all_keys(plain["recommendation"]) - CAMERA_GENTLE_KEYS, set())
 
     def test_fallback_keeps_photo_readings_and_adds_note(self):

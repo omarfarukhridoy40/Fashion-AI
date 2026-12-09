@@ -84,6 +84,14 @@ CAMERA_CAUTIOUS_NOTE = (
     "Your photo's readings are shown, but on their own they don't add active ingredients "
     "until the camera check has been tested on more skin tones."
 )
+# CAM-1 healthcare re-review (issue 1): when the photo shows redness and the
+# guard falls back to the camera-free routine, say how to start it gently. The
+# choice between this and a barrier-first plan is open for the owner and the
+# dermatologist.
+CAMERA_REDNESS_FALLBACK_NOTE = (
+    "Your photo shows some redness. Patch-test each new product on a small area for a few days, "
+    "start any active ingredient two or three nights a week, and stop it if your skin stings or turns red."
+)
 
 # CAM-1 (owner's note on decision 1): every quiz question offers "Not sure".
 # It counts as skipped: lower confidence and a face-scan suggestion. For the two
@@ -2209,7 +2217,10 @@ def run_skin_engine(data):
         return result
     baseline["camera"] = dict(result["camera"], cautious_fallback=True)
     baseline["confidence"] = result["confidence"]
-    baseline["recommendation"]["notes"] = list(baseline["recommendation"].get("notes", [])) + [CAMERA_CAUTIOUS_NOTE]
+    notes = [CAMERA_CAUTIOUS_NOTE]
+    if result["camera"].get("bands", {}).get("redness") in ("mild", "marked"):
+        notes.append(CAMERA_REDNESS_FALLBACK_NOTE)
+    baseline["recommendation"]["notes"] = list(baseline["recommendation"].get("notes", [])) + notes
     return baseline
 
 
