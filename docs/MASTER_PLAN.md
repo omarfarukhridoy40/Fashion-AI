@@ -1,4 +1,4 @@
-# Fashion AI — Master Plan v2 (owner direction, 9 December 2026)
+# Fashion AI — Master Plan v2 (owner direction, 9 December 2026; sprint order updated for Sprint 3 the same day)
 
 > **What changed from v1:** the owner set the direction. All three pillars (**Skin, Fashion, Doctor**) go into the first public version. Work runs as **back-to-back sprints, not calendar weeks**. Each sprint ends with something visible deployed to **fashionai.bond**. Legal work is done later with a lawyer, before market launch. The avatar must cost us nothing per use. The goal is a useful product people come back to.
 > **How it relates to `PROJECT_BRIEF.md`:** the brief is the engineering backlog and the rulebook. This file is the product direction, the sprint order, the research tasks and the review loop. IDs starting R-, T-, E-, S-, C-, L-, F- point at the brief. IDs starting SA-, FC-, FA-, TR-, DR-, GR-, BZ-, OPS- and RS- are defined here.
@@ -50,7 +50,7 @@ One backend serves the web app, the Android app and, later, B2B clients:
 What I'm deliberately **not** doing in v1:
 - **Closet photo upload with an outfit engine.** It ships in v1.1. The v1 Needs Planner uses a quick "what I own" checklist instead, which is faster to build and faster for users.
 - **Premium subscription.** Revenue in v1 comes from affiliate links and doctor fees.
-- **Bengali UI.** v1 stays in English but understands Banglish keywords. Full Bengali comes in v1.2.
+- ~~**Bengali UI.**~~ *Changed by Sprint 3 decision 4 (9 December 2026):* full Bangla (English / বাংলা switch) ships in Sprint 3 (I18N-1, I18N-2).
 
 ---
 
@@ -80,7 +80,7 @@ Done when: GitHub = local work, CI green, staging URL works.
   - age gets a "prefer not to say" (`unknown`) option, and `sleep` is dropped from the questionnaire.
 
   The corpus is extended for every change.
-- **E-2 Red flags** → a referral banner, a basics-only routine, and a **"Book a dermatologist" button** (connects to Sprint 4).
+- **E-2 Red flags** → a referral banner, a basics-only routine, and a **"Book a dermatologist" button** (connects to Sprint 5, Doctor).
 
 Done when: the corpus is green with the new cases, SA-1 produces the review sheet, and the confidence score shows on staging.
 
@@ -117,8 +117,19 @@ Done when: the corpus is green with the new cases, SA-1 produces the review shee
 
 Done when: all three modes work on a mid-range Android phone, and the camera signals visibly change the result.
 
-**Sprint 3: Fashion v1**
-- **AND-1 Android app (first item of the sprint):** a Play Store app that wraps the mobile web app as a Trusted Web Activity, so the camera code is shared. Built and installed on the owner's phone over USB by ECC once staging has HTTPS (decision 9).
+**Sprint 3: Platform, Bangla and the Sprint 2 decisions** (added 9 December 2026; run file `docs/plans/run-sprints-3-5.md`, decisions in brief §13)
+- **C-1 (part):** delete the old committed images in `app/face_photos/` and `app/body_photos/` and git-ignore both (decision 14).
+- **E-16:** no salicylic acid cleanser on reactive skin (reaction `redness` or `burning`); a gentle non-active cleanser instead (decision 3).
+- **CAM-1:** the camera is cautious-only (decision 1); no shine asks the `after_hours` question (decision 2); a "Not sure" option on every quiz question, counted as skipped; aggregate step drop-off counts.
+- **S-11 + S-12:** legacy profiles ask for consent on the next visit and aren't used until then (decision 5); per-IP rate limit on anonymous web confirmations, and the privacy text says anonymous results are kept for 90 days (decision 8).
+- **OPS-1:** Render hostname in hosts and CSRF origins automatically, an HSTS flag with a short max-age first, API docs on staging only (decision 9).
+- **ARC-1 … ARC-3, AI-0, I18N-1, I18N-2:** as specified in `docs/ARCHITECTURE.md` (shared cache and content versioning; gunicorn, indexes, query budgets, timing, Sentry hook, outbound helper, idempotency; static CSS/JS, PWA, self-hosted MediaPipe, CSP; the provider-agnostic AI layer with a fake provider only; English / বাংলা).
+- **SA-1b:** regenerate the review sheet and add an `ai_prereview` column filled by healthcare-reviewer (decisions 13 and 15). `doctors_verdict` is never touched.
+
+Done when: the Sprint 2 decisions are in the code, the platform items pass their tests, and the questionnaire, results, routines and notes work in Bangla.
+
+**Sprint 4: Fashion v1**
+- **AND-1 Android app:** moved out of this sprint. It is an **attended session** (the owner's phone over USB) once staging is live with HTTPS (Sprint 3 decision, 9 December 2026). Same plan as before: a Play Store app that wraps the mobile web app as a Trusted Web Activity, so the camera code is shared.
 - **FA-1 Scaffold** the `fashion` app and connect the home and dashboard buttons. It uses the main-shell design language.
 - **FA-2 Fashion profile:**
   - gender presentation, style personas, occasions, budget, modesty level, city;
@@ -138,7 +149,7 @@ Done when: all three modes work on a mid-range Android phone, and the camera sig
 
 Done when: a user can build a fashion profile, get the next 3 things to buy for the season, and design a suit and print the tailor sheet.
 
-**Sprint 4: Doctor**
+**Sprint 5: Doctor**
 - **DR-1 Doctor profiles:** name, BMDC registration number (checked manually by the owner), fee, languages, availability slots. There's a simple doctor dashboard.
 - **DR-2 Booking:**
   - the user picks a slot and attaches their skin result (with consent) plus optional photos;
@@ -157,7 +168,7 @@ Done when: a user can build a fashion profile, get the next 3 things to buy for 
 
 Done when: an end-to-end booking works on staging with a test doctor account.
 
-**Sprint 5: Trends, growth and soft launch**
+**Sprint 6: Trends, growth and soft launch**
 - **TR-1 Trend Picks:**
   - the owner curates weekly from Daraz bestsellers, Facebook pages and TikTok;
   - each trend item is tagged with fit-conditions (concern, skin type, persona, season, budget);
@@ -169,6 +180,7 @@ Done when: an end-to-end booking works on staging with a test doctor account.
 - **L-4 + P-1:** the real product catalogue (RS-1) and the logged affiliate redirect. Products come from multiple shops: Daraz, brand sites and verified Facebook shops.
   - **Per-product `pregnancy_safe` flag** (decision 8): each product gets its own flag, because a product can carry a secondary unsafe ingredient. Pregnant users only see products marked safe.
 - **Skin goals move to the result page** (decision 5, RS-11 Q4).
+- **GR-4 "Sign in with Google"** (Sprint 3 decision 7, 9 December 2026): make accounts effortless, so the silent claim of an earlier anonymous result stays safe on personal phones.
 - **L-2 Events and metrics page.**
 - **OPS-1 … OPS-4 (minimum):** production on Render Singapore with `fashionai.bond` pointed at it, backups, error tracking, `check --deploy` clean.
 - **Soft launch:** friends, Facebook groups, 50–100 users. Watch the metrics daily and fix.
@@ -176,7 +188,6 @@ Done when: an end-to-end booking works on staging with a test doctor account.
 **After soft launch, iterate (v1.1 → v2):**
 - closet photo upload + outfit engine (FA-3/FA-4);
 - 3D mannequin by body shape (FA-7, free CC0 base + three.js morphs), then a 3D Suit Studio;
-- Bengali UI;
 - progress photos timeline;
 - B2B API (BZ-1);
 - own-product research (BZ-3).
@@ -241,18 +252,18 @@ Done when: an end-to-end booking works on staging with a test doctor account.
 | **RS-11** | Better skin questions: validated self-assessment items (oiliness, sensitivity, Fitzpatrick-style tone), how other apps ask them, and a proposed revised questionnaire with no more than 12 items and the reasoning for each change | `docs/research/RS-11-questions.md` | 1 |
 | **RS-2** | Clinical evidence per ingredient: concentration, skin-of-colour dark-mark risk, pregnancy status, interactions, humidity notes. List every disagreement with the current seed content. | `docs/research/RS-2-clinical-evidence.md` | 1 |
 | **RS-12** | Camera method: thresholds and colour-space methods for shine, redness, under-eye darkness and tone unevenness on darker skin tones; lighting normalisation; the quality gate; a validation protocol | `docs/research/RS-12-camera.md` | 2 |
-| **RS-4** | Fashion rules: body-shape formulas (FFIT-style for women, a men's typology), undertone → palette, colour harmony, Bangladeshi garment taxonomy and pairings, monthly climate/fabric rules, modesty levels, a capsule-essentials list per persona × season | `docs/research/RS-4-fashion-rules.md` | 3 |
-| **RS-16** | Suit guide spec: British vs Italian vs American cut, breasting, buttons, lapels, vents, fabric by climate and budget, colour by skin tone and occasion, typical Dhaka tailor prices and lead times, the tailor-sheet fields | `docs/research/RS-16-suit-studio.md` | 3 |
-| **RS-13** | Doctor service: own booking vs partnering (DocTime and others), typical dermatologist fees online, doctor sourcing and BMDC verification steps, video tools (Jitsi vs Meet), prescription and notes practice | `docs/research/RS-13-doctor-service.md` | 4 |
-| **RS-7** | Payments: bKash merchant and checkout onboarding, documents, fees, sandbox; the manual-confirmation flow in the meantime | `docs/research/RS-7-payments.md` | 4 |
-| **RS-1** | Product catalogue: 1–3 real products per ingredient per BDT tier from official sellers, plus fashion essentials per capsule item from several shops. Affiliate terms per shop. | `docs/research/RS-1-catalogue.md` + CSV | 5 |
-| **RS-17** | Trend sourcing: how to spot viral skincare and fashion items in Bangladesh each week (Daraz bestsellers, Facebook pages and groups, TikTok, Google Trends), and a 30-minute weekly curation routine | `docs/research/RS-17-trends.md` | 5 |
-| **RS-14** | Growth: hooks and channels for Bangladeshi 18–35s (Facebook/Messenger-first), what made local apps and pages go viral, a launch playbook for 100 → 1,000 users | `docs/research/RS-14-growth.md` | 5 |
-| **RS-8** | Hosting and operations cost on Render Singapore at soft-launch and 10× scale; email/SMS provider for Bangladesh; error tracking | `docs/research/RS-8-ops-cost.md` | 0–5 |
+| **RS-4** | Fashion rules: body-shape formulas (FFIT-style for women, a men's typology), undertone → palette, colour harmony, Bangladeshi garment taxonomy and pairings, monthly climate/fabric rules, modesty levels, a capsule-essentials list per persona × season | `docs/research/RS-4-fashion-rules.md` | 4 |
+| **RS-16** | Suit guide spec: British vs Italian vs American cut, breasting, buttons, lapels, vents, fabric by climate and budget, colour by skin tone and occasion, typical Dhaka tailor prices and lead times, the tailor-sheet fields | `docs/research/RS-16-suit-studio.md` | 4 |
+| **RS-13** | Doctor service: own booking vs partnering (DocTime and others), typical dermatologist fees online, doctor sourcing and BMDC verification steps, video tools (Jitsi vs Meet), prescription and notes practice | `docs/research/RS-13-doctor-service.md` | 5 |
+| **RS-7** | Payments: bKash merchant and checkout onboarding, documents, fees, sandbox; the manual-confirmation flow in the meantime | `docs/research/RS-7-payments.md` | 5 |
+| **RS-1** | Product catalogue: 1–3 real products per ingredient per BDT tier from official sellers, plus fashion essentials per capsule item from several shops. Affiliate terms per shop. | `docs/research/RS-1-catalogue.md` + CSV | 6 |
+| **RS-17** | Trend sourcing: how to spot viral skincare and fashion items in Bangladesh each week (Daraz bestsellers, Facebook pages and groups, TikTok, Google Trends), and a 30-minute weekly curation routine | `docs/research/RS-17-trends.md` | 6 |
+| **RS-14** | Growth: hooks and channels for Bangladeshi 18–35s (Facebook/Messenger-first), what made local apps and pages go viral, a launch playbook for 100 → 1,000 users | `docs/research/RS-14-growth.md` | 6 |
+| **RS-8** | Hosting and operations cost on Render Singapore at soft-launch and 10× scale; email/SMS provider for Bangladesh; error tracking | `docs/research/RS-8-ops-cost.md` | 0–6 |
 | **RS-18** | Free 3D mannequin: MakeHuman CC0 base → glTF with body-shape morph targets in three.js, file size and performance on mid-range Android, garment approach for a 3D suit | `docs/research/RS-18-3d-avatar.md` | v1.1 |
 | **RS-15** | B2B API market: global vendors (Perfect Corp, Haut.AI, Revieve) pricing and models; potential Bangladeshi buyers (pharmacies, shops, salons, clinics) and what they'd pay | `docs/research/RS-15-b2b.md` | v2 |
 | **RS-5** | Closet photo pipeline: background removal (rembg) + Claude Haiku 5.5 tagging accuracy on local garments | `docs/research/RS-5-closet-pipeline.md` | v1.1 |
-| **RS-9** | Competitor scan: skincare, fashion and telemedicine apps in Bangladesh and India. **Include Bio-Xin DermaScan**: use it as a normal user and record the flow, metrics, capture guidance and result screens. No decompiling or traffic interception. | `docs/research/RS-9-competitors.md` | 5 |
+| **RS-9** | Competitor scan: skincare, fashion and telemedicine apps in Bangladesh and India. **Include Bio-Xin DermaScan**: use it as a normal user and record the flow, metrics, capture guidance and result screens. No decompiling or traffic interception. | `docs/research/RS-9-competitors.md` | 6 |
 | **RS-3** | Legal pack: PDPO checklist, privacy policy and terms drafts. Kept for the lawyer before market launch. | `docs/research/RS-3-pdpo.md` | before market launch |
 
 RS-6 (paid try-on) and RS-10 (premium pricing) are retired. v1 has no paid try-on and no premium.
@@ -261,10 +272,10 @@ RS-6 (paid try-on) and RS-10 (premium pricing) are retired. v1 has no paid try-o
 
 ## 8. Owner tasks (no agent can do these)
 
-- **Sprint 1:** answer D-1 … D-6 with Claude. Find and contract the dermatologist, who reviews SA-1 and can also be the first doctor in Sprint 4.
+- **Sprint 1:** answer D-1 … D-6 with Claude. Find and contract the dermatologist, who reviews SA-1 and can also be the first doctor in Sprint 5.
 - **Sprint 2:** recruit 10–20 friends with different skin tones for camera testing (with consent).
-- **Sprint 4:** set up a business bKash number (then a merchant account). Recruit 1–3 doctors and verify their BMDC numbers.
-- **Sprint 5:** sign up for Daraz affiliate and other programmes. Do the weekly trend curation. Run the soft launch in Facebook groups.
+- **Sprint 5:** set up a business bKash number (then a merchant account). Recruit 1–3 doctors and verify their BMDC numbers.
+- **Sprint 6:** sign up for Daraz affiliate and other programmes. Do the weekly trend curation. Run the soft launch in Facebook groups.
 - **Before market launch:** hire a lawyer (RS-3 pack).
 
 ---

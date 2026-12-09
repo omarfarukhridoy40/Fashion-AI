@@ -42,8 +42,8 @@ The app has two pillars:
 | Pillar | State | What it does |
 |---|---|---|
 | **Skin** | Built, pre-launch | 10-question behavioural questionnaire → rule-based engine → skin type, skin states, ranked concerns, morning/night routine, phased plan when concerns conflict, masks, goals, avoid list, timeline, explained reasoning, matched products |
-| **Fashion** | Not built (Sprint 3) | Style profile, Needs Planner (buy less, buy right), Suit Studio, trend picks. Closet photos and outfit engine in v1.1, then a free 3D mannequin. |
-| **Doctor** | Not built (Sprint 4) | Paid video consultation booking with a dermatologist, with the skin result attached |
+| **Fashion** | Not built (Sprint 4) | Style profile, Needs Planner (buy less, buy right), Suit Studio, trend picks. Closet photos and outfit engine in v1.1, then a free 3D mannequin. |
+| **Doctor** | Not built (Sprint 5) | Paid video consultation booking with a dermatologist, with the skin result attached |
 
 **Why it exists:** existing skincare advice ignores the humid, high-UV climate here (UV index 9–11 from March to October). It also names products nobody can buy locally and assumes the user knows skincare vocabulary. This engine asks about *behaviour* ("how does your skin feel 3 hours after washing?") rather than asking people to self-diagnose. It explains every conclusion, and it tells people to do *less* when their concerns conflict.
 
@@ -467,7 +467,7 @@ Every item lists **what**, **where**, **done when**. Items marked 🟨 need an o
 - **L-4:** Product catalogue: real products for every recommended ingredient at all three BDT tiers. Never fabricate a match.
 - **L-5:** Run `production-audit` and a `security-reviewer` pass before going public.
 
-### Phase 6: Fashion pillar (now Sprint 3: see `docs/MASTER_PLAN.md`; the items below are the long-term scope)
+### Phase 6: Fashion pillar (now Sprint 4: see `docs/MASTER_PLAN.md`; the items below are the long-term scope)
 
 - **F-1:** Scaffold a `fashion/` app and wire the Fashion buttons on home and dashboard to real routes.
 - **F-2:** Fashion profile: undertone and palette from vein colour, body shape from measurements, style persona (Traditional / Fusion / Western / Minimal / Streetwear / Formal / Bohemian), occasions, budget, gender, age group.
@@ -495,6 +495,18 @@ Every item lists **what**, **where**, **done when**. Items marked 🟨 need an o
 - **TR-1, GR-1 … GR-3:** trend picks, shareable cards, 28-day challenge, occasion planners.
 - **P-1** (affiliate redirect with click logging), **L-2/L-4**, **OPS-0 … OPS-4** (OPS-0 prep ✅ in Sprint 2: env settings, WhiteNoise, gunicorn, /healthz, render.yaml; no accounts or deploy yet): deployment to fashionai.bond on Render Singapore.
 - **BZ-***: business streams. **RS-***: research tasks. ECC writes each to `docs/research/`, and the owner has Claude review it.
+
+### Sprint 3 items (owner-approved 9 December 2026; run file `docs/plans/run-sprints-3-5.md`)
+
+- **E-16 (decision 3): no salicylic acid cleanser on reactive skin.** When `reaction` is `redness` or `burning`, the oily-skin salicylic acid cleanser becomes a gentle non-active cleanser. It stays allowed for `slight`. A doctor can add it back (DR-6). Healthcare-reviewer; corpus triage in writing. *Done when:* corpus cases cover both reactions, `slight`, and pregnancy combined.
+- **CAM-1 (decisions 1 and 2): camera cautious-only.** The camera may make a routine gentler and drives the "Keep or change?" prompts, but on its own it never adds an active ingredient or raises a score that adds one. No shine in camera mode asks the `after_hours` question instead of assuming normal. Every quiz question gets a **"Not sure"** option that counts as skipped (lower confidence, suggests the camera). Privacy-safe, aggregate-only step drop-off counts. *Done when:* corpus cases prove the camera alone adds no active.
+- **S-11 (decision 5): legacy profiles without consent** ask for consent on the next visit and aren't used until then; they follow the normal 90-day purge.
+- **S-12 (decision 8): anonymous web results** are rate-limited per IP; the privacy text says anonymous results are kept for 90 days.
+- **OPS-1 (decision 9):** Render's `RENDER_EXTERNAL_HOSTNAME` goes into `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS` automatically; an HSTS flag with a short max-age option; API docs on staging only.
+- **ARC-1, ARC-2, ARC-3 (decisions 10 and 11):** see `docs/ARCHITECTURE.md` (work-items table, §2–§4, §8–§9). Shared cache with content-version invalidation; gunicorn config, indexes, query budgets, request timing, Sentry via `SENTRY_DSN` only, outbound-call helper, `Idempotency-Key`; inline CSS/JS to static (C-5), PWA, self-hosted MediaPipe loaded on demand, CSP. No paid services.
+- **AI-0 (decision 12):** the provider-agnostic `ai/` app (ARCHITECTURE.md §5) with the fake provider only. FC-3 moves onto it. No real provider, no keys.
+- **I18N-1, I18N-2 (decision 4):** English / বাংলা per ARCHITECTURE.md §7. Full Bangla for the questionnaire, results, routines and notes; Bangla and Banglish keywords including the pregnancy words (গর্ভবতী, gorbhoboti, pregnent, expecting, breast feeding, breastfeed, trying to conceive). Drafts go to `docs/review/bangla-review.md` for the owner; clinical strings also to healthcare-reviewer. English fallback, never empty.
+- **SA-1b (decisions 13 and 15):** regenerate `docs/review/engine_matrix.*` and add an `ai_prereview` column (OK or CHECK plus a one-line reason) filled by healthcare-reviewer. `doctors_verdict` is never touched; a human dermatologist's sign-off is still required before public launch.
 
 ---
 
@@ -600,6 +612,29 @@ The owner's answers to the open questions from the Sprint 1 review, copied from 
 | 9 | One backend for web, Android and later B2B (owner's idea) | **API-first from now on.** A versioned REST API at `/api/v1/` (DRF, token auth, OpenAPI schema via drf-spectacular, which stays) serves the web app and the Android app from the same engine. Every new feature ships with its API endpoint. The web pages keep server rendering for now. Android: first a Play Store app that wraps the mobile web app (a Trusted Web Activity, so the camera code is shared), built and installed on the owner's phone over USB by ECC once staging has HTTPS. A native app on `/api/v1/` comes later if needed. The B2B API reuses the same engine with API keys and rate limits. | API-1 in Sprint 2 (before FC-4); AND-1 at the start of Sprint 3 |
 
 Awareness line for decision 6 (keep it this short): "Because you mentioned pregnancy, we chose ingredients generally considered safe in pregnancy. Please check any new product with your doctor."
+
+
+### Sprint 3 decisions 1 … 15 (owner-approved, 9 December 2026)
+
+The owner's answers to the 15 open questions in `docs/reports/sprint-2.md`, copied from `docs/archive/sprint-3-decisions.md` at the start of Sprint 3. The system-design decisions (caching, latency, memory, the AI layer, languages) are in `docs/ARCHITECTURE.md`, which wins on system design; this brief still wins on working rules.
+
+| # | Question | Decision | Item |
+|---|---|---|---|
+| 1 | Camera readings before validation (FC-5) | **Cautious only.** The camera shows its readings and drives the "Keep or change?" prompts, so the user's confirmed answer counts. Redness may make a routine gentler. The camera alone never adds an active ingredient or raises a concern score that adds one. **Owner's note:** more questions put people off, and they guess when they don't know. So every quiz question gets a **"Not sure"** option, which counts as skipped (lower confidence, suggests the camera) instead of a forced guess. Measure step drop-off. The camera becomes the primary path once beta testing shows it works. | CAM-1 |
+| 2 | Camera shine stand-in, dry skin | Keep the `oily_tzone` cap and the −15 penalty. **When the photo shows no shine, ask the "after a few hours" question** instead of assuming normal (a camera can't see dryness). This is the only extra question, and only when needed. | CAM-1 |
+| 3 | Salicylic acid cleanser on reactive skin | **Block it** for reaction "Often, with redness" and "Very easily; many products burn". Exfoliating acids are a known irritant for reactive skin, and gentle non-active cleansers are the standard advice. It stays allowed for "Sometimes, mildly". A doctor can add it back (DR-6). Corpus triage in writing, healthcare-reviewer. | E-16 |
+| 4 | Pregnancy synonyms, and Bangla | **Full Bangla support.** A language switch (English / বাংলা). When Bangla is chosen, every question, answer option, result, routine and note is in Bangla, and free text in Bangla (and Banglish) is understood. Pregnancy words: গর্ভবতী, gorbhoboti, pregnent (misspelling), expecting, breast feeding, breastfeed, trying to conceive. Translations are drafted, then reviewed by the owner (clinical text also by healthcare-reviewer). | I18N-1, I18N-2 |
+| 5 | Profiles saved before consent existed | Ask for consent on the user's next visit. Until they agree, the old answers are not used, and they follow the normal 90-day purge. | S-11 |
+| 6 | Purge schedule | Purge on start while on the free plan. Add the daily job when moving to a paid plan. | (none) |
+| 7 | Claiming an earlier anonymous result at login on a shared phone | **Keep the current silent claim.** Owner: almost everyone has a personal phone, and accounts for everyone are the direction. Later growth item: "Sign in with Google" to make accounts effortless. | MASTER_PLAN growth sprint |
+| 8 | Anonymous web results | Keep storing them (purged after 90 days) and **rate-limit them per IP**. The privacy text says anonymous results are kept for 90 days. | S-12 |
+| 9 | HSTS, proxies, API docs | SSL redirect on. HSTS on (short max-age first) once HTTPS is confirmed on staging. API docs on staging only. NUM_PROXIES per ARCHITECTURE.md (Cloudflare later). | OPS-1 |
+| 10 | Tokens, Redis, performance | Follow `docs/ARCHITECTURE.md`: shared cache (Redis when available, database cache otherwise) with content-version invalidation, gunicorn tuning, query budgets, indexes, request timing, background jobs for slow work. Expiring tokens come with the native app or the B2B API. | ARC-1 … ARC-3 |
+| 11 | Self-host MediaPipe | **Yes.** Pinned files under `/static/vendor/mediapipe/`, loaded only after a camera mode is chosen, cached by the service worker, plus a CSP. | ARC-3 |
+| 12 | AI provider and costs | **No AI spending now.** Build a **provider-agnostic AI layer** (any provider, rules per task, budgets, logs, kill switch) with a fake provider only. Real providers and keys get added last. AI never writes clinical content or routines directly: it proposes, the rules decide, and a human approves content. The design is in ARCHITECTURE.md §5. | AI-0 |
+| 13 | Dermatologist review | The owner is looking for a dermatologist. Meanwhile, the healthcare-reviewer agent does an **AI pre-review** of the review sheet into a separate `ai_prereview` column. It **never** fills `doctors_verdict`. A human dermatologist's sign-off is still required before public launch; the pre-review only shortens their work. | SA-1b |
+| 14 | Old committed images (`app/face_photos/`, `app/body_photos/`) | They are not people (both are the same downloaded desktop wallpaper). **Delete both folders** and git-ignore them. | C-1 (part) |
+| 15 | Review sheet out of date | Regenerate it after this sprint's engine changes. | SA-1b |
 
 ## 14. Older documents (history only)
 

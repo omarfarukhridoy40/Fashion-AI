@@ -4,6 +4,8 @@ Skincare + fashion recommendation web app for Bangladeshi users. Django 5.2, Pos
 
 **Full context, backlog and rules: `docs/PROJECT_BRIEF.md`. Read it before any work.** It wins over every older doc in `docs/archive/`. The code wins over the brief; when they disagree, fix the brief.
 
+**System design: docs/ARCHITECTURE.md wins.** (structure, performance, caching, the AI layer, languages, clients). The brief still wins on working rules.
+
 ## Run everything through Docker (Windows host)
 
 ```
