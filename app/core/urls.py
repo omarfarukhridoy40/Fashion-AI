@@ -24,6 +24,7 @@ from . import views
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("", views.home, name="home"),
+    path("healthz", views.healthz, name="healthz"),
     path("users/", include("user.urls")),
     path("skin/", include("skin.urls")),
 ]

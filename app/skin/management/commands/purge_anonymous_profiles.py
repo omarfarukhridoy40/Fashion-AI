@@ -6,9 +6,10 @@ free text and the pregnancy answer. They are kept only as long as the session
 might come back to them. "Older than" counts from the last update, so a visitor
 who re-analysed recently keeps their row.
 
-Run it once a day. On Render, a cron job service with the command
-`cd app && python manage.py purge_anonymous_profiles` and the schedule
-`0 3 * * *` does this (see render.yaml and docs/reports/sprint-2.md).
+Scheduling: render.yaml runs it on every start of the web service (free
+instances restart after idling). For a fixed daily run, uncomment the cron job
+in render.yaml (a paid Render service), or run this command from any daily
+scheduler with the production environment variables.
 """
 
 from datetime import timedelta

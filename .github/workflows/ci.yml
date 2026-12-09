@@ -39,6 +39,8 @@ jobs:
       DB_PASSWORD: ci_password
       DB_HOST: localhost
       DB_PORT: 5432
+      # OPS-0: settings refuse to start without a secret key when DEBUG is off.
+      DJANGO_SECRET_KEY: ci-only-not-a-secret
 
     steps:
       - name: Checkout code

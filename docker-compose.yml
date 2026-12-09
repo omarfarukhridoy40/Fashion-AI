@@ -11,11 +11,15 @@ services:
     command: >
       sh -c "python manage.py migrate &&
              python manage.py runserver 0.0.0.0:8000"
+    # S-4: values come from .env in the repo root when it exists (see
+    # .env.example); the fallbacks keep a fresh checkout working locally.
     environment:
+      - DJANGO_DEBUG=${DJANGO_DEBUG:-1}
+      - DJANGO_SECRET_KEY=${DJANGO_SECRET_KEY:-}
       - DB_HOST=db
-      - DB_NAME=skinapp
-      - DB_USER=skinapp_user
-      - DB_PASSWORD=your_password_here
+      - DB_NAME=${DB_NAME:-skinapp}
+      - DB_USER=${DB_USER:-skinapp_user}
+      - DB_PASSWORD=${DB_PASSWORD:-your_password_here}
     depends_on:
       - db
 
@@ -24,9 +28,9 @@ services:
     volumes:
       - dev-db-data:/var/lib/postgresql/data
     environment:
-      - POSTGRES_DB=skinapp
-      - POSTGRES_USER=skinapp_user
-      - POSTGRES_PASSWORD=your_password_here
+      - POSTGRES_DB=${DB_NAME:-skinapp}
+      - POSTGRES_USER=${DB_USER:-skinapp_user}
+      - POSTGRES_PASSWORD=${DB_PASSWORD:-your_password_here}
 
 volumes:
   dev-db-data:
