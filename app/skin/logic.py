@@ -519,6 +519,12 @@ def calculate_skin_type(data):
         oil = max(oil, 2)
         dry = max(dry, 2)
 
+    # E-9 (D-4, decided 9 Dec 2026): fully balanced answers are Normal skin.
+    # Scores keep the balance floor above, so concern scoring is unchanged;
+    # only the type label (and the Combination type boost) differ.
+    if after_wash == "normal" and after_hours == "normal" and pores == "not_visible" and flaky == "no":
+        return "Normal", oil, dry
+
     # OVERRIDE 3: T-zone oily + non-tight wash = always Combination
     if after_hours == "oily_tzone" and after_wash in ["normal", "oily"]:
         return "Combination", oil, dry
@@ -1390,6 +1396,8 @@ def build_skin_story(skin_type, skin_states, top_concerns, oil_score, dry_score,
         sentence_parts.append("Your skin produces less natural oil than average and shows signs of moisture barrier weakness. Hydration and barrier repair are your non-negotiable foundation.")
     elif skin_type == "Combination":
         sentence_parts.append("Your skin behaves differently across zones — oilier in the T-zone and drier or balanced on the cheeks. This is the most common skin type in Bangladesh's climate.")
+    elif skin_type == "Normal":
+        sentence_parts.append("Your skin appears balanced: comfortable after washing, no midday shine and no flaking. That is less common in Bangladesh's humid, high-UV environment, so protection is your main job.")
     else:
         sentence_parts.append("Your skin appears relatively balanced — less common in Bangladesh's humid, high-UV environment.")
 

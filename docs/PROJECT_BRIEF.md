@@ -260,7 +260,7 @@ Each missing recommended field adds 5 to `confidence_penalty`. A penalty of 15 o
    - T-zone + non-tight wash → Combination
    - dominant dry → Dry
 
-   It returns Oily, Dry or Combination. **"Normal" is never returned** (D-4).
+   It returns Oily, Dry, Combination or **Normal** (E-9, D-4). Normal requires all four balanced answers: normal after wash, normal later, pores not visible, no flaking. It is checked after override 2, so it keeps the 2/2 balance floor; only the type boost differs from Combination.
 3. Skin states: Dehydrated, Mild Dehydration Tendency, Sensitized, Congested, Compromised Barrier.
 4. Score 11 concerns from 7 sources:
    - type boost

@@ -98,7 +98,7 @@
     },
     "expected": {
       "error": false,
-      "skin_type": "Combination",
+      "skin_type": "Normal",
       "recommendation_mode": "standard"
     },
     "notes": ""
@@ -331,7 +331,7 @@
     },
     "expected": {
       "error": false,
-      "skin_type": "Combination"
+      "skin_type": "Normal"
     },
     "notes": "After normal hours, oil=max(2,0+0)=2, dry=max(2,0+0)=2 → oil>=2 and dry>=2 → Combination"
   },
@@ -3641,7 +3641,7 @@
     },
     "expected": {
       "error": false,
-      "skin_type": "Combination",
+      "skin_type": "Normal",
       "top_concerns": [
         "pigmentation",
         "acne",
@@ -6563,5 +6563,107 @@
       "conflict_detected": true
     },
     "notes": ""
+  },
+  {
+    "id": "S1-020",
+    "category": "B. SKIN-TYPE BOUNDARIES",
+    "intent": "E-9 (D-4): fully balanced answers -> Normal, standard routine",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "normal",
+      "pores": "not_visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "experience": "basic",
+      "sleep": "7-8",
+      "sun_exposure": "low_sun",
+      "concerns": [
+        "none"
+      ]
+    },
+    "expected": {
+      "error": false,
+      "skin_type": "Normal",
+      "recommendation_mode": "standard"
+    },
+    "notes": "D-4 decided 9 Dec 2026."
+  },
+  {
+    "id": "S1-021",
+    "category": "B. SKIN-TYPE BOUNDARIES",
+    "intent": "E-9 boundary: balanced but pores somewhat visible -> not Normal (Combination via the floor)",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "normal",
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "experience": "basic",
+      "sleep": "7-8",
+      "sun_exposure": "low_sun",
+      "concerns": [
+        "none"
+      ]
+    },
+    "expected": {
+      "error": false,
+      "skin_type": "Combination"
+    },
+    "notes": "One imbalanced answer breaks Normal."
+  },
+  {
+    "id": "S1-022",
+    "category": "B. SKIN-TYPE BOUNDARIES",
+    "intent": "E-9 boundary: balanced but seasonal flaking -> not Normal",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "normal",
+      "pores": "not_visible",
+      "flaky": "seasonal",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "experience": "basic",
+      "sleep": "7-8",
+      "sun_exposure": "low_sun",
+      "concerns": [
+        "none"
+      ]
+    },
+    "expected": {
+      "error": false,
+      "skin_type": "Combination"
+    },
+    "notes": "D-4 requires no flaking at all."
+  },
+  {
+    "id": "S1-023",
+    "category": "B. SKIN-TYPE BOUNDARIES",
+    "intent": "E-9: Normal type with a burning reaction -> Normal + Sensitized, phased (barrier_state)",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "normal",
+      "pores": "not_visible",
+      "flaky": "no",
+      "reaction": "burning",
+      "age_group": "adult_20_27",
+      "experience": "basic",
+      "sleep": "7-8",
+      "sun_exposure": "low_sun",
+      "concerns": [
+        "none"
+      ]
+    },
+    "expected": {
+      "error": false,
+      "skin_type": "Normal",
+      "skin_states_include": [
+        "Sensitized"
+      ],
+      "recommendation_mode": "phased",
+      "phased_reason": "barrier_state"
+    },
+    "notes": "Type and state are independent; D-1 still applies."
   }
 ]

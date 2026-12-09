@@ -113,3 +113,7 @@ The fuzz cases (F-*) were generated as "random valid combination — breadth cov
   - **F-185**: ['dullness', 'pigmentation', 'comedones'] -> ['pigmentation', 'dullness', 'dehydration']. Q3 tie at 4 (comedones, dullness, pigmentation): user-selected first; D-5: Dehydrated detected, dehydration (3) keeps a top-3 slot.
   - **F-188**: ['pigmentation', 'acne', 'oiliness'] -> ['pigmentation', 'acne', 'sensitivity']. Q3 tie at 2 (oiliness, sensitivity): fixed order (CONCERN_TIE_ORDER); mode standard -> phased (sensitivity now in top 3, so the backup pair triggers).
   - **F-190**: ['dullness', 'sensitivity', 'pigmentation'] -> ['dullness', 'sensitivity', 'dehydration']. Q3 tie-break: fixed order (CONCERN_TIE_ORDER); D-5: Dehydrated detected, dehydration (3) keeps a top-3 slot.
+- **E-9 (D-4).** Fully balanced answers (normal after wash, normal later, pores not visible, no flaking) now return `Normal`. The engine never returned Normal before, so the balance floor made these cases Combination.
+  - **C-004**: `Combination` → `Normal`. Its own intent line is "Normal skin — no concerns selected".
+  - **C-014**: `Combination` → `Normal`. The old intent described the floor that D-4 replaces for this exact input.
+  - **F-130**: `Combination` → `Normal`. Same four balanced answers. Its top_concerns are unchanged.
