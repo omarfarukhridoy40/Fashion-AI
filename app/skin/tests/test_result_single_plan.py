@@ -23,18 +23,26 @@ class SinglePlanTest(SeededTestCase):
 
     def _engine_steps(self, rec):
         phases = rec["phases"] if rec["mode"] == "phased" else [rec]
-        return sum(len(p["morning"]) + len(p["night"]) for p in phases)
+        count = sum(len(p["morning"]) + len(p["night"]) for p in phases)
+        self.assertGreater(count, 0)
+        return count
 
     def test_phased_page_renders_only_the_engine_steps(self):
         rec, html = self._page(PHASED)
         self.assertEqual(rec["mode"], "phased")
         self.assertEqual(html.count('class="step-row"'), self._engine_steps(rec))
         self.assertIn("Follow the phases in order", html)
+        self.assertEqual(html.count('data-testid="steps-pointer"'), 0)
+        # The guide's safety text now sits on the engine phase cards.
+        self.assertIn('data-testid="sequencing-note"', html)
+        self.assertEqual(html.count("What to expect:"), 3)  # phases 1 and 2, plus the goals card
 
     def test_standard_page_renders_only_the_engine_steps(self):
         rec, html = self._page(STANDARD)
         self.assertEqual(rec["mode"], "standard")
         self.assertEqual(html.count('class="step-row"'), self._engine_steps(rec))
+        self.assertEqual(html.count('data-testid="steps-pointer"'), 2)
+        self.assertNotIn("Follow the phases in order", html)
 
     def test_goals_card_still_shown(self):
         _, html = self._page(PHASED)

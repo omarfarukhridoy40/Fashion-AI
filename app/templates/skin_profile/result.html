@@ -297,6 +297,17 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
           </ul>
         </div>
       </div>
+      {# Follow-up 3 review: keep the guide's safety and onboarding text on the engine phase cards. #}
+      {% if three_phase_plan %}
+        {% if phase.number == 2 and three_phase_plan.phase2.sequencing_note %}
+        <div style="background:#DBEAFE;border-radius:10px;padding:10px 14px;font-size:13px;color:#1E40AF;line-height:1.5;margin-top:12px" data-testid="sequencing-note">📋 {{ three_phase_plan.phase2.sequencing_note }}</div>
+        {% endif %}
+        {% if phase.number == 1 and three_phase_plan.phase1.what_to_expect %}
+        <div class="phase-focus" style="margin-top:10px"><strong>What to expect:</strong> {{ three_phase_plan.phase1.what_to_expect }}</div>
+        {% elif phase.number == 2 and three_phase_plan.phase2.what_to_expect %}
+        <div class="phase-focus" style="margin-top:10px"><strong>What to expect:</strong> {{ three_phase_plan.phase2.what_to_expect }}</div>
+        {% endif %}
+      {% endif %}
     </div>
     {% endfor %}
 
@@ -467,11 +478,13 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
   <!-- ═══ THREE PHASE PLAN ═══ -->
   {% if three_phase_plan %}
 
-  <!-- Popup warning -->
+  <!-- Popup warning (phased plans only: a standard routine has no phases to follow) -->
+  {% if recommendation.mode == "phased" %}
   <div style="background:#FFF3CD;border:1.5px solid #FFC107;border-radius:14px;padding:18px 22px;margin-bottom:14px">
     <div style="font-family:'Playfair Display',serif;font-size:17px;color:#856404;margin-bottom:6px">⚠ Follow the phases in order</div>
     <div style="font-size:13px;color:#664D03;line-height:1.6">{{ three_phase_plan.popup_warning }}</div>
   </div>
+  {% endif %}
 
   <!-- Follow-up 3 (E-5): routine steps come only from the engine recommendation
        (Your Routine above). Phased plans already show their own phase cards, so the
