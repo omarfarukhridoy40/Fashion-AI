@@ -28,7 +28,9 @@ class TxidRulesTest(SimpleTestCase):
     def test_unpaid_expiry(self):
         now = timezone.now()
         self.assertFalse(rules.unpaid_expired(rules.PENDING, now - timedelta(hours=23), now + timedelta(days=2), now))
-        self.assertTrue(rules.unpaid_expired(rules.PENDING, now - timedelta(hours=24), now + timedelta(days=2), now))
+        # DR-3 review H3: release only after PAY_WITHIN plus an hour's grace.
+        self.assertFalse(rules.unpaid_expired(rules.PENDING, now - timedelta(hours=24), now + timedelta(days=2), now))
+        self.assertTrue(rules.unpaid_expired(rules.PENDING, now - timedelta(hours=25), now + timedelta(days=2), now))
         self.assertTrue(rules.unpaid_expired(rules.PENDING, now - timedelta(hours=1), now, now))
         self.assertFalse(rules.unpaid_expired(rules.PAID, now - timedelta(days=3), now + timedelta(days=2), now))
 
@@ -74,7 +76,10 @@ class PaymentTest(BookingTestCase):
         # Not confirmed yet: the doctor still can't see the details.
         self.assertFalse(services.booking_card(self.booking, for_doctor=True)["details_visible"])
         mail.outbox.clear()
-        self.admin_action("confirm_payments", Booking.objects.filter(pk=self.booking.pk))
+        self.client.force_login(self.owner)     # the owner confirms the TxID shown on the admin's confirmation page
+        with self.captureOnCommitCallbacks(execute=True):
+            self.client.post(reverse("admin:doctor_booking_changelist"), {"action": "confirm_payments", "_selected_action": [self.booking.pk],
+                                                                          "post": "yes", f"txid_{self.booking.pk}": TXID})
         self.booking.refresh_from_db()
         self.assertEqual((self.booking.status, self.booking.payment_confirmed_by), (rules.CONFIRMED, self.owner))
         self.assertIsNotNone(self.booking.payment_confirmed_at)
@@ -95,14 +100,15 @@ class PaymentTest(BookingTestCase):
         self.assertEqual(mail.outbox[0].to, [self.patient.email])
 
     def test_a_txid_pays_for_one_booking_only(self):
-        services.submit_payment(self.booking, TXID)
-        other, _ = self.book(user=self.stranger, slot=self.slot2)
+        self.assertEqual(services.submit_payment(self.booking, TXID), [])
+        other, errors = self.book(user=self.stranger, slot=self.slot2)
+        self.assertEqual(errors, [])
         self.assertEqual(services.submit_payment(other, TXID), ["txid_used"])
 
     def test_txid_can_be_corrected_before_confirmation_only(self):
         services.submit_payment(self.booking, TXID)
         self.assertEqual(services.submit_payment(self.booking, "AAAAAAAAAA"), [])
-        services.confirm_payment(self.booking, self.owner)
+        services.confirm_payment(self.booking, self.owner, "AAAAAAAAAA")
         self.assertEqual(services.submit_payment(self.booking, "BBBBBBBBBB"), ["not_allowed"])
         self.booking.refresh_from_db()
         self.assertEqual(self.booking.bkash_txid, "AAAAAAAAAA")
@@ -120,10 +126,10 @@ class PaymentTest(BookingTestCase):
         self.assertEqual(self.client.post(url, {"txid": "CCCCCCCCCC"}, content_type="application/json").status_code, 404)
 
     def test_unpaid_bookings_are_released_and_the_slot_freed(self):
-        Booking.objects.filter(pk=self.booking.pk).update(created_at=timezone.now() - timedelta(hours=25))
+        Booking.objects.filter(pk=self.booking.pk).update(created_at=timezone.now() - timedelta(hours=26))
         paid, _ = self.book(user=self.stranger, slot=self.slot2)
         services.submit_payment(paid, "DDDDDDDDDD")
-        Booking.objects.filter(pk=paid.pk).update(created_at=timezone.now() - timedelta(hours=25))
+        Booking.objects.filter(pk=paid.pk).update(created_at=timezone.now() - timedelta(hours=26))
         mail.outbox.clear()
         with self.captureOnCommitCallbacks(execute=True):
             call_command("doctor_reminders", stdout=io.StringIO())

@@ -229,6 +229,8 @@ def cancel_booking(booking, by):
         booking.status, booking.cancelled_at, booking.cancelled_by = rules.CANCELLED, timezone.now(), by
         booking.save(update_fields=["status", "cancelled_at", "cancelled_by", "updated_at"])
     notify.booking_email("cancelled", booking)
+    if booking.bkash_txid:      # DR-3 review M6: money may need refunding
+        notify.owner_email("refund", booking)
     if was_confirmed or by == "doctor":
         notify.booking_email("cancelled", booking, to="doctor")
     return True
@@ -327,6 +329,7 @@ def payment_error_text(code):
     return {
         "txid": _("Enter the 10-character transaction ID (TrxID) from your bKash message."),
         "txid_used": _("That transaction ID is already used for another booking. Please check it."),
+        "attempts": _("Too many tries. Please reply to your booking email and our team will help."),
         "not_allowed": _("This booking can't be changed now."),
     }[code]
 
@@ -345,21 +348,28 @@ def submit_payment(booking, txid):
             booking = Booking.objects.select_for_update().select_related("slot").get(pk=booking.pk)
             if not rules.can_submit_payment(booking.status, booking.slot.starts_at, timezone.now()):
                 return ["not_allowed"]
+            if booking.payment_attempts >= rules.MAX_TXID_ATTEMPTS:
+                return ["attempts"]
             booking.bkash_txid, booking.status, booking.payment_submitted_at = txid, rules.PAID, timezone.now()
-            booking.save(update_fields=["bkash_txid", "status", "payment_submitted_at", "updated_at"])
+            booking.payment_attempts += 1
+            booking.save(update_fields=["bkash_txid", "status", "payment_submitted_at", "payment_attempts", "updated_at"])
     except IntegrityError:
         return ["txid_used"]
     notify.owner_email("payment_submitted", booking)
     return []
 
 
-def confirm_payment(booking, by_user):
-    """The owner checked the bKash statement: confirm the booking. Only from 'payment sent'. True when confirmed."""
+def confirm_payment(booking, by_user, checked_txid):
+    """
+    The owner found `checked_txid` in the bKash statement: confirm the booking.
+    Only from 'payment sent', only if the TxID is still the one the owner checked
+    (DR-3 review H1) and the consultation time hasn't passed (M5). True when confirmed.
+    """
     from .models import Booking
 
     with transaction.atomic():
-        booking = Booking.objects.select_for_update().get(pk=booking.pk)
-        if booking.status != rules.PAID:
+        booking = Booking.objects.select_for_update().select_related("slot").get(pk=booking.pk)
+        if booking.status != rules.PAID or booking.bkash_txid != checked_txid or booking.slot.starts_at <= timezone.now():
             return False
         booking.status, booking.payment_confirmed_at, booking.payment_confirmed_by = rules.CONFIRMED, timezone.now(), by_user
         booking.save(update_fields=["status", "payment_confirmed_at", "payment_confirmed_by", "updated_at"])
@@ -381,8 +391,10 @@ def reject_payment(booking):
         booking = Booking.objects.select_for_update().get(pk=booking.pk)
         if booking.status != rules.PAID:
             return False
+        # DR-3 review H4: the patient gets a fresh payment window to enter the right ID.
         booking.status, booking.bkash_txid, booking.payment_submitted_at = rules.PENDING, "", None
-        booking.save(update_fields=["status", "bkash_txid", "payment_submitted_at", "updated_at"])
+        booking.pay_window_from = timezone.now()
+        booking.save(update_fields=["status", "bkash_txid", "payment_submitted_at", "pay_window_from", "updated_at"])
     notify.booking_email("payment_rejected", booking)
     return True
 
@@ -394,7 +406,7 @@ def release_unpaid(now=None):
     now = now or timezone.now()
     released = 0
     for booking in Booking.objects.select_related("slot", "patient", "doctor").filter(status=rules.PENDING):
-        if rules.unpaid_expired(booking.status, booking.created_at, booking.slot.starts_at, now):
+        if rules.unpaid_expired(booking.status, booking.pay_window_from or booking.created_at, booking.slot.starts_at, now):
             with transaction.atomic():
                 locked = Booking.objects.select_for_update().get(pk=booking.pk)
                 if locked.status != rules.PENDING:
@@ -414,6 +426,6 @@ def payment_card(booking):
         "txid": booking.bkash_txid,
         "submitted_at": booking.payment_submitted_at.isoformat() if booking.payment_submitted_at else None,
         "confirmed_at": booking.payment_confirmed_at.isoformat() if booking.payment_confirmed_at else None,
-        "pay_by": local_text(booking.created_at + rules.PAY_WITHIN) if booking.status == rules.PENDING else None,
+        "pay_by": local_text((booking.pay_window_from or booking.created_at) + rules.PAY_WITHIN) if booking.status == rules.PENDING else None,
         "can_submit": rules.can_submit_payment(booking.status, booking.slot.starts_at, timezone.now()),
     }

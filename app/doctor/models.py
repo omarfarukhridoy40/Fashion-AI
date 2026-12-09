@@ -130,6 +130,8 @@ class Booking(models.Model):
     bkash_txid = models.CharField("bKash transaction ID", max_length=20, blank=True, db_index=True)
     payment_submitted_at = models.DateTimeField(null=True, blank=True)
     payment_confirmed_at = models.DateTimeField(null=True, blank=True)
+    pay_window_from = models.DateTimeField(null=True, blank=True, help_text="Start of the payment window when it was restarted (reject).")
+    payment_attempts = models.PositiveSmallIntegerField(default=0)
     payment_confirmed_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
 
     class Meta:

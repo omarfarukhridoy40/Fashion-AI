@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 21:04+0000\n"
+"POT-Creation-Date: 2026-12-09 21:14+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -202,6 +202,12 @@ msgid ""
 "That transaction ID is already used for another booking. Please check it."
 msgstr ""
 "এই ট্রানজ্যাকশন আইডি আরেকটি বুকিংয়ে ব্যবহার হয়েছে। দয়া করে মিলিয়ে দেখুন।"
+
+msgid ""
+"Too many tries. Please reply to your booking email and our team will help."
+msgstr ""
+"অনেকবার চেষ্টা করা হয়েছে। বুকিংয়ের ইমেইলের উত্তর দিন, আমাদের টিম সাহায্য "
+"করবে।"
 
 #, python-format
 msgid "Slot added: %(when)s."
@@ -3146,8 +3152,8 @@ msgstr ""
 "পেমেন্ট যাচাই হয়েছে এবং %(when)s-এ (বাংলাদেশ সময়, %(minutes)s মিনিট) "
 "%(doctor_name)s-এর সাথে ভিডিও পরামর্শ নিশ্চিত হয়েছে।"
 
-msgid "The call link is on the booking page."
-msgstr "কলের লিংক বুকিং পেজে আছে।"
+msgid "The call link will be on the booking page before the consultation."
+msgstr "পরামর্শের আগে কলের লিংক বুকিং পেজে থাকবে।"
 
 #, python-format
 msgid "Confirmed: consultation on %(when)s"
@@ -3187,6 +3193,9 @@ msgid ""
 msgstr ""
 "মনে করিয়ে দিচ্ছি: %(when)s-এ (বাংলাদেশ সময়, %(minutes)s মিনিট) "
 "%(doctor_name)s-এর সাথে ভিডিও পরামর্শ আছে।"
+
+msgid "The call link is on the booking page."
+msgstr "কলের লিংক বুকিং পেজে আছে।"
 
 #, python-format
 msgid "Reminder: consultation on %(when)s"

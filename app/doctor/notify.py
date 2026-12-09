@@ -45,14 +45,21 @@ def _send(kind, recipient, context):
         return False
 
 
+OWNER_MESSAGES = {
+    "payment_submitted": ("payment to check", "has a bKash transaction ID to check in the admin (Doctor booking > Bookings, status 'Payment sent')."),
+    "refund": ("cancelled, check for a refund", "was cancelled after a bKash transaction ID was entered. Check whether a refund is due."),
+}
+
+
 def owner_email(kind, booking):
-    """Tell the owner (settings.ADMINS) there is something to check in the admin. No patient details in the email."""
+    """Tell the owner (settings.ADMINS) there is something to do in the admin. No patient details in the email."""
     from django.core.mail import mail_admins
+
+    subject, text = OWNER_MESSAGES[kind]
 
     def go():
         try:
-            mail_admins(f"Booking {booking.pk}: payment to check", f"Booking {booking.pk} has a bKash transaction ID to check in the admin "
-                        f"(Doctor booking > Bookings, status 'Payment sent').")
+            mail_admins(f"Booking {booking.pk}: {subject}", f"Booking {booking.pk} {text}")
         except Exception:
             logger.exception("doctor.notify: owner email failed")
 

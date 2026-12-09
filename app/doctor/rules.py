@@ -118,10 +118,14 @@ def snapshot(result, taken_at):
 # number and enters the transaction ID; the owner checks it and confirms in the admin.
 TXID_PATTERN = r"^[A-Z0-9]{10}$"        # PROVISIONAL: bKash TrxIDs are 10 letters and digits
 PAY_WITHIN = timedelta(hours=24)        # PROVISIONAL: an unpaid booking is released after 24 hours
+RELEASE_GRACE = timedelta(hours=1)      # DR-3 review H3: a late payer still has an hour before the release runs
+MAX_TXID_ATTEMPTS = 5                   # DR-3 review M7: TxID entries per booking
 
 
 def normalise_txid(text):
-    return re.sub(r"\s+", "", text or "").upper()
+    """Spaces removed; ASCII letters and digits only, upper-cased (DR-3 review: no Unicode look-alikes such as 'ı')."""
+    text = re.sub(r"\s+", "", text or "")
+    return text.upper() if re.fullmatch(r"[A-Za-z0-9]*", text) else text
 
 
 def txid_ok(text):
@@ -133,6 +137,6 @@ def can_submit_payment(status, slot_start, now):
     return status in (PENDING, PAID) and slot_start > now
 
 
-def unpaid_expired(status, created_at, slot_start, now):
-    """An unpaid booking is released after PAY_WITHIN, or once its time has come."""
-    return status == PENDING and (now - created_at >= PAY_WITHIN or slot_start <= now)
+def unpaid_expired(status, window_from, slot_start, now):
+    """An unpaid booking is released after PAY_WITHIN plus the grace hour, or once its time has come."""
+    return status == PENDING and (now - window_from >= PAY_WITHIN + RELEASE_GRACE or slot_start <= now)

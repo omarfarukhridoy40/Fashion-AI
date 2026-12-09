@@ -874,6 +874,8 @@ inside sentences. Missing or empty Bangla always falls back to English.
 | 857 |  | We couldn't find a bKash payment with the transaction ID you entered for the consultation with %(doctor_name)s on %(when)s. Please check the ID in your bKash message and enter it again on your booking page. | %(when)s-এ %(doctor_name)s-এর সাথে পরামর্শের জন্য আপনার দেওয়া ট্রানজ্যাকশন আইডিতে কোনো বিকাশ পেমেন্ট আমরা পাইনি। বিকাশের মেসেজে আইডিটি মিলিয়ে বুকিং পেজে আবার লিখুন। | |
 | 858 |  | We couldn't find your payment: %(doctor_name)s | আপনার পেমেন্ট পাওয়া যায়নি: %(doctor_name)s | |
 | 859 |  | You can't book your own time. | নিজের সময় নিজে বুক করা যায় না। | |
+| 860 |  | Too many tries. Please reply to your booking email and our team will help. | অনেকবার চেষ্টা করা হয়েছে। বুকিংয়ের ইমেইলের উত্তর দিন, আমাদের টিম সাহায্য করবে। | |
+| 861 |  | The call link will be on the booking page before the consultation. | পরামর্শের আগে কলের লিংক বুকিং পেজে থাকবে। | |
 
 ## Skin result text: engine sentences and database content (I18N-2)
 

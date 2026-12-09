@@ -1,4 +1,5 @@
 from django.contrib import admin, messages
+from django.template.response import TemplateResponse
 
 from . import services
 from .models import Booking, Doctor, Slot
@@ -48,22 +49,51 @@ class BookingAdmin(admin.ModelAdmin):
     def has_add_permission(self, request):
         return False
 
+    def has_delete_permission(self, request, obj=None):
+        # DR-3 review H2: a booking row is the payment record; cancel it, never delete it.
+        return False
+
     @admin.display(description="Time (Bangladesh)", ordering="slot__starts_at")
     def slot_time(self, booking):
         return services.local_text(booking.slot.starts_at)
 
-    @admin.action(description="Confirm payment (I found this TxID and amount in the bKash statement)")
+    @admin.action(description="Confirm payment (I found this TxID and amount in the bKash statement)", permissions=["change"])
     def confirm_payments(self, request, queryset):
-        done = sum(services.confirm_payment(b, request.user) for b in queryset)
-        self.message_user(request, f"{done} booking(s) confirmed; {queryset.count() - done} skipped (not 'Payment sent').",
+        """
+        DR-3 review H1: an intermediate page shows each booking's TxID and fee; the owner confirms
+        exactly those TxIDs, and a booking whose TxID changed meanwhile is skipped.
+        """
+        bookings = list(queryset.select_related("doctor", "slot"))
+        if request.POST.get("post") != "yes":
+            return TemplateResponse(request, "admin/doctor/booking/confirm_payments.html", {
+                **self.admin_site.each_context(request), "title": "Confirm bKash payments", "opts": self.model._meta,
+                "bookings": [b for b in bookings if b.status == "payment_submitted"], "skipped": [b for b in bookings if b.status != "payment_submitted"],
+                "action_checkbox_name": admin.helpers.ACTION_CHECKBOX_NAME})
+        done = 0
+        for booking in bookings:
+            checked = request.POST.get(f"txid_{booking.pk}", "")
+            if services.confirm_payment(booking, request.user, checked):
+                self.log_change(request, booking, f"Payment confirmed (bKash TxID {checked}).")
+                done += 1
+        self.message_user(request, f"{done} booking(s) confirmed; {len(bookings) - done} skipped (not 'Payment sent', past, or the TxID changed).",
                           messages.SUCCESS if done else messages.WARNING)
+        return None
 
-    @admin.action(description="Reject payment (TxID not found): ask the patient again")
+    @admin.action(description="Reject payment (TxID not found): ask the patient again", permissions=["change"])
     def reject_payments(self, request, queryset):
-        done = sum(services.reject_payment(b) for b in queryset)
-        self.message_user(request, f"{done} payment(s) rejected.", messages.SUCCESS if done else messages.WARNING)
+        done = 0
+        for booking in queryset:
+            txid = booking.bkash_txid
+            if services.reject_payment(booking):
+                self.log_change(request, booking, f"Payment rejected (bKash TxID {txid} not found).")     # review H2: audit
+                done += 1
+        self.message_user(request, f"{done} payment(s) rejected; {queryset.count() - done} skipped.", messages.SUCCESS if done else messages.WARNING)
 
-    @admin.action(description="Cancel booking (refund by hand if paid)")
+    @admin.action(description="Cancel booking (refund by hand if paid)", permissions=["change"])
     def cancel_bookings(self, request, queryset):
-        done = sum(services.cancel_booking(b, by="owner") for b in queryset)
-        self.message_user(request, f"{done} booking(s) cancelled.", messages.SUCCESS if done else messages.WARNING)
+        done = 0
+        for booking in queryset:
+            if services.cancel_booking(booking, by="owner"):
+                self.log_change(request, booking, "Cancelled by the owner.")
+                done += 1
+        self.message_user(request, f"{done} booking(s) cancelled; {queryset.count() - done} skipped.", messages.SUCCESS if done else messages.WARNING)

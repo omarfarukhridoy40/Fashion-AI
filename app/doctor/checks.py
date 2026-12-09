@@ -11,6 +11,17 @@ def private_storage_is_not_the_app_disk(app_configs, **kwargs):
     return []
 
 
+@register(deploy=True)
+def payment_setup(app_configs, **kwargs):
+    """DR-3 review M8: without ADMINS the owner never hears of a payment; without BKASH_NUMBER patients can't pay."""
+    problems = []
+    if not settings.ADMINS:
+        problems.append(Warning("ADMINS is empty: nobody is emailed when a patient enters a bKash transaction ID.", id="doctor.W002"))
+    if not getattr(settings, "BKASH_NUMBER", ""):
+        problems.append(Warning("BKASH_NUMBER is empty: patients are not told where to pay.", id="doctor.W003"))
+    return problems
+
+
 def photos_enabled():
     """
     PROVISIONAL: photos need object storage outside development, because Render's

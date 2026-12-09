@@ -1,0 +1,27 @@
+{% extends "admin/base_site.html" %}
+{% comment %}DR-3 review H1: the owner confirms exactly the TxIDs shown here (owner-only admin page, English).{% endcomment %}
+{% block content %}
+<p>Check each transaction ID and amount in the bKash statement before confirming. A booking whose TxID changes after this page was opened is skipped.</p>
+<form method="post">{% csrf_token %}
+  <table>
+    <thead><tr><th>Booking</th><th>Doctor</th><th>Fee (BDT)</th><th>bKash TxID</th></tr></thead>
+    <tbody>
+    {% for booking in bookings %}
+      <tr>
+        <td>{{ booking.pk }}<input type="hidden" name="{{ action_checkbox_name }}" value="{{ booking.pk }}"></td>
+        <td>{{ booking.doctor }}</td>
+        <td>{{ booking.fee_bdt }}</td>
+        <td><code>{{ booking.bkash_txid }}</code><input type="hidden" name="txid_{{ booking.pk }}" value="{{ booking.bkash_txid }}"></td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="4">No selected booking is waiting for a payment check.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if skipped %}<p>{{ skipped|length }} selected booking(s) are not in "Payment sent" and will be skipped.</p>{% endif %}
+  <input type="hidden" name="action" value="confirm_payments">
+  <input type="hidden" name="post" value="yes">
+  {% if bookings %}<input type="submit" value="Yes, I found these payments: confirm">{% endif %}
+  <a href="{% url 'admin:doctor_booking_changelist' %}">Back</a>
+</form>
+{% endblock %}
