@@ -473,43 +473,16 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
     <div style="font-size:13px;color:#664D03;line-height:1.6">{{ three_phase_plan.popup_warning }}</div>
   </div>
 
+  <!-- Follow-up 3 (E-5): routine steps come only from the engine recommendation
+       (Your Routine above). Phased plans already show their own phase cards, so the
+       routine.py Phase 1/2 guide cards appear only for standard routines, without steps. -->
+  {% if recommendation.mode != "phased" %}
   <!-- Phase 1 -->
   <div class="card" style="background:var(--ph1);border-color:#B2D8B5">
     <div class="card-label" style="color:#1E6B3A">{{ three_phase_plan.phase1.label }}</div>
     <div style="font-size:12px;font-weight:600;color:#5C7A5E;margin-bottom:10px;background:rgba(255,255,255,.6);display:inline-block;padding:3px 10px;border-radius:10px">{{ three_phase_plan.phase1.duration }}</div>
     <div style="font-size:14px;color:#1A3D1A;line-height:1.7;margin-bottom:18px;font-style:italic">{{ three_phase_plan.phase1.intro }}</div>
-    <div class="routine-cols">
-      <div>
-        <div class="col-label">☀ Morning</div>
-        <ul class="steps-list">
-          {% for step in three_phase_plan.phase1.morning %}
-          <li class="step-row">
-            <div class="step-num">{{ step.step }}</div>
-            <div class="step-body">
-              <div class="step-type">{{ step.type }}</div>
-              <div class="step-inst">{{ step.instruction }}</div>
-              {% if step.why %}<div class="step-why">{{ step.why }}</div>{% endif %}
-            </div>
-          </li>
-          {% endfor %}
-        </ul>
-      </div>
-      <div>
-        <div class="col-label">🌙 Night</div>
-        <ul class="steps-list">
-          {% for step in three_phase_plan.phase1.night %}
-          <li class="step-row">
-            <div class="step-num">{{ step.step }}</div>
-            <div class="step-body">
-              <div class="step-type">{{ step.type }}</div>
-              <div class="step-inst">{{ step.instruction }}</div>
-              {% if step.why %}<div class="step-why">{{ step.why }}</div>{% endif %}
-            </div>
-          </li>
-          {% endfor %}
-        </ul>
-      </div>
-    </div>
+    <div style="font-size:13px;line-height:1.5;margin-bottom:6px" data-testid="steps-pointer">Your steps are in <strong>Your Daily Routine</strong> above.</div>
     <div style="margin-top:14px;padding:12px;background:rgba(255,255,255,.5);border-radius:10px;font-size:13px;color:#2D5A2D;line-height:1.5">
       <strong>What to expect:</strong> {{ three_phase_plan.phase1.what_to_expect }}
     </div>
@@ -524,42 +497,13 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
     <div style="background:#DBEAFE;border-radius:10px;padding:10px 14px;font-size:13px;color:#1E40AF;line-height:1.5;margin-bottom:16px">
       📋 {{ three_phase_plan.phase2.sequencing_note }}
     </div>
-    <div class="routine-cols">
-      <div>
-        <div class="col-label">☀ Morning</div>
-        <ul class="steps-list">
-          {% for step in three_phase_plan.phase2.morning %}
-          <li class="step-row">
-            <div class="step-num">{{ step.step }}</div>
-            <div class="step-body">
-              <div class="step-type">{{ step.type }}</div>
-              <div class="step-inst">{{ step.instruction }}</div>
-              {% if step.why %}<div class="step-why">{{ step.why }}</div>{% endif %}
-            </div>
-          </li>
-          {% endfor %}
-        </ul>
-      </div>
-      <div>
-        <div class="col-label">🌙 Night</div>
-        <ul class="steps-list">
-          {% for step in three_phase_plan.phase2.night %}
-          <li class="step-row">
-            <div class="step-num">{{ step.step }}</div>
-            <div class="step-body">
-              <div class="step-type">{{ step.type }}</div>
-              <div class="step-inst">{{ step.instruction }}</div>
-              {% if step.why %}<div class="step-why">{{ step.why }}</div>{% endif %}
-            </div>
-          </li>
-          {% endfor %}
-        </ul>
-      </div>
-    </div>
+    <div style="font-size:13px;line-height:1.5;margin-bottom:6px" data-testid="steps-pointer">Your steps are in <strong>Your Daily Routine</strong> above.</div>
     <div style="margin-top:14px;padding:12px;background:rgba(255,255,255,.5);border-radius:10px;font-size:13px;color:#1E3A5F;line-height:1.5">
       <strong>What to expect:</strong> {{ three_phase_plan.phase2.what_to_expect }}
     </div>
   </div>
+
+  {% endif %}
 
   <!-- Phase 3 — Goals -->
   <div class="card" style="background:var(--ph3);border-color:#C5A8E0">
