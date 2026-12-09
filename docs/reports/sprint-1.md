@@ -248,3 +248,74 @@ security-reviewer, on `git diff main..sprint-1/skin-accuracy`: **nothing blocks 
    - E-9 Normal in product `compatible_skin_types`.
    - E-4 salicylic product cards.
    - E-5 `three_phase_plan` vs. engine phases.
+
+---
+
+## Follow-ups (before merge)
+
+These were requested after the first report, on the same branch with one commit each. Every commit passed the same Docker gate.
+
+### FU-1: pregnancy filter fails closed (`1b1ca42`)
+- **Bug:** `pregnancy_unsafe_keys()` read only active DB rows. With the floor ingredients deactivated, or flipped to `pregnancy_safe=True`, a pregnancy=yes user still got the salicylic acid toner and tranexamic acid. An aging-only user also got retinol.
+- **Failing test first:** `test_pregnancy_floor.py`.
+- **Fix:**
+  - `PREGNANCY_UNSAFE_FLOOR` = {retinol, salicylic_acid, alpha_arbutin, tranexamic_acid}, unioned with the DB set.
+  - The floor words (the retinoid family, salicylic, arbutin, tranexamic) are always in the text-scrubbing pattern.
+  - `goals.py` and the standard `ingredients_used` now match by that pattern instead of by DB labels.
+- **healthcare-reviewer:** APPROVE WITH CHANGES, all applied:
+  - more retinoid words;
+  - readable names for inactive floor rows in the pregnancy note;
+  - `ingredients_used` filtered by pattern;
+  - a test that inactive alternatives (azelaic, peptides, niacinamide) drop the step.
+  - It confirmed the floor is complete for the 18 ingredients the engine can recommend. Lactic acid 5% and azelaic acid stay allowed.
+- **Tests:** 6.
+- **Open (owner/L-3):**
+  - Salicylic acid (especially the wash-off cleanser) and topical tranexamic acid are probably over-blocked.
+  - A pregnant user with acne gets no acne active in Phase 2, because azelaic acid is phase_min 3.
+
+### FU-2: SA-1 sheet shows every phase (`ce77b2e`)
+- **Changes:**
+  - The signature and output now carry phase 1, 2 and 3 morning and night columns. Standard routines fill the phase-1 columns.
+  - The notes column holds the full text (` | `-joined), which is also part of the signature.
+- **Regenerated:** 434,720 runs, 0 errors → **1,937 distinct routines** (was 1,114).
+- **Phased share: 45.8% of all answer sets**, across 67 distinct phased rows. The top row is phased barrier_state at 10.1%.
+- **Tests:** a phase-columns test, plus the existing determinism and escaping tests.
+
+### FU-3: one plan on the result page (`937becb` + `d953747`)
+- **Bug:** the page rendered the engine phases and routine.py's `three_phase_plan` step lists side by side. A phased page showed 36 step rows for 22 engine steps; a standard page showed 17 for 6.
+- **Failing test first:** `test_result_single_plan.py`.
+- **Fix:**
+  - Routine steps now come only from `recommendation`.
+  - For phased plans, the guide's Phase 1 and 2 cards are hidden. Their Phase 2 sequencing note and "what to expect" text moved onto the engine's phase cards.
+  - For standard plans, the guide cards keep their text without step lists, with "Your steps are in Your Daily Routine above".
+  - "Follow the phases in order" now shows only for phased plans.
+- **django-reviewer:** no CRITICAL or HIGH. The MEDIUM (lost sequencing and safety text) and LOW items (warning on standard plans, test robustness) were fixed in `d953747`.
+
+### FU-4: input limits (`2a074e2`)
+- **Failing tests first:** `test_input_limits.py`, 5 tests.
+- **Changes:**
+  - `plain_text_input` is analysed only up to 1,000 characters (`PLAIN_TEXT_MAX_CHARS`), and the textarea has `maxlength="1000"`.
+  - `raw_input` keeps only the questionnaire fields (plus legacy `sleep`). Each field holds at most 12 values, each at most 1,000 characters. Unknown keys, `csrfmiddlewaretoken` and `confirmed` are dropped.
+  - `DATA_UPLOAD_MAX_MEMORY_SIZE = 65536` and `DATA_UPLOAD_MAX_NUMBER_FIELDS = 200`. An oversized POST returns 400, which is tested.
+  - `ci.yml` has `permissions: contents: read`.
+
+### FU-5: profile fields stop overloading conflict_detected (`f0eb4aa`)
+- **Failing tests first:** `test_profile_phased_fields.py`.
+- **Migration 0008:**
+  - Adds `UserSkinProfile.is_phased`, `phased_reason` (barrier_state / concern_conflict / blank) and `questionnaire_version` ("2026-12" on new rows).
+  - Backfills `is_phased = conflict_detected` on existing rows. Before E-6, a concern pair was the only phased trigger, and during Sprint 1 the view stored "is phased" in that field, so True always meant phased.
+  - Reversing is a no-op.
+- **Other changes:**
+  - `conflict_detected` means the concern pair again, which is the engine's own key.
+  - The dashboard line reads `is_phased`, and the admin shows the new fields.
+  - The goal-roadmap parameter is renamed `phased`.
+- **django-reviewer:** no CRITICAL or HIGH.
+  - MEDIUM fixed: the backfill test now runs the real 0007 → 0008 migration on historical models (`TransactionTestCase`, because Postgres refuses ALTER TABLE with pending FK triggers). It also checks that the new fields stay blank on old rows.
+  - LOW fixed: the parameter rename, and a model comment that old rows' `conflict_detected` is not a reliable pair marker.
+  - Not done: batching the backfill. It's one UPDATE, which is fine at the current table size.
+
+**After the follow-ups:**
+- 7 more commits.
+- **162 tests** pass. The corpus is unchanged at 258/258.
+- New migration: 0008.
+

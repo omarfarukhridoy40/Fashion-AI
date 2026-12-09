@@ -103,7 +103,7 @@ So the live GitHub version gives **every real user a wrong analysis**. The free-
 
 **R-1 re-run (9 December 2026, Docker Compose, Postgres 16, Django 5.2.20, Python 3.10.16):** identical to the table above on every line: `check` OK, `makemigrations --check` no changes, the same 4 × W292, the same test ImportError, corpus 204/206 (C-003, F-099). The only difference: the Docker image ran Python 3.10.16 while CI uses 3.11 (O-4). The GitHub CI run for the R-2 push to `main` (`4807392`) failed at the flake8 step, as predicted.
 
-**Sprint 1 (9 December 2026):** `sprint-0/green-build` is merged to `main` (PR #1, `a5ed9f1`). Branch `sprint-1/skin-accuracy` is cut from it and pushed, **not merged**. It holds CI (Q4), E-1 … E-14 and SA-1 … SA-3. The Docker gate is green on every commit: flake8, `check`, `makemigrations --check`, 141 tests and a corpus of 258/258. New migrations: 0004 (content sync), 0005 and 0006 (`FaceMask.is_fallback`), 0007 (keyword content). See `docs/reports/sprint-1.md`.
+**Sprint 1 (9 December 2026):** `sprint-0/green-build` is merged to `main` (PR #1, `a5ed9f1`). Branch `sprint-1/skin-accuracy` is cut from it and pushed, **not merged**. It holds CI (Q4), E-1 … E-14 and SA-1 … SA-3. The Docker gate is green on every commit: flake8, `check`, `makemigrations --check`, 162 tests and a corpus of 258/258 after the follow-ups (FU-1 … FU-5). New migrations: 0004 (content sync), 0005 and 0006 (`FaceMask.is_fallback`), 0007 (keyword content), and 0008 (`UserSkinProfile.is_phased`, `phased_reason`, `questionnaire_version`). See `docs/reports/sprint-1.md`.
 
 **After Sprint 0 (branch `sprint-0/green-build`, `f82a8e9`):**
 
@@ -397,7 +397,7 @@ Every item lists **what**, **where**, **done when**. Items marked 🟨 need an o
 
 ### Phase 2: Engine correctness and safety (the "old bugs")
 
-> **Phase 2 + SA status (9 December 2026, Sprint 1):** E-1 … E-14 and SA-1 … SA-3 are all done on branch `sprint-1/skin-accuracy` (pushed, **not merged**), one commit per item. The corpus grew from 206 to 258 cases, all passing; there are 141 tests. Report: `docs/reports/sprint-1.md`. Open owner and clinical questions are listed at the end of that report. The dermatologist review sheet is `docs/review/engine_matrix.html` (SA-1).
+> **Phase 2 + SA status (9 December 2026, Sprint 1):** E-1 … E-14 and SA-1 … SA-3 are all done on branch `sprint-1/skin-accuracy` (pushed, **not merged**), one commit per item. The corpus grew from 206 to 258 cases, all passing; there are 162 tests after the follow-ups. Report: `docs/reports/sprint-1.md`. Open owner and clinical questions are listed at the end of that report. The dermatologist review sheet is `docs/review/engine_matrix.html` (SA-1).
 
 - **E-1: Content reaches existing databases.** Add a data migration that applies the September review to an existing DB: deactivate the 2 dropped conflict pairs, add `spf`, and update the changed texts and keywords. Also add `load_initial_data --update`, which updates existing rows by key, plus a dry-run summary. *Done when:* a pre-September DB and a fresh DB produce identical engine output.
 - **E-2 ✅ decided (D-2, 9 Dec 2026). Red-flag routing.** Wire the `red_flag` keywords. On a match, the result shows a clear "see a doctor" notice and the routine is limited to gentle basics (cleanser, moisturiser, SPF) with no actives. *Done when:* corpus cases cover each red-flag keyword family.
