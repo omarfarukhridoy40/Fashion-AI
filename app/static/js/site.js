@@ -4,7 +4,8 @@
  *
  * - <form data-confirm="..."> asks before submitting.
  * - <button data-alert="..."> shows a message.
- * - Registers the service worker (/sw.js), which caches static files only.
+ * - Registers the service worker (/sw.js), which caches static files only
+ *   (network first, so a deploy never mixes old JS with new markup).
  */
 (function () {
   "use strict";
