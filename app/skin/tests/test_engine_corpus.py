@@ -214,6 +214,20 @@ def _check_notes_exclude(result, expected):
     return not found, f"expected notes not to mention {expected} | FOUND {found}"
 
 
+def _check_morning_keys_include(result, expected):
+    """E-16: keys in the (standard) morning routine, e.g. the cleanser's active."""
+    actual = (result.get("recommendation") or {}).get("morning_keys") or []
+    missing = [k for k in expected if k not in actual]
+    return not missing, f"expected morning_keys to include {expected} | MISSING {missing} | actual {actual}"
+
+
+def _check_next_goal_exclude(result, expected):
+    """E-16: substrings (case-insensitive) that must not appear in the next goal."""
+    goal = (result.get("next_goal") or "").lower()
+    found = [e for e in expected if e.lower() in goal]
+    return not found, f"expected next_goal not to mention {expected} | FOUND {found} | next_goal {result.get('next_goal')!r}"
+
+
 def _check_confidence_level(result, expected):
     """SA-2: high (80+), moderate (60-79) or low (under 60)."""
     actual = (result.get("confidence") or {}).get("level")
@@ -412,6 +426,8 @@ CHECKERS = {
     "mark_tendency":                 _check_mark_tendency,
     "notes_include":                 _check_notes_include,
     "notes_exclude":                 _check_notes_exclude,
+    "morning_keys_include":          _check_morning_keys_include,
+    "next_goal_exclude":             _check_next_goal_exclude,
     "conflict_detected":             _check_conflict_detected,
     "show_confidence_warning":       _check_show_confidence_warning,
     "primary_concern":               _check_primary_concern,

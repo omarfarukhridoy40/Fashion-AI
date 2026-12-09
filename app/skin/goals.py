@@ -36,13 +36,18 @@
 import logging
 
 from .db_access import get_goals_db, get_ingredient_db
-from .logic import remove_unsafe_sentences, unsafe_word_pattern
+from .logic import REACTIVE_ACID_PATTERN, remove_unsafe_sentences, unsafe_word_pattern
 
 
 logger = logging.getLogger(__name__)
 
 
-def build_goal_roadmap(selected_goals, top_concerns, phased, pregnant=False):
+def _reactive_text(text, reactive):
+    """E-16: drop the sentences that name an exfoliating acid for reactive skin."""
+    return remove_unsafe_sentences(text, REACTIVE_ACID_PATTERN) if reactive else text
+
+
+def build_goal_roadmap(selected_goals, top_concerns, phased, pregnant=False, reactive=False):
     # `phased`: the plan is phased (E-6: a barrier state or a conflicting concern pair).
 
     # Load goals from database (cached — fast after first load)
@@ -130,9 +135,13 @@ def build_goal_roadmap(selected_goals, top_concerns, phased, pregnant=False):
             "blocking_reason":     blocking_reason,
             # E-15 (decision 6): unsafe sentences are removed quietly; the one
             # awareness line on the page replaces the per-goal "skip X" note.
-            "roadmap_text":        remove_unsafe_sentences(goal["roadmap_text"], unsafe_pattern) if pregnant else goal["roadmap_text"],
+            "roadmap_text":        _reactive_text(
+                remove_unsafe_sentences(goal["roadmap_text"], unsafe_pattern) if pregnant else goal["roadmap_text"], reactive),
             # E-3 (D-3): "yes" to pregnancy drops pregnancy-unsafe Phase 3 ingredients.
-            "phase3_ingredients":  [i for i in goal["phase3_ingredients"] if not (pregnant and unsafe_pattern.search(i))],
+            # E-16: reactive skin (redness or burning) drops exfoliating acids.
+            "phase3_ingredients":  [i for i in goal["phase3_ingredients"]
+                                    if not (pregnant and unsafe_pattern.search(i))
+                                    and not (reactive and REACTIVE_ACID_PATTERN.search(i))],
             "already_helping":     already_helping,
         }
 

@@ -8079,6 +8079,11 @@
       ],
       "notes_include": [
         "your cleanser has no exfoliating acid"
+      ],
+      "next_goal_exclude": [
+        "bha",
+        "salicylic",
+        "toner"
       ]
     },
     "notes": "Sprint 3 decision 3, 9 Dec 2026 (same answers as F-117)."
@@ -8109,6 +8114,9 @@
       ],
       "notes_exclude": [
         "your cleanser has no exfoliating acid"
+      ],
+      "morning_keys_include": [
+        "salicylic_acid"
       ]
     },
     "notes": "Sprint 3 decision 3: it stays allowed for 'Sometimes, mildly'."
@@ -8136,6 +8144,13 @@
       "recommendation_mode": "standard",
       "routine_keys_exclude": [
         "salicylic_acid"
+      ],
+      "notes_include": [
+        "your cleanser has no exfoliating acid"
+      ],
+      "next_goal_exclude": [
+        "bha",
+        "salicylic"
       ]
     },
     "notes": "Sprint 3 decision 3 (same answers as F-138, goals dropped)."
@@ -8192,5 +8207,61 @@
       "pregnancy_awareness": true
     },
     "notes": "Sprint 3 decision 3 combined with E-3."
+  },
+  {
+    "id": "E16-006",
+    "category": "U. REACTIVE SKIN CLEANSER (E-16)",
+    "intent": "E-16: dehydrated oily skin with redness already had a gentle cleanser; no extra note",
+    "input": {
+      "pores": "not_visible",
+      "flaky": "no",
+      "concerns": [
+        "comedones"
+      ],
+      "reaction": "redness",
+      "age_group": "adult_20_27",
+      "experience": "advanced",
+      "sun_exposure": "medium_sun",
+      "after_wash": "tight",
+      "after_hours": "very_oily"
+    },
+    "expected": {
+      "error": false,
+      "routine_keys_exclude": [
+        "salicylic_acid"
+      ],
+      "notes_exclude": [
+        "your cleanser has no exfoliating acid"
+      ]
+    },
+    "notes": "E-16 healthcare follow-up, 9 Dec 2026."
+  },
+  {
+    "id": "E16-007",
+    "category": "U. REACTIVE SKIN CLEANSER (E-16)",
+    "intent": "E-16: dry skin with redness has a cream cleanser; no extra note",
+    "input": {
+      "pores": "not_visible",
+      "flaky": "yes_often",
+      "concerns": [
+        "dryness"
+      ],
+      "reaction": "redness",
+      "age_group": "adult_20_27",
+      "experience": "advanced",
+      "sun_exposure": "medium_sun",
+      "after_wash": "tight",
+      "after_hours": "dry"
+    },
+    "expected": {
+      "error": false,
+      "routine_keys_exclude": [
+        "salicylic_acid"
+      ],
+      "notes_exclude": [
+        "your cleanser has no exfoliating acid"
+      ]
+    },
+    "notes": "E-16 healthcare follow-up, 9 Dec 2026."
   }
 ]

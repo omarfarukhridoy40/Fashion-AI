@@ -1629,10 +1629,18 @@ def _build_phased_routine(top_concerns, has_sensitivity, has_dehydration, phased
 # out when the user reports "Often, with redness" or "Very easily; many products
 # burn". "Sometimes, mildly" keeps it. A doctor can add it back (DR-6).
 REACTIVE_REACTIONS = ("redness", "burning")
-REACTIVE_CLEANSER = "Gentle gel cleanser (no actives) — your skin reacts easily, so no acid cleanser"
+REACTIVE_CLEANSER = "Gentle gel cleanser — no actives, no SLS"
 REACTIVE_CLEANSER_NOTE = (
-    "Because your skin often reacts, your cleanser has no exfoliating acid. "
-    "Acid cleansers can sting and redden reactive skin."
+    "Because your skin reacts easily, your cleanser has no exfoliating acid. "
+    "Acid cleansers can sting and redden reactive skin. A doctor can add one back later if it suits you."
+)
+# E-16 healthcare follow-up: the next goal and the goal roadmap must not send a
+# reactive user to an exfoliating acid either.
+REACTIVE_ACID_PATTERN = re.compile(
+    r"\b(salicylic|bha|aha|glycolic|lactic|mandelic|exfoliating acids?)\b", re.IGNORECASE)
+REACTIVE_NEXT_GOAL = (
+    "Keep your routine gentle and consistent. Because your skin reacts easily, skip exfoliating acids; "
+    "if you want stronger treatment later, ask a dermatologist what suits your skin."
 )
 
 
@@ -2223,6 +2231,9 @@ def run_skin_engine(data):
     next_goal = RED_FLAG_NEXT_GOAL if red_flag else get_next_goal(top_concerns, use_phased)
     if pregnant and not red_flag and next_goal and unsafe_word_pattern().search(next_goal):
         next_goal = PREGNANCY_NEXT_GOAL
+    reactive = data.get("reaction") in REACTIVE_REACTIONS
+    if reactive and not red_flag and next_goal and REACTIVE_ACID_PATTERN.search(next_goal):
+        next_goal = REACTIVE_NEXT_GOAL
 
     # --- Step 13: Consistency check and reasoning trace ---
     issues = check_consistency(data, skin_type, scores, skin_states, validation_notes)
@@ -2238,6 +2249,8 @@ def run_skin_engine(data):
         "top_concerns":       top_concerns,
         "scores":             scores,
         "conflict_detected":  conflict_detected,
+        # E-16: the user reports redness or burning; no exfoliating acids anywhere.
+        "reactive_filter":    reactive,
         "conflict_pair":      conflict_pair,
         "phased_reason":      phased_reason,
         "red_flag":           red_flag,

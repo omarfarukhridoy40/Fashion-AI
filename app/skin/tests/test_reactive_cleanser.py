@@ -44,12 +44,17 @@ class ReactiveSkinCleanserTest(SeededTestCase):
         self.assertNotIn("salicylic_acid", rec["morning_keys"])
         self.assertIn(REACTIVE_CLEANSER_NOTE, rec["notes"])
 
-    def test_burning_never_gets_salicylic_cleanser(self):
-        # With "burning" this profile goes phased (barrier repair), so there is
-        # no salicylic acid cleanser either way.
-        result = _run(reaction="burning")
-        first = result["recommendation"].get("morning") or result["recommendation"]["phases"][0]["morning"]
-        self.assertNotIn("Salicylic", first[0]["instruction"])
+    def test_burning_never_gets_salicylic_anywhere(self):
+        # With "burning" this profile goes phased (barrier repair): no step in any
+        # phase may carry salicylic acid.
+        rec = _run(reaction="burning")["recommendation"]
+        steps = rec.get("morning", []) + rec.get("night", [])
+        for phase in rec.get("phases", []):
+            steps += phase["morning"] + phase["night"]
+        self.assertTrue(steps)
+        for step in steps:
+            self.assertNotEqual(step.get("ingredient"), "salicylic_acid", step)
+            self.assertNotIn("salicylic", step["instruction"].lower(), step)
 
     def test_burning_gate_in_standard_builder(self):
         # The standard builder itself swaps the cleanser for "burning" too, so a
@@ -75,3 +80,26 @@ class ReactiveSkinCleanserTest(SeededTestCase):
         rec, cleanser = self._cleanser(_run(reaction="redness", pregnancy="yes"))
         self.assertIsNone(cleanser.get("ingredient"))
         self.assertNotIn("salicylic_acid", rec["ingredient_keys"])
+
+    def test_camera_redness_with_fine_answer_keeps_answer_based_cleanser(self):
+        # The gate follows the user's own reaction answer; photo redness alone
+        # works through the sensitivity score (cautious), not this gate.
+        result = _run(reaction="fine", camera_redness="marked")
+        cleanser = (result["recommendation"].get("morning") or result["recommendation"]["phases"][0]["morning"])[0]
+        if "sensitivity" in result["top_concerns"]:
+            self.assertIsNone(cleanser.get("ingredient"))
+        self.assertNotIn(REACTIVE_CLEANSER_NOTE, result["recommendation"].get("notes", []))
+
+    def test_next_goal_has_no_acid_for_reactive_skin(self):
+        result = _run(reaction="redness")
+        self.assertTrue(result["reactive_filter"])
+        self.assertNotRegex(result["next_goal"].lower(), r"bha|salicylic|lactic|glycolic")
+
+    def test_goal_roadmap_drops_acids_for_reactive_skin(self):
+        from skin.goals import build_goal_roadmap
+        from skin.logic import REACTIVE_ACID_PATTERN
+        plain = build_goal_roadmap(["pore_minimizing"], ["comedones"], phased=False)
+        reactive = build_goal_roadmap(["pore_minimizing"], ["comedones"], phased=False, reactive=True)
+        self.assertTrue(REACTIVE_ACID_PATTERN.search(plain[0]["roadmap_text"] + " ".join(plain[0]["phase3_ingredients"])))
+        self.assertFalse(REACTIVE_ACID_PATTERN.search(reactive[0]["roadmap_text"]))
+        self.assertFalse(any(REACTIVE_ACID_PATTERN.search(i) for i in reactive[0]["phase3_ingredients"]))
