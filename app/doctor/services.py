@@ -67,7 +67,8 @@ def delete_slot(doctor, slot_id):
     """Remove one of the doctor's own future slots. False when it isn't theirs, is past or doesn't exist."""
     with transaction.atomic():    # lock so a booking can't land on the slot while it's being removed
         slot = db_access.free_upcoming_slots(doctor).select_for_update().filter(pk=slot_id).first()
-        if slot is None or db_access.booked_slot_ids().filter(slot_id=slot.pk).exists():
+        # DR-2 review H2: any booking row (cancelled ones too) keeps the slot: Booking.slot is PROTECT.
+        if slot is None or slot.bookings.exists():
             return False
         slot.delete()
     return True
@@ -85,6 +86,7 @@ def booking_error_text(code):
         "photo_size": _("Each photo must be under %(mb)s MB.") % {"mb": rules.MAX_PHOTO_BYTES // (1024 * 1024)},
         "photo_count": _("You can attach at most %(n)s photos.") % {"n": rules.MAX_PHOTOS},
         "not_allowed": _("This booking can't be changed now."),
+        "own_slot": _("You can't book your own time."),
         "photos_off": _("Photo uploads are not available yet. Please book without photos."),
         "reason": _("Please keep the note under %(n)s characters.") % {"n": rules.REASON_MAX},
     }[code]
@@ -108,18 +110,31 @@ def process_photo(upload):
     """
     import io
 
+    import warnings
+
     from django.core.files.base import ContentFile
     from PIL import Image, ImageOps, UnidentifiedImageError
 
     if upload.size > rules.MAX_PHOTO_BYTES:
         return None, "photo_size"
     try:
-        image = Image.open(upload)
-        if image.format not in ("JPEG", "PNG", "WEBP"):
-            return None, "photo_type"
-        image = ImageOps.exif_transpose(image).convert("RGB")
-        image.thumbnail((rules.PHOTO_MAX_SIDE, rules.PHOTO_MAX_SIDE))
-    except (UnidentifiedImageError, OSError, ValueError, Image.DecompressionBombError):
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", Image.DecompressionBombWarning)
+            image = Image.open(upload, formats=["JPEG", "PNG", "WEBP"])
+            # DR-2 review H3: refuse huge pixel counts before decoding anything (a small PNG can be 36+ megapixels).
+            if image.width * image.height > rules.MAX_PHOTO_PIXELS:
+                return None, "photo_size"
+            if image.format == "JPEG":
+                image.draft("RGB", (rules.PHOTO_MAX_SIDE, rules.PHOTO_MAX_SIDE))     # decode at reduced size
+            image = ImageOps.exif_transpose(image)
+            if image.mode in ("RGBA", "LA", "P"):      # transparency becomes white, not black
+                image = image.convert("RGBA")
+                background = Image.new("RGB", image.size, (255, 255, 255))
+                background.paste(image, mask=image.getchannel("A"))
+                image = background
+            image = image.convert("RGB")
+            image.thumbnail((rules.PHOTO_MAX_SIDE, rules.PHOTO_MAX_SIDE))
+    except (UnidentifiedImageError, OSError, ValueError, Image.DecompressionBombError, Image.DecompressionBombWarning):
         return None, "photo_type"
     out = io.BytesIO()
     image.save(out, format="JPEG", quality=85)
@@ -148,6 +163,8 @@ def create_booking(patient, doctor, slot_id, reason="", share_result=False, cons
 
     from .models import Booking, BookingPhoto
 
+    if patient.pk == doctor.user_id:
+        return None, ["own_slot"]
     reason = (reason or "").strip()
     if len(reason) > rules.REASON_MAX:
         return None, ["reason"]
@@ -162,6 +179,9 @@ def create_booking(patient, doctor, slot_id, reason="", share_result=False, cons
             snapshot = rules.snapshot(_regenerate_result(profile), timezone.now())
     try:
         with transaction.atomic():
+            # DR-2 review M3: lock the patient row too, so parallel bookings can't pass the open-booking cap.
+            from django.contrib.auth import get_user_model
+            get_user_model().objects.select_for_update().filter(pk=patient.pk).first()
             slot = Slot.objects.select_for_update().filter(pk=slot_id, doctor=doctor).first()
             if slot is None:
                 return None, ["taken"]
@@ -181,15 +201,17 @@ def create_booking(patient, doctor, slot_id, reason="", share_result=False, cons
 
 
 def add_photos(booking, files):
-    from .models import BookingPhoto
+    from .models import Booking, BookingPhoto
 
-    if booking.status not in rules.ACTIVE:
-        return ["not_allowed"]
-    processed, errors = _processed_photos(list(files), already=booking.photos.count())
-    if errors:
-        return errors
-    for content in processed:
-        BookingPhoto.objects.create(booking=booking, image=content)
+    with transaction.atomic():    # DR-2 review M3: re-read under lock (status and count)
+        booking = Booking.objects.select_for_update().get(pk=booking.pk)
+        if booking.status not in rules.ACTIVE:
+            return ["not_allowed"]
+        processed, errors = _processed_photos(list(files), already=booking.photos.count())
+        if errors:
+            return errors
+        for content in processed:
+            BookingPhoto.objects.create(booking=booking, image=content)
     return []
 
 
@@ -199,6 +221,8 @@ def cancel_booking(booking, by):
 
     with transaction.atomic():
         booking = Booking.objects.select_for_update().get(pk=booking.pk)
+        if booking.status not in rules.ACTIVE:
+            return False
         if not rules.can_cancel(booking.status, booking.slot.starts_at, timezone.now()) and by != "system":
             return False
         was_confirmed = booking.status == rules.CONFIRMED
@@ -272,6 +296,11 @@ def delete_patient_data(user):
     """Delete-my-data: the patient's bookings with their notes, photos (files too) and shared results. Returns the count."""
     from .models import Booking
 
+    # DR-2 review M5: tell the doctor first about any active future booking (cancel emails), then delete.
+    active = Booking.objects.select_related("slot", "doctor__user", "patient").filter(
+        patient=user, status__in=rules.ACTIVE, slot__starts_at__gt=timezone.now())
+    for booking in active:
+        cancel_booking(booking, by="patient")
     deleted, _detail = Booking.objects.filter(patient=user).delete()
     return deleted
 

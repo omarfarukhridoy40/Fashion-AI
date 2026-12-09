@@ -165,7 +165,11 @@ def photo_response(user, booking_id, photo_id):
     is_doctor = booking.doctor.user_id == user.pk and services.doctor_sees_details(booking)
     if not (is_patient or is_doctor):
         raise Http404
-    response = FileResponse(photo.image.open("rb"), content_type="image/jpeg")
+    try:
+        handle = photo.image.open("rb")
+    except (FileNotFoundError, OSError):   # DR-2 review M7: e.g. a wiped disk; never a 500
+        raise Http404
+    response = FileResponse(handle, content_type="image/jpeg")
     response["Cache-Control"] = "private, no-store"
     response["X-Content-Type-Options"] = "nosniff"
     response["Content-Disposition"] = "inline"

@@ -1,1 +1,1 @@
-{% load i18n %}{% blocktranslate %}Booking received: {{ doctor_name }}{% endblocktranslate %}
+{% load i18n %}{% autoescape off %}{% blocktranslate %}Booking received: {{ doctor_name }}{% endblocktranslate %}{% endautoescape %}

@@ -63,6 +63,7 @@ BOOK_LEAD = timedelta(hours=2)               # PROVISIONAL: book at least 2 hour
 MAX_ACTIVE_PER_PATIENT = 3                   # PROVISIONAL
 MAX_PHOTOS = 3
 MAX_PHOTO_BYTES = 5 * 1024 * 1024
+MAX_PHOTO_PIXELS = 25_000_000                # DR-2 review H3: refuse images above 25 megapixels before decoding
 PHOTO_MAX_SIDE = 2000                        # photos are re-encoded (drops EXIF, incl. GPS) and shrunk to this
 REASON_MAX = 1000
 

@@ -7,6 +7,7 @@ from datetime import timedelta
 from unittest import mock
 
 from django.core import mail
+from django.core.files.storage import Storage
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
 from django.test import TestCase, override_settings
@@ -28,6 +29,10 @@ FAKE_RESULT = {"skin_type": "Oily", "top_concerns": ["acne"], "skin_states": [{"
                "pregnancy_filter": True, "confidence": {"level": "high"},
                "recommendation": {"morning": [{"step": 1, "type": "Cleanser", "instruction": "Gel cleanser", "ingredient": "salicylic_acid"}],
                                   "night": [{"step": 1, "type": "Moisturizer", "instruction": "Gel moisturizer", "ingredient": None}]}}
+
+
+class FakeObjectStorage(Storage):
+    """Stands in for an object-storage backend in the photos-enabled check."""
 
 
 def jpeg_with_gps(size=(40, 40)):
@@ -195,7 +200,8 @@ class PhotoTest(BookingTestCase):
         storage, name = photo.image.storage, photo.image.name
         self.assertTrue(storage.exists(name))
         self.client.force_login(self.patient)
-        self.client.post(reverse("delete_my_data"))
+        with self.captureOnCommitCallbacks(execute=True):    # review M1: files go once the delete commits
+            self.client.post(reverse("delete_my_data"))
         self.assertFalse(Booking.objects.exists())
         self.assertFalse(BookingPhoto.objects.exists())
         self.assertFalse(storage.exists(name))
@@ -342,7 +348,8 @@ class ApiAndRemindersTest(BookingTestCase):
             self.assertEqual(self.book()[1], [])                 # booking still works without photos
             self.client.force_login(self.stranger)
             self.assertNotContains(self.client.get(reverse("doctor_book", args=[self.doctor.pk, self.slot2.pk])), 'name="photos"')
-        object_storage = dict(STORAGES, private={"BACKEND": "storages.backends.s3.S3Storage"})
+        # The check imports the backend class (review M8); django-storages isn't installed, so a stub stands in for S3.
+        object_storage = dict(STORAGES, private={"BACKEND": "doctor.tests.test_dr2.FakeObjectStorage"})
         with override_settings(ENVIRONMENT="production", STORAGES=object_storage):
             self.assertEqual(private_storage_is_not_the_app_disk(None), [])
         with override_settings(ENVIRONMENT="development"):

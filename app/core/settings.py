@@ -354,7 +354,7 @@ STORAGES = {
     # served by URL: only the auth-checked view reads them. Production sets
     # PRIVATE_STORAGE_BACKEND to an object-storage backend (ARCHITECTURE.md §6,
     # e.g. storages.backends.s3.S3Storage once django-storages and a bucket exist);
-    # the doctor.E001 deploy check refuses the local disk outside development.
+    # outside development, without it photo uploads are off (deploy warning doctor.W001).
     'private': {
         'BACKEND': os.environ.get('PRIVATE_STORAGE_BACKEND', 'django.core.files.storage.FileSystemStorage'),
         'OPTIONS': {} if os.environ.get('PRIVATE_STORAGE_BACKEND') else {'location': str(BASE_DIR / 'private_media')},

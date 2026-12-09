@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 20:55+0000\n"
+"POT-Creation-Date: 2026-12-09 21:04+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -169,6 +169,9 @@ msgstr "সর্বোচ্চ %(n)sটি ছবি যোগ করতে �
 
 msgid "This booking can't be changed now."
 msgstr "এই বুকিং এখন বদলানো যাবে না।"
+
+msgid "You can't book your own time."
+msgstr "নিজের সময় নিজে বুক করা যায় না।"
 
 msgid "Photo uploads are not available yet. Please book without photos."
 msgstr "ছবি আপলোড এখনো চালু হয়নি। ছবি ছাড়া বুক করুন।"

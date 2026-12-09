@@ -1,1 +1,1 @@
-{% load i18n %}{% blocktranslate %}We couldn't find your payment: {{ doctor_name }}{% endblocktranslate %}
+{% load i18n %}{% autoescape off %}{% blocktranslate %}We couldn't find your payment: {{ doctor_name }}{% endblocktranslate %}{% endautoescape %}

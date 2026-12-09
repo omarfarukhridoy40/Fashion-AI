@@ -1,1 +1,1 @@
-{% load i18n %}{% blocktranslate %}New time for your consultation: {{ doctor_name }}{% endblocktranslate %}
+{% load i18n %}{% autoescape off %}{% blocktranslate %}New time for your consultation: {{ doctor_name }}{% endblocktranslate %}{% endautoescape %}

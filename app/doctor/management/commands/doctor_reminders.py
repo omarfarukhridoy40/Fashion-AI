@@ -27,7 +27,8 @@ class Command(BaseCommand):
         sent = 0
         for booking in due:
             # Stamp first: a crash mid-run must not send twice.
-            if Booking.objects.filter(pk=booking.pk, reminder_sent_at__isnull=True).update(reminder_sent_at=now):
+            # Review M10: claim only a booking that is still confirmed (it may have been cancelled since the select).
+            if Booking.objects.filter(pk=booking.pk, reminder_sent_at__isnull=True, status=rules.CONFIRMED).update(reminder_sent_at=now):
                 notify.booking_email("reminder", booking)
                 notify.booking_email("reminder", booking, to="doctor")
                 sent += 1

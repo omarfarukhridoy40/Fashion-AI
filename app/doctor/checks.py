@@ -16,5 +16,14 @@ def photos_enabled():
     PROVISIONAL: photos need object storage outside development, because Render's
     disk is wiped on every deploy. Until a bucket exists, booking works without photos.
     """
-    backend = settings.STORAGES.get("private", {}).get("BACKEND", "")
-    return getattr(settings, "ENVIRONMENT", "development") == "development" or not backend.endswith("FileSystemStorage")
+    from django.core.files.storage import FileSystemStorage, InMemoryStorage
+    from django.utils.module_loading import import_string
+
+    if getattr(settings, "ENVIRONMENT", "development") == "development":
+        return True
+    try:
+        backend = import_string(settings.STORAGES.get("private", {}).get("BACKEND", ""))
+    except ImportError:
+        return False
+    # DR-2 review M8: any local-disk or in-memory storage (subclasses too) is not object storage.
+    return not (isinstance(backend, type) and issubclass(backend, (FileSystemStorage, InMemoryStorage)))

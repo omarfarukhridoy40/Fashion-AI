@@ -25,12 +25,26 @@ class MultipleFileInput(forms.ClearableFileInput):
     allow_multiple_selected = True
 
 
+class MultipleFileField(forms.FileField):
+    """DR-2 review H1: the Django-documented multi-file field (a plain FileField rejects the widget's list)."""
+
+    def __init__(self, *args, **kwargs):
+        kwargs.setdefault("widget", MultipleFileInput())
+        super().__init__(*args, **kwargs)
+
+    def clean(self, data, initial=None):
+        single = super().clean
+        if isinstance(data, (list, tuple)):
+            return [single(item, initial) for item in data]
+        return [single(data, initial)] if data else []
+
+
 class BookingForm(forms.Form):
     reason = forms.CharField(label=_("What would you like help with? (optional)"), required=False, max_length=rules.REASON_MAX,
                              widget=forms.Textarea(attrs={"rows": 4}))
     share_result = forms.BooleanField(label=_("Share my latest skin result and routine with the doctor"), required=False)
-    photos = forms.FileField(label=_("Photos of the area (optional, up to 3)"), required=False,
-                             widget=MultipleFileInput(attrs={"accept": "image/jpeg,image/png,image/webp"}))
+    photos = MultipleFileField(label=_("Photos of the area (optional, up to 3)"), required=False,
+                               widget=MultipleFileInput(attrs={"accept": "image/jpeg,image/png,image/webp"}))
     consent = forms.BooleanField(label=_("I agree that this doctor can see what I share here (my note, and my skin result and photos if I "
                                          "add them), and that it is kept with my account until I delete it."), required=True)
 
