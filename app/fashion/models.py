@@ -39,7 +39,7 @@ class PaletteColour(models.Model):
     position = models.PositiveSmallIntegerField(default=0)
     name = models.CharField(max_length=60)
     name_bn = models.CharField(max_length=80, blank=True)
-    hex = models.CharField(max_length=7)
+    hex = models.CharField(max_length=7, validators=[RegexValidator(r"^#[0-9A-Fa-f]{6}$")])   # security review L1
 
     class Meta:
         ordering = ["palette", "role", "position"]

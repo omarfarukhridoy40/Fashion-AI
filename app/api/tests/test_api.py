@@ -248,12 +248,12 @@ class ProfileEndpointTests(ApiTestCase):
         other = make_user(email="other@example.com", username="other", phone="01700000002")
         UserSkinProfile.objects.create(linked_user=other, skin_type="Dry", raw_input={})
         self.assertEqual(self.client.get(PROFILE).status_code, 404)
-        self.assertEqual(self.client.delete(PROFILE).json(), {"deleted": 0})
+        self.assertEqual(self.client.delete(PROFILE).json(), {"deleted": 0, "fashion_deleted": 0})   # Sprint 4 security H1 added fashion_deleted
         self.assertTrue(UserSkinProfile.objects.filter(linked_user=other).exists())
 
     def test_delete_my_data(self):
         self.client.post(ANALYZE, dict(ANSWERS, save=True), format="json")
-        self.assertEqual(self.client.delete(PROFILE).json(), {"deleted": 1})
+        self.assertEqual(self.client.delete(PROFILE).json(), {"deleted": 1, "fashion_deleted": 0})
         self.assertFalse(UserSkinProfile.objects.filter(linked_user=self.user).exists())
         self.assertTrue(get_user_model().objects.filter(pk=self.user.pk).exists())
 

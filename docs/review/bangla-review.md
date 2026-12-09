@@ -730,6 +730,14 @@ inside sentences. Missing or empty Bangla always falls back to English.
 | 713 |  | Clothes | পোশাক | |
 | 714 |  | Colours: | রং: | |
 | 715 |  | Choose one of: %(choices)s. | এগুলোর একটি বেছে নিন: %(choices)s। | |
+| 716 |  | Save my style profile, including my measurements, to my account. I can delete it at any time from my style profile page. | আমার মাপসহ স্টাইল প্রোফাইল আমার অ্যাকাউন্টে সেভ করুন। স্টাইল প্রোফাইলের পাতা থেকে আমি যেকোনো সময় এটি মুছে ফেলতে পারি। | |
+| 717 |  | Your style profile and suit design have been deleted. | আপনার স্টাইল প্রোফাইল আর স্যুটের ডিজাইন মুছে ফেলা হয়েছে। | |
+| 718 |  | There was no fashion data to delete. | মুছে ফেলার মতো কোনো ফ্যাশন তথ্য ছিল না। | |
+| 719 |  | Your saved data has been deleted. | আপনার সেভ করা তথ্য মুছে ফেলা হয়েছে। | |
+| 720 |  | There was no saved data to delete. | মুছে ফেলার মতো কোনো সেভ করা তথ্য ছিল না। | |
+| 721 |  | Delete your saved skin answers, results and routine progress, and your style profile and suit design. Your account stays; you can take the analysis again any time. Answers given while logged out that were not added to your account are deleted automatically after 90 days. | আপনার সেভ করা ত্বকের উত্তর, ফলাফল আর রুটিনের অগ্রগতি, সাথে স্টাইল প্রোফাইল আর স্যুটের ডিজাইন মুছে ফেলুন। আপনার অ্যাকাউন্ট থাকবে; যেকোনো সময় আবার বিশ্লেষণ করতে পারবেন। লগ-আউট অবস্থায় দেওয়া যে উত্তর আপনার অ্যাকাউন্টে যোগ হয়নি, তা ৯০ দিন পর নিজে থেকেই মুছে যায়। | |
+| 722 |  | Delete your style profile, measurements and suit design? This cannot be undone. | আপনার স্টাইল প্রোফাইল, মাপ আর স্যুটের ডিজাইন মুছে ফেলবেন? এটি আর ফেরানো যাবে না। | |
+| 723 |  | Delete my fashion data | আমার ফ্যাশন তথ্য মুছুন | |
 
 ## Skin result text: engine sentences and database content (I18N-2)
 

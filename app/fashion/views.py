@@ -1,5 +1,8 @@
 from django.contrib.auth.decorators import login_required
+from django.contrib import messages
 from django.shortcuts import redirect, render
+from django.utils.translation import gettext
+from django.views.decorators.http import require_POST
 from django.urls import reverse
 
 from . import labels, logic, services, shoe_services, shoes, suit_services
@@ -48,6 +51,17 @@ def fashion_planner(request):
     context.update(seasons=[{"key": key, "label": labels.SEASON[key]} for key in logic.SEASONS], errors=errors,
                    max_owned=logic.MAX_OWNED)
     return render(request, "fashion/planner.html", context, status=400 if errors else 200)
+
+
+@login_required
+@require_POST
+def fashion_profile_delete(request):
+    """Delete-my-data for fashion (security review H1): style profile and suit design. CSRF-protected, confirmed in the browser."""
+    if services.delete_fashion_data(request.user):
+        messages.success(request, gettext("Your style profile and suit design have been deleted."))
+    else:
+        messages.info(request, gettext("There was no fashion data to delete."))
+    return redirect("fashion_home")
 
 
 @login_required

@@ -83,6 +83,11 @@ class FashionProfileView(APIView):
             return Response({"errors": form.errors.get_json_data()}, status=status.HTTP_400_BAD_REQUEST)
         return Response(services.profile_payload(services.save_profile(request.user, form.cleaned_data)))
 
+    @extend_schema(request=None, responses={200: inline_serializer("FashionDeleteResponse", {"deleted": serializers.IntegerField()})})
+    def delete(self, request):
+        """Delete-my-data for fashion: the style profile and the saved suit design. The account stays."""
+        return Response({"deleted": services.delete_fashion_data(request.user)})
+
 
 PLANNER_RESPONSE = inline_serializer("FashionPlannerResponse", {
     "season": serializers.CharField(), "season_label": serializers.CharField(), "season_months": serializers.CharField(),

@@ -51,6 +51,10 @@
       <a href="{% url 'fashion_profile' %}" class="btn btn-primary">{% translate "Edit my profile" %}</a>
       <a href="{% url 'fashion_home' %}" class="btn btn-secondary">{% translate "Back to Fashion" %}</a>
     </p>
+    <form method="post" action="{% url 'fashion_profile_delete' %}" class="fashion-actions" data-confirm="{% translate 'Delete your style profile, measurements and suit design? This cannot be undone.' %}">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-outline">{% translate "Delete my fashion data" %}</button>
+    </form>
   </div>
 </section>
 {% endblock %}

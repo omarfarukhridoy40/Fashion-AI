@@ -49,7 +49,7 @@ class FashionProfileForm(forms.Form):
     metal_test = forms.ChoiceField(label=_("Hold gold, then silver jewellery near your face."),
                                    choices=labels.choices(labels.METAL_TEST), widget=forms.RadioSelect)
     consent = forms.BooleanField(label=_("Save my style profile, including my measurements, to my account. "
-                                         "It is deleted when I delete my account."))
+                                         "I can delete it at any time from my style profile page."))
 
     def clean(self):
         cleaned = super().clean()

@@ -12,7 +12,7 @@ from django.utils.translation import gettext
 from skin.models import UserSkinProfile
 
 from . import db_access, labels, logic, svg
-from .models import FashionProfile
+from .models import FashionProfile, SuitDesign
 
 MEASURE_LAYOUT = (("bust", "women"), ("chest", "men"), ("waist", ""), ("high_hip", "women"), ("hip", ""), ("shoulder", "men"))
 logger = logging.getLogger(__name__)
@@ -74,10 +74,20 @@ def save_profile(user, data):
         # Server-side (review M1): the depth counts as from the Skin result only when it matches the camera reading.
         depth_source="skin_result" if camera_depth(user) == data["skin_depth"] else "picked",
         undertone=logic.undertone(data["cloth_test"], data["metal_test"]),
-        consent_at=timezone.now(),
     )
-    profile, _ = FashionProfile.objects.update_or_create(user=user, defaults=defaults)
+    # Keep the time of the first agreement (security review L2); a new profile gets now.
+    profile, _ = FashionProfile.objects.update_or_create(user=user, defaults=defaults, create_defaults=dict(defaults, consent_at=timezone.now()))
     return profile
+
+
+def delete_fashion_data(user):
+    """
+    Delete-my-data for fashion (security review H1): the style profile (measurements, skin depth, undertone,
+    owned counts) and the saved suit design. The account stays. Returns how many rows went.
+    """
+    deleted, _ = FashionProfile.objects.filter(user=user).delete()
+    suits, _ = SuitDesign.objects.filter(user=user).delete()
+    return deleted + suits
 
 
 def _shape_note(profile):
