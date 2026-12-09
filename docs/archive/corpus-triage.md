@@ -42,3 +42,7 @@ The fuzz cases (F-*) were generated as "random valid combination — breadth cov
 - **Q2 — Keyword matching is substring-based** (`keyword in text_lower`, `skin/logic.py:264`). "tired" matches `red`; singular + plural ("dark spot" / "dark spots", "blackhead" / "blackheads") both count. Proposed new item **E-13: word-boundary keyword matching with plural folding**, with corpus cases for each. Engine change → its own item and branch.
 - **Q3 — Tie-breaking in `get_top_concerns`** is by dict insertion order. It's deterministic, but nothing documents it. Worth a written rule (e.g. user-selected first, then state-linked) — decide alongside D-5.
 - **C-084 / F-105 / F-179** all show a detected Dehydrated state losing its top-3 slot. That is D-5 (E-7).
+
+## Sprint 1 (9 Dec 2026)
+
+- **C-068 (note only, no expectation changed):** the note listed the old default `age_group=adult_25_35`. E-8 makes a skipped age `unknown`, so the note now says `age_group=unknown`.

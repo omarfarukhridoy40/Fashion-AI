@@ -1707,7 +1707,7 @@
     "expected": {
       "error": false
     },
-    "notes": "Defaults: pores=visible,flaky=sometimes,reaction=slight,experience=basic,sleep=6-7,age_group=adult_25_35,sun_exposure=medium_sun. confidence_penalty=30"
+    "notes": "Defaults: pores=visible,flaky=sometimes,reaction=slight,experience=basic,sleep=6-7,age_group=unknown,sun_exposure=medium_sun. confidence_penalty=30"
   },
   {
     "id": "C-069",
@@ -6249,6 +6249,94 @@
       ],
       "routine_keys_exclude": [
         "retinol"
+      ]
+    },
+    "notes": ""
+  },
+  {
+    "id": "S1-009",
+    "category": "M. AGE HANDLING (E-8)",
+    "intent": "E-8: age skipped -> unknown; aging selection is gated out, no retinol/peptides",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "normal",
+      "pores": "visible",
+      "flaky": "sometimes",
+      "reaction": "fine",
+      "sleep": "7-8",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "aging",
+        "dullness"
+      ],
+      "experience": "basic"
+    },
+    "expected": {
+      "error": false,
+      "top_concerns_exclude": [
+        "aging"
+      ],
+      "routine_keys_exclude": [
+        "retinol",
+        "peptides"
+      ]
+    },
+    "notes": ""
+  },
+  {
+    "id": "S1-010",
+    "category": "M. AGE HANDLING (E-8)",
+    "intent": "E-8: stale invalid age adult_25_35 is treated as unknown; aging gated out",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "normal",
+      "pores": "visible",
+      "flaky": "sometimes",
+      "reaction": "fine",
+      "sleep": "7-8",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "aging",
+        "dullness"
+      ],
+      "experience": "basic",
+      "age_group": "adult_25_35"
+    },
+    "expected": {
+      "error": false,
+      "top_concerns_exclude": [
+        "aging"
+      ],
+      "routine_keys_exclude": [
+        "retinol",
+        "peptides"
+      ]
+    },
+    "notes": ""
+  },
+  {
+    "id": "S1-011",
+    "category": "M. AGE HANDLING (E-8)",
+    "intent": "E-8 control: 35+ selecting aging keeps aging in top concerns",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "normal",
+      "pores": "visible",
+      "flaky": "sometimes",
+      "reaction": "fine",
+      "sleep": "7-8",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "aging",
+        "dullness"
+      ],
+      "experience": "basic",
+      "age_group": "adult_35_plus"
+    },
+    "expected": {
+      "error": false,
+      "top_concerns_include": [
+        "aging"
       ]
     },
     "notes": ""

@@ -195,6 +195,12 @@ def _build_avoid_list(top_concerns):
 # If optional fields are missing, fill them with safe defaults.
 # =============================================================================
 
+# E-8: the quiz's age options. "unknown" is the default for a skipped question;
+# it gets no age boosts and keeps the aging gate closed.
+VALID_AGE_GROUPS = ("teen", "adult_20_27", "adult_28_35", "adult_35_plus")
+AGING_ELIGIBLE_AGE_GROUPS = ("adult_28_35", "adult_35_plus")
+
+
 def validate_minimum_data(data):
     """
     Check that the two required fields are present.
@@ -233,7 +239,7 @@ def validate_minimum_data(data):
         "reaction":     "slight",
         "experience":   "basic",
         "sleep":        "6-7",
-        "age_group":    "adult_25_35",
+        "age_group":    "unknown",   # E-8: was "adult_25_35", which is not a quiz option
         "concerns":     [],
         "sun_exposure": "medium_sun",
     }
@@ -248,6 +254,11 @@ def validate_minimum_data(data):
     for field in missing_recommended:
         if not filled.get(field):
             filled[field] = defaults.get(field, "")
+
+    # E-8: any age the quiz does not offer (a stale "adult_25_35", a tampered
+    # POST) is treated as unknown, so no age branch can misfire on it.
+    if filled.get("age_group") not in VALID_AGE_GROUPS:
+        filled["age_group"] = "unknown"
 
     # Each missing field reduces confidence slightly
     confidence_penalty = len(missing_recommended) * 5
@@ -612,8 +623,9 @@ def validate_concerns(data, scores, skin_type, oil_score, dry_score):
     reaction = data.get("reaction", "")
     age_group = data.get("age_group", "")
 
-    # Server-side age gate for aging concern
-    if age_group in ["teen", "adult_20_27"]:
+    # Server-side age gate for aging concern (E-8): an allowlist, so an
+    # unknown or invalid age keeps the gate closed.
+    if age_group not in AGING_ELIGIBLE_AGE_GROUPS:
         selected = [c for c in selected if c != "aging"]
         adjusted["aging"] = 0
 
@@ -1099,7 +1111,7 @@ def _build_standard_routine(data, skin_type, skin_states, top_concerns, is_begin
                 used_keys.append("niacinamide")
 
         # Aging
-        user_is_old_enough_for_aging = age_group in ["adult_28_35", "adult_35_plus"]
+        user_is_old_enough_for_aging = age_group in AGING_ELIGIBLE_AGE_GROUPS
         if "aging" in top_concerns and user_is_old_enough_for_aging:
             if is_beginner:
                 _add_serum(night_serums, "Peptide serum — gentle collagen support", "peptides")
@@ -1444,7 +1456,7 @@ def run_skin_engine(data):
     skin_states = detect_skin_states(data, oil_score, dry_score)
 
     # --- Step 4: Get age group ---
-    age_group = data.get("age_group", "adult_25_35")
+    age_group = data.get("age_group") or "unknown"   # already normalized by validate_minimum_data (E-8)
 
     # --- Step 5: Score all concerns ---
     scores = calculate_concerns(data, skin_type, skin_states, oil_score, dry_score, plain_text_signals, age_group)
