@@ -166,8 +166,8 @@ class CameraView(APIView):
 
 class FaceAIView(APIView):
     """
-    FC-3: optional AI read of one face photo. OFF (404) unless FACE_AI_ENABLED
-    and a FACE_AI_CLIENT are configured. Needs its own consent
+    FC-3: optional AI read of one face photo. OFF (404) unless AI_ENABLED and
+    the face_read AI task are on (AI-0). Needs its own consent
     (face_ai_consent=true). The photo is read into memory, passed to the
     client once and dropped: never written to disk, the database or logs.
     """
@@ -202,6 +202,7 @@ class FaceAIView(APIView):
             200: inline_serializer("FaceAIResponse", {"version": serializers.CharField(), "read": serializers.DictField()}),
             400: OpenApiResponse(description="No consent, or a missing, unsupported or too large photo."),
             404: OpenApiResponse(description="The AI read is turned off."),
+            429: OpenApiResponse(description="The caller used up today's AI reads (face_read daily limit)."),
             502: OpenApiResponse(description="The AI reply did not match the schema; nothing was used."),
         },
     )
@@ -212,11 +213,13 @@ class FaceAIView(APIView):
         if photo is None:
             raise ValidationError({"photo": ["No photo, or the photo is larger than 2 MB."]})
         try:
-            result = face_ai.read_face(photo.read(face_ai.MAX_IMAGE_BYTES + 1), photo.content_type)
+            result = face_ai.read_face(photo.read(face_ai.MAX_IMAGE_BYTES + 1), photo.content_type, user=request.user)
         except face_ai.FaceAIInputError as exc:
             raise ValidationError({"photo": [str(exc)]})
+        except face_ai.FaceAILimitReached:
+            return Response({"detail": "You've used today's AI reads. Please try again tomorrow."}, status=status.HTTP_429_TOO_MANY_REQUESTS)
         except face_ai.FaceAIUnavailable:
-            logger.error("FC-3 AI read unavailable: client misconfigured")
+            logger.error("FC-3 AI read unavailable: task off, budget used up or provider not built")
             return Response({"detail": "The AI read is not available right now."}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
         except Exception as exc:  # noqa: BLE001 - never echo provider text; log only the class name
             logger.warning("FC-3 AI read failed: %s", type(exc).__name__)

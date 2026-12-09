@@ -117,6 +117,7 @@ LOCAL_APPS = [
     'user',
     'skin',
     'api',
+    'ai',
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -223,12 +224,11 @@ REST_FRAMEWORK = {
     'NUM_PROXIES': env_int('DJANGO_NUM_PROXIES', 1 if env_bool('RENDER', False) else 0),
 }
 
-# FC-3: optional AI read of a face photo. Built but OFF (owner decision needed
-# before it is turned on: provider, cost, data-processing terms). FACE_AI_CLIENT is
-# a dotted path to a client class; none exists yet, so the feature stays off even
-# if the flag is flipped.
-FACE_AI_ENABLED = env_bool('FACE_AI_ENABLED', False)
-FACE_AI_CLIENT = os.environ.get('FACE_AI_CLIENT', '')
+# AI-0 (ARCHITECTURE.md §5): the global AI kill switch. Each task (admin: AI tasks)
+# has its own switch, data rules, limits and budget. Only the fake provider exists;
+# no real provider is built or called (owner decision: provider, cost, terms).
+# FC-3's face read is the face_read task, off by default.
+AI_ENABLED = env_bool('AI_ENABLED', False)
 
 # ARC-3: the self-hosted MediaPipe bundle is a JavaScript module (import() needs a
 # JavaScript type) and the PWA manifest has its own type; some Python builds know neither.

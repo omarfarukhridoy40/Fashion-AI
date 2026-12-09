@@ -1,9 +1,11 @@
 """
 FC-3: optional AI read of a face photo. Built, but OFF.
 
-- Off unless settings.FACE_AI_ENABLED is True (default False) AND a client is
-  configured in settings.FACE_AI_CLIENT (a dotted path; none is configured, and
-  no real provider is wired up or called anywhere in this codebase).
+- AI-0: runs as the `face_read` task of the AI layer (ai/service.py). Off
+  unless settings.AI_ENABLED is True (default False) AND the face_read task is
+  enabled in admin. Only the fake provider exists; no real provider is wired up
+  or called anywhere in this codebase. The task's own rules apply: photos
+  allowed, a daily limit per user, a budget for paid providers.
 - Needs its own consent (face_ai_consent), separate from the questionnaire
   consent, because unlike the camera check the photo leaves the phone.
 - The photo is held in memory for the one call and never stored: not on disk,
@@ -11,12 +13,13 @@ FC-3: optional AI read of a face photo. Built, but OFF.
 - The model's reply must match a strict JSON schema; anything else is rejected
   and nothing from it is used.
 
-Pure module: no models, no database.
+No models here: configuration, limits and the call log live in the ai app.
 """
 
-import importlib
+from ai import service
+from ai.service import AILimitReached, AIOutputError, AIProviderError, AIUnavailable
 
-from django.conf import settings
+TASK_KEY = "face_read"
 
 FACE_AI_VERSION = "fc3-2026-12"
 # Under FILE_UPLOAD_MAX_MEMORY_SIZE (2.5 MB): the view only allows the in-memory upload handler,
@@ -43,8 +46,10 @@ PROMPT = (
 )
 
 
-class FaceAIUnavailable(Exception):
-    """The feature is off, or no client is configured."""
+# Kept as names the API view already uses.
+FaceAIUnavailable = AIUnavailable
+FaceAILimitReached = AILimitReached
+FaceAIFailed = (AIOutputError, AIProviderError)
 
 
 class FaceAIInputError(ValueError):
@@ -56,20 +61,7 @@ class FaceAIReplyError(ValueError):
 
 
 def is_enabled():
-    return bool(getattr(settings, "FACE_AI_ENABLED", False)) and bool(getattr(settings, "FACE_AI_CLIENT", ""))
-
-
-def get_client():
-    """The configured client instance (an object with read(image_bytes, content_type, prompt) -> dict)."""
-    if not is_enabled():
-        raise FaceAIUnavailable("The AI read is turned off.")
-    # Contract: FACE_AI_CLIENT names a class taking no arguments; the class sets
-    # its own network timeout (20 s or less) before the feature is turned on.
-    module_path, _, attr = settings.FACE_AI_CLIENT.rpartition(".")
-    try:
-        return getattr(importlib.import_module(module_path), attr)()
-    except (ImportError, AttributeError, ValueError) as exc:
-        raise FaceAIUnavailable("The AI read client is misconfigured.") from exc
+    return service.task_available(TASK_KEY)
 
 
 def validate_reply(reply):
@@ -100,9 +92,9 @@ _SIGNATURES = {
 }
 
 
-def read_face(image_bytes, content_type, client=None):
+def read_face(image_bytes, content_type, user=None):
     """
-    Send the photo to the client once and return the validated reply.
+    Send the photo to the face_read task once and return the validated reply.
     The bytes are only passed through; this function keeps no copy.
     """
     if content_type not in ALLOWED_CONTENT_TYPES:
@@ -111,8 +103,9 @@ def read_face(image_bytes, content_type, client=None):
         raise FaceAIInputError("Image is empty or too large.")
     if not _SIGNATURES[content_type](image_bytes):
         raise FaceAIInputError("The file is not the image type it claims to be.")
-    client = client or get_client()
-    return {"version": FACE_AI_VERSION, "read": validate_reply(client.read(image_bytes, content_type, PROMPT))}
+    inputs = {"image": image_bytes, "content_type": content_type, "prompt": PROMPT}
+    read = service.run_task(TASK_KEY, inputs, user=user, has_photo=True, validate=validate_reply)
+    return {"version": FACE_AI_VERSION, "read": read}
 
 
 def template_context(request):
