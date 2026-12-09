@@ -33,6 +33,7 @@ CONTENT_MIGRATIONS = [
     "skin.migrations.0006_flag_fallback_mask",
     "skin.migrations.0007_whole_word_keywords",
     "skin.migrations.0009_pregnancy_keywords",
+    "skin.migrations.0014_bangla_content",
 ]
 
 CONTENT_MODELS = [
@@ -154,6 +155,11 @@ class PreSeptemberDatabaseTest(TestCase):
     def test_migration_runs_on_historical_models(self):
         """Migrate back to 0003, seed old content through the HISTORICAL models,
         migrate forward again: the content must equal a fresh seed."""
+        # `migrate` gives each migration its own transaction; this test runs them all in
+        # one, so check foreign keys at once: Postgres refuses to ALTER a table (0013's
+        # Bangla columns) while deferred checks from the data migrations are pending.
+        with connection.cursor() as cursor:
+            cursor.execute("SET CONSTRAINTS ALL IMMEDIATE")
         executor = MigrationExecutor(connection)
         leaves = executor.loader.graph.leaf_nodes()
         target = [("skin", "0003_ingredient_caution_ingredient_pregnancy_safe")]

@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 {% load i18n %}
+{% load skin_labels %}
 {% load static %}
 
 {% block title %}{% translate "Dashboard – Fashion AI" %}{% endblock %}
@@ -65,7 +66,7 @@
               {% if skin_profile.primary_concern %}
               <div>
                 <div class="snap-key">{% translate "Primary Concern" %}</div>
-                <div class="snap-val">{{ skin_profile.primary_concern|cut:"_"|title }}</div>
+                <div class="snap-val">{{ skin_profile.primary_concern|skin_label }}</div>
               </div>
               {% endif %}
             </div>
@@ -75,11 +76,11 @@
               <div class="snap-key">{% translate "Skin States" %}</div>
               <div class="tag-row">
                 {% for s in skin_profile.skin_states %}
-                  <span class="state-tag">{{ s.state }}</span>
+                  <span class="state-tag">{{ s.state|skin_label }}</span>
                 {% endfor %}
               </div>
               {% for s in skin_profile.skin_states %}
-                {% if s.reason %}<p class="state-reason">{{ s.state }}: {{ s.reason }}</p>{% endif %}
+                {% if s.reason %}<p class="state-reason">{{ s.state|skin_label }}: {{ s.reason|skin_label }}</p>{% endif %}
               {% endfor %}
             </div>
             {% endif %}
@@ -89,7 +90,7 @@
               <div class="snap-key">{% translate "Top Concerns" %}</div>
               <div class="tag-row">
                 {% for c in skin_profile.top_concerns %}
-                  <span class="concern-tag">{{ c|cut:"_"|title }}</span>
+                  <span class="concern-tag">{{ c|skin_label }}</span>
                 {% endfor %}
               </div>
             </div>

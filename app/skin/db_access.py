@@ -15,12 +15,14 @@
 #
 # Cache keys:
 #   ingredient_db, concern_timelines, conflict_pairs, avoid_map,
-#   plain_text_keywords, next_goals, mask_db, goals_db, product_db
+#   plain_text_keywords, next_goals, mask_db, goals_db, product_db, bn_content_map
 # =============================================================================
 
 
 from .content_cache import bump_content_version, clear_local_content, content_get, content_set, versioned_key
 
+from . import models as skin_models
+from .content_sync import BANGLA_FIELDS
 from .models import (
     Ingredient, ConcernTimeline, ConflictPair, AvoidIngredient,
     PlainTextKeyword, NextGoal, FaceMask, SkinGoal, Product,
@@ -351,3 +353,31 @@ def clear_all_caches():
     """
     bump_content_version()
     clear_local_content()
+
+
+# I18N-2: the Bangla text kept next to each English content field. Only the
+# view/API layer reads this (skin/localize.py); the engine stays English.
+BANGLA_CONTENT_CACHE_KEY = "bn_content_map"
+
+
+def get_bn_content_map():
+    """
+    {English content text: Bangla text} for every content field that has a
+    Bangla version. A blank Bangla field is left out, so that text stays English.
+    """
+    cache_key = versioned_key(BANGLA_CONTENT_CACHE_KEY)
+    cached = content_get(cache_key)
+    if cached is not None:
+        return cached
+
+    result = {}
+    for model_name, fields in BANGLA_FIELDS:
+        model = getattr(skin_models, model_name)
+        names = [name for field in fields for name in (field, f"{field}_bn")]
+        for row in model.objects.values_list(*names):
+            for english, bangla in zip(row[::2], row[1::2]):
+                if english and english.strip() and bangla and bangla.strip():
+                    result.setdefault(english.strip(), bangla.strip())
+
+    content_set(cache_key, result)
+    return result

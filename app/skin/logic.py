@@ -9,6 +9,7 @@
 # =============================================================================
 
 import re
+import unicodedata
 
 from .db_access import (
     get_ingredient_db,
@@ -410,7 +411,8 @@ def _fold_plural(word):
 
 
 def _words(text):
-    return [_fold_plural(word) for word in _WORD_RE.findall(text.lower())]
+    # I18N-2: NFC so Bangla typed with decomposed vowel signs or nukta matches.
+    return [_fold_plural(word) for word in _WORD_RE.findall(unicodedata.normalize("NFC", text).lower())]
 
 
 def match_keywords(text, keywords_by_concern):

@@ -2,7 +2,8 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
 from skin import models as skin_models
-from skin.content_sync import merge_retired, sync_content
+from skin.content_bangla import BANGLA_CONTENT
+from skin.content_sync import fill_bangla, merge_retired, sync_content
 from skin.db_access import clear_all_caches
 from skin.models import (
     AvoidIngredient,
@@ -275,6 +276,25 @@ PLAIN_TEXT_KEYWORDS = {
     # for pitted/textured scars; not a scored concern.
     "pitted_scars":   ["pitted", "pit", "pits", "ice pick", "boxcar", "hole", "holes", "dent", "dents", "dented", "crater", "craters", "gorto"],
 }
+
+# I18N-2 (migration 0014): Bangla and Banglish words, PROVISIONAL until a clinician and
+# a native reader confirm them. Same matching as above (whole words, longest phrase).
+BANGLA_KEYWORDS = {
+    "acne": ["ব্রণ", "ব্রন", "পিম্পল", "ফুসকুড়ি", "bron er somossa"],
+    "pigmentation": ["কালো দাগ", "দাগ", "ছোপ", "মেছতা", "ব্রণের দাগ", "daag", "kalo daag", "mechta"],
+    "dullness": ["নিস্তেজ", "ফ্যাকাশে", "ম্লান", "উজ্জ্বলতা", "fakashe", "ujjolota"],
+    "dryness": ["শুষ্ক", "শুকনো", "খসখসে", "রুক্ষ", "চামড়া ওঠা", "shushko", "khoskhose", "ruksho"],
+    "oiliness": ["তৈলাক্ত", "তেলতেলে", "তেলচিটে", "toilakto", "teltele"],
+    "sensitivity": ["জ্বালা", "জ্বালাপোড়া", "চুলকানি", "চুলকায়", "লালচে", "সংবেদনশীল", "jalapora", "chulkani", "lalche"],
+    "dark_circles": ["চোখের নিচে কালি", "চোখের নিচে কালো", "চোখের নিচে কালো দাগ", "chokher niche kali", "chokher niche kalo"],
+    "comedones": ["ব্ল্যাকহেড", "হোয়াইটহেড", "বন্ধ লোমকূপ", "লোমকূপ বন্ধ"],
+    "aging": ["বলিরেখা", "চামড়া ঝুলে", "চামড়া কুঁচকে", "bolirekha"],
+    "dehydration": ["পানির ঘাটতি", "ত্বকে পানির অভাব", "panir ghatti"],
+    "red_flag": ["পুঁজ", "রক্ত পড়ে", "রক্ত বের", "মুখ ফুলে", "একজিমা", "সোরিয়াসিস", "রোসেশিয়া", "ছত্রাক", "দাদ", "স্টেরয়েড ক্রিম", "puj", "steroid krim"],
+    "pregnancy": ["গর্ভবতী", "গর্ভাবস্থা", "অন্তঃসত্ত্বা", "বুকের দুধ", "gorbhoboti", "pregnent", "breast feeding", "breastfeed", "trying to conceive", "conceive"],
+}
+for _concern, _words in BANGLA_KEYWORDS.items():
+    PLAIN_TEXT_KEYWORDS[_concern] = PLAIN_TEXT_KEYWORDS[_concern] + [word for word in _words if word not in PLAIN_TEXT_KEYWORDS[_concern]]
 
 NEXT_GOALS = {
     "acne":               "Once breakouts are controlled (week 4-6), your next goal is fading post-acne dark marks with Alpha Arbutin or Azelaic Acid.",
@@ -709,6 +729,8 @@ class Command(BaseCommand):
         self._load_next_goals()
         self._load_masks()
         self._load_goals()
+        # I18N-2: Bangla next to each English text; an admin's Bangla edit is kept.
+        fill_bangla(lambda name: getattr(skin_models, name), BANGLA_CONTENT)
 
         clear_all_caches()
         self.stdout.write(self.style.SUCCESS("Done. Verify at /admin/."))
@@ -716,6 +738,7 @@ class Command(BaseCommand):
     def _update(self, dry_run):
         with transaction.atomic():
             changes = sync_content(lambda name: getattr(skin_models, name), CONTENT, RETIRED)
+            changes += fill_bangla(lambda name: getattr(skin_models, name), BANGLA_CONTENT, overwrite=True)
             if dry_run:
                 transaction.set_rollback(True)
         for line in changes:

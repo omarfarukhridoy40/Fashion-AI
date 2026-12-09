@@ -14,6 +14,7 @@ from .masks import get_mask_recommendations
 from .goals import build_goal_roadmap, get_goal_choices
 from .routine import build_three_phase_plan
 from .db_access import get_ingredient_db
+from .localize import localize, localize_text
 from .models import Product, QuizStepCount, UserSkinProfile
 from .throttles import anonymous_save_allowed
 from django.utils.translation import gettext, gettext_lazy
@@ -359,14 +360,14 @@ def skin_form(request):
         # Missing required answers — show the form again with the engine message.
         if result.get("error"):
             return render(request, "skin_profile/skin_form.html", {
-                "form_error":   result["message"],
+                "form_error":   localize_text(result["message"]),
                 "goal_choices": goal_choices,
             })
 
         # CAM-1: aggregate drop-off count (no personal data).
         QuizStepCount.bump("confirm")
         # Success always goes to the confirmation screen first.
-        return render(request, "skin_profile/confirm.html", result)
+        return render(request, "skin_profile/confirm.html", localize(result))
 
     return render(request, "skin_profile/skin_form.html", {
         "goal_choices": goal_choices,
@@ -390,7 +391,7 @@ def confirm_result(request):
         # If the re-posted data somehow fails validation, fall back to the form.
         if result.get("error"):
             return render(request, "skin_profile/skin_form.html", {
-                "form_error":   result["message"],
+                "form_error":   localize_text(result["message"]),
                 "goal_choices": get_goal_choices(),
             })
 
@@ -402,7 +403,7 @@ def confirm_result(request):
             result = dict(result, not_saved_note=ANON_NOT_SAVED_NOTE)
         QuizStepCount.bump("result")
 
-        return render(request, "skin_profile/result.html", result)
+        return render(request, "skin_profile/result.html", localize(result))
 
     return render(request, "skin_profile/skin_form.html", {
         "goal_choices": get_goal_choices(),
@@ -431,7 +432,7 @@ def my_routine(request):
     if result is None:
         return redirect("skin_form")
 
-    return render(request, "skin_profile/result.html", result)
+    return render(request, "skin_profile/result.html", localize(result))
 
 
 def _regenerate_result(profile):

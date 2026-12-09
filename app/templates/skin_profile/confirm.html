@@ -1,4 +1,5 @@
-{% load i18n %}{% load static %}
+{% load i18n %}
+{% load skin_labels %}{% load static %}
 <!DOCTYPE html>
 <html lang="{{ LANGUAGE_CODE|default:'en' }}">
 <head>
@@ -41,7 +42,7 @@
   <!-- Skin Type -->
   <div class="card">
     <div class="card-label">{% translate "Detected Skin Type" %}</div>
-    <div class="type-value">{{ skin_type }}</div>
+    <div class="type-value">{{ skin_type|skin_label }}</div>
     <div class="type-desc">
       {% if skin_type == "Oily" %}{% translate "Consistent sebum overproduction — throughout the day, beyond the T-zone." %}
       {% elif skin_type == "Dry" %}{% translate "Below-average natural oil production with barrier weakness signals." %}
@@ -72,7 +73,7 @@
     <div class="card-label">{% translate "Detected Top Concerns" %}</div>
     <div class="concerns-row">
       {% for c in top_concerns %}
-        <div class="c-tag">{{ c|title|cut:"_" }}</div>
+        <div class="c-tag">{{ c|skin_label }}</div>
       {% endfor %}
     </div>
   </div>
@@ -89,7 +90,7 @@
     <div class="card-label">{% translate "Detected from Your Description" %}</div>
     <div class="signal-row">
       {% for concern, count in plain_text_signals.items %}
-        <div class="sig-tag">{{ concern|cut:"_" }} ({% blocktranslate count counter=count %}{{ counter }} mention{% plural %}{{ counter }} mentions{% endblocktranslate %})</div>
+        <div class="sig-tag">{{ concern|skin_label }} ({% blocktranslate count counter=count %}{{ counter }} mention{% plural %}{{ counter }} mentions{% endblocktranslate %})</div>
       {% endfor %}
     </div>
   </div>

@@ -205,3 +205,42 @@ def clear_content_cache():
     # commits, so no worker can re-cache rows from before the change.
     bump_content_version()
     transaction.on_commit(bump_content_version)
+
+
+# I18N-2: the content fields that have a Bangla column (`<field>_bn`).
+BANGLA_FIELDS = (
+    ("Ingredient", ("label", "why", "caution")),
+    ("ConcernTimeline", ("popup_text",)),
+    ("AvoidIngredient", ("ingredient_name",)),
+    ("NextGoal", ("goal_text",)),
+    ("FaceMask", ("name", "benefit", "frequency", "warning")),
+    ("FaceMaskIngredient", ("text",)),
+    ("FaceMaskStep", ("text",)),
+    ("SkinGoal", ("label", "roadmap_text")),
+    ("SkinGoalIngredient", ("text",)),
+    ("Product", ("note",)),
+)
+
+
+def fill_bangla(get_model, bangla, overwrite=False):
+    """
+    Set each `<field>_bn` from `bangla` ({English text: Bangla text}), matched on
+    the row's English text. Without `overwrite` a Bangla text already there (an
+    admin edit) is kept. Returns one line per changed field.
+    """
+    changes = []
+    for model_name, fields in BANGLA_FIELDS:
+        model = get_model(model_name)
+        for row in model.objects.all():
+            changed = []
+            for field in fields:
+                english = (getattr(row, field) or "").strip()
+                target = bangla.get(english, "")
+                current = getattr(row, f"{field}_bn")
+                if target and current != target and (overwrite or not current):
+                    setattr(row, f"{field}_bn", target)
+                    changed.append(f"{field}_bn")
+            if changed:
+                row.save(update_fields=changed)
+                changes.append(f"Bangla {model_name} #{row.pk}: {', '.join(changed)}")
+    return changes

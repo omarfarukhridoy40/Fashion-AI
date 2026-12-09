@@ -31,6 +31,7 @@ from core.idempotency import idempotent
 from skin import face_ai
 from skin.camera import CameraDataError, analyse_camera_payload
 from skin.models import QuizStepCount, UserSkinProfile
+from skin.localize import localize, localize_text
 from skin.views import _persist_skin_profile, _regenerate_result, _run_full_analysis, stamp_consent
 
 from .throttles import LoginEmailThrottle
@@ -122,13 +123,13 @@ class AnalyzeView(APIView):
 
         result = _run_full_analysis(post)
         if result.get("error"):
-            return Response({"detail": result["message"], "missing_fields": result.get("missing_fields", [])},
+            return Response({"detail": localize_text(result["message"]), "missing_fields": result.get("missing_fields", [])},
                             status=status.HTTP_400_BAD_REQUEST)
 
         saved = False
         if serializer.validated_data["save"] and request.user.is_authenticated:
             saved = _persist_skin_profile(request, result, post=post)
-        return Response({"result": jsonable(result), "saved": saved})
+        return Response({"result": jsonable(localize(result)), "saved": saved})
 
 
 class CameraView(APIView):
@@ -249,7 +250,7 @@ class ProfileView(APIView):
                              "detail": _("Agree to the use of your saved answers first: POST me/profile/consent/.")})
         result = _regenerate_result(profile)
         return Response({"consent_required": False, "profile": profile_payload(profile),
-                         "routine": jsonable(result) if result else None})
+                         "routine": jsonable(localize(result)) if result else None})
 
     @extend_schema(request=None, responses={200: inline_serializer("DeleteResponse", {"deleted": serializers.IntegerField()})})
     def delete(self, request):
