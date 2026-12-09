@@ -201,6 +201,14 @@ def _build_avoid_list(top_concerns):
 # it gets no age boosts and keeps the aging gate closed.
 VALID_AGE_GROUPS = ("teen", "adult_20_27", "adult_28_35", "adult_35_plus")
 
+# SA-3 (RS-11 Q6): dark-mark (PIH) tendency. "unsure" and anything else act as "fades".
+VALID_MARK_TENDENCIES = ("none", "fades", "lingers", "unsure")
+
+MARK_TENDENCY_NOTE = (
+    "You said dark marks tend to stay for months after a spot heals. Daily sunscreen keeps marks from getting "
+    "darker and helps them fade sooner, and gentle actives at low strength are less likely to leave new marks than strong ones."
+)
+
 # E-3 (D-3): optional pregnancy/breastfeeding answer. Only "yes" filters.
 VALID_PREGNANCY_ANSWERS = ("yes", "no", "prefer_not")
 AGING_ELIGIBLE_AGE_GROUPS = ("adult_28_35", "adult_35_plus")
@@ -219,7 +227,10 @@ def validate_minimum_data(data):
     """
 
     required_fields = ["after_wash", "after_hours"]
-    recommended_fields = ["pores", "flaky", "reaction", "experience", "sleep", "age_group"]
+    # SA-3 (RS-11): sleep left the quiz, so it is no longer recommended (no
+    # confidence penalty); the engine still reads it when present (legacy rows).
+    # mark_tendency and pregnancy are optional and never recommended.
+    recommended_fields = ["pores", "flaky", "reaction", "experience", "age_group"]
 
     # Check which required fields are missing
     missing_required = []
@@ -243,7 +254,6 @@ def validate_minimum_data(data):
         "flaky":        "sometimes",
         "reaction":     "slight",
         "experience":   "basic",
-        "sleep":        "6-7",
         "age_group":    "unknown",   # E-8: was "adult_25_35", which is not a quiz option
         "concerns":     [],
         "sun_exposure": "medium_sun",
@@ -264,6 +274,10 @@ def validate_minimum_data(data):
     # POST) is treated as unknown, so no age branch can misfire on it.
     if filled.get("age_group") not in VALID_AGE_GROUPS:
         filled["age_group"] = "unknown"
+
+    # SA-3: optional dark-mark tendency; unanswered or unknown values are "unsure".
+    if filled.get("mark_tendency") not in VALID_MARK_TENDENCIES:
+        filled["mark_tendency"] = "unsure"
 
     # E-3: optional and never required; anything else counts as unanswered.
     if filled.get("pregnancy") not in VALID_PREGNANCY_ANSWERS:
@@ -662,6 +676,14 @@ def calculate_concerns(data, skin_type, skin_states, oil_score, dry_score, plain
         scores["aging"] += SIGNAL_WEIGHTS["age_signal"] + 2
         scores["pigmentation"] += 2
         scores["dullness"] += 1
+
+    # --- SOURCE 6b: Dark-mark tendency (SA-3, RS-11 Q6) ---
+    # "Inform rather than forbid": marks that linger add +1 to pigmentation only
+    # when acne or pigmentation is already selected or detected.
+    if data.get("mark_tendency") == "lingers":
+        selected = _get_list(data, "concerns")
+        if {"acne", "pigmentation"} & set(selected) or scores["acne"] >= 2 or scores["pigmentation"] >= 2:
+            scores["pigmentation"] += 1
 
     # --- SOURCE 7: Barrier damage acne detection ---
     if scores["acne"] >= 2 and oil_score <= 1 and dry_score >= 2:
@@ -1147,7 +1169,10 @@ def attribute_dullness_cause(data, scores, skin_states):
             "ingredients": ["hyaluronic_acid", "glycerin"],
         })
 
-    sleep_is_adequate = sleep in ["7-8", "6-7"]
+    # SA-3: sleep left the quiz, so "" (not asked) is treated like adequate
+    # sleep, exactly as the old "6-7" default did; only a reported short night
+    # makes sleep a dullness cause.
+    sleep_is_adequate = sleep in ["7-8", "6-7", ""]
     dullness_is_high = scores.get("dullness", 0) >= 3
 
     if sleep_is_adequate and dullness_is_high:
@@ -1458,7 +1483,9 @@ def _build_standard_routine(data, skin_type, skin_states, top_concerns, is_begin
             _add_serum(night_serums, "Niacinamide 5% serum — oil control, anti-inflammatory, and brightening", "niacinamide")
             used_keys.append("niacinamide")
             if not is_beginner and reaction_safe and not none_selected:
-                strength = "0.5-1%" if data.get("experience") == "intermediate" else "1-2%"
+                # SA-3: users whose marks linger start at the low strength (PIH risk).
+                low = data.get("experience") == "intermediate" or data.get("mark_tendency") == "lingers"
+                strength = "0.5-1%" if low else "1-2%"
                 _add_serum(night_serums, f"Salicylic Acid {strength} toner — pore clearing, alternate nights if sensitive", "salicylic_acid")
                 used_keys.append("salicylic_acid")
 
@@ -1475,7 +1502,9 @@ def _build_standard_routine(data, skin_type, skin_states, top_concerns, is_begin
             _add_serum(night_serums, "Niacinamide 5% serum — pore regulation and sebum control (essential for comedones)", "niacinamide")
             used_keys.append("niacinamide")
             if not is_beginner and reaction_safe and not none_selected:
-                strength = "0.5-1%" if data.get("experience") == "intermediate" else "1-2%"
+                # SA-3: users whose marks linger start at the low strength (PIH risk).
+                low = data.get("experience") == "intermediate" or data.get("mark_tendency") == "lingers"
+                strength = "0.5-1%" if low else "1-2%"
                 _add_serum(night_serums, f"Salicylic Acid {strength} toner — dissolves sebum plugs in pores", "salicylic_acid")
                 used_keys.append("salicylic_acid")
 
@@ -1912,6 +1941,10 @@ def run_skin_engine(data):
     # --- Step 11: Build skin story ---
     skin_story = build_skin_story(skin_type, skin_states, top_concerns, oil_score, dry_score, data)
 
+    # SA-3 (RS-11 Q6): marks that linger get a sunscreen/low-strength note.
+    if data.get("mark_tendency") == "lingers" and not red_flag:
+        recommendation["notes"] = list(recommendation.get("notes", [])) + [MARK_TENDENCY_NOTE]
+
     # Pitted or textured scars (E-13, decided by healthcare review of Q1): an
     # information-only signal. It scores nothing and changes no step; it adds a
     # note that creams can't fill these in and a dermatologist can help.
@@ -1941,6 +1974,7 @@ def run_skin_engine(data):
         "phased_reason":      phased_reason,
         "red_flag":           red_flag,
         "pregnancy":          data.get("pregnancy", ""),
+        "mark_tendency":      data.get("mark_tendency", "unsure"),
         "recommendation":     recommendation,
         "dullness_causes":    dullness_causes,
         "timeline":           timeline,

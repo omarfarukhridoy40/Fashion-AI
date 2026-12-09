@@ -181,25 +181,25 @@ body::before{
       <!-- ═══ STEP 1 — After Wash ═══ -->
       <div class="step active" data-step="1" data-required="radio" data-name="after_wash">
         <div class="step-tag">Step 1 — Skin Behavior</div>
-        <div class="step-q">How does your face feel right after washing?</div>
-        <div class="step-hint">No products applied — just water and cleanser. This is your skin's raw baseline.</div>
+        <div class="step-q">Wash your face with your usual face wash and pat dry. Before putting anything on, how does it feel?</div>
+        <div class="step-hint">If your face wash is a bar soap, tightness may come from the soap.</div>
         <div class="opts">
-          <div class="opt"><input type="radio" name="after_wash" id="aw1" value="tight"><label for="aw1"><span class="dot"></span>Tight, rough or uncomfortable</label></div>
-          <div class="opt"><input type="radio" name="after_wash" id="aw2" value="normal"><label for="aw2"><span class="dot"></span>Normal and comfortable</label></div>
-          <div class="opt"><input type="radio" name="after_wash" id="aw3" value="oily"><label for="aw3"><span class="dot"></span>Already feels oily or greasy</label></div>
+          <div class="opt"><input type="radio" name="after_wash" id="aw1" value="tight"><label for="aw1"><span class="dot"></span>Tight or rough (<em>tan tan lage</em>)</label></div>
+          <div class="opt"><input type="radio" name="after_wash" id="aw2" value="normal"><label for="aw2"><span class="dot"></span>Comfortable</label></div>
+          <div class="opt"><input type="radio" name="after_wash" id="aw3" value="oily"><label for="aw3"><span class="dot"></span>Already oily</label></div>
         </div>
       </div>
 
       <!-- ═══ STEP 2 — After Hours ═══ -->
       <div class="step" data-step="2" data-required="radio" data-name="after_hours">
         <div class="step-tag">Step 2 — Skin Behavior</div>
-        <div class="step-q">How does your face look 2–3 hours later?</div>
-        <div class="step-hint">Still no products. Observe your skin's natural, uninfluenced behavior.</div>
+        <div class="step-q">Around midday on a normal day, press a tissue on your forehead, nose and cheeks. What do you see?</div>
+        <div class="step-hint">Sweat dries clear. Oil leaves a see-through greasy spot. Answer for a normal day, not right after the gym or a long time in the sun.</div>
         <div class="opts">
-          <div class="opt"><input type="radio" name="after_hours" id="ah1" value="dry"><label for="ah1"><span class="dot"></span>Dry or tight all over</label></div>
-          <div class="opt"><input type="radio" name="after_hours" id="ah2" value="normal"><label for="ah2"><span class="dot"></span>Still feels comfortable — no change</label></div>
-          <div class="opt"><input type="radio" name="after_hours" id="ah3" value="oily_tzone"><label for="ah3"><span class="dot"></span>Shiny only on forehead and nose (T-zone)</label></div>
-          <div class="opt"><input type="radio" name="after_hours" id="ah4" value="very_oily"><label for="ah4"><span class="dot"></span>Shiny or oily all over the face</label></div>
+          <div class="opt"><input type="radio" name="after_hours" id="ah1" value="dry"><label for="ah1"><span class="dot"></span>Nothing, and skin feels tight or dry</label></div>
+          <div class="opt"><input type="radio" name="after_hours" id="ah2" value="normal"><label for="ah2"><span class="dot"></span>Little or no oil anywhere</label></div>
+          <div class="opt"><input type="radio" name="after_hours" id="ah3" value="oily_tzone"><label for="ah3"><span class="dot"></span>Oil on forehead and nose only</label></div>
+          <div class="opt"><input type="radio" name="after_hours" id="ah4" value="very_oily"><label for="ah4"><span class="dot"></span>Oil on forehead, nose <strong>and</strong> cheeks (<em>mukh telte</em>)</label></div>
         </div>
       </div>
 
@@ -208,20 +208,20 @@ body::before{
         <div class="step-tag">Step 3 — Texture Signals</div>
         <div class="step-q">Two quick texture questions</div>
         <div class="step-hint">These fine-tune your skin type accuracy — especially for the dehydration and oil detection.</div>
-        <div class="sub-label">Pore visibility on your nose and cheeks</div>
+        <div class="sub-label">Pore visibility on your nose and cheeks <span style="font-weight:400">(look in a mirror in daylight: tiny dots, not blackheads)</span></div>
         <div class="opts">
           <div class="opt"><input type="radio" name="pores" id="p1" value="not_visible"><label for="p1"><span class="dot"></span>Not really visible</label></div>
           <div class="opt"><input type="radio" name="pores" id="p2" value="visible"><label for="p2"><span class="dot"></span>Somewhat visible, especially on nose</label></div>
           <div class="opt"><input type="radio" name="pores" id="p3" value="very_visible"><label for="p3"><span class="dot"></span>Very visible on cheeks and nose</label></div>
         </div>
-        <div class="sub-label">Flaky or dry patches</div>
+        <div class="sub-label">Do you get dry, flaky patches?</div>
         <div class="opts">
           <!-- FIX: added "winter only" option to separate seasonal from chronic flaking -->
           <!-- In logic.py, flaky is ignored when oil >= 3, but better question = better data -->
-          <div class="opt"><input type="radio" name="flaky" id="f1" value="no"><label for="f1"><span class="dot"></span>No, never</label></div>
-          <div class="opt"><input type="radio" name="flaky" id="f2" value="seasonal"><label for="f2"><span class="dot"></span>Only in winter or cold/AC weather — not normally</label></div>
-          <div class="opt"><input type="radio" name="flaky" id="f3" value="sometimes"><label for="f3"><span class="dot"></span>Sometimes throughout the year</label></div>
-          <div class="opt"><input type="radio" name="flaky" id="f4" value="yes_often"><label for="f4"><span class="dot"></span>Yes, often — around nose, mouth or cheeks year-round</label></div>
+          <div class="opt"><input type="radio" name="flaky" id="f1" value="no"><label for="f1"><span class="dot"></span>Never</label></div>
+          <div class="opt"><input type="radio" name="flaky" id="f2" value="seasonal"><label for="f2"><span class="dot"></span>Only in AC or in the cooler months</label></div>
+          <div class="opt"><input type="radio" name="flaky" id="f3" value="sometimes"><label for="f3"><span class="dot"></span>Sometimes through the year</label></div>
+          <div class="opt"><input type="radio" name="flaky" id="f4" value="yes_often"><label for="f4"><span class="dot"></span>Often (<em>shukno</em>, peeling)</label></div>
         </div>
       </div>
 
@@ -231,16 +231,16 @@ body::before{
         <div class="step-q">What are your biggest skin worries right now?</div>
         <div class="step-hint">Pick up to 3. Or select "My skin is fine" if you have no specific concerns.</div>
         <div class="grid-2" id="concernGrid">
-          <div class="opt"><input type="checkbox" name="concerns" id="c1" value="acne"><label for="c1"><span class="dot"></span>Pimples / Acne</label></div>
-          <div class="opt"><input type="checkbox" name="concerns" id="c2" value="pigmentation"><label for="c2"><span class="dot"></span>Dark spots / Uneven tone</label></div>
-          <div class="opt"><input type="checkbox" name="concerns" id="c3" value="dullness"><label for="c3"><span class="dot"></span>Dull / Tired skin</label></div>
-          <div class="opt"><input type="checkbox" name="concerns" id="c4" value="dryness"><label for="c4"><span class="dot"></span>Dry patches / Peeling</label></div>
-          <div class="opt"><input type="checkbox" name="concerns" id="c5" value="excess_oil"><label for="c5"><span class="dot"></span>Too oily / Greasy</label></div>
-          <div class="opt"><input type="checkbox" name="concerns" id="c6" value="sensitivity"><label for="c6"><span class="dot"></span>Redness / Irritation</label></div>
+          <div class="opt"><input type="checkbox" name="concerns" id="c1" value="acne"><label for="c1"><span class="dot"></span>Pimples (<em>brono</em>)</label></div>
+          <div class="opt"><input type="checkbox" name="concerns" id="c2" value="pigmentation"><label for="c2"><span class="dot"></span>Dark spots or marks left by pimples (<em>dag</em>)</label></div>
+          <div class="opt"><input type="checkbox" name="concerns" id="c3" value="dullness"><label for="c3"><span class="dot"></span>Dull or tired (<em>nistej</em>)</label></div>
+          <div class="opt"><input type="checkbox" name="concerns" id="c4" value="dryness"><label for="c4"><span class="dot"></span>Dry or peeling (<em>shukno</em>)</label></div>
+          <div class="opt"><input type="checkbox" name="concerns" id="c5" value="excess_oil"><label for="c5"><span class="dot"></span>Too oily (<em>telte</em>)</label></div>
+          <div class="opt"><input type="checkbox" name="concerns" id="c6" value="sensitivity"><label for="c6"><span class="dot"></span>Redness or irritation</label></div>
           <div class="opt"><input type="checkbox" name="concerns" id="c7" value="dark_circles"><label for="c7"><span class="dot"></span>Dark circles</label></div>
-          <div class="opt"><input type="checkbox" name="concerns" id="c8" value="comedones"><label for="c8"><span class="dot"></span>Blackheads / Whiteheads</label></div>
+          <div class="opt"><input type="checkbox" name="concerns" id="c8" value="comedones"><label for="c8"><span class="dot"></span>Blackheads or whiteheads</label></div>
           <!-- Aging only shown for 28+ — injected by JS after age step -->
-          <div class="opt" id="aging-opt" style="display:none"><input type="checkbox" name="concerns" id="c9" value="aging"><label for="c9"><span class="dot"></span>Fine lines / Aging signs</label></div>
+          <div class="opt" id="aging-opt" style="display:none"><input type="checkbox" name="concerns" id="c9" value="aging"><label for="c9"><span class="dot"></span>Fine lines (28+)</label></div>
         </div>
         <!-- None option — full width, visually separated -->
         <div style="margin-top:12px">
@@ -259,7 +259,7 @@ body::before{
       <div class="step" data-step="5" data-required="none">
         <div class="step-tag">Step 5 — Your Skin in Your Words <span class="optional">Optional</span></div>
         <div class="step-q">Describe your skin the way you'd tell a friend</div>
-        <div class="step-hint">Any problems, history, or things you've noticed that the questions didn't cover. The more detail you give, the more the engine can cross-check and catch what you might have missed.</div>
+        <div class="step-hint">Mention any medicines or creams a doctor gave you. Any problems, history, or things you've noticed that the questions didn't cover. The more detail you give, the more the engine can cross-check and catch what you might have missed.</div>
         <div class="plain-wrap">
           <textarea name="plain_text_input" id="plainText" placeholder="Example: my skin gets really oily by lunch but feels tight after washing. I get pimples around my chin every month. I have dark marks from old pimples that won't fade. My under-eyes always look dark even after sleep..."></textarea>
         </div>
@@ -273,13 +273,13 @@ body::before{
       <!-- ═══ STEP 6 — Sensitivity ═══ -->
       <div class="step" data-step="6" data-required="radio" data-name="reaction">
         <div class="step-tag">Step 6 — Sensitivity</div>
-        <div class="step-q">How does your skin react to new products?</div>
-        <div class="step-hint">Think about the last time you tried a new cleanser, moisturizer or serum.</div>
+        <div class="step-q">When you use a new product, or after sweat or sun, does your face sting, burn or itch?</div>
+        <div class="step-hint">Think about how your skin feels, not about breakouts.</div>
         <div class="opts">
-          <div class="opt"><input type="radio" name="reaction" id="r1" value="fine"><label for="r1"><span class="dot"></span>Usually fine — I can try most things</label></div>
-          <div class="opt"><input type="radio" name="reaction" id="r2" value="slight"><label for="r2"><span class="dot"></span>Sometimes gets slightly red or itchy</label></div>
-          <div class="opt"><input type="radio" name="reaction" id="r3" value="redness"><label for="r3"><span class="dot"></span>Often reacts — redness, bumps or breakouts</label></div>
-          <div class="opt"><input type="radio" name="reaction" id="r4" value="burning"><label for="r4"><span class="dot"></span>Very reactive — burns, stings or flares up easily</label></div>
+          <div class="opt"><input type="radio" name="reaction" id="r1" value="fine"><label for="r1"><span class="dot"></span>Rarely or never</label></div>
+          <div class="opt"><input type="radio" name="reaction" id="r2" value="slight"><label for="r2"><span class="dot"></span>Sometimes, mildly</label></div>
+          <div class="opt"><input type="radio" name="reaction" id="r3" value="redness"><label for="r3"><span class="dot"></span>Often, with redness</label></div>
+          <div class="opt"><input type="radio" name="reaction" id="r4" value="burning"><label for="r4"><span class="dot"></span>Very easily; many products burn (<em>jala kore</em>)</label></div>
         </div>
       </div>
 
@@ -291,8 +291,9 @@ body::before{
         <div class="opts">
           <div class="opt"><input type="radio" name="age_group" id="ag1" value="teen"><label for="ag1"><span class="dot"></span>Under 20</label></div>
           <div class="opt"><input type="radio" name="age_group" id="ag2" value="adult_20_27"><label for="ag2"><span class="dot"></span>20–27</label></div>
-          <div class="opt"><input type="radio" name="age_group" id="ag3" value="adult_28_35"><label for="ag3"><span class="dot"></span>28–35</label></div>
+          <div class="opt"><input type="radio" name="age_group" id="ag3" value="adult_28_35"><label for="ag3"><span class="dot"></span>28–34</label></div>
           <div class="opt"><input type="radio" name="age_group" id="ag4" value="adult_35_plus"><label for="ag4"><span class="dot"></span>35 or older</label></div>
+          <div class="opt"><input type="radio" name="age_group" id="ag5" value="unknown"><label for="ag5"><span class="dot"></span>Prefer not to say</label></div>
         </div>
       </div>
 
@@ -309,23 +310,23 @@ body::before{
         </div>
       </div>
 
-      <!-- ═══ STEP 9 — Sleep ═══ -->
-      <div class="step" data-step="9" data-required="radio" data-name="sleep">
-        <div class="step-tag">Step 9 — Recovery</div>
-        <div class="step-q">How many hours do you sleep on average?</div>
-        <div class="step-hint">Sleep affects dullness, dark circles, and skin repair. It is a real and measurable signal — not a filler question.</div>
+      <!-- ═══ STEP 9 — Dark-mark tendency (SA-3, RS-11 Q6; replaces sleep) ═══ -->
+      <div class="step" data-step="9" data-required="none">
+        <div class="step-tag">Step 9 — Dark Marks <span class="optional">Optional</span></div>
+        <div class="step-q">When a pimple, insect bite or scratch heals, what is usually left?</div>
+        <div class="step-hint"><em>Dag thake?</em> This tells us how careful to be with strong actives.</div>
         <div class="opts">
-          <div class="opt"><input type="radio" name="sleep" id="s1" value="<5"><label for="s1"><span class="dot"></span>Less than 5 hours</label></div>
-          <div class="opt"><input type="radio" name="sleep" id="s2" value="5-6"><label for="s2"><span class="dot"></span>5–6 hours</label></div>
-          <div class="opt"><input type="radio" name="sleep" id="s3" value="6-7"><label for="s3"><span class="dot"></span>6–7 hours</label></div>
-          <div class="opt"><input type="radio" name="sleep" id="s4" value="7-8"><label for="s4"><span class="dot"></span>7–8 hours or more</label></div>
+          <div class="opt"><input type="radio" name="mark_tendency" id="mt1" value="none"><label for="mt1"><span class="dot"></span>No mark</label></div>
+          <div class="opt"><input type="radio" name="mark_tendency" id="mt2" value="fades"><label for="mt2"><span class="dot"></span>A light mark that fades within a few weeks</label></div>
+          <div class="opt"><input type="radio" name="mark_tendency" id="mt3" value="lingers"><label for="mt3"><span class="dot"></span>A dark brown or black mark that stays for months (<em>kalo dag</em>)</label></div>
+          <div class="opt"><input type="radio" name="mark_tendency" id="mt4" value="unsure"><label for="mt4"><span class="dot"></span>Not sure</label></div>
         </div>
       </div>
 
       <!-- ═══ STEP 10 — Sun Exposure ═══ -->
       <div class="step" data-step="10" data-required="radio" data-name="sun_exposure">
         <div class="step-tag">Step 10 — Sun Exposure</div>
-        <div class="step-q">How much direct sun do you get daily?</div>
+        <div class="step-q">How long are you outside in daylight on a normal day? Commuting by rickshaw, bus or on foot counts.</div>
         <div class="step-hint">Bangladesh's UV Index reaches 9–11 from March to October. Your answer changes the SPF recommendation and affects pigmentation and dullness treatment.</div>
         <div class="opts">
           <div class="opt"><input type="radio" name="sun_exposure" id="sun1" value="low_sun"><label for="sun1"><span class="dot"></span>Mostly indoors — office or home</label></div>
@@ -358,10 +359,10 @@ body::before{
       <div class="step" data-step="12" data-required="none">
         <div class="step-tag">Step 12 — Pregnancy <span class="optional">Optional</span></div>
         <div class="step-q">Are you pregnant or breastfeeding?</div>
-        <div class="step-hint">Some actives aren't recommended during pregnancy or breastfeeding. If you say yes, we'll leave them out and use safe alternatives.</div>
+        <div class="step-hint">This only changes which ingredients we suggest. If you say yes, we leave out actives that aren't recommended during pregnancy or breastfeeding.</div>
         <div class="opts">
           <div class="opt"><input type="radio" name="pregnancy" id="pg1" value="yes"><label for="pg1"><span class="dot"></span>Yes</label></div>
-          <div class="opt"><input type="radio" name="pregnancy" id="pg2" value="no"><label for="pg2"><span class="dot"></span>No</label></div>
+          <div class="opt"><input type="radio" name="pregnancy" id="pg2" value="no"><label for="pg2"><span class="dot"></span>No or not applicable</label></div>
           <div class="opt"><input type="radio" name="pregnancy" id="pg3" value="prefer_not"><label for="pg3"><span class="dot"></span>Prefer not to say</label></div>
         </div>
       </div>
@@ -385,7 +386,7 @@ const steps = document.querySelectorAll('.step');
 const stepMeta = [
   {label:'After wash'},   {label:'After hours'},  {label:'Texture'},
   {label:'Concerns'},     {label:'Your words'},   {label:'Sensitivity'},
-  {label:'Age group'},    {label:'Routine'},       {label:'Sleep'},
+  {label:'Age group'},    {label:'Routine'},       {label:'Dark marks'},
   {label:'Sun exposure'}, {label:'Your goals'},   {label:'Pregnancy'},
 ];
 
@@ -428,6 +429,8 @@ function next(){
     const ag = document.querySelector('input[name="age_group"]:checked');
     const showAging = ag && ['adult_28_35','adult_35_plus'].includes(ag.value);
     document.getElementById('aging-opt').style.display = showAging ? '' : 'none';
+    // A hidden "aging" box must not stay ticked (e.g. after changing the age to "Prefer not to say").
+    if(!showAging) document.getElementById('c9').checked = false;
   }
 
   steps[cur].classList.remove('active');

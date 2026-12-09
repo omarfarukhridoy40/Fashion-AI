@@ -151,6 +151,33 @@ def _check_pregnancy_safe(result, expected):
     return (not found) == expected, f"expected pregnancy_safe={expected!r} | unsafe keys {found}"
 
 
+def _check_confidence_penalty(result, expected):
+    """SA-3: sleep left recommended_fields, so a missing sleep answer costs nothing."""
+    actual = result.get("confidence_penalty")
+    return actual == expected, f"expected confidence_penalty={expected!r} | actual {actual!r}"
+
+
+def _check_mark_tendency(result, expected):
+    """SA-3 (RS-11 Q6): the normalized dark-mark tendency."""
+    actual = result.get("mark_tendency")
+    return actual == expected, f"expected mark_tendency={expected!r} | actual {actual!r}"
+
+
+def _notes(result):
+    return result.get("recommendation", {}).get("notes", [])
+
+
+def _check_notes_include(result, expected):
+    """Each expected substring appears in some recommendation note."""
+    missing = [e for e in expected if not any(e in note for note in _notes(result))]
+    return not missing, f"expected notes to mention {expected} | MISSING {missing} | notes {_notes(result)}"
+
+
+def _check_notes_exclude(result, expected):
+    found = [e for e in expected if any(e in note for note in _notes(result))]
+    return not found, f"expected notes not to mention {expected} | FOUND {found}"
+
+
 def _check_conflict_detected(result, expected):
     if result.get("error"):
         return False, f"engine returned error: {result.get('message', '')}"
@@ -332,6 +359,10 @@ CHECKERS = {
     "red_flag_families":             _check_red_flag_families,
     "basics_only":                   _check_basics_only,
     "pregnancy_safe":                _check_pregnancy_safe,
+    "confidence_penalty":            _check_confidence_penalty,
+    "mark_tendency":                 _check_mark_tendency,
+    "notes_include":                 _check_notes_include,
+    "notes_exclude":                 _check_notes_exclude,
     "conflict_detected":             _check_conflict_detected,
     "show_confidence_warning":       _check_show_confidence_warning,
     "primary_concern":               _check_primary_concern,

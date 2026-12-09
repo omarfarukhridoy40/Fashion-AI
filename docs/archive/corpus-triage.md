@@ -117,3 +117,5 @@ The fuzz cases (F-*) were generated as "random valid combination — breadth cov
   - **C-004**: `Combination` → `Normal`. Its own intent line is "Normal skin — no concerns selected".
   - **C-014**: `Combination` → `Normal`. The old intent described the floor that D-4 replaces for this exact input.
   - **F-130**: `Combination` → `Normal`. Same four balanced answers. Its top_concerns are unchanged.
+- **SA-3 (RS-11).** `sleep` left the questionnaire and `recommended_fields`, so a missing sleep answer no longer costs 5 confidence points. RS-11 §5 says otherwise every new user would take that penalty.
+  - **C-072**: `show_confidence_warning` `True` → `False`, and `confidence_penalty` is now pinned at 10. Its three missing optionals were pores, experience and sleep. Only pores and experience still count (2 × 5 = 10), which is below the warning threshold of 15. The case still exercises the penalty path; S1-047 covers "sleep absent → 0".

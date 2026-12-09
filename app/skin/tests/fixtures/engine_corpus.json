@@ -1783,7 +1783,8 @@
     },
     "expected": {
       "error": false,
-      "show_confidence_warning": true
+      "show_confidence_warning": false,
+      "confidence_penalty": 10
     },
     "notes": "Missing: pores, sleep, experience → 3×5=15 >= 15 → warning shown"
   },
@@ -7011,5 +7012,357 @@
       "pregnancy_safe": false
     },
     "notes": "D-3: only yes filters."
+  },
+  {
+    "id": "S1-036",
+    "category": "Q. DARK-MARK TENDENCY (SA-3)",
+    "intent": "lingers + oily acne -> dark-mark note",
+    "input": {
+      "after_wash": "oily",
+      "after_hours": "very_oily",
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "experience": "advanced",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "acne"
+      ],
+      "mark_tendency": "lingers"
+    },
+    "expected": {
+      "error": false,
+      "mark_tendency": "lingers",
+      "notes_include": [
+        "dark marks tend to stay for months"
+      ]
+    },
+    "notes": "RS-11 Q6; SA-3 (owner decision Q6, 9 Dec 2026)."
+  },
+  {
+    "id": "S1-037",
+    "category": "Q. DARK-MARK TENDENCY (SA-3)",
+    "intent": "lingers + pigmentation selected -> note, pigmentation in top 3",
+    "input": {
+      "after_wash": "oily",
+      "after_hours": "very_oily",
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "experience": "advanced",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "pigmentation"
+      ],
+      "mark_tendency": "lingers"
+    },
+    "expected": {
+      "error": false,
+      "notes_include": [
+        "dark marks tend to stay for months"
+      ],
+      "top_concerns_include": [
+        "pigmentation"
+      ]
+    },
+    "notes": "RS-11 Q6; SA-3 (owner decision Q6, 9 Dec 2026)."
+  },
+  {
+    "id": "S1-038",
+    "category": "Q. DARK-MARK TENDENCY (SA-3)",
+    "intent": "lingers + sensitive (redness) -> note still shown",
+    "input": {
+      "after_wash": "oily",
+      "after_hours": "very_oily",
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "redness",
+      "age_group": "adult_20_27",
+      "experience": "advanced",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "sensitivity"
+      ],
+      "mark_tendency": "lingers"
+    },
+    "expected": {
+      "error": false,
+      "notes_include": [
+        "dark marks tend to stay for months"
+      ]
+    },
+    "notes": "RS-11 Q6; SA-3 (owner decision Q6, 9 Dec 2026)."
+  },
+  {
+    "id": "S1-039",
+    "category": "Q. DARK-MARK TENDENCY (SA-3)",
+    "intent": "lingers + balanced skin, nothing selected or detected -> note, no pigmentation boost",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "normal",
+      "pores": "not_visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "experience": "basic",
+      "sun_exposure": "low_sun",
+      "concerns": [
+        "none"
+      ],
+      "mark_tendency": "lingers"
+    },
+    "expected": {
+      "error": false,
+      "notes_include": [
+        "dark marks tend to stay for months"
+      ],
+      "top_concerns_exclude": [
+        "pigmentation"
+      ]
+    },
+    "notes": "RS-11 Q6; SA-3 (owner decision Q6, 9 Dec 2026)."
+  },
+  {
+    "id": "S1-040",
+    "category": "Q. DARK-MARK TENDENCY (SA-3)",
+    "intent": "fades + acne -> no note",
+    "input": {
+      "after_wash": "oily",
+      "after_hours": "very_oily",
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "experience": "advanced",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "acne"
+      ],
+      "mark_tendency": "fades"
+    },
+    "expected": {
+      "error": false,
+      "mark_tendency": "fades",
+      "notes_exclude": [
+        "dark marks tend to stay for months"
+      ]
+    },
+    "notes": "RS-11 Q6; SA-3 (owner decision Q6, 9 Dec 2026)."
+  },
+  {
+    "id": "S1-041",
+    "category": "Q. DARK-MARK TENDENCY (SA-3)",
+    "intent": "none + pigmentation -> no note",
+    "input": {
+      "after_wash": "oily",
+      "after_hours": "very_oily",
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "experience": "advanced",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "pigmentation"
+      ],
+      "mark_tendency": "none"
+    },
+    "expected": {
+      "error": false,
+      "notes_exclude": [
+        "dark marks tend to stay for months"
+      ]
+    },
+    "notes": "RS-11 Q6; SA-3 (owner decision Q6, 9 Dec 2026)."
+  },
+  {
+    "id": "S1-042",
+    "category": "Q. DARK-MARK TENDENCY (SA-3)",
+    "intent": "unsure (and unanswered) act as fades",
+    "input": {
+      "after_wash": "oily",
+      "after_hours": "very_oily",
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "experience": "advanced",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "acne"
+      ],
+      "mark_tendency": "unsure"
+    },
+    "expected": {
+      "error": false,
+      "mark_tendency": "unsure",
+      "notes_exclude": [
+        "dark marks tend to stay for months"
+      ]
+    },
+    "notes": "RS-11 Q6; SA-3 (owner decision Q6, 9 Dec 2026)."
+  },
+  {
+    "id": "S1-043",
+    "category": "Q. DARK-MARK TENDENCY (SA-3)",
+    "intent": "lingers + phased mode -> note in the phased plan",
+    "input": {
+      "after_wash": "oily",
+      "after_hours": "very_oily",
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "burning",
+      "age_group": "adult_20_27",
+      "experience": "advanced",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "acne"
+      ],
+      "mark_tendency": "lingers"
+    },
+    "expected": {
+      "error": false,
+      "recommendation_mode": "phased",
+      "notes_include": [
+        "dark marks tend to stay for months"
+      ]
+    },
+    "notes": "RS-11 Q6; SA-3 (owner decision Q6, 9 Dec 2026)."
+  },
+  {
+    "id": "S1-044",
+    "category": "Q. DARK-MARK TENDENCY (SA-3)",
+    "intent": "an invalid mark_tendency value becomes unsure",
+    "input": {
+      "after_wash": "oily",
+      "after_hours": "very_oily",
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "experience": "advanced",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "acne"
+      ],
+      "mark_tendency": "maybe"
+    },
+    "expected": {
+      "error": false,
+      "mark_tendency": "unsure"
+    },
+    "notes": "RS-11 Q6; SA-3 (owner decision Q6, 9 Dec 2026)."
+  },
+  {
+    "id": "S1-045",
+    "category": "G. SENSITIVITY",
+    "intent": "SA-3 (RS-11 Q5): acne-prone, reaction=fine -> not Sensitized",
+    "input": {
+      "after_wash": "oily",
+      "after_hours": "very_oily",
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "experience": "advanced",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "acne",
+        "comedones"
+      ]
+    },
+    "expected": {
+      "error": false,
+      "skin_states_exclude": [
+        "Sensitized",
+        "Compromised Barrier"
+      ]
+    },
+    "notes": "Breakouts are no longer part of the reaction question."
+  },
+  {
+    "id": "S1-046",
+    "category": "G. SENSITIVITY",
+    "intent": "SA-3 (RS-11 Q5): acne-prone, reaction=slight -> not Sensitized",
+    "input": {
+      "after_wash": "oily",
+      "after_hours": "very_oily",
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "slight",
+      "age_group": "adult_20_27",
+      "experience": "advanced",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "acne"
+      ]
+    },
+    "expected": {
+      "error": false,
+      "skin_states_exclude": [
+        "Sensitized",
+        "Compromised Barrier"
+      ]
+    },
+    "notes": "Mild stinging alone isn't a sensitized state."
+  },
+  {
+    "id": "S1-047",
+    "category": "F. SKIPPED / INCOMPLETE",
+    "intent": "SA-3: sleep absent (dropped from the quiz) -> no confidence penalty",
+    "input": {
+      "after_wash": "oily",
+      "after_hours": "very_oily",
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "experience": "advanced",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "acne"
+      ]
+    },
+    "expected": {
+      "error": false,
+      "confidence_penalty": 0,
+      "show_confidence_warning": false
+    },
+    "notes": "RS-11: sleep left recommended_fields."
+  },
+  {
+    "id": "S1-048",
+    "category": "Q. DARK-MARK TENDENCY (SA-3)",
+    "intent": "lingers + aging (35+) + advanced, oily acne -> low-strength BHA, retinol kept off BHA nights",
+    "input": {
+      "after_wash": "oily",
+      "after_hours": "very_oily",
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_35_plus",
+      "experience": "advanced",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "acne",
+        "aging"
+      ],
+      "mark_tendency": "lingers"
+    },
+    "expected": {
+      "error": false,
+      "notes_include": [
+        "dark marks tend to stay for months"
+      ],
+      "same_night_exclude": [
+        [
+          "salicylic_acid",
+          "retinol"
+        ]
+      ]
+    },
+    "notes": "Healthcare review of SA-3: pin BHA/retinol de-stacking for PIH-prone users."
   }
 ]

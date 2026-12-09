@@ -253,6 +253,10 @@ Each missing recommended field adds 5 to `confidence_penalty`. A penalty of 15 o
 ### 7.2 Pipeline
 
 0. Validate and normalise input (`_normalize_input`: scalars for single-value fields, lists for `concerns` and `skin_goals`).
+   SA-3 (RS-11 questionnaire):
+   - Recommended fields are pores, flaky, reaction, experience and age_group. `sleep` left the quiz and costs no confidence; it is still scored when present on legacy rows, and "" counts as adequate for dullness causes.
+   - Optional `mark_tendency` (none / fades / lingers / unsure; anything else becomes unsure).
+   - Optional `pregnancy` (E-3).
 1. Plain-text keyword extraction (E-13): whole words, plurals folded, longest phrase first. Phrases never cross a clause break, and "old" right after an age is not "old acne". The `pitted_scars` keywords add a dermatologist note and score nothing.
 2. Skin type from oil and dry scores, plus 4 overrides:
    - tight + oily later → Oily
@@ -270,6 +274,7 @@ Each missing recommended field adds 5 to `confidence_penalty`. A penalty of 15 o
    - plain text (max +4 per concern)
    - age
    - the barrier-damage-acne rule
+   - dark-mark tendency (SA-3): "lingers" adds +1 to pigmentation only if acne or pigmentation is selected or scores at least 2. It also starts the BHA toner at 0.5–1% and adds a sunscreen note.
 5. `validate_concerns` down-weights selections the behaviour contradicts, and applies the server-side aging age-gate. That gate is an allowlist: 28–35 and 35+ only. A skipped or invalid age becomes `unknown` (E-8).
 6. Top 3 concerns, keeping only those scoring 2 or more (E-7):
    - Higher score wins.
