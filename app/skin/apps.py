@@ -1,21 +1,34 @@
 from django.apps import AppConfig
 
 # ARC-1: the models db_access caches. Any save or delete of one of them makes
-# every cached content entry stale, in every worker.
+# every cached content entry stale, in every worker. queryset.update() and
+# bulk_create() send no signals: code that uses them on these models must call
+# db_access.clear_all_caches() (content_sync and load_initial_data do).
 CONTENT_MODELS = (
     "Ingredient", "ConcernTimeline", "ConflictPair", "AvoidIngredient", "PlainTextKeyword", "NextGoal",
     "FaceMask", "FaceMaskIngredient", "FaceMaskStep", "SkinGoal", "SkinGoalIngredient", "Product",
 )
 
 
-def _content_changed(sender, **kwargs):
-    from django.db import transaction
+def _bump_after_commit():
+    from .content_cache import bump_content_version
+    bump_content_version()
+
+
+def _content_changed(sender, using=None, **kwargs):
+    """
+    Bump the content version now (so this transaction's own later reads see the
+    change) and once more after the commit, so no worker re-caches the rows as
+    they were before the change. The after-commit bump is queued once per
+    transaction, not once per row (a mask saved with ten inline steps).
+    """
+    from django.db import connections, transaction
 
     from .content_cache import bump_content_version
-    # Now, and again once the transaction commits, so no worker re-caches the
-    # rows as they were before the change.
     bump_content_version()
-    transaction.on_commit(bump_content_version)
+    connection = connections[using or "default"]
+    if connection.in_atomic_block and not any(func is _bump_after_commit for _, func, _ in connection.run_on_commit):
+        transaction.on_commit(_bump_after_commit, using=connection.alias)
 
 
 class SkinConfig(AppConfig):

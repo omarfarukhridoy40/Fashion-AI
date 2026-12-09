@@ -9,41 +9,88 @@ save or delete bumps one version number held in the shared cache, and every
 db_access key includes it: the next request in any worker misses the old entry
 and reads the database.
 
+The version is read once per request (ContentVersionMiddleware), not once per
+db_access getter, so an engine run costs one extra cache read, not nine.
+
 This module never imports models, so data migrations can use it.
 """
 
+import logging
 import time
+from contextvars import ContextVar
 
 from django.core.cache import cache
+from django.db import DatabaseError, transaction
+
+logger = logging.getLogger(__name__)
 
 CONTENT_VERSION_KEY = "content_version"
 
+# Per-request memo of the version: a dict while a request is running, else None.
+_request_memo = ContextVar("content_version_memo", default=None)
+
 
 def _fresh_version():
-    # A number larger than any earlier version, so a version that was evicted
-    # can't come back and match old cached entries.
+    # Milliseconds: larger than any earlier version, so a version that was
+    # evicted can't come back and match old cached entries.
     return int(time.time() * 1000)
 
 
 def content_version():
     """The current content version (created on first use, kept with no expiry)."""
+    memo = _request_memo.get()
+    if memo is not None and "version" in memo:
+        return memo["version"]
     version = cache.get(CONTENT_VERSION_KEY)
     if version is None:
         cache.add(CONTENT_VERSION_KEY, _fresh_version(), timeout=None)
         version = cache.get(CONTENT_VERSION_KEY)
-    return version if version is not None else _fresh_version()
+    if version is None:
+        version = _fresh_version()
+    if memo is not None:
+        memo["version"] = version
+    return version
 
 
 def bump_content_version():
-    """Make every cached content entry stale, in every worker. Returns the new version."""
+    """
+    Make every cached content entry stale, in every worker. Returns the new version.
+
+    The new value is max(old + 1, now in ms): always larger than before, and two
+    bumps a moment apart (before and after a commit) get different values even on
+    a cache whose incr is not atomic (the database cache). Never raises: a cache
+    error is logged (a missing cache table must not abort a data migration).
+    """
     try:
-        return cache.incr(CONTENT_VERSION_KEY)
-    except ValueError:  # not set yet, or evicted
-        version = _fresh_version()
-        cache.set(CONTENT_VERSION_KEY, version, timeout=None)
-        return version
+        # A savepoint: with the database cache, a failed query must not abort
+        # the caller's transaction (a data migration).
+        with transaction.atomic():
+            old = cache.get(CONTENT_VERSION_KEY) or 0
+            version = max(int(old) + 1, _fresh_version())
+            cache.set(CONTENT_VERSION_KEY, version, timeout=None)
+    except DatabaseError:
+        logger.exception("content version bump failed")
+        return None
+    memo = _request_memo.get()
+    if memo is not None:
+        memo["version"] = version
+    return version
 
 
 def versioned_key(name):
     """The cache key for one content table at the current version."""
     return f"content:{name}:v{content_version()}"
+
+
+class ContentVersionMiddleware:
+    """Read the content version at most once per request."""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        token = _request_memo.set({})
+        try:
+            return self.get_response(request)
+        finally:
+            _request_memo.reset(token)

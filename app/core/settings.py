@@ -121,6 +121,8 @@ INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    # ARC-1: the content version is read once per request.
+    'skin.content_cache.ContentVersionMiddleware',
     # OPS-0: WhiteNoise serves collected static files in production.
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
@@ -246,7 +248,10 @@ if _CACHE == 'redis':
         raise ImproperlyConfigured('DJANGO_CACHE=redis needs REDIS_URL.')
     CACHES = {'default': {'BACKEND': 'django.core.cache.backends.redis.RedisCache', 'LOCATION': REDIS_URL}}
 elif _CACHE == 'database':
-    CACHES = {'default': {'BACKEND': 'django.core.cache.backends.db.DatabaseCache', 'LOCATION': 'django_cache'}}
+    # MAX_ENTRIES well above the default 300, so culling (which ignores expiry)
+    # rarely drops the content version key and flushes all content at once.
+    CACHES = {'default': {'BACKEND': 'django.core.cache.backends.db.DatabaseCache', 'LOCATION': 'django_cache',
+                          'OPTIONS': {'MAX_ENTRIES': 10000}}}
 elif _CACHE == 'locmem':
     CACHES = {'default': {'BACKEND': 'django.core.cache.backends.locmem.LocMemCache', 'LOCATION': 'skin-advisor-cache'}}
 else:

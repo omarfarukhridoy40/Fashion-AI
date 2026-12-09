@@ -7,9 +7,12 @@ that version in its keys, so every worker reads new content on its next
 request and none can serve stale clinical content.
 """
 
+from unittest import mock
+
 from django.contrib.admin.sites import AdminSite
 from django.core.cache import cache
-from django.test import RequestFactory, SimpleTestCase
+from django.db import connection
+from django.test import RequestFactory, SimpleTestCase, TestCase, override_settings
 
 from core.tests import _settings_probe
 from skin import content_cache
@@ -77,3 +80,71 @@ class CacheSettingsTest(SimpleTestCase):
     def test_redis_location_comes_from_env(self):
         result = _settings_probe(dict(self.KEY, REDIS_URL="redis://example:6379/0"), "s.CACHES['default']['LOCATION']")
         self.assertEqual(result.stdout.strip(), "redis://example:6379/0")
+
+
+class ReviewFollowUpTest(SeededTestCase):
+    """ARC-1 django review: once-per-transaction bumps, the after-commit bump, one version read per request."""
+
+    def test_after_commit_bump_runs_once_per_transaction(self):
+        from skin.apps import _bump_after_commit
+        for row in PlainTextKeyword.objects.order_by("id")[:3]:
+            row.save()
+        queued = [func for _, func, _ in connection.run_on_commit if func is _bump_after_commit]
+        self.assertEqual(len(queued), 1)
+        before = content_cache.content_version()
+        queued[0]()
+        self.assertGreater(content_cache.content_version(), before)
+
+    def test_content_models_cover_what_db_access_reads(self):
+        from django.apps import apps as django_apps
+        from django.db import models as dj_models
+
+        from skin import db_access
+        from skin.apps import CONTENT_MODELS
+        read = {name for name, obj in vars(db_access).items() if isinstance(obj, type) and issubclass(obj, dj_models.Model)}
+        children = {model.__name__ for model in django_apps.get_app_config("skin").get_models()
+                    if any(isinstance(f, dj_models.ForeignKey) and f.related_model.__name__ in read for f in model._meta.fields)}
+        self.assertLessEqual(read | children, set(CONTENT_MODELS))
+
+    def test_version_is_read_once_per_request(self):
+        from skin.content_cache import ContentVersionMiddleware
+        calls = []
+
+        def view(request):
+            with mock.patch.object(content_cache.cache, "get", wraps=content_cache.cache.get) as spy:
+                get_ingredient_db()
+                get_plain_text_keywords()
+                calls.extend(c.args[0] for c in spy.call_args_list)
+            return None
+
+        ContentVersionMiddleware(view)(RequestFactory().get("/"))
+        self.assertEqual(calls.count(content_cache.CONTENT_VERSION_KEY), 1)
+
+    def test_throttles_use_the_shared_cache(self):
+        from skin.throttles import AnonymousSaveThrottle
+        self.assertIs(AnonymousSaveThrottle.cache, cache)  # Django's default cache: shared when ARC-1's backend is
+
+
+@override_settings(CACHES={"default": {"BACKEND": "django.core.cache.backends.db.DatabaseCache", "LOCATION": "arc1_test_cache"}})
+class DatabaseCacheTest(TestCase):
+    """The production fallback backend: bumps work on a missing key, and a missing table never raises."""
+
+    @classmethod
+    def setUpTestData(cls):
+        from django.core.management import call_command
+        call_command("createcachetable", verbosity=0)  # before seeding: the seed bumps the version
+        call_command("load_initial_data", verbosity=0)
+
+    def test_bump_and_read(self):
+        content_cache.cache.delete(content_cache.CONTENT_VERSION_KEY)
+        first = content_cache.bump_content_version()
+        self.assertEqual(content_cache.content_version(), first)
+        self.assertGreater(content_cache.bump_content_version(), first)
+        key = Ingredient.objects.order_by("id").values_list("key", flat=True).first()
+        self.assertIn(key, get_ingredient_db())
+
+    @override_settings(CACHES={"default": {"BACKEND": "django.core.cache.backends.db.DatabaseCache", "LOCATION": "no_such_table"}})
+    def test_missing_table_does_not_break_the_transaction(self):
+        with self.assertLogs("skin.content_cache", level="ERROR"):
+            self.assertIsNone(content_cache.bump_content_version())
+        self.assertTrue(Ingredient.objects.exists())  # the surrounding transaction still works
