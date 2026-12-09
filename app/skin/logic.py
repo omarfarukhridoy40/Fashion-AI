@@ -1297,8 +1297,14 @@ def get_recommendation(data, skin_type, skin_states, top_concerns, use_phased, d
 # Sprint 2 copy fix: the phased plan's first note gives the reason it is phased.
 # A barrier state (E-6, the primary trigger) is not a conflict between concerns.
 PHASED_REASON_NOTES = {
-    "barrier_state": "Your skin barrier needs repair first — actives on sensitive or irritated skin make things worse, not better.",
+    "barrier_state": "Your skin barrier needs repair first — actives on irritated skin make things worse, not better.",
     "concern_conflict": "Your skin has conflicting concerns — rushing actives will make things worse.",
+}
+# Used if a caller passes no reason: true for every phased plan.
+PHASED_NEUTRAL_NOTE = "Your plan starts gently and adds stronger ingredients one phase at a time."
+PHASED_HERO_NOTES = {
+    "barrier_state": "Niacinamide and Azelaic Acid come in later phases, once your skin has calmed down.",
+    "concern_conflict": "Niacinamide and Azelaic Acid are your hero ingredients — they treat multiple concerns at the intersection.",
 }
 
 
@@ -1453,8 +1459,8 @@ def _build_phased_routine(top_concerns, has_sensitivity, has_dehydration, phased
     ]
 
     base_notes = [
-        PHASED_REASON_NOTES.get(phased_reason, PHASED_REASON_NOTES["concern_conflict"]),
-        "Niacinamide and Azelaic Acid are your hero ingredients — they treat multiple concerns at the intersection.",
+        PHASED_REASON_NOTES.get(phased_reason, PHASED_NEUTRAL_NOTE),
+        PHASED_HERO_NOTES.get(phased_reason, PHASED_HERO_NOTES["barrier_state"]),
         "Do not skip phases. Stability first, treatment second.",
     ]
 
