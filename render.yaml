@@ -40,6 +40,7 @@ services:
       - key: DJANGO_DEBUG
         value: "0"
       # OPS-1: staging serves the API docs at /api/v1/docs/; production doesn't.
+      # A production service copied from this block must set "production" here.
       - key: DJANGO_ENVIRONMENT
         value: staging
       - key: DJANGO_ALLOWED_HOSTS

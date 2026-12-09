@@ -9,7 +9,7 @@ from pathlib import Path
 from unittest import mock
 
 from django.db import connection
-from django.test import SimpleTestCase, TestCase
+from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 
 from core.env import env_bool, env_int, env_list
@@ -128,6 +128,42 @@ class Ops1SettingsTest(SimpleTestCase):
         self.assertEqual(self._probe({"DJANGO_DEBUG": "1"}, "(s.ENVIRONMENT, s.API_DOCS_ENABLED)"), "('development', True)")
         self.assertEqual(self._probe({"DJANGO_ENVIRONMENT": "staging", "DJANGO_API_DOCS": "0"}, "s.API_DOCS_ENABLED"), "False")
         self.assertNotEqual(_settings_probe(dict(self.KEY, DJANGO_ENVIRONMENT="prod"), "1").returncode, 0)
+        # Review M1: "development" copied into a DEBUG-off service doesn't serve the docs.
+        self.assertEqual(self._probe({"DJANGO_ENVIRONMENT": "development"}, "s.API_DOCS_ENABLED"), "False")
+
+    def test_hsts_seconds_blank_or_negative(self):
+        self.assertEqual(self._probe({"DJANGO_HSTS": "short", "DJANGO_SECURE_HSTS_SECONDS": ""}, "s.SECURE_HSTS_SECONDS"), "3600")
+        self.assertNotEqual(_settings_probe(dict(self.KEY, DJANGO_SECURE_HSTS_SECONDS="-1"), "1").returncode, 0)
+
+    def test_docs_urls_are_404_when_docs_are_off(self):
+        code = ("import django, os; os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'core.settings'); django.setup(); "
+                "from django.urls import Resolver404, resolve\n"
+                "for path in ('/api/v1/docs/', '/api/v1/schema/'):\n"
+                "    try:\n        resolve(path); print('found')\n"
+                "    except Resolver404:\n        print('404')")
+        base = {k: v for k, v in os.environ.items() if not k.startswith("DJANGO_") and not k.startswith("RENDER")}
+        for env, expected in (({}, "404\n404"), ({"DJANGO_ENVIRONMENT": "staging"}, "found\nfound")):
+            with self.subTest(env=env):
+                result = subprocess.run([sys.executable, "-c", code], cwd=APP_DIR, env=dict(base, **self.KEY, **env),
+                                        capture_output=True, text=True)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(result.stdout.strip(), expected)
+
+
+@override_settings(SECURE_SSL_REDIRECT=True, SECURE_PROXY_SSL_HEADER=("HTTP_X_FORWARDED_PROTO", "https"))
+class SslRedirectBehaviourTest(TestCase):
+    """OPS-1 review M2: with the redirect on, /healthz still answers over HTTP and HTTPS via the proxy isn't redirected."""
+
+    def test_healthz_is_exempt(self):
+        self.assertEqual(self.client.get("/healthz").status_code, 200)
+
+    def test_plain_http_redirects(self):
+        response = self.client.get("/")
+        self.assertEqual(response.status_code, 301)
+        self.assertTrue(response["Location"].startswith("https://"))
+
+    def test_https_via_the_proxy_is_not_redirected(self):
+        self.assertNotEqual(self.client.get("/", HTTP_X_FORWARDED_PROTO="https").status_code, 301)
 
 
 class HealthzTest(TestCase):

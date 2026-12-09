@@ -83,6 +83,8 @@ _HSTS = os.environ.get('DJANGO_HSTS', 'off').strip().lower()
 if _HSTS not in HSTS_PRESETS:
     raise ImproperlyConfigured('DJANGO_HSTS must be off, short or full.')
 SECURE_HSTS_SECONDS = env_int('DJANGO_SECURE_HSTS_SECONDS', HSTS_PRESETS[_HSTS])
+if SECURE_HSTS_SECONDS < 0:
+    raise ImproperlyConfigured('DJANGO_SECURE_HSTS_SECONDS must be 0 or more.')
 SECURE_HSTS_INCLUDE_SUBDOMAINS = env_bool('DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS', False)
 SECURE_HSTS_PRELOAD = env_bool('DJANGO_SECURE_HSTS_PRELOAD', False)
 SECURE_CONTENT_TYPE_NOSNIFF = True
@@ -219,9 +221,10 @@ REST_FRAMEWORK = {
 FACE_AI_ENABLED = env_bool('FACE_AI_ENABLED', False)
 FACE_AI_CLIENT = os.environ.get('FACE_AI_CLIENT', '')
 
-# API-1 / OPS-1: the OpenAPI schema and Swagger page are served in development
-# and on staging, never in production by default (DJANGO_API_DOCS overrides).
-API_DOCS_ENABLED = env_bool('DJANGO_API_DOCS', ENVIRONMENT in ('development', 'staging'))
+# API-1 / OPS-1: the OpenAPI schema and Swagger page are served when DEBUG is on
+# and on staging, never in production by default. "development" without DEBUG
+# (a copied .env) doesn't count (OPS-1 review M1). DJANGO_API_DOCS overrides.
+API_DOCS_ENABLED = env_bool('DJANGO_API_DOCS', DEBUG or ENVIRONMENT == 'staging')
 
 SPECTACULAR_SETTINGS = {
     'TITLE': 'Fashion AI API',
