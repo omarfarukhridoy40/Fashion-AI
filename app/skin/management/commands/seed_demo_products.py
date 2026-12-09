@@ -44,7 +44,7 @@ class Command(BaseCommand):
             self.stdout.write(
                 self.style.WARNING(
                     "No active Ingredient rows found. Run the ingredient seed command first "
-                    "(e.g. `python manage.py initial_db_load`), then re-run this command."
+                    "(e.g. `python manage.py load_initial_data`), then re-run this command."
                 )
             )
             return
