@@ -6,7 +6,7 @@ floor (PREGNANCY_UNSAFE_FLOOR) is unioned with the DB set.
 """
 
 from skin.db_access import clear_all_caches
-from skin.logic import run_skin_engine
+from skin.logic import make_recommendation_pregnancy_safe, run_skin_engine
 from skin.models import Ingredient
 
 from .helpers import SeededTestCase, qd
@@ -55,7 +55,10 @@ class PregnancyFloorTest(SeededTestCase):
 
     def test_note_names_an_inactive_floor_row_readably(self):
         self._break(is_active=False)
-        notes = " ".join(run_skin_engine(qd(**dict(RETINOL, pregnancy="yes")))["recommendation"]["notes"])
+        # E-15: the engine shows the one-line awareness text; the removed-ingredient
+        # note is still available from make_recommendation_pregnancy_safe.
+        rec = make_recommendation_pregnancy_safe(run_skin_engine(qd(**RETINOL))["recommendation"])
+        notes = " ".join(rec["notes"])
         self.assertIn("Retinol", notes)
         self.assertNotIn("salicylic_acid", notes)
         self.assertNotIn("retinol,", notes)

@@ -151,6 +151,18 @@ def _check_pregnancy_safe(result, expected):
     return (not found) == expected, f"expected pregnancy_safe={expected!r} | unsafe keys {found}"
 
 
+def _check_pregnancy_filter(result, expected):
+    """E-15: the pregnancy filter is on (question "yes" or pregnancy words in the text)."""
+    actual = bool(result.get("pregnancy_filter"))
+    return actual == expected, f"expected pregnancy_filter={expected!r} | actual {actual!r}"
+
+
+def _check_pregnancy_awareness(result, expected):
+    """E-15: the one-line awareness text is shown."""
+    actual = bool(result.get("pregnancy_awareness"))
+    return actual == expected, f"expected pregnancy_awareness={expected!r} | actual {actual!r}"
+
+
 def _check_confidence_penalty(result, expected):
     """SA-3: sleep left recommended_fields, so a missing sleep answer costs nothing."""
     actual = result.get("confidence_penalty")
@@ -365,6 +377,8 @@ CHECKERS = {
     "red_flag_families":             _check_red_flag_families,
     "basics_only":                   _check_basics_only,
     "pregnancy_safe":                _check_pregnancy_safe,
+    "pregnancy_filter":              _check_pregnancy_filter,
+    "pregnancy_awareness":           _check_pregnancy_awareness,
     "confidence_penalty":            _check_confidence_penalty,
     "confidence_level":              _check_confidence_level,
     "mark_tendency":                 _check_mark_tendency,

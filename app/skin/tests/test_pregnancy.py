@@ -70,9 +70,10 @@ class PregnancyFilterTest(SeededTestCase):
         self.assertEqual(result["recommendation"]["mode"], "phased")
         self._assert_safe(result)
 
-    def test_yes_adds_a_note(self):
-        rec = _run_full_analysis(qd(**STANDARD, pregnancy="yes"))["recommendation"]
-        self.assertTrue(any("pregnan" in note.lower() for note in rec["notes"]))
+    def test_yes_shows_the_awareness_line(self):
+        # E-15 (decision 6): one awareness line replaces the "this plan leaves out ..." note.
+        result = _run_full_analysis(qd(**STANDARD, pregnancy="yes"))
+        self.assertIn("generally considered safe in pregnancy", result["pregnancy_awareness"])
 
     def test_no_and_prefer_not_do_not_filter(self):
         baseline = _run_full_analysis(qd(**STANDARD))["recommendation"]["ingredient_keys"]

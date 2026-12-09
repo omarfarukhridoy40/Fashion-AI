@@ -6760,7 +6760,7 @@
   {
     "id": "S1-027",
     "category": "O. RED FLAGS (E-2)",
-    "intent": "E-2 (D-2): 'pregnancy' red-flag family -> dermatologist banner, basics-only routine",
+    "intent": "E-15 (decision 6): pregnancy words are not a red flag -> full routine with the pregnancy filter on",
     "input": {
       "after_wash": "normal",
       "after_hours": "oily_tzone",
@@ -6779,13 +6779,13 @@
     },
     "expected": {
       "error": false,
-      "red_flag_families": [
-        "pregnancy"
-      ],
-      "basics_only": true,
+      "red_flag_families": [],
+      "basics_only": false,
+      "pregnancy_filter": true,
+      "pregnancy_safe": true,
       "recommendation_mode": "standard"
     },
-    "notes": "D-2 decided 9 Dec 2026. Actives (BHA cleanser, niacinamide) would otherwise be routed for acne+pigmentation."
+    "notes": "Was the E-2 'pregnancy' red-flag family. Re-triaged for E-15 (owner decision 6): treated as a normal user, unsafe ingredients swapped, one awareness line."
   },
   {
     "id": "S1-028",
@@ -7448,5 +7448,207 @@
       "confidence_level": "high"
     },
     "notes": "NOTE_OIL_WITH_DRY_SKIN: 100 - 15 = 85."
+  },
+  {
+    "id": "S2-001",
+    "category": "S. PREGNANCY IN FREE TEXT (E-15)",
+    "intent": "E-15: 'pregnant' in text, question skipped -> filter on, no red flag",
+    "input": {
+      "after_wash": "oily",
+      "after_hours": "very_oily",
+      "pores": "very_visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_35_plus",
+      "experience": "advanced",
+      "sun_exposure": "high_sun",
+      "concerns": [
+        "acne",
+        "pigmentation",
+        "aging"
+      ],
+      "plain_text_input": "I am pregnant and my skin is oily"
+    },
+    "expected": {
+      "error": false,
+      "red_flag_families": [],
+      "basics_only": false,
+      "pregnancy_filter": true,
+      "pregnancy_safe": true,
+      "pregnancy_awareness": true
+    },
+    "notes": "Owner decision 6, 9 Dec 2026."
+  },
+  {
+    "id": "S2-002",
+    "category": "S. PREGNANCY IN FREE TEXT (E-15)",
+    "intent": "E-15: text overrides a 'no' answer",
+    "input": {
+      "after_wash": "oily",
+      "after_hours": "very_oily",
+      "pores": "very_visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_35_plus",
+      "experience": "advanced",
+      "sun_exposure": "high_sun",
+      "concerns": [
+        "acne",
+        "pigmentation",
+        "aging"
+      ],
+      "pregnancy": "no",
+      "plain_text_input": "currently breastfeeding"
+    },
+    "expected": {
+      "error": false,
+      "red_flag_families": [],
+      "pregnancy_filter": true,
+      "pregnancy_safe": true
+    },
+    "notes": "Owner decision 6, 9 Dec 2026."
+  },
+  {
+    "id": "S2-003",
+    "category": "S. PREGNANCY IN FREE TEXT (E-15)",
+    "intent": "E-15: 'melasma pregnancy' -> filter on and melasma still scores pigmentation",
+    "input": {
+      "after_wash": "oily",
+      "after_hours": "very_oily",
+      "pores": "very_visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_35_plus",
+      "experience": "advanced",
+      "sun_exposure": "high_sun",
+      "concerns": [
+        "acne",
+        "pigmentation",
+        "aging"
+      ],
+      "plain_text_input": "melasma pregnancy"
+    },
+    "expected": {
+      "error": false,
+      "red_flag_families": [],
+      "pregnancy_filter": true,
+      "pregnancy_safe": true,
+      "plain_text_signals_detected": true
+    },
+    "notes": "Owner decision 6, 9 Dec 2026. The pigmentation score for 'melasma' is pinned in test_pregnancy_text.py."
+  },
+  {
+    "id": "S2-004",
+    "category": "S. PREGNANCY IN FREE TEXT (E-15)",
+    "intent": "E-15: pregnancy text in phased mode -> phased plan stays, filter on",
+    "input": {
+      "after_wash": "oily",
+      "after_hours": "very_oily",
+      "pores": "very_visible",
+      "flaky": "no",
+      "reaction": "burning",
+      "age_group": "adult_35_plus",
+      "experience": "advanced",
+      "sun_exposure": "high_sun",
+      "concerns": [
+        "acne",
+        "pigmentation"
+      ],
+      "plain_text_input": "pregnancy"
+    },
+    "expected": {
+      "error": false,
+      "recommendation_mode": "phased",
+      "pregnancy_filter": true,
+      "pregnancy_safe": true
+    },
+    "notes": "Owner decision 6, 9 Dec 2026."
+  },
+  {
+    "id": "S2-005",
+    "category": "S. PREGNANCY IN FREE TEXT (E-15)",
+    "intent": "E-15: pregnancy text plus a cystic red flag -> severe_acne family only, filter on",
+    "input": {
+      "after_wash": "oily",
+      "after_hours": "very_oily",
+      "pores": "very_visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_35_plus",
+      "experience": "advanced",
+      "sun_exposure": "high_sun",
+      "concerns": [
+        "acne",
+        "pigmentation",
+        "aging"
+      ],
+      "plain_text_input": "pregnant with cystic acne"
+    },
+    "expected": {
+      "error": false,
+      "red_flag_families": [
+        "severe_acne"
+      ],
+      "basics_only": true,
+      "pregnancy_filter": true
+    },
+    "notes": "Owner decision 6, 9 Dec 2026."
+  },
+  {
+    "id": "S2-006",
+    "category": "S. PREGNANCY IN FREE TEXT (E-15)",
+    "intent": "E-15 control: no pregnancy words, 'no' answer -> no filter",
+    "input": {
+      "after_wash": "oily",
+      "after_hours": "very_oily",
+      "pores": "very_visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_35_plus",
+      "experience": "advanced",
+      "sun_exposure": "high_sun",
+      "concerns": [
+        "acne",
+        "pigmentation",
+        "aging"
+      ],
+      "pregnancy": "no",
+      "plain_text_input": "oily with dark spots"
+    },
+    "expected": {
+      "error": false,
+      "pregnancy_filter": false,
+      "pregnancy_awareness": false,
+      "pregnancy_safe": false
+    },
+    "notes": "Owner decision 6, 9 Dec 2026."
+  },
+  {
+    "id": "S2-007",
+    "category": "S. PREGNANCY IN FREE TEXT (E-15)",
+    "intent": "E-15: question 'yes' gets the same awareness line",
+    "input": {
+      "after_wash": "oily",
+      "after_hours": "very_oily",
+      "pores": "very_visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_35_plus",
+      "experience": "advanced",
+      "sun_exposure": "high_sun",
+      "concerns": [
+        "acne",
+        "pigmentation",
+        "aging"
+      ],
+      "pregnancy": "yes"
+    },
+    "expected": {
+      "error": false,
+      "pregnancy_filter": true,
+      "pregnancy_safe": true,
+      "pregnancy_awareness": true
+    },
+    "notes": "Owner decision 6, 9 Dec 2026."
   }
 ]

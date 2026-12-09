@@ -809,7 +809,6 @@ RED_FLAG_FAMILIES = {
     "severe_acne":    ("cystic", "nodule", "nodular", "boil"),
     "infection":      ("bleeding", "pus", "oozing", "swollen face"),
     "prescription":   ("accutane", "isotretinoin", "tretinoin", "prescribed by doctor", "steroid cream"),
-    "pregnancy":      ("melasma pregnancy", "pregnant", "pregnancy", "breastfeeding"),
     "skin_condition": ("eczema", "psoriasis", "rosacea"),
     "fungal":         ("fungal", "ringworm", "antifungal"),
 }
@@ -824,7 +823,6 @@ RED_FLAG_ADVICE = {
     "severe_acne":    "Deep, painful or cystic spots can scar; a dermatologist can prescribe treatment that creams can't replace.",
     "infection":      "Please see a doctor promptly, and don't apply products on open, bleeding or oozing skin.",
     "prescription":   "Keep following your doctor's prescription, and don't stop or start anything without talking to them.",
-    "pregnancy":      "During pregnancy or breastfeeding, check any new skincare with your doctor.",
     "skin_condition": "Conditions like eczema, psoriasis and rosacea need a diagnosis and a plan from a dermatologist.",
     "fungal":         "Don't use steroid or mixed steroid-antifungal creams: they can make fungal infections worse.",
     "other":          "A dermatologist can tell you what it is and how to treat it.",
@@ -961,6 +959,17 @@ PREGNANCY_NOTE = (
     "generally considered safe in pregnancy instead. Check any new product with your doctor."
 )
 
+# E-15 (owner decision 6, 9 Dec 2026): pregnancy is not a red flag. Typed
+# pregnancy words (the information-only "pregnancy" keyword group) switch on the
+# same filter as answering "yes", even after "no" or a skip, and the user sees
+# this one line instead of the longer note above. The question and the text get
+# the same treatment.
+PREGNANCY_KEYWORD_GROUP = "pregnancy"
+PREGNANCY_AWARENESS = (
+    "Because you mentioned pregnancy, we chose ingredients generally considered safe in pregnancy. "
+    "Please check any new product with your doctor."
+)
+
 PREGNANCY_NEXT_GOAL = (
     "Keep going with your current routine. Azelaic acid and niacinamide are generally considered safe options "
     "in pregnancy for breakouts and dark marks; check with your doctor before adding anything new."
@@ -1052,11 +1061,13 @@ def _make_steps_pregnancy_safe(steps, ingredient_db, unsafe, removed, pattern, p
     return safe_steps
 
 
-def make_recommendation_pregnancy_safe(recommendation):
+def make_recommendation_pregnancy_safe(recommendation, removed_note=True):
     """
     E-3 (D-3): replace every pregnancy_safe=False ingredient in a routine (both
     modes), including the salicylic acid cleanser, with its next safe
-    alternative, and say so in a note. Returns a new recommendation dict.
+    alternative. Returns a new recommendation dict. With removed_note, a note
+    lists what was left out; the engine passes False since E-15 (decision 6),
+    which shows the one-line PREGNANCY_AWARENESS instead.
     """
     ingredient_db = get_ingredient_db()
     unsafe = pregnancy_unsafe_keys()
@@ -1090,7 +1101,7 @@ def make_recommendation_pregnancy_safe(recommendation):
         rec["ingredients_used"] = used
     # Notes that name an unsafe ingredient (e.g. the retinol/BHA pairing note) no longer apply.
     rec["notes"] = [n for n in recommendation.get("notes", []) if not pattern.search(n)]
-    if removed:
+    if removed and removed_note:
         names = _unique([ingredient_db[k]["label"] if k in ingredient_db else PREGNANCY_FLOOR_NAMES.get(k, k.replace("_", " "))
                          for k in removed])
         rec["notes"].append(PREGNANCY_NOTE.format(removed=", ".join(names)))
@@ -1935,8 +1946,8 @@ def _build_reasoning_trace(data, skin_type, skin_states, scores, top_concerns, m
         reasons.append(f"{state['state']} detected: {state['reason'][: 70]}...")
 
     if matched_keywords:
-        # pitted_scars is information-only (it adds a note), not a concern signal.
-        unique_concerns = set(k["maps_to"] for k in matched_keywords[: 5] if k["maps_to"] != "pitted_scars")
+        # pitted_scars and pregnancy (E-15) are information-only, not concern signals.
+        unique_concerns = set(k["maps_to"] for k in matched_keywords[: 5] if k["maps_to"] not in ("pitted_scars", "pregnancy"))
         if unique_concerns:
             reasons.append(f"Plain text analysis found signals for: {', '.join(sorted(unique_concerns))}")
 
@@ -2023,9 +2034,16 @@ def run_skin_engine(data):
 
     # E-3 (D-3): "yes" to pregnant or breastfeeding swaps out every
     # pregnancy_safe=False ingredient. "no" and "prefer not to say" don't filter.
-    pregnant = data.get("pregnancy") == "yes"
+    # E-15 (decision 6): typed pregnancy words switch the same filter on, even
+    # when the question was answered "no" or skipped.
+    pregnancy_sources = []
+    if data.get("pregnancy") == "yes":
+        pregnancy_sources.append("question")
+    if PREGNANCY_KEYWORD_GROUP in plain_text_signals:
+        pregnancy_sources.append("text")
+    pregnant = bool(pregnancy_sources)
     if pregnant:
-        recommendation = make_recommendation_pregnancy_safe(recommendation)
+        recommendation = make_recommendation_pregnancy_safe(recommendation, removed_note=False)
         unsafe = pregnancy_unsafe_keys()
         dullness_causes = [
             dict(cause, ingredients=[k for k in cause["ingredients"] if k not in unsafe]) for cause in dullness_causes
@@ -2068,6 +2086,10 @@ def run_skin_engine(data):
         "phased_reason":      phased_reason,
         "red_flag":           red_flag,
         "pregnancy":          data.get("pregnancy", ""),
+        # E-15: True when the question said "yes" or the text mentioned pregnancy.
+        "pregnancy_filter":   pregnant,
+        "pregnancy_sources":  pregnancy_sources,
+        "pregnancy_awareness": PREGNANCY_AWARENESS if pregnant else "",
         "mark_tendency":      data.get("mark_tendency", "unsure"),
         "recommendation":     recommendation,
         "dullness_causes":    dullness_causes,

@@ -119,3 +119,9 @@ The fuzz cases (F-*) were generated as "random valid combination — breadth cov
   - **F-130**: `Combination` → `Normal`. Same four balanced answers. Its top_concerns are unchanged.
 - **SA-3 (RS-11).** `sleep` left the questionnaire and `recommended_fields`, so a missing sleep answer no longer costs 5 confidence points. RS-11 §5 says otherwise every new user would take that penalty.
   - **C-072**: `show_confidence_warning` `True` → `False`, and `confidence_penalty` is now pinned at 10. Its three missing optionals were pores, experience and sleep. Only pores and experience still count (2 × 5 = 10), which is below the warning threshold of 15. The case still exercises the penalty path; S1-047 covers "sleep absent → 0".
+
+## Sprint 2 (9 December 2026)
+
+- **E-15 (owner decision 6).** Pregnancy words in the free text are no longer red flags; they switch on the pregnancy filter and show one awareness line.
+  - **S1-027** ("I am pregnant and getting dark patches"): `red_flag_families` `["pregnancy"]` → `[]`, `basics_only` `true` → `false`; adds `pregnancy_filter: true` and `pregnancy_safe: true`. The case encoded the E-2 rule that decision 6 replaces. Mode stays standard.
+  - New cases S2-001 … S2-007 (category S): text alone, text against "no", "melasma pregnancy", phased mode, text plus another red flag, a no-mention control, and the question's "yes".

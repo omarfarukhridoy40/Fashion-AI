@@ -149,7 +149,8 @@ def _run_full_analysis(post_data):
         # E-6: any phased routine (barrier state or concern conflict) holds
         # goal actives until the skin is stable.
         phased=result["phased_reason"] is not None,
-        pregnant=result.get("pregnancy") == "yes",
+        # E-15: the question or the free text switches the pregnancy filter on.
+        pregnant=bool(result.get("pregnancy_filter")),
     )
 
     masks = [] if red_flag else get_mask_recommendations(

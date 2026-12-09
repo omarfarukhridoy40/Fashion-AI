@@ -149,6 +149,11 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
   </div>
   {% endif %}
 
+  {% if pregnancy_awareness %}
+  <!-- E-15 (decision 6): one awareness line, for the question and the free text alike -->
+  <div class="card" data-testid="pregnancy-awareness" style="font-size:13px">{{ pregnancy_awareness }}</div>
+  {% endif %}
+
   <!-- Plain Text Signals -->
   {% if plain_text_signals %}
   <div class="card">

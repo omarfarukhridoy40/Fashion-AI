@@ -104,7 +104,7 @@ def _outcome(result):
     row = {
         "mode": mode,
         "red_flags": red_flags,
-        "pregnancy_safe": "yes" if result.get("pregnancy") == "yes" else "",
+        "pregnancy_safe": "yes" if result.get("pregnancy_filter") else "",
         "notes": " | ".join(rec.get("notes", [])),
     }
     for number in (1, 2, 3):
