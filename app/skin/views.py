@@ -1,10 +1,12 @@
 import json
 
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import QueryDict
 from django.shortcuts import redirect, render
 from django.urls import NoReverseMatch, reverse
 from django.utils import timezone
+from django.views.decorators.http import require_POST
 
 from .logic import run_skin_engine
 from .masks import get_mask_recommendations
@@ -191,6 +193,27 @@ def _run_full_analysis(post_data):
 # Follow-up 5: the questionnaire version stored with each new profile (SA-3 / RS-11 form).
 QUESTIONNAIRE_VERSION = "2026-12"
 
+# S-10 (D-6, decision 3): the consent text on the questionnaire. Bump the
+# version whenever the wording in skin_form.html changes.
+CONSENT_VERSION = "2026-12"
+CONSENT_REQUIRED_MESSAGE = (
+    "Please tick the box to agree that we may use your answers to suggest a routine. "
+    "We need it before we can analyse your skin."
+)
+
+
+def _has_consent(post):
+    """S-10: the questionnaire's consent box was ticked (it re-posts through the confirm page)."""
+    return post.get("consent") == "yes"
+
+
+def _consent_error(request):
+    return render(request, "skin_profile/skin_form.html", {
+        "form_error":   CONSENT_REQUIRED_MESSAGE,
+        "goal_choices": get_goal_choices(),
+    })
+
+
 # Follow-up 4 (security): raw_input stores only the questionnaire's own fields
 # (plus legacy `sleep` for replays), at most RAW_INPUT_MAX_VALUES values each and
 # RAW_INPUT_MAX_VALUE_CHARS characters per value. Anything else in the POST is dropped.
@@ -230,8 +253,9 @@ def _persist_skin_profile(request, result):
       questionnaire_version -> QUESTIONNAIRE_VERSION
       raw_input          -> verbatim questionnaire submission as a dict-of-lists
     """
-    # Defensive guard: never write a failed analysis, even if mis-called.
-    if result.get("error"):
+    # Defensive guard: never write a failed analysis, even if mis-called, and
+    # never store answers without the S-10 consent.
+    if result.get("error") or not _has_consent(request.POST):
         return
 
     # top_concerns is already ordered highest-priority-first by the engine.
@@ -261,6 +285,9 @@ def _persist_skin_profile(request, result):
         "is_phased":         result.get("phased_reason") is not None,
         "phased_reason":     result.get("phased_reason") or "",
         "questionnaire_version": QUESTIONNAIRE_VERSION,
+        # S-10: the consent ticked on this submission, and when it was saved.
+        "consent_version":   CONSENT_VERSION,
+        "consent_given_at":  timezone.now(),
         # Lossless raw input; on re-analysis it is overwritten with the latest
         # submission, which is the correct behaviour.
         "raw_input":         raw_input,
@@ -304,6 +331,10 @@ def skin_form(request):
     goal_choices = get_goal_choices()
 
     if request.method == "POST":
+        # S-10: the analysis processes health data, so it needs the consent box.
+        if not _has_consent(request.POST):
+            return _consent_error(request)
+
         result = _run_full_analysis(request.POST)
 
         # Missing required answers — show the form again with the engine message.
@@ -330,6 +361,9 @@ def confirm_result(request):
     of truth for both the confirmed render and the DB write.
     """
     if request.method == "POST":
+        if not _has_consent(request.POST):
+            return _consent_error(request)
+
         result = _run_full_analysis(request.POST)
 
         # If the re-posted data somehow fails validation, fall back to the form.
@@ -400,4 +434,20 @@ def start_routine(request):
             # update_fields on a partial save.
             profile.save(update_fields=["routine_start_date", "updated_at"])
 
+    return redirect("dashboard")
+
+
+@login_required
+@require_POST
+def delete_my_data(request):
+    """
+    S-10 (D-6): delete every skin profile of the logged-in user (answers, free
+    text, pregnancy answer, routine start). The account itself stays. POST only,
+    CSRF-protected; the dashboard asks for confirmation first.
+    """
+    deleted, _ = UserSkinProfile.objects.filter(linked_user=request.user).delete()
+    if deleted:
+        messages.success(request, "Your skin data has been deleted.")
+    else:
+        messages.info(request, "There was no skin data to delete.")
     return redirect("dashboard")

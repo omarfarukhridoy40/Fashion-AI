@@ -367,6 +367,15 @@ body::before{
         </div>
       </div>
 
+      <!-- S-10 (D-6): consent, stored with a version and timestamp (views.CONSENT_VERSION) -->
+      <div class="consent" data-testid="consent" id="consentBox" style="display:none;margin-top:18px;font-size:13px;line-height:1.5">
+        <label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer">
+          <input type="checkbox" name="consent" value="yes" id="consent" style="margin-top:3px">
+          <span>I agree that Fashion AI may use my answers, including anything I wrote about my skin or health, to suggest a skincare routine. If I am logged in, they are saved to my account and I can delete them from my dashboard at any time; otherwise they are deleted after 90 days.</span>
+        </label>
+      </div>
+      <p class="disclaimer" data-testid="not-medical-advice" style="font-size:12px;color:var(--muted);margin-top:12px">Fashion AI gives skincare suggestions, not medical advice. It doesn't diagnose skin conditions; for anything that worries you, see a doctor.</p>
+
       <div id="errMsg" class="err">Please make a selection to continue.</div>
 
       <div class="nav">
@@ -421,7 +430,7 @@ function validate(){
 
 function next(){
   const errEl = document.getElementById('errMsg');
-  if(!validate()){ errEl.classList.add('show'); return; }
+  if(!validate()){ errEl.textContent = 'Please make a selection to continue.'; errEl.classList.add('show'); return; }
   errEl.classList.remove('show');
 
   // After age step (step 7) — show/hide aging option
@@ -441,6 +450,7 @@ function next(){
   if(cur === steps.length - 1){
     document.getElementById('nextBtn').style.display = 'none';
     document.getElementById('submitBtn').style.display = 'inline-block';
+    document.getElementById('consentBox').style.display = '';
   } else {
     document.getElementById('nextBtn').style.display = 'inline-block';
     document.getElementById('submitBtn').style.display = 'none';
@@ -456,7 +466,18 @@ function prev(){
   updateUI();
   document.getElementById('nextBtn').style.display = 'inline-block';
   document.getElementById('submitBtn').style.display = 'none';
+  document.getElementById('consentBox').style.display = 'none';
 }
+
+// S-10: the analysis needs the consent box (the server checks it too).
+document.getElementById('form').addEventListener('submit', function(e){
+  if(!document.getElementById('consent').checked){
+    e.preventDefault();
+    const errEl = document.getElementById('errMsg');
+    errEl.textContent = 'Please tick the consent box to see your result.';
+    errEl.classList.add('show');
+  }
+});
 
 // ── Concern logic — max 3, none is mutually exclusive ──────────────────────
 const cbs     = document.querySelectorAll('input[name="concerns"]');

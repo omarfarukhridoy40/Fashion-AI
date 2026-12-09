@@ -616,14 +616,15 @@ class Product(models.Model):
 
 class UserSkinProfile(models.Model):
 
-    # Optional user account link — null until Phase 2 user accounts exist
+    # Linked account; null for anonymous (session) profiles. S-5 (D-6): CASCADE,
+    # so deleting an account deletes its skin data (answers include health data).
     linked_user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
-        on_delete=models.SET_NULL,
+        on_delete=models.CASCADE,
         null=True,
         blank=True,
         related_name="skin_profiles",
-        help_text="Linked user account — null until user accounts are implemented",
+        help_text="Linked user account; null for anonymous profiles. Deleting the account deletes this profile.",
     )
 
     # Anonymous session tracking before user accounts
@@ -665,6 +666,10 @@ class UserSkinProfile(models.Model):
         help_text="Questionnaire the answers came from (2026-12 = RS-11 form); blank for older rows",
     )
     primary_concern = models.CharField(max_length=100, blank=True)
+
+    # S-10 (D-6): the consent the user ticked on the questionnaire, and when.
+    consent_version = models.CharField(max_length=20, blank=True, help_text="Consent text version the user agreed to; blank for rows saved before S-10")
+    consent_given_at = models.DateTimeField(null=True, blank=True, help_text="When the user ticked the consent box")
 
     # Set when the user taps the Start Routine button
     routine_start_date = models.DateTimeField(

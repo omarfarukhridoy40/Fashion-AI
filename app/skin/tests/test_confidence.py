@@ -11,7 +11,7 @@ from skin.logic import (
     NOTE_DRYNESS_WITH_OILY_SKIN, NOTE_OIL_WITH_DRY_SKIN, compute_confidence, run_skin_engine,
 )
 
-from .helpers import SeededTestCase, qd
+from .helpers import SeededTestCase, qd, with_consent
 
 FULL = dict(after_wash="oily", after_hours="very_oily", pores="visible", flaky="no", reaction="fine",
             age_group="adult_20_27", experience="basic", sun_exposure="medium_sun", concerns=["excess_oil"])
@@ -68,7 +68,7 @@ class EngineConfidenceTest(SeededTestCase):
 
 class ConfidencePageTest(SeededTestCase):
     def test_shown_on_the_confirm_page(self):
-        response = Client().post(reverse("skin_form"), FULL)
+        response = Client().post(reverse("skin_form"), with_consent(FULL))
         self.assertTemplateUsed(response, "skin_profile/confirm.html")
         self.assertContains(response, 'data-testid="confidence-score"')
         self.assertContains(response, "100/100")
@@ -76,12 +76,12 @@ class ConfidencePageTest(SeededTestCase):
 
     def test_shown_on_the_result_page_with_the_face_scan_hint_when_low(self):
         data = dict(after_wash="oily", after_hours="dry", concerns=["acne"], confirmed="true")
-        response = Client().post(reverse("confirm_result"), data)
+        response = Client().post(reverse("confirm_result"), with_consent(data))
         self.assertTemplateUsed(response, "skin_profile/result.html")
         self.assertContains(response, 'data-testid="confidence-score"')
         self.assertContains(response, "Improve accuracy: add a face scan.")
 
     def test_no_face_scan_hint_on_a_confident_result(self):
-        response = Client().post(reverse("confirm_result"), dict(FULL, confirmed="true"))
+        response = Client().post(reverse("confirm_result"), with_consent(dict(FULL, confirmed="true")))
         self.assertContains(response, "100/100")
         self.assertNotContains(response, 'data-testid="face-scan-hint"')

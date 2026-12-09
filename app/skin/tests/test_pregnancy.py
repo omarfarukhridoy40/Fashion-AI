@@ -14,7 +14,7 @@ from django.urls import reverse
 from skin.db_access import get_ingredient_db
 from skin.views import _run_full_analysis
 
-from .helpers import SeededTestCase, qd
+from .helpers import SeededTestCase, qd, with_consent
 
 # Oily, sunny, advanced, 35+: the standard routine reaches for the salicylic
 # cleanser, BHA toner, tranexamic acid and (via the aging route) retinol.
@@ -91,7 +91,7 @@ class CautionTextTest(SeededTestCase):
     def test_caution_shows_for_everyone(self):
         rec = _run_full_analysis(qd(**STANDARD, pregnancy="no"))["recommendation"]
         self.assertTrue(all("caution" in ing for ing in rec["ingredients_used"]))
-        response = Client().post(reverse("confirm_result"), dict(STANDARD))
+        response = Client().post(reverse("confirm_result"), with_consent(dict(STANDARD)))
         self.assertContains(response, 'data-testid="ingredient-caution"')
 
     def test_form_step_metadata_covers_every_step(self):

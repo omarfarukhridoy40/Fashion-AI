@@ -209,9 +209,10 @@ class UserSkinProfileAdmin(admin.ModelAdmin):
     list_display = ["__str__", "skin_type", "is_phased", "phased_reason", "conflict_detected", "primary_concern", "created_at"]
     list_filter = ["skin_type", "is_phased", "phased_reason", "conflict_detected", "questionnaire_version"]
     search_fields = ["skin_type", "primary_concern", "session_key"]
-    readonly_fields = ["created_at", "updated_at"]
+    readonly_fields = ["created_at", "updated_at", "consent_version", "consent_given_at"]
     fieldsets = [
         ("Profile",           {"fields": ["linked_user", "session_key", "skin_type", "skin_states", "top_concerns"]}),
+        ("Consent (S-10)",    {"fields": ["consent_version", "consent_given_at"]}),
         ("Analysis Result",   {"fields": ["is_phased", "phased_reason", "conflict_detected", "primary_concern", "questionnaire_version", "routine_start_date"]}),
         ("Timestamps",        {"fields": ["created_at", "updated_at"]}),
     ]

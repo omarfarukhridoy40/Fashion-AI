@@ -11,7 +11,7 @@ from django.urls import reverse
 from skin.logic import PREGNANCY_AWARENESS, pregnancy_unsafe_keys, unsafe_word_pattern
 from skin.views import _run_full_analysis
 
-from .helpers import SeededTestCase, all_routine_keys, qd
+from .helpers import SeededTestCase, all_routine_keys, qd, with_consent
 
 # The same oily/aging profile test_pregnancy.py uses: without the filter it gets
 # the salicylic cleanser, BHA toner, tranexamic acid and retinol.
@@ -80,7 +80,7 @@ class PregnancyTextTest(SeededTestCase):
     def test_result_page_shows_the_awareness_line(self):
         client = Client()
         data = dict(STANDARD, plain_text_input="I am pregnant")
-        response = client.post(reverse("confirm_result"), qd(**data))
+        response = client.post(reverse("confirm_result"), with_consent(qd(**data)))
         self.assertContains(response, PREGNANCY_AWARENESS)
         self.assertNotContains(response, 'data-testid="red-flag-banner"')
 

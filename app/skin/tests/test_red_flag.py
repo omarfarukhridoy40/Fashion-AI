@@ -12,7 +12,7 @@ from django.urls import reverse
 
 from skin.views import _run_full_analysis
 
-from .helpers import SeededTestCase, qd
+from .helpers import SeededTestCase, qd, with_consent
 
 BASE = dict(after_wash="normal", after_hours="oily_tzone", pores="visible", flaky="no", reaction="fine",
             age_group="adult_20_27", experience="advanced", sleep="7-8", sun_exposure="high_sun",
@@ -77,19 +77,19 @@ class RedFlagRoutingTest(SeededTestCase):
 class RedFlagPageTest(SeededTestCase):
     def test_banner_renders_without_a_booking_route(self):
         data = dict(BASE, plain_text_input="there is pus and oozing")
-        response = Client().post(reverse("confirm_result"), data)
+        response = Client().post(reverse("confirm_result"), with_consent(data))
         self.assertContains(response, 'data-testid="red-flag-banner"')
         self.assertContains(response, "dermatologist")
         self.assertNotContains(response, "Book a dermatologist")
 
     def test_no_banner_without_red_flag(self):
-        response = Client().post(reverse("confirm_result"), dict(BASE, plain_text_input="oily skin"))
+        response = Client().post(reverse("confirm_result"), with_consent(dict(BASE, plain_text_input="oily skin")))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Skin Type")
         self.assertNotContains(response, 'data-testid="red-flag-banner"')
 
     def test_book_button_renders_when_the_route_resolves(self):
         with mock.patch("skin.views._optional_url", return_value="/doctors/"):
-            response = Client().post(reverse("confirm_result"), dict(BASE, plain_text_input="cystic acne"))
+            response = Client().post(reverse("confirm_result"), with_consent(dict(BASE, plain_text_input="cystic acne")))
         self.assertContains(response, 'href="/doctors/"')
         self.assertContains(response, "Book a dermatologist")
