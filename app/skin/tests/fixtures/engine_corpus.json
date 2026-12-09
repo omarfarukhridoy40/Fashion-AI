@@ -1302,7 +1302,7 @@
       "top_concerns": [
         "comedones",
         "acne",
-        "dullness"
+        "pigmentation"
       ]
     },
     "notes": "Engine returns only top 3; remaining concerns influence scores but not top list"
@@ -1554,7 +1554,7 @@
       "top_concerns": [
         "sensitivity",
         "acne",
-        "pigmentation"
+        "dehydration"
       ],
       "conflict_detected": null
     },
@@ -1590,7 +1590,7 @@
       "top_concerns_include": [
         "sensitivity",
         "acne",
-        "comedones"
+        "dehydration"
       ],
       "conflict_detected": null
     },
@@ -2093,7 +2093,8 @@
       ],
       "top_concerns_include": [
         "dullness",
-        "dryness"
+        "dryness",
+        "dehydration"
       ]
     },
     "notes": "Dehydrated oily pattern (tight+oily_tzone); AC environment dehydrates; dullness from dehydration  Corrected 2026-05-31: input hits Override 1 (tight+oily_tzone -> Oily), not Combination as the persona name implies. 'dehydration' scored +3 but three concerns scored >= it and won the top-3 sort; 'Dehydrated' IS present as a skin state. Replaced the dehydration top_concern claim with the two concerns the engine actually returns. Engine is correct."
@@ -2434,8 +2435,8 @@
       ],
       "top_concerns": [
         "sensitivity",
-        "dryness",
-        "comedones"
+        "comedones",
+        "dryness"
       ]
     },
     "notes": "Seed=42,i=4; aw=tight,ah=dry,po=visible,fl=yes_often,rx=redness,ag=teen; oil=1,dry=7; top=['sensitivity', 'dryness', 'comedones']"
@@ -2682,8 +2683,8 @@
       ],
       "top_concerns": [
         "comedones",
-        "dullness",
-        "oiliness"
+        "oiliness",
+        "dehydration"
       ]
     },
     "notes": "Seed=42,i=11; aw=tight,ah=very_oily,po=very_visible,fl=no,rx=fine,ag=teen; oil=5,dry=2; top=['dullness', 'oiliness', 'comedones']  Corrected 2026-05-31: exact-match top_concerns was a hand-prediction error; set to engine's actual verified output. Engine is correct."
@@ -2719,9 +2720,9 @@
         "Dehydrated"
       ],
       "top_concerns": [
-        "dullness",
         "comedones",
-        "dryness"
+        "sensitivity",
+        "dehydration"
       ]
     },
     "notes": "Seed=42,i=12; aw=tight,ah=oily_tzone,po=not_visible,fl=no,rx=fine,ag=adult_28_35; oil=2,dry=3; top=['dullness', 'comedones', 'dryness']"
@@ -2789,7 +2790,7 @@
       "top_concerns": [
         "pigmentation",
         "oiliness",
-        "acne"
+        "dehydration"
       ]
     },
     "notes": "Seed=42,i=14; aw=tight,ah=oily_tzone,po=not_visible,fl=seasonal,rx=redness,ag=adult_28_35; oil=2,dry=3; top=['pigmentation', 'dark_circles', 'dehydration']  Corrected 2026-05-31: exact-match top_concerns was a hand-prediction error; set to engine's actual verified output. Engine is correct."
@@ -2822,8 +2823,8 @@
       ],
       "top_concerns": [
         "comedones",
-        "acne",
-        "dehydration"
+        "dehydration",
+        "acne"
       ]
     },
     "notes": "Seed=42,i=15; aw=tight,ah=oily_tzone,po=visible,fl=seasonal,rx=redness,ag=adult_20_27; oil=3,dry=3; top=['comedones', 'acne', 'dehydration']"
@@ -2852,8 +2853,8 @@
       "skin_type": "Dry",
       "top_concerns": [
         "dullness",
-        "dryness",
-        "sensitivity"
+        "sensitivity",
+        "dryness"
       ]
     },
     "notes": "Seed=42,i=16; aw=tight,ah=dry,po=visible,fl=seasonal,rx=redness,ag=adult_20_27; oil=1,dry=5; top=['dryness', 'sensitivity', 'pigmentation']  Corrected 2026-05-31: exact-match top_concerns was a hand-prediction error; set to engine's actual verified output. Engine is correct."
@@ -2919,8 +2920,8 @@
       "error": false,
       "skin_type": "Combination",
       "top_concerns": [
-        "oiliness",
         "dryness",
+        "oiliness",
         "pigmentation"
       ]
     },
@@ -2957,8 +2958,8 @@
         "Sensitized"
       ],
       "top_concerns": [
-        "dryness",
         "sensitivity",
+        "dryness",
         "pigmentation"
       ]
     },
@@ -3090,7 +3091,7 @@
       "top_concerns": [
         "pigmentation",
         "dullness",
-        "dryness"
+        "sensitivity"
       ]
     },
     "notes": "Seed=42,i=23; aw=normal,ah=dry,po=visible,fl=yes_often,rx=slight,ag=adult_35_plus; oil=1,dry=5; top=['dullness', 'dryness', 'sensitivity']  Corrected 2026-05-31: exact-match top_concerns was a hand-prediction error; set to engine's actual verified output. Engine is correct."
@@ -3128,7 +3129,7 @@
       "top_concerns": [
         "sensitivity",
         "oiliness",
-        "acne"
+        "dehydration"
       ]
     },
     "notes": "Seed=42,i=24; aw=tight,ah=very_oily,po=not_visible,fl=yes_often,rx=redness,ag=adult_35_plus; oil=3,dry=2; top=['sensitivity', 'oiliness', 'acne']"
@@ -3161,8 +3162,8 @@
         "Mild Dehydration Tendency"
       ],
       "top_concerns": [
-        "oiliness",
         "sensitivity",
+        "oiliness",
         "dullness"
       ]
     },
@@ -3257,7 +3258,7 @@
       "top_concerns": [
         "sensitivity",
         "aging",
-        "dullness"
+        "comedones"
       ]
     },
     "notes": "Seed=42,i=28; aw=normal,ah=oily_tzone,po=visible,fl=yes_often,rx=redness,ag=adult_35_plus; oil=3,dry=1; top=['sensitivity', 'aging', 'dullness']"
@@ -3292,7 +3293,7 @@
       "top_concerns": [
         "sensitivity",
         "dullness",
-        "oiliness"
+        "dark_circles"
       ]
     },
     "notes": "Seed=42,i=29; aw=tight,ah=normal,po=not_visible,fl=seasonal,rx=burning,ag=teen; oil=2,dry=2; top=['sensitivity', 'dullness', 'dark_circles']  Corrected 2026-05-31: exact-match top_concerns was a hand-prediction error; set to engine's actual verified output. Engine is correct."
@@ -3331,7 +3332,7 @@
       "top_concerns": [
         "comedones",
         "dullness",
-        "acne"
+        "sensitivity"
       ]
     },
     "notes": "Seed=42,i=30; aw=oily,ah=very_oily,po=visible,fl=seasonal,rx=fine,ag=adult_20_27; oil=6,dry=0; top=['comedones', 'dullness', 'acne']"
@@ -3509,7 +3510,7 @@
       "top_concerns": [
         "dullness",
         "acne",
-        "dark_circles"
+        "dehydration"
       ]
     },
     "notes": "Seed=42,i=35; aw=tight,ah=oily_tzone,po=not_visible,fl=sometimes,rx=fine,ag=adult_20_27; oil=2,dry=4; top=['dullness', 'acne', 'dark_circles']"
@@ -3541,7 +3542,7 @@
       "top_concerns": [
         "dryness",
         "comedones",
-        "dullness"
+        "sensitivity"
       ]
     },
     "notes": "Seed=42,i=36; aw=tight,ah=dry,po=visible,fl=yes_often,rx=fine,ag=teen; oil=1,dry=7; top=['dryness', 'comedones', 'dullness']"
@@ -3580,8 +3581,8 @@
       ],
       "top_concerns": [
         "dryness",
-        "sensitivity",
-        "pigmentation"
+        "pigmentation",
+        "sensitivity"
       ]
     },
     "notes": "Seed=42,i=37; aw=oily,ah=normal,po=very_visible,fl=yes_often,rx=burning,ag=adult_35_plus; oil=4,dry=2; top=['dryness', 'sensitivity', 'pigmentation']"
@@ -3612,8 +3613,8 @@
       ],
       "top_concerns": [
         "comedones",
-        "acne",
-        "dullness"
+        "dullness",
+        "acne"
       ]
     },
     "notes": "Seed=42,i=38; aw=normal,ah=very_oily,po=visible,fl=no,rx=slight,ag=adult_28_35; oil=4,dry=0; top=['comedones', 'acne', 'dullness']"
@@ -3675,8 +3676,8 @@
         "Congested"
       ],
       "top_concerns": [
-        "dullness",
         "comedones",
+        "dullness",
         "acne"
       ]
     },
@@ -3710,7 +3711,7 @@
       "top_concerns": [
         "sensitivity",
         "pigmentation",
-        "dryness"
+        "barrier_damage_acne"
       ]
     },
     "notes": "Seed=42,i=41; aw=normal,ah=dry,po=visible,fl=sometimes,rx=burning,ag=adult_28_35; oil=1,dry=4; top=['sensitivity', 'pigmentation', 'dryness']"
@@ -3812,8 +3813,8 @@
       ],
       "top_concerns": [
         "sensitivity",
-        "dryness",
-        "comedones"
+        "comedones",
+        "dryness"
       ]
     },
     "notes": "Seed=42,i=44; aw=oily,ah=oily_tzone,po=visible,fl=yes_often,rx=burning,ag=adult_20_27; oil=5,dry=1; top=['sensitivity', 'dryness', 'comedones']"
@@ -3879,8 +3880,8 @@
       "error": false,
       "skin_type": "Combination",
       "top_concerns": [
-        "oiliness",
         "dryness",
+        "oiliness",
         "dullness"
       ]
     },
@@ -3916,8 +3917,8 @@
         "Congested"
       ],
       "top_concerns": [
-        "pigmentation",
         "comedones",
+        "pigmentation",
         "aging"
       ]
     },
@@ -3983,7 +3984,7 @@
       "top_concerns": [
         "dryness",
         "oiliness",
-        "sensitivity"
+        "dark_circles"
       ]
     },
     "notes": "Seed=42,i=49; aw=tight,ah=normal,po=not_visible,fl=yes_often,rx=slight,ag=adult_35_plus; oil=2,dry=4; top=['oiliness', 'sensitivity', 'dark_circles']  Corrected 2026-05-31: exact-match top_concerns was a hand-prediction error; set to engine's actual verified output. Engine is correct."
@@ -4046,8 +4047,8 @@
         "Congested"
       ],
       "top_concerns": [
-        "dullness",
         "pigmentation",
+        "dullness",
         "aging"
       ]
     },
@@ -4075,9 +4076,9 @@
       "error": false,
       "skin_type": "Combination",
       "top_concerns": [
-        "dullness",
         "dryness",
-        "pigmentation"
+        "pigmentation",
+        "dullness"
       ]
     },
     "notes": "Seed=42,i=52; aw=normal,ah=normal,po=very_visible,fl=sometimes,rx=slight,ag=adult_20_27; oil=2,dry=2; top=['dullness', 'dryness', 'pigmentation']"
@@ -4109,9 +4110,9 @@
       "error": false,
       "skin_type": "Oily",
       "top_concerns": [
+        "sensitivity",
         "acne",
-        "dryness",
-        "sensitivity"
+        "dryness"
       ]
     },
     "notes": "Seed=42,i=53; aw=normal,ah=very_oily,po=not_visible,fl=sometimes,rx=slight,ag=teen; oil=3,dry=0; top=['acne', 'dryness', 'sensitivity']"
@@ -4222,7 +4223,7 @@
       "top_concerns": [
         "dryness",
         "sensitivity",
-        "oiliness"
+        "pigmentation"
       ]
     },
     "notes": "Seed=42,i=56; aw=oily,ah=dry,po=visible,fl=yes_often,rx=redness,ag=teen; oil=3,dry=3; top=['sensitivity', 'oiliness', 'pigmentation']  Corrected 2026-05-31: exact-match top_concerns was a hand-prediction error; set to engine's actual verified output. Engine is correct."
@@ -4287,8 +4288,8 @@
       ],
       "top_concerns": [
         "acne",
-        "dullness",
-        "dryness"
+        "sensitivity",
+        "dullness"
       ]
     },
     "notes": "Seed=42,i=58; aw=tight,ah=normal,po=very_visible,fl=yes_often,rx=fine,ag=teen; oil=2,dry=4; top=['acne', 'dullness', 'dryness']"
@@ -4321,8 +4322,8 @@
       ],
       "top_concerns": [
         "dryness",
-        "dullness",
-        "dark_circles"
+        "dark_circles",
+        "dehydration"
       ]
     },
     "notes": "Seed=42,i=59; aw=tight,ah=very_oily,po=visible,fl=yes_often,rx=fine,ag=adult_35_plus; oil=4,dry=2; top=['dryness', 'dullness', 'dark_circles']"
@@ -4354,8 +4355,8 @@
         "Sensitized"
       ],
       "top_concerns": [
-        "sensitivity",
         "pigmentation",
+        "sensitivity",
         "comedones"
       ]
     },
@@ -4388,8 +4389,8 @@
       ],
       "top_concerns": [
         "pigmentation",
-        "dullness",
-        "sensitivity"
+        "sensitivity",
+        "dehydration"
       ]
     },
     "notes": "Seed=42,i=61; aw=tight,ah=very_oily,po=not_visible,fl=no,rx=fine,ag=teen; oil=3,dry=2; top=['pigmentation', 'dullness', 'sensitivity']"
@@ -4448,8 +4449,8 @@
       "error": false,
       "skin_type": "Combination",
       "top_concerns": [
-        "dullness",
         "sensitivity",
+        "dullness",
         "dryness"
       ]
     },
@@ -4521,8 +4522,8 @@
       ],
       "top_concerns": [
         "comedones",
-        "acne",
-        "pigmentation"
+        "pigmentation",
+        "dark_circles"
       ]
     },
     "notes": "Seed=42,i=65; aw=normal,ah=very_oily,po=visible,fl=sometimes,rx=slight,ag=teen; oil=4,dry=0; top=['comedones', 'acne', 'pigmentation']"
@@ -4555,9 +4556,9 @@
         "Compromised Barrier"
       ],
       "top_concerns": [
-        "dullness",
         "pigmentation",
-        "dryness"
+        "dullness",
+        "comedones"
       ]
     },
     "notes": "Seed=42,i=66; aw=tight,ah=dry,po=visible,fl=yes_often,rx=slight,ag=adult_20_27; oil=1,dry=7; top=['dullness', 'pigmentation', 'dryness']"
@@ -4658,9 +4659,9 @@
         "Compromised Barrier"
       ],
       "top_concerns": [
-        "oiliness",
         "dryness",
-        "sensitivity"
+        "sensitivity",
+        "dehydration"
       ]
     },
     "notes": "Seed=42,i=69; aw=tight,ah=very_oily,po=visible,fl=yes_often,rx=redness,ag=adult_28_35; oil=4,dry=2; top=['oiliness', 'dryness', 'sensitivity']"
@@ -4696,7 +4697,7 @@
       "top_concerns": [
         "acne",
         "pigmentation",
-        "dullness"
+        "dehydration"
       ]
     },
     "notes": "Seed=42,i=70; aw=tight,ah=oily_tzone,po=visible,fl=no,rx=fine,ag=adult_35_plus; oil=3,dry=3; top=['acne', 'pigmentation', 'dullness']"
@@ -4733,7 +4734,7 @@
       "top_concerns": [
         "pigmentation",
         "acne",
-        "oiliness"
+        "dryness"
       ]
     },
     "notes": "Seed=42,i=71; aw=oily,ah=dry,po=very_visible,fl=seasonal,rx=fine,ag=adult_20_27; oil=4,dry=3; top=['pigmentation', 'acne', 'oiliness']"
@@ -4797,8 +4798,8 @@
       ],
       "top_concerns": [
         "sensitivity",
-        "dryness",
-        "comedones"
+        "comedones",
+        "dryness"
       ]
     },
     "notes": "Seed=42,i=73; aw=tight,ah=dry,po=very_visible,fl=yes_often,rx=redness,ag=teen; oil=2,dry=7; top=['sensitivity', 'dryness', 'comedones']"
@@ -4829,8 +4830,8 @@
       "skin_type": "Combination",
       "top_concerns": [
         "pigmentation",
-        "oiliness",
-        "dark_circles"
+        "comedones",
+        "oiliness"
       ]
     },
     "notes": "Seed=42,i=74; aw=oily,ah=dry,po=very_visible,fl=sometimes,rx=slight,ag=adult_35_plus; oil=4,dry=3; top=['pigmentation', 'oiliness', 'dark_circles']"
@@ -4866,8 +4867,8 @@
       "skin_type": "Oily",
       "top_concerns": [
         "pigmentation",
-        "oiliness",
-        "sensitivity"
+        "sensitivity",
+        "oiliness"
       ]
     },
     "notes": "Seed=42,i=75; aw=oily,ah=very_oily,po=not_visible,fl=seasonal,rx=redness,ag=adult_35_plus; oil=5,dry=0; top=['pigmentation', 'oiliness', 'sensitivity']"
@@ -4990,7 +4991,7 @@
       "top_concerns": [
         "sensitivity",
         "dark_circles",
-        "dullness"
+        "pigmentation"
       ]
     },
     "notes": "Seed=42,i=79; aw=oily,ah=dry,po=very_visible,fl=seasonal,rx=slight,ag=adult_28_35; oil=4,dry=3; top=['sensitivity', 'dark_circles', 'dullness']"
@@ -5127,7 +5128,7 @@
       "top_concerns": [
         "dryness",
         "sensitivity",
-        "pigmentation"
+        "dehydration"
       ]
     },
     "notes": "Seed=42,i=83; aw=tight,ah=very_oily,po=very_visible,fl=yes_often,rx=redness,ag=adult_28_35; oil=5,dry=2; top=['dryness', 'sensitivity', 'pigmentation']"
@@ -5237,7 +5238,7 @@
       "top_concerns": [
         "oiliness",
         "sensitivity",
-        "comedones"
+        "dehydration"
       ]
     },
     "notes": "Seed=42,i=86; aw=tight,ah=oily_tzone,po=visible,fl=yes_often,rx=slight,ag=adult_28_35; oil=3,dry=3; top=['oiliness', 'sensitivity', 'comedones']"
@@ -5303,7 +5304,7 @@
       "top_concerns": [
         "dryness",
         "sensitivity",
-        "pigmentation"
+        "dehydration"
       ]
     },
     "notes": "Seed=42,i=88; aw=tight,ah=dry,po=not_visible,fl=sometimes,rx=burning,ag=adult_35_plus; oil=0,dry=6; top=['sensitivity', 'pigmentation', 'aging']  Corrected 2026-05-31: exact-match top_concerns was a hand-prediction error; set to engine's actual verified output. Engine is correct."
@@ -5335,7 +5336,7 @@
       "top_concerns": [
         "comedones",
         "acne",
-        "oiliness"
+        "pigmentation"
       ]
     },
     "notes": "Seed=42,i=89; aw=normal,ah=very_oily,po=very_visible,fl=sometimes,rx=slight,ag=adult_20_27; oil=5,dry=0; top=['comedones', 'acne', 'oiliness']"
@@ -5363,8 +5364,8 @@
       "skin_type": "Combination",
       "top_concerns": [
         "dark_circles",
-        "dullness",
-        "dryness"
+        "dryness",
+        "pigmentation"
       ]
     },
     "notes": "Seed=42,i=90; aw=normal,ah=normal,po=not_visible,fl=sometimes,rx=slight,ag=adult_28_35; oil=2,dry=2; top=['dark_circles', 'dullness', 'dryness']"
@@ -5396,8 +5397,8 @@
       ],
       "top_concerns": [
         "comedones",
-        "acne",
-        "dehydration"
+        "dehydration",
+        "acne"
       ]
     },
     "notes": "Seed=42,i=91; aw=tight,ah=oily_tzone,po=very_visible,fl=no,rx=fine,ag=teen; oil=4,dry=3; top=['comedones', 'acne', 'dehydration']"
@@ -5432,7 +5433,7 @@
       "top_concerns": [
         "acne",
         "dryness",
-        "comedones"
+        "dehydration"
       ]
     },
     "notes": "Seed=42,i=92; aw=tight,ah=very_oily,po=visible,fl=yes_often,rx=fine,ag=teen; oil=4,dry=2; top=['acne', 'dryness', 'comedones']"
@@ -5461,9 +5462,9 @@
       "error": false,
       "skin_type": "Combination",
       "top_concerns": [
+        "comedones",
         "oiliness",
-        "dark_circles",
-        "comedones"
+        "dark_circles"
       ]
     },
     "notes": "Seed=42,i=93; aw=normal,ah=normal,po=visible,fl=no,rx=redness,ag=adult_20_27; oil=2,dry=2; top=['oiliness', 'dark_circles', 'comedones']"
@@ -5498,9 +5499,9 @@
         "Congested"
       ],
       "top_concerns": [
-        "dullness",
         "pigmentation",
-        "comedones"
+        "dullness",
+        "dehydration"
       ]
     },
     "notes": "Seed=42,i=94; aw=tight,ah=oily_tzone,po=very_visible,fl=sometimes,rx=slight,ag=adult_20_27; oil=4,dry=3; top=['dullness', 'pigmentation', 'comedones']"
@@ -5607,7 +5608,7 @@
       "top_concerns": [
         "pigmentation",
         "acne",
-        "oiliness"
+        "sensitivity"
       ]
     },
     "notes": "Seed=42,i=97; aw=oily,ah=very_oily,po=not_visible,fl=seasonal,rx=redness,ag=adult_28_35; oil=5,dry=0; top=['pigmentation', 'acne', 'oiliness']"
@@ -5677,7 +5678,7 @@
       "top_concerns": [
         "dullness",
         "sensitivity",
-        "pigmentation"
+        "dehydration"
       ]
     },
     "notes": "Seed=42,i=99; aw=tight,ah=very_oily,po=very_visible,fl=seasonal,rx=burning,ag=adult_35_plus; oil=5,dry=2; top=['dullness', 'sensitivity', 'pigmentation']"

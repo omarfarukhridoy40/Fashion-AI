@@ -595,20 +595,8 @@ def calculate_concerns(data, skin_type, skin_states, oil_score, dry_score, plain
     # --- SOURCE 3: User-selected concerns ---
     selected_concerns = [c for c in _get_list(data, "concerns") if c != "none"]
 
-    concern_map = {
-        "acne":        "acne",
-        "pigmentation": "pigmentation",
-        "dullness":    "dullness",
-        "dryness":     "dryness",
-        "excess_oil":  "oiliness",
-        "sensitivity": "sensitivity",
-        "dark_circles": "dark_circles",
-        "comedones":   "comedones",
-        "aging":       "aging",
-    }
-
     for concern_value in selected_concerns:
-        internal_key = concern_map.get(concern_value)
+        internal_key = CONCERN_FORM_TO_SCORE_KEY.get(concern_value)
         if internal_key:
             scores[internal_key] += SIGNAL_WEIGHTS["user_select"]
 
@@ -722,14 +710,70 @@ def validate_concerns(data, scores, skin_type, oil_score, dry_score):
 # STEP 6 — TOP CONCERNS
 # =============================================================================
 
-def get_top_concerns(scores):
-    """
-    Return the top 3 concerns with a score of 2 or higher.
-    """
+# Form `concerns` values -> internal score keys (the form says excess_oil).
+CONCERN_FORM_TO_SCORE_KEY = {
+    "acne":         "acne",
+    "pigmentation": "pigmentation",
+    "dullness":     "dullness",
+    "dryness":      "dryness",
+    "excess_oil":   "oiliness",
+    "sensitivity":  "sensitivity",
+    "dark_circles": "dark_circles",
+    "comedones":    "comedones",
+    "aging":        "aging",
+}
 
-    all_sorted = sorted(scores.items(), key=lambda item: item[1], reverse=True)
-    above_threshold = [item for item in all_sorted if item[1] >= 2]
-    top_3_names = [item[0] for item in above_threshold[: 3]]
+# Q3 (decided 9 Dec 2026): the fixed last-resort tie-break order, safety first:
+# barrier and hydration problems, then active disease, then cosmetic concerns.
+# Also written in brief §7.2. Changing it changes results: triage the corpus.
+CONCERN_TIE_ORDER = (
+    "sensitivity", "barrier_damage_acne", "dehydration", "acne", "dryness", "pigmentation",
+    "comedones", "oiliness", "dullness", "aging", "dark_circles",
+)
+
+# D-5 never displaces these from the top 3 (they drive the phased safety plan).
+D5_PROTECTED_CONCERNS = ("sensitivity", "barrier_damage_acne")
+
+# Concerns linked to each detected skin state (Q3's second tie-break tier).
+STATE_CONCERNS = {
+    "Dehydrated":                "dehydration",
+    "Mild Dehydration Tendency": "dehydration",
+    "Sensitized":                "sensitivity",
+    "Compromised Barrier":       "sensitivity",
+    "Congested":                 "comedones",
+}
+
+
+def get_top_concerns(scores, selected=(), state_names=()):
+    """
+    Return the top 3 concerns with a score of 2 or higher (E-7).
+
+    Higher score first. Ties (Q3) go to concerns the user selected, then concerns
+    linked to a detected state, then CONCERN_TIE_ORDER, so the result never
+    depends on dict order. D-5: a Dehydrated state always keeps `dehydration` in
+    the top 3; it takes the third slot if it didn't earn one.
+    """
+    selected = set(selected)
+    state_linked = {STATE_CONCERNS[name] for name in state_names if name in STATE_CONCERNS}
+
+    def rank(item):
+        name, score = item
+        order = CONCERN_TIE_ORDER.index(name) if name in CONCERN_TIE_ORDER else len(CONCERN_TIE_ORDER)
+        return (-score, name not in selected, name not in state_linked, order, name)
+
+    ranked = sorted(scores.items(), key=rank)
+    top_3_names = [name for name, score in ranked if score >= 2][:3]
+
+    # D-5: Dehydrated keeps dehydration in the top 3 (a detected state is
+    # evidence, even when selected or text-boosted concerns outscore it). It
+    # displaces the lowest-ranked concern that is not safety-relevant, so the
+    # guarantee can never push out sensitivity and silently cancel phased mode.
+    if "Dehydrated" in state_names and "dehydration" not in top_3_names:
+        if len(top_3_names) == 3:
+            # Only two names are protected, so a full top 3 always has one to drop.
+            removable = [name for name in top_3_names if name not in D5_PROTECTED_CONCERNS]
+            top_3_names.remove(removable[-1])
+        top_3_names.append("dehydration")
 
     return top_3_names
 
@@ -1548,7 +1592,11 @@ def run_skin_engine(data):
     scores, validation_notes = validate_concerns(data, scores, skin_type, oil_score, dry_score)
 
     # --- Step 7: Get top 3 concerns ---
-    top_concerns = get_top_concerns(scores)
+    top_concerns = get_top_concerns(
+        scores,
+        selected=[CONCERN_FORM_TO_SCORE_KEY[c] for c in _get_list(data, "concerns") if c in CONCERN_FORM_TO_SCORE_KEY],
+        state_names=[state["state"] for state in skin_states],
+    )
 
     # --- Step 8: Detect conflicts ---
     conflict_detected, conflict_pair = detect_conflict(top_concerns)

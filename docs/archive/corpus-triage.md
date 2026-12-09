@@ -52,3 +52,64 @@ The fuzz cases (F-*) were generated as "random valid combination — breadth cov
   - **F-107** ("dull tired skin, dark circles…"): "tired" no longer matches `red` (Q2's own example), and "dark circle"/"dark circles" count once. Sensitivity and dark circles lose their text points; dryness (from the behavioural answers) enters the top 3.
   - **F-189** ("I have blackheads on my nose"): "blackhead"/"blackheads" counted twice; now once. Comedones falls out of the top 3 behind the user-selected acne.
 - **E-6 (D-1: a Sensitized or Compromised Barrier state triggers phased mode).** **C-002** ("classic dry skin", flaky `yes_often` + reaction `slight`) detects Compromised Barrier, so its routine is now phased (`recommendation_mode` standard → phased, plus `phased_reason: barrier_state`). That is D-1 exactly: barrier repair before actives. No other corpus case changed mode.
+- **E-7 (D-5 + Q3).** The old tie-break was dict insertion order, so every tied top-3 was arbitrary. Now ties go to user-selected concerns, then state-linked concerns, then `CONCERN_TIE_ORDER` (safety first, brief §7.2). D-5 keeps `dehydration` in the top 3 when Dehydrated is detected, displacing the lowest-ranked concern that isn't sensitivity or barrier-damage acne. 59 expectations changed. Each was classified by replaying the case through the old ranking, the new ranking without D-5, and the full new ranking. No case changed for any other reason. Only `top_concerns` assertions changed. Three cases (F-149, F-170, F-188) also become phased, because sensitivity now wins its tie and the backup pair fires; that is the safer direction. No case loses phased mode.
+  - **C-084**: restored `dehydration` to `top_concerns_include`, as this file's Sprint 0 verdict asked "when D-5 is decided".
+  - **C-062** (`top_concerns_include`): `comedones` → `dehydration`. D-5: Dehydrated detected, dehydration (3) keeps a top-3 slot. The case is about the phased roadmap, not comedones.
+  - **C-052**: ['comedones', 'acne', 'dullness'] -> ['comedones', 'acne', 'pigmentation']. Q3 tie at 6 (acne, dullness, pigmentation): fixed order (CONCERN_TIE_ORDER).
+  - **C-061**: ['sensitivity', 'acne', 'pigmentation'] -> ['sensitivity', 'acne', 'dehydration']. D-5: Dehydrated detected, dehydration (3) keeps a top-3 slot.
+  - **F-092**: ['dryness', 'acne', 'oiliness'] -> ['dryness', 'acne', 'oiliness']. Q3 tie: user-selected first (the form value excess_oil now counts as selecting oiliness, a django-reviewer fix).
+  - **F-095**: ['sensitivity', 'dryness', 'comedones'] -> ['sensitivity', 'comedones', 'dryness']. Q3 tie at 4 (comedones, dryness): user-selected first.
+  - **F-097**: ['oiliness', 'dark_circles', 'sensitivity'] -> ['oiliness', 'dark_circles', 'sensitivity']. Q3 tie: user-selected first (the form value excess_oil now counts as selecting oiliness, a django-reviewer fix).
+  - **F-102**: ['comedones', 'dullness', 'oiliness'] -> ['comedones', 'oiliness', 'dehydration']. Q3 tie: user-selected first (the form value excess_oil now counts as selecting oiliness, a django-reviewer fix).
+  - **F-103**: ['dullness', 'comedones', 'dryness'] -> ['comedones', 'sensitivity', 'dehydration']. Q3 tie at 4 (comedones, dullness): user-selected first; D-5: Dehydrated detected, dehydration (3) keeps a top-3 slot.
+  - **F-105**: ['pigmentation', 'oiliness', 'acne'] -> ['pigmentation', 'oiliness', 'dehydration']. Q3 tie at 3 (acne, dehydration): state-linked first; D-5: Dehydrated detected, dehydration (3) keeps a top-3 slot.
+  - **F-106**: ['comedones', 'acne', 'dehydration'] -> ['comedones', 'dehydration', 'acne']. Q3 tie at 3 (acne, dehydration): state-linked first.
+  - **F-107**: ['dullness', 'dryness', 'sensitivity'] -> ['dullness', 'sensitivity', 'dryness']. Q3 tie at 2 (dryness, sensitivity): fixed order (CONCERN_TIE_ORDER).
+  - **F-109**: ['oiliness', 'dryness', 'pigmentation'] -> ['dryness', 'oiliness', 'pigmentation']. Q3 tie: user-selected first (the form value excess_oil now counts as selecting oiliness, a django-reviewer fix).
+  - **F-110**: ['dryness', 'sensitivity', 'pigmentation'] -> ['sensitivity', 'dryness', 'pigmentation']. Q3 tie at 6 (dryness, sensitivity): state-linked first.
+  - **F-114**: ['pigmentation', 'dullness', 'dryness'] -> ['pigmentation', 'dullness', 'sensitivity']. Q3 tie at 4 (dryness, dullness, sensitivity): state-linked first.
+  - **F-115**: ['sensitivity', 'oiliness', 'acne'] -> ['sensitivity', 'oiliness', 'dehydration']. D-5: Dehydrated detected, dehydration (3) keeps a top-3 slot.
+  - **F-116**: ['oiliness', 'sensitivity', 'dullness'] -> ['sensitivity', 'oiliness', 'dullness']. Q3 tie at 4 (oiliness, sensitivity): user-selected first.
+  - **F-119**: ['sensitivity', 'aging', 'dullness'] -> ['sensitivity', 'aging', 'comedones']. Q3 tie at 3 (comedones, dullness): state-linked first.
+  - **F-120**: ['sensitivity', 'dullness', 'oiliness'] -> ['sensitivity', 'dullness', 'dark_circles']. Q3 tie at 3 (dark_circles, oiliness): user-selected first.
+  - **F-121**: ['comedones', 'dullness', 'acne'] -> ['comedones', 'dullness', 'sensitivity']. Q3 tie at 3 (acne, sensitivity): user-selected first.
+  - **F-126**: ['dullness', 'acne', 'dark_circles'] -> ['dullness', 'acne', 'dehydration']. Q3 tie-break: fixed order (CONCERN_TIE_ORDER); D-5: Dehydrated detected, dehydration (3) keeps a top-3 slot.
+  - **F-127**: ['dryness', 'comedones', 'dullness'] -> ['dryness', 'comedones', 'sensitivity']. Q3 tie at 3 (dullness, sensitivity): fixed order (CONCERN_TIE_ORDER).
+  - **F-128**: ['dryness', 'sensitivity', 'pigmentation'] -> ['dryness', 'pigmentation', 'sensitivity']. Q3 tie at 6 (dryness, pigmentation, sensitivity): user-selected first.
+  - **F-129**: ['comedones', 'acne', 'dullness'] -> ['comedones', 'dullness', 'acne']. Q3 tie at 3 (acne, dullness): user-selected first.
+  - **F-131**: ['dullness', 'comedones', 'acne'] -> ['comedones', 'dullness', 'acne']. Q3 tie at 6 (comedones, dullness): state-linked first.
+  - **F-132**: ['sensitivity', 'pigmentation', 'dryness'] -> ['sensitivity', 'pigmentation', 'barrier_damage_acne']. Q3 tie at 3 (barrier_damage_acne, dryness): fixed order (CONCERN_TIE_ORDER).
+  - **F-135**: ['sensitivity', 'dryness', 'comedones'] -> ['sensitivity', 'comedones', 'dryness']. Q3 tie at 3 (comedones, dryness): state-linked first.
+  - **F-137**: ['oiliness', 'dryness', 'dullness'] -> ['dryness', 'oiliness', 'dullness']. Q3 tie at 4 (dryness, oiliness): user-selected first.
+  - **F-138**: ['pigmentation', 'comedones', 'aging'] -> ['comedones', 'pigmentation', 'aging']. Q3 tie at 4 (aging, comedones, pigmentation): state-linked first.
+  - **F-140**: ['dryness', 'oiliness', 'sensitivity'] -> ['dryness', 'oiliness', 'dark_circles']. Q3 tie: user-selected first (the form value excess_oil now counts as selecting oiliness, a django-reviewer fix).
+  - **F-142**: ['dullness', 'pigmentation', 'aging'] -> ['pigmentation', 'dullness', 'aging']. Q3 tie at 4 (aging, dullness, pigmentation): fixed order (CONCERN_TIE_ORDER).
+  - **F-143**: ['dullness', 'dryness', 'pigmentation'] -> ['dryness', 'pigmentation', 'dullness']. Q3 tie at 2 (dryness, dullness, pigmentation): fixed order (CONCERN_TIE_ORDER).
+  - **F-144**: ['acne', 'dryness', 'sensitivity'] -> ['sensitivity', 'acne', 'dryness']. Q3 tie at 4 (acne, dryness, sensitivity): fixed order (CONCERN_TIE_ORDER).
+  - **F-147**: ['dryness', 'sensitivity', 'oiliness'] -> ['dryness', 'sensitivity', 'pigmentation']. Q3 tie at 4 (oiliness, pigmentation): user-selected first.
+  - **F-149**: ['acne', 'dullness', 'dryness'] -> ['acne', 'sensitivity', 'dullness']. Q3 tie at 3 (dryness, dullness, sensitivity): user-selected first; mode standard -> phased (sensitivity now in top 3, so the backup pair triggers).
+  - **F-150**: ['dryness', 'dullness', 'dark_circles'] -> ['dryness', 'dark_circles', 'dehydration']. Q3 tie at 4 (dark_circles, dullness): user-selected first; D-5: Dehydrated detected, dehydration (3) keeps a top-3 slot.
+  - **F-151**: ['sensitivity', 'pigmentation', 'comedones'] -> ['pigmentation', 'sensitivity', 'comedones']. Q3 tie at 6 (pigmentation, sensitivity): user-selected first.
+  - **F-152**: ['pigmentation', 'dullness', 'sensitivity'] -> ['pigmentation', 'sensitivity', 'dehydration']. D-5: Dehydrated detected, dehydration (3) keeps a top-3 slot.
+  - **F-154**: ['dullness', 'sensitivity', 'dryness'] -> ['sensitivity', 'dullness', 'dryness']. Q3 tie at 3 (dullness, sensitivity): fixed order (CONCERN_TIE_ORDER).
+  - **F-156**: ['comedones', 'acne', 'pigmentation'] -> ['comedones', 'pigmentation', 'dark_circles']. Q3 tie at 3 (acne, dark_circles, pigmentation): user-selected first.
+  - **F-157**: ['dullness', 'pigmentation', 'dryness'] -> ['pigmentation', 'dullness', 'comedones']. Q3 tie at 5 (dullness, pigmentation): fixed order (CONCERN_TIE_ORDER).
+  - **F-160**: ['oiliness', 'dryness', 'sensitivity'] -> ['dryness', 'sensitivity', 'dehydration']. Q3 tie at 5 (dryness, oiliness, sensitivity): user-selected first; D-5: Dehydrated detected, dehydration (3) keeps a top-3 slot.
+  - **F-161**: ['acne', 'pigmentation', 'dullness'] -> ['acne', 'pigmentation', 'dehydration']. Q3 tie-break: fixed order (CONCERN_TIE_ORDER); D-5: Dehydrated detected, dehydration (3) keeps a top-3 slot.
+  - **F-162**: ['pigmentation', 'acne', 'oiliness'] -> ['pigmentation', 'acne', 'dryness']. Q3 tie at 4 (acne, dryness, oiliness): user-selected first.
+  - **F-164**: ['sensitivity', 'dryness', 'comedones'] -> ['sensitivity', 'comedones', 'dryness']. Q3 tie at 4 (comedones, dryness): user-selected first.
+  - **F-165**: ['pigmentation', 'oiliness', 'dark_circles'] -> ['pigmentation', 'comedones', 'oiliness']. Q3 tie: user-selected first (the form value excess_oil now counts as selecting oiliness, a django-reviewer fix).
+  - **F-166**: ['pigmentation', 'oiliness', 'sensitivity'] -> ['pigmentation', 'sensitivity', 'oiliness']. Q3 tie at 5 (oiliness, sensitivity): user-selected first.
+  - **F-170**: ['sensitivity', 'dark_circles', 'dullness'] -> ['sensitivity', 'dark_circles', 'pigmentation']. Q3 tie at 3 (dullness, pigmentation): fixed order (CONCERN_TIE_ORDER); mode standard -> phased (sensitivity now in top 3, so the backup pair triggers).
+  - **F-172**: ['sensitivity', 'oiliness', 'dark_circles'] -> ['sensitivity', 'oiliness', 'dark_circles']. Q3 tie: user-selected first (the form value excess_oil now counts as selecting oiliness, a django-reviewer fix).
+  - **F-174**: ['dryness', 'sensitivity', 'pigmentation'] -> ['dryness', 'sensitivity', 'dehydration']. D-5: Dehydrated detected, dehydration (3) keeps a top-3 slot.
+  - **F-177**: ['oiliness', 'sensitivity', 'comedones'] -> ['oiliness', 'sensitivity', 'dehydration']. D-5: Dehydrated detected, dehydration (3) keeps a top-3 slot.
+  - **F-179**: ['dryness', 'sensitivity', 'pigmentation'] -> ['dryness', 'sensitivity', 'dehydration']. D-5: Dehydrated detected, dehydration (3) keeps a top-3 slot.
+  - **F-180**: ['comedones', 'acne', 'oiliness'] -> ['comedones', 'acne', 'pigmentation']. Q3 tie at 2 (oiliness, pigmentation): fixed order (CONCERN_TIE_ORDER).
+  - **F-181**: ['dark_circles', 'dullness', 'dryness'] -> ['dark_circles', 'dryness', 'pigmentation']. Q3 tie at 2 (dryness, dullness, pigmentation): fixed order (CONCERN_TIE_ORDER).
+  - **F-182**: ['comedones', 'acne', 'dehydration'] -> ['comedones', 'dehydration', 'acne']. Q3 tie at 3 (acne, dehydration): state-linked first.
+  - **F-183**: ['acne', 'dryness', 'comedones'] -> ['acne', 'dryness', 'dehydration']. D-5: Dehydrated detected, dehydration (3) keeps a top-3 slot.
+  - **F-184**: ['oiliness', 'dark_circles', 'comedones'] -> ['comedones', 'oiliness', 'dark_circles']. Q3 tie: user-selected first (the form value excess_oil now counts as selecting oiliness, a django-reviewer fix).
+  - **F-185**: ['dullness', 'pigmentation', 'comedones'] -> ['pigmentation', 'dullness', 'dehydration']. Q3 tie at 4 (comedones, dullness, pigmentation): user-selected first; D-5: Dehydrated detected, dehydration (3) keeps a top-3 slot.
+  - **F-188**: ['pigmentation', 'acne', 'oiliness'] -> ['pigmentation', 'acne', 'sensitivity']. Q3 tie at 2 (oiliness, sensitivity): fixed order (CONCERN_TIE_ORDER); mode standard -> phased (sensitivity now in top 3, so the backup pair triggers).
+  - **F-190**: ['dullness', 'sensitivity', 'pigmentation'] -> ['dullness', 'sensitivity', 'dehydration']. Q3 tie-break: fixed order (CONCERN_TIE_ORDER); D-5: Dehydrated detected, dehydration (3) keeps a top-3 slot.

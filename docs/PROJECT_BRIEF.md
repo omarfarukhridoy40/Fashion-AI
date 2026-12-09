@@ -253,7 +253,7 @@ Each missing recommended field adds 5 to `confidence_penalty`. A penalty of 15 o
 ### 7.2 Pipeline
 
 0. Validate and normalise input (`_normalize_input`: scalars for single-value fields, lists for `concerns` and `skin_goals`).
-1. Plain-text keyword extraction.
+1. Plain-text keyword extraction (E-13): whole words, plurals folded, longest phrase first. Phrases never cross a clause break, and "old" right after an age is not "old acne". The `pitted_scars` keywords add a dermatologist note and score nothing.
 2. Skin type from oil and dry scores, plus 4 overrides:
    - tight + oily later → Oily
    - after_hours normal → floor of 2/2 for both scores
@@ -270,9 +270,12 @@ Each missing recommended field adds 5 to `confidence_penalty`. A penalty of 15 o
    - plain text (max +4 per concern)
    - age
    - the barrier-damage-acne rule
-5. `validate_concerns` down-weights selections the behaviour contradicts, and applies the server-side aging age-gate.
-6. Top 3 concerns, keeping only those scoring 2 or more.
-7. Conflict detection against `ConflictPair`. A conflict switches the routine to **phased mode**.
+5. `validate_concerns` down-weights selections the behaviour contradicts, and applies the server-side aging age-gate. That gate is an allowlist: 28–35 and 35+ only. A skipped or invalid age becomes `unknown` (E-8).
+6. Top 3 concerns, keeping only those scoring 2 or more (E-7):
+   - Higher score wins.
+   - **Ties (Q3):** a concern the user selected, then one linked to a detected state (Dehydrated/Mild Dehydration Tendency → dehydration, Sensitized/Compromised Barrier → sensitivity, Congested → comedones), then the fixed order `CONCERN_TIE_ORDER`: **sensitivity, barrier_damage_acne, dehydration, acne, dryness, pigmentation, comedones, oiliness, dullness, aging, dark_circles**. Safety first: barrier and hydration problems, then active disease, then cosmetic concerns.
+   - **D-5:** a Dehydrated state always keeps `dehydration` in the top 3. It displaces the lowest-ranked concern that isn't sensitivity or barrier-damage acne.
+7. Phased mode (E-6, D-1): a Sensitized or Compromised Barrier state triggers it (`phased_reason: barrier_state`). A conflicting `ConflictPair` in the top 3 is the backup trigger (`concern_conflict`). `conflict_detected` still means "a pair conflicts".
 8. Dullness cause attribution.
 9. Build the routine: `_build_phased_routine` (3 phases: barrier repair → niacinamide → azelaic acid) or `_build_standard_routine`.
 10. Skin story text.
