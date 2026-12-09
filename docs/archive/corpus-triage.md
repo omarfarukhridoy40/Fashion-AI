@@ -152,3 +152,29 @@ The fuzz cases (F-*) were generated as "random valid combination — breadth cov
   - **CAM1-007** `top_concerns_include ["sensitivity"]` → `routine_keys_exclude ["azelaic_acid"]` + `notes_include`. Same reason. Its intent ("redness may make the routine gentler") holds only where the gentler routine adds no active. PROVISIONAL: the owner and the dermatologist may prefer a barrier-first plan with the later actives removed instead of the full camera-free routine (open question in the Sprint 3 report).
   - New CAM1-008 (acne, slight reaction, mild photo redness: no azelaic acid), CAM1-009 ("Not sure" on both skin-type questions is never high confidence), CAM1-010 ("Not sure" on sun exposure costs 10).
 - **CAM-1 healthcare re-review (9 Dec 2026).** FC4-017, CAM1-007 and CAM1-008 also gain `notes_include ["Patch-test each new product"]`. This is an added expectation, not a changed one. When the guard falls back and the photo shows redness, a gentle-start note (patch test, two or three nights a week, stop if it stings) is added. Still open for the owner and the dermatologist: whether the full camera-free routine is the right fallback, or a barrier-first plan with the added actives removed.
+
+## Fashion corpus (Sprint 4, FA-12, 10 December 2026)
+
+`app/fashion/tests/fixtures/fashion_corpus.json`, run by `fashion.tests.test_fashion_corpus`. Same discipline as the skin corpus: a failing case means the rules and the corpus disagree. Triage it here before changing either side.
+
+**76 cases, all passing at creation:**
+- shape: 21 (women's FFIT rows and the 3.6-inch float boundary, men's drop thresholds, missing measurements);
+- undertone: 7;
+- planner: 8;
+- suit: 11;
+- suit_fix: 4;
+- suit_cloth: 5;
+- shoes: 20.
+
+Every expectation was worked out by hand from RS-4a to RS-4e (planner scores are in the case notes), not copied from engine output.
+
+**Harness check.** Each expected value was replaced with a wrong one of the same type. Every wrong value failed, after the two boolean checks (`all_modest`, `next_all_for_next_season`) were made to check False as well as True.
+
+**PROVISIONAL rules the corpus pins (changing them needs a line here):**
+- F-005: with no high hip, the bottom hourglass is the default (RS-4a §4).
+- Men's drop thresholds of 4 and 8 inches (RS-4a §3.2, convention).
+- Suit heights: short below 163 cm, tall from 180 cm.
+- F-057 and F-061: the rain-day row is chosen by the calendar and shows only rain-safe shoes (RS-4e lists the canvas sneaker for rain days but also says it soaks through).
+- F-067: undertone only reorders an outfit's colours.
+
+**Changed expectations:** none yet.
