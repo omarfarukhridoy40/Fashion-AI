@@ -1,0 +1,47 @@
+"""
+Sprint 5 (DR-*): pure booking rules. No models, no database: the services and
+views call these with plain values, so the rules are unit-testable on their own.
+"""
+
+import re
+from datetime import timedelta
+from zoneinfo import ZoneInfo
+
+# Slots are stored in UTC and shown, entered and emailed in Bangladesh time.
+DHAKA = ZoneInfo("Asia/Dhaka")
+
+# RS-13 §3 PROVISIONAL: loose on purpose; the owner's manual BMDC check is the real control.
+BMDC_PATTERN = r"^(A-)?\d{1,6}$"
+# RS-13 §2 PROVISIONAL: the fee is set per doctor, whole taka.
+FEE_MIN, FEE_MAX = 100, 10000
+SLOT_MINUTES = (15, 20, 30, 45, 60)
+MAX_DAYS_AHEAD = 60          # PROVISIONAL: a doctor can open slots up to 60 days ahead
+MAX_OPEN_SLOTS = 200         # PROVISIONAL: a cap per doctor on future slots
+
+
+def bmdc_ok(number):
+    return bool(re.fullmatch(BMDC_PATTERN, (number or "").strip()))
+
+
+def overlaps(start_a, minutes_a, start_b, minutes_b):
+    """True when two slots share any time (touching end-to-start is fine)."""
+    return start_a < start_b + timedelta(minutes=minutes_b) and start_b < start_a + timedelta(minutes=minutes_a)
+
+
+def slot_errors(starts_at, minutes, now, existing=(), open_count=0):
+    """
+    Error codes for a new slot. `existing` is the doctor's other slots as
+    (starts_at, minutes) pairs; `open_count` is how many future slots they have.
+    """
+    errors = []
+    if minutes not in SLOT_MINUTES:
+        errors.append("minutes")
+    if starts_at <= now:
+        errors.append("past")
+    elif starts_at > now + timedelta(days=MAX_DAYS_AHEAD):
+        errors.append("too_far")
+    if minutes in SLOT_MINUTES and any(overlaps(starts_at, minutes, start, length) for start, length in existing):
+        errors.append("overlap")
+    if open_count >= MAX_OPEN_SLOTS:
+        errors.append("too_many")
+    return errors

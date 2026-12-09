@@ -21,6 +21,14 @@
       <p>{% translate "Your skincare and style, in one place." %}</p>
     </div>
 
+    {% if is_doctor %}
+    <div class="dash-card dash-card--active" data-testid="doctor-area">
+      <div class="card-title">{% translate "You are a doctor on Fashion AI" %}</div>
+      <p class="card-desc">{% translate "Manage your times, bookings and patients." %}</p>
+      <a href="{% url 'doctor_dashboard' %}" class="btn btn-primary">{% translate "Open doctor dashboard" %}</a>
+    </div>
+    {% endif %}
+
     <!-- ── Two pillars ── -->
     <div class="dash-pillars">
 

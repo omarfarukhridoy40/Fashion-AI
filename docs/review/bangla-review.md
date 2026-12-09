@@ -738,6 +738,46 @@ inside sentences. Missing or empty Bangla always falls back to English.
 | 721 |  | Delete your saved skin answers, results and routine progress, and your style profile and suit design. Your account stays; you can take the analysis again any time. Answers given while logged out that were not added to your account are deleted automatically after 90 days. | আপনার সেভ করা ত্বকের উত্তর, ফলাফল আর রুটিনের অগ্রগতি, সাথে স্টাইল প্রোফাইল আর স্যুটের ডিজাইন মুছে ফেলুন। আপনার অ্যাকাউন্ট থাকবে; যেকোনো সময় আবার বিশ্লেষণ করতে পারবেন। লগ-আউট অবস্থায় দেওয়া যে উত্তর আপনার অ্যাকাউন্টে যোগ হয়নি, তা ৯০ দিন পর নিজে থেকেই মুছে যায়। | |
 | 722 |  | Delete your style profile, measurements and suit design? This cannot be undone. | আপনার স্টাইল প্রোফাইল, মাপ আর স্যুটের ডিজাইন মুছে ফেলবেন? এটি আর ফেরানো যাবে না। | |
 | 723 |  | Delete my fashion data | আমার ফ্যাশন তথ্য মুছুন | |
+| 724 |  | Date | তারিখ | |
+| 725 |  | Start time (Bangladesh) | শুরুর সময় (বাংলাদেশ) | |
+| 726 |  | Length | সময়ের দৈর্ঘ্য | |
+| 727 |  | %(m)s minutes | %(m)s মিনিট | |
+| 728 |  | Choose a length of %(choices)s minutes. | %(choices)s মিনিটের মধ্যে একটি দৈর্ঘ্য বেছে নিন। | |
+| 729 |  | That time has already passed. | এই সময়টি পার হয়ে গেছে। | |
+| 730 |  | Open slots at most %(days)s days ahead. | সর্বোচ্চ %(days)s দিন আগে পর্যন্ত সময় খুলতে পারবেন। | |
+| 731 |  | That time overlaps one of your other slots. | এই সময়টি আপনার অন্য একটি সময়ের সাথে মিলে যাচ্ছে। | |
+| 732 |  | You already have the most open slots allowed (%(n)s). | আপনার খোলা সময়ের সংখ্যা সর্বোচ্চ সীমায় পৌঁছে গেছে (%(n)s)। | |
+| 733 |  | Bangla | বাংলা | |
+| 734 |  | English | ইংরেজি | |
+| 735 |  | Slot added: %(when)s. | সময় যোগ হয়েছে: %(when)s। | |
+| 736 |  | Slot removed. | সময়টি সরানো হয়েছে। | |
+| 737 |  | That slot can't be removed. | এই সময়টি সরানো যাবে না। | |
+| 738 |  | You are a doctor on Fashion AI | আপনি Fashion AI-তে একজন ডাক্তার | |
+| 739 |  | Manage your times, bookings and patients. | আপনার সময়, বুকিং আর রোগীদের দেখুন ও সামলান। | |
+| 740 |  | Open doctor dashboard | ডাক্তারের ড্যাশবোর্ড খুলুন | |
+| 741 |  | Doctor dashboard | ডাক্তারের ড্যাশবোর্ড | |
+| 742 |  | ✦ Doctor dashboard | ✦ ডাক্তারের ড্যাশবোর্ড | |
+| 743 |  | BMDC %(number)s · fee ৳%(fee)s | বিএমডিসি %(number)s · ফি ৳%(fee)s | |
+| 744 |  | Waiting for verification | যাচাইয়ের অপেক্ষায় | |
+| 745 |  | We check every BMDC registration by hand before patients can see you. You can add times now; they appear once you are verified. | রোগীরা আপনাকে দেখার আগে আমরা প্রতিটি বিএমডিসি রেজিস্ট্রেশন হাতে যাচাই করি। আপনি এখনই সময় যোগ করতে পারেন; যাচাই হলে সেগুলো দেখা যাবে। | |
+| 746 |  | Add a time | একটি সময় যোগ করুন | |
+| 747 |  | Add time | সময় যোগ করুন | |
+| 748 |  | Your upcoming times | আপনার আসন্ন সময়গুলো | |
+| 749 |  | %(m)s min | %(m)s মিনিট | |
+| 750 |  | Remove | সরান | |
+| 751 |  | No upcoming times. Add one so patients can book you. | কোনো আসন্ন সময় নেই। রোগীরা যেন বুক করতে পারেন, একটি সময় যোগ করুন। | |
+| 752 |  | ✦ Doctor | ✦ ডাক্তার | |
+| 753 |  | Video consultation · fee ৳%(fee)s | ভিডিও পরামর্শ · ফি ৳%(fee)s | |
+| 754 |  | Registration checked with the Bangladesh Medical & Dental Council (BMDC). | বাংলাদেশ মেডিকেল অ্যান্ড ডেন্টাল কাউন্সিলে (বিএমডিসি) রেজিস্ট্রেশন যাচাই করা হয়েছে। | |
+| 755 |  | Open times (Bangladesh time) | খালি সময় (বাংলাদেশ সময়) | |
+| 756 |  | No open times right now. Please check again later. | এখন কোনো খালি সময় নেই। পরে আবার দেখুন। | |
+| 757 |  | Talk to a dermatologist | চর্মরোগ বিশেষজ্ঞের সাথে কথা বলুন | |
+| 758 |  | Talk to a <em>dermatologist</em> | <em>চর্মরোগ বিশেষজ্ঞের</em> সাথে কথা বলুন | |
+| 759 |  | Book a paid video consultation with a dermatologist registered with the BMDC. You can share your skin result so the doctor sees it before the call. | বিএমডিসি-নিবন্ধিত চর্মরোগ বিশেষজ্ঞের সাথে পেইড ভিডিও পরামর্শ বুক করুন। কলের আগে ডাক্তার যেন দেখতে পান, আপনি আপনার ত্বকের ফলাফল শেয়ার করতে পারেন। | |
+| 760 |  | Fee ৳%(fee)s | ফি ৳%(fee)s | |
+| 761 |  | See times | সময় দেখুন | |
+| 762 |  | No doctors are available yet | এখনো কোনো ডাক্তার পাওয়া যাচ্ছে না | |
+| 763 |  | We are adding dermatologists now. Please check again soon. If your skin is getting worse quickly, is very painful, or you have a fever, see a doctor in person today. | আমরা এখন চর্মরোগ বিশেষজ্ঞ যোগ করছি। শিগগিরই আবার দেখুন। যদি ত্বক দ্রুত খারাপ হয়, খুব ব্যথা করে, বা জ্বর থাকে, আজই সরাসরি একজন ডাক্তার দেখান। | |
 
 ## Skin result text: engine sentences and database content (I18N-2)
 

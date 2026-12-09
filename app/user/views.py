@@ -7,6 +7,7 @@ from django.shortcuts import redirect, render
 from django.utils import timezone
 
 from .forms import UserLoginForm, UserRegistrationForm
+from doctor.db_access import doctor_for
 from skin.models import UserSkinProfile
 from django.utils.translation import gettext as _
 
@@ -165,5 +166,6 @@ def dashboard(request):
             "has_routine_started": has_routine_started,
             "routine_day":         routine_day,
             "consent_needed":      consent_needed,
+            "is_doctor":           doctor_for(request.user) is not None,
         },
     )

@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% load i18n static %}
+
+{% block title %}{% translate "Talk to a dermatologist" %}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+<link rel="stylesheet" href="{% static 'css/doctor.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="dash doctor">
+  <div class="container">
+    <div class="dash-header">
+      <span class="dash-eyebrow">{% translate "✦ Doctor" %}</span>
+      <h1>{% translate "Talk to a <em>dermatologist</em>" %}</h1>
+      <p>{% translate "Book a paid video consultation with a dermatologist registered with the BMDC. You can share your skin result so the doctor sees it before the call." %}</p>
+    </div>
+
+    {% if doctors %}
+    <div class="doctor-grid" data-testid="doctor-list">
+      {% for doctor in doctors %}
+      <div class="dash-card dash-card--active">
+        <div class="doctor-head">{% include "doctor/_avatar.html" %}
+          <div>
+            <div class="card-title">{{ doctor.name }}</div>
+            <p class="doctor-meta">{% blocktranslate with fee=doctor.fee_bdt %}Fee ৳{{ fee }}{% endblocktranslate %}{% if doctor.languages_text %} · {{ doctor.languages_text }}{% endif %}</p>
+          </div>
+        </div>
+        {% if doctor.about %}<p class="card-desc">{{ doctor.about|truncatewords:40 }}</p>{% endif %}
+        <a class="btn btn-primary" href="{% url 'doctor_detail' doctor.id %}">{% translate "See times" %}</a>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="dash-card dash-card--active" data-testid="no-doctors">
+      <div class="card-title">{% translate "No doctors are available yet" %}</div>
+      <p class="card-desc">{% translate "We are adding dermatologists now. Please check again soon. If your skin is getting worse quickly, is very painful, or you have a fever, see a doctor in person today." %}</p>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

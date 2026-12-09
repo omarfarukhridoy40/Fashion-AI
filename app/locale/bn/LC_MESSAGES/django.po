@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 19:58+0000\n"
+"POT-Creation-Date: 2026-12-09 20:24+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -81,6 +81,53 @@ msgstr "অজানা ধাপ।"
 
 msgid "consent must be true."
 msgstr "consent অবশ্যই true হতে হবে।"
+
+msgid "Date"
+msgstr "তারিখ"
+
+msgid "Start time (Bangladesh)"
+msgstr "শুরুর সময় (বাংলাদেশ)"
+
+msgid "Length"
+msgstr "সময়ের দৈর্ঘ্য"
+
+#, python-format
+msgid "%(m)s minutes"
+msgstr "%(m)s মিনিট"
+
+#, python-format
+msgid "Choose a length of %(choices)s minutes."
+msgstr "%(choices)s মিনিটের মধ্যে একটি দৈর্ঘ্য বেছে নিন।"
+
+msgid "That time has already passed."
+msgstr "এই সময়টি পার হয়ে গেছে।"
+
+#, python-format
+msgid "Open slots at most %(days)s days ahead."
+msgstr "সর্বোচ্চ %(days)s দিন আগে পর্যন্ত সময় খুলতে পারবেন।"
+
+msgid "That time overlaps one of your other slots."
+msgstr "এই সময়টি আপনার অন্য একটি সময়ের সাথে মিলে যাচ্ছে।"
+
+#, python-format
+msgid "You already have the most open slots allowed (%(n)s)."
+msgstr "আপনার খোলা সময়ের সংখ্যা সর্বোচ্চ সীমায় পৌঁছে গেছে (%(n)s)।"
+
+msgid "Bangla"
+msgstr "বাংলা"
+
+msgid "English"
+msgstr "ইংরেজি"
+
+#, python-format
+msgid "Slot added: %(when)s."
+msgstr "সময় যোগ হয়েছে: %(when)s।"
+
+msgid "Slot removed."
+msgstr "সময়টি সরানো হয়েছে।"
+
+msgid "That slot can't be removed."
+msgstr "এই সময়টি সরানো যাবে না।"
 
 msgid "Add this measurement, or pick a silhouette instead."
 msgstr "এই মাপটি দিন, অথবা এর বদলে একটি অবয়ব বেছে নিন।"
@@ -2538,6 +2585,15 @@ msgstr "আবার স্বাগতম,"
 msgid "Your skincare and style, in one place."
 msgstr "আপনার স্কিনকেয়ার আর স্টাইল, এক জায়গায়।"
 
+msgid "You are a doctor on Fashion AI"
+msgstr "আপনি Fashion AI-তে একজন ডাক্তার"
+
+msgid "Manage your times, bookings and patients."
+msgstr "আপনার সময়, বুকিং আর রোগীদের দেখুন ও সামলান।"
+
+msgid "Open doctor dashboard"
+msgstr "ডাক্তারের ড্যাশবোর্ড খুলুন"
+
 msgid "Live"
 msgstr "চালু"
 
@@ -2707,6 +2763,95 @@ msgid ""
 msgstr ""
 "ফ্যাশন, রং মেলানো আর স্টাইল নিয়ে যা খুশি জিজ্ঞেস করুন — সাথে সাথে পরামর্শ "
 "পান।"
+
+msgid "Doctor dashboard"
+msgstr "ডাক্তারের ড্যাশবোর্ড"
+
+msgid "✦ Doctor dashboard"
+msgstr "✦ ডাক্তারের ড্যাশবোর্ড"
+
+#, python-format
+msgid "BMDC %(number)s · fee ৳%(fee)s"
+msgstr "বিএমডিসি %(number)s · ফি ৳%(fee)s"
+
+msgid "Waiting for verification"
+msgstr "যাচাইয়ের অপেক্ষায়"
+
+msgid ""
+"We check every BMDC registration by hand before patients can see you. You "
+"can add times now; they appear once you are verified."
+msgstr ""
+"রোগীরা আপনাকে দেখার আগে আমরা প্রতিটি বিএমডিসি রেজিস্ট্রেশন হাতে যাচাই করি। "
+"আপনি এখনই সময় যোগ করতে পারেন; যাচাই হলে সেগুলো দেখা যাবে।"
+
+msgid "Add a time"
+msgstr "একটি সময় যোগ করুন"
+
+msgid "Add time"
+msgstr "সময় যোগ করুন"
+
+msgid "Your upcoming times"
+msgstr "আপনার আসন্ন সময়গুলো"
+
+#, python-format
+msgid "%(m)s min"
+msgstr "%(m)s মিনিট"
+
+msgid "Remove"
+msgstr "সরান"
+
+msgid "No upcoming times. Add one so patients can book you."
+msgstr "কোনো আসন্ন সময় নেই। রোগীরা যেন বুক করতে পারেন, একটি সময় যোগ করুন।"
+
+msgid "✦ Doctor"
+msgstr "✦ ডাক্তার"
+
+#, python-format
+msgid "Video consultation · fee ৳%(fee)s"
+msgstr "ভিডিও পরামর্শ · ফি ৳%(fee)s"
+
+msgid ""
+"Registration checked with the Bangladesh Medical & Dental Council (BMDC)."
+msgstr ""
+"বাংলাদেশ মেডিকেল অ্যান্ড ডেন্টাল কাউন্সিলে (বিএমডিসি) রেজিস্ট্রেশন যাচাই করা"
+" হয়েছে।"
+
+msgid "Open times (Bangladesh time)"
+msgstr "খালি সময় (বাংলাদেশ সময়)"
+
+msgid "No open times right now. Please check again later."
+msgstr "এখন কোনো খালি সময় নেই। পরে আবার দেখুন।"
+
+msgid "Talk to a dermatologist"
+msgstr "চর্মরোগ বিশেষজ্ঞের সাথে কথা বলুন"
+
+msgid "Talk to a <em>dermatologist</em>"
+msgstr "<em>চর্মরোগ বিশেষজ্ঞের</em> সাথে কথা বলুন"
+
+msgid ""
+"Book a paid video consultation with a dermatologist registered with the "
+"BMDC. You can share your skin result so the doctor sees it before the call."
+msgstr ""
+"বিএমডিসি-নিবন্ধিত চর্মরোগ বিশেষজ্ঞের সাথে পেইড ভিডিও পরামর্শ বুক করুন। কলের "
+"আগে ডাক্তার যেন দেখতে পান, আপনি আপনার ত্বকের ফলাফল শেয়ার করতে পারেন।"
+
+#, python-format
+msgid "Fee ৳%(fee)s"
+msgstr "ফি ৳%(fee)s"
+
+msgid "See times"
+msgstr "সময় দেখুন"
+
+msgid "No doctors are available yet"
+msgstr "এখনো কোনো ডাক্তার পাওয়া যাচ্ছে না"
+
+msgid ""
+"We are adding dermatologists now. Please check again soon. If your skin is "
+"getting worse quickly, is very painful, or you have a fever, see a doctor in"
+" person today."
+msgstr ""
+"আমরা এখন চর্মরোগ বিশেষজ্ঞ যোগ করছি। শিগগিরই আবার দেখুন। যদি ত্বক দ্রুত খারাপ"
+" হয়, খুব ব্যথা করে, বা জ্বর থাকে, আজই সরাসরি একজন ডাক্তার দেখান।"
 
 msgid "Fashion AI – Style for Bangladesh"
 msgstr "Fashion AI – বাংলাদেশের জন্য স্টাইল"

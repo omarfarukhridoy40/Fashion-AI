@@ -120,6 +120,7 @@ LOCAL_APPS = [
     'api',
     'ai',
     'fashion',
+    'doctor',
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS

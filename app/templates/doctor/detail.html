@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% load i18n static %}
+
+{% block title %}{{ doctor.name }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+<link rel="stylesheet" href="{% static 'css/doctor.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="dash doctor">
+  <div class="container">
+    <div class="dash-header">
+      <span class="dash-eyebrow">{% translate "✦ Doctor" %}</span>
+      <h1>{{ doctor.name }}</h1>
+      <p>{% blocktranslate with fee=doctor.fee_bdt %}Video consultation · fee ৳{{ fee }}{% endblocktranslate %}{% if doctor.languages_text %} · {{ doctor.languages_text }}{% endif %}</p>
+    </div>
+
+    <div class="dash-card dash-card--active">
+      <div class="doctor-head">{% include "doctor/_avatar.html" %}<div class="card-title">{{ doctor.name }}</div></div>
+      {% if doctor.about %}<p class="card-desc">{{ doctor.about|linebreaksbr }}</p>{% endif %}
+      <p class="card-desc">{% translate "Registration checked with the Bangladesh Medical & Dental Council (BMDC)." %}</p>
+    </div>
+
+    <h2 class="doctor-section-title">{% translate "Open times (Bangladesh time)" %}</h2>
+    <div class="dash-card dash-card--active" data-testid="doctor-slots">
+      {% if slots %}
+      <ul class="doctor-list">
+        {% for slot in slots %}
+        <li><span>{{ slot.local }} · {% blocktranslate with m=slot.minutes %}{{ m }} min{% endblocktranslate %}</span></li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="card-desc">{% translate "No open times right now. Please check again later." %}</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}
