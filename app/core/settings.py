@@ -36,6 +36,11 @@ if load_dotenv:
 
 DEBUG = env_bool('DJANGO_DEBUG', False)
 
+# OPS-1: which deployment this is. Staging gets the API docs; production doesn't.
+ENVIRONMENT = os.environ.get('DJANGO_ENVIRONMENT', 'development' if DEBUG else 'production').strip().lower()
+if ENVIRONMENT not in ('development', 'staging', 'production'):
+    raise ImproperlyConfigured('DJANGO_ENVIRONMENT must be development, staging or production.')
+
 SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', '')
 _WEAK_KEY = len(SECRET_KEY) < 32 or SECRET_KEY.startswith(('change-me', 'django-insecure'))
 if not DEBUG and _WEAK_KEY:
@@ -48,11 +53,15 @@ if not SECRET_KEY:
     SECRET_KEY = 'django-insecure-local-development-only-not-a-secret'
 
 ALLOWED_HOSTS = env_list('DJANGO_ALLOWED_HOSTS', ['localhost', '127.0.0.1', '[::1]'] if DEBUG else [])
-# Render sets RENDER_EXTERNAL_HOSTNAME (the *.onrender.com name) on web services.
-if os.environ.get('RENDER_EXTERNAL_HOSTNAME'):
-    ALLOWED_HOSTS.append(os.environ['RENDER_EXTERNAL_HOSTNAME'])
-
 CSRF_TRUSTED_ORIGINS = env_list('DJANGO_CSRF_TRUSTED_ORIGINS')
+# OPS-1: Render sets RENDER_EXTERNAL_HOSTNAME (the *.onrender.com name) on web
+# services; it is allowed and trusted for CSRF automatically.
+_RENDER_HOST = os.environ.get('RENDER_EXTERNAL_HOSTNAME', '').strip()
+if _RENDER_HOST:
+    if _RENDER_HOST not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(_RENDER_HOST)
+    if f'https://{_RENDER_HOST}' not in CSRF_TRUSTED_ORIGINS:
+        CSRF_TRUSTED_ORIGINS.append(f'https://{_RENDER_HOST}')
 
 # HTTPS: cookies are secure whenever DEBUG is off. Render terminates TLS and
 # forwards X-Forwarded-Proto. HSTS and the HTTP->HTTPS redirect are off until
@@ -63,9 +72,17 @@ CSRF_COOKIE_SECURE = SESSION_COOKIE_SECURE
 # or when told to; a directly reachable server would let clients spoof HTTPS.
 if env_bool('RENDER', False) or env_bool('DJANGO_BEHIND_HTTPS_PROXY', False):
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
-SECURE_SSL_REDIRECT = env_bool('DJANGO_SECURE_SSL_REDIRECT', False)
+# OPS-1 (decision 9): the HTTP->HTTPS redirect is on by default on Render.
+SECURE_SSL_REDIRECT = env_bool('DJANGO_SECURE_SSL_REDIRECT', env_bool('RENDER', False))
 SECURE_REDIRECT_EXEMPT = [r'^healthz$']
-SECURE_HSTS_SECONDS = env_int('DJANGO_SECURE_HSTS_SECONDS', 0)
+# OPS-1: DJANGO_HSTS=off (default), short (1 hour, to try it on staging once
+# HTTPS is confirmed) or full (1 year). DJANGO_SECURE_HSTS_SECONDS, when set,
+# wins over the flag.
+HSTS_PRESETS = {'off': 0, 'short': 3600, 'full': 31536000}
+_HSTS = os.environ.get('DJANGO_HSTS', 'off').strip().lower()
+if _HSTS not in HSTS_PRESETS:
+    raise ImproperlyConfigured('DJANGO_HSTS must be off, short or full.')
+SECURE_HSTS_SECONDS = env_int('DJANGO_SECURE_HSTS_SECONDS', HSTS_PRESETS[_HSTS])
 SECURE_HSTS_INCLUDE_SUBDOMAINS = env_bool('DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS', False)
 SECURE_HSTS_PRELOAD = env_bool('DJANGO_SECURE_HSTS_PRELOAD', False)
 SECURE_CONTENT_TYPE_NOSNIFF = True
@@ -202,9 +219,9 @@ REST_FRAMEWORK = {
 FACE_AI_ENABLED = env_bool('FACE_AI_ENABLED', False)
 FACE_AI_CLIENT = os.environ.get('FACE_AI_CLIENT', '')
 
-# API-1: the OpenAPI schema and Swagger page are served in development, or in
-# production only when DJANGO_API_DOCS=1 (owner decision; off by default).
-API_DOCS_ENABLED = env_bool('DJANGO_API_DOCS', DEBUG)
+# API-1 / OPS-1: the OpenAPI schema and Swagger page are served in development
+# and on staging, never in production by default (DJANGO_API_DOCS overrides).
+API_DOCS_ENABLED = env_bool('DJANGO_API_DOCS', ENVIRONMENT in ('development', 'staging'))
 
 SPECTACULAR_SETTINGS = {
     'TITLE': 'Fashion AI API',

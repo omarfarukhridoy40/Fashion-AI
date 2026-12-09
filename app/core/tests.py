@@ -70,8 +70,9 @@ class ProductionSettingsTest(SimpleTestCase):
         expr = "(s.DEBUG, s.ALLOWED_HOSTS, s.CSRF_TRUSTED_ORIGINS, s.SESSION_COOKIE_SECURE, s.CSRF_COOKIE_SECURE, s.SECURE_HSTS_SECONDS, s.SECURE_SSL_REDIRECT)"
         result = _settings_probe(env, expr)
         self.assertEqual(result.returncode, 0, result.stderr)
+        # OPS-1: the Render host is also a trusted CSRF origin.
         self.assertEqual(result.stdout.strip(), "(False, ['staging.fashionai.bond', 'fashion-ai.onrender.com'], "
-                                                "['https://staging.fashionai.bond'], True, True, 3600, False)")
+                                                "['https://staging.fashionai.bond', 'https://fashion-ai.onrender.com'], True, True, 3600, False)")
 
     def test_debug_uses_a_local_key_and_localhost(self):
         result = _settings_probe({"DJANGO_DEBUG": "1"}, "(s.DEBUG, s.ALLOWED_HOSTS, s.SESSION_COOKIE_SECURE)")
@@ -90,6 +91,43 @@ class ProductionSettingsTest(SimpleTestCase):
         output = result.stdout + result.stderr
         found = set(re.findall(r"\((security\.[EW]\d+)\)", output))
         self.assertLessEqual(found, {"security.W005", "security.W021"}, output)
+
+
+class Ops1SettingsTest(SimpleTestCase):
+    """OPS-1 (decision 9): Render host, SSL redirect, the HSTS flag and API docs per environment."""
+
+    KEY = {"DJANGO_SECRET_KEY": "x" * 50}
+
+    def _probe(self, env, expr):
+        result = _settings_probe(dict(self.KEY, **env), expr)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return result.stdout.strip()
+
+    def test_render_host_is_allowed_and_trusted_once(self):
+        env = {"RENDER_EXTERNAL_HOSTNAME": "x.onrender.com", "DJANGO_ALLOWED_HOSTS": "x.onrender.com",
+               "DJANGO_CSRF_TRUSTED_ORIGINS": "https://x.onrender.com"}
+        self.assertEqual(self._probe(env, "(s.ALLOWED_HOSTS, s.CSRF_TRUSTED_ORIGINS)"),
+                         "(['x.onrender.com'], ['https://x.onrender.com'])")
+
+    def test_ssl_redirect_on_by_default_on_render(self):
+        self.assertEqual(self._probe({}, "s.SECURE_SSL_REDIRECT"), "False")
+        self.assertEqual(self._probe({"RENDER": "true"}, "s.SECURE_SSL_REDIRECT"), "True")
+        self.assertEqual(self._probe({"RENDER": "true", "DJANGO_SECURE_SSL_REDIRECT": "0"}, "s.SECURE_SSL_REDIRECT"), "False")
+
+    def test_hsts_flag(self):
+        for flag, seconds in (("off", "0"), ("short", "3600"), ("full", "31536000"), ("SHORT", "3600")):
+            with self.subTest(flag=flag):
+                self.assertEqual(self._probe({"DJANGO_HSTS": flag}, "s.SECURE_HSTS_SECONDS"), seconds)
+        self.assertEqual(self._probe({}, "s.SECURE_HSTS_SECONDS"), "0")
+        self.assertEqual(self._probe({"DJANGO_HSTS": "short", "DJANGO_SECURE_HSTS_SECONDS": "60"}, "s.SECURE_HSTS_SECONDS"), "60")
+        self.assertNotEqual(_settings_probe(dict(self.KEY, DJANGO_HSTS="max"), "1").returncode, 0)
+
+    def test_api_docs_on_staging_only(self):
+        self.assertEqual(self._probe({}, "(s.ENVIRONMENT, s.API_DOCS_ENABLED)"), "('production', False)")
+        self.assertEqual(self._probe({"DJANGO_ENVIRONMENT": "staging"}, "s.API_DOCS_ENABLED"), "True")
+        self.assertEqual(self._probe({"DJANGO_DEBUG": "1"}, "(s.ENVIRONMENT, s.API_DOCS_ENABLED)"), "('development', True)")
+        self.assertEqual(self._probe({"DJANGO_ENVIRONMENT": "staging", "DJANGO_API_DOCS": "0"}, "s.API_DOCS_ENABLED"), "False")
+        self.assertNotEqual(_settings_probe(dict(self.KEY, DJANGO_ENVIRONMENT="prod"), "1").returncode, 0)
 
 
 class HealthzTest(TestCase):
