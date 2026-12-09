@@ -418,22 +418,24 @@ Every item lists **what**, **where**, **done when**. Items marked 🟨 need an o
   (c) the `has_barrier_dmg` → azelaic acid branch is dead code (it sits inside the `else` of `if has_sensitivity or has_barrier_dmg`).
   Needs healthcare review. Pairs naturally with E-4. *Done when:* tests prove (a) is keyed, (b) can't co-occur on one night, and (c) is either reachable or removed with a written reason.
 
+- **E-15 ✅ decided (decision 6, 9 Dec 2026). Pregnancy in free text.** "pregnant", "pregnancy", "breastfeeding" and "melasma pregnancy" in the free text are no longer red flags: the user gets the full routine with no "see a doctor" block. A match switches on the same pregnancy filter as answering "yes" (even if the question was answered "no" or skipped) and shows one awareness line: "Because you mentioned pregnancy, we chose ingredients generally considered safe in pregnancy. Please check any new product with your doctor." Clinical content: data migration plus `load_initial_data`, `healthcare-reviewer`. *Done when:* corpus cases cover text alone, text against a "no" answer and text with another red flag.
+
 ### Phase 3: Data integrity, security and privacy
 
 - **S-1:** Add uniqueness constraints on `UserSkinProfile`: one row per `linked_user` (when not null) and one per `session_key` when `linked_user` is null. Add a migration that merges duplicates first.
 - **S-2:** Logout should be POST-only (`require_POST`). Change the `base.html` link to a small form with a CSRF token.
 - **S-3:** Registration never runs `AUTH_PASSWORD_VALIDATORS`. Call `validate_password()` in `UserRegistrationForm.clean()`.
 - **S-4:** Production settings from the environment: `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, secure cookies, HSTS and SSL redirect behind a flag. Move the compose credentials into `.env`. Keep `.env.example` with placeholders only.
-- **S-5 🟨 Health-data handling (D-6).** Free-text skin descriptions are sensitive.
+- **S-5 ✅ decided (D-6 + decision 3, Sprint 2). Health-data handling.** Free-text skin descriptions are sensitive.
   - Make `on_delete` CASCADE so a deleted account takes its skin data with it.
   - Add a retention job that deletes anonymous profiles older than N days.
   - Add a short privacy notice on the questionnaire.
   - Make sure admins see only what they need.
 - **S-6:** Replace `LocMemCache` with a shared cache (Redis, or Django's DB cache) before running more than one worker, so admin edits invalidate every worker.
 - **S-7:** Put `MEDIA_ROOT` inside a writable volume in the container. This is a prerequisite for Fashion uploads.
-- **S-8: PDPO compliance pack** (Bangladesh Personal Data Protection Ordinance 2025, amended February 2026). Covers the data map, an explicit stored consent for health-related answers (`ConsentRecord`), privacy and terms pages, download-my-data and delete-my-account, the anonymous retention job, and a breach procedure. Research in RS-3. **Deferred by the owner to the lawyer review before market launch.** The three cheap trust items (consent checkbox, "not medical advice" text, delete-my-data) ship in Sprint 5 as S-10.
+- **S-8: PDPO compliance pack** (Bangladesh Personal Data Protection Ordinance 2025, amended February 2026). Covers the data map, an explicit stored consent for health-related answers (`ConsentRecord`), privacy and terms pages, download-my-data and delete-my-account, the anonymous retention job, and a breach procedure. Research in RS-3. **Deferred by the owner to the lawyer review before market launch.** The three cheap trust items (consent checkbox, "not medical advice" text, delete-my-data) ship in **Sprint 2** as S-10 (decision 3, 9 December 2026).
 - **S-9 Age gate (D-7, deferred).** Decide with the lawyer before market launch. PDPO restricts profiling and targeted advertising aimed at children, and the questionnaire currently has a `teen` band.
-- **S-10: Trust basics (Sprint 5).** A consent checkbox on the questionnaire (stored with a version and timestamp), "suggestions, not medical advice" text, and delete-my-data for logged-in users.
+- **S-10: Trust basics (Sprint 2, decision 3).** A consent checkbox on the questionnaire (stored with a version and timestamp), "suggestions, not medical advice" text, and delete-my-data for logged-in users.
 
 ### Phase 4: Cleanup and consistency
 
@@ -461,6 +463,10 @@ Every item lists **what**, **where**, **done when**. Items marked 🟨 need an o
 - **F-4:** Outfit combinations from owned items, wardrobe-gap detection, and purchase suggestions (gap + trend + persona) as affiliate cards. Local brands: Aarong, Yellow, Sailor, Cats Eye, Westecs, Daraz.
 - **F-5:** An AI advisor using the Claude API with the user's skin and fashion profile in context (`ChatSession`/`ChatMessage`, streaming). This is the premium-tier candidate.
 - **Later:** SVG avatar (5 body shapes × 6 skin tones), try-on, trend engine, DRF API for mobile, Bengali UI.
+
+### API
+
+- **API-1 ✅ decided (decision 9, Sprint 2). Versioned REST API at `/api/v1/`.** DRF with token auth and an OpenAPI schema (drf-spectacular). Endpoints: skin analyze (answers in, full result JSON out), my profile and routine, and the camera measurements endpoint FC-4 uses. The web form keeps server rendering. Every new feature from now on ships with its endpoint. *Done when:* each endpoint has API tests and `security-reviewer` has checked the auth.
 
 ### Items defined in `docs/MASTER_PLAN.md`
 
@@ -542,7 +548,7 @@ The owner approved every recommendation below on **9 December 2026** (copied fro
 | **D-3** | Ask about pregnancy and breastfeeding? | **Decided 9 Dec 2026:** optional question, answered yes / no / prefer not to say. **Yes** removes every `pregnancy_safe=False` ingredient and uses the next safe alternative. "Prefer not to say" doesn't filter. The `caution` text shows next to each ingredient for everyone. | E-3 (needs E-4 and E-14a) | Tests prove that no unsafe ingredient, including the salicylic acid cleanser, appears for "yes" in standard or phased mode. |
 | **D-4** | Add a "Normal" skin type? | **Decided 9 Dec 2026:** add **Normal** for fully balanced answers: normal after washing, normal later, pores not visible, no flaking. | E-9 | Update the masks and copy that mention Normal. Add corpus cases. |
 | **D-5** | Should a detected state guarantee its concern a top-3 slot? | **Decided 9 Dec 2026:** a detected state guarantees its concern a top-3 slot. **Dehydrated always keeps `dehydration` in the top 3.** | E-7 | Fixes C-084, F-105 and F-179. Triage each in writing. |
-| **D-6** | Health-data policy? | **Decided 9 Dec 2026:** delete-my-data for logged-in users; a consent checkbox stored with version and timestamp; CASCADE on account delete; anonymous profiles auto-deleted after 90 days. | S-5, S-10 | Recorded now and built in **Sprint 5**, as the master plan says. Not part of Sprint 1. |
+| **D-6** | Health-data policy? | **Decided 9 Dec 2026:** delete-my-data for logged-in users; a consent checkbox stored with version and timestamp; CASCADE on account delete; anonymous profiles auto-deleted after 90 days. | S-5, S-10 | Moved into **Sprint 2** by decision 3 (Sprint 2 decisions below), before the staging link is shared publicly. |
 | **D-7** | Minimum age? | **Deferred by the owner (9 December 2026)** to the lawyer review before market launch. | S-9 | |
 | **D-8** | Hosting region? | **Render Singapore** for staging and soft launch. The lawyer confirms data residency before market launch (RS-3). | OPS-0 | |
 
@@ -558,6 +564,24 @@ The owner approved every recommendation below on **9 December 2026** (copied fro
 | **Q6** | **Decided 9 Dec 2026:** SA-3 uses RS-11's dark-mark tendency question instead of the Fitzpatrick skin-type question, and implements the RS-11 questionnaire as written: new fields `mark_tendency` and `pregnancy`, age `unknown`, `sleep` dropped. Update the SA-3 text in `docs/MASTER_PLAN.md` §3 to match. | SA-3 |
 
 ---
+
+### Sprint 2 decisions 1 … 9 (owner-approved, 9 December 2026)
+
+The owner's answers to the open questions from the Sprint 1 review, copied from `docs/archive/sprint-2-decisions.md` at the start of Sprint 2.
+
+| # | Question | Decision (9 Dec 2026) | Where it lands |
+|---|---|---|---|
+| 1 | Age limit on the `anti_aging` skin goal (E-8 open item) | **No age limit.** Allowed for every age, including teens. | No code change. Record only. |
+| 2 | Red-flag marker on the dashboard | **Yes, in Sprint 4.** A dashboard badge ("We suggested seeing a dermatologist") with a Book button. | MASTER_PLAN DR-5 (entry points) |
+| 3 | Storing pregnancy and red-flag answers in `raw_input` | **Keep them.** `my_routine` rebuilds the routine from them, and dropping pregnancy would bring retinol back. Protect them with D-6: a consent checkbox, delete-my-data, CASCADE on account delete, and anonymous profiles auto-deleted after 90 days. **Build these before the staging link is shared publicly.** | S-5 + S-10, moved into Sprint 2 |
+| 4 | Confidence score weights (SA-2) | **Keep** −10 per skipped answer and −15 per contradiction, with high ≥ 80 and low < 60. Re-tune with camera data. Camera disagreement becomes a confidence input in FC-4. | FC-4 |
+| 5 | RS-11 extras | `questionnaire_version`: done in FU-5. Move skin goals to the result page: **yes, in Sprint 5.** Sleep follow-up question: **no.** | MASTER_PLAN Sprint 5 |
+| 6 | Pregnancy mentioned in free text ("pregnant", "pregnancy", "breastfeeding", "melasma pregnancy") | **Treat her as a normal user. Not a red flag:** full routine, no "see a doctor" block. Quietly swap the 4 unsafe ingredients (the same filter as answering "yes" to the pregnancy question) and show **one simple awareness line**. This applies to the typed text and to the question alike. Typed text switches the filter on even if the question was answered "no" or skipped. | New item E-15 (clinical content: data migration + `load_initial_data`, healthcare-reviewer) |
+| 7 | Doctor control (owner's idea) | **The doctor can add, change or remove any product or step in a patient's routine.** The patient sees "changed by Dr. X", and every change is logged. For pregnant patients, the doctor's view lists the ingredients to confirm. A doctor's change overrides the engine. | New item DR-6 in MASTER_PLAN Sprint 4 |
+| 8 | Products with a secondary unsafe ingredient (from the pregnancy review) | Each product gets its own `pregnancy_safe` flag. Pregnant users only see products marked safe. | L-4 / P-1, real catalogue, Sprint 5 |
+| 9 | One backend for web, Android and later B2B (owner's idea) | **API-first from now on.** A versioned REST API at `/api/v1/` (DRF, token auth, OpenAPI schema via drf-spectacular, which stays) serves the web app and the Android app from the same engine. Every new feature ships with its API endpoint. The web pages keep server rendering for now. Android: first a Play Store app that wraps the mobile web app (a Trusted Web Activity, so the camera code is shared), built and installed on the owner's phone over USB by ECC once staging has HTTPS. A native app on `/api/v1/` comes later if needed. The B2B API reuses the same engine with API keys and rate limits. | API-1 in Sprint 2 (before FC-4); AND-1 at the start of Sprint 3 |
+
+Awareness line for decision 6 (keep it this short): "Because you mentioned pregnancy, we chose ingredients generally considered safe in pregnancy. Please check any new product with your doctor."
 
 ## 14. Older documents (history only)
 
