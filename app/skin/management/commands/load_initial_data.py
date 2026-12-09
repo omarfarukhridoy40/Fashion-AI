@@ -247,19 +247,29 @@ PLAIN_TEXT_KEYWORDS = {
     # comedones for the same reason ("my pores are fine" scored a concern).
     # Added common Banglish spellings, since users type this way here.
     "acne":           ["pimple", "pimples", "acne", "breakout", "breakouts", "zit", "zits", "blemish", "brono", "bron"],
-    "pigmentation":   ["dark spot", "dark spots", "patch", "patches", "uneven", "discoloration", "dark mark", "marks", "scar", "melasma", "dag", "kalo dag"],
-    "dullness":       ["dull", "tired", "glow", "bright", "brightness", "radiance", "flat", "lifeless", "nistej"],
-    "dryness":        ["dry", "tight", "flaky", "flaking", "rough", "peeling", "peel", "shukno"],
-    "oiliness":       ["oily", "greasy", "shine", "shiny", "sebum", "telte"],
-    "sensitivity":    ["sensitive", "react", "reaction", "burn", "burning", "sting", "itch", "itchy", "red", "redness", "irritat", "jala"],
+    # E-13 + Q1 (migration 0007): matching is whole-word with plural folding, so
+    # prefix keywords became whole words, and word forms the old substring test
+    # caught implicitly ("dry" in "dryness") are listed. "old acne", "acne mark(s)",
+    # "acne scar(s)" are pigmentation; the longest phrase wins over bare "acne".
+    "pigmentation":   ["dark spot", "dark spots", "patch", "patches", "uneven", "discoloration", "dark mark", "marks", "scar", "melasma", "dag", "kalo dag",
+                       "old acne", "acne mark", "acne marks", "acne scar", "acne scars", "scarring", "patchy"],
+    "dullness":       ["dull", "tired", "glow", "bright", "brightness", "radiance", "flat", "lifeless", "nistej", "dullness", "glowing", "brightening"],
+    "dryness":        ["dry", "tight", "flaky", "flaking", "rough", "peeling", "peel", "shukno", "dryness", "tightness"],
+    "oiliness":       ["oily", "greasy", "shine", "shiny", "sebum", "telte", "oiliness"],
+    "sensitivity":    ["sensitive", "react", "reaction", "burn", "burning", "sting", "itch", "itchy", "red", "redness", "jala",
+                       "irritated", "irritation", "irritating", "irritate", "sensitivity", "reactive", "itching", "stinging"],
     "dark_circles":   ["dark circle", "dark circles", "under eye", "eye bag", "eye bags", "tired eyes"],
     "comedones":      ["blackhead", "blackheads", "whitehead", "whiteheads", "clogged pore", "open pore"],
-    "aging":          ["wrinkle", "wrinkles", "fine line", "fine lines", "aging", "ageing", "sagging", "collagen"],
-    "dehydration":    ["dehydrat", "lacks moisture", "thirsty skin"],
+    "aging":          ["wrinkle", "wrinkles", "fine line", "fine lines", "aging", "ageing", "sagging", "collagen", "wrinkled"],
+    "dehydration":    ["dehydrated", "dehydration", "lacks moisture", "thirsty skin"],
     # [REVIEW] NEW category. These are seeded now and safely ignored by the scoring
     # loop, which only scores keys that exist in `scores`. Wire them in the engine to
     # route the user to "see a doctor" instead of handing them a routine.
-    "red_flag":       ["cystic", "nodule", "nodular", "boil", "bleeding", "pus", "oozing", "swollen face", "accutane", "isotretinoin", "tretinoin", "prescribed by doctor", "steroid cream", "melasma pregnancy", "pregnant", "pregnancy", "breastfeeding", "eczema", "psoriasis", "rosacea", "fungal", "ringworm"],
+    "red_flag":       ["cystic", "nodule", "nodular", "boil", "bleeding", "pus", "oozing", "swollen face", "accutane", "isotretinoin", "tretinoin", "prescribed by doctor", "steroid cream", "melasma pregnancy", "pregnant", "pregnancy", "breastfeeding", "eczema", "psoriasis", "rosacea", "fungal", "ringworm",
+                       "antifungal"],
+    # Information-only (E-13, healthcare decision on Q1): adds a dermatologist note
+    # for pitted/textured scars; not a scored concern.
+    "pitted_scars":   ["pitted", "pit", "pits", "ice pick", "boxcar", "hole", "holes", "dent", "dents", "dented", "crater", "craters", "gorto"],
 }
 
 NEXT_GOALS = {
@@ -660,6 +670,8 @@ RETIRED = merge_retired(
             ("sensitivity", "Essential oils (lemon, peppermint)"),
         ],
     },
+    # E-13 whole-word keywords (migration 0007).
+    {"keywords": [("dehydration", "dehydrat"), ("sensitivity", "irritat")]},
 )
 
 

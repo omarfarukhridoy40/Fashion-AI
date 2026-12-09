@@ -32,6 +32,7 @@ FIXTURES = os.path.join(os.path.dirname(__file__), "fixtures")
 CONTENT_MIGRATIONS = [
     "skin.migrations.0004_apply_september_2026_content_review",
     "skin.migrations.0006_flag_fallback_mask",
+    "skin.migrations.0007_whole_word_keywords",
 ]
 
 CONTENT_MODELS = [

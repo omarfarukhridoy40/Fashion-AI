@@ -318,6 +318,15 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
         {% endfor %}
       </ul>
     </div>
+
+    {% if recommendation.notes %}
+    <!-- Standard-mode notes (E-13: they were never rendered, so E-14's retinol note and the scar note didn't show) -->
+    <div data-testid="routine-notes" style="margin-top:14px;padding:14px;background:var(--cream);border-radius:10px">
+      {% for note in recommendation.notes %}
+        <div style="font-size:13px;color:var(--muted);padding:5px 0;border-bottom:1px solid var(--border);line-height:1.5">→ {{ note }}</div>
+      {% endfor %}
+    </div>
+    {% endif %}
   </div>
   {% endif %}
 

@@ -46,3 +46,8 @@ The fuzz cases (F-*) were generated as "random valid combination — breadth cov
 ## Sprint 1 (9 Dec 2026)
 
 - **C-068 (note only, no expectation changed):** the note listed the old default `age_group=adult_25_35`. E-8 makes a skipped age `unknown`, so the note now says `age_group=unknown`.
+- **E-13 + Q1 (whole-word matching, plural folding, longest phrase first; "old acne" → pigmentation).** Seven fuzz expectations changed. Each is the decided behaviour, checked by comparing old substring matches with new whole-word matches on the case's free text:
+  - **F-099, F-104, F-145** ("dark spots from old acne won't fade"): "old acne" is now pigmentation (Q1), so the text no longer adds an acne point. Acne drops in the ranking. Q1 was raised from these cases.
+  - **F-105, F-120** ("…oily and I get pimples"): "pimple" and "pimples" counted twice under substring matching; plural folding counts the keyword once. Acne drops one place.
+  - **F-107** ("dull tired skin, dark circles…"): "tired" no longer matches `red` (Q2's own example), and "dark circle"/"dark circles" count once. Sensitivity and dark circles lose their text points; dryness (from the behavioural answers) enters the top 3.
+  - **F-189** ("I have blackheads on my nose"): "blackhead"/"blackheads" counted twice; now once. Comedones falls out of the top 3 behind the user-selected acne.

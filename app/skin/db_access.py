@@ -146,7 +146,9 @@ def get_plain_text_keywords():
 
     result = {}
 
-    for item in PlainTextKeyword.objects.filter(is_active=True):
+    # Ordered, so keyword matching (which keeps the first of two keywords that
+    # fold to the same phrase) is deterministic across cache refreshes (E-13).
+    for item in PlainTextKeyword.objects.filter(is_active=True).order_by("concern_key", "keyword"):
         if item.concern_key not in result:
             result[item.concern_key] = []
         result[item.concern_key].append(item.keyword)

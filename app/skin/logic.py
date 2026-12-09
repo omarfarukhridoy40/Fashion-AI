@@ -8,6 +8,8 @@
 # Every function is documented. Every decision has a comment explaining why.
 # =============================================================================
 
+import re
+
 from .db_access import (
     get_ingredient_db,
     get_concern_timelines,
@@ -272,6 +274,84 @@ def validate_minimum_data(data):
 # Scan the user's free-text description for known skin concern keywords.
 # =============================================================================
 
+# Word characters, plus the whole Bengali block: Python's \w excludes combining
+# marks, so without it a Bengali word like "দাগ" would split at its vowel sign.
+_WORD_RE = re.compile(r"(?:[^\W_]|[ঀ-৿])+")
+# Keyword phrases never span a sentence or clause break: "I'm 19 years old. Acne
+# on my chin" must not read as the phrase "old acne".
+_CLAUSE_RE = re.compile(r"[.!?;:,()\n]+")
+# "old" right after an age ("19 years old acne", "19 yo") is the user's age, not
+# "old acne" (healthcare review of Q1). Words are plural-folded: years -> year.
+_AGE_WORDS = {"year", "yr", "yo", "y"}
+
+PITTED_SCAR_NOTE = (
+    "Some acne scars are small dips or holes in the skin. Creams and serums can't fill these in, "
+    "so this routine won't make them go away. A skin doctor (dermatologist) has treatments that can help. "
+    "Please don't try needles or derma-rollers at home. Your routine can still fade dark marks and help stop new scars."
+)
+
+
+def _fold_plural(word):
+    """Fold a simple English plural to its singular ("pimples" -> "pimple", "patches" -> "patch")."""
+    if len(word) > 4 and word.endswith(("ches", "shes", "sses", "xes")):
+        return word[:-2]
+    if len(word) > 3 and word.endswith("s") and not word.endswith(("ss", "us", "is")):
+        return word[:-1]
+    return word
+
+
+def _words(text):
+    return [_fold_plural(word) for word in _WORD_RE.findall(text.lower())]
+
+
+def match_keywords(text, keywords_by_concern):
+    """
+    E-13: whole-word keyword matching with plural folding.
+
+    Keywords and text are split into words and plurals folded, so "tired" never
+    matches "red" and "dark spot" / "dark spots" are one keyword. The text is
+    scanned left to right taking the LONGEST keyword phrase at each position and
+    consuming its words, so "acne scars" counts as the pigmentation phrase, not
+    also as bare "acne"; "tired eyes" counts once, as dark circles.
+
+    Returns (detected, matched): {concern: distinct keywords matched} and
+    [{keyword, maps_to}] with each keyword once, in order of first appearance.
+    """
+    index = {}
+    for concern, keywords in keywords_by_concern.items():
+        for keyword in keywords:
+            phrase = tuple(_words(keyword))
+            if phrase and phrase not in index:
+                index[phrase] = (concern, keyword)
+    if not text or not index:
+        return {}, []
+
+    longest = max(len(phrase) for phrase in index)
+    detected = {}
+    matched = []
+    seen = set()
+    for clause in _CLAUSE_RE.split(text):
+        words = _words(clause)
+        i = 0
+        while i < len(words):
+            for size in range(min(longest, len(words) - i), 0, -1):
+                phrase = tuple(words[i:i + size])
+                hit = index.get(phrase)
+                if hit and phrase[0] == "old" and i > 0 and (words[i - 1] in _AGE_WORDS or words[i - 1].isdigit()):
+                    hit = None
+                if hit:
+                    if hit not in seen:
+                        seen.add(hit)
+                        concern, keyword = hit
+                        detected[concern] = detected.get(concern, 0) + 1
+                        matched.append({"keyword": keyword, "maps_to": concern})
+                    i += size
+                    break
+            else:
+                i += 1
+    return detected, matched
+
+
 def extract_plain_text_signals(plain_text):
     """
     Look for skin concern keywords in the user's written description.
@@ -283,25 +363,7 @@ def extract_plain_text_signals(plain_text):
 
     if not plain_text:
         return {}, []
-
-    plain_text_keywords = get_plain_text_keywords()
-    text_lower = plain_text.lower()
-    detected = {}
-    matched = []
-
-    for concern, keywords in plain_text_keywords.items():
-        for keyword in keywords:
-            if keyword in text_lower:
-                # Count how many keywords matched for this concern
-                current_count = detected.get(concern, 0)
-                detected[concern] = current_count + 1
-
-                matched.append({
-                    "keyword":  keyword,
-                    "maps_to":  concern,
-                })
-
-    return detected, matched
+    return match_keywords(plain_text, get_plain_text_keywords())
 
 
 # =============================================================================
@@ -1408,8 +1470,10 @@ def _build_reasoning_trace(data, skin_type, skin_states, scores, top_concerns, m
         reasons.append(f"{state['state']} detected: {state['reason'][: 70]}...")
 
     if matched_keywords:
-        unique_concerns = set(k["maps_to"] for k in matched_keywords[: 5])
-        reasons.append(f"Plain text analysis found signals for: {', '.join(unique_concerns)}")
+        # pitted_scars is information-only (it adds a note), not a concern signal.
+        unique_concerns = set(k["maps_to"] for k in matched_keywords[: 5] if k["maps_to"] != "pitted_scars")
+        if unique_concerns:
+            reasons.append(f"Plain text analysis found signals for: {', '.join(sorted(unique_concerns))}")
 
     for concern in top_concerns:
         reasons.append(f"'{concern}' in top concerns — score: {scores.get(concern, 0)}")
@@ -1481,6 +1545,12 @@ def run_skin_engine(data):
 
     # --- Step 11: Build skin story ---
     skin_story = build_skin_story(skin_type, skin_states, top_concerns, oil_score, dry_score, data)
+
+    # Pitted or textured scars (E-13, decided by healthcare review of Q1): an
+    # information-only signal. It scores nothing and changes no step; it adds a
+    # note that creams can't fill these in and a dermatologist can help.
+    if "pitted_scars" in plain_text_signals:
+        recommendation["notes"] = list(recommendation.get("notes", [])) + [PITTED_SCAR_NOTE]
 
     # --- Step 12: Get timeline and next goal ---
     timeline = get_timeline(top_concerns, conflict_detected)

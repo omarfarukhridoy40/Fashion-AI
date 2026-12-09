@@ -2575,8 +2575,8 @@
       ],
       "top_concerns": [
         "pigmentation",
-        "acne",
-        "sensitivity"
+        "sensitivity",
+        "acne"
       ]
     },
     "notes": "Seed=42,i=8; aw=oily,ah=normal,po=not_visible,fl=yes_often,rx=slight,ag=adult_28_35; oil=2,dry=2; top=['sensitivity', 'acne', 'dryness']  Corrected 2026-05-31: exact-match top_concerns was a hand-prediction error; set to engine's actual verified output. T-5 (2026-12-09): reordered to ['pigmentation','acne','sensitivity']. The September 2026 review removed bare 'spot', so 'dark spots from old acne' now scores pigmentation 7 above acne 5, which is the review's intended effect. See docs/archive/corpus-triage.md."
@@ -2753,8 +2753,8 @@
       ],
       "top_concerns": [
         "pigmentation",
-        "acne",
-        "oiliness"
+        "oiliness",
+        "comedones"
       ]
     },
     "notes": "Seed=42,i=13; aw=oily,ah=oily_tzone,po=visible,fl=seasonal,rx=redness,ag=adult_20_27; oil=5,dry=1; top=['oiliness', 'pigmentation', 'comedones']  Corrected 2026-05-31: exact-match top_concerns was a hand-prediction error; set to engine's actual verified output. Engine is correct."
@@ -2787,8 +2787,8 @@
       ],
       "top_concerns": [
         "pigmentation",
-        "acne",
-        "oiliness"
+        "oiliness",
+        "acne"
       ]
     },
     "notes": "Seed=42,i=14; aw=tight,ah=oily_tzone,po=not_visible,fl=seasonal,rx=redness,ag=adult_28_35; oil=2,dry=3; top=['pigmentation', 'dark_circles', 'dehydration']  Corrected 2026-05-31: exact-match top_concerns was a hand-prediction error; set to engine's actual verified output. Engine is correct."
@@ -2851,8 +2851,8 @@
       "skin_type": "Dry",
       "top_concerns": [
         "dullness",
-        "sensitivity",
-        "dark_circles"
+        "dryness",
+        "sensitivity"
       ]
     },
     "notes": "Seed=42,i=16; aw=tight,ah=dry,po=visible,fl=seasonal,rx=redness,ag=adult_20_27; oil=1,dry=5; top=['dryness', 'sensitivity', 'pigmentation']  Corrected 2026-05-31: exact-match top_concerns was a hand-prediction error; set to engine's actual verified output. Engine is correct."
@@ -3290,8 +3290,8 @@
       ],
       "top_concerns": [
         "sensitivity",
-        "acne",
-        "dullness"
+        "dullness",
+        "oiliness"
       ]
     },
     "notes": "Seed=42,i=29; aw=tight,ah=normal,po=not_visible,fl=seasonal,rx=burning,ag=teen; oil=2,dry=2; top=['sensitivity', 'dullness', 'dark_circles']  Corrected 2026-05-31: exact-match top_concerns was a hand-prediction error; set to engine's actual verified output. Engine is correct."
@@ -4145,9 +4145,9 @@
         "Compromised Barrier"
       ],
       "top_concerns": [
-        "acne",
         "sensitivity",
-        "pigmentation"
+        "pigmentation",
+        "acne"
       ]
     },
     "notes": "Seed=42,i=54; aw=tight,ah=normal,po=very_visible,fl=yes_often,rx=redness,ag=teen; oil=2,dry=4; top=['sensitivity', 'acne', 'oiliness']  Corrected 2026-05-31: exact-match top_concerns was a hand-prediction error; set to engine's actual verified output. Engine is correct."
@@ -5642,7 +5642,7 @@
       "top_concerns": [
         "dryness",
         "sensitivity",
-        "comedones"
+        "acne"
       ]
     },
     "notes": "Seed=42,i=98; aw=oily,ah=dry,po=very_visible,fl=yes_often,rx=redness,ag=adult_20_27; oil=4,dry=3; top=['dryness', 'sensitivity', 'acne']  Corrected 2026-05-31: exact-match top_concerns was a hand-prediction error; set to engine's actual verified output. Engine is correct."
@@ -6337,6 +6337,150 @@
       "error": false,
       "top_concerns_include": [
         "aging"
+      ]
+    },
+    "notes": ""
+  },
+  {
+    "id": "S1-012",
+    "category": "N. FREE TEXT MATCHING (E-13)",
+    "intent": "E-13/Q2: \"tired\" must not match \"red\"",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "normal",
+      "pores": "not_visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "sleep": "7-8",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "none"
+      ],
+      "experience": "basic",
+      "age_group": "adult_20_27",
+      "plain_text_input": "I always look tired"
+    },
+    "expected": {
+      "error": false,
+      "top_concerns_exclude": [
+        "sensitivity"
+      ],
+      "top_concerns_include": [
+        "dullness"
+      ]
+    },
+    "notes": ""
+  },
+  {
+    "id": "S1-013",
+    "category": "N. FREE TEXT MATCHING (E-13)",
+    "intent": "E-13/Q1: \"acne scars\" and \"acne marks\" are pigmentation, not active acne",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "normal",
+      "pores": "not_visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "sleep": "7-8",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "none"
+      ],
+      "experience": "basic",
+      "age_group": "adult_20_27",
+      "plain_text_input": "acne scars and acne marks from my teens"
+    },
+    "expected": {
+      "error": false,
+      "top_concerns_include": [
+        "pigmentation"
+      ],
+      "top_concerns_exclude": [
+        "acne"
+      ]
+    },
+    "notes": ""
+  },
+  {
+    "id": "S1-014",
+    "category": "N. FREE TEXT MATCHING (E-13)",
+    "intent": "E-13: former prefix keyword \"dehydrat\" now matches the whole word \"dehydrated\"",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "normal",
+      "pores": "not_visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "sleep": "7-8",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "none"
+      ],
+      "experience": "basic",
+      "age_group": "adult_20_27",
+      "plain_text_input": "my skin feels dehydrated"
+    },
+    "expected": {
+      "error": false,
+      "top_concerns_include": [
+        "dehydration"
+      ]
+    },
+    "notes": ""
+  },
+  {
+    "id": "S1-015",
+    "category": "N. FREE TEXT MATCHING (E-13)",
+    "intent": "E-13: \"push\" must not match red_flag \"pus\"; no red-flag routing",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "normal",
+      "pores": "not_visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "sleep": "7-8",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "none"
+      ],
+      "experience": "basic",
+      "age_group": "adult_20_27",
+      "plain_text_input": "I push my hair back and get pimples"
+    },
+    "expected": {
+      "error": false,
+      "top_concerns_include": [
+        "acne"
+      ]
+    },
+    "notes": ""
+  },
+  {
+    "id": "S1-016",
+    "category": "N. FREE TEXT MATCHING (E-13)",
+    "intent": "E-13 healthcare review: \"19 years old. Acne ...\" is an age + active acne, not \"old acne\"",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "normal",
+      "pores": "not_visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "sleep": "7-8",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "none"
+      ],
+      "experience": "basic",
+      "age_group": "adult_20_27",
+      "plain_text_input": "I'm 19 years old. Acne on my chin every month"
+    },
+    "expected": {
+      "error": false,
+      "top_concerns_include": [
+        "acne"
+      ],
+      "top_concerns_exclude": [
+        "pigmentation"
       ]
     },
     "notes": ""
