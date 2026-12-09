@@ -1,0 +1,20 @@
+from django.conf import settings
+from django.urls import path
+from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
+
+from . import views
+
+urlpatterns = [
+    path("auth/token/", views.TokenView.as_view(), name="api_token"),
+    path("skin/analyze/", views.AnalyzeView.as_view(), name="api_skin_analyze"),
+    path("skin/camera/", views.CameraView.as_view(), name="api_skin_camera"),
+    path("me/profile/", views.ProfileView.as_view(), name="api_me_profile"),
+]
+
+# Security review M1: schema and Swagger page only where the owner turned docs on
+# (on in development; DJANGO_API_DOCS=1 in production).
+if settings.API_DOCS_ENABLED:
+    urlpatterns += [
+        path("schema/", SpectacularAPIView.as_view(api_version="v1"), name="api_schema"),
+        path("docs/", SpectacularSwaggerView.as_view(url_name="api_schema"), name="api_docs"),
+    ]

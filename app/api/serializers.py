@@ -1,0 +1,136 @@
+"""
+API-1 serializers.
+
+The analyze serializer mirrors the questionnaire in skin_form.html: the same
+field names and option values, so the engine receives exactly what the web form
+would post. Choices are listed here once; test_api_analyze checks they still
+match the form's options.
+"""
+
+import json
+
+from django.db.models import Model
+from rest_framework import serializers
+
+from skin.goals import get_goal_choices
+from skin.logic import PLAIN_TEXT_MAX_CHARS
+
+QUIZ_CHOICES = {
+    "after_wash": ("tight", "normal", "oily"),
+    "after_hours": ("dry", "normal", "oily_tzone", "very_oily"),
+    "pores": ("not_visible", "visible", "very_visible"),
+    "flaky": ("no", "seasonal", "sometimes", "yes_often"),
+    "reaction": ("fine", "slight", "redness", "burning"),
+    "experience": ("none", "basic", "intermediate", "advanced"),
+    "age_group": ("teen", "adult_20_27", "adult_28_35", "adult_35_plus", "unknown"),
+    "sun_exposure": ("low_sun", "medium_sun", "high_sun"),
+    "mark_tendency": ("none", "fades", "lingers", "unsure"),
+    "pregnancy": ("yes", "no", "prefer_not"),
+}
+CONCERN_CHOICES = (
+    "acne", "pigmentation", "dullness", "dryness", "excess_oil", "sensitivity",
+    "aging", "comedones", "dark_circles", "none",
+)
+MAX_LIST_ITEMS = 12
+
+
+class AnalyzeRequestSerializer(serializers.Serializer):
+    after_wash = serializers.ChoiceField(QUIZ_CHOICES["after_wash"])
+    after_hours = serializers.ChoiceField(QUIZ_CHOICES["after_hours"])
+    pores = serializers.ChoiceField(QUIZ_CHOICES["pores"], required=False)
+    flaky = serializers.ChoiceField(QUIZ_CHOICES["flaky"], required=False)
+    reaction = serializers.ChoiceField(QUIZ_CHOICES["reaction"], required=False)
+    experience = serializers.ChoiceField(QUIZ_CHOICES["experience"], required=False)
+    age_group = serializers.ChoiceField(QUIZ_CHOICES["age_group"], required=False)
+    sun_exposure = serializers.ChoiceField(QUIZ_CHOICES["sun_exposure"], required=False)
+    mark_tendency = serializers.ChoiceField(QUIZ_CHOICES["mark_tendency"], required=False)
+    pregnancy = serializers.ChoiceField(QUIZ_CHOICES["pregnancy"], required=False)
+    concerns = serializers.ListField(
+        child=serializers.ChoiceField(CONCERN_CHOICES), required=False, max_length=MAX_LIST_ITEMS,
+    )
+    skin_goals = serializers.ListField(
+        child=serializers.CharField(max_length=50), required=False, max_length=MAX_LIST_ITEMS,
+    )
+    plain_text_input = serializers.CharField(required=False, allow_blank=True, max_length=PLAIN_TEXT_MAX_CHARS, trim_whitespace=False)
+    consent = serializers.BooleanField(
+        help_text="S-10: the user agreed that their answers may be used to suggest a routine. Must be true.",
+    )
+    save = serializers.BooleanField(
+        required=False, default=False,
+        help_text="Signed-in users only: store these answers as the user's skin profile.",
+    )
+
+    def validate_consent(self, value):
+        if value is not True:
+            raise serializers.ValidationError("Consent is required before we can analyse your skin.")
+        return value
+
+    def validate_concerns(self, value):
+        # The engine counts each entry; a repeated concern must not count twice.
+        return list(dict.fromkeys(value))
+
+    def validate_skin_goals(self, value):
+        value = list(dict.fromkeys(value))
+        known = {choice["key"] for choice in get_goal_choices()}
+        unknown = [goal for goal in value if goal not in known]
+        if unknown:
+            raise serializers.ValidationError(f"Unknown goal(s): {', '.join(unknown[:5])}.")
+        return value
+
+
+class TokenRequestSerializer(serializers.Serializer):
+    email = serializers.EmailField(max_length=100)
+    password = serializers.CharField(max_length=128, trim_whitespace=False, style={"input_type": "password"})
+
+
+class TokenResponseSerializer(serializers.Serializer):
+    token = serializers.CharField()
+
+
+class CameraMeasurementsSerializer(serializers.Serializer):
+    """Schema-only description of the camera payload; skin.camera validates it."""
+    version = serializers.CharField()
+    measurements = serializers.DictField(child=serializers.FloatField())
+    quality = serializers.DictField(child=serializers.FloatField())
+
+
+def jsonable(value):
+    """
+    Make an engine result JSON-safe. Product rows become plain dicts (only the
+    fields the result page shows); anything else unknown becomes its string.
+    """
+    if isinstance(value, dict):
+        return {str(key): jsonable(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple, set)):
+        return [jsonable(item) for item in value]
+    if value is None or isinstance(value, (bool, int, float, str)):
+        return value
+    if isinstance(value, Model) and value._meta.model_name == "product":
+        return {
+            "name": value.name,
+            "note": value.note,
+            "buy_link": value.buy_link,
+            "budget_tier": value.budget_tier,
+            "sensitivity_safe": value.sensitivity_safe,
+        }
+    return str(value)
+
+
+def profile_payload(profile):
+    try:
+        skin_states = json.loads(profile.skin_states) if profile.skin_states else []
+    except ValueError:
+        skin_states = []
+    return {
+        "skin_type": profile.skin_type,
+        "skin_states": skin_states,
+        "top_concerns": [c for c in profile.top_concerns.split(",") if c],
+        "primary_concern": profile.primary_concern,
+        "is_phased": profile.is_phased,
+        "phased_reason": profile.phased_reason,
+        "questionnaire_version": profile.questionnaire_version,
+        "consent_version": profile.consent_version,
+        "consent_given_at": profile.consent_given_at.isoformat() if profile.consent_given_at else None,
+        "routine_start_date": profile.routine_start_date.isoformat() if profile.routine_start_date else None,
+        "updated_at": profile.updated_at.isoformat() if profile.updated_at else None,
+    }

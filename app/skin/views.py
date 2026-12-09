@@ -235,7 +235,7 @@ def _capped_raw_input(post):
     }
 
 
-def _persist_skin_profile(request, result):
+def _persist_skin_profile(request, result, post=None):
     """
     Persist a confirmed, successful analysis to UserSkinProfile.
 
@@ -252,11 +252,15 @@ def _persist_skin_profile(request, result):
       phased_reason      -> result["phased_reason"] or ""
       questionnaire_version -> QUESTIONNAIRE_VERSION
       raw_input          -> verbatim questionnaire submission as a dict-of-lists
+
+    `post` is the QueryDict the analysis ran on; it defaults to request.POST.
+    API-1 passes the QueryDict it built from the JSON body.
     """
+    post = request.POST if post is None else post
     # Defensive guard: never write a failed analysis, even if mis-called, and
     # never store answers without the S-10 consent.
-    if result.get("error") or not _has_consent(request.POST):
-        return
+    if result.get("error") or not _has_consent(post):
+        return False
 
     # top_concerns is already ordered highest-priority-first by the engine.
     top_concerns = result.get("top_concerns", []) or []
@@ -270,7 +274,7 @@ def _persist_skin_profile(request, result):
     # Never use request.POST.dict() / dict(request.POST): those keep one value per
     # key (the Brief 01 bug). Only questionnaire fields are kept, within the caps
     # (follow-up 4), so csrfmiddlewaretoken, confirmed and unknown keys are dropped.
-    raw_input = _capped_raw_input(request.POST)
+    raw_input = _capped_raw_input(post)
 
     defaults = {
         "skin_type":         result.get("skin_type", ""),
@@ -315,6 +319,7 @@ def _persist_skin_profile(request, result):
             session_key=request.session.session_key,
             defaults=defaults,
         )
+    return True
 
 
 def skin_form(request):
@@ -395,25 +400,33 @@ def my_routine(request):
     """
     profile = UserSkinProfile.objects.filter(linked_user=request.user).first()
 
-    # No profile, or an empty/blank raw_input (e.g. a pre-Brief-01.5 row that
-    # never re-analysed) -> nothing to regenerate from. Send them to the quiz.
-    if profile is None or not profile.raw_input:
+    result = _regenerate_result(profile)
+    # No profile, an empty raw_input (a pre-Brief-01.5 row that never
+    # re-analysed) or one that fails validation -> send them to the quiz.
+    if result is None:
         return redirect("skin_form")
+
+    return render(request, "skin_profile/result.html", result)
+
+
+def _regenerate_result(profile):
+    """
+    Re-run the full analysis from a saved profile's raw_input (shared by
+    my_routine and the API-1 profile endpoint). None when there is nothing to
+    regenerate from or the stored answers no longer validate.
+    """
+    if profile is None or not isinstance(profile.raw_input, dict) or not profile.raw_input:
+        return None
 
     # Rebuild the exact QueryDict the engine originally consumed. setlist
     # preserves multi-value fields, so .getlist("skin_goals"/"concerns") returns
     # every value and the regenerated routine matches the original analysis.
     qd = QueryDict("", mutable=True)
     for key, values in profile.raw_input.items():
-        qd.setlist(key, values)
+        qd.setlist(key, values if isinstance(values, list) else [values])
 
     result = _run_full_analysis(qd)
-
-    # A legacy/corrupt raw_input could fail validation — don't 500, re-quiz.
-    if result.get("error"):
-        return redirect("skin_form")
-
-    return render(request, "skin_profile/result.html", result)
+    return None if result.get("error") else result
 
 
 @login_required

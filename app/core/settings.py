@@ -87,12 +87,15 @@ DJANGO_APPS = [
 THIRD_PARTY_APPS = [
     # Add third-party apps here
     'rest_framework',
+    'rest_framework.authtoken',
+    'drf_spectacular',
 ]
 
 LOCAL_APPS = [
     # Add local apps here
     'user',
     'skin',
+    'api',
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -150,6 +153,53 @@ DATABASES = {
         },
         'CONN_MAX_AGE': 60,
     }
+}
+
+# API-1: token auth for the Android app, session auth (with CSRF) for the web
+# pages' own fetch calls. Everything needs a signed-in user unless a view says
+# otherwise (analyze and camera are open, like the web quiz). JSON only.
+# Throttles use the default cache; LocMemCache counts per process, so with
+# several gunicorn workers the real limit is a multiple of these rates.
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework.authentication.TokenAuthentication',
+        'rest_framework.authentication.SessionAuthentication',
+    ],
+    'DEFAULT_PERMISSION_CLASSES': ['rest_framework.permissions.IsAuthenticated'],
+    'DEFAULT_RENDERER_CLASSES': ['rest_framework.renderers.JSONRenderer'],
+    # Size-capped JSON (DRF's own parser bypasses DATA_UPLOAD_MAX_MEMORY_SIZE).
+    'DEFAULT_PARSER_CLASSES': ['api.parsers.LimitedJSONParser'],
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+    'DEFAULT_THROTTLE_CLASSES': [
+        'rest_framework.throttling.AnonRateThrottle',
+        'rest_framework.throttling.UserRateThrottle',
+        'rest_framework.throttling.ScopedRateThrottle',
+    ],
+    'DEFAULT_THROTTLE_RATES': {
+        'anon': '120/hour',
+        'user': '1000/hour',
+        'auth': '10/minute',
+        'analyze': '60/hour',
+        'camera': '60/hour',
+        'login_email': '5/15m',
+    },
+    # Throttles key on the client address. Behind Render's proxy the address is
+    # the right-most X-Forwarded-For entry; without this, a client could send a
+    # new fake X-Forwarded-For on every request and never be throttled.
+    'NUM_PROXIES': env_int('DJANGO_NUM_PROXIES', 1 if env_bool('RENDER', False) else 0),
+}
+
+# API-1: the OpenAPI schema and Swagger page are served in development, or in
+# production only when DJANGO_API_DOCS=1 (owner decision; off by default).
+API_DOCS_ENABLED = env_bool('DJANGO_API_DOCS', DEBUG)
+
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'Fashion AI API',
+    'DESCRIPTION': 'Versioned REST API (v1). Skin analysis, camera measurements and your own saved profile.',
+    'VERSION': '1.0.0',
+    'SERVE_INCLUDE_SCHEMA': False,
+    'SCHEMA_PATH_PREFIX': r'/api/v1',
+    # Swagger UI from the CDN; it only exists where API_DOCS_ENABLED is on.
 }
 
 CACHES = {
