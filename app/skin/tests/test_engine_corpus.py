@@ -151,6 +151,42 @@ def _check_pregnancy_safe(result, expected):
     return (not found) == expected, f"expected pregnancy_safe={expected!r} | unsafe keys {found}"
 
 
+def _check_pregnancy_filter(result, expected):
+    """E-15: the pregnancy filter is on (question "yes" or pregnancy words in the text)."""
+    actual = bool(result.get("pregnancy_filter"))
+    return actual == expected, f"expected pregnancy_filter={expected!r} | actual {actual!r}"
+
+
+def _check_pregnancy_awareness(result, expected):
+    """E-15: the one-line awareness text is shown."""
+    actual = bool(result.get("pregnancy_awareness"))
+    return actual == expected, f"expected pregnancy_awareness={expected!r} | actual {actual!r}"
+
+
+def _check_camera_used(result, expected):
+    """FC-4: at least one valid camera band reached the engine."""
+    actual = bool((result.get("camera") or {}).get("used"))
+    return actual == expected, f"expected camera_used={expected!r} | actual {actual!r}"
+
+
+def _check_camera_after_hours(result, expected):
+    """FC-4: the photo's shine stood in for the after-hours answer."""
+    actual = bool((result.get("camera") or {}).get("after_hours_from_camera"))
+    return actual == expected, f"expected camera_after_hours={expected!r} | actual {actual!r}"
+
+
+def _check_camera_disagreements(result, expected):
+    """FC-4: the signals where the photo and the answers disagree, in order."""
+    actual = [d["signal"] for d in (result.get("camera") or {}).get("disagreements", [])]
+    return actual == expected, f"expected camera_disagreements={expected!r} | actual {actual!r}"
+
+
+def _check_confidence_score(result, expected):
+    """SA-2 / FC-4: the exact 0-100 confidence score."""
+    actual = (result.get("confidence") or {}).get("score")
+    return actual == expected, f"expected confidence_score={expected!r} | actual {actual!r} ({result.get('confidence')})"
+
+
 def _check_confidence_penalty(result, expected):
     """SA-3: sleep left recommended_fields, so a missing sleep answer costs nothing."""
     actual = result.get("confidence_penalty")
@@ -365,8 +401,14 @@ CHECKERS = {
     "red_flag_families":             _check_red_flag_families,
     "basics_only":                   _check_basics_only,
     "pregnancy_safe":                _check_pregnancy_safe,
+    "pregnancy_filter":              _check_pregnancy_filter,
+    "pregnancy_awareness":           _check_pregnancy_awareness,
     "confidence_penalty":            _check_confidence_penalty,
     "confidence_level":              _check_confidence_level,
+    "confidence_score":              _check_confidence_score,
+    "camera_used":                   _check_camera_used,
+    "camera_after_hours":            _check_camera_after_hours,
+    "camera_disagreements":          _check_camera_disagreements,
     "mark_tendency":                 _check_mark_tendency,
     "notes_include":                 _check_notes_include,
     "notes_exclude":                 _check_notes_exclude,

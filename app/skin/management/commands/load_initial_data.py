@@ -265,8 +265,12 @@ PLAIN_TEXT_KEYWORDS = {
     # [REVIEW] NEW category. These are seeded now and safely ignored by the scoring
     # loop, which only scores keys that exist in `scores`. Wire them in the engine to
     # route the user to "see a doctor" instead of handing them a routine.
-    "red_flag":       ["cystic", "nodule", "nodular", "boil", "bleeding", "pus", "oozing", "swollen face", "accutane", "isotretinoin", "tretinoin", "prescribed by doctor", "steroid cream", "melasma pregnancy", "pregnant", "pregnancy", "breastfeeding", "eczema", "psoriasis", "rosacea", "fungal", "ringworm",
+    "red_flag":       ["cystic", "nodule", "nodular", "boil", "bleeding", "pus", "oozing", "swollen face", "accutane", "isotretinoin", "tretinoin", "prescribed by doctor", "steroid cream", "eczema", "psoriasis", "rosacea", "fungal", "ringworm",
                        "antifungal"],
+    # E-15 (owner decision 6, migration 0009): information-only. A match switches
+    # on the pregnancy filter (same as answering "yes") and scores nothing; it is
+    # no longer a red flag. "melasma pregnancy" is gone: "pregnancy" catches it.
+    "pregnancy":      ["pregnant", "pregnancy", "breastfeeding"],
     # Information-only (E-13, healthcare decision on Q1): adds a dermatologist note
     # for pitted/textured scars; not a scored concern.
     "pitted_scars":   ["pitted", "pit", "pits", "ice pick", "boxcar", "hole", "holes", "dent", "dents", "dented", "crater", "craters", "gorto"],
@@ -672,6 +676,8 @@ RETIRED = merge_retired(
     },
     # E-13 whole-word keywords (migration 0007).
     {"keywords": [("dehydration", "dehydrat"), ("sensitivity", "irritat")]},
+    # E-15 pregnancy keywords leave red_flag (migration 0009).
+    {"keywords": [("red_flag", "melasma pregnancy"), ("red_flag", "pregnant"), ("red_flag", "pregnancy"), ("red_flag", "breastfeeding")]},
 )
 
 

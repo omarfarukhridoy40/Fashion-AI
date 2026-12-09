@@ -24,8 +24,11 @@ from . import views
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("", views.home, name="home"),
+    path("healthz", views.healthz, name="healthz"),
     path("users/", include("user.urls")),
     path("skin/", include("skin.urls")),
+    # API-1: the versioned REST API (web and Android use the same endpoints).
+    path("api/v1/", include("api.urls")),
 ]
 
 # Serve user-uploaded media in development only. static() returns [] when

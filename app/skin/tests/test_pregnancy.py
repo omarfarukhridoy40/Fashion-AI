@@ -14,7 +14,7 @@ from django.urls import reverse
 from skin.db_access import get_ingredient_db
 from skin.views import _run_full_analysis
 
-from .helpers import SeededTestCase, qd
+from .helpers import SeededTestCase, qd, with_consent
 
 # Oily, sunny, advanced, 35+: the standard routine reaches for the salicylic
 # cleanser, BHA toner, tranexamic acid and (via the aging route) retinol.
@@ -70,9 +70,10 @@ class PregnancyFilterTest(SeededTestCase):
         self.assertEqual(result["recommendation"]["mode"], "phased")
         self._assert_safe(result)
 
-    def test_yes_adds_a_note(self):
-        rec = _run_full_analysis(qd(**STANDARD, pregnancy="yes"))["recommendation"]
-        self.assertTrue(any("pregnan" in note.lower() for note in rec["notes"]))
+    def test_yes_shows_the_awareness_line(self):
+        # E-15 (decision 6): one awareness line replaces the "this plan leaves out ..." note.
+        result = _run_full_analysis(qd(**STANDARD, pregnancy="yes"))
+        self.assertIn("generally considered safe in pregnancy", result["pregnancy_awareness"])
 
     def test_no_and_prefer_not_do_not_filter(self):
         baseline = _run_full_analysis(qd(**STANDARD))["recommendation"]["ingredient_keys"]
@@ -90,7 +91,7 @@ class CautionTextTest(SeededTestCase):
     def test_caution_shows_for_everyone(self):
         rec = _run_full_analysis(qd(**STANDARD, pregnancy="no"))["recommendation"]
         self.assertTrue(all("caution" in ing for ing in rec["ingredients_used"]))
-        response = Client().post(reverse("confirm_result"), dict(STANDARD))
+        response = Client().post(reverse("confirm_result"), with_consent(dict(STANDARD)))
         self.assertContains(response, 'data-testid="ingredient-caution"')
 
     def test_form_step_metadata_covers_every_step(self):

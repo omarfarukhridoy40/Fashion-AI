@@ -13,7 +13,7 @@ from skin.logic import PLAIN_TEXT_MAX_CHARS, run_skin_engine
 from skin.models import UserSkinProfile
 from skin.views import RAW_INPUT_MAX_FIELDS, RAW_INPUT_MAX_VALUE_CHARS, RAW_INPUT_MAX_VALUES
 
-from .helpers import SeededTestCase, qd
+from .helpers import SeededTestCase, qd, with_consent
 
 BASE = dict(after_wash="oily", after_hours="very_oily", pores="visible", flaky="no", reaction="fine",
             age_group="adult_20_27", experience="basic", sun_exposure="medium_sun", concerns=["acne"])
@@ -33,7 +33,7 @@ class RawInputCapTest(SeededTestCase):
         data = dict(BASE, confirmed="true", plain_text_input="a" * 5000)
         data["concerns"] = ["acne"] * 50
         data.update({f"junk_{i}": "y" for i in range(100)})
-        response = Client().post(reverse("confirm_result"), data)
+        response = Client().post(reverse("confirm_result"), with_consent(data))
         self.assertEqual(response.status_code, 200)
         raw = UserSkinProfile.objects.latest("id").raw_input
         self.assertLessEqual(len(raw), RAW_INPUT_MAX_FIELDS)
@@ -51,7 +51,7 @@ class UploadLimitTest(SeededTestCase):
 
     @override_settings(DATA_UPLOAD_MAX_MEMORY_SIZE=1024)
     def test_oversized_post_is_rejected(self):
-        response = Client().post(reverse("confirm_result"), dict(BASE, confirmed="true", plain_text_input="a" * 5000))
+        response = Client().post(reverse("confirm_result"), with_consent(dict(BASE, confirmed="true", plain_text_input="a" * 5000)))
         self.assertEqual(response.status_code, 400)
 
     def test_textarea_has_maxlength(self):

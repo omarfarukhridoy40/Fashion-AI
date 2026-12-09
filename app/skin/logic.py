@@ -40,6 +40,34 @@ SIGNAL_WEIGHTS = {
     "age_signal":  2,   # Age-based concern boost — medium
 }
 
+# FC-4: the camera check is its own signal source. The phone measures the face
+# and the server turns the numbers into bands (skin/camera.py); the bands arrive
+# here as plain form fields. Weights stay below the user's own answers because
+# the thresholds are provisional until FC-5 validates them, and redness in
+# particular is harder to measure on brown skin.
+CAMERA_FIELDS = {
+    "oiliness":     "camera_oiliness",
+    "redness":      "camera_redness",
+    "dark_circles": "camera_dark_circles",
+    "uneven_tone":  "camera_uneven_tone",
+}
+CAMERA_BANDS = ("none", "mild", "marked")
+CAMERA_WEIGHTS = {"none": 0, "mild": 1, "marked": 2}
+# The concern score each camera signal adds to.
+CAMERA_SCORE_KEYS = {
+    "oiliness":     "oiliness",
+    "redness":      "sensitivity",
+    "dark_circles": "dark_circles",
+    "uneven_tone":  "pigmentation",
+}
+# Camera + 3 questions mode has no "after a few hours" answer: the photo's shine
+# stands in for it.
+# Capped at "oily_tzone" (healthcare review): one photo has no time anchor, and
+# shine from moisturiser, sunscreen, sweat or a lamp must not stand in for the
+# strongest oil answer.
+CAMERA_AFTER_HOURS = {"none": "normal", "mild": "oily_tzone", "marked": "oily_tzone"}
+_AFTER_HOURS_OIL_LEVEL = {"dry": 0, "normal": 0, "oily_tzone": 1, "very_oily": 2}
+
 
 # =============================================================================
 # SECTION 2 — DATA STORES (loaded lazily from database via db_access.py)
@@ -230,6 +258,11 @@ def validate_minimum_data(data):
     """
 
     required_fields = ["after_wash", "after_hours"]
+
+    # FC-4: in camera mode the photo's shine stands in for the after-hours answer.
+    camera_after_hours = None
+    if not data.get("after_hours") and data.get("camera_oiliness") in CAMERA_BANDS:
+        camera_after_hours = CAMERA_AFTER_HOURS[data.get("camera_oiliness")]
     # SA-3 (RS-11): sleep left the quiz, so it is no longer recommended (no
     # confidence penalty); the engine still reads it when present (legacy rows).
     # mark_tendency and pregnancy are optional and never recommended.
@@ -238,7 +271,7 @@ def validate_minimum_data(data):
     # Check which required fields are missing
     missing_required = []
     for field in required_fields:
-        if not data.get(field):
+        if not data.get(field) and not (field == "after_hours" and camera_after_hours):
             missing_required.append(field)
 
     # If any required field is missing, stop here
@@ -268,6 +301,15 @@ def validate_minimum_data(data):
     # {key: [value]} and broke every downstream scalar comparison. The rest of the
     # engine reads filled_data exactly as before — it just now reads correct types.
     filled = _normalize_input(data)
+    # after_hours_source is internal: a posted value is never trusted.
+    filled.pop("after_hours_source", None)
+    if camera_after_hours:
+        filled["after_hours"] = camera_after_hours
+        filled["after_hours_source"] = "camera"
+        # Camera mode never asks about pores: a "visible" default plus the photo's
+        # shine would invent a Congested state.
+        if not data.get("pores"):
+            defaults["pores"] = "not_visible"
 
     for field in missing_recommended:
         if not filled.get(field):
@@ -525,6 +567,10 @@ def calculate_skin_type(data):
     elif pores == "visible":
         oil += 1
 
+    # FC-4: the camera never adds to oil here. oil_score drives safety gates
+    # (barrier-damage acne, the flaky gate, acne-without-signals), and those
+    # stay on the user's own answers (healthcare review).
+
     # --- FLAKY signal ---
     if flaky != "seasonal" and oil < 3:
         if flaky == "yes_often":
@@ -671,6 +717,21 @@ def calculate_concerns(data, skin_type, skin_states, oil_score, dry_score, plain
             capped_count = min(match_count, 2)
             scores[concern_key] += capped_count * SIGNAL_WEIGHTS["plain_text"]
 
+    # --- SOURCE 5b: Camera check (FC-4) ---
+    # A shine reading that clearly disagrees with the answers scores nothing
+    # until the user picks the photo's reading on the confirm screen. Redness
+    # errs the cautious way: a disagreeing reading still adds the mild weight.
+    # When the photo already stood in for the after-hours answer, its shine is
+    # not counted a second time.
+    disagreeing = {d["signal"] for d in camera_disagreements(data)}
+    for signal, band in camera_bands(data).items():
+        if signal == "oiliness" and data.get("after_hours_source") == "camera":
+            continue
+        weight = CAMERA_WEIGHTS[band]
+        if signal in disagreeing:
+            weight = min(weight, CAMERA_WEIGHTS["mild"]) if signal == "redness" else 0
+        scores[CAMERA_SCORE_KEYS[signal]] += weight
+
     # --- SOURCE 6: Age-gated boosts ---
     if age_group == "adult_28_35":
         scores["aging"] += SIGNAL_WEIGHTS["age_signal"]
@@ -726,13 +787,74 @@ CONTRADICTIONS = {
     ISSUE_OILY_WASH_DRY_LATER:   ("wash_vs_later", "oily right after washing but dry a few hours later"),
 }
 
+
+def camera_bands(data):
+    """FC-4: the valid camera bands in the form data, {signal: band}. Anything else is ignored."""
+    bands = {}
+    for signal, field in CAMERA_FIELDS.items():
+        value = data.get(field)
+        if value in CAMERA_BANDS:
+            bands[signal] = value
+    return bands
+
+
+def _protect_sensitivity(data, scores, top_concerns):
+    """FC-4: when the camera was used, keep sensitivity in the top three if the user reports reactions or the photo shows redness."""
+    bands = camera_bands(data)
+    if not bands or "sensitivity" in top_concerns or scores.get("sensitivity", 0) <= 0:
+        return top_concerns
+    if data.get("reaction") in ("redness", "burning") or bands.get("redness") in ("mild", "marked"):
+        return list(top_concerns[:2]) + ["sensitivity"]
+    return top_concerns
+
+
+def _camera_shine_gap(data):
+    """Photo shine level minus the after-hours answer's oil level (-2..2), or None if either is missing."""
+    oil = camera_bands(data).get("oiliness")
+    after_hours = data.get("after_hours", "")
+    if not oil or after_hours not in _AFTER_HOURS_OIL_LEVEL:
+        return None
+    return CAMERA_WEIGHTS[oil] - _AFTER_HOURS_OIL_LEVEL[after_hours]
+
+
+CAMERA_MORE_SHINE = "Your photo shows more shine than you described."
+CAMERA_LESS_SHINE = "Your photo shows less shine than you described."
+CAMERA_MORE_REDNESS = "Your photo shows more redness than you described."
+
+
+def camera_disagreements(data):
+    """
+    FC-4: where the photo and the answers clearly disagree. Each item says what
+    the photo saw and, when one answer maps to it, the answer the photo suggests
+    ({"signal", "message", "field", "suggested"}). The confirm screen asks
+    "Keep or change?"; each disagreement also lowers the SA-2 confidence.
+    """
+    bands = camera_bands(data)
+    out = []
+    oil = bands.get("oiliness")
+    gap = _camera_shine_gap(data)
+    if data.get("after_hours_source") != "camera" and gap is not None:
+        if abs(gap) >= 2:
+            out.append({
+                "signal": "oiliness",
+                "message": CAMERA_MORE_SHINE if gap > 0 else CAMERA_LESS_SHINE,
+                "field": "after_hours",
+                "suggested": CAMERA_AFTER_HOURS[oil],
+            })
+    selected = _get_list(data, "concerns")
+    if bands.get("redness") == "marked" and data.get("reaction") == "fine" and "sensitivity" not in selected:
+        # No single answer means "my skin looks red", so there is nothing to swap in.
+        out.append({"signal": "redness", "message": CAMERA_MORE_REDNESS, "field": "", "suggested": ""})
+    return out
+
+
 # SA-2: confidence score 0-100. Documented in brief §7.2.
 CONFIDENCE_MISSING_PENALTY = 10        # per recommended answer left blank
 CONFIDENCE_CONTRADICTION_PENALTY = 15  # per pair of answers that disagree
 CONFIDENCE_HIGH, CONFIDENCE_LOW = 80, 60
 
 
-def compute_confidence(missing_recommended, issues):
+def compute_confidence(missing_recommended, issues, camera_disagreements=()):
     """
     SA-2: how far the answers can be trusted, 0-100.
 
@@ -747,11 +869,14 @@ def compute_confidence(missing_recommended, issues):
             cause, label = CONTRADICTIONS[issue]
             causes.setdefault(cause, label)
     contradictions = list(causes.values())
-    score = 100 - CONFIDENCE_MISSING_PENALTY * len(missing_recommended) - CONFIDENCE_CONTRADICTION_PENALTY * len(contradictions)
+    camera_messages = [d["message"] for d in camera_disagreements]
+    score = (100 - CONFIDENCE_MISSING_PENALTY * len(missing_recommended)
+             - CONFIDENCE_CONTRADICTION_PENALTY * (len(contradictions) + len(camera_messages)))
     score = max(0, min(100, score))
     level = "high" if score >= CONFIDENCE_HIGH else "moderate" if score >= CONFIDENCE_LOW else "low"
     reasons = [f"You skipped: {', '.join(field.replace('_', ' ') for field in missing_recommended)}."] if missing_recommended else []
     reasons += [f"Some answers disagree: {'; '.join(contradictions)}."] if contradictions else []
+    reasons += camera_messages  # FC-4: the photo and the answers disagree
     return {"score": score, "level": level, "reasons": reasons, "suggest_face_scan": level == "low"}
 
 
@@ -809,7 +934,6 @@ RED_FLAG_FAMILIES = {
     "severe_acne":    ("cystic", "nodule", "nodular", "boil"),
     "infection":      ("bleeding", "pus", "oozing", "swollen face"),
     "prescription":   ("accutane", "isotretinoin", "tretinoin", "prescribed by doctor", "steroid cream"),
-    "pregnancy":      ("melasma pregnancy", "pregnant", "pregnancy", "breastfeeding"),
     "skin_condition": ("eczema", "psoriasis", "rosacea"),
     "fungal":         ("fungal", "ringworm", "antifungal"),
 }
@@ -824,7 +948,6 @@ RED_FLAG_ADVICE = {
     "severe_acne":    "Deep, painful or cystic spots can scar; a dermatologist can prescribe treatment that creams can't replace.",
     "infection":      "Please see a doctor promptly, and don't apply products on open, bleeding or oozing skin.",
     "prescription":   "Keep following your doctor's prescription, and don't stop or start anything without talking to them.",
-    "pregnancy":      "During pregnancy or breastfeeding, check any new skincare with your doctor.",
     "skin_condition": "Conditions like eczema, psoriasis and rosacea need a diagnosis and a plan from a dermatologist.",
     "fungal":         "Don't use steroid or mixed steroid-antifungal creams: they can make fungal infections worse.",
     "other":          "A dermatologist can tell you what it is and how to treat it.",
@@ -961,6 +1084,17 @@ PREGNANCY_NOTE = (
     "generally considered safe in pregnancy instead. Check any new product with your doctor."
 )
 
+# E-15 (owner decision 6, 9 Dec 2026): pregnancy is not a red flag. Typed
+# pregnancy words (the information-only "pregnancy" keyword group) switch on the
+# same filter as answering "yes", even after "no" or a skip, and the user sees
+# this one line instead of the longer note above. The question and the text get
+# the same treatment.
+PREGNANCY_KEYWORD_GROUP = "pregnancy"
+PREGNANCY_AWARENESS = (
+    "Because you mentioned pregnancy, we chose ingredients generally considered safe in pregnancy. "
+    "Please check any new product with your doctor."
+)
+
 PREGNANCY_NEXT_GOAL = (
     "Keep going with your current routine. Azelaic acid and niacinamide are generally considered safe options "
     "in pregnancy for breakouts and dark marks; check with your doctor before adding anything new."
@@ -1052,11 +1186,13 @@ def _make_steps_pregnancy_safe(steps, ingredient_db, unsafe, removed, pattern, p
     return safe_steps
 
 
-def make_recommendation_pregnancy_safe(recommendation):
+def make_recommendation_pregnancy_safe(recommendation, removed_note=True):
     """
     E-3 (D-3): replace every pregnancy_safe=False ingredient in a routine (both
     modes), including the salicylic acid cleanser, with its next safe
-    alternative, and say so in a note. Returns a new recommendation dict.
+    alternative. Returns a new recommendation dict. With removed_note, a note
+    lists what was left out; the engine passes False since E-15 (decision 6),
+    which shows the one-line PREGNANCY_AWARENESS instead.
     """
     ingredient_db = get_ingredient_db()
     unsafe = pregnancy_unsafe_keys()
@@ -1090,7 +1226,7 @@ def make_recommendation_pregnancy_safe(recommendation):
         rec["ingredients_used"] = used
     # Notes that name an unsafe ingredient (e.g. the retinol/BHA pairing note) no longer apply.
     rec["notes"] = [n for n in recommendation.get("notes", []) if not pattern.search(n)]
-    if removed:
+    if removed and removed_note:
         names = _unique([ingredient_db[k]["label"] if k in ingredient_db else PREGNANCY_FLOOR_NAMES.get(k, k.replace("_", " "))
                          for k in removed])
         rec["notes"].append(PREGNANCY_NOTE.format(removed=", ".join(names)))
@@ -1268,7 +1404,8 @@ def attribute_dullness_cause(data, scores, skin_states):
 # STEP 9 — RECOMMENDATION ENGINE
 # =============================================================================
 
-def get_recommendation(data, skin_type, skin_states, top_concerns, use_phased, dullness_causes, age_group):
+def get_recommendation(data, skin_type, skin_states, top_concerns, use_phased, dullness_causes, age_group,
+                       phased_reason=None):
     """
     Route to the phased builder when get_phased_reason() says so (E-6), else standard.
     """
@@ -1284,7 +1421,7 @@ def get_recommendation(data, skin_type, skin_states, top_concerns, use_phased, d
             has_dehydration = True
 
     if use_phased:
-        return _build_phased_routine(top_concerns, has_sensitivity, has_dehydration)
+        return _build_phased_routine(top_concerns, has_sensitivity, has_dehydration, phased_reason)
 
     return _build_standard_routine(
         data, skin_type, skin_states, top_concerns,
@@ -1293,9 +1430,25 @@ def get_recommendation(data, skin_type, skin_states, top_concerns, use_phased, d
     )
 
 
-def _build_phased_routine(top_concerns, has_sensitivity, has_dehydration):
+# Sprint 2 copy fix: the phased plan's first note gives the reason it is phased.
+# A barrier state (E-6, the primary trigger) is not a conflict between concerns.
+PHASED_REASON_NOTES = {
+    "barrier_state": "Your skin barrier needs repair first — actives on irritated skin make things worse, not better.",
+    "concern_conflict": "Your skin has conflicting concerns — rushing actives will make things worse.",
+}
+# Used if a caller passes no reason: true for every phased plan.
+PHASED_NEUTRAL_NOTE = "Your plan starts gently and adds stronger ingredients one phase at a time."
+PHASED_HERO_NOTES = {
+    "barrier_state": "Niacinamide and Azelaic Acid come in later phases, once your skin has calmed down.",
+    "concern_conflict": "Niacinamide and Azelaic Acid are your hero ingredients — they treat multiple concerns at the intersection.",
+}
+
+
+def _build_phased_routine(top_concerns, has_sensitivity, has_dehydration, phased_reason=None):
     """
-    Build a 3-phase treatment routine for users with conflicting concerns.
+    Build a 3-phase treatment routine: barrier repair first, then actives. Used
+    for a Sensitized or Compromised Barrier state or a conflicting concern pair
+    (`phased_reason`, E-6); the first note says which.
     """
 
     if has_dehydration:
@@ -1442,8 +1595,8 @@ def _build_phased_routine(top_concerns, has_sensitivity, has_dehydration):
     ]
 
     base_notes = [
-        "Your skin has conflicting concerns — rushing actives will make things worse.",
-        "Niacinamide and Azelaic Acid are your hero ingredients — they treat multiple concerns at the intersection.",
+        PHASED_REASON_NOTES.get(phased_reason, PHASED_NEUTRAL_NOTE),
+        PHASED_HERO_NOTES.get(phased_reason, PHASED_HERO_NOTES["barrier_state"]),
         "Do not skip phases. Stability first, treatment second.",
     ]
 
@@ -1918,10 +2071,18 @@ def _build_reasoning_trace(data, skin_type, skin_states, scores, top_concerns, m
         reasons.append(f"{state['state']} detected: {state['reason'][: 70]}...")
 
     if matched_keywords:
-        # pitted_scars is information-only (it adds a note), not a concern signal.
-        unique_concerns = set(k["maps_to"] for k in matched_keywords[: 5] if k["maps_to"] != "pitted_scars")
+        # pitted_scars and pregnancy (E-15) are information-only, not concern signals.
+        unique_concerns = set(k["maps_to"] for k in matched_keywords[: 5] if k["maps_to"] not in ("pitted_scars", "pregnancy"))
         if unique_concerns:
             reasons.append(f"Plain text analysis found signals for: {', '.join(sorted(unique_concerns))}")
+
+    # FC-4: the camera check.
+    bands = camera_bands(data)
+    if bands:
+        labels = {"oiliness": "shine", "redness": "redness", "dark_circles": "under-eye darkness", "uneven_tone": "uneven tone"}
+        reasons.append("Camera check: " + ", ".join(f"{labels[k]} {v}" for k, v in bands.items()) + " (provisional readings)")
+    if data.get("after_hours_source") == "camera":
+        reasons.append("No after-hours answer: the shine in your photo was used instead")
 
     for concern in top_concerns:
         reasons.append(f"'{concern}' in top concerns — score: {scores.get(concern, 0)}")
@@ -1984,6 +2145,10 @@ def run_skin_engine(data):
         state_names=[state["state"] for state in skin_states],
     )
 
+    # FC-4: photo readings must never crowd the user's own reported reactivity
+    # (or a red photo) out of the top three; that would unlock stronger actives.
+    top_concerns = _protect_sensitivity(data, scores, top_concerns)
+
     # --- Step 8: Detect conflicts ---
     conflict_detected, conflict_pair = detect_conflict(top_concerns)
     # E-2 (D-2): a red flag replaces the routine with the gentle basics, so it
@@ -2001,14 +2166,21 @@ def run_skin_engine(data):
     else:
         recommendation = get_recommendation(
             data, skin_type, skin_states, top_concerns,
-            use_phased, dullness_causes, age_group
+            use_phased, dullness_causes, age_group, phased_reason,
         )
 
     # E-3 (D-3): "yes" to pregnant or breastfeeding swaps out every
     # pregnancy_safe=False ingredient. "no" and "prefer not to say" don't filter.
-    pregnant = data.get("pregnancy") == "yes"
+    # E-15 (decision 6): typed pregnancy words switch the same filter on, even
+    # when the question was answered "no" or skipped.
+    pregnancy_sources = []
+    if data.get("pregnancy") == "yes":
+        pregnancy_sources.append("question")
+    if PREGNANCY_KEYWORD_GROUP in plain_text_signals:
+        pregnancy_sources.append("text")
+    pregnant = bool(pregnancy_sources)
     if pregnant:
-        recommendation = make_recommendation_pregnancy_safe(recommendation)
+        recommendation = make_recommendation_pregnancy_safe(recommendation, removed_note=False)
         unsafe = pregnancy_unsafe_keys()
         dullness_causes = [
             dict(cause, ingredients=[k for k in cause["ingredients"] if k not in unsafe]) for cause in dullness_causes
@@ -2036,7 +2208,8 @@ def run_skin_engine(data):
 
     # --- Step 13: Consistency check and reasoning trace ---
     issues = check_consistency(data, skin_type, scores, skin_states, validation_notes)
-    confidence = compute_confidence(missing, issues)
+    disagreements = camera_disagreements(data)
+    confidence = compute_confidence(missing, issues, disagreements)
     reasoning = _build_reasoning_trace(data, skin_type, skin_states, scores, top_concerns, matched_keywords)
 
     return {
@@ -2051,6 +2224,10 @@ def run_skin_engine(data):
         "phased_reason":      phased_reason,
         "red_flag":           red_flag,
         "pregnancy":          data.get("pregnancy", ""),
+        # E-15: True when the question said "yes" or the text mentioned pregnancy.
+        "pregnancy_filter":   pregnant,
+        "pregnancy_sources":  pregnancy_sources,
+        "pregnancy_awareness": PREGNANCY_AWARENESS if pregnant else "",
         "mark_tendency":      data.get("mark_tendency", "unsure"),
         "recommendation":     recommendation,
         "dullness_causes":    dullness_causes,
@@ -2066,4 +2243,11 @@ def run_skin_engine(data):
         # card is below "high" (3+ skipped answers or any contradiction).
         "show_confidence_warning": confidence["level"] != "high",
         "age_group":          age_group,
+        # FC-4: what the camera check contributed, and where it disagrees.
+        "camera": {
+            "used": bool(camera_bands(data)),
+            "bands": camera_bands(data),
+            "after_hours_from_camera": data.get("after_hours_source") == "camera",
+            "disagreements": disagreements,
+        },
     }

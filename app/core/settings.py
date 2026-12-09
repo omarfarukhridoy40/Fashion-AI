@@ -13,6 +13,10 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 import os
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
+
+from .env import env_bool, env_int, env_list
+
 try:
     from dotenv import load_dotenv
 except ImportError:
@@ -25,16 +29,48 @@ if load_dotenv:
     load_dotenv(BASE_DIR.parent / '.env')
 
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
+# OPS-0 / S-4: everything environment-specific comes from env vars (see
+# .env.example). Production runs with DJANGO_DEBUG unset (False) and must set
+# DJANGO_SECRET_KEY; docker-compose sets DJANGO_DEBUG=1 for local work.
+# https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-^w!j7s*s0eiwxa%wja40vtsa$h+34$i*cve=#cbub)r-^ad223'
+DEBUG = env_bool('DJANGO_DEBUG', False)
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', '')
+_WEAK_KEY = len(SECRET_KEY) < 32 or SECRET_KEY.startswith(('change-me', 'django-insecure'))
+if not DEBUG and _WEAK_KEY:
+    raise ImproperlyConfigured(
+        'Set DJANGO_SECRET_KEY to a long random value (32+ characters, not the .env.example placeholder), '
+        'or DJANGO_DEBUG=1 for local development.'
+    )
+if not SECRET_KEY:
+    # Local development only: never used when DEBUG is off.
+    SECRET_KEY = 'django-insecure-local-development-only-not-a-secret'
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = env_list('DJANGO_ALLOWED_HOSTS', ['localhost', '127.0.0.1', '[::1]'] if DEBUG else [])
+# Render sets RENDER_EXTERNAL_HOSTNAME (the *.onrender.com name) on web services.
+if os.environ.get('RENDER_EXTERNAL_HOSTNAME'):
+    ALLOWED_HOSTS.append(os.environ['RENDER_EXTERNAL_HOSTNAME'])
+
+CSRF_TRUSTED_ORIGINS = env_list('DJANGO_CSRF_TRUSTED_ORIGINS')
+
+# HTTPS: cookies are secure whenever DEBUG is off. Render terminates TLS and
+# forwards X-Forwarded-Proto. HSTS and the HTTP->HTTPS redirect are off until
+# the owner turns them on (they are hard to undo once browsers have seen them).
+SESSION_COOKIE_SECURE = env_bool('DJANGO_SECURE_COOKIES', not DEBUG)
+CSRF_COOKIE_SECURE = SESSION_COOKIE_SECURE
+# Trust X-Forwarded-Proto only behind Render's proxy (Render sets RENDER=true)
+# or when told to; a directly reachable server would let clients spoof HTTPS.
+if env_bool('RENDER', False) or env_bool('DJANGO_BEHIND_HTTPS_PROXY', False):
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+SECURE_SSL_REDIRECT = env_bool('DJANGO_SECURE_SSL_REDIRECT', False)
+SECURE_REDIRECT_EXEMPT = [r'^healthz$']
+SECURE_HSTS_SECONDS = env_int('DJANGO_SECURE_HSTS_SECONDS', 0)
+SECURE_HSTS_INCLUDE_SUBDOMAINS = env_bool('DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS', False)
+SECURE_HSTS_PRELOAD = env_bool('DJANGO_SECURE_HSTS_PRELOAD', False)
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = 'same-origin'
+X_FRAME_OPTIONS = 'DENY'
 
 
 # Application definition
@@ -51,18 +87,23 @@ DJANGO_APPS = [
 THIRD_PARTY_APPS = [
     # Add third-party apps here
     'rest_framework',
+    'rest_framework.authtoken',
+    'drf_spectacular',
 ]
 
 LOCAL_APPS = [
     # Add local apps here
     'user',
     'skin',
+    'api',
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    # OPS-0: WhiteNoise serves collected static files in production.
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -83,6 +124,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'skin.face_ai.template_context',
             ],
         },
     },
@@ -112,6 +154,61 @@ DATABASES = {
         },
         'CONN_MAX_AGE': 60,
     }
+}
+
+# API-1: token auth for the Android app, session auth (with CSRF) for the web
+# pages' own fetch calls. Everything needs a signed-in user unless a view says
+# otherwise (analyze and camera are open, like the web quiz). JSON only.
+# Throttles use the default cache; LocMemCache counts per process, so with
+# several gunicorn workers the real limit is a multiple of these rates.
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework.authentication.TokenAuthentication',
+        'rest_framework.authentication.SessionAuthentication',
+    ],
+    'DEFAULT_PERMISSION_CLASSES': ['rest_framework.permissions.IsAuthenticated'],
+    'DEFAULT_RENDERER_CLASSES': ['rest_framework.renderers.JSONRenderer'],
+    # Size-capped JSON (DRF's own parser bypasses DATA_UPLOAD_MAX_MEMORY_SIZE).
+    'DEFAULT_PARSER_CLASSES': ['api.parsers.LimitedJSONParser'],
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+    'DEFAULT_THROTTLE_CLASSES': [
+        'rest_framework.throttling.AnonRateThrottle',
+        'rest_framework.throttling.UserRateThrottle',
+        'rest_framework.throttling.ScopedRateThrottle',
+    ],
+    'DEFAULT_THROTTLE_RATES': {
+        'anon': '120/hour',
+        'user': '1000/hour',
+        'auth': '10/minute',
+        'analyze': '60/hour',
+        'camera': '60/hour',
+        'face_ai': '20/hour',
+        'login_email': '5/15m',
+    },
+    # Throttles key on the client address. Behind Render's proxy the address is
+    # the right-most X-Forwarded-For entry; without this, a client could send a
+    # new fake X-Forwarded-For on every request and never be throttled.
+    'NUM_PROXIES': env_int('DJANGO_NUM_PROXIES', 1 if env_bool('RENDER', False) else 0),
+}
+
+# FC-3: optional AI read of a face photo. Built but OFF (owner decision needed
+# before it is turned on: provider, cost, data-processing terms). FACE_AI_CLIENT is
+# a dotted path to a client class; none exists yet, so the feature stays off even
+# if the flag is flipped.
+FACE_AI_ENABLED = env_bool('FACE_AI_ENABLED', False)
+FACE_AI_CLIENT = os.environ.get('FACE_AI_CLIENT', '')
+
+# API-1: the OpenAPI schema and Swagger page are served in development, or in
+# production only when DJANGO_API_DOCS=1 (owner decision; off by default).
+API_DOCS_ENABLED = env_bool('DJANGO_API_DOCS', DEBUG)
+
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'Fashion AI API',
+    'DESCRIPTION': 'Versioned REST API (v1). Skin analysis, camera measurements and your own saved profile.',
+    'VERSION': '1.0.0',
+    'SERVE_INCLUDE_SCHEMA': False,
+    'SCHEMA_PATH_PREFIX': r'/api/v1',
+    # Swagger UI from the CDN; it only exists where API_DOCS_ENABLED is on.
 }
 
 CACHES = {
@@ -157,6 +254,19 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
 STATIC_URL = 'static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+STATICFILES_DIRS = [BASE_DIR / 'static']
+# OPS-0: compressed, cache-busted static files in production (needs
+# collectstatic, which the Render build runs). Tests and local work keep the
+# plain storage, which needs no manifest.
+STORAGES = {
+    'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+    'staticfiles': {
+        'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+        if env_bool('DJANGO_STATIC_MANIFEST', False)
+        else 'django.contrib.staticfiles.storage.StaticFilesStorage',
+    },
+}
 
 # Media files (user-uploaded content — ImageField/FileField)
 # https://docs.djangoproject.com/en/5.2/topics/files/

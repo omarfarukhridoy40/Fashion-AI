@@ -242,6 +242,11 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
   </div>
   {% endif %}
 
+  {% if pregnancy_awareness %}
+  <!-- E-15 (decision 6): one awareness line, for the question and the free text alike -->
+  <div class="card" data-testid="pregnancy-awareness" style="font-size:13px">{{ pregnancy_awareness }}</div>
+  {% endif %}
+
   {% if phased_reason == "barrier_state" %}
   <div class="conflict-banner">
     <div class="conflict-title">Your skin needs a phased approach</div>
@@ -617,5 +622,6 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 
 </div>
 
+<p data-testid="not-medical-advice" style="max-width:680px;margin:0 auto 32px;padding:0 20px;font-size:12px;color:#8a7f7a;text-align:center">Fashion AI gives skincare suggestions, not medical advice. It doesn't diagnose skin conditions; for anything that worries you, see a doctor.</p>
 </body>
 </html>

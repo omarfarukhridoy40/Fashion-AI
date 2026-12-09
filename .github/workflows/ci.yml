@@ -39,6 +39,8 @@ jobs:
       DB_PASSWORD: ci_password
       DB_HOST: localhost
       DB_PORT: 5432
+      # OPS-0: settings refuse to start without a secret key when DEBUG is off.
+      DJANGO_SECRET_KEY: ci-only-not-a-real-secret-0123456789abcdef
 
     steps:
       - name: Checkout code
@@ -66,6 +68,18 @@ jobs:
 
       - name: Run tests
         run: python manage.py test
+
+  # FC-2: the on-device measurement maths (static/skin/camera/measure.js), tested
+  # with synthetic images. The runner's preinstalled Node is enough.
+  js:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Run camera measurement tests
+        run: node --test app/skin/tests/js/measure.test.js
 
   docker:
     runs-on: ubuntu-latest

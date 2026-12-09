@@ -7,7 +7,7 @@ The engine recommendation is now the only source of routine steps on the page.
 from django.test import Client
 from django.urls import reverse
 
-from .helpers import SeededTestCase
+from .helpers import SeededTestCase, with_consent
 
 PHASED = dict(after_wash="oily", after_hours="very_oily", pores="visible", flaky="no", reaction="burning",
               age_group="adult_20_27", experience="basic", sun_exposure="medium_sun", concerns=["acne", "pigmentation"],
@@ -17,7 +17,7 @@ STANDARD = dict(PHASED, reaction="fine", concerns=["excess_oil"])
 
 class SinglePlanTest(SeededTestCase):
     def _page(self, data):
-        response = Client().post(reverse("confirm_result"), data)
+        response = Client().post(reverse("confirm_result"), with_consent(data))
         self.assertTemplateUsed(response, "skin_profile/result.html")
         return response.context["recommendation"], response.content.decode()
 

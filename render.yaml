@@ -1,0 +1,74 @@
+# OPS-0: Render Blueprint for staging (Singapore). Not connected yet: the owner
+# creates the Blueprint in the Render dashboard from this file.
+# Plans: "free" for both so nothing is charged by default. Free web services
+# sleep when idle and free Postgres databases expire after a trial period; pick
+# paid plans in the dashboard before real users arrive.
+
+databases:
+  - name: fashion-ai-db
+    region: singapore
+    plan: free
+    databaseName: skinapp
+    user: skinapp_user
+    postgresMajorVersion: "16"
+
+services:
+  - type: web
+    name: fashion-ai-staging
+    runtime: python
+    region: singapore
+    plan: free
+    branch: main
+    healthCheckPath: /healthz
+    buildCommand: >-
+      pip install -r requirements.txt &&
+      cd app && python manage.py collectstatic --noinput
+    # migrate on start (free plans have no pre-deploy command). The anonymous
+    # profile purge (S-5, 90 days) also runs on every start; free instances
+    # restart after idling, so it runs often; a purge failure never blocks the
+    # start. For a daily run on a paid plan, add the cron job below. On a paid
+    # plan with overlapping deploys, move migrate to preDeployCommand.
+    startCommand: >-
+      cd app && python manage.py migrate --noinput &&
+      (python manage.py purge_anonymous_profiles || true) &&
+      gunicorn core.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 60
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.11"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: DJANGO_ALLOWED_HOSTS
+        value: staging.fashionai.bond
+      - key: DJANGO_CSRF_TRUSTED_ORIGINS
+        value: https://staging.fashionai.bond
+      - key: DJANGO_STATIC_MANIFEST
+        value: "1"
+      - key: DJANGO_SECURE_SSL_REDIRECT
+        value: "1"
+      - key: DJANGO_SECURE_HSTS_SECONDS
+        value: "0"
+      - key: DB_HOST
+        fromDatabase: {name: fashion-ai-db, property: host}
+      - key: DB_PORT
+        fromDatabase: {name: fashion-ai-db, property: port}
+      - key: DB_NAME
+        fromDatabase: {name: fashion-ai-db, property: database}
+      - key: DB_USER
+        fromDatabase: {name: fashion-ai-db, property: user}
+      - key: DB_PASSWORD
+        fromDatabase: {name: fashion-ai-db, property: password}
+
+  # Daily purge of anonymous profiles older than 90 days (S-5). Render cron jobs
+  # are paid, so this is left commented out; uncomment it when the service
+  # moves to a paid plan.
+  # - type: cron
+  #   name: fashion-ai-purge-anonymous
+  #   runtime: python
+  #   region: singapore
+  #   schedule: "0 21 * * *"   # 03:00 in Dhaka (UTC+6)
+  #   buildCommand: pip install -r requirements.txt
+  #   startCommand: cd app && python manage.py purge_anonymous_profiles
+  #   envVars:
+  #     - fromGroup: ...       # same DJANGO_* and DB_* variables as the web service

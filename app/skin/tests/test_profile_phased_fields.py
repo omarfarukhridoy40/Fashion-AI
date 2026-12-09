@@ -15,7 +15,7 @@ from django.urls import reverse
 from skin.models import UserSkinProfile
 from skin.views import QUESTIONNAIRE_VERSION
 
-from .helpers import SeededTestCase
+from .helpers import SeededTestCase, with_consent
 
 BASE = dict(after_wash="oily", after_hours="very_oily", pores="visible", flaky="no", reaction="fine",
             age_group="adult_20_27", experience="basic", sun_exposure="medium_sun", confirmed="true")
@@ -28,7 +28,7 @@ STANDARD = dict(BASE, concerns=["excess_oil"])
 
 class PersistedPhasedFieldsTest(SeededTestCase):
     def _save(self, data):
-        Client().post(reverse("confirm_result"), data)
+        Client().post(reverse("confirm_result"), with_consent(data))
         return UserSkinProfile.objects.latest("id")
 
     def test_barrier_state_is_phased_without_a_pair_conflict(self):

@@ -9,7 +9,7 @@ from django.urls import reverse
 from skin.logic import calculate_skin_type
 from skin.views import _run_full_analysis
 
-from .helpers import SeededTestCase, qd
+from .helpers import SeededTestCase, qd, with_consent
 
 BALANCED = dict(after_wash="normal", after_hours="normal", pores="not_visible", flaky="no")
 
@@ -51,5 +51,5 @@ class NormalCopyTest(SeededTestCase):
     def test_result_page_describes_normal_skin(self):
         data = dict(BALANCED, reaction="fine", experience="basic", age_group="adult_20_27", sleep="7-8",
                     sun_exposure="low_sun", concerns=["none"])
-        response = Client().post(reverse("confirm_result"), data)
+        response = Client().post(reverse("confirm_result"), with_consent(data))
         self.assertContains(response, "Balanced oil and moisture, no flaking")

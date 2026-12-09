@@ -30,7 +30,7 @@ have to change, copy the old version into the migrations that rely on it first.
 # migrations can clear the cache without importing live engine modules.
 CACHE_KEYS = [
     "ingredient_db_v2", "concern_timelines", "conflict_pairs",
-    "avoid_map", "plain_text_keywords", "next_goals",
+    "avoid_map", "plain_text_keywords_v2", "next_goals",
     "mask_db", "goals_db", "product_db",
 ]
 

@@ -147,7 +147,9 @@ def get_plain_text_keywords():
         ...
     }
     """
-    cached = cache.get("plain_text_keywords")
+    # E-15: key bumped to _v2 so a worker that missed the migration's cache clear
+    # (LocMemCache is per process) cannot serve the old red_flag pregnancy words.
+    cached = cache.get("plain_text_keywords_v2")
     if cached is not None:
         return cached
 
@@ -160,7 +162,7 @@ def get_plain_text_keywords():
             result[item.concern_key] = []
         result[item.concern_key].append(item.keyword)
 
-    cache.set("plain_text_keywords", result, timeout=3600)
+    cache.set("plain_text_keywords_v2", result, timeout=3600)
     return result
 
 
@@ -337,7 +339,7 @@ def clear_all_caches():
     """
     keys = [
         INGREDIENT_DB_CACHE_KEY, "concern_timelines", "conflict_pairs",
-        "avoid_map", "plain_text_keywords", "next_goals",
+        "avoid_map", "plain_text_keywords_v2", "next_goals",
         "mask_db", "goals_db", "product_db",
     ]
     for key in keys:

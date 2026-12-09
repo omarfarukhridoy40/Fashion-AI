@@ -1,0 +1,17 @@
+# Sprint 2 decisions (owner-approved, 9 December 2026)
+
+These are the owner's answers to the open questions from the Sprint 1 review. Copied into `docs/PROJECT_BRIEF.md` §13 and `docs/MASTER_PLAN.md` by the first commit of Sprint 2 (9 December 2026); archived here.
+
+| # | Question | Decision | Where it lands |
+|---|---|---|---|
+| 1 | Age limit on the `anti_aging` skin goal (E-8 open item) | **No age limit.** Allowed for every age, including teens. | No code change. Record only. |
+| 2 | Red-flag marker on the dashboard | **Yes, in Sprint 4.** A dashboard badge ("We suggested seeing a dermatologist") with a Book button. | MASTER_PLAN DR-5 (entry points) |
+| 3 | Storing pregnancy and red-flag answers in `raw_input` | **Keep them.** `my_routine` rebuilds the routine from them, and dropping pregnancy would bring retinol back. Protect them with D-6: a consent checkbox, delete-my-data, CASCADE on account delete, and anonymous profiles auto-deleted after 90 days. **Build these before the staging link is shared publicly.** | S-5 + S-10, moved into Sprint 2 |
+| 4 | Confidence score weights (SA-2) | **Keep** −10 per skipped answer and −15 per contradiction, with high ≥ 80 and low < 60. Re-tune with camera data. Camera disagreement becomes a confidence input in FC-4. | FC-4 |
+| 5 | RS-11 extras | `questionnaire_version`: done in FU-5. Move skin goals to the result page: **yes, in Sprint 5.** Sleep follow-up question: **no.** | MASTER_PLAN Sprint 5 |
+| 6 | Pregnancy mentioned in free text ("pregnant", "pregnancy", "breastfeeding", "melasma pregnancy") | **Treat her as a normal user. Not a red flag:** full routine, no "see a doctor" block. Quietly swap the 4 unsafe ingredients (the same filter as answering "yes" to the pregnancy question) and show **one simple awareness line**. This applies to the typed text and to the question alike. Typed text switches the filter on even if the question was answered "no" or skipped. | New item E-15 (clinical content: data migration + `load_initial_data`, healthcare-reviewer) |
+| 7 | Doctor control (owner's idea) | **The doctor can add, change or remove any product or step in a patient's routine.** The patient sees "changed by Dr. X", and every change is logged. For pregnant patients, the doctor's view lists the ingredients to confirm. A doctor's change overrides the engine. | New item DR-6 in MASTER_PLAN Sprint 4 |
+| 8 | Products with a secondary unsafe ingredient (from the pregnancy review) | Each product gets its own `pregnancy_safe` flag. Pregnant users only see products marked safe. | L-4 / P-1, real catalogue, Sprint 5 |
+| 9 | One backend for web, Android and later B2B (owner's idea) | **API-first from now on.** A versioned REST API at `/api/v1/` (DRF, token auth, OpenAPI schema via drf-spectacular, which stays) serves the web app and the Android app from the same engine. Every new feature ships with its API endpoint. The web pages keep server rendering for now. Android: first a Play Store app that wraps the mobile web app (a Trusted Web Activity, so the camera code is shared), built and installed on the owner's phone over USB by ECC once staging has HTTPS. A native app on `/api/v1/` comes later if needed. The B2B API reuses the same engine with API keys and rate limits. | API-1 in Sprint 2 (before FC-4); AND-1 at the start of Sprint 3 |
+
+Awareness line for #6 (keep it this short): "Because you mentioned pregnancy, we chose ingredients generally considered safe in pregnancy. Please check any new product with your doctor."

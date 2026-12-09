@@ -39,6 +39,14 @@
 | 6. Avatar free first; 3D if free, else 2D | **Free path exists** | 3D: the MakeHuman base mesh exports as CC0, so we can morph it by body shape in three.js with no per-use cost. Suit Studio starts as a 2D clickable configurator (fastest), then 3D. Paid try-on APIs are dropped. |
 | 7. Trends, seasonal needs, buy-less, suit guide | **Yes, a core Fashion v1 feature** | A Needs Planner (capsule logic per persona and season), Trend Picks shown *only when they fit the user*, and a Suit Studio (cut, breasting, buttons, fabric, colour) that produces a "tailor sheet" to take to a local tailor. |
 
+### API-first (owner decision 9, 9 December 2026)
+
+One backend serves the web app, the Android app and, later, B2B clients:
+- A **versioned REST API at `/api/v1/`** (Django REST Framework, token auth, an OpenAPI schema from drf-spectacular) runs the same engine as the web pages.
+- **Every new feature ships with its API endpoint.** The web pages keep server rendering for now.
+- **Android:** first a Play Store app that wraps the mobile web app (a Trusted Web Activity, so the camera code is shared), built and installed on the owner's phone over USB once staging has HTTPS (AND-1). A native app on `/api/v1/` comes later if needed.
+- **B2B (BZ-1)** reuses the same engine through the API, with API keys and rate limits.
+
 What I'm deliberately **not** doing in v1:
 - **Closet photo upload with an outfit engine.** It ships in v1.1. The v1 Needs Planner uses a quick "what I own" checklist instead, which is faster to build and faster for users.
 - **Premium subscription.** Revenue in v1 comes from affiliate links and doctor fees.
@@ -76,7 +84,11 @@ Done when: GitHub = local work, CI green, staging URL works.
 
 Done when: the corpus is green with the new cases, SA-1 produces the review sheet, and the confidence score shows on staging.
 
-**Sprint 2: Camera check**
+**Sprint 2: Camera check, API foundation and trust basics**
+- **E-15 Pregnancy in free text** (decision 6): pregnancy words are no longer red flags; they switch on the pregnancy filter and show one awareness line.
+- **S-5 + S-10 Trust basics** (decision 3, moved here from Sprint 5): consent checkbox (version + timestamp), "suggestions, not medical advice" text, delete-my-data, CASCADE on account delete, anonymous profiles deleted after 90 days. Built before the staging link is shared publicly.
+- **OPS-0 prep:** production settings from env, WhiteNoise, `/healthz`, `render.yaml` (the owner connects Render).
+- **API-1 `/api/v1/`** (decision 9), before FC-4, so camera data goes through the API from day one: skin analyze, my profile and routine, camera measurements.
 - **FC-1 Capture:**
   - an in-browser camera using MediaPipe Face Landmarker (free, runs on the phone);
   - guidance overlay for light, distance and a frontal pose, plus "no makeup";
@@ -106,6 +118,7 @@ Done when: the corpus is green with the new cases, SA-1 produces the review shee
 Done when: all three modes work on a mid-range Android phone, and the camera signals visibly change the result.
 
 **Sprint 3: Fashion v1**
+- **AND-1 Android app (first item of the sprint):** a Play Store app that wraps the mobile web app as a Trusted Web Activity, so the camera code is shared. Built and installed on the owner's phone over USB by ECC once staging has HTTPS (decision 9).
 - **FA-1 Scaffold** the `fashion` app and connect the home and dashboard buttons. It uses the main-shell design language.
 - **FA-2 Fashion profile:**
   - gender presentation, style personas, occasions, budget, modesty level, city;
@@ -139,6 +152,8 @@ Done when: a user can build a fashion profile, get the next 3 things to buy for 
   - the doctor writes notes and recommendations, which are saved to the user's profile;
   - a follow-up reminder.
 - **DR-5 Entry points:** red-flag results, low-confidence results, "not improving at day 42" check-ins, and a "Talk to a dermatologist" button on every result.
+  - **Dashboard badge** (decision 2): "We suggested seeing a dermatologist", with a Book button, for users whose result had a red flag.
+- **DR-6 Doctor control of the routine** (decision 7): the doctor can add, change or remove any product or step in a patient's routine. The patient sees "changed by Dr. X", and every change is logged. For pregnant patients, the doctor's view lists the ingredients to confirm. A doctor's change overrides the engine.
 
 Done when: an end-to-end booking works on staging with a test doctor account.
 
@@ -152,6 +167,8 @@ Done when: an end-to-end booking works on staging with a test doctor account.
 - **GR-2 28-Day Glow Challenge:** routine streak, check-ins on days 7, 14 and 28, and an optional before/after (stored only with consent).
 - **GR-3 Occasion planners:** Eid look, wedding guest, winter capsule. They're seasonal landing pages built for SEO and Facebook.
 - **L-4 + P-1:** the real product catalogue (RS-1) and the logged affiliate redirect. Products come from multiple shops: Daraz, brand sites and verified Facebook shops.
+  - **Per-product `pregnancy_safe` flag** (decision 8): each product gets its own flag, because a product can carry a secondary unsafe ingredient. Pregnant users only see products marked safe.
+- **Skin goals move to the result page** (decision 5, RS-11 Q4).
 - **L-2 Events and metrics page.**
 - **OPS-1 … OPS-4 (minimum):** production on Render Singapore with `fashionai.bond` pointed at it, backups, error tracking, `check --deploy` clean.
 - **Soft launch:** friends, Facebook groups, 50–100 users. Watch the metrics daily and fix.

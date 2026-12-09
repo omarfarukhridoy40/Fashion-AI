@@ -119,3 +119,20 @@ The fuzz cases (F-*) were generated as "random valid combination — breadth cov
   - **F-130**: `Combination` → `Normal`. Same four balanced answers. Its top_concerns are unchanged.
 - **SA-3 (RS-11).** `sleep` left the questionnaire and `recommended_fields`, so a missing sleep answer no longer costs 5 confidence points. RS-11 §5 says otherwise every new user would take that penalty.
   - **C-072**: `show_confidence_warning` `True` → `False`, and `confidence_penalty` is now pinned at 10. Its three missing optionals were pores, experience and sleep. Only pores and experience still count (2 × 5 = 10), which is below the warning threshold of 15. The case still exercises the penalty path; S1-047 covers "sleep absent → 0".
+
+## Sprint 2 (9 December 2026)
+
+- **E-15 (owner decision 6).** Pregnancy words in the free text are no longer red flags; they switch on the pregnancy filter and show one awareness line.
+  - **S1-027** ("I am pregnant and getting dark patches"): `red_flag_families` `["pregnancy"]` → `[]`, `basics_only` `true` → `false`; adds `pregnancy_filter: true` and `pregnancy_safe: true`. The case encoded the E-2 rule that decision 6 replaces. Mode stays standard.
+  - New cases S2-001 … S2-007 (category S): text alone, text against "no", "melasma pregnancy", phased mode, text plus another red flag, a no-mention control, and the question's "yes".
+
+### FC-4 camera signal (9 Dec 2026)
+
+- **FC4-001 … FC4-013 added** (category "T. CAMERA SIGNAL (FC-4)"). New expectations, no existing case changed. New checkers: `camera_used`, `camera_after_hours`, `camera_disagreements`, `confidence_score`.
+- **FC4-005 input adjusted before its first commit.** The first draft reused base answers (pimples chosen on dry skin, visible pores) that carry two contradictions of their own, so the case measured those as well as the photo. The input now uses clean dry-skin answers, so the case checks only the −15 for the photo disagreement.
+- **Design rule found by FC4-005:** a camera reading that clearly disagrees with an answer scores nothing (skin type and concern scores) until the user chooses "Use what the photo shows" on the confirm screen. Otherwise the same cause was penalised twice (the photo disagreement plus the existing oily-vs-dry contradiction).
+
+### FC-4 healthcare review follow-up (9 Dec 2026)
+
+- **FC4-001 skin_type Oily → Combination.** Reason: the healthcare reviewer found that marked photo shine standing in for "very oily after a few hours" (the strongest oil signal) led to an Oily type and a salicylic acid cleanser from one photo with no time anchor. Shine can come from moisturiser, sunscreen, sweat or a lamp. The stand-in is now capped at `oily_tzone`, so this case is Combination. This is a safety change, not a fix to make the test pass. Owner and dermatologist to confirm the mapping in FC-5.
+- **FC4-014 … FC4-017 added:** sensitivity stays in the top three when the user reports redness (camera mode), no invented Congested state in camera mode, camera shine no longer moves the barrier-damage-acne gate, and a disagreeing red photo still counts a little.

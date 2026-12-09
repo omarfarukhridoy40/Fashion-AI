@@ -25,6 +25,15 @@ def qd(**fields):
     return data
 
 
+def with_consent(data):
+    """S-10: the questionnaire requires the consent box; add it to a POST payload (dict or QueryDict)."""
+    if hasattr(data, "setlist"):
+        data = data.copy()
+        data["consent"] = "yes"
+        return data
+    return dict(data, consent="yes")
+
+
 def all_night_key_lists(recommendation):
     """Every single-night key list in a recommendation (standard night or each phase night)."""
     if recommendation.get("mode") == "phased":

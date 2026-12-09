@@ -149,6 +149,11 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
   </div>
   {% endif %}
 
+  {% if pregnancy_awareness %}
+  <!-- E-15 (decision 6): one awareness line, for the question and the free text alike -->
+  <div class="card" data-testid="pregnancy-awareness" style="font-size:13px">{{ pregnancy_awareness }}</div>
+  {% endif %}
+
   <!-- Plain Text Signals -->
   {% if plain_text_signals %}
   <div class="card">
@@ -185,6 +190,60 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
   </div>
   {% endif %}
 
+  <!-- FC-4: what the camera check saw, and where it disagrees with the answers -->
+  {% if camera.used %}
+  <div class="card" data-testid="camera-readings">
+    <div class="card-label">Your camera check</div>
+    <div style="font-size:14px;line-height:1.7">
+      {% for signal, band in camera.bands.items %}
+        {% if signal == "oiliness" %}Shine{% elif signal == "redness" %}Redness{% elif signal == "dark_circles" %}Under-eye darkness{% else %}Uneven tone{% endif %}:
+        {% if band == "none" %}not picked up{% elif band == "mild" %}a little{% else %}more{% endif %}{% if not forloop.last %} &middot; {% endif %}
+      {% endfor %}
+    </div>
+    {% if camera.after_hours_from_camera %}<div style="font-size:13px;color:var(--muted);margin-top:6px">We used the shine in your photo instead of asking how your skin looks after a few hours.</div>{% endif %}
+    <div style="font-size:12px;color:var(--muted);margin-top:6px">Rough readings from one photo, not a diagnosis. Redness can be hard for a camera to pick up on medium and deeper skin tones, so if products make your skin red, sting or burn, say so in the questions: your answer counts more than the photo.</div>
+  </div>
+  {% endif %}
+
+  {% if camera.disagreements %}
+  <div class="card" data-testid="camera-disagreements" style="background:#FEF3E2;border:1.5px solid #F0C060">
+    <div class="card-label">Your photo and your answers</div>
+    {% for d in camera.disagreements %}
+    <div style="margin:10px 0" data-testid="camera-disagreement">
+      <div style="font-size:15px;font-weight:500">{{ d.message }} Keep or change?</div>
+      {% if d.signal == "oiliness" %}<div style="font-size:12px;color:var(--muted);margin-top:4px">Shine can also come from moisturiser, sunscreen, sweat or a bright lamp.</div>{% endif %}
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px">
+        <span style="font-size:13px;color:var(--muted)">To keep your answer, just carry on below.</span>
+        {% if d.field %}
+        <form method="POST" action="{% url 'skin_form' %}">
+          {% csrf_token %}
+          {% for key, values in request.POST.lists %}
+            {% if key != 'csrfmiddlewaretoken' and key != d.field %}
+              {% for value in values %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
+            {% endif %}
+          {% endfor %}
+          <input type="hidden" name="{{ d.field }}" value="{{ d.suggested }}">
+          <button type="submit" class="btn-correct">Use what the photo shows</button>
+        </form>
+        {% else %}
+        {# Redness has no single answer to swap: keep every answer and the photo bands, mark a mild reaction. #}
+        <form method="POST" action="{% url 'skin_form' %}">
+          {% csrf_token %}
+          {% for key, values in request.POST.lists %}
+            {% if key != 'csrfmiddlewaretoken' and key != 'reaction' %}
+              {% for value in values %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
+            {% endif %}
+          {% endfor %}
+          <input type="hidden" name="reaction" value="slight">
+          <button type="submit" class="btn-correct">My skin does react a little</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
   <!-- Agreement CTA -->
   <div class="card agree-card">
     <div class="card-label">Your Decision</div>
@@ -215,5 +274,6 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
   </div>
 
 </div>
+<p data-testid="not-medical-advice" style="max-width:680px;margin:0 auto 32px;padding:0 20px;font-size:12px;color:#8a7f7a;text-align:center">Fashion AI gives skincare suggestions, not medical advice. It doesn't diagnose skin conditions; for anything that worries you, see a doctor.</p>
 </body>
 </html>

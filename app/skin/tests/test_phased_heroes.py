@@ -10,7 +10,7 @@ from django.urls import reverse
 
 from skin.views import _run_full_analysis
 
-from .helpers import SeededTestCase, qd
+from .helpers import SeededTestCase, qd, with_consent
 
 BASE = dict(
     after_wash="normal", after_hours="oily_tzone", pores="visible", flaky="no",
@@ -56,7 +56,7 @@ class PhasedHeroesTest(SeededTestCase):
     def test_result_page_renders_engine_heroes(self):
         client = Client()
         data = dict(BASE, concerns=["acne", "sensitivity"])
-        response = client.post(reverse("confirm_result"), data)
+        response = client.post(reverse("confirm_result"), with_consent(data))
         self.assertEqual(response.status_code, 200)
         html = response.content.decode()
         self.assertIn("Hero Ingredients Across All Phases", html)

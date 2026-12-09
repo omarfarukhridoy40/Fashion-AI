@@ -42,15 +42,6 @@ from .logic import remove_unsafe_sentences, unsafe_word_pattern
 logger = logging.getLogger(__name__)
 
 
-def _pregnancy_goal_note(ingredients, unsafe_pattern):
-    """E-3: say which Phase 3 ingredients were left out for pregnancy."""
-    skipped = [i for i in ingredients if unsafe_pattern.search(i)]
-    if not skipped:
-        return ""
-    return (f" During pregnancy or breastfeeding, skip {', '.join(skipped)}: we've left "
-            f"{'it' if len(skipped) == 1 else 'them'} out. Ask your doctor before adding anything new.")
-
-
 def build_goal_roadmap(selected_goals, top_concerns, phased, pregnant=False):
     # `phased`: the plan is phased (E-6: a barrier state or a conflicting concern pair).
 
@@ -137,8 +128,9 @@ def build_goal_roadmap(selected_goals, top_concerns, phased, pregnant=False):
             "goal_key":            goal_key,
             "is_blocked":          is_blocked,
             "blocking_reason":     blocking_reason,
-            "roadmap_text":        (remove_unsafe_sentences(goal["roadmap_text"], unsafe_pattern) if pregnant else goal["roadmap_text"])
-            + (_pregnancy_goal_note(goal["phase3_ingredients"], unsafe_pattern) if pregnant else ""),
+            # E-15 (decision 6): unsafe sentences are removed quietly; the one
+            # awareness line on the page replaces the per-goal "skip X" note.
+            "roadmap_text":        remove_unsafe_sentences(goal["roadmap_text"], unsafe_pattern) if pregnant else goal["roadmap_text"],
             # E-3 (D-3): "yes" to pregnancy drops pregnancy-unsafe Phase 3 ingredients.
             "phase3_ingredients":  [i for i in goal["phase3_ingredients"] if not (pregnant and unsafe_pattern.search(i))],
             "already_helping":     already_helping,
