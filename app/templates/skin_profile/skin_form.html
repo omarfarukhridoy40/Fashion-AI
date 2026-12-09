@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+{% load static %}
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Skin Analysis</title>
@@ -148,6 +149,28 @@ body::before{
 /* Optional badge */
 .optional{font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-left:8px;background:var(--border);padding:2px 7px;border-radius:10px}
 
+/* FC-1: start screen and camera check */
+.mode-screen{display:flex;flex-direction:column;gap:12px}
+.mode-opt{display:block;width:100%;text-align:left;background:var(--paper,#fff);border:1.5px solid var(--roselt);border-radius:14px;padding:16px 18px;font-family:'Jost',sans-serif;font-size:15px;color:var(--ink);cursor:pointer}
+.mode-opt:hover,.mode-opt:focus{border-color:var(--rose)}
+.mode-opt small{display:block;font-size:12px;color:var(--muted);margin-top:4px}
+.mode-opt.recommended{border-color:var(--sage)}
+.mode-badge{display:inline-block;margin-left:8px;font-size:10px;letter-spacing:1px;text-transform:uppercase;background:var(--sagelt);color:var(--sage);padding:2px 8px;border-radius:10px}
+.cam-tips{margin:0 0 14px 18px;font-size:13px;line-height:1.6;color:var(--muted)}
+.cam-frame{position:relative;width:100%;aspect-ratio:3/4;max-height:420px;background:#1a1210;border-radius:14px;overflow:hidden}
+.cam-frame video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.cam-frame canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.cam-badge{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:11px;letter-spacing:1px;color:#fff;text-shadow:0 1px 2px #000}
+.cam-hint{min-height:20px;font-size:14px;margin:12px 0 4px}
+.cam-hint[data-state=warn]{color:#a8651a}
+.cam-hint[data-state=ok]{color:var(--sage)}
+.cam-actions{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:8px 0}
+.cam-upload{font-size:13px;color:var(--rose);cursor:pointer;text-decoration:underline}
+.cam-upload input{display:none}
+.cam-privacy{font-size:12px;color:var(--muted);margin-top:10px}
+.cam-skip{display:none}
+.cam-skip.show{display:inline-flex}
+
 @media(max-width:480px){
   .card{padding:24px 20px}
   .grid-2{grid-template-columns:1fr}
@@ -162,7 +185,7 @@ body::before{
     <h1>Your Personal<br><em>Skin Analysis</em></h1>
   </div>
 
-  <div class="prog-wrap">
+  <div class="prog-wrap" id="progWrap" style="display:none">
     <div class="prog-top">
       <span class="prog-label" id="progLabel">Step 1 of 12</span>
       <span class="prog-count" id="progCount">After wash</span>
@@ -175,8 +198,54 @@ body::before{
     <div class="err show">{{ form_error }}</div>
     {% endif %}
 
-    <form method="POST" id="form">
+    <!-- FC-1: how the user wants to start. "Both" is recommended. -->
+    <div class="mode-screen" id="modeScreen" data-testid="mode-screen">
+      <div class="step-q">How would you like to start?</div>
+      <button type="button" class="mode-opt recommended" data-mode="both">Camera check + questions<span class="mode-badge">Recommended</span>
+        <small>Most accurate: a quick photo check of shine, redness, under-eyes and tone, then the full set of questions.</small></button>
+      <button type="button" class="mode-opt" data-mode="camera">Camera check + 3 questions
+        <small>Quickest: a photo check, then three short questions.</small></button>
+      <button type="button" class="mode-opt" data-mode="quiz">Questions only
+        <small>No camera: answer twelve short questions.</small></button>
+      <p class="cam-privacy">With the camera check, your photo stays on your phone. Only a few numbers are sent.</p>
+    </div>
+
+    <form method="POST" id="form" style="display:none">
       {% csrf_token %}
+      <input type="hidden" name="capture_mode" id="captureMode" value="">
+      <!-- FC-2 bands from the camera check (filled by capture.js; empty without it) -->
+      <input type="hidden" name="camera_oiliness" value="">
+      <input type="hidden" name="camera_redness" value="">
+      <input type="hidden" name="camera_dark_circles" value="">
+      <input type="hidden" name="camera_uneven_tone" value="">
+
+      <!-- ═══ CAMERA CHECK (FC-1) ═══ -->
+      <div class="step" data-step="camera" data-required="camera" id="cameraStep" data-endpoint="{% url 'api_skin_camera' %}">
+        <div class="step-tag">Camera check</div>
+        <div class="step-q">Let's look at your skin</div>
+        <ul class="cam-tips">
+          <li>Wash your face and pat it dry. <strong>No makeup</strong>, cream or sunscreen.</li>
+          <li>Face a window or a bright light. Avoid a lamp behind you.</li>
+          <li>Hold the phone at arm's length and look straight at it.</li>
+        </ul>
+        <div class="cam-frame">
+          <video id="camVideo" playsinline muted></video>
+          <canvas id="camOverlay"></canvas>
+          <div class="cam-badge">No makeup · good light · look straight</div>
+        </div>
+        <p id="camHint" class="cam-hint" aria-live="polite"></p>
+        <div class="cam-actions">
+          <button type="button" class="btn-next" id="camShoot" disabled>Take photo</button>
+          <label class="cam-upload">or upload a photo<input type="file" id="camUpload" accept="image/*"></label>
+        </div>
+        <div id="camDone" style="display:none" data-testid="camera-result">
+          <div class="sub-label">What the camera saw</div>
+          <ul id="camResult"></ul>
+          <p class="step-hint">These are rough readings from one photo. Redness is harder to see on brown skin, so we weigh it carefully. You can still answer the questions your own way.</p>
+        </div>
+        <p class="cam-privacy" data-testid="camera-privacy">Your photo stays on your phone. We only send a few numbers, like how shiny your forehead is. Nothing is saved from the photo.</p>
+        <button type="button" class="btn-back cam-skip" id="camSkip" onclick="setMode('quiz')">Answer questions instead →</button>
+      </div>
 
       <!-- ═══ STEP 1 — After Wash ═══ -->
       <div class="step active" data-step="1" data-required="radio" data-name="after_wash">
@@ -387,31 +456,79 @@ body::before{
   </div>
 </div>
 
+<script src="{% static 'skin/camera/measure.js' %}"></script>
+<script src="{% static 'skin/camera/capture.js' %}"></script>
 <script>
-const TOTAL = 12;
-let cur = 0;
-const steps = document.querySelectorAll('.step');
+// Every step in the page, camera check first; a mode picks which ones run.
+const TOTAL = 13;
+const allSteps = Array.from(document.querySelectorAll('.step'));
 
 const stepMeta = [
+  {label:'Camera check'},
   {label:'After wash'},   {label:'After hours'},  {label:'Texture'},
   {label:'Concerns'},     {label:'Your words'},   {label:'Sensitivity'},
   {label:'Age group'},    {label:'Routine'},       {label:'Dark marks'},
   {label:'Sun exposure'}, {label:'Your goals'},   {label:'Pregnancy'},
 ];
 
+// FC-1: camera + 3 questions asks after-wash feel, reactions and age, plus the optional pregnancy question.
+const MODE_STEPS = {
+  quiz:   n => n !== 'camera',
+  camera: n => ['camera', '1', '6', '7', '12'].includes(n),
+  both:   () => true,
+};
+
+let steps = [];
+let cur = 0;
+
+function cameraStepActive(){ return steps[cur] && steps[cur].dataset.step === 'camera'; }
+
 function updateUI(){
-  const pct = ((cur+1)/TOTAL)*100;
+  const total = steps.length;
+  const pct = ((cur+1)/total)*100;
   document.getElementById('progFill').style.width = pct+'%';
-  document.getElementById('progLabel').textContent = `Step ${cur+1} of ${TOTAL}`;
-  document.getElementById('progCount').textContent = stepMeta[cur].label;
+  document.getElementById('progLabel').textContent = `Step ${cur+1} of ${total}`;
+  document.getElementById('progCount').textContent = stepMeta[allSteps.indexOf(steps[cur])].label;
   document.getElementById('backBtn').style.visibility = cur > 0 ? 'visible' : 'hidden';
 }
+
+function showStep(i){
+  allSteps.forEach(s => s.classList.remove('active'));
+  cur = i;
+  steps[cur].classList.add('active');
+  updateUI();
+  const last = cur === steps.length - 1;
+  document.getElementById('nextBtn').style.display = last ? 'none' : 'inline-block';
+  document.getElementById('submitBtn').style.display = last ? 'inline-block' : 'none';
+  document.getElementById('consentBox').style.display = last ? '' : 'none';
+  if(window.FaceCapture){ cameraStepActive() ? FaceCapture.start() : FaceCapture.stop(); }
+}
+
+function setMode(mode){
+  if(!MODE_STEPS[mode]) return;
+  document.getElementById('captureMode').value = mode;
+  if(mode === 'quiz'){
+    // No camera: no camera readings either.
+    document.querySelectorAll('input[name^="camera_"]').forEach(i => { i.value = ''; });
+  }
+  steps = allSteps.filter(s => MODE_STEPS[mode](s.dataset.step));
+  document.getElementById('modeScreen').style.display = 'none';
+  document.getElementById('form').style.display = '';
+  document.getElementById('progWrap').style.display = '';
+  document.getElementById('errMsg').classList.remove('show');
+  showStep(0);
+}
+
+document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
 
 function validate(){
   const step = steps[cur];
   const req  = step.dataset.required;
   if(req === 'none') return true;
 
+  if(req === 'camera'){
+    return !!(window.FaceCapture && FaceCapture.hasResult());
+  }
   if(req === 'radio'){
     const name = step.dataset.name;
     return !!document.querySelector(`input[name="${name}"]:checked`);
@@ -430,7 +547,16 @@ function validate(){
 
 function next(){
   const errEl = document.getElementById('errMsg');
-  if(!validate()){ errEl.textContent = 'Please make a selection to continue.'; errEl.classList.add('show'); return; }
+  if(!validate()){
+    if(cameraStepActive()){
+      errEl.textContent = 'Take a photo first, or tap “Answer questions instead”.';
+      document.getElementById('camSkip').classList.add('show');
+    } else {
+      errEl.textContent = 'Please make a selection to continue.';
+    }
+    errEl.classList.add('show');
+    return;
+  }
   errEl.classList.remove('show');
 
   // After age step (step 7) — show/hide aging option
@@ -442,32 +568,18 @@ function next(){
     if(!showAging) document.getElementById('c9').checked = false;
   }
 
-  steps[cur].classList.remove('active');
-  cur++;
-  if(cur < steps.length) steps[cur].classList.add('active');
-  updateUI();
-
-  if(cur === steps.length - 1){
-    document.getElementById('nextBtn').style.display = 'none';
-    document.getElementById('submitBtn').style.display = 'inline-block';
-    document.getElementById('consentBox').style.display = '';
-  } else {
-    document.getElementById('nextBtn').style.display = 'inline-block';
-    document.getElementById('submitBtn').style.display = 'none';
-  }
+  if(cur < steps.length - 1) showStep(cur + 1);
 }
 
 function prev(){
   if(cur === 0) return;
   document.getElementById('errMsg').classList.remove('show');
-  steps[cur].classList.remove('active');
-  cur--;
-  steps[cur].classList.add('active');
-  updateUI();
-  document.getElementById('nextBtn').style.display = 'inline-block';
-  document.getElementById('submitBtn').style.display = 'none';
-  document.getElementById('consentBox').style.display = 'none';
+  showStep(cur - 1);
 }
+
+// ?mode=quiz|camera|both skips the start screen (links from the dashboard or the app).
+const presetMode = new URLSearchParams(window.location.search).get('mode');
+if(presetMode) setMode(presetMode);
 
 // S-10: the analysis needs the consent box (the server checks it too).
 document.getElementById('form').addEventListener('submit', function(e){
@@ -539,7 +651,6 @@ cbs.forEach(cb => {
   });
 });
 
-updateUI();
 </script>
 </body>
 </html>
