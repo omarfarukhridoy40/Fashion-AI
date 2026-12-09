@@ -410,9 +410,28 @@ def _fold_plural(word):
     return word
 
 
+def _nfc(text):
+    return unicodedata.normalize("NFC", text)
+
+
+# I18N-2 (healthcare review M2): Bangla adds case endings straight onto the word
+# ("গর্ভাবস্থায়" = in pregnancy, "ব্রণের" = of acne). Like English plurals, they are
+# folded on both sides of the match. Longest ending first; at least 2 letters stay.
+_BANGLA_ENDINGS = tuple(sorted({_nfc(e) for e in ("গুলো", "গুলি", "দের", "এর", "ের", "য়", "র", "তে", "কে", "টা", "টি")}, key=len, reverse=True))
+_BANGLA_WORD = re.compile(r"^[ঀ-৿]+$")
+
+
+def _fold_bangla(word):
+    if _BANGLA_WORD.match(word):
+        for ending in _BANGLA_ENDINGS:
+            if word.endswith(ending) and len(word) - len(ending) >= 2:
+                return word[: -len(ending)]
+    return word
+
+
 def _words(text):
     # I18N-2: NFC so Bangla typed with decomposed vowel signs or nukta matches.
-    return [_fold_plural(word) for word in _WORD_RE.findall(unicodedata.normalize("NFC", text).lower())]
+    return [_fold_bangla(_fold_plural(word)) for word in _WORD_RE.findall(_nfc(text).lower())]
 
 
 def match_keywords(text, keywords_by_concern):
@@ -992,13 +1011,19 @@ def validate_concerns(data, scores, skin_type, oil_score, dry_score):
 
 # E-2 (D-2, decided 9 Dec 2026): red-flag keyword families, in display order.
 # A keyword the content adds later without a family here reports as "other".
+# I18N-2 (healthcare review M1): the Bangla and Banglish words are in the same
+# families, so a Bangla user gets the same family advice (PROVISIONAL wording).
 RED_FLAG_FAMILIES = {
-    "severe_acne":    ("cystic", "nodule", "nodular", "boil"),
-    "infection":      ("bleeding", "pus", "oozing", "swollen face"),
-    "prescription":   ("accutane", "isotretinoin", "tretinoin", "prescribed by doctor", "steroid cream"),
-    "skin_condition": ("eczema", "psoriasis", "rosacea"),
-    "fungal":         ("fungal", "ringworm", "antifungal"),
+    "severe_acne":    ("cystic", "nodule", "nodular", "boil", "ফোড়া", "ফোঁড়া", "সিস্টিক", "সিস্ট", "fora"),
+    "infection":      ("bleeding", "pus", "oozing", "swollen face", "পুঁজ", "পুজ", "রক্ত পড়ে", "রক্ত বের", "রস বের", "রস পড়ে", "ঘা",
+                       "মুখ ফুলে", "মুখ ফোলা", "ঠোঁট ফুলে", "শ্বাসকষ্ট", "puj"),
+    "prescription":   ("accutane", "isotretinoin", "tretinoin", "prescribed by doctor", "steroid cream", "স্টেরয়েড ক্রিম",
+                       "স্টেরয়েড মলম", "অ্যাকুটেন", "আইসোট্রেটিনোইন", "ট্রেটিনোইন", "প্রেসক্রিপশন", "steroid krim"),
+    "skin_condition": ("eczema", "psoriasis", "rosacea", "একজিমা", "এগজিমা", "একজেমা", "সোরিয়াসিস", "সোরিওসিস", "রোসেশিয়া", "রোজেশিয়া"),
+    "fungal":         ("fungal", "ringworm", "antifungal", "ছত্রাক", "দাদ", "দাউদ", "ফাঙ্গাস", "ফাঙ্গাল", "ছুলি", "chuli"),
 }
+# Words that get the emergency line about swelling (lips, throat, breathing).
+SWOLLEN_FACE_KEYWORDS = ("swollen face", "মুখ ফুলে", "মুখ ফোলা", "ঠোঁট ফুলে", "শ্বাসকষ্ট")
 
 RED_FLAG_INTRO = (
     "Something you described should be checked by a dermatologist. Until then, keep to the gentle basics "
@@ -1035,11 +1060,14 @@ def get_red_flag(matched_keywords):
     keywords = _unique([m["keyword"] for m in matched_keywords if m["maps_to"] == "red_flag"])
     if not keywords:
         return None
-    families = [family for family, words in RED_FLAG_FAMILIES.items() if any(k in words for k in keywords)]
-    if any(not any(k in words for words in RED_FLAG_FAMILIES.values()) for k in keywords):
+    # Compared in NFC, so a Bangla keyword saved in another Unicode form still finds its family.
+    found = {_nfc(k) for k in keywords}
+    families = [family for family, words in RED_FLAG_FAMILIES.items() if found & {_nfc(w) for w in words}]
+    known = {_nfc(w) for words in RED_FLAG_FAMILIES.values() for w in words}
+    if found - known:
         families.append("other")
     advice = [RED_FLAG_ADVICE[family] for family in families]
-    if "swollen face" in keywords:
+    if found & {_nfc(w) for w in SWOLLEN_FACE_KEYWORDS}:
         advice.insert(0, SWOLLEN_FACE_ADVICE)
     return {"families": families, "keywords": keywords, "intro": RED_FLAG_INTRO, "advice": advice}
 

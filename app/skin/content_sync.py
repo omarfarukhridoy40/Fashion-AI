@@ -222,25 +222,33 @@ BANGLA_FIELDS = (
 )
 
 
-def fill_bangla(get_model, bangla, overwrite=False):
+def fill_bangla(get_model, bangla, overwrite=False, fields_by_model=BANGLA_FIELDS):
     """
     Set each `<field>_bn` from `bangla` ({English text: Bangla text}), matched on
     the row's English text. Without `overwrite` a Bangla text already there (an
-    admin edit) is kept. Returns one line per changed field.
+    admin edit) is kept. Data migrations pass their own frozen `fields_by_model`,
+    so a column added later is never touched before its migration has run.
+    Returns one line per changed row.
     """
     changes = []
-    for model_name, fields in BANGLA_FIELDS:
+    for model_name, fields in fields_by_model:
         model = get_model(model_name)
-        for row in model.objects.all():
+        columns = [name for field in fields for name in (field, f"{field}_bn")]
+        updated = set()
+        rows = []
+        for row in model.objects.only("pk", *columns).iterator(chunk_size=500):
             changed = []
             for field in fields:
-                english = (getattr(row, field) or "").strip()
-                target = bangla.get(english, "")
+                target = bangla.get((getattr(row, field) or "").strip(), "")
                 current = getattr(row, f"{field}_bn")
                 if target and current != target and (overwrite or not current):
                     setattr(row, f"{field}_bn", target)
                     changed.append(f"{field}_bn")
             if changed:
-                row.save(update_fields=changed)
+                rows.append(row)
+                updated.update(changed)
                 changes.append(f"Bangla {model_name} #{row.pk}: {', '.join(changed)}")
+        if rows:
+            # bulk_update sends no save signals; callers clear the content cache.
+            model.objects.bulk_update(rows, sorted(updated), batch_size=500)
     return changes

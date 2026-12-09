@@ -10,6 +10,33 @@ CONTENT_MODELS = (
 )
 
 
+def _clear_stale_bangla(sender, instance, raw=False, update_fields=None, **kwargs):
+    """
+    I18N-2: when an English content text changes and its Bangla does not, blank
+    the Bangla, so readers never see the old meaning next to new English (a
+    changed caution). Blank Bangla shows the English until someone translates it.
+    """
+    from .content_sync import BANGLA_FIELDS
+
+    if raw or instance.pk is None:
+        return
+    fields = dict(BANGLA_FIELDS)[sender.__name__]
+    if update_fields is not None:
+        fields = [field for field in fields if field in update_fields]
+    if not fields:
+        return
+    old = sender.objects.filter(pk=instance.pk).values(*fields, *(f"{field}_bn" for field in fields)).first()
+    if old is None:
+        return
+    stale = [f"{field}_bn" for field in fields
+             if old[field] != getattr(instance, field) and old[f"{field}_bn"] and getattr(instance, f"{field}_bn") == old[f"{field}_bn"]]
+    for name in stale:
+        setattr(instance, name, "")
+    left_out = [name for name in stale if update_fields is not None and name not in update_fields]
+    if left_out:
+        sender.objects.filter(pk=instance.pk).update(**{name: "" for name in left_out})
+
+
 def _bump_after_commit():
     from .content_cache import bump_content_version
     bump_content_version()
@@ -36,8 +63,12 @@ class SkinConfig(AppConfig):
     name = 'skin'
 
     def ready(self):
-        from django.db.models.signals import post_delete, post_save
+        from django.db.models.signals import post_delete, post_save, pre_save
 
+        from .content_sync import BANGLA_FIELDS
+
+        for name, _fields in BANGLA_FIELDS:
+            pre_save.connect(_clear_stale_bangla, sender=self.get_model(name), dispatch_uid=f"i18n2-bangla-{name}")
         for name in CONTENT_MODELS:
             model = self.get_model(name)
             post_save.connect(_content_changed, sender=model, dispatch_uid=f"arc1-save-{name}")

@@ -262,6 +262,7 @@ PHRASES = (
     gettext_noop('skin dryness'),
     gettext_noop('skin reactivity'),
     gettext_noop('steroid cream'),
+    gettext_noop('steroid krim'),
     gettext_noop('swollen face'),
     gettext_noop('uncontrolled oiliness'),
     gettext_noop('under-eye darkness'),

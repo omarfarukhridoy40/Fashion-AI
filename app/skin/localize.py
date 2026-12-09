@@ -17,7 +17,7 @@ template comparisons and form values keep working.
 """
 
 import re
-from functools import lru_cache
+import threading
 
 from django.utils import translation
 from django.utils.translation import gettext_noop
@@ -31,6 +31,9 @@ SKIP_KEYS = frozenset({
     "skin_type", "mode", "phased_reason", "level", "signal", "band", "field", "suggested",
     "key", "keys", "maps_to", "keyword", "concern", "concerns", "time", "product_type",
     "raw_input", "answers", "plain_text", "url", "search_url", "shop_url", "slug",
+    "top_concerns", "ingredient_keys", "morning_keys", "night_keys", "budget_tier", "goal_key",
+    "type", "plain_text_signals", "id", "families", "pregnancy_sources", "buy_link",
+    "primary_concern", "concern_key", "goal", "goals", "skin_goals", "state_key",
 })
 # Pieces the engine glues onto other text, so they are never a whole engine string.
 EXTRA_PHRASES = (
@@ -40,6 +43,12 @@ EXTRA_PHRASES = (
     gettext_noop("redness none"), gettext_noop("redness mild"), gettext_noop("redness marked"),
     gettext_noop("under-eye darkness none"), gettext_noop("under-eye darkness mild"), gettext_noop("under-eye darkness marked"),
     gettext_noop("uneven tone none"), gettext_noop("uneven tone mild"), gettext_noop("uneven tone marked"),
+    # Answer and concern codes the engine puts inside sentences ("Pores are very visible", "'acne' in top concerns").
+    gettext_noop("visible"), gettext_noop("very visible"), gettext_noop("not visible"),
+    gettext_noop("slight"), gettext_noop("redness"), gettext_noop("burning"),
+    gettext_noop("acne"), gettext_noop("pigmentation"), gettext_noop("dullness"), gettext_noop("dryness"), gettext_noop("oiliness"),
+    gettext_noop("sensitivity"), gettext_noop("dark_circles"), gettext_noop("comedones"), gettext_noop("aging"),
+    gettext_noop("dehydration"), gettext_noop("barrier_damage_acne"),
 )
 _EN_SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
 _BN_SENTENCE_END = re.compile(r"(?<=[।.!?])\s+")
@@ -51,13 +60,31 @@ def _is_english(language):
     return not language or language.split("-")[0] == "en"
 
 
-@lru_cache(maxsize=8)
+_tables = {}
+_tables_lock = threading.Lock()
+
+
 def _table(language, version):
     """
-    The lookup tables for one language and content version: exact texts,
-    f-string patterns, and one regex over all known texts for joined text.
-    Kept per process; a content save changes the version and so the key.
+    The lookup tables for one language and content version, built once per
+    process under a lock (no rebuild stampede); only the newest two are kept,
+    since a content save changes the version.
     """
+    key = (language, version)
+    table = _tables.get(key)
+    if table is None:
+        with _tables_lock:
+            table = _tables.get(key)
+            if table is None:
+                table = _build_table(language)
+                while len(_tables) >= 2:
+                    _tables.pop(next(iter(_tables)))
+                _tables[key] = table
+    return table
+
+
+def _build_table(language):
+    """Exact texts, f-string patterns, and one regex over all known texts for joined text."""
     with translation.override(language):
         exact = {}
         for phrase in PHRASES + EXTRA_PHRASES:

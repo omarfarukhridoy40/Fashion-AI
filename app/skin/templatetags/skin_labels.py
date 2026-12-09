@@ -19,13 +19,18 @@ LABELS = {
     "dark_circles": _("Dark circles"), "comedones": _("Blackheads and clogged pores"), "aging": _("Ageing"),
     "dehydration": _("Dehydration"), "barrier_damage_acne": _("Breakouts from a damaged barrier"),
     "low": _("Low"), "medium": _("Medium"), "high": _("High"),
+    "pitted_scars": _("Pitted acne scars"), "red_flag": _("See a doctor"), "pregnancy": _("Pregnancy"),
+    "Cleanser": _("Cleanser"), "Serum": _("Serum"), "Moisturizer": _("Moisturizer"), "SPF": _("Sunscreen (SPF)"),
+    "Eye Cream": _("Eye cream"), "Toner": _("Toner"),
 }
 
 
 @register.filter
 def skin_label(value):
+    if not isinstance(value, str):
+        return value
     if value in LABELS:
         return LABELS[value]
-    if isinstance(value, str) and "_" in value and " " not in value:
-        return value.replace("_", " ").capitalize()
-    return localize_text(value) if isinstance(value, str) else value
+    if "_" in value and " " not in value:
+        value = value.replace("_", " ").capitalize()
+    return localize_text(value)

@@ -16,6 +16,7 @@ import hashlib
 import json
 
 from django.core.cache import cache
+from django.utils import translation
 from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.throttling import BaseThrottle
@@ -70,7 +71,9 @@ def idempotent(view_method):
             return Response({"detail": "Idempotency-Key is too long."}, status=status.HTTP_400_BAD_REQUEST)
         # Anonymous callers are told apart by address (NUM_PROXIES must match the proxies in front).
         slot = _digest(_caller(request), request.method, request.path, key)
-        fingerprint = _body_fingerprint(request.data)
+        # I18N-2: the answer is in the request's language, so a retry in another
+        # language is a different request (422), never a replay in the wrong language.
+        fingerprint = _digest(_body_fingerprint(request.data), translation.get_language() or "")
         stored = cache.get(f"idem:{slot}")
         if stored is not None:
             return _replay(stored, fingerprint)

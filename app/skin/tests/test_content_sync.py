@@ -34,6 +34,7 @@ CONTENT_MIGRATIONS = [
     "skin.migrations.0007_whole_word_keywords",
     "skin.migrations.0009_pregnancy_keywords",
     "skin.migrations.0014_bangla_content",
+    "skin.migrations.0015_bangla_review_fixes",
 ]
 
 CONTENT_MODELS = [

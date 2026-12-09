@@ -18,21 +18,21 @@ class FaceMaskIngredientInline(admin.TabularInline):
     model = FaceMaskIngredient
     extra = 1
     ordering = ["order"]
-    fields = ["order", "text"]
+    fields = ["order", "text", "text_bn"]
 
 
 class FaceMaskStepInline(admin.TabularInline):
     model = FaceMaskStep
     extra = 1
     ordering = ["order"]
-    fields = ["order", "text"]
+    fields = ["order", "text", "text_bn"]
 
 
 class SkinGoalIngredientInline(admin.TabularInline):
     model = SkinGoalIngredient
     extra = 1
     ordering = ["order"]
-    fields = ["order", "text"]
+    fields = ["order", "text", "text_bn"]
 
 
 # =============================================================================
@@ -46,9 +46,9 @@ class IngredientAdmin(admin.ModelAdmin):
     search_fields = ["key", "label", "targets"]
     list_editable = ["is_active"]
     fieldsets = [
-        ("Identity",           {"fields": ["key", "label", "is_active"]}),
-        ("Clinical Info",      {"fields": ["why", "targets", "product_type", "time"]}),
-        ("Safety and Phase",   {"fields": ["sensitivity_safe", "dehydrated_safe", "phase_min"]}),
+        ("Identity",           {"fields": ["key", "label", "label_bn", "is_active"]}),
+        ("Clinical Info",      {"fields": ["why", "why_bn", "targets", "product_type", "time"]}),
+        ("Safety and Phase",   {"fields": ["sensitivity_safe", "dehydrated_safe", "phase_min", "caution", "caution_bn"]}),
     ]
 
 
@@ -122,7 +122,7 @@ class FaceMaskAdmin(admin.ModelAdmin):
     search_fields = ["name", "benefit"]
     inlines = [FaceMaskIngredientInline, FaceMaskStepInline]
     fieldsets = [
-        ("Identity",  {"fields": ["name", "benefit", "frequency", "warning", "is_active"]}),
+        ("Identity",  {"fields": ["name", "name_bn", "benefit", "benefit_bn", "frequency", "frequency_bn", "warning", "warning_bn", "is_active"]}),
         ("Targeting", {"fields": ["for_types", "for_concerns", "avoid_if", "safe_level"],
                        "description": "Controls which users receive this mask."}),
     ]
@@ -139,8 +139,8 @@ class SkinGoalAdmin(admin.ModelAdmin):
     search_fields = ["key", "label", "roadmap_text"]
     inlines = [SkinGoalIngredientInline]
     fieldsets = [
-        ("Identity", {"fields": ["key", "label", "is_active"]}),
-        ("Content",  {"fields": ["roadmap_text"]}),
+        ("Identity", {"fields": ["key", "label", "label_bn", "is_active"]}),
+        ("Content",  {"fields": ["roadmap_text", "roadmap_text_bn"]}),
         ("Logic",    {"fields": ["requires_stable", "naturally_supported_by"],
                       "description": "requires_stable: comma-separated concerns that block this goal. naturally_supported_by: concerns whose treatment also moves toward this goal."}),
     ]
@@ -157,7 +157,7 @@ class ProductAdmin(admin.ModelAdmin):
     list_editable = ["is_active"]
     search_fields = ["name", "ingredient_key", "note"]
     fieldsets = [
-        ("Product",  {"fields": ["ingredient_key", "name", "note", "buy_link", "is_active"]}),
+        ("Product",  {"fields": ["ingredient_key", "name", "note", "note_bn", "buy_link", "is_active"]}),
         ("Matching", {"fields": ["compatible_skin_types", "sensitivity_safe", "budget_tier"],
                       "description": "Controls which users receive this product card."}),
     ]

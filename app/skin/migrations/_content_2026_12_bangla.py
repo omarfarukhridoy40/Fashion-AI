@@ -241,3 +241,17 @@ BANGLA = {
 }
 
 CONTENT = {"PLAIN_TEXT_KEYWORDS": ADDED_KEYWORDS}
+
+# The Bangla columns that exist at migration 0013 (frozen; later columns get their own migration).
+FIELDS = (
+    ("Ingredient", ("label", "why", "caution")),
+    ("ConcernTimeline", ("popup_text",)),
+    ("AvoidIngredient", ("ingredient_name",)),
+    ("NextGoal", ("goal_text",)),
+    ("FaceMask", ("name", "benefit", "frequency", "warning")),
+    ("FaceMaskIngredient", ("text",)),
+    ("FaceMaskStep", ("text",)),
+    ("SkinGoal", ("label", "roadmap_text")),
+    ("SkinGoalIngredient", ("text",)),
+    ("Product", ("note",)),
+)

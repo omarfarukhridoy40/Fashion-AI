@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 17:26+0000\n"
+"POT-Creation-Date: 2026-12-09 17:43+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -172,8 +172,7 @@ msgstr ""
 
 msgid "Baking soda (pH 9 disrupts skin barrier and causes long-term damage)"
 msgstr ""
-"বেকিং সোডা (pH 9 ত্বকের সুরক্ষা-স্তর (ব্যারিয়ার) নষ্ট করে এবং দীর্ঘমেয়াদি "
-"ক্ষতি করে)"
+"বেকিং সোডা (pH 9 ত্বকের সুরক্ষা-স্তর নষ্ট করে এবং দীর্ঘমেয়াদি ক্ষতি করে)"
 
 msgid ""
 "Because you mentioned pregnancy, we chose ingredients generally considered "
@@ -223,11 +222,12 @@ msgstr ""
 "সবকিছুর আগে সুরক্ষা-স্তর মেরামতই প্রথম অগ্রাধিকার।"
 
 msgid "Caffeine eye cream — apply cold, morning only"
-msgstr "Caffeine আই ক্রিম — ঠান্ডা অবস্থায় লাগান, শুধু সকালে"
+msgstr "Caffeine আই ক্রিম — ফ্রিজে রেখে ঠান্ডা করে লাগান, শুধু সকালে"
 
 msgid "Caffeine eye cream — apply cold, morning only. Safe during all phases."
 msgstr ""
-"Caffeine আই ক্রিম — ঠান্ডা অবস্থায় লাগান, শুধু সকালে। সব ধাপেই নিরাপদ।"
+"Caffeine আই ক্রিম — ফ্রিজে রেখে ঠান্ডা করে লাগান, শুধু সকালে। সব ধাপেই "
+"নিরাপদ।"
 
 msgid "Camera check:"
 msgstr "ক্যামেরা যাচাই:"
@@ -510,9 +510,9 @@ msgid ""
 "Introduce Niacinamide — regulates sebum, clears pore congestion, addresses "
 "comedones and oiliness, and bridges barrier repair."
 msgstr ""
-"Niacinamide শুরু করুন — সিবাম নিয়ন্ত্রণ করে, লোমকূপের জট পরিষ্কার করে, বন্ধ"
-" লোমকূপ ও তৈলাক্ত ভাবের ওপর কাজ করে এবং সুরক্ষা-স্তর (ব্যারিয়ার) মেরামতের "
-"সাথে সেতুবন্ধন করে।"
+"Niacinamide শুরু করুন — সিবাম নিয়ন্ত্রণ করে, লোমকূপে জমে থাকা তেল-ময়লা "
+"পরিষ্কার করে, বন্ধ লোমকূপ ও তৈলাক্ত ভাবের ওপর কাজ করে এবং সুরক্ষা-স্তর "
+"(ব্যারিয়ার) মেরামতের সাথে সেতুবন্ধন করে।"
 
 msgid ""
 "Introduce actives one at a time. If you are starting a new active "
@@ -561,8 +561,8 @@ msgstr ""
 
 msgid "Lemon juice (phototoxic and too acidic — pH of 2 damages skin barrier)"
 msgstr ""
-"লেবুর রস (রোদে ফটোটক্সিক এবং অতিরিক্ত অম্লীয় — pH 2 ত্বকের সুরক্ষা-স্তর "
-"(ব্যারিয়ার) নষ্ট করে)"
+"লেবুর রস (রোদে ত্বক পুড়িয়ে দিতে পারে (ফটোটক্সিক) এবং অতিরিক্ত অম্লীয় — pH"
+" 2 ত্বকের সুরক্ষা-স্তর (ব্যারিয়ার) নষ্ট করে)"
 
 msgid "Less than 5 hours sleep — dullness and dark circles scores boosted"
 msgstr "৫ ঘণ্টার কম ঘুম — নিস্তেজ ভাব ও চোখের নিচে কালির স্কোর বাড়ানো হয়েছে"
@@ -586,7 +586,7 @@ msgid "Lightweight water-gel moisturizer"
 msgstr "হালকা ওয়াটার-জেল ময়েশ্চারাইজার"
 
 msgid "Lock in active"
-msgstr "অ্যাকটিভ উপাদানের কাজ ধরে রাখা"
+msgstr "সিরামের পরে লাগান — আর্দ্রতা ধরে রাখে"
 
 msgid "Maintain previous gains"
 msgstr "আগের উন্নতি ধরে রাখা"
@@ -868,8 +868,8 @@ msgstr "একই মৃদু মিল্ক ক্লেনজার"
 
 msgid "Seals in actives and maintains barrier hydration"
 msgstr ""
-"অ্যাকটিভ উপাদান ত্বকে ধরে রাখে এবং সুরক্ষা-স্তরের (ব্যারিয়ার) আর্দ্রতা "
-"বজায় রাখে"
+"অ্যাকটিভ উপাদানের পরে লাগানো হয় — আর্দ্রতা আটকে রাখে ও সুরক্ষা-স্তরের "
+"(ব্যারিয়ার) আর্দ্রতা বজায় রাখে"
 
 msgid ""
 "See a dermatologist first. Once they have looked at your skin, come back and"
@@ -933,11 +933,11 @@ msgid ""
 "derma-rollers at home. Your routine can still fade dark marks and help stop "
 "new scars."
 msgstr ""
-"ব্রণের কিছু দাগ (স্কার) ত্বকে ছোট খাঁজ বা গর্তের মতো হয়। ক্রিম ও সিরাম "
-"এগুলো ভরাট করতে পারে না, তাই এই রুটিনে এগুলো চলে যাবে না। একজন ত্বকের "
+"ব্রণের কিছু ক্ষতচিহ্ন (স্কার) ত্বকে ছোট খাঁজ বা গর্তের মতো হয়। ক্রিম ও "
+"সিরাম এগুলো ভরাট করতে পারে না, তাই এই রুটিনে এগুলো চলে যাবে না। একজন ত্বকের "
 "ডাক্তারের (চর্মরোগ বিশেষজ্ঞ) কাছে এমন চিকিৎসা আছে যা সাহায্য করতে পারে। "
 "অনুগ্রহ করে বাড়িতে সুই বা ডার্মা-রোলার ব্যবহার করবেন না। আপনার রুটিন তবুও "
-"কালো দাগ ফিকে করতে এবং নতুন স্কার হওয়া ঠেকাতে সাহায্য করতে পারে।"
+"কালো দাগ ফিকে করতে এবং নতুন ক্ষতচিহ্ন হওয়া ঠেকাতে সাহায্য করতে পারে।"
 
 msgid ""
 "Some of your skin goals can start alongside Phase 2 treatment. Others will "
@@ -1178,7 +1178,7 @@ msgid ""
 msgstr ""
 "আপনি অতিরিক্ত তেল বেছে নিয়েছেন — ধাপ ২-এর Niacinamide সরাসরি সিবাম (ত্বকের "
 "তেল) তৈরি নিয়ন্ত্রণ করে এবং আপনার প্রতিক্রিয়াশীল ত্বকের জন্যও যথেষ্ট মৃদু।"
-" ৬ থেকে ৮ সপ্তাহ থেকে সিবামের উন্নতি আশা করা যায়।"
+" ৬ থেকে ৮ সপ্তাহের মধ্যে সিবামের উন্নতি আশা করা যায়।"
 
 msgid ""
 "You selected excess oil — your skin's current reactivity means oil-control "
@@ -1288,8 +1288,8 @@ msgid ""
 "Your pores show active congestion — sebum is not clearing efficiently, which"
 " contributes to both blackheads and breakout risk."
 msgstr ""
-"আপনার লোমকূপে সক্রিয়ভাবে জট দেখা যাচ্ছে — সিবাম ঠিকমতো বের হচ্ছে না, যা "
-"ব্ল্যাকহেড ও ব্রণের ঝুঁকি দুটোই বাড়ায়।"
+"আপনার লোমকূপে তেল-ময়লা জমে আছে — সিবাম ঠিকমতো বের হচ্ছে না, যা ব্ল্যাকহেড ও"
+" ব্রণের ঝুঁকি দুটোই বাড়ায়।"
 
 msgid ""
 "Your routine has 3 phases over 12+ weeks. Each phase has a specific purpose "
@@ -1477,7 +1477,7 @@ msgid "active pigmentation"
 msgstr "সক্রিয় দাগ-ছোপ (পিগমেন্টেশন)"
 
 msgid "active pore congestion"
-msgstr "লোমকূপে সক্রিয় জট (বন্ধ লোমকূপ)"
+msgstr "লোমকূপে তেল-ময়লা জমে থাকা (বন্ধ লোমকূপ)"
 
 msgid "barrier-damage acne"
 msgstr "সুরক্ষা-স্তরের (ব্যারিয়ার) ক্ষতিজনিত ব্রণ"
@@ -1510,7 +1510,7 @@ msgid "oily right after washing but dry a few hours later"
 msgstr "ধোয়ার ঠিক পরে তৈলাক্ত, কিন্তু কয়েক ঘণ্টা পরে শুষ্ক"
 
 msgid "prescribed by doctor"
-msgstr "ডাক্তারের প্রেসক্রিপশন করা"
+msgstr "ডাক্তারের দেওয়া (প্রেসক্রিপশন)"
 
 msgid "skin dehydration"
 msgstr "ত্বকে পানির ঘাটতি"
@@ -1523,6 +1523,10 @@ msgstr "ত্বকের প্রতিক্রিয়াশীলতা"
 
 msgid "steroid cream"
 msgstr "স্টেরয়েড ক্রিম"
+
+#| msgid "steroid cream"
+msgid "steroid krim"
+msgstr "steroid krim"
 
 msgid "swollen face"
 msgstr "ফোলা মুখ"
@@ -1586,7 +1590,7 @@ msgstr "সাধারণ লেখা বিশ্লেষণ করে এ�
 msgid ""
 "Pores are %(p1)s — sebum activity confirmed, acne and comedone risk elevated"
 msgstr ""
-"লোমকূপ: %(p1)s — সিবাম সক্রিয়তা নিশ্চিত, ব্রণ ও বন্ধ লোমকূপের ঝুঁকি বেশি"
+"লোমকূপ %(p1)s — সিবাম সক্রিয়তা নিশ্চিত, ব্রণ ও বন্ধ লোমকূপের ঝুঁকি বেশি"
 
 #, python-format
 msgid "Salicylic Acid %(p1)s toner — dissolves sebum plugs in pores"
@@ -1633,13 +1637,13 @@ msgid "(provisional readings)"
 msgstr "(প্রাথমিক রিডিং, নিশ্চিত নয়)"
 
 msgid "shine none"
-msgstr "তেলতেলে ভাব নেই"
+msgstr "চকচকে ভাব নেই"
 
 msgid "shine mild"
-msgstr "হালকা তেলতেলে ভাব"
+msgstr "হালকা চকচকে ভাব"
 
 msgid "shine marked"
-msgstr "বেশি তেলতেলে ভাব"
+msgstr "বেশি চকচকে ভাব"
 
 msgid "redness none"
 msgstr "লালচে ভাব নেই"
@@ -1667,6 +1671,57 @@ msgstr "হালকা অসমান রং"
 
 msgid "uneven tone marked"
 msgstr "বেশি অসমান রং"
+
+msgid "visible"
+msgstr "দেখা যায়"
+
+msgid "very visible"
+msgstr "খুব বেশি দেখা যায়"
+
+msgid "not visible"
+msgstr "দেখা যায় না"
+
+msgid "slight"
+msgstr "সামান্য"
+
+msgid "redness"
+msgstr "লালচে ভাব"
+
+msgid "burning"
+msgstr "জ্বালাপোড়া"
+
+msgid "acne"
+msgstr "ব্রণ"
+
+msgid "pigmentation"
+msgstr "দাগ-ছোপ (পিগমেন্টেশন)"
+
+msgid "dullness"
+msgstr "নিস্তেজ ভাব"
+
+msgid "dryness"
+msgstr "শুষ্কতা"
+
+msgid "oiliness"
+msgstr "তৈলাক্ত ভাব"
+
+msgid "sensitivity"
+msgstr "সংবেদনশীলতা"
+
+msgid "dark_circles"
+msgstr "চোখের নিচে কালি"
+
+msgid "comedones"
+msgstr "ব্ল্যাকহেড/হোয়াইটহেড (কমেডোন)"
+
+msgid "aging"
+msgstr "বয়সের ছাপ"
+
+msgid "dehydration"
+msgstr "ত্বকে পানির ঘাটতি"
+
+msgid "barrier_damage_acne"
+msgstr "দুর্বল সুরক্ষা-স্তর (ব্যারিয়ার) থেকে ব্রণ"
 
 msgid "Oily"
 msgstr "তৈলাক্ত"
@@ -1721,6 +1776,33 @@ msgstr "মাঝারি"
 
 msgid "High"
 msgstr "বেশি"
+
+msgid "Pitted acne scars"
+msgstr "ব্রণের ক্ষতচিহ্ন (গর্ত)"
+
+msgid "See a doctor"
+msgstr "ডাক্তার দেখান"
+
+msgid "Pregnancy"
+msgstr "গর্ভাবস্থা"
+
+msgid "Cleanser"
+msgstr "ক্লেনজার"
+
+msgid "Serum"
+msgstr "সিরাম"
+
+msgid "Moisturizer"
+msgstr "ময়েশ্চারাইজার"
+
+msgid "Sunscreen (SPF)"
+msgstr "সানস্ক্রিন (SPF)"
+
+msgid "Eye cream"
+msgstr "আই ক্রিম"
+
+msgid "Toner"
+msgstr "টোনার"
 
 msgid ""
 "Please tick the box to agree that we may use your answers to suggest a "

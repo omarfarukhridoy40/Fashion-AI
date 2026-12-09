@@ -212,3 +212,108 @@ class CorpusCoverageTest(SeededTestCase):
             if not result.get("error"):
                 walk(localize(result, "bn"))
         self.assertEqual(left, [])
+
+
+class BanglaSafetyWordsTest(SeededTestCase):
+    """Healthcare review of I18N-2 (M1, M2): Bangla words reach the same safety paths as English."""
+
+    def _run(self, text):
+        result = _run_full_analysis(qd(**STANDARD, plain_text_input=text))
+        self.assertFalse(result.get("error"), result)
+        return result
+
+    def test_bangla_red_flag_words_land_in_their_family(self):
+        from skin.logic import RED_FLAG_ADVICE, SWOLLEN_FACE_ADVICE
+        cases = {
+            "ব্রণে পুজ জমে আছে": "infection",
+            "গালে দাদ হয়েছে": "fungal",
+            "আমার একজিমা আছে": "skin_condition",
+            "বড় ফোঁড়া উঠেছে": "severe_acne",
+            "স্টেরয়েড ক্রিম লাগাই": "prescription",
+        }
+        for text, family in cases.items():
+            red_flag = self._run(text)["red_flag"]
+            self.assertIsNotNone(red_flag, text)
+            self.assertIn(family, red_flag["families"], text)
+            self.assertNotIn("other", red_flag["families"], text)
+            self.assertIn(RED_FLAG_ADVICE[family], red_flag["advice"], text)
+        swollen = self._run("হঠাৎ মুখ ফুলে গেছে")["red_flag"]
+        self.assertEqual(swollen["advice"][0], SWOLLEN_FACE_ADVICE)
+
+    def test_bangla_case_endings_still_match(self):
+        result = self._run("গর্ভাবস্থায় কী ব্যবহার করব")
+        self.assertTrue(result["pregnancy_filter"])
+        self.assertEqual(result["pregnancy_sources"], ["text"])
+        self.assertIsNotNone(self._run("একজিমার সমস্যা আছে")["red_flag"])
+        matched = [item["maps_to"] for item in self._run("ব্রণের দাগগুলো যায় না")["matched_keywords"]]
+        self.assertIn("pigmentation", matched)
+
+    def test_new_pregnancy_and_breastfeeding_words(self):
+        for text in ("আমি পোয়াতি", "বাচ্চাকে বুকের দুধ খাওয়াই", "ami gorvoboti", "সন্তান নেওয়ার চেষ্টা করছি"):
+            self.assertTrue(self._run(text)["pregnancy_filter"], text)
+
+    def test_ordinary_eye_puffiness_is_not_a_red_flag(self):
+        self.assertIsNone(self._run("চোখ ফোলা লাগে সকালে")["red_flag"])
+
+    def test_codes_inside_sentences_are_translated(self):
+        bangla = localize(_run_full_analysis(qd(**STANDARD)), "bn")
+        pores = [line for line in bangla["reasoning"] if line.startswith("লোমকূপ")]
+        self.assertTrue(pores)
+        self.assertNotRegex(pores[0], r"[a-z]{4}")
+
+
+class LocalizeInvariantTest(SeededTestCase):
+    """django review M1/H1: codes never change, and every Bangla field is editable in the admin."""
+
+    def test_skipped_keys_keep_their_english_values(self):
+        from skin.localize import SKIP_KEYS
+
+        def pairs(english, bangla, key=""):
+            if isinstance(english, dict):
+                for item_key in english:
+                    yield from pairs(english[item_key], bangla[item_key], item_key)
+            elif isinstance(english, list):
+                for left, right in zip(english, bangla):
+                    yield from pairs(left, right, key)
+            elif key in SKIP_KEYS:
+                yield key, english, bangla
+
+        for profile in (STANDARD, PHASED):
+            result = _run_full_analysis(qd(**profile))
+            changed = [(key, a, b) for key, a, b in pairs(result, localize(result, "bn")) if a != b]
+            self.assertEqual(changed, [])
+
+    def test_every_bangla_field_is_in_its_admin_form(self):
+        from django.contrib import admin
+        from django.contrib.auth import get_user_model
+        from django.test import RequestFactory
+
+        request = RequestFactory().get("/")
+        request.user = get_user_model()(is_superuser=True, is_staff=True)
+        inline_fields = {}
+        for model_admin in admin.site._registry.values():
+            for inline in model_admin.get_inline_instances(request):
+                inline_fields.setdefault(inline.model.__name__, set()).update(inline.get_fields(request))
+        missing = []
+        for model_name, fields in BANGLA_FIELDS:
+            model = getattr(skin_models, model_name)
+            if model in admin.site._registry:
+                shown = set(admin.site._registry[model].get_fields(request))
+            else:
+                shown = inline_fields.get(model_name, set())
+            missing += [f"{model_name}.{field}_bn" for field in fields if f"{field}_bn" not in shown]
+        self.assertEqual(missing, [])
+
+    def test_changing_english_blanks_stale_bangla(self):
+        ingredient = skin_models.Ingredient.objects.get(key="spf")
+        self.assertTrue(ingredient.caution_bn)
+        ingredient.caution = "A new caution."
+        ingredient.save()
+        ingredient.refresh_from_db()
+        self.assertEqual(ingredient.caution_bn, "")
+        self.assertEqual(localize_text("A new caution.", "bn"), "A new caution.")
+        # Editing both together keeps the new Bangla.
+        ingredient.caution, ingredient.caution_bn = "Another caution.", "নতুন সতর্কতা।"
+        ingredient.save()
+        ingredient.refresh_from_db()
+        self.assertEqual(ingredient.caution_bn, "নতুন সতর্কতা।")

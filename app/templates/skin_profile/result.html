@@ -145,7 +145,7 @@
             <li class="step-row">
               <div class="step-num">{{ step.step }}</div>
               <div class="step-body">
-                <div class="step-type">{{ step.type }}</div>
+                <div class="step-type">{{ step.type|skin_label }}</div>
                 <div class="step-inst">{{ step.instruction }}</div>
                 {% if step.why %}<div class="step-why">{{ step.why }}</div>{% endif %}
               </div>
@@ -160,7 +160,7 @@
             <li class="step-row">
               <div class="step-num">{{ step.step }}</div>
               <div class="step-body">
-                <div class="step-type">{{ step.type }}</div>
+                <div class="step-type">{{ step.type|skin_label }}</div>
                 <div class="step-inst">{{ step.instruction }}</div>
                 {% if step.why %}<div class="step-why">{{ step.why }}</div>{% endif %}
               </div>
@@ -204,7 +204,7 @@
         <li class="step-row">
           <div class="step-num">{{ step.step }}</div>
           <div class="step-body">
-            <div class="step-type">{{ step.type }}</div>
+            <div class="step-type">{{ step.type|skin_label }}</div>
             <div class="step-inst">{{ step.instruction }}</div>
             {% if step.why %}<div class="step-why">{{ step.why }}</div>{% endif %}
           </div>
@@ -220,7 +220,7 @@
         <li class="step-row">
           <div class="step-num">{{ step.step }}</div>
           <div class="step-body">
-            <div class="step-type">{{ step.type }}</div>
+            <div class="step-type">{{ step.type|skin_label }}</div>
             <div class="step-inst">{{ step.instruction }}</div>
             {% if step.why %}<div class="step-why">{{ step.why }}</div>{% endif %}
           </div>

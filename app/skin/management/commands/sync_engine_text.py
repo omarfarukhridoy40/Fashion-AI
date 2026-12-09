@@ -79,7 +79,7 @@ def _format_pattern(value):
     names = []
     for match in _FORMAT_FIELD.finditer(value):
         parts.append(value[last:match.start()])
-        parts.append(None)
+        parts.append(None)  # _pattern escapes a literal % in the text parts
         names.append(match.group(1))
         last = match.end()
     parts.append(value[last:])

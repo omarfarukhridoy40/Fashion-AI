@@ -374,7 +374,10 @@ def get_bn_content_map():
     for model_name, fields in BANGLA_FIELDS:
         model = getattr(skin_models, model_name)
         names = [name for field in fields for name in (field, f"{field}_bn")]
-        for row in model.objects.values_list(*names):
+        rows = model.objects.all()
+        if any(field.name == "is_active" for field in model._meta.fields):
+            rows = rows.filter(is_active=True)
+        for row in rows.values_list(*names):
             for english, bangla in zip(row[::2], row[1::2]):
                 if english and english.strip() and bangla and bangla.strip():
                     result.setdefault(english.strip(), bangla.strip())
