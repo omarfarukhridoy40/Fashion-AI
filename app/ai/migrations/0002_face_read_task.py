@@ -5,7 +5,7 @@ from django.db import migrations
 
 def create_task(apps, schema_editor):
     AITask = apps.get_model("ai", "AITask")
-    AITask.objects.update_or_create(key="face_read", defaults={
+    AITask.objects.get_or_create(key="face_read", defaults={
         "description": "FC-3: optional AI read of one face photo (signals only; the engine's safety gates apply).",
         "provider": "fake",
         "enabled": False,
@@ -20,7 +20,8 @@ def create_task(apps, schema_editor):
 
 
 def remove_task(apps, schema_editor):
-    apps.get_model("ai", "AITask").objects.filter(key="face_read").delete()
+    # Only when it was never used (the call log protects its task).
+    apps.get_model("ai", "AITask").objects.filter(key="face_read", calls__isnull=True).delete()
 
 
 class Migration(migrations.Migration):
