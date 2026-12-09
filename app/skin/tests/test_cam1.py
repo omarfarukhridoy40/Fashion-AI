@@ -11,12 +11,13 @@ CAM-1 (Sprint 3 decisions 1 and 2).
 
 import itertools
 import json
+from unittest import mock
 
 from django.test import TestCase
 from django.urls import reverse
 
 from skin.logic import (
-    CAMERA_CAUTIOUS_NOTE, CAMERA_GENTLE_KEYS, UNSURE_FIELDS, _immediate_keys, _run_skin_engine_core, run_skin_engine,
+    CAMERA_CAUTIOUS_NOTE, CAMERA_GENTLE_KEYS, UNSURE_FIELDS, _all_keys, _run_skin_engine_core, run_skin_engine,
 )
 from skin.models import QuizStepCount
 
@@ -39,8 +40,10 @@ class CameraNeverAddsAnActiveTest(SeededTestCase):
         result = run_skin_engine(qd(**fields))
         if result.get("error"):
             return 0
-        baseline = run_skin_engine(qd(**_camera_free(fields)))
-        added = _immediate_keys(result["recommendation"]) - _immediate_keys(baseline["recommendation"]) - CAMERA_GENTLE_KEYS
+        # The guarded result against the unguarded engine run without the camera
+        # (healthcare review M3: comparing two guarded runs could never fail).
+        baseline = _run_skin_engine_core(qd(**_camera_free(fields)))
+        added = _all_keys(result["recommendation"]) - _all_keys(baseline["recommendation"]) - CAMERA_GENTLE_KEYS
         self.assertFalse(added, (fields, added))
         return 1
 
@@ -63,24 +66,48 @@ class CameraNeverAddsAnActiveTest(SeededTestCase):
                 experience="advanced", age_group="adult_35_plus", concerns=["pigmentation"],
                 camera_oiliness=oil, camera_redness=red, camera_uneven_tone=tone))
 
+    def test_photo_redness_does_not_bring_later_phase_actives(self):
+        # Healthcare review H1: acne + photo redness made a phased plan whose
+        # Phase 3 has azelaic acid; the camera-free routine has none.
+        fields = dict(after_wash="normal", after_hours="oily_tzone", reaction="slight", age_group="adult_20_27",
+                      concerns=["acne"], camera_redness="mild")
+        core = _run_skin_engine_core(qd(**fields))
+        plain = _run_skin_engine_core(qd(**_camera_free(fields)))
+        result = run_skin_engine(qd(**fields))
+        if "azelaic_acid" in _all_keys(core["recommendation"]) and "azelaic_acid" not in _all_keys(plain["recommendation"]):
+            self.assertTrue(result["camera"]["cautious_fallback"])
+        self.assertEqual(_all_keys(result["recommendation"]) - _all_keys(plain["recommendation"]) - CAMERA_GENTLE_KEYS, set())
+
     def test_fallback_keeps_photo_readings_and_adds_note(self):
-        # Force the guard: a stand-in run that differs from its neutral twin.
-        found = None
-        for after_wash, conc, exp in itertools.product(("normal", "oily", "tight"), (["acne"], ["comedones"], ["excess_oil"]),
-                                                       ("advanced", "intermediate")):
-            fields = dict(after_wash=after_wash, reaction="fine", age_group="adult_20_27", experience=exp,
-                          concerns=conc, camera_oiliness="marked")
-            core = _run_skin_engine_core(qd(**fields))
-            neutral = _run_skin_engine_core(qd(**_camera_free(fields)))
-            if _immediate_keys(core["recommendation"]) - _immediate_keys(neutral["recommendation"]) - CAMERA_GENTLE_KEYS:
-                found = fields
-                break
-        if found is None:
-            self.skipTest("no answer set where the stand-in alone adds an active (the guard is defensive)")
-        result = run_skin_engine(qd(**found))
+        # Forced: the camera run gains an active its camera-free twin lacks.
+        fields = dict(after_wash="normal", reaction="fine", age_group="adult_20_27", concerns=["acne"], camera_oiliness="marked")
+        real_core = _run_skin_engine_core
+
+        def fake_core(data):
+            result = real_core(data)
+            if any(key.startswith("camera_") for key in data.keys()) and not result.get("error"):
+                result["recommendation"]["ingredient_keys"] = list(result["recommendation"].get("ingredient_keys", [])) + ["retinol"]
+            return result
+
+        with mock.patch("skin.logic._run_skin_engine_core", side_effect=fake_core):
+            result = run_skin_engine(qd(**fields))
         self.assertTrue(result["camera"]["cautious_fallback"])
+        self.assertNotIn("retinol", _all_keys(result["recommendation"]))
         self.assertEqual(result["camera"]["bands"]["oiliness"], "marked")
         self.assertIn(CAMERA_CAUTIOUS_NOTE, result["recommendation"]["notes"])
+
+    def test_fails_closed_when_the_camera_free_run_errors(self):
+        fields = dict(after_wash="normal", reaction="fine", age_group="adult_20_27", camera_oiliness="marked")
+        real_core = _run_skin_engine_core
+
+        def fake_core(data):
+            if any(key.startswith("camera_") for key in data.keys()):
+                return real_core(data)
+            return {"error": True, "missing_fields": ["after_hours"], "message": "x"}
+
+        with mock.patch("skin.logic._run_skin_engine_core", side_effect=fake_core):
+            result = run_skin_engine(qd(**fields))
+        self.assertTrue(result["error"])
 
 
 class NoShineAsksAfterHoursTest(SeededTestCase):
@@ -191,3 +218,42 @@ class ServerCountsConfirmAndResultTest(SeededTestCase):
         self.client.post(reverse("confirm_result"), with_consent(qd(**self.ANSWERS)))
         self.assertEqual(QuizStepCount.objects.get(step="confirm").count, 1)
         self.assertEqual(QuizStepCount.objects.get(step="result").count, 1)
+
+
+class ReviewFollowUpTest(SeededTestCase):
+    """CAM-1 review follow-ups (healthcare M2, L4; django H1, M2)."""
+
+    BASE = dict(after_wash="normal", after_hours="oily_tzone", pores="visible", flaky="no", reaction="fine",
+                experience="basic", age_group="adult_20_27", sun_exposure="medium_sun", concerns=["acne"])
+
+    def test_skin_type_unsure_is_never_high_confidence(self):
+        result = run_skin_engine(qd(**dict(self.BASE, after_wash="unsure", after_hours="unsure")))
+        self.assertGreaterEqual(result["confidence"]["score"], 60)
+        self.assertEqual(result["confidence"]["level"], "moderate")
+        self.assertTrue(any("best guess" in reason for reason in result["confidence"]["reasons"]))
+
+    def test_sun_exposure_unsure_costs_confidence(self):
+        result = run_skin_engine(qd(**dict(self.BASE, sun_exposure="unsure")))
+        self.assertEqual(result["confidence"]["score"], 90)
+
+    def test_bump_never_raises(self):
+        from django.db import DatabaseError
+        with mock.patch.object(QuizStepCount.objects, "filter", side_effect=DatabaseError("down")):
+            self.assertFalse(QuizStepCount.bump("1"))
+
+    def test_bump_adds_to_todays_row(self):
+        QuizStepCount.bump("3")
+        QuizStepCount.bump("3")
+        self.assertEqual(QuizStepCount.objects.get(step="3").count, 2)
+
+    def test_quiz_step_uses_only_its_scoped_throttle(self):
+        from rest_framework.throttling import ScopedRateThrottle
+        from api.views import QuizStepView
+        self.assertEqual(QuizStepView.throttle_classes, [ScopedRateThrottle])
+
+    def test_less_shine_confirm_screen_offers_no_swap_button(self):
+        data = dict(self.BASE, after_wash="oily", after_hours="very_oily", camera_oiliness="none")
+        html = self.client.post(reverse("skin_form"), with_consent(qd(**data))).content.decode()
+        self.assertIn("less shine", html)
+        self.assertNotIn("Use what the photo shows", html)
+        self.assertNotIn("My skin does react a little", html)

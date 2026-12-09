@@ -307,7 +307,9 @@ def validate_minimum_data(data):
     unsure = [field for field in UNSURE_FIELDS if data.get(field) == UNSURE]
 
     # Check which recommended fields are missing
-    missing_recommended = [field for field in required_fields if data.get(field) == UNSURE]
+    # sun_exposure is optional (no penalty when skipped), but "Not sure" is said
+    # to cost confidence, so it does (CAM-1 healthcare review L4).
+    missing_recommended = [field for field in required_fields + ["sun_exposure"] if data.get(field) == UNSURE]
     for field in recommended_fields:
         if not data.get(field) or data.get(field) == UNSURE:
             missing_recommended.append(field)
@@ -853,7 +855,8 @@ def _camera_shine_gap(data):
 
 
 CAMERA_MORE_SHINE = "Your photo shows more shine than you described."
-CAMERA_LESS_SHINE = "Your photo shows less shine than you described."
+CAMERA_LESS_SHINE = ("Your photo shows less shine than you described. A photo can't show oil that builds up over a few hours, "
+                     "so check your after-hours answer.")
 CAMERA_MORE_REDNESS = "Your photo shows more redness than you described."
 
 
@@ -870,11 +873,13 @@ def camera_disagreements(data):
     gap = _camera_shine_gap(data)
     if data.get("after_hours_source") != "camera" and gap is not None:
         if abs(gap) >= 2:
+            # CAM-1 healthcare review L6: less shine in a photo is not evidence of
+            # normal skin (oil builds up over hours), so nothing is offered to swap.
             out.append({
                 "signal": "oiliness",
                 "message": CAMERA_MORE_SHINE if gap > 0 else CAMERA_LESS_SHINE,
-                "field": "after_hours",
-                "suggested": CAMERA_AFTER_HOURS[oil],
+                "field": "after_hours" if gap > 0 else "",
+                "suggested": CAMERA_AFTER_HOURS[oil] if gap > 0 else "",
             })
     selected = _get_list(data, "concerns")
     if bands.get("redness") == "marked" and data.get("reaction") == "fine" and "sensitivity" not in selected:
@@ -887,6 +892,9 @@ def camera_disagreements(data):
 CONFIDENCE_MISSING_PENALTY = 10        # per recommended answer left blank
 CONFIDENCE_CONTRADICTION_PENALTY = 15  # per pair of answers that disagree
 CONFIDENCE_HIGH, CONFIDENCE_LOW = 80, 60
+# The two questions that decide the skin type (CAM-1 healthcare review M2).
+SKIN_TYPE_FIELDS = ("after_wash", "after_hours")
+SKIN_TYPE_UNSURE_REASON = "Your skin type is a best guess, because you weren't sure how your skin feels after washing or later in the day."
 
 
 def compute_confidence(missing_recommended, issues, camera_disagreements=(), unsure=()):
@@ -909,9 +917,15 @@ def compute_confidence(missing_recommended, issues, camera_disagreements=(), uns
              - CONFIDENCE_CONTRADICTION_PENALTY * (len(contradictions) + len(camera_messages)))
     score = max(0, min(100, score))
     level = "high" if score >= CONFIDENCE_HIGH else "moderate" if score >= CONFIDENCE_LOW else "low"
+    # CAM-1 healthcare review M2: "Not sure" on either skin-type question means
+    # the skin type itself is a guess, so the level is never "high".
+    type_unsure = [field for field in SKIN_TYPE_FIELDS if field in unsure]
+    if type_unsure and level == "high":
+        level = "moderate"
     skipped = [field for field in missing_recommended if field not in unsure]
     reasons = [f"You skipped: {', '.join(field.replace('_', ' ') for field in skipped)}."] if skipped else []
     reasons += [f"You weren't sure about: {', '.join(field.replace('_', ' ') for field in unsure)}."] if unsure else []
+    reasons += [SKIN_TYPE_UNSURE_REASON] if type_unsure else []
     reasons += [f"Some answers disagree: {'; '.join(contradictions)}."] if contradictions else []
     reasons += camera_messages  # FC-4: the photo and the answers disagree
     # CAM-1: "Not sure" suggests the camera, whatever the score.
@@ -2158,15 +2172,16 @@ def _build_reasoning_trace(data, skin_type, skin_states, scores, top_concerns, m
 # MAIN ENTRY POINT
 # =============================================================================
 
-def _immediate_keys(recommendation):
+def _all_keys(recommendation):
     """
-    CAM-1: the ingredients a routine starts with. A phased plan starts with
-    Phase 1 (barrier repair); its later actives only begin once the skin is calm
-    (PROVISIONAL reading of "the camera may make a routine gentler").
+    CAM-1: every ingredient a routine will ever use, in every phase. Healthcare
+    review H1: comparing only Phase 1 let photo redness bring in a phased plan's
+    later actives (niacinamide, azelaic acid), so all phases count.
     """
-    if recommendation.get("mode") == "phased" and recommendation.get("phases"):
-        return set(recommendation["phases"][0].get("ingredient_keys", []))
-    return set(recommendation.get("ingredient_keys", []))
+    keys = set(recommendation.get("ingredient_keys", []))
+    for phase in recommendation.get("phases") or []:
+        keys |= set(phase.get("ingredient_keys", []))
+    return keys
 
 
 def run_skin_engine(data):
@@ -2182,14 +2197,14 @@ def run_skin_engine(data):
     result = _run_skin_engine_core(data)
     if result.get("error") or not result.get("camera", {}).get("used"):
         return result
-    plain = {key: (data.getlist(key) if hasattr(data, "getlist") and key in ("concerns", "skin_goals") else data.get(key))
-             for key in data.keys() if not key.startswith("camera_")}
+    plain = {key: value for key, value in _normalize_input(data).items() if not key.startswith("camera_")}
     if result["camera"]["after_hours_from_camera"]:
         plain["after_hours"] = "normal"
     baseline = _run_skin_engine_core(plain)
     if baseline.get("error"):
-        return result
-    added = _immediate_keys(result["recommendation"]) - _immediate_keys(baseline["recommendation"]) - CAMERA_GENTLE_KEYS
+        # Fail closed (healthcare review L5): never fall back to the unchecked camera routine.
+        return baseline
+    added = _all_keys(result["recommendation"]) - _all_keys(baseline["recommendation"]) - CAMERA_GENTLE_KEYS
     if not added:
         return result
     baseline["camera"] = dict(result["camera"], cautious_fallback=True)

@@ -119,11 +119,14 @@ class ConfirmScreenTests(SeededTestCase):
         self.assertEqual(spoofed["confidence"], honest["confidence"])
         self.assertFalse(spoofed["camera"]["after_hours_from_camera"])
 
-    def test_less_shine_suggests_normal(self):
+    def test_less_shine_offers_no_swap(self):
+        # CAM-1 healthcare review L6: less shine in one photo is not evidence of
+        # normal skin, so nothing is suggested; the user is asked to check the answer.
         data = dict(DRY_ANSWERS, after_wash="oily", after_hours="very_oily", camera_oiliness="none")
         [d] = camera_disagreements(data)
-        self.assertEqual((d["signal"], d["suggested"]), ("oiliness", "normal"))
+        self.assertEqual((d["signal"], d["field"], d["suggested"]), ("oiliness", "", ""))
         self.assertIn("less shine", d["message"])
+        self.assertIn("after-hours answer", d["message"])
 
     def test_two_disagreements_cost_thirty(self):
         base = run_skin_engine(qd(**DRY_ANSWERS))["confidence"]["score"]

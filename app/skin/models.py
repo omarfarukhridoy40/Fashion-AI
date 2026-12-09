@@ -1,5 +1,11 @@
+import logging
+
 from django.conf import settings
-from django.db import models
+from django.db import DatabaseError, IntegrityError, models, transaction
+from django.db.models import F
+from django.utils import timezone
+
+logger = logging.getLogger(__name__)
 
 
 # =============================================================================
@@ -717,18 +723,29 @@ class QuizStepCount(models.Model):
 
     # Steps the questionnaire can report ("camera" and 1-12), plus the two the
     # server counts itself: the confirm screen and a saved result.
-    STEPS = ("camera",) + tuple(str(n) for n in range(1, 13)) + ("confirm", "result")
+    # The counts are indicative only: anyone can post a step, within the throttle.
+    CLIENT_STEPS = ("camera",) + tuple(str(n) for n in range(1, 13))
+    STEPS = CLIENT_STEPS + ("confirm", "result")
 
     @classmethod
     def bump(cls, step):
-        """Add one to today's count for `step` (ignored unless it is a known step)."""
-        from django.db.models import F
-        from django.utils import timezone
+        """
+        Add one to today's count for `step` (ignored unless it is a known step).
 
+        Never raises: a count is never worth failing a user's request over, so a
+        database error is logged and False returned.
+        """
         if step not in cls.STEPS:
             return False
         today = timezone.localdate()
-        row, created = cls.objects.get_or_create(step=step, day=today, defaults={"count": 1})
-        if not created:
-            cls.objects.filter(pk=row.pk).update(count=F("count") + 1)
+        try:
+            if not cls.objects.filter(step=step, day=today).update(count=F("count") + 1):
+                try:
+                    with transaction.atomic():
+                        cls.objects.create(step=step, day=today, count=1)
+                except IntegrityError:  # another request created today's row first
+                    cls.objects.filter(step=step, day=today).update(count=F("count") + 1)
+        except DatabaseError:
+            logger.exception("QuizStepCount.bump(%s) failed", step)
+            return False
         return True

@@ -22,6 +22,7 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.authtoken.models import Token
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.parsers import MultiPartParser
 from rest_framework.views import APIView
 
@@ -261,16 +262,19 @@ class QuizStepView(APIView):
 
     authentication_classes = []
     permission_classes = [AllowAny]
+    # Only the scoped limit: the global anon limit would cut a normal quiz short.
+    throttle_classes = [ScopedRateThrottle]
     throttle_scope = "quiz_step"
 
     @extend_schema(
-        request=inline_serializer("QuizStep", {"step": serializers.ChoiceField(QuizStepCount.STEPS)}),
+        request=inline_serializer("QuizStep", {"step": serializers.ChoiceField(QuizStepCount.CLIENT_STEPS)}),
         responses={204: None, 400: _DETAIL},
     )
     def post(self, request):
         step = request.data.get("step") if isinstance(request.data, dict) else None
-        if not isinstance(step, str) or step in ("confirm", "result") or not QuizStepCount.bump(step):
+        if not isinstance(step, str) or step not in QuizStepCount.CLIENT_STEPS:
             return Response({"detail": "Unknown step."}, status=status.HTTP_400_BAD_REQUEST)
+        QuizStepCount.bump(step)  # never raises; a lost count still answers 204
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 

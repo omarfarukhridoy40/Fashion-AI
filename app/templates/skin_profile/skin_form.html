@@ -616,6 +616,10 @@ function next(){
   if(cameraStepActive()){
     const mode = document.getElementById('captureMode').value;
     steps = allSteps.filter(s => MODE_STEPS[mode](s.dataset.step));
+    // A retake that now shows shine drops step 2: an earlier after-hours answer must not be sent.
+    if(mode === 'camera' && !cameraNoShine()){
+      document.querySelectorAll('input[name="after_hours"]').forEach(r => { r.checked = false; });
+    }
   }
 
   if(cur < steps.length - 1) showStep(cur + 1);

@@ -225,7 +225,7 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
           <input type="hidden" name="{{ d.field }}" value="{{ d.suggested }}">
           <button type="submit" class="btn-correct">Use what the photo shows</button>
         </form>
-        {% else %}
+        {% elif d.signal == "redness" %}
         {# Redness has no single answer to swap: keep every answer and the photo bands, mark a mild reaction. #}
         <form method="POST" action="{% url 'skin_form' %}">
           {% csrf_token %}

@@ -8029,7 +8029,7 @@
   {
     "id": "FC4-017",
     "category": "T. CAMERA SIGNAL (FC-4)",
-    "intent": "A disagreeing red photo still counts a little (cautious direction)",
+    "intent": "A disagreeing red photo is shown, but on its own it never brings in an active (CAM-1 guard)",
     "input": {
       "pores": "visible",
       "flaky": "no",
@@ -8049,8 +8049,11 @@
       "camera_disagreements": [
         "redness"
       ],
-      "top_concerns_include": [
-        "sensitivity"
+      "routine_keys_exclude": [
+        "azelaic_acid"
+      ],
+      "notes_include": [
+        "on their own they don't add active ingredients"
       ]
     },
     "notes": "FC-4 healthcare review, 9 Dec 2026."
@@ -8408,7 +8411,7 @@
   {
     "id": "CAM1-007",
     "category": "V. CAMERA CAUTIOUS-ONLY AND NOT SURE (CAM-1)",
-    "intent": "CAM-1: Photo redness alone may make the routine gentler (sensitivity kept)",
+    "intent": "CAM-1: Photo redness alone never brings a phased plan's later actives (azelaic acid)",
     "input": {
       "after_wash": "normal",
       "reaction": "fine",
@@ -8421,10 +8424,81 @@
     },
     "expected": {
       "error": false,
-      "top_concerns_include": [
-        "sensitivity"
+      "routine_keys_exclude": [
+        "azelaic_acid"
+      ],
+      "notes_include": [
+        "on their own they don't add active ingredients"
       ]
     },
     "notes": "Sprint 3 decisions 1 and 2, 9 Dec 2026."
+  },
+  {
+    "id": "CAM1-008",
+    "category": "V. CAMERA CAUTIOUS-ONLY AND NOT SURE (CAM-1)",
+    "intent": "CAM-1 healthcare review H1: photo redness alone must not bring a phased plan's later actives (azelaic acid)",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "oily_tzone",
+      "reaction": "slight",
+      "age_group": "adult_20_27",
+      "concerns": [
+        "acne"
+      ],
+      "camera_redness": "mild"
+    },
+    "expected": {
+      "routine_keys_exclude": [
+        "azelaic_acid"
+      ],
+      "notes_include": [
+        "on their own they don't add active ingredients"
+      ]
+    },
+    "notes": "Healthcare review of CAM-1, 9 Dec 2026."
+  },
+  {
+    "id": "CAM1-009",
+    "category": "V. CAMERA CAUTIOUS-ONLY AND NOT SURE (CAM-1)",
+    "intent": "CAM-1 healthcare review M2: Not sure on both skin-type questions is never high confidence",
+    "input": {
+      "after_wash": "unsure",
+      "after_hours": "unsure",
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "experience": "basic",
+      "age_group": "adult_20_27",
+      "concerns": [
+        "acne"
+      ]
+    },
+    "expected": {
+      "confidence_level": "moderate",
+      "suggest_face_scan": true
+    },
+    "notes": "Healthcare review of CAM-1, 9 Dec 2026."
+  },
+  {
+    "id": "CAM1-010",
+    "category": "V. CAMERA CAUTIOUS-ONLY AND NOT SURE (CAM-1)",
+    "intent": "CAM-1 healthcare review L4: Not sure on sun exposure costs confidence like a skipped answer",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "oily_tzone",
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "experience": "basic",
+      "age_group": "adult_20_27",
+      "sun_exposure": "unsure",
+      "concerns": [
+        "acne"
+      ]
+    },
+    "expected": {
+      "confidence_score": 90
+    },
+    "notes": "Healthcare review of CAM-1, 9 Dec 2026."
   }
 ]
