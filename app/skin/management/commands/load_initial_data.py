@@ -1,5 +1,8 @@
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
+from django.db import transaction
 
+from skin import models as skin_models
+from skin.content_sync import merge_retired, sync_content
 from skin.db_access import clear_all_caches
 from skin.models import (
     AvoidIngredient,
@@ -632,10 +635,52 @@ GOALS_DB = {
 }
 
 
+CONTENT = {
+    "INGREDIENT_DB": INGREDIENT_DB,
+    "CONCERN_TIMELINES": CONCERN_TIMELINES,
+    "CONFLICT_PAIRS": CONFLICT_PAIRS,
+    "AVOID_MAP": AVOID_MAP,
+    "PLAIN_TEXT_KEYWORDS": PLAIN_TEXT_KEYWORDS,
+    "NEXT_GOALS": NEXT_GOALS,
+    "MASK_DB": MASK_DB,
+    "GOALS_DB": GOALS_DB,
+}
+
+# Rows a content review removed. `--update` deactivates them, so an old database
+# ends up with exactly the content above. Each entry mirrors the RETIRED list of
+# the data migration that removed it; add to this list, never edit history.
+RETIRED = merge_retired(
+    # September 2026 review (migration 0004).
+    {
+        "conflict_pairs": [("acne", "dryness"), ("dryness", "pigmentation")],
+        "keywords": [("acne", "spot"), ("comedones", "pore"), ("pigmentation", "mark")],
+        "avoid": [
+            ("aging", "Skipping SPF"),
+            ("pigmentation", "Citrus oils on skin (phototoxic)"),
+            ("sensitivity", "Essential oils (lemon, peppermint)"),
+        ],
+    },
+)
+
+
 class Command(BaseCommand):
-    help = "Load initial skin data from Python dictionaries into the database."
+    help = (
+        "Load the skin engine's content into the database. By default only missing rows are created. "
+        "--update also updates existing rows by key and deactivates retired rows; add --dry-run to see "
+        "what --update would change without writing anything."
+    )
+
+    def add_arguments(self, parser):
+        parser.add_argument("--update", action="store_true", help="Update existing rows to the current content and retire removed rows.")
+        parser.add_argument("--dry-run", action="store_true", help="With --update: list the changes, then roll them back.")
 
     def handle(self, *args, **options):
+        if options.get("dry_run") and not options.get("update"):
+            raise CommandError("--dry-run only works together with --update.")
+        if options.get("update"):
+            self._update(dry_run=options.get("dry_run", False))
+            return
+
         self.stdout.write("Loading initial skin data...")
 
         self._load_ingredients()
@@ -649,6 +694,19 @@ class Command(BaseCommand):
 
         clear_all_caches()
         self.stdout.write(self.style.SUCCESS("Done. Verify at /admin/."))
+
+    def _update(self, dry_run):
+        with transaction.atomic():
+            changes = sync_content(lambda name: getattr(skin_models, name), CONTENT, RETIRED)
+            if dry_run:
+                transaction.set_rollback(True)
+        for line in changes:
+            self.stdout.write(f"  {line}")
+        if dry_run:
+            self.stdout.write(self.style.WARNING(f"Dry run: {len(changes)} change(s) found, nothing written."))
+            return
+        clear_all_caches()
+        self.stdout.write(self.style.SUCCESS(f"Content updated: {len(changes)} change(s)."))
 
     def _load_ingredients(self):
         created = skipped = 0
