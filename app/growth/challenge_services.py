@@ -7,10 +7,26 @@ from django.utils import timezone
 from doctor.checks import photos_enabled
 from doctor.services import process_photo
 
+from skin.throttles import rate_allowed
+
 from . import challenge
 from .models import GlowChallenge, GlowCheckIn, GlowDay, GlowPhoto
 
 MAX_PHOTOS = 4
+PHOTOS_PER_HOUR = 20
+
+
+class StartRefused(Exception):
+    """Healthcare review 3: a red-flag result: see a doctor before a new routine challenge."""
+
+
+def skin_flags(user):
+    """(red_flag, pregnant) from the user's saved skin result; (False, False) without one."""
+    from skin.models import UserSkinProfile
+    from skin.views import _regenerate_result       # local: skin.views imports this module lazily too
+
+    result = _regenerate_result(UserSkinProfile.objects.filter(linked_user=user).first()) or {}
+    return bool(result.get("red_flag")), bool(result.get("pregnancy_filter"))
 
 
 def get(user):
@@ -18,10 +34,15 @@ def get(user):
 
 
 def start(user):
-    """A new challenge from today (a restart deletes the old one, with its photos)."""
-    with transaction.atomic():
-        GlowChallenge.objects.filter(user=user).delete()
-        return GlowChallenge.objects.create(user=user, started_on=timezone.localdate())
+    """A new challenge from today (a restart deletes the old one, with its photos). Not after a red-flag result."""
+    if skin_flags(user)[0]:
+        raise StartRefused
+    try:
+        with transaction.atomic():
+            GlowChallenge.objects.filter(user=user).delete()
+            return GlowChallenge.objects.create(user=user, started_on=timezone.localdate())
+    except IntegrityError:          # django review M5: two starts at once; keep the one that won
+        return get(user)
 
 
 def mark_done(item):
@@ -47,13 +68,18 @@ def check_in(item, checkpoint, change):
     return None
 
 
-def state(item):
+def state(item, user=None):
+    today = timezone.localdate()
+    if challenge.photos_expired(item.started_on, today) and item.photos.exists():
+        item.photos.all().delete()                  # healthcare review 7: kept 90 days after day 28 at most
     days = list(item.days.values_list("day", flat=True))
     checkins = dict(item.checkins.values_list("checkpoint", "change"))
-    data = challenge.state(item.started_on, timezone.localdate(), days, checkins)
+    data = challenge.state(item.started_on, today, days, checkins)
+    red_flag, pregnant = skin_flags(user or item.user)
     data.update(started_on=item.started_on, photo_consent=item.photo_consent_at is not None, photos_enabled=photos_enabled(),
                 photos=[{"id": p.pk, "kind": p.kind, "url": reverse("challenge_photo", args=[p.pk])} for p in item.photos.all()],
-                doctor_url=reverse("doctor_list") if data["not_improving"] else "")
+                doctor_url=reverse("doctor_list"), see_doctor=data["not_improving"] or data["worsening"] or red_flag,
+                red_flag=red_flag, pregnant=pregnant)
     return data
 
 
@@ -78,11 +104,28 @@ def add_photo(item, kind, upload):
         return "kind"
     if item.photos.count() >= MAX_PHOTOS:
         return "photo_count"
-    content, error = process_photo(upload)
+    if not rate_allowed(f"gr2-photo:{item.user_id}", PHOTOS_PER_HOUR, 3600):
+        return "photo_rate"
+    content, error = process_photo(upload)          # the slow part, before the lock
     if error:
         return error
-    GlowPhoto.objects.create(challenge=item, kind=kind, image=content)
+    with transaction.atomic():                      # django review H2: the cap holds under parallel uploads
+        GlowChallenge.objects.select_for_update().filter(pk=item.pk).first()
+        if item.photos.count() >= MAX_PHOTOS:
+            return "photo_count"
+        GlowPhoto.objects.create(challenge=item, kind=kind, image=content)
     return None
+
+
+MAX_UPLOAD_BYTES = 6 * 1024 * 1024        # one 5 MB photo plus the form
+
+
+def too_large(request):
+    """Django review H3: refuse an oversized body before its parts are parsed."""
+    try:
+        return int(request.META.get("CONTENT_LENGTH") or 0) > MAX_UPLOAD_BYTES
+    except ValueError:
+        return True
 
 
 def delete_growth_data(user):

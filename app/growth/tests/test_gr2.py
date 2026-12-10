@@ -2,6 +2,9 @@
 
 import io
 from datetime import date, timedelta
+from unittest import mock
+
+from django.core.cache import cache
 
 from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
@@ -12,6 +15,9 @@ from doctor.tests.helpers import make_user
 from doctor.tests.test_dr2 import STORAGES, upload
 from growth import challenge
 from growth.models import GlowChallenge, GlowCheckIn, GlowDay, GlowPhoto
+from skin.models import UserSkinProfile
+from skin.tests.helpers import SeededTestCase, with_consent
+from skin.tests.test_red_flag import BASE
 
 D = date(2026, 12, 1)
 
@@ -169,3 +175,102 @@ class ChallengeApiTest(TestCase):
         self.assertEqual(self.client.delete(url).status_code, 404)
         self.client.post("/api/v1/challenge/", {"action": "start"}, content_type="application/json")
         self.assertEqual(self.client.delete("/api/v1/me/profile/").json()["growth_deleted"] > 0, True)
+
+
+class ReviewFollowUpTest(TestCase):
+    """GR-2 review follow-up (healthcare 1-7, django H1-H3, M4, M5, L10, L12)."""
+
+    def setUp(self):
+        cache.clear()
+        self.user = make_user(645)
+        self.client.force_login(self.user)
+
+    def act(self, action, **data):
+        return self.client.post(reverse("challenge_action", args=[action]), data)
+
+    def test_worse_at_day_7_shows_stop_and_doctor_advice(self):
+        started(self.user, 6)
+        self.act("checkin", checkpoint="7", change="worse")
+        page = self.client.get(reverse("challenge"))
+        self.assertContains(page, 'data-testid="challenge-worse"')
+        self.assertContains(page, reverse("doctor_list"))
+        self.assertContains(page, 'data-testid="challenge-irritation"')
+
+    def test_restart_needs_confirmation(self):
+        item = started(self.user, 3)
+        GlowDay.objects.create(challenge=item, day=item.started_on)
+        self.act("start")
+        self.assertTrue(GlowDay.objects.exists())
+        self.act("start", confirm="yes")
+        self.assertFalse(GlowDay.objects.exists())
+        api = self.client.post("/api/v1/challenge/", {"action": "start"}, content_type="application/json")
+        self.assertEqual(api.json()["error"], "confirm_restart")
+
+    def test_bad_input_is_ignored(self):
+        started(self.user, 6)
+        self.assertEqual(self.act("checkin", checkpoint="²", change="better").status_code, 302)      # no 500
+        bool_checkpoint = self.client.post("/api/v1/challenge/", {"action": "checkin", "checkpoint": True, "change": "better"},
+                                           content_type="application/json")
+        self.assertEqual(bool_checkpoint.json()["error"], "not_due")
+        item = GlowChallenge.objects.get()
+        item.photo_consent_at = timezone.now()
+        item.save()
+        self.act("photo-consent")                     # no explicit answer: consent unchanged
+        self.assertIsNotNone(GlowChallenge.objects.get().photo_consent_at)
+
+    def test_oversized_upload_refused_before_parsing(self):
+        item = started(self.user, 0)
+        item.photo_consent_at = timezone.now()
+        item.save()
+        response = self.client.post("/api/v1/challenge/photos/", {"kind": "before", "photo": upload()}, CONTENT_LENGTH=7 * 1024 * 1024)
+        self.assertEqual(response.status_code, 413)
+
+
+@override_settings(STORAGES=STORAGES, ENVIRONMENT="development")
+class PhotoLimitTest(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.user = make_user(646)
+        self.client.force_login(self.user)
+        self.item = started(self.user, 0)
+        self.item.photo_consent_at = timezone.now()
+        self.item.save()
+
+    def post(self):
+        return self.client.post("/api/v1/challenge/photos/", {"kind": "before", "photo": upload()})
+
+    def test_cap_rate_accept_header_and_ownership(self):
+        for _ in range(4):
+            self.assertEqual(self.post().status_code, 201)
+        self.assertEqual(self.post().json()["error"], "photo_count")
+        photo = GlowPhoto.objects.first()
+        url = reverse("api_challenge_photo", args=[photo.pk])
+        self.assertEqual(self.client.get(url, HTTP_ACCEPT="image/jpeg").status_code, 200)
+        other = make_user(647)
+        self.client.force_login(other)
+        self.assertEqual(self.client.get(url).status_code, 404)
+        self.assertEqual(self.client.delete(url).status_code, 404)
+        self.client.force_login(self.user)
+        GlowPhoto.objects.all().delete()
+        with mock.patch("growth.challenge_services.rate_allowed", return_value=False):
+            self.assertEqual(self.post().json()["error"], "photo_rate")
+
+    def test_photos_go_90_days_after_the_challenge(self):
+        self.post()
+        self.item.started_on -= timedelta(28 + 90)
+        self.item.save()
+        self.client.get(reverse("challenge"))
+        self.assertFalse(GlowPhoto.objects.exists())
+
+
+class RedFlagStartTest(SeededTestCase):
+    def test_a_red_flag_result_blocks_the_start(self):
+        user = make_user(648)
+        self.client.force_login(user)
+        self.client.post(reverse("confirm_result"), with_consent(dict(BASE, plain_text_input="it is bleeding and spreading fast")))
+        self.assertTrue(UserSkinProfile.objects.filter(linked_user=user).exists())
+        self.assertContains(self.client.get(reverse("challenge")), 'data-testid="challenge-refused"')
+        self.client.post(reverse("challenge_action", args=["start"]))
+        self.assertFalse(GlowChallenge.objects.exists())
+        api = self.client.post("/api/v1/challenge/", {"action": "start"}, content_type="application/json")
+        self.assertEqual(api.json()["error"], "see_doctor")

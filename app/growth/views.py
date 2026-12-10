@@ -123,6 +123,7 @@ PHOTO_ERRORS = {
     "photo_count": _("You can keep up to 4 photos. Delete one first."),
     "photo_size": _("Each photo must be under 5 MB."),
     "photo_type": _("Use a JPEG, PNG or WEBP photo."),
+    "photo_rate": _("Too many photos in an hour. Try again later."),
 }
 CHECKIN_ERRORS = {"change": _("Choose how your skin has changed."), "not_due": _("This check-in is not open now.")}
 
@@ -130,7 +131,9 @@ CHECKIN_ERRORS = {"change": _("Choose how your skin has changed."), "not_due": _
 @login_required
 def challenge_page(request):
     item = challenge_services.get(request.user)
-    context = {"challenge": challenge_services.state(item) if item else None, "max_photos": challenge_services.MAX_PHOTOS}
+    red_flag, pregnant = challenge_services.skin_flags(request.user) if item is None else (False, False)
+    context = {"challenge": challenge_services.state(item) if item else None, "max_photos": challenge_services.MAX_PHOTOS,
+               "start_refused": red_flag, "start_pregnant": pregnant}
     response = render(request, "growth/challenge.html", context)
     response["Cache-Control"] = "no-store"
     return response
@@ -139,10 +142,21 @@ def challenge_page(request):
 @login_required
 @require_POST
 def challenge_action(request, action):
+    if action == "photo" and challenge_services.too_large(request):
+        messages.error(request, PHOTO_ERRORS["photo_size"])
+        return redirect("challenge")
     item = challenge_services.get(request.user)
     if action == "start":
-        challenge_services.start(request.user)
-        messages.success(request, gettext("Your 28-Day Glow Challenge has started. Do your routine and tick today."))
+        if item is not None and request.POST.get("confirm") != "yes":
+            # Healthcare review 6: a restart deletes the ticks, check-ins and photos, so it is confirmed first.
+            messages.error(request, gettext("Tick the box to confirm: starting again deletes this challenge's ticks, check-ins and photos."))
+            return redirect("challenge")
+        try:
+            challenge_services.start(request.user)
+        except challenge_services.StartRefused:
+            messages.error(request, gettext("Please see a doctor before starting a new routine challenge."))
+            return redirect("challenge")
+        messages.success(request, gettext("Your 28-Day Glow Challenge has started. Follow your routine and tick today."))
     elif item is None:
         raise Http404
     elif action == "done":
@@ -150,11 +164,13 @@ def challenge_action(request, action):
             messages.info(request, gettext("This challenge is over. Start a new one any time."))
     elif action == "checkin":
         checkpoint = request.POST.get("checkpoint", "")
-        error = challenge_services.check_in(item, int(checkpoint) if checkpoint.isdigit() else 0, request.POST.get("change", ""))
+        error = challenge_services.check_in(item, int(checkpoint) if checkpoint.isascii() and checkpoint.isdigit() else 0,
+                                            request.POST.get("change", ""))
         if error:
             messages.error(request, CHECKIN_ERRORS[error])
     elif action == "photo-consent":
-        challenge_services.set_photo_consent(item, request.POST.get("agree") == "yes")
+        if request.POST.get("agree") in ("yes", "no"):       # review L10: only an explicit answer changes it
+            challenge_services.set_photo_consent(item, request.POST.get("agree") == "yes")
     elif action == "photo":
         error = challenge_services.add_photo(item, request.POST.get("kind", ""), request.FILES.get("photo")) \
             if request.FILES.get("photo") else "photo_type"

@@ -1078,14 +1078,14 @@ inside sentences. Missing or empty Bangla always falls back to English.
 | 1061 |  | 28 days of your routine, <em>one tick a day</em> | আপনার রুটিনের ২৮ দিন, <em>দিনে একটি টিক</em> | |
 | 1062 |  | Do your routine every day and tick it here. On days 7, 14 and 28 tell us how your skin feels. Results take time: most routines need 4 to 12 weeks. | প্রতিদিন আপনার রুটিন করুন এবং এখানে টিক দিন। ৭, ১৪ ও ২৮তম দিনে জানান আপনার ত্বক কেমন লাগছে। ফল পেতে সময় লাগে: বেশিরভাগ রুটিনে ৪ থেকে ১২ সপ্তাহ লাগে। | |
 | 1063 |  | Start the challenge | চ্যালেঞ্জ শুরু করুন | |
-| 1064 |  | Day %(day)s of 28 | ২৮ দিনের মধ্যে %(day)sতম দিন | |
+| 1064 |  | Day %(day)s of 28 | দিন %(day)s / ২৮ | |
 | 1065 |  | Streak: %(streak)s day in a row / Streak: %(streak)s days in a row | টানা %(streak)s দিন / টানা %(streak)s দিন | |
 | 1066 |  | %(done)s days done | %(done)s দিন সম্পন্ন | |
 | 1067 |  | This challenge is over. Well done for sticking with it. | এই চ্যালেঞ্জ শেষ। লেগে থাকার জন্য অভিনন্দন। | |
 | 1068 |  | Start a new challenge | নতুন চ্যালেঞ্জ শুরু করুন | |
 | 1069 |  | Today is ticked. See you tomorrow. | আজকের টিক দেওয়া হয়েছে। কাল দেখা হবে। | |
 | 1070 |  | I did my routine today | আমি আজ আমার রুটিন করেছি | |
-| 1071 |  | Day %(day)s check-in | %(day)sতম দিনের চেক-ইন | |
+| 1071 |  | Day %(day)s check-in | দিন %(day)s-এর চেক-ইন | |
 | 1072 |  | Compared with day 1, my skin is: | প্রথম দিনের তুলনায় আমার ত্বক: | |
 | 1073 |  | Better | ভালো হয়েছে | |
 | 1074 |  | About the same | প্রায় একই রকম | |
@@ -1114,6 +1114,21 @@ inside sentences. Missing or empty Bangla always falls back to English.
 | 1097 |  | Your 28-Day Glow Challenge has started. Do your routine and tick today. | আপনার ২৮ দিনের গ্লো চ্যালেঞ্জ শুরু হয়েছে। রুটিন করুন এবং আজ টিক দিন। | |
 | 1098 |  | This challenge is over. Start a new one any time. | এই চ্যালেঞ্জ শেষ। যেকোনো সময় নতুন একটি শুরু করুন। | |
 | 1099 |  | Too many new cards in an hour. Try again later. | এক ঘণ্টায় অনেক বেশি নতুন কার্ড। পরে আবার চেষ্টা করুন। | |
+| 1100 |  | A 28-day consistency challenge, not a promise of results. Follow your routine as planned and tick each day you do it. On days 7, 14 and 28 tell us how your skin feels. Results take time: most routines need 4 to 12 weeks. | এটি ২৮ দিন নিয়মিত থাকার চ্যালেঞ্জ, ফলের প্রতিশ্রুতি নয়। পরিকল্পনা অনুযায়ী রুটিন মেনে চলুন এবং যেদিন করবেন সেদিন টিক দিন। ৭, ১৪ ও ২৮ নম্বর দিনে জানান আপনার ত্বক কেমন লাগছে। ফল পেতে সময় লাগে: বেশিরভাগ রুটিনে ৪ থেকে ১২ সপ্তাহ লাগে। | |
+| 1101 |  | Skipping a day because your skin is irritated is the right call: your skin matters more than your streak. If a product burns, stings for more than a few minutes, swells or gives you a rash, stop it and wash it off. | ত্বকে জ্বালা হলে একদিন বাদ দেওয়াই ঠিক সিদ্ধান্ত: আপনার টানা দিনের চেয়ে ত্বক বেশি গুরুত্বপূর্ণ। কোনো প্রোডাক্টে জ্বালাপোড়া হলে, কয়েক মিনিটের বেশি চিনচিন করলে, ফুলে গেলে বা র‍্যাশ হলে সেটি বন্ধ করুন এবং ধুয়ে ফেলুন। | |
+| 1102 |  | Your last skin result needs a doctor's attention. Please see a doctor before starting a new routine challenge. | আপনার শেষ ত্বকের ফলাফলে ডাক্তারের মনোযোগ দরকার। নতুন রুটিন চ্যালেঞ্জ শুরুর আগে অনুগ্রহ করে একজন ডাক্তার দেখান। | |
+| 1103 |  | Pregnant or breastfeeding? Check any new product with your doctor first. | গর্ভবতী বা বুকের দুধ খাওয়াচ্ছেন? যেকোনো নতুন প্রোডাক্ট আগে আপনার ডাক্তারকে দেখিয়ে নিন। | |
+| 1104 |  | Starting again deletes this challenge's ticks, check-ins and photos. | আবার শুরু করলে এই চ্যালেঞ্জের টিক, চেক-ইন ও ছবি মুছে যাবে। | |
+| 1105 |  | You cannot change this answer later. | এই উত্তর পরে বদলানো যাবে না। | |
+| 1106 |  | Your skin got worse | আপনার ত্বক খারাপ হয়েছে | |
+| 1107 |  | If your skin burns, stings for more than a few minutes, swells, peels badly or gets a rash, stop the new product and wash it off. If it does not settle in 2 to 3 days, or your lips, eyes or face swell, see a doctor. | ত্বকে জ্বালাপোড়া হলে, কয়েক মিনিটের বেশি চিনচিন করলে, ফুলে গেলে, খুব খোসা উঠলে বা র‍্যাশ হলে নতুন প্রোডাক্টটি বন্ধ করুন এবং ধুয়ে ফেলুন। ২ থেকে ৩ দিনে না কমলে, বা ঠোঁট, চোখ বা মুখ ফুলে গেলে ডাক্তার দেখান। | |
+| 1108 |  | No change yet is common at 4 weeks. If you are worried, a dermatologist can look at your skin and change the plan. | ৪ সপ্তাহে কোনো পরিবর্তন না দেখা স্বাভাবিক। চিন্তা হলে একজন চর্মরোগ বিশেষজ্ঞ আপনার ত্বক দেখে পরিকল্পনা বদলাতে পারেন। | |
+| 1109 |  | Your last skin result needs a doctor's attention. Please see a doctor before going on with a new routine. | আপনার শেষ ত্বকের ফলাফলে ডাক্তারের মনোযোগ দরকার। নতুন রুটিন চালিয়ে যাওয়ার আগে অনুগ্রহ করে একজন ডাক্তার দেখান। | |
+| 1110 |  | I agree to store my face photos privately for this challenge. Only I can see them: not staff and not doctors, and they are never analysed or shared. I can delete them any time. Withdrawing this consent, starting a new challenge or deleting my data deletes them, and they are deleted 90 days after the challenge ends. | এই চ্যালেঞ্জের জন্য আমার মুখের ছবি নিরাপদে ও ব্যক্তিগতভাবে সংরক্ষণে আমি সম্মত। শুধু আমি এগুলো দেখতে পারব: স্টাফ বা ডাক্তার নয়, এবং এগুলো কখনো বিশ্লেষণ বা শেয়ার করা হয় না। আমি যেকোনো সময় মুছতে পারব। এই সম্মতি তুলে নিলে, নতুন চ্যালেঞ্জ শুরু করলে বা আমার ডেটা মুছলে ছবিগুলো মুছে যাবে, আর চ্যালেঞ্জ শেষ হওয়ার ৯০ দিন পরে এগুলো মুছে ফেলা হয়। | |
+| 1111 |  | Too many photos in an hour. Try again later. | এক ঘণ্টায় অনেক বেশি ছবি। পরে আবার চেষ্টা করুন। | |
+| 1112 |  | Tick the box to confirm: starting again deletes this challenge's ticks, check-ins and photos. | নিশ্চিত করতে বাক্সে টিক দিন: আবার শুরু করলে এই চ্যালেঞ্জের টিক, চেক-ইন ও ছবি মুছে যাবে। | |
+| 1113 |  | Please see a doctor before starting a new routine challenge. | নতুন রুটিন চ্যালেঞ্জ শুরুর আগে অনুগ্রহ করে একজন ডাক্তার দেখান। | |
+| 1114 |  | Your 28-Day Glow Challenge has started. Follow your routine and tick today. | আপনার ২৮ দিনের গ্লো চ্যালেঞ্জ শুরু হয়েছে। রুটিন মেনে চলুন এবং আজ টিক দিন। | |
 
 ## Skin result text: engine sentences and database content (I18N-2)
 

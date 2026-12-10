@@ -90,7 +90,12 @@ class ChallengeView(APIView):
     def post(self, request):
         action, item = request.data.get("action"), challenge_services.get(request.user)
         if action == "start":
-            item = challenge_services.start(request.user)
+            if item is not None and request.data.get("confirm") is not True:
+                return Response({"error": "confirm_restart"}, status=400)     # healthcare review 6
+            try:
+                item = challenge_services.start(request.user)
+            except challenge_services.StartRefused:
+                return Response({"error": "see_doctor"}, status=400)           # healthcare review 3
         elif item is None or action not in ("done", "checkin", "photo_consent"):
             return Response({"error": "no_challenge" if item is None else "action"}, status=400)
         elif action == "done":
@@ -98,11 +103,13 @@ class ChallengeView(APIView):
                 return Response({"error": "over"}, status=400)
         elif action == "checkin":
             checkpoint = request.data.get("checkpoint")
-            error = challenge_services.check_in(item, checkpoint if isinstance(checkpoint, int) else 0, str(request.data.get("change", "")))
+            error = challenge_services.check_in(item, checkpoint if type(checkpoint) is int else 0, str(request.data.get("change", "")))
             if error:
                 return Response({"error": error}, status=400)
+        elif isinstance(request.data.get("agree"), bool):
+            challenge_services.set_photo_consent(item, request.data.get("agree"))
         else:
-            challenge_services.set_photo_consent(item, request.data.get("agree") is True)
+            return Response({"error": "agree"}, status=400)
         return Response(_challenge_payload(item))
 
 
@@ -116,6 +123,8 @@ class ChallengePhotosView(APIView):
         "kind": serializers.ChoiceField(["before", "after"]), "photo": serializers.ImageField()})},
         responses={201: OpenApiTypes.OBJECT, 400: OpenApiTypes.OBJECT})
     def post(self, request):
+        if challenge_services.too_large(request):
+            return Response({"error": "photo_size"}, status=413)
         item = challenge_services.get(request.user)
         if item is None:
             return Response({"error": "no_challenge"}, status=400)
@@ -126,10 +135,18 @@ class ChallengePhotosView(APIView):
         return Response(_challenge_payload(item), status=201)
 
 
+class JPEGRenderer(PNGRenderer):
+    """Django review H1: image clients (Accept: image/jpeg or image/*) pass content negotiation."""
+
+    media_type = "image/jpeg"
+    format = "jpg"
+
+
 class ChallengePhotoView(APIView):
     """GET the user's own photo (JPEG); DELETE it."""
 
     permission_classes = [IsAuthenticated]
+    renderer_classes = [JSONRenderer, JPEGRenderer]
 
     @extend_schema(responses={(200, "image/jpeg"): OpenApiTypes.BINARY, 404: None})
     def get(self, request, pk):

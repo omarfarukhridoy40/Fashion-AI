@@ -6,6 +6,7 @@ LENGTH = 28
 CHECKPOINTS = (7, 14, 28)
 CHANGES = ("better", "same", "worse")
 GRACE_DAYS = 7          # a check-in stays open a week after its day (PROVISIONAL)
+PHOTO_KEEP_DAYS = 90    # GR-2 healthcare review 7: photos are deleted 90 days after day 28 (PROVISIONAL, owner/clinician)
 
 
 def day_number(started_on, today):
@@ -36,9 +37,18 @@ def not_improving(checkins):
     return checkins.get(28) in ("same", "worse")
 
 
+def worsening(checkins):
+    """Healthcare review 1: any check-in reported 'worse': stop-and-see-a-doctor advice, from day 7 on."""
+    return "worse" in checkins.values()
+
+
+def photos_expired(started_on, today):
+    return day_number(started_on, today) > LENGTH + PHOTO_KEEP_DAYS
+
+
 def state(started_on, today, done_days, checkins):
     day = day_number(started_on, today)
     return {"day": min(day, LENGTH), "over": day > LENGTH, "done_today": today in set(done_days),
             "days_done": len([d for d in done_days if started_on <= d]), "streak": streak(done_days, today),
             "due_checkpoint": None if day < 1 else due_checkpoint(day, set(checkins)),
-            "checkins": dict(checkins), "not_improving": not_improving(checkins)}
+            "checkins": dict(checkins), "not_improving": not_improving(checkins), "worsening": worsening(checkins)}
