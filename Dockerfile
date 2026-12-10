@@ -12,7 +12,7 @@ EXPOSE 8000
 ARG DEV=False
 RUN python -m venv /py && \
     /py/bin/pip install --upgrade pip && \
-    apk add --update --no-cache postgresql-client gettext && \
+    apk add --update --no-cache postgresql-client gettext fribidi && \
     apk add --update --no-cache --virtual .tmp-build-deps \
         build-base postgresql-dev musl-dev && \
     /py/bin/pip install -r /tmp/requirements.txt && \

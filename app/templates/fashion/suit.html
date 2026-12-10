@@ -123,7 +123,8 @@
       </form>
     </div>
 
-    <p class="fashion-actions"><a href="{% url 'fashion_home' %}" class="btn btn-secondary">{% translate "Back to Fashion" %}</a></p>
+    <p class="fashion-actions"><a href="{% url 'fashion_home' %}" class="btn btn-secondary">{% translate "Back to Fashion" %}</a>
+      {% if user.is_authenticated %}<a href="{% url 'share' %}?kind=suit" class="btn btn-secondary">{% translate "Share my suit" %}</a>{% endif %}</p>
   </div>
 </section>
 <script src="{% static 'fashion/suit.js' %}" defer></script>

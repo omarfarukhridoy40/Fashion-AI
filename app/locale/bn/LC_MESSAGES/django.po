@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 03:28+0000\n"
+"POT-Creation-Date: 2026-12-10 03:42+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -971,6 +971,103 @@ msgstr "আপনার স্টাইল প্রোফাইল আর স�
 
 msgid "There was no fashion data to delete."
 msgstr "মুছে ফেলার মতো কোনো ফ্যাশন তথ্য ছিল না।"
+
+msgid "My skin type"
+msgstr "আমার ত্বকের ধরন"
+
+msgid "My suit design"
+msgstr "আমার স্যুটের ডিজাইন"
+
+msgid "My season capsule"
+msgstr "আমার ঋতুর ক্যাপসুল"
+
+msgid "Skin type"
+msgstr "ত্বকের ধরন"
+
+msgid "Main concerns"
+msgstr "প্রধান সমস্যা"
+
+msgid "My goals"
+msgstr "আমার লক্ষ্য"
+
+msgid "Colour"
+msgstr "রং"
+
+msgid "Fabric"
+msgstr "কাপড়"
+
+msgid "Occasion"
+msgstr "অনুষ্ঠান"
+
+msgid "Season"
+msgstr "মৌসুম"
+
+msgid "Capsule pieces"
+msgstr "ক্যাপসুলের পোশাক"
+
+#, python-format
+msgid "Made with Fashion AI · %(link)s"
+msgstr "Fashion AI দিয়ে তৈরি · %(link)s"
+
+msgid "Share a card"
+msgstr "একটি কার্ড শেয়ার করুন"
+
+msgid "✦ Share"
+msgstr "✦ শেয়ার"
+
+msgid "Make a card, <em>share your style</em>"
+msgstr "কার্ড বানান, <em>আপনার স্টাইল শেয়ার করুন</em>"
+
+msgid ""
+"A picture card for social media. It shows only what you tick below: never "
+"health answers, pregnancy, doctor visits or measurements."
+msgstr ""
+"সোশ্যাল মিডিয়ার জন্য একটি ছবির কার্ড। নিচে আপনি যা টিক দেবেন শুধু তা-ই "
+"দেখাবে: কখনো স্বাস্থ্যের উত্তর, গর্ভাবস্থা, ডাক্তার দেখানো বা মাপ নয়।"
+
+msgid "Card"
+msgstr "কার্ড"
+
+msgid "Show on the card"
+msgstr "কার্ডে দেখান"
+
+msgid "Size"
+msgstr "আকার"
+
+msgid "Wide (1200 × 630)"
+msgstr "চওড়া (১২০০ × ৬৩০)"
+
+msgid "Square (1080 × 1080)"
+msgstr "বর্গাকার (১০৮০ × ১০৮০)"
+
+msgid "Language"
+msgstr "ভাষা"
+
+msgid "Update the preview"
+msgstr "প্রিভিউ আপডেট করুন"
+
+msgid "Preview of your share card"
+msgstr "আপনার শেয়ার কার্ডের প্রিভিউ"
+
+msgid "Download the card"
+msgstr "কার্ড ডাউনলোড করুন"
+
+msgid ""
+"Nothing to share yet. Save a skin result, a style profile or a suit design "
+"first."
+msgstr ""
+"এখনো শেয়ার করার কিছু নেই। আগে একটি ত্বকের ফলাফল, স্টাইল প্রোফাইল বা স্যুট "
+"ডিজাইন সংরক্ষণ করুন।"
+
+msgid "Your invite link"
+msgstr "আপনার আমন্ত্রণ লিংক"
+
+msgid ""
+"Every card carries this link. We only count visits; we never see who "
+"visited."
+msgstr ""
+"প্রতিটি কার্ডে এই লিংক থাকে। আমরা শুধু ভিজিট গুনি; কে ভিজিট করেছে তা কখনো "
+"দেখি না।"
 
 msgid "The photo is too dark. Face a window or a bright light and try again."
 msgstr ""
@@ -3846,9 +3943,6 @@ msgstr ""
 "আপনার কী কী আছে জানান। এই মৌসুমে এর পরে কোনটা কেনা সবচেয়ে কাজের, তা আমরা "
 "বলব: আপনার বাজেটে ন্যায্য দামের সীমা আর প্রতিবার পরার খরচসহ।"
 
-msgid "Season"
-msgstr "মৌসুম"
-
 msgid "now"
 msgstr "এখন"
 
@@ -3898,6 +3992,9 @@ msgstr "সেভ করে তালিকা হালনাগাদ কর�
 
 msgid "My style profile"
 msgstr "আমার স্টাইল প্রোফাইল"
+
+msgid "Share my capsule"
+msgstr "আমার ক্যাপসুল শেয়ার করুন"
 
 msgid "Back to Fashion"
 msgstr "ফ্যাশনে ফিরে যান"
@@ -4126,6 +4223,9 @@ msgstr ""
 
 msgid "Save and see the tailor sheet"
 msgstr "সেভ করে দর্জির শিট দেখুন"
+
+msgid "Share my suit"
+msgstr "আমার স্যুট শেয়ার করুন"
 
 msgid "Print"
 msgstr "প্রিন্ট"
@@ -4596,6 +4696,9 @@ msgstr ""
 
 msgid "Open Trend Picks"
 msgstr "ট্রেন্ড পিকস খুলুন"
+
+msgid "Share my skin type"
+msgstr "আমার ত্বকের ধরন শেয়ার করুন"
 
 msgid "Paused: check with your doctor"
 msgstr "স্থগিত: আপনার ডাক্তারের সাথে কথা বলুন"

@@ -1043,6 +1043,36 @@ inside sentences. Missing or empty Bangla always falls back to English.
 | 1026 |  | You are pregnant or breastfeeding: ask your doctor about the ingredients we could not check. | আপনি গর্ভবতী বা বুকের দুধ খাওয়াচ্ছেন: যে উপাদানগুলো আমরা যাচাই করতে পারিনি সেগুলো নিয়ে আপনার ডাক্তারকে জিজ্ঞেস করুন। | |
 | 1027 |  | It contains a UV filter. Check the pack for SPF 30 or more and PA+++. | এতে ইউভি ফিল্টার আছে। প্যাকেটে SPF ৩০ বা বেশি এবং PA+++ আছে কিনা দেখে নিন। | |
 | 1028 |  | Based on the ingredients we recognised and your own answers. Not medical advice. | আমাদের চেনা উপাদান ও আপনার নিজের উত্তরের ভিত্তিতে। এটি চিকিৎসা পরামর্শ নয়। | |
+| 1029 |  | My skin type | আমার ত্বকের ধরন | |
+| 1030 |  | My suit design | আমার স্যুটের ডিজাইন | |
+| 1031 |  | My season capsule | আমার ঋতুর ক্যাপসুল | |
+| 1032 |  | Skin type | ত্বকের ধরন | |
+| 1033 |  | Main concerns | প্রধান সমস্যা | |
+| 1034 |  | My goals | আমার লক্ষ্য | |
+| 1035 |  | Colour | রং | |
+| 1036 |  | Fabric | কাপড় | |
+| 1037 |  | Occasion | অনুষ্ঠান | |
+| 1038 |  | Capsule pieces | ক্যাপসুলের পোশাক | |
+| 1039 |  | Made with Fashion AI · %(link)s | Fashion AI দিয়ে তৈরি · %(link)s | |
+| 1040 |  | Share a card | একটি কার্ড শেয়ার করুন | |
+| 1041 |  | ✦ Share | ✦ শেয়ার | |
+| 1042 |  | Make a card, <em>share your style</em> | কার্ড বানান, <em>আপনার স্টাইল শেয়ার করুন</em> | |
+| 1043 |  | A picture card for social media. It shows only what you tick below: never health answers, pregnancy, doctor visits or measurements. | সোশ্যাল মিডিয়ার জন্য একটি ছবির কার্ড। নিচে আপনি যা টিক দেবেন শুধু তা-ই দেখাবে: কখনো স্বাস্থ্যের উত্তর, গর্ভাবস্থা, ডাক্তার দেখানো বা মাপ নয়। | |
+| 1044 |  | Card | কার্ড | |
+| 1045 |  | Show on the card | কার্ডে দেখান | |
+| 1046 |  | Size | আকার | |
+| 1047 |  | Wide (1200 × 630) | চওড়া (১২০০ × ৬৩০) | |
+| 1048 |  | Square (1080 × 1080) | বর্গাকার (১০৮০ × ১০৮০) | |
+| 1049 |  | Language | ভাষা | |
+| 1050 |  | Update the preview | প্রিভিউ আপডেট করুন | |
+| 1051 |  | Preview of your share card | আপনার শেয়ার কার্ডের প্রিভিউ | |
+| 1052 |  | Download the card | কার্ড ডাউনলোড করুন | |
+| 1053 |  | Nothing to share yet. Save a skin result, a style profile or a suit design first. | এখনো শেয়ার করার কিছু নেই। আগে একটি ত্বকের ফলাফল, স্টাইল প্রোফাইল বা স্যুট ডিজাইন সংরক্ষণ করুন। | |
+| 1054 |  | Your invite link | আপনার আমন্ত্রণ লিংক | |
+| 1055 |  | Every card carries this link. We only count visits; we never see who visited. | প্রতিটি কার্ডে এই লিংক থাকে। আমরা শুধু ভিজিট গুনি; কে ভিজিট করেছে তা কখনো দেখি না। | |
+| 1056 |  | Share my capsule | আমার ক্যাপসুল শেয়ার করুন | |
+| 1057 |  | Share my suit | আমার স্যুট শেয়ার করুন | |
+| 1058 |  | Share my skin type | আমার ত্বকের ধরন শেয়ার করুন | |
 
 ## Skin result text: engine sentences and database content (I18N-2)
 

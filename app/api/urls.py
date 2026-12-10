@@ -2,7 +2,7 @@ from django.conf import settings
 from django.urls import path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
-from . import doctor_views, fashion_views, views
+from . import doctor_views, fashion_views, growth_views, views
 
 urlpatterns = [
     path("auth/token/", views.TokenView.as_view(), name="api_token"),
@@ -14,6 +14,8 @@ urlpatterns = [
     path("me/profile/goals/", views.ProfileGoalsView.as_view(), name="api_me_profile_goals"),
     path("trends/", views.TrendPicksView.as_view(), name="api_trends"),
     path("trends/check/", views.TrendCheckView.as_view(), name="api_trend_check"),
+    path("share/", growth_views.ShareOptionsView.as_view(), name="api_share"),
+    path("share/card/", growth_views.ShareCardView.as_view(), name="api_share_card"),
     # CAM-1: aggregate questionnaire drop-off counts (no personal data).
     path("metrics/quiz-step/", views.QuizStepView.as_view(), name="api_quiz_step"),
     # FA-1: the Fashion pillar.
