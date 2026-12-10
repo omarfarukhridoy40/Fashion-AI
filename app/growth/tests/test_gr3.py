@@ -3,6 +3,7 @@
 import json
 import re
 
+from django.conf import settings
 from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 
@@ -91,3 +92,27 @@ class OccasionApiTest(TestCase):
         detail = self.client.get("/api/v1/occasions/winter-capsule/", {"lang": "bn"}).json()
         self.assertEqual(detail["lang"], "bn")
         self.assertEqual(len(detail["tools"]), 3)
+
+
+class ReviewFollowUpTest(TestCase):
+    """GR-3 review follow-up (H1, M2, M4, L2)."""
+
+    def test_the_page_is_not_publicly_cached(self):
+        from doctor.tests.helpers import make_user
+        user = make_user(651)
+        self.client.force_login(user)
+        response = self.client.get(occasion_url("eid-look", "en"))
+        self.assertNotIn("public", response.get("Cache-Control", ""))
+        self.assertContains(response, f'href="{settings.SITE_URL}{occasion_url("eid-look", "bn")}" lang="bn"')   # switch: the other URL
+
+    def test_json_ld_cannot_close_the_script(self):
+        from growth.seo import _ld_json
+        text = str(_ld_json({"x": "</script><b>&"}))
+        self.assertNotIn("</script>", text)
+        self.assertEqual(json.loads(text)["x"], "</script><b>&")
+
+    def test_sitemap_is_well_formed_xml(self):
+        from xml.etree import ElementTree
+        root = ElementTree.fromstring(self.client.get("/sitemap.xml").content)
+        self.assertEqual(len(root), 4 + 2 * len(OCCASIONS))
+        self.assertEqual(self.client.get("/bn/occasions/nope/").status_code, 404)

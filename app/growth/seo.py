@@ -1,6 +1,7 @@
 """GR-3: occasion landing pages, sitemap.xml and robots.txt."""
 
 import json
+from xml.sax.saxutils import escape, quoteattr
 
 from django.conf import settings
 from django.http import Http404, HttpResponse
@@ -36,9 +37,11 @@ def page_payload(slug, lang):
 
 
 @require_GET
-@cache_control(public=True, max_age=3600)
 def occasion(request, slug, lang="en"):
-    """The page in the URL's language, whatever the language cookie says (one URL per language, for hreflang)."""
+    """
+    The page in the URL's language, whatever the language cookie says (one URL per language, for hreflang).
+    Review H1: not publicly cacheable, because the nav shows the signed-in user's name.
+    """
     if slug not in OCCASIONS:
         raise Http404
     payload = page_payload(slug, lang)
@@ -57,11 +60,12 @@ def occasion(request, slug, lang="en"):
 @cache_control(public=True, max_age=3600)
 def sitemap(request):
     pages = [reverse(name) for name in ("home", "skin_form", "fashion_home", "doctor_list")]
-    rows = [f"<url><loc>{settings.SITE_URL}{path}</loc></url>" for path in pages]
+    site = settings.SITE_URL                    # review M2: everything is XML-escaped (SITE_URL comes from the environment)
+    rows = [f"<url><loc>{escape(site + path)}</loc></url>" for path in pages]
     for slug in OCCASIONS:
-        links = "".join(f'<xhtml:link rel="alternate" hreflang="{code}" href="{settings.SITE_URL}{occasion_url(slug, code)}"/>' for code in LANGS)
-        links += f'<xhtml:link rel="alternate" hreflang="x-default" href="{settings.SITE_URL}{occasion_url(slug, "en")}"/>'
-        rows += [f"<url><loc>{settings.SITE_URL}{occasion_url(slug, code)}</loc>{links}</url>" for code in LANGS]
+        links = "".join(f'<xhtml:link rel="alternate" hreflang="{code}" href={quoteattr(site + occasion_url(slug, code))}/>' for code in LANGS)
+        links += f'<xhtml:link rel="alternate" hreflang="x-default" href={quoteattr(site + occasion_url(slug, "en"))}/>'
+        rows += [f"<url><loc>{escape(site + occasion_url(slug, code))}</loc>{links}</url>" for code in LANGS]
     body = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
             'xmlns:xhtml="http://www.w3.org/1999/xhtml">' + "".join(rows) + "</urlset>\n")
     return HttpResponse(body, content_type="application/xml; charset=utf-8")

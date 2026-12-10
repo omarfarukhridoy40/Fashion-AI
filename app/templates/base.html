@@ -34,7 +34,7 @@
       </ul>
 
       <div class="nav-actions">
-        {% include 'partials/language_switch.html' %}
+        {% block lang_switch %}{% include 'partials/language_switch.html' %}{% endblock %}
         {% if user.is_authenticated %}
           <span style="font-size:0.85rem; color:var(--muted); font-weight:400;">{% blocktranslate with name=user.first_name %}Hi, {{ name }}{% endblocktranslate %}</span>
           <a href="{% url 'logout' %}" class="btn btn-ghost">{% translate "Logout" %}</a>
