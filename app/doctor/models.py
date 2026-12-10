@@ -210,3 +210,21 @@ class RoutineChange(models.Model):
 
     def __str__(self):
         return f"{self.action} {self.part} {self.step_type} for patient {self.patient_id}"
+
+
+class UsedTxid(models.Model):
+    """
+    Sprint 5 security review H1: a payment ledger that survives delete-my-data. When a booking with a
+    bKash TxID is deleted, its hash, fee and payment state stay here (no link to the patient), so the
+    same TxID can't pay for another booking and the owner keeps the refund trail.
+    """
+
+    txid_hash = models.CharField(max_length=64, unique=True)
+    fee_bdt = models.PositiveIntegerField()
+    status = models.CharField(max_length=20)
+    submitted_at = models.DateTimeField(null=True, blank=True)
+    confirmed_at = models.DateTimeField(null=True, blank=True)
+    recorded_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Used TxID ({self.status}, BDT {self.fee_bdt})"

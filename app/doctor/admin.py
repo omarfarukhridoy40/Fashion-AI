@@ -63,6 +63,9 @@ class BookingAdmin(admin.ModelAdmin):
         DR-3 review H1: an intermediate page shows each booking's TxID and fee; the owner confirms
         exactly those TxIDs, and a booking whose TxID changed meanwhile is skipped.
         """
+        if not request.user.is_superuser:      # security review L3: only the owner confirms money
+            self.message_user(request, "Only the owner (a superuser) can confirm payments.", messages.ERROR)
+            return None
         bookings = list(queryset.select_related("doctor", "slot"))
         if request.POST.get("post") != "yes":
             return TemplateResponse(request, "admin/doctor/booking/confirm_payments.html", {

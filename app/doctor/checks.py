@@ -22,6 +22,14 @@ def payment_setup(app_configs, **kwargs):
     return problems
 
 
+@register(deploy=True)
+def site_url_is_https(app_configs, **kwargs):
+    """Security review M5: email links must point at the live https site."""
+    if not settings.DEBUG and not getattr(settings, "SITE_URL", "").startswith("https://"):
+        return [Warning("SITE_URL is not an https address: booking emails would carry broken or insecure links.", id="doctor.W004")]
+    return []
+
+
 def photos_enabled():
     """
     PROVISIONAL: photos need object storage outside development, because Render's

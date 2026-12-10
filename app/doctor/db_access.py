@@ -52,7 +52,7 @@ def consented_skin_profile(user):
 
 
 def _bookings():
-    return Booking.objects.select_related("doctor", "slot", "patient", "consultation").prefetch_related("photos")
+    return Booking.objects.select_related("doctor__user", "slot", "patient", "consultation").prefetch_related("photos")
 
 
 def patient_bookings(user):

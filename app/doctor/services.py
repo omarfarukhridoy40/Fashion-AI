@@ -262,9 +262,24 @@ def reschedule_booking(booking, slot_id):
     return []
 
 
-def doctor_sees_details(booking):
-    """PROVISIONAL: the doctor sees what the patient attached once the booking is confirmed (paid and checked)."""
-    return booking.status in (rules.CONFIRMED, rules.COMPLETED)
+def doctor_sees_details(booking, now=None):
+    """
+    PROVISIONAL: the doctor sees what the patient attached once the booking is confirmed (paid and checked).
+    Security review H2: only while the doctor is verified and their account active, and until 90 days after the consultation.
+    """
+    now = now or timezone.now()
+    ends = booking.slot.starts_at + timedelta(minutes=booking.slot.minutes)
+    return (booking.status in (rules.CONFIRMED, rules.COMPLETED) and booking.doctor.verified and booking.doctor.user.is_active
+            and now <= ends + rules.DOCTOR_ACCESS_AFTER)
+
+
+def _host(url):
+    from urllib.parse import urlsplit
+
+    try:
+        return urlsplit(url).hostname or ""
+    except ValueError:
+        return ""
 
 
 def booking_card(booking, for_doctor=False):
@@ -289,11 +304,12 @@ def booking_card(booking, for_doctor=False):
         "photos": [{"id": p.pk, "url": reverse("booking_photo", args=[booking.pk, p.pk])} for p in booking.photos.all()] if show else [],
         # DR-4: the call link once confirmed; the doctor's notes once written.
         "video_link": booking.video_link if booking.status in (rules.CONFIRMED, rules.COMPLETED) else "",
+        "video_host": _host(booking.video_link) if booking.status in (rules.CONFIRMED, rules.COMPLETED) else "",     # review M3
         "consultation": consultation_card(booking) if show else None,
         "can_write_notes": for_doctor and rules.can_write_notes(booking.status, booking.slot.starts_at, now, booking.slot.minutes),
     }
     if for_doctor:
-        card["patient"] = {"first_name": booking.patient.first_name}
+        card["patient"] = {"first_name": booking.patient.first_name if show else ""}     # security review L1
     else:
         card["payment"] = payment_card(booking)
     return card
@@ -338,7 +354,9 @@ def email_context(booking):
 def payment_error_text(code):
     return {
         "txid": _("Enter the 10-character transaction ID (TrxID) from your bKash message."),
-        "txid_used": _("That transaction ID is already used for another booking. Please check it."),
+        # Security review L2: a used TxID reads like an unknown one (no oracle for other people's payments).
+        "txid_used": _("We can't accept that transaction ID. Please check it in your bKash message."),
+        "txid_unknown": _("We can't accept that transaction ID. Please check it in your bKash message."),
         "attempts": _("Too many tries. Please reply to your booking email and our team will help."),
         "not_allowed": _("This booking can't be changed now."),
     }[code]
@@ -360,6 +378,9 @@ def submit_payment(booking, txid):
                 return ["not_allowed"]
             if booking.payment_attempts >= rules.MAX_TXID_ATTEMPTS:
                 return ["attempts"]
+            from .models import UsedTxid
+            if UsedTxid.objects.filter(txid_hash=rules.txid_hash(txid)).exists():     # security review H1
+                return ["txid_used"]
             booking.bkash_txid, booking.status, booking.payment_submitted_at = txid, rules.PAID, timezone.now()
             booking.payment_attempts += 1
             booking.save(update_fields=["bkash_txid", "status", "payment_submitted_at", "payment_attempts", "updated_at"])
@@ -608,7 +629,8 @@ def apply_doctor_changes(result, user):
 def can_edit_routine(booking, now=None):
     now = now or timezone.now()
     ends = booking.slot.starts_at + timedelta(minutes=booking.slot.minutes)
-    return booking.status in (rules.CONFIRMED, rules.COMPLETED) and booking.share_result and now <= ends + rules.ROUTINE_EDIT_AFTER
+    return (booking.status in (rules.CONFIRMED, rules.COMPLETED) and booking.share_result and now <= ends + rules.ROUTINE_EDIT_AFTER
+            and doctor_sees_details(booking, now))
 
 
 def _patient_result(patient):

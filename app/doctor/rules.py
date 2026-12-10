@@ -290,3 +290,14 @@ def routine_change_errors(part, step_type, action, instruction, note, existing_t
     if action == "revert" and key not in overridden:
         return ["nothing_to_revert"]
     return []
+
+
+# ── Sprint 5 security review ─────────────────────────────────────────────
+DOCTOR_ACCESS_AFTER = timedelta(days=90)   # PROVISIONAL (H2): the doctor sees the patient's attachments until 90 days after
+
+
+def txid_hash(txid):
+    """H1: the ledger keeps a hash, so a deleted patient's TxID still can't be reused but isn't stored readable."""
+    import hashlib
+
+    return hashlib.sha256(normalise_txid(txid).encode()).hexdigest()

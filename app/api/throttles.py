@@ -35,3 +35,24 @@ class LoginEmailThrottle(SimpleRateThrottle):
             return None
         digest = hashlib.sha256(email.strip().lower().encode("utf-8")).hexdigest()
         return self.cache_format % {"scope": self.scope, "ident": digest}
+
+
+class WriteScopedThrottle(SimpleRateThrottle):
+    """Sprint 5 security review M1: a per-user limit on one view's POSTs (GETs pass); the view sets `throttle_scope`."""
+
+    def allow_request(self, request, view):
+        if request.method in ("GET", "HEAD", "OPTIONS"):
+            return True
+        self.scope = getattr(view, "throttle_scope", None)
+        if not self.scope:
+            return True
+        self.rate = self.get_rate()
+        self.num_requests, self.duration = self.parse_rate(self.rate)
+        return super().allow_request(request, view)
+
+    def get_cache_key(self, request, view):
+        ident = request.user.pk if request.user and request.user.is_authenticated else self.get_ident(request)
+        return self.cache_format % {"scope": self.scope, "ident": ident}
+
+    def __init__(self):     # the rate is read per request from the view's scope
+        pass

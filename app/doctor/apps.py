@@ -34,3 +34,17 @@ class DoctorConfig(AppConfig):
             transaction.on_commit(delete_file)
 
         post_delete.connect(remove_file, sender=BookingPhoto, dispatch_uid="dr2-photo-file")
+
+        from django.db.models.signals import pre_delete
+
+        from . import rules
+        from .models import Booking, UsedTxid
+
+        def keep_payment_record(sender, instance, **kwargs):
+            # Security review H1: however a booking is deleted (delete-my-data, account CASCADE), its TxID stays used.
+            if instance.bkash_txid:
+                UsedTxid.objects.get_or_create(txid_hash=rules.txid_hash(instance.bkash_txid), defaults={
+                    "fee_bdt": instance.fee_bdt, "status": instance.status, "submitted_at": instance.payment_submitted_at,
+                    "confirmed_at": instance.payment_confirmed_at})
+
+        pre_delete.connect(keep_payment_record, sender=Booking, dispatch_uid="s5-security-txid-ledger")

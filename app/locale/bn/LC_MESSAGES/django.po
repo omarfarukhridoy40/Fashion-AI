@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 01:38+0000\n"
+"POT-Creation-Date: 2026-12-10 01:54+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -247,9 +247,10 @@ msgid "Enter the 10-character transaction ID (TrxID) from your bKash message."
 msgstr "বিকাশের মেসেজে থাকা ১০ অক্ষরের ট্রানজ্যাকশন আইডি (TrxID) লিখুন।"
 
 msgid ""
-"That transaction ID is already used for another booking. Please check it."
+"We can't accept that transaction ID. Please check it in your bKash message."
 msgstr ""
-"এই ট্রানজ্যাকশন আইডি আরেকটি বুকিংয়ে ব্যবহার হয়েছে। দয়া করে মিলিয়ে দেখুন।"
+"এই ট্রানজেকশন আইডি গ্রহণ করা যাচ্ছে না। আপনার বিকাশ মেসেজে আইডিটি মিলিয়ে "
+"দেখুন।"
 
 msgid ""
 "Too many tries. Please reply to your booking email and our team will help."
@@ -3182,6 +3183,10 @@ msgstr "বুক করা সময়ে লিংকটি খুলুন�
 
 msgid "Join the video call"
 msgstr "ভিডিও কলে যোগ দিন"
+
+#, python-format
+msgid "The link opens %(host)s."
+msgstr "লিংকটি %(host)s খুলবে।"
 
 msgid "Your doctor's notes"
 msgstr "আপনার ডাক্তারের নোট"

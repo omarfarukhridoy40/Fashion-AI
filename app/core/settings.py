@@ -175,6 +175,10 @@ WSGI_APPLICATION = 'core.wsgi.application'
 # far larger (Django's default is 2.5 MB). Field count stays bounded too.
 DATA_UPLOAD_MAX_MEMORY_SIZE = 65536
 DATA_UPLOAD_MAX_NUMBER_FIELDS = 200
+# Sprint 5 security review M2: booking photo requests (3 x 5 MB plus the form) are refused above this
+# before Django parses them; the proxy should cap the body too.
+DATA_UPLOAD_MAX_NUMBER_FILES = 10
+MAX_BOOKING_UPLOAD_BYTES = 16 * 1024 * 1024
 
 DATABASES = {
     'default': {
@@ -223,6 +227,11 @@ REST_FRAMEWORK = {
         # S-12: PROVISIONAL 60/hour, not 20: mobile carriers in Bangladesh put many users behind one address (CGNAT).
         'anon_web_save': '60/hour',
         'login_email': '5/15m',
+        # Sprint 5 security review M1: writes only (reads are not limited by these).
+        'booking': '20/day',
+        'payment': '10/hour',
+        'photo': '10/hour',
+        'doctor_write': '60/hour',
     },
     # Throttles key on the client address. Behind Render's proxy the address is
     # the right-most X-Forwarded-For entry; without this, a client could send a

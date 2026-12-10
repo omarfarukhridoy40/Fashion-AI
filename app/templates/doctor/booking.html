@@ -22,6 +22,7 @@
       <div class="card-title">{% translate "Video call" %}</div>
       <p class="card-desc">{% translate "Open the link at the booked time. The doctor joins first and lets you in." %}</p>
       <a class="btn btn-primary" href="{{ booking.video_link }}" target="_blank" rel="noopener noreferrer">{% translate "Join the video call" %}</a>
+      {% if booking.video_host %}<p class="card-desc" data-testid="video-host">{% blocktranslate with host=booking.video_host %}The link opens {{ host }}.{% endblocktranslate %}</p>{% endif %}
     </div>
     {% endif %}
     {% if booking.consultation %}

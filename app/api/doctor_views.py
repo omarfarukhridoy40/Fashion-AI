@@ -14,6 +14,8 @@ from rest_framework.views import APIView
 
 from doctor import db_access, rules, services
 
+from .throttles import WriteScopedThrottle
+
 
 class DoctorSerializer(serializers.Serializer):
     id = serializers.IntegerField()
@@ -87,6 +89,9 @@ class DoctorMeView(APIView):
 class DoctorSlotCreateView(APIView):
     """Open a slot (doctor only)."""
 
+    throttle_classes = [WriteScopedThrottle]
+    throttle_scope = "doctor_write"
+
     @extend_schema(request=SLOT_REQUEST, responses={201: SLOT(), 400: OpenApiResponse(description="{'errors': {...}}"),
                                                     404: OpenApiResponse(description="You are not a doctor.")})
     def post(self, request):
@@ -150,6 +155,15 @@ def _errors(codes, status_code=status.HTTP_400_BAD_REQUEST):
     return Response({"errors": {"booking": [services.booking_error_text(c) for c in codes], "codes": codes}}, status=status_code)
 
 
+def _too_large(request):
+    from django.conf import settings
+
+    try:
+        return int(request.META.get("CONTENT_LENGTH") or 0) > settings.MAX_BOOKING_UPLOAD_BYTES
+    except ValueError:
+        return True
+
+
 def _own_booking(request, pk):
     booking = db_access.patient_booking(request.user, pk)
     if booking is None:
@@ -166,6 +180,9 @@ BOOK_REQUEST = inline_serializer("BookingRequest", {
 
 class BookingListView(APIView):
     """Your consultation bookings (GET), or book an open slot (POST). Add photos with POST bookings/<id>/photos/."""
+
+    throttle_classes = [WriteScopedThrottle]
+    throttle_scope = "booking"
 
     @extend_schema(operation_id="bookings_list", responses=inline_serializer("BookingList", {"bookings": BookingSerializer(many=True)}))
     def get(self, request):
@@ -230,6 +247,9 @@ class BookingRescheduleView(APIView):
 class BookingPhotosView(APIView):
     """Attach photos (multipart, field `photos`, up to 3 per booking) to one of your active bookings."""
 
+    throttle_classes = [WriteScopedThrottle]
+    throttle_scope = "photo"
+
     from rest_framework.parsers import MultiPartParser
     parser_classes = [MultiPartParser]
 
@@ -238,6 +258,9 @@ class BookingPhotosView(APIView):
     @extend_schema(request={"multipart/form-data": PHOTOS_SCHEMA},
                    responses={200: BookingSerializer, 400: OpenApiResponse(description="{'errors': {...}}")})
     def post(self, request, pk):
+        if _too_large(request):        # security review M2: refused before the body is parsed
+            return Response({"errors": {"booking": [services.booking_error_text("photo_size")], "codes": ["photo_size"]}},
+                            status=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE)
         booking = _own_booking(request, pk)
         errors = services.add_photos(booking, request.FILES.getlist("photos"))
         if errors:
@@ -296,6 +319,9 @@ class DoctorBookingCancelView(APIView):
 class BookingPaymentView(APIView):
     """Enter (or correct, before the owner confirms) the bKash transaction ID for one of your bookings."""
 
+    throttle_classes = [WriteScopedThrottle]
+    throttle_scope = "payment"
+
     @extend_schema(request=inline_serializer("PaymentRequest", {"txid": serializers.CharField(help_text="The 10-character bKash TrxID.")}),
                    responses={200: BookingSerializer, 400: OpenApiResponse(description="{'errors': {...}}")})
     def post(self, request, pk):
@@ -337,6 +363,9 @@ class MyConsultationsView(APIView):
 class DoctorBookingVideoView(APIView):
     """DR-4: the doctor sets their own https call link for one booking (empty: a Jitsi Meet room)."""
 
+    throttle_classes = [WriteScopedThrottle]
+    throttle_scope = "doctor_write"
+
     @extend_schema(request=inline_serializer("VideoLinkRequest", {"video_link": serializers.CharField(allow_blank=True)}),
                    responses={200: BookingSerializer, 400: OpenApiResponse(description="{'errors': {...}}")})
     def post(self, request, pk):
@@ -351,6 +380,9 @@ class DoctorBookingVideoView(APIView):
 
 class DoctorBookingConsultationView(APIView):
     """DR-4: the doctor writes or edits notes and recommendations; the booking is marked completed."""
+
+    throttle_classes = [WriteScopedThrottle]
+    throttle_scope = "doctor_write"
 
     @extend_schema(request=inline_serializer("ConsultationRequest", {
         "notes": serializers.CharField(allow_blank=True, required=False), "recommendations": serializers.CharField(allow_blank=True, required=False),
@@ -412,6 +444,9 @@ def _routine_errors(codes):
 
 class DoctorBookingRoutineView(APIView):
     """DR-6: the patient's routine (engine + doctor changes) for the booking's doctor; POST adds, changes, removes or reverts a step."""
+
+    throttle_classes = [WriteScopedThrottle]
+    throttle_scope = "doctor_write"
 
     def _booking(self, request, pk):
         booking = own_doctor_booking(request, pk)

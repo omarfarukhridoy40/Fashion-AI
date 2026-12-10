@@ -960,6 +960,8 @@ inside sentences. Missing or empty Bangla always falls back to English.
 | 943 |  | Changed by %(name)s | %(name)s বদলেছেন | |
 | 944 |  | Removed by your doctor | আপনার ডাক্তার বাদ দিয়েছেন | |
 | 945 |  | %(part)s: %(type)s (removed by %(name)s) | %(part)s: %(type)s (%(name)s বাদ দিয়েছেন) | |
+| 946 |  | We can't accept that transaction ID. Please check it in your bKash message. | এই ট্রানজেকশন আইডি গ্রহণ করা যাচ্ছে না। আপনার বিকাশ মেসেজে আইডিটি মিলিয়ে দেখুন। | |
+| 947 |  | The link opens %(host)s. | লিংকটি %(host)s খুলবে। | |
 
 ## Skin result text: engine sentences and database content (I18N-2)
 

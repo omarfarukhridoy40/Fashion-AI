@@ -66,9 +66,23 @@ def owner_email(kind, booking):
     transaction.on_commit(go)
 
 
+RATE_LIMITED_KINDS = ("routine_changed", "notes_updated", "video_link")    # security review M1: at most one an hour per booking
+
+
+def booking_email_allowed(kind, booking):
+    from django.core.cache import cache
+
+    if kind not in RATE_LIMITED_KINDS:
+        return True
+    return cache.add(f"doctor-email:{kind}:{booking.pk}", 1, 3600)
+
+
 def booking_email(kind, booking, to="patient"):
     """Queue a booking email for after the current transaction commits."""
     from . import services   # avoid an import cycle
+
+    if to == "patient" and not booking_email_allowed(kind, booking):
+        return
 
     def go():
         recipient = booking.patient.email if to == "patient" else booking.doctor.user.email
