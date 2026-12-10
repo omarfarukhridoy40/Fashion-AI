@@ -1,5 +1,6 @@
 import json
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
@@ -97,7 +98,7 @@ def login_view(request):
             messages.error(request, _("Invalid username or password."))
     else:
         form = UserLoginForm()
-    return render(request, "accounts/login.html", {"form": form})
+    return render(request, "accounts/login.html", {"form": form, "google_login_enabled": settings.GOOGLE_LOGIN_ENABLED})
 
 
 def logout_view(request):
@@ -170,3 +171,14 @@ def dashboard(request):
             "is_doctor":           doctor_for(request.user) is not None,
         },
     )
+
+
+def google_login(request):
+    """GR-4: Google sign-in only when GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are set; otherwise the route does not exist."""
+    from allauth.socialaccount.providers.google.views import oauth2_login
+    from django.conf import settings
+    from django.http import Http404
+
+    if not settings.GOOGLE_LOGIN_ENABLED:
+        raise Http404
+    return oauth2_login(request)

@@ -13,6 +13,10 @@ class UserRegistrationForm(forms.ModelForm):
         model = User
         fields = ["first_name", "last_name", "username", "email", "phone_number"]
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["phone_number"].required = True     # GR-4: optional on the model only for Google accounts
+
     def clean(self):
         cleaned_data = super().clean()
         password = cleaned_data.get("password")

@@ -8,3 +8,4 @@ whitenoise>=6.7,<7
 gunicorn>=23,<24
 redis>=5.0,<6  # ARC-1: only imported when REDIS_URL is set
 sentry-sdk[django]>=2.0,<3  # ARC-2: only started when SENTRY_DSN is set
+django-allauth[socialaccount]>=65.3,<66  # GR-4: Google sign-in, only when GOOGLE_CLIENT_ID/SECRET are set

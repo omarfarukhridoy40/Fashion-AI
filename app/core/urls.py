@@ -23,7 +23,10 @@ from django.urls import include, path
 from django.views.decorators.cache import cache_page
 from django.views.i18n import JavaScriptCatalog
 
+from django.views.generic import RedirectView
+
 from . import views
+from user import views as user_views
 from skin import views as skin_views
 
 
@@ -46,6 +49,12 @@ urlpatterns = [
     # ARC-3: PWA service worker (root scope).
     path("sw.js", views.service_worker, name="service_worker"),
     path("users/", include("user.urls")),
+    # GR-4: allauth serves only the Google flow. Its own email login, signup and logout pages hand over to ours.
+    path("accounts/login/", RedirectView.as_view(pattern_name="login", query_string=True)),
+    path("accounts/signup/", RedirectView.as_view(pattern_name="register", query_string=True)),
+    path("accounts/logout/", RedirectView.as_view(pattern_name="logout")),
+    path("accounts/google/login/", user_views.google_login, name="google_login"),
+    path("accounts/", include("allauth.urls")),
     path("skin/", include("skin.urls")),
     path("go/<int:pk>/", skin_views.product_go, name="product_go"),
     path("", include("growth.urls")),

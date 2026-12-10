@@ -54,6 +54,15 @@
       <button type="submit" class="auth-submit">{% translate "Sign In →" %}</button>
     </form>
 
+    {% if google_login_enabled %}
+    {# GR-4: shown only when GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are set. POST, so the flow starts with a CSRF check. #}
+    <form method="post" action="{% url 'google_login' %}" class="auth-form" data-testid="google-login">
+      {% csrf_token %}
+      <input type="hidden" name="process" value="login">
+      <button type="submit" class="auth-submit">{% translate "Sign in with Google" %}</button>
+    </form>
+    {% endif %}
+
     <div class="auth-divider"><span>{% translate "don't have an account?" %}</span></div>
 
     <div class="auth-footer">
