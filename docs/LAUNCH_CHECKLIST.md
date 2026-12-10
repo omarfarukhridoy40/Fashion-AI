@@ -9,7 +9,10 @@ Last updated: Sprint 6 (10 December 2026).
 - [ ] **Domain** bought and pointed at Render, with HTTPS confirmed.
 - [ ] Set `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS` (https://…) and `SITE_URL` (https://…) to the domain.
 - [ ] Turn on HSTS in two steps: first `DJANGO_HSTS=short` for a day, then `DJANGO_HSTS=full`. Add `DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS=1` only if every subdomain is HTTPS, and `DJANGO_SECURE_HSTS_PRELOAD=1` only before submitting to hstspreload.org.
-- [ ] `DJANGO_NUM_PROXIES=1` on Render, so rate limits see the real client address.
+- [ ] `DJANGO_NUM_PROXIES` equal to the real number of proxies in front of the app (1 on Render). Too low and every user shares one rate-limit bucket; too high and an attacker can forge `X-Forwarded-For` and is never throttled.
+- [ ] A shared cache in production: `REDIS_URL` or the database cache, never locmem with more than one worker (rate limits would be per worker).
+- [ ] A request body limit at the proxy or CDN (about 20 MB). The app also stops file uploads past 16 MB as they stream.
+- [ ] `pip-audit` (or GitHub Dependabot) on `requirements.txt` before launch, especially Pillow, django-allauth and django-storages.
 - [ ] Optional: `REDIS_URL` (Render Key Value) for the shared cache and rate limits. Without it, the database cache is used.
 
 ## 2. Backups
@@ -29,6 +32,7 @@ Last updated: Sprint 6 (10 December 2026).
 - [ ] A Google Cloud OAuth client (web application). Authorised redirect URI: `<SITE_URL>/accounts/google/login/callback/`.
 - [ ] `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` set. Without both, the button is hidden and the routes return 404.
 - [ ] OAuth consent screen published (app name, privacy policy URL, support email).
+- [ ] Decide: verify email addresses at password registration? Today they are not verified, so someone could register another person's address first and block that person's Google sign-in (security review, Sprint 6).
 - [ ] Decide: should a Google sign-in with the email of an existing password account join that account? Today it does not, and the user is asked to sign in with their password (PROVISIONAL).
 
 ## 6. Photos (doctor bookings, Glow Challenge)

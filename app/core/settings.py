@@ -183,6 +183,12 @@ WSGI_APPLICATION = 'core.wsgi.application'
 # Follow-up 4 (security): the questionnaire POST is a few KB; reject anything
 # far larger (Django's default is 2.5 MB). Field count stays bounded too.
 DATA_UPLOAD_MAX_MEMORY_SIZE = 65536
+# Sprint 6 security review M2: stop any request whose files pass 16 MB as they stream (chunked bodies too).
+FILE_UPLOAD_HANDLERS = [
+    'core.uploads.MaxSizeUploadHandler',
+    'django.core.files.uploadhandler.MemoryFileUploadHandler',
+    'django.core.files.uploadhandler.TemporaryFileUploadHandler',
+]
 DATA_UPLOAD_MAX_NUMBER_FIELDS = 200
 # Sprint 5 security review M2: booking photo requests (3 x 5 MB plus the form) are refused above this
 # before Django parses them; the proxy should cap the body too.
