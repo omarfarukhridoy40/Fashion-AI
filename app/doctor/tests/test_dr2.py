@@ -49,7 +49,9 @@ def upload(name="a.jpg", data=None, content_type="image/jpeg"):
     return SimpleUploadedFile(name, data if data is not None else jpeg_with_gps(), content_type=content_type)
 
 
-@override_settings(STORAGES=STORAGES)
+# Photos are on only in development or with object storage (doctor.W001); CI runs with DEBUG off, so the
+# booking tests state the development setup they exercise (local private storage) instead of inheriting it.
+@override_settings(STORAGES=STORAGES, ENVIRONMENT="development")
 class BookingTestCase(TestCase):
     @classmethod
     def tearDownClass(cls):

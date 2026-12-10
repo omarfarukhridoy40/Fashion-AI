@@ -15,7 +15,7 @@ from doctor.tests.helpers import make_slot
 from doctor.tests.test_dr2 import STORAGES, BookingTestCase, upload
 
 
-@override_settings(STORAGES=STORAGES)
+@override_settings(STORAGES=STORAGES, ENVIRONMENT="development")
 class ReviewFollowUpTest(BookingTestCase):
     def test_h1_web_booking_with_photos(self):
         self.client.force_login(self.patient)

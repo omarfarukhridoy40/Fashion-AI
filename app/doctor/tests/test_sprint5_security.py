@@ -7,7 +7,7 @@ from datetime import timedelta
 from django.contrib.auth.models import Permission
 from django.core import mail
 from django.core.cache import cache
-from django.test import override_settings
+from django.test import SimpleTestCase, override_settings
 from django.urls import reverse
 
 from doctor import rules, services
@@ -121,3 +121,19 @@ class SecurityFollowUpTest(BookingTestCase):
         self.assertEqual(self.booking.status, rules.PAID)
         mail.outbox.clear()
         self.assertEqual(timedelta(days=90), rules.DOCTOR_ACCESS_AFTER)
+
+
+class SignalsStayConnectedTest(SimpleTestCase):
+    """CI bug: the doctor receivers were local functions connected weakly, so outside development they were
+    garbage-collected and never ran (no photo file deletes, no TxID ledger)."""
+
+    def test_receivers_survive_garbage_collection(self):
+        import gc
+
+        from django.db.models.signals import post_delete, pre_delete
+
+        from doctor.models import BookingPhoto
+
+        gc.collect()
+        self.assertTrue(pre_delete._live_receivers(Booking)[0])
+        self.assertTrue(post_delete._live_receivers(BookingPhoto)[0])

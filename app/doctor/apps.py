@@ -7,6 +7,7 @@ class DoctorConfig(AppConfig):
     verbose_name = "Doctor booking"
 
     def ready(self):
+        # The receivers are local functions: weak=False keeps them connected (a weak reference was collected outside development).
         from django.db.models.signals import post_delete
 
         from . import checks  # noqa: F401  (registers the deploy check)
@@ -33,7 +34,7 @@ class DoctorConfig(AppConfig):
 
             transaction.on_commit(delete_file)
 
-        post_delete.connect(remove_file, sender=BookingPhoto, dispatch_uid="dr2-photo-file")
+        post_delete.connect(remove_file, sender=BookingPhoto, dispatch_uid="dr2-photo-file", weak=False)
 
         from django.db.models.signals import pre_delete
 
@@ -47,4 +48,4 @@ class DoctorConfig(AppConfig):
                     "fee_bdt": instance.fee_bdt, "status": instance.status, "submitted_at": instance.payment_submitted_at,
                     "confirmed_at": instance.payment_confirmed_at})
 
-        pre_delete.connect(keep_payment_record, sender=Booking, dispatch_uid="s5-security-txid-ledger")
+        pre_delete.connect(keep_payment_record, sender=Booking, dispatch_uid="s5-security-txid-ledger", weak=False)
