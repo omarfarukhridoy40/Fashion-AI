@@ -168,8 +168,17 @@ def video_link_ok(url):
     return parts.scheme == "https" and bool(parts.hostname) and "@" not in parts.netloc and "." in parts.hostname
 
 
-def can_write_notes(status, slot_start, now):
-    return status in (CONFIRMED, COMPLETED) and now >= slot_start - NOTES_FROM
+NOTES_EDIT_WINDOW = timedelta(hours=72)   # PROVISIONAL (DR-4 review M2): notes can be changed up to 72 hours after the end
+
+
+def can_write_notes(status, slot_start, now, minutes=60):
+    """From 15 minutes before the start until 72 hours after the end, on a confirmed or completed booking."""
+    ends = slot_start + timedelta(minutes=minutes)
+    return status in (CONFIRMED, COMPLETED) and slot_start - NOTES_FROM <= now <= ends + NOTES_EDIT_WINDOW
+
+
+def slot_ended(slot_start, minutes, now):
+    return slot_start + timedelta(minutes=minutes) <= now
 
 
 def follow_up_errors(follow_up_on, today):

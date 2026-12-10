@@ -1,0 +1,1 @@
+{% load i18n %}{% autoescape off %}{% blocktranslate %}Updated notes from {{ doctor_name }}{% endblocktranslate %}{% endautoescape %}

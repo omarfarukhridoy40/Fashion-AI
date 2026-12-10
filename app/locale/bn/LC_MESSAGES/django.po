@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 21:23+0000\n"
+"POT-Creation-Date: 2026-12-10 01:17+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3297,6 +3297,18 @@ msgstr ""
 #, python-format
 msgid "Your notes from %(doctor_name)s"
 msgstr "%(doctor_name)s-এর নোট"
+
+#, python-format
+msgid ""
+"%(doctor_name)s has updated the notes and recommendations from your "
+"consultation on %(when)s. You can read them on your booking page."
+msgstr ""
+"%(when)s-এর পরামর্শের নোট ও পরামর্শ %(doctor_name)s হালনাগাদ করেছেন। বুকিং "
+"পেজে পড়তে পারবেন।"
+
+#, python-format
+msgid "Updated notes from %(doctor_name)s"
+msgstr "%(doctor_name)s-এর হালনাগাদ নোট"
 
 #, python-format
 msgid ""

@@ -6,6 +6,7 @@ unverified doctors are never listed and can't be booked.
 """
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator, RegexValidator
 from django.core.files.storage import storages
 from django.db import models
@@ -19,11 +20,17 @@ from django.utils.translation import get_language
 from . import rules
 
 
+def _https_video_link(value):
+    """DR-4 review M5: the doctor's default call link must be https (same check as a pasted link)."""
+    if value and not rules.video_link_ok(value):
+        raise ValidationError("Use an https link with a host, for example https://meet.google.com/abc-defg-hij.")
+
+
 class Doctor(models.Model):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="doctor_profile")
     display_name = models.CharField(max_length=100, help_text="As patients see it, e.g. 'Dr. Ayesha Rahman'.")
     display_name_bn = models.CharField(max_length=100, blank=True)
-    default_video_link = models.URLField(max_length=300, blank=True,
+    default_video_link = models.URLField(max_length=300, blank=True, validators=[_https_video_link],
                                          help_text="DR-4: optional https link (e.g. a Google Meet room). Empty: a Jitsi Meet room per booking.")
     bmdc_number = models.CharField("BMDC registration number", max_length=12, unique=True,
                                    validators=[RegexValidator(rules.BMDC_PATTERN, "Digits only, optionally starting with 'A-'.")])

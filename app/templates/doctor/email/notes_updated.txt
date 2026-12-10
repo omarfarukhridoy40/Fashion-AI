@@ -1,0 +1,4 @@
+{% load i18n %}{% autoescape off %}{% blocktranslate %}{{ doctor_name }} has updated the notes and recommendations from your consultation on {{ when }}. You can read them on your booking page.{% endblocktranslate %}
+
+{{ url }}
+{% endautoescape %}

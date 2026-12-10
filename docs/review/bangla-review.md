@@ -911,6 +911,8 @@ inside sentences. Missing or empty Bangla always falls back to English.
 | 894 |  | The video call link for your consultation with %(doctor_name)s on %(when)s (Bangladesh time) is: | %(when)s-এ (বাংলাদেশ সময়) %(doctor_name)s-এর সাথে আপনার পরামর্শের ভিডিও কলের লিংক: | |
 | 895 |  | It is also on your booking page. | এটি আপনার বুকিং পেজেও আছে। | |
 | 896 |  | Video call link: %(doctor_name)s, %(when)s | ভিডিও কলের লিংক: %(doctor_name)s, %(when)s | |
+| 897 |  | %(doctor_name)s has updated the notes and recommendations from your consultation on %(when)s. You can read them on your booking page. | %(when)s-এর পরামর্শের নোট ও পরামর্শ %(doctor_name)s হালনাগাদ করেছেন। বুকিং পেজে পড়তে পারবেন। | |
+| 898 |  | Updated notes from %(doctor_name)s | %(doctor_name)s-এর হালনাগাদ নোট | |
 
 ## Skin result text: engine sentences and database content (I18N-2)
 

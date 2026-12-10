@@ -86,4 +86,4 @@ def follow_ups_due(today):
     from .models import ConsultationNote
 
     return ConsultationNote.objects.select_related("booking__doctor__user", "booking__patient", "booking__slot").filter(
-        follow_up_on__lte=today, follow_up_sent_at__isnull=True)
+        follow_up_on__lte=today, follow_up_sent_at__isnull=True, booking__status__in=(rules.CONFIRMED, rules.COMPLETED))

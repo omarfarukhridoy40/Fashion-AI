@@ -53,9 +53,10 @@ class ConsultationTest(BookingTestCase):
         return booking
 
     def start_now(self, booking=None):
-        """Move the consultation to 'now' so notes can be written."""
+        """Move the consultation into the just-ended past, so notes can be written and complete the booking
+        (DR-4 review M1: notes written before the end keep it confirmed; see test_dr4_review)."""
         booking = booking or self.booking
-        Booking.objects.filter(pk=booking.pk).update(slot=make_slot(self.doctor, hours=-0.2, minutes=30))
+        Booking.objects.filter(pk=booking.pk).update(slot=make_slot(self.doctor, hours=-1, minutes=30))
         booking.refresh_from_db()
         return booking
 

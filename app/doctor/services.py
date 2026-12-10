@@ -289,7 +289,7 @@ def booking_card(booking, for_doctor=False):
         # DR-4: the call link once confirmed; the doctor's notes once written.
         "video_link": booking.video_link if booking.status in (rules.CONFIRMED, rules.COMPLETED) else "",
         "consultation": consultation_card(booking) if show else None,
-        "can_write_notes": for_doctor and rules.can_write_notes(booking.status, booking.slot.starts_at, now),
+        "can_write_notes": for_doctor and rules.can_write_notes(booking.status, booking.slot.starts_at, now, booking.slot.minutes),
     }
     if for_doctor:
         card["patient"] = {"first_name": booking.patient.first_name}
@@ -390,7 +390,9 @@ def on_confirmed(booking):
     import secrets
 
     if not booking.video_link:
-        booking.video_link = booking.doctor.default_video_link or rules.jitsi_room(secrets.token_hex(16))
+        default = booking.doctor.default_video_link
+        # DR-4 review M5: the doctor's default link gets the same check as a pasted one, else a Jitsi room.
+        booking.video_link = default if rules.video_link_ok(default) else rules.jitsi_room(secrets.token_hex(16))
         booking.save(update_fields=["video_link", "updated_at"])
 
 
@@ -485,6 +487,7 @@ def set_video_link(booking, url):
         booking = Booking.objects.select_for_update().select_related("doctor", "slot").get(pk=booking.pk)
         if booking.status not in rules.ACTIVE or booking.slot.starts_at + timedelta(minutes=booking.slot.minutes) <= timezone.now():
             return ["not_allowed"]
+        before = booking.video_link
         if url:
             booking.video_link = url
         elif booking.status == rules.CONFIRMED:
@@ -492,7 +495,7 @@ def set_video_link(booking, url):
         else:
             booking.video_link = ""
         booking.save(update_fields=["video_link", "updated_at"])
-    if booking.status == rules.CONFIRMED:
+    if booking.status == rules.CONFIRMED and booking.video_link != before:     # review L6: no repeat email
         notify.booking_email("video_link", booking)
     return []
 
@@ -509,27 +512,41 @@ def save_consultation(booking, notes, recommendations, follow_up_on=None):
         return ["notes"]
     if not notes and not recommendations:
         return ["empty"]
-    errors = rules.follow_up_errors(follow_up_on, timezone.localdate(timezone.now(), rules.DHAKA))
-    if errors:
-        return errors
     with transaction.atomic():
         booking = Booking.objects.select_for_update().select_related("slot").get(pk=booking.pk)
-        if not rules.can_write_notes(booking.status, booking.slot.starts_at, timezone.now()):
+        now = timezone.now()
+        if not rules.can_write_notes(booking.status, booking.slot.starts_at, now, booking.slot.minutes):
             return ["not_allowed"]
         note, _created = ConsultationNote.objects.get_or_create(booking=booking)
-        first = note.notes_sent_at is None
         if note.follow_up_on != follow_up_on:
+            # Review M3: only a new date is checked, so an edit can keep one that has passed.
+            errors = rules.follow_up_errors(follow_up_on, timezone.localdate(now, rules.DHAKA))
+            if errors:
+                return errors
             note.follow_up_sent_at = None
+        first = note.notes_sent_at is None
         note.notes, note.recommendations, note.follow_up_on = notes, recommendations, follow_up_on
-        if first:
-            note.notes_sent_at = timezone.now()
+        note.notes_sent_at = now
         note.save()
-        if booking.status == rules.CONFIRMED:
+        # Review M1: completed only once the slot has ended (early notes keep it confirmed: link, reminder).
+        if booking.status == rules.CONFIRMED and rules.slot_ended(booking.slot.starts_at, booking.slot.minutes, now):
             booking.status = rules.COMPLETED
             booking.save(update_fields=["status", "updated_at"])
-    if first:
-        notify.booking_email("notes", booking)
+    # Review M2: the patient is told every time (never the note text itself).
+    notify.booking_email("notes" if first else "notes_updated", booking)
     return []
+
+
+def complete_finished(now=None):
+    """Confirmed bookings with notes whose slot has ended become completed (run by doctor_reminders)."""
+    from .models import Booking
+
+    now = now or timezone.now()
+    done = 0
+    for booking in Booking.objects.select_related("slot").filter(status=rules.CONFIRMED, consultation__isnull=False, slot__starts_at__lt=now):
+        if rules.slot_ended(booking.slot.starts_at, booking.slot.minutes, now):
+            done += Booking.objects.filter(pk=booking.pk, status=rules.CONFIRMED).update(status=rules.COMPLETED, updated_at=now)
+    return done
 
 
 def send_follow_ups(now=None):
