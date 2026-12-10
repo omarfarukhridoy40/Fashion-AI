@@ -11,17 +11,22 @@
   </ul>
   {% endif %}
   {% with r=routine.routine %}
-  {% if r.mode == "phased" %}<p class="card-desc">{% translate "Phased plan: a change applies to every phase." %}</p>{% for phase in r.phases %}{% if forloop.first %}{% for part, steps in phase.items %}{% if part == "morning" or part == "night" %}<h4 class="fashion-subhead">{{ part|capfirst }}</h4><ol class="fashion-advice">{% for s in steps %}<li>{{ s.type }}: {{ s.instruction }}{% if s.changed_by %} <em>({{ s.changed_by }})</em>{% endif %}</li>{% endfor %}</ol>{% endif %}{% endfor %}{% endif %}{% endfor %}
+  {% if r.mode == "phased" %}<p class="card-desc">{% translate "Phased plan: a change touches only the phases that have that step; a new step goes into the last phase, never the early repair phases." %}</p>
+  {% for phase in r.phases %}<h4 class="fashion-subhead">{% blocktranslate with n=forloop.counter %}Phase {{ n }}{% endblocktranslate %}</h4>
+  <p class="card-desc">{% translate "Morning" %}</p><ol class="fashion-advice">{% for s in phase.morning %}<li>{{ s.type }}: {{ s.instruction }}{% if s.changed_by %} <em>({{ s.changed_by }})</em>{% endif %}</li>{% endfor %}</ol>
+  <p class="card-desc">{% translate "Night" %}</p><ol class="fashion-advice">{% for s in phase.night %}<li>{{ s.type }}: {{ s.instruction }}{% if s.changed_by %} <em>({{ s.changed_by }})</em>{% endif %}</li>{% endfor %}</ol>{% endfor %}
   {% else %}
   <h4 class="fashion-subhead">{% translate "Morning" %}</h4><ol class="fashion-advice">{% for s in r.morning %}<li>{{ s.type }}: {{ s.instruction }}{% if s.changed_by %} <em>({{ s.changed_by }})</em>{% endif %}</li>{% endfor %}</ol>
   <h4 class="fashion-subhead">{% translate "Night" %}</h4><ol class="fashion-advice">{% for s in r.night %}<li>{{ s.type }}: {{ s.instruction }}{% if s.changed_by %} <em>({{ s.changed_by }})</em>{% endif %}</li>{% endfor %}</ol>
   {% endif %}
+  {% if r.doctor_paused %}<p class="doctor-badge" data-testid="doctor-paused-for-doctor">{% translate "Paused (the patient sees the app's step):" %} {% for x in r.doctor_paused %}{{ x.part }} {{ x.type }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
   {% if r.doctor_removed %}<p class="card-desc">{% translate "Removed:" %} {% for x in r.doctor_removed %}{{ x.part }} {{ x.type }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
   {% endwith %}
   {% if routine.can_edit %}
   <form method="post" action="{% url 'doctor_booking_routine' booking.id %}" class="doctor-form" data-testid="routine-form">{% csrf_token %}
     {{ routine_form.as_p }}
-    <p class="card-desc">{% translate "Your change stays when the app regenerates the routine, and the patient sees that you made it." %}</p>
+    <p class="card-desc">{% translate "Your change stays when the app regenerates the routine, and the patient sees that you made it. It pauses if the patient later reports pregnancy, a warning sign or reactive skin, and after 6 months." %}</p>
+    <p class="doctor-note">{% translate "Do not write prescriptions here: no prescription-only medicines. Use the consultation notes for advice." %}</p>
     <button type="submit" class="btn btn-primary">{% translate "Save the change" %}</button>
   </form>
   {% endif %}

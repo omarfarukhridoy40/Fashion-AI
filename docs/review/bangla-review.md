@@ -962,6 +962,19 @@ inside sentences. Missing or empty Bangla always falls back to English.
 | 945 |  | %(part)s: %(type)s (removed by %(name)s) | %(part)s: %(type)s (%(name)s বাদ দিয়েছেন) | |
 | 946 |  | We can't accept that transaction ID. Please check it in your bKash message. | এই ট্রানজেকশন আইডি গ্রহণ করা যাচ্ছে না। আপনার বিকাশ মেসেজে আইডিটি মিলিয়ে দেখুন। | |
 | 947 |  | The link opens %(host)s. | লিংকটি %(host)s খুলবে। | |
+| 948 |  | Why (shown to the patient; needed to change or remove a step) | কারণ (রোগী দেখবেন; ধাপ বদলাতে বা বাদ দিতে লাগবে) | |
+| 949 |  | The routine already has a step of that type. Use 'Change' instead. | রুটিনে এই ধরনের ধাপ আগে থেকেই আছে। বরং 'বদলান' ব্যবহার করুন। | |
+| 950 |  | Tell the patient why you are changing or removing this step. | এই ধাপটি কেন বদলাচ্ছেন বা বাদ দিচ্ছেন, রোগীকে জানান। | |
+| 951 |  | Delete your skin data, consultations, doctor notes and doctor changes to your routine? Active bookings are cancelled. This cannot be undone. | আপনার ত্বকের তথ্য, পরামর্শ, ডাক্তারের নোট ও রুটিনে ডাক্তারের পরিবর্তন মুছে ফেলবেন? চলমান বুকিং বাতিল হবে। এটি আর ফেরানো যাবে না। | |
+| 952 |  | Phased plan: a change touches only the phases that have that step; a new step goes into the last phase, never the early repair phases. | ধাপে ধাপে পরিকল্পনা: পরিবর্তন শুধু সেই পর্যায়গুলোতে হয় যেখানে ধাপটি আছে; নতুন ধাপ যায় শেষ পর্যায়ে, শুরুর মেরামত পর্যায়ে কখনো নয়। | |
+| 953 |  | Phase %(n)s | পর্যায় %(n)s | |
+| 954 |  | Paused (the patient sees the app's step): | স্থগিত (রোগী অ্যাপের ধাপ দেখছেন): | |
+| 955 |  | Your change stays when the app regenerates the routine, and the patient sees that you made it. It pauses if the patient later reports pregnancy, a warning sign or reactive skin, and after 6 months. | অ্যাপ রুটিন নতুন করে তৈরি করলেও আপনার পরিবর্তন থাকবে, আর রোগী দেখবেন যে আপনি এটি করেছেন। রোগী পরে গর্ভাবস্থা, সতর্কসংকেত বা সংবেদনশীল ত্বকের কথা জানালে, এবং ৬ মাস পরে, এটি স্থগিত হবে। | |
+| 956 |  | Do not write prescriptions here: no prescription-only medicines. Use the consultation notes for advice. | এখানে প্রেসক্রিপশন লিখবেন না: প্রেসক্রিপশন-ছাড়া-অবিক্রয়যোগ্য ওষুধ নয়। পরামর্শের জন্য কনসালটেশন নোট ব্যবহার করুন। | |
+| 957 |  | A booked call can take a day or more to confirm. If your skin is getting worse very quickly, is very painful, or you have a fever, see a doctor in person today. | বুক করা কল নিশ্চিত হতে এক দিন বা তার বেশি লাগতে পারে। ত্বক খুব দ্রুত খারাপ হলে, খুব ব্যথা হলে বা জ্বর থাকলে আজই সরাসরি ডাক্তার দেখান। | |
+| 958 |  | Paused: check with your doctor | স্থগিত: আপনার ডাক্তারের সাথে কথা বলুন | |
+| 959 |  | Your answers have changed since your doctor changed your routine (or the change is more than 6 months old), so we show the app's step for now. Please check with your doctor before going back to their advice. | ডাক্তার রুটিন বদলানোর পর আপনার উত্তর বদলেছে (অথবা পরিবর্তনটি ৬ মাসের বেশি পুরোনো), তাই আপাতত অ্যাপের ধাপ দেখানো হচ্ছে। ডাক্তারের পরামর্শে ফেরার আগে তাঁর সাথে কথা বলুন। | |
+| 960 |  | Your doctor changed this routine. Some of the general advice on this page may not apply; follow your doctor's steps. | আপনার ডাক্তার এই রুটিন বদলেছেন। এই পাতার কিছু সাধারণ পরামর্শ প্রযোজ্য না-ও হতে পারে; ডাক্তারের ধাপগুলো মেনে চলুন। | |
 
 ## Skin result text: engine sentences and database content (I18N-2)
 

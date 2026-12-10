@@ -54,7 +54,7 @@
               </label>
               <button type="submit" class="btn btn-primary">{% translate "Agree and show my routine" %}</button>
             </form>
-            <form method="post" action="{% url 'delete_my_data' %}" style="margin-top:10px" data-confirm="{% translate 'Delete your skin data? This cannot be undone.' %}">
+            <form method="post" action="{% url 'delete_my_data' %}" style="margin-top:10px" data-confirm="{% translate 'Delete your skin data, consultations, doctor notes and doctor changes to your routine? Active bookings are cancelled. This cannot be undone.' %}">
               {% csrf_token %}
               <button type="submit" class="btn btn-secondary">{% translate "Delete my saved answers" %}</button>
             </form>
@@ -152,7 +152,7 @@
           <div class="dash-card dash-card--active" data-testid="delete-my-data">
             <div class="card-title">{% translate "Your Data" %}</div>
             <p class="card-desc">{% translate "Delete your saved skin answers, results and routine progress, and your style profile and suit design. Your account stays; you can take the analysis again any time. Answers given while logged out that were not added to your account are deleted automatically after 90 days." %}</p>
-            <form method="post" action="{% url 'delete_my_data' %}" data-confirm="{% translate 'Delete your skin data? This cannot be undone.' %}">
+            <form method="post" action="{% url 'delete_my_data' %}" data-confirm="{% translate 'Delete your skin data, consultations, doctor notes and doctor changes to your routine? Active bookings are cancelled. This cannot be undone.' %}">
               {% csrf_token %}
               <button type="submit" class="btn btn-outline">{% translate "Delete My Skin Data" %}</button>
             </form>

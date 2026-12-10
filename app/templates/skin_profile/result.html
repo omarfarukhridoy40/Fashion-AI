@@ -244,6 +244,17 @@
   </div>
   {% endif %}
 
+  {% if recommendation.doctor_paused %}
+  <!-- Clinical review 1/4: doctor changes held back because the patient's answers changed or the change is old -->
+  <div class="card" data-testid="doctor-paused">
+    <div class="card-label">{% translate "Paused: check with your doctor" %}</div>
+    <p class="conflict-text">{% translate "Your answers have changed since your doctor changed your routine (or the change is more than 6 months old), so we show the app's step for now. Please check with your doctor before going back to their advice." %}</p>
+    <ul class="conflict-text">{% for r in recommendation.doctor_paused %}<li>{{ r.part|capfirst }}: {{ r.type }} ({{ r.changed_by }})</li>{% endfor %}</ul>
+  </div>
+  {% endif %}
+  {% if recommendation.doctor_changed %}
+  <p class="card-desc" data-testid="doctor-changed-notice">{% translate "Your doctor changed this routine. Some of the general advice on this page may not apply; follow your doctor's steps." %}</p>
+  {% endif %}
   {% if recommendation.doctor_removed %}
   <!-- DR-6: steps the doctor removed -->
   <div class="card" data-testid="doctor-removed">

@@ -57,10 +57,13 @@ class ApplyRulesTest(SimpleTestCase):
     def test_errors(self):
         types = {"cleanser", "serum", "spf"}
         self.assertEqual(rules.routine_change_errors("noon", "Serum", "change", "x", "", types, set(), False, False), ["part"])
-        self.assertEqual(rules.routine_change_errors("morning", "Toner", "change", "x", "", types, set(), False, False), ["not_found"])
-        self.assertEqual(rules.routine_change_errors("morning", "Serum", "change", "", "", types, set(), False, False), ["instruction"])
+        # Clinical review 7: change and remove need a note now, so these pass one ("n") to reach the check under test.
+        self.assertEqual(rules.routine_change_errors("morning", "Toner", "change", "x", "n", types, set(), False, False), ["not_found"])
+        self.assertEqual(rules.routine_change_errors("morning", "Serum", "change", "", "n", types, set(), False, False), ["instruction"])
         self.assertEqual(rules.routine_change_errors("morning", "Serum", "revert", "", "", types, set(), False, False), ["nothing_to_revert"])
-        self.assertEqual(rules.routine_change_errors("morning", "Serum", "change", "x", "", types, set(), True, False), ["pregnancy_confirm"])
+        self.assertEqual(rules.routine_change_errors("morning", "Serum", "change", "x", "n", types, set(), True, False), ["pregnancy_confirm"])
+        self.assertEqual(rules.routine_change_errors("morning", "Serum", "change", "x", "", types, set(), False, False), ["note_required"])
+        self.assertEqual(rules.routine_change_errors("morning", "Serum", "add", "x", "", types, set(), False, False), ["exists"])
         self.assertEqual(rules.routine_change_errors("morning", "Toner", "add", "x", "", types, set(), False, False), [])
 
 
@@ -114,8 +117,8 @@ class DoctorRoutineTest(SeededTestCase):
     def test_regeneration_and_reanalysis_never_silently_undo_a_change(self):
         self.analyse()
         booking = self.booking()
-        self.assertEqual(services.change_routine(booking, "morning", "Serum", "change", "Azelaic acid 10% gel"), [])
-        self.assertEqual(services.change_routine(booking, "night", "Cleanser", "remove"), [])
+        self.assertEqual(services.change_routine(booking, "morning", "Serum", "change", "Azelaic acid 10% gel", note="Reason"), [])
+        self.assertEqual(services.change_routine(booking, "night", "Cleanser", "remove", note="Reason"), [])
         for _ in range(2):                                    # regenerated twice
             self.client.force_login(self.patient)
             self.assertContains(self.client.get(reverse("my_routine")), "Azelaic acid 10% gel")
@@ -123,15 +126,17 @@ class DoctorRoutineTest(SeededTestCase):
         rec = self.client.get(reverse("api_me_profile")).json()["routine"]["recommendation"]
         self.assertIn("Azelaic acid 10% gel", [s["instruction"] for s in rec["morning"]])
         self.assertNotIn("Cleanser", [s["type"] for s in rec["night"]])
-        self.analyse(reaction="burning")                       # even a phased plan keeps it
+        # Clinical review 4: burning skin is a new safety flag, so the doctor's changes pause (they used to apply to every phase).
+        self.analyse(reaction="burning")
         rec = self.client.get(reverse("api_me_profile")).json()["routine"]["recommendation"]
         self.assertEqual(rec["mode"], "phased")
-        self.assertTrue(all("Azelaic acid 10% gel" in [s["instruction"] for s in p["morning"]] for p in rec["phases"]))
+        self.assertFalse(any("Azelaic acid 10% gel" in [s["instruction"] for s in p["morning"]] for p in rec["phases"]))
+        self.assertEqual({(p["type"], p["reason"]) for p in rec["doctor_paused"]}, {("Serum", "changed"), ("Cleanser", "changed")})
 
     def test_revert_and_append_only_log(self):
         self.analyse()
         booking = self.booking()
-        services.change_routine(booking, "morning", "Serum", "change", "A")
+        services.change_routine(booking, "morning", "Serum", "change", "A", note="Reason")
         services.change_routine(booking, "morning", "Serum", "revert")
         self.assertEqual(list(RoutineChange.objects.values_list("action", flat=True)), ["change", "revert"])
         self.client.force_login(self.patient)
@@ -154,8 +159,8 @@ class DoctorRoutineTest(SeededTestCase):
         self.assertTrue(card["pregnant"])
         self.assertTrue(card["pregnancy_ingredients"])
         self.assertTrue(all(i["pregnancy_safe"] for i in card["pregnancy_ingredients"]))     # the engine already filtered
-        self.assertEqual(services.change_routine(booking, "morning", "Serum", "change", "Retinol 0.3%"), ["pregnancy_confirm"])
-        self.assertEqual(services.change_routine(booking, "morning", "Serum", "change", "Azelaic acid", pregnancy_confirmed=True), [])
+        self.assertEqual(services.change_routine(booking, "morning", "Serum", "change", "Retinol 0.3%", note="Reason"), ["pregnancy_confirm"])
+        self.assertEqual(services.change_routine(booking, "morning", "Serum", "change", "Azelaic acid", pregnancy_confirmed=True, note="Reason"), [])
         card = services.routine_card(booking)
         self.assertIn({"key": "", "label": "Azelaic acid", "pregnancy_safe": None}, card["pregnancy_ingredients"])
         self.client.force_login(self.doctor.user)
@@ -166,9 +171,9 @@ class DoctorRoutineTest(SeededTestCase):
         unshared = self.booking(share=False)
         unconfirmed = self.booking(confirm=False)
         booking = self.booking()
-        self.assertEqual(services.change_routine(unshared, "morning", "Serum", "change", "x"), ["not_allowed"])
-        self.assertEqual(services.change_routine(unconfirmed, "morning", "Serum", "change", "x"), ["not_allowed"])
-        body = {"part": "morning", "action": "change", "step_type": "Serum", "instruction": "x"}
+        self.assertEqual(services.change_routine(unshared, "morning", "Serum", "change", "x", note="Reason"), ["not_allowed"])
+        self.assertEqual(services.change_routine(unconfirmed, "morning", "Serum", "change", "x", note="Reason"), ["not_allowed"])
+        body = {"part": "morning", "action": "change", "step_type": "Serum", "instruction": "x", "note": "Reason"}
         for user in (self.other_doctor.user, self.stranger, self.patient):
             self.client.force_login(user)
             self.assertEqual(self.client.get(reverse("api_doctor_booking_routine", args=[booking.pk])).status_code, 404)
@@ -188,13 +193,13 @@ class DoctorRoutineTest(SeededTestCase):
         booking = self.booking()
         Booking.objects.filter(pk=booking.pk).update(slot=make_slot(self.doctor, hours=-24 * 31))
         booking.refresh_from_db()
-        self.assertEqual(services.change_routine(booking, "morning", "Serum", "change", "x"), ["not_allowed"])
+        self.assertEqual(services.change_routine(booking, "morning", "Serum", "change", "x", note="Reason"), ["not_allowed"])
 
     def test_other_patients_are_untouched_and_delete_my_data_removes_changes(self):
         self.analyse()
         other = make_user(144)
         self.analyse(user=other)
-        services.change_routine(self.booking(), "morning", "Serum", "change", "Azelaic acid")
+        services.change_routine(self.booking(), "morning", "Serum", "change", "Azelaic acid", note="Reason")
         self.client.force_login(other)
         self.assertNotContains(self.client.get(reverse("my_routine")), "Azelaic acid")
         self.client.force_login(self.patient)
@@ -204,7 +209,7 @@ class DoctorRoutineTest(SeededTestCase):
 
     def test_anonymous_results_never_get_changes(self):
         self.analyse()
-        services.change_routine(self.booking(), "morning", "Serum", "change", "Azelaic acid")
+        services.change_routine(self.booking(), "morning", "Serum", "change", "Azelaic acid", note="Reason")
         self.client.logout()
         page = self.client.post(reverse("confirm_result"), with_consent(dict(BASE, plain_text_input="")))
         self.assertNotContains(page, "Azelaic acid")

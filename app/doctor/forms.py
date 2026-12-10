@@ -85,5 +85,5 @@ class RoutineChangeForm(forms.Form):
         ("change", _("Change a step")), ("add", _("Add a step")), ("remove", _("Remove a step")), ("revert", _("Back to the app's step"))])
     step_type = forms.CharField(label=_("Step (for example Cleanser, Serum, Moisturizer, SPF)"), max_length=40)
     instruction = forms.CharField(label=_("Product or instruction"), required=False, max_length=300)
-    note = forms.CharField(label=_("Note for the patient (optional)"), required=False, max_length=300)
+    note = forms.CharField(label=_("Why (shown to the patient; needed to change or remove a step)"), required=False, max_length=300)
     pregnancy_confirmed = forms.BooleanField(label=_("I confirm this is safe in pregnancy"), required=False)

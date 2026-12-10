@@ -603,6 +603,8 @@ def routine_error_text(code):
         "instruction": _("Write the product or step, at most 300 characters."),
         "note": _("Keep the note to at most 300 characters."),
         "not_found": _("The routine has no step of that type to change or remove. Use 'Add' instead."),
+        "exists": _("The routine already has a step of that type. Use 'Change' instead."),
+        "note_required": _("Tell the patient why you are changing or removing this step."),
         "nothing_to_revert": _("You haven't changed that step."),
         "pregnancy_confirm": _("This patient is or may be pregnant: confirm that the product is safe in pregnancy."),
         "no_routine": _("The patient has no saved routine to change."),
@@ -613,7 +615,8 @@ def routine_error_text(code):
 
 def _change_dict(change):
     return {"part": change.part, "step_type": change.step_type, "action": change.action, "instruction": change.instruction,
-            "note": change.note, "doctor_name": change.doctor.name, "created_at": change.created_at.isoformat()}
+            "note": change.note, "doctor_name": change.doctor.name, "created_at": change.created_at.isoformat(),
+            "pregnancy_confirmed": change.pregnancy_confirmed, "context": change.safety_context or {}}
 
 
 def apply_doctor_changes(result, user):
@@ -622,7 +625,13 @@ def apply_doctor_changes(result, user):
         return result
     changes = [_change_dict(c) for c in db_access.routine_changes(user)]
     if changes:
-        result["recommendation"] = rules.apply_routine_changes(result["recommendation"], changes)
+        rec = rules.apply_routine_changes(result["recommendation"], changes, rules.safety_context(result), timezone.now())
+        dropped = rec.get("doctor_dropped_keys") or []
+        if dropped and rec.get("ingredients_used"):
+            # Clinical review 8: no "why this ingredient" card for an ingredient the doctor took out.
+            labels = {label for label, _safe in db_access.pregnancy_flags(dropped).values()}
+            rec["ingredients_used"] = [i for i in rec["ingredients_used"] if (i.get("label") if isinstance(i, dict) else i) not in labels]
+        result["recommendation"] = rec
     return result
 
 
@@ -649,7 +658,7 @@ def routine_card(booking):
         return card
     rec = result["recommendation"]
     card["routine"] = {"mode": rec.get("mode"), "morning": rec.get("morning"), "night": rec.get("night"), "phases": rec.get("phases"),
-                       "doctor_removed": rec.get("doctor_removed", [])}
+                       "doctor_removed": rec.get("doctor_removed", []), "doctor_paused": rec.get("doctor_paused", [])}
     card["pregnant"] = bool(result.get("pregnancy_filter"))
     if card["pregnant"]:
         flags = db_access.pregnancy_flags(rec.get("ingredient_keys") or [])
@@ -668,8 +677,12 @@ def change_routine(booking, part, step_type, action, instruction="", note="", pr
     """The booking's doctor changes the patient's routine. Logged (append-only); the patient is emailed. Returns error codes."""
     from .models import Booking, RoutineChange
 
+    from django.contrib.auth import get_user_model
+
     with transaction.atomic():
-        booking = Booking.objects.select_for_update().select_related("slot", "doctor", "patient").get(pk=booking.pk)
+        # Django review M5: lock the patient first (two doctors, or a re-taken quiz, can't interleave), then the booking.
+        get_user_model().objects.select_for_update().filter(pk=booking.patient_id).first()
+        booking = Booking.objects.select_for_update(of=("self",)).select_related("slot", "doctor__user", "patient").get(pk=booking.pk)
         if not can_edit_routine(booking):
             return ["not_allowed"]
         result = _patient_result(booking.patient)
@@ -685,7 +698,8 @@ def change_routine(booking, part, step_type, action, instruction="", note="", pr
         RoutineChange.objects.create(patient=booking.patient, doctor=booking.doctor, booking=booking, part=part,
                                      step_type=" ".join(step_type.split()), action=action,
                                      instruction=(instruction or "").strip() if action in ("add", "change") else "",
-                                     note=(note or "").strip(), pregnancy_confirmed=bool(pregnancy_confirmed))
+                                     note=(note or "").strip(), pregnancy_confirmed=bool(pregnancy_confirmed),
+                                     safety_context=rules.safety_context(result))
     notify.booking_email("routine_changed", booking)
     return []
 

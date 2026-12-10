@@ -202,12 +202,49 @@ def step_key(step_type):
     return " ".join((step_type or "").split()).lower()
 
 
+ROUTINE_CHANGE_EXPIRES = timedelta(days=180)   # PROVISIONAL (clinical review 4): a doctor's change pauses 6 months after it was made
+SAFETY_FLAGS = ("pregnant", "red_flag", "reactive")
+
+
+def safety_context(result):
+    """The result's safety flags; stored with each change so a later change in the patient's skin pauses it (clinical review 1, 4)."""
+    return {"pregnant": bool(result.get("pregnancy_filter")), "red_flag": bool(result.get("red_flag")),
+            "reactive": bool(result.get("reactive_filter"))}
+
+
 def effective_changes(changes):
-    """The latest change per (part, step type), oldest first; a 'revert' hands the step back to the engine."""
+    """The latest change per (part, step type), in the order of the latest changes; a 'revert' hands the step back to the engine."""
     latest = {}
     for change in changes:
-        latest[(change["part"], step_key(change["step_type"]))] = change
+        key = (change["part"], step_key(change["step_type"]))
+        latest.pop(key, None)
+        latest[key] = change
     return [c for c in latest.values() if c["action"] != "revert"]
+
+
+def pause_reason(change, context, now):
+    """
+    Clinical review 1 and 4: why a doctor's change is held back, or "".
+    - pregnancy: the patient is (or may be) pregnant now and the doctor didn't confirm the product is safe in pregnancy;
+    - changed: the patient's answers now raise a safety flag (red flag, reactive skin, pregnancy) that wasn't there when the doctor made it;
+    - expired: the change is older than ROUTINE_CHANGE_EXPIRES.
+    While paused, the app's own step is shown and the patient is told to check with their doctor.
+    """
+    context = context or {}
+    if context.get("pregnant") and change["action"] in ("add", "change") and not change.get("pregnancy_confirmed"):
+        return "pregnancy"
+    made = change.get("context") or {}
+    if any(context.get(flag) and not made.get(flag) for flag in SAFETY_FLAGS):
+        return "changed"
+    created = change.get("created_at")
+    if now and created:
+        from datetime import datetime
+
+        if isinstance(created, str):
+            created = datetime.fromisoformat(created)
+        if now - created > ROUTINE_CHANGE_EXPIRES:
+            return "expired"
+    return ""
 
 
 def _routine_lists(recommendation):
@@ -225,52 +262,103 @@ def routine_step_types(recommendation, part):
     return {step_key(s.get("type")) for p, steps in _routine_lists(copy.deepcopy(recommendation or {})) if p == part for s in steps}
 
 
-def apply_routine_changes(recommendation, changes):
+def _unique(items):
+    out = []
+    for item in items:
+        if item and item not in out:
+            out.append(item)
+    return out
+
+
+def _apply_one(steps, change, removed, may_add):
+    """Apply one change to one step list. Every step of that type is affected (a doctor's step replaces all of them)."""
+    key = step_key(change["step_type"])
+    matches = [i for i, s in enumerate(steps) if step_key(s.get("type")) == key]
+    if change["action"] == "remove":
+        for i in reversed(matches):
+            steps.pop(i)
+        if matches:
+            removed[(change["part"], key)] = {
+                "part": change["part"], "type": change["step_type"], "changed_by": change["doctor_name"],
+                "doctor_note": change.get("note", ""), "created_at": change.get("created_at", "")}
+        return
+    step = {"type": change["step_type"], "instruction": change["instruction"], "why": change.get("note", ""), "ingredient": None,
+            "changed_by": change["doctor_name"], "doctor_action": change["action"], "doctor_note": change.get("note", ""),
+            "changed_at": change.get("created_at", "")}
+    if matches:
+        steps[matches[0]] = step
+        for i in reversed(matches[1:]):
+            steps.pop(i)
+    elif not may_add:
+        return
+    elif steps and step_key(steps[-1].get("type")) == "spf":
+        steps.insert(len(steps) - 1, step)       # keep sunscreen last
+    else:
+        steps.append(step)
+
+
+def apply_routine_changes(recommendation, changes, context=None, now=None):
     """
     The engine routine with the doctor's changes applied on top. Pure: the input is not changed.
     A change is keyed on (part, step type), never on the engine's wording, so a regenerated
     routine can't silently undo it: a changed step whose type the engine no longer produces
-    is added back. Doctor steps carry `changed_by`; removed steps are listed in `doctor_removed`.
-    Product matching only follows engine ingredients, so a doctor's step never gets a made-up product.
+    is added back. Doctor steps carry `changed_by`; removed steps are listed in `doctor_removed`,
+    held-back changes in `doctor_paused` (see pause_reason). Product matching only follows engine
+    ingredients, so a doctor's step never gets a made-up product.
+    Phased plans (clinical review 5): a change or removal touches only the phases that have that
+    step type; a new step (or one the engine no longer has) goes into the last phase only, never
+    into the earlier barrier-repair phases.
     """
     if not recommendation:
         return recommendation
     rec = copy.deepcopy(recommendation)
-    active = effective_changes(changes)
+    paused, active = [], []
+    for change in effective_changes(changes):
+        reason = pause_reason(change, context, now)
+        if reason:
+            paused.append({"part": change["part"], "type": change["step_type"], "action": change["action"],
+                           "changed_by": change["doctor_name"], "reason": reason})
+        else:
+            active.append(change)
+    rec["doctor_paused"] = paused
     if not active:
         return rec
+    before = {s.get("ingredient") for _part, steps in _routine_lists(copy.deepcopy(rec)) for s in steps if s.get("ingredient")}
     removed = {}
+    phases = rec.get("phases") or [] if rec.get("mode") == "phased" else [rec]
+    for change in active:
+        part, key = change["part"], step_key(change["step_type"])
+        has = [p for p in phases if any(step_key(s.get("type")) == key for s in p.setdefault(part, []))]
+        if has:
+            for p in has:
+                _apply_one(p[part], change, removed, may_add=False)
+        elif phases and change["action"] != "remove":
+            _apply_one(phases[-1].setdefault(part, []), change, removed, may_add=True)
     for part, steps in _routine_lists(rec):
-        for change in (c for c in active if c["part"] == part):
-            key = step_key(change["step_type"])
-            index = next((i for i, s in enumerate(steps) if step_key(s.get("type")) == key), None)
-            if change["action"] == "remove":
-                if index is not None:
-                    steps.pop(index)
-                    removed[(part, key)] = {"part": part, "type": change["step_type"], "changed_by": change["doctor_name"],
-                                            "doctor_note": change.get("note", "")}
-                continue
-            step = {"type": change["step_type"], "instruction": change["instruction"], "why": change.get("note", ""), "ingredient": None,
-                    "changed_by": change["doctor_name"], "doctor_action": change["action"], "doctor_note": change.get("note", "")}
-            if index is not None:
-                steps[index] = step
-            elif steps and step_key(steps[-1].get("type")) == "spf":
-                steps.insert(len(steps) - 1, step)       # keep sunscreen last
-            else:
-                steps.append(step)
         for number, step in enumerate(steps, start=1):
             step["step"] = number
     present = {s.get("ingredient") for _part, steps in _routine_lists(rec) for s in steps if s.get("ingredient")}
     for name in ("ingredient_keys", "morning_keys", "night_keys"):
         if isinstance(rec.get(name), list):
             rec[name] = [k for k in rec[name] if k in present]
+    if rec.get("mode") == "phased":          # django review M1: per-phase keys follow the steps too
+        for phase in phases:
+            phase["morning_keys"] = _unique(s.get("ingredient") for s in phase.get("morning", []))
+            phase["night_keys"] = _unique(s.get("ingredient") for s in phase.get("night", []))
+            phase["ingredient_keys"] = _unique(phase["morning_keys"] + phase["night_keys"])
+            if isinstance(phase.get("hero_keys"), list):
+                kept = [i for i, k in enumerate(phase["hero_keys"]) if k in present]
+                labels = phase.get("hero_ingredients") or []
+                phase["hero_ingredients"] = [labels[i] for i in kept if i < len(labels)]
+                phase["hero_keys"] = [phase["hero_keys"][i] for i in kept]
+    rec["doctor_dropped_keys"] = sorted(before - present)
     rec["doctor_removed"] = list(removed.values())
     rec["doctor_changed"] = True
     return rec
 
 
 def routine_change_errors(part, step_type, action, instruction, note, existing_types, overridden, pregnant, pregnancy_confirmed):
-    """Codes: part, step_type, action, instruction, note, not_found, nothing_to_revert, pregnancy_confirm."""
+    """Codes: part, step_type, action, instruction, note, note_required, not_found, exists, nothing_to_revert, pregnancy_confirm."""
     if part not in ROUTINE_PARTS:
         return ["part"]
     if action not in CHANGE_ACTIONS:
@@ -280,6 +368,8 @@ def routine_change_errors(part, step_type, action, instruction, note, existing_t
         return ["step_type"]
     if len(note or "") > CHANGE_TEXT_MAX:
         return ["note"]
+    if action in ("change", "remove") and not (note or "").strip():
+        return ["note_required"]          # clinical review 7: a doctor overriding the app says why
     if action in ("add", "change"):
         if not (instruction or "").strip() or len(instruction) > CHANGE_TEXT_MAX:
             return ["instruction"]
@@ -287,6 +377,8 @@ def routine_change_errors(part, step_type, action, instruction, note, existing_t
             return ["pregnancy_confirm"]
     if action in ("change", "remove") and key not in existing_types:
         return ["not_found"]
+    if action == "add" and key in existing_types:
+        return ["exists"]                 # django review M2: use 'change' for a step the routine already has
     if action == "revert" and key not in overridden:
         return ["nothing_to_revert"]
     return []
