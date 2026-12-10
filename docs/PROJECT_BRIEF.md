@@ -141,6 +141,14 @@ The Docker gate is green on every commit: flake8, `check`, `makemigrations --che
 
 The Docker gate is green on every commit: 867 tests, skin corpus 299/299, fashion corpus 88/88, 26 JS tests. New migrations: doctor 0001–0010, skin 0016. SMS is a hook only. Ops steps: a cron job for `doctor_reminders`, `backfill_red_flag` once after deploy, `ADMINS`/`BKASH_NUMBER`/SMTP/https `SITE_URL`. Open legal and clinical questions (prescriptions, data retention, consent wording, "prefer not to say"): `docs/reports/sprint-5.md`.
 
+**Sprint 6 (10 December 2026, unattended run):** branch `sprint-6/growth` is cut from `sprint-5/doctor` and pushed, **not merged**. Merge it after Sprints 3, 4 and 5. It holds:
+- SG-1 skin goals on the result page; L-4 + P-1 catalogue structure and the logged `/go/` redirect (no real data); TR-1 Trend Picks and the ingredient-list check;
+- GR-1 share cards and referral links, GR-2 the 28-Day Glow Challenge, GR-3 occasion pages with sitemap and robots, GR-4 Google sign-in (off until configured);
+- L-2 privacy-safe daily counts with a staff page; LC-1 `docs/LAUNCH_CHECKLIST.md` with a clean `check --deploy`;
+- a review follow-up for each item, and a security follow-up (a streaming 16 MB upload cap).
+
+The Docker gate is green on every commit: 1029 tests, skin corpus 302/302, fashion corpus 88/88, 26 JS tests. New migrations: skin 0017–0019, growth 0001–0002, metrics 0001, user 0002. New dependencies: django-allauth 65, django-storages. Everything that needs an owner account (Google keys, affiliate tags, bucket, bKash, SMS, Sentry) is on the launch checklist. PROVISIONAL decisions, clinician decisions and owner questions: `docs/reports/sprint-6.md`.
+
 **After Sprint 0 (branch `sprint-0/green-build`, `f82a8e9`):**
 
 | Check | Docker (Python 3.11.18, Postgres 16) | Local CI simulation (`python:3.11` + `postgres:16` service, same steps as `ci.yml`) |
@@ -522,15 +530,16 @@ Every item lists **what**, **where**, **done when**. Items marked 🟨 need an o
 
 ### Sprint 6 items (owner-approved 10 December 2026; run file `docs/plans/run-sprint-6.md`, plan `docs/plans/sprint-6.md`)
 Everything that needs an owner account is built switched off, turned on later by an env variable or an admin entry.
-- **SG-1 (decision 5):** skin goals move from the quiz to the result page ("Set your goals"). Saved answers keep working.
-- **L-4 + P-1 (decision 8):** catalogue structure only: `Product` (shop, URL, BDT price, several ingredient keys, its own `pregnancy_safe`, skin types, active, demo flag), admin, CSV import with validation, matching on all keys (pregnant users see safe products only), the logged redirect `/go/<id>/` with an affiliate tag from admin or env. Demo products never show when DEBUG is off.
-- **TR-1:** Trend Picks curated in admin with fit-conditions, shown only when they fit; "Is this viral product right for me?" (pick an item or paste an ingredient list) gives Good fit / Use with care / Not for you with reasons. healthcare-reviewer.
-- **GR-1:** shareable PNG cards (Skin Type, Suit design, Season Capsule), 1200×630 and 1080×1080, English and Bangla (vendored OFL font), referral code; only the fields the user ticks; never pregnancy, red flags or doctor data.
-- **GR-2:** 28-Day Glow Challenge: streak, check-ins on days 7, 14 and 28, dermatologist entry point when not improving, optional before/after photo with its own consent, removed by delete-my-data.
-- **GR-3:** occasion landing pages (Eid look, wedding guest, winter capsule), sitemap, robots, hreflang, Open Graph, schema.org; the owner's SEO rules.
-- **GR-4:** "Sign in with Google" with django-allauth, configured from env only; hidden until configured.
-- **L-2:** privacy-safe aggregate events and a staff-only metrics page.
-- **LC-1:** `docs/LAUNCH_CHECKLIST.md` and a clean `check --deploy` with production values.
+✅ = done in Sprint 6 (branch `sprint-6/growth`, not merged; report `docs/reports/sprint-6.md`). Open: the real catalogue (RS-1), the clinician decisions in the report, and the launch checklist boxes.
+- ✅ **SG-1 (decision 5):** skin goals move from the quiz to the result page ("Set your goals"). Saved answers keep working.
+- ✅ **L-4 + P-1 (decision 8):** catalogue structure only: `Product` (shop, URL, BDT price, several ingredient keys, its own `pregnancy_safe`, skin types, active, demo flag), admin, CSV import with validation, matching on all keys (pregnant users see safe products only), the logged redirect `/go/<id>/` with an affiliate tag from admin or env. Demo products never show when DEBUG is off.
+- ✅ **TR-1:** Trend Picks curated in admin with fit-conditions, shown only when they fit; "Is this viral product right for me?" (pick an item or paste an ingredient list) gives Good fit / Use with care / Not for you with reasons. healthcare-reviewer.
+- ✅ **GR-1:** shareable PNG cards (Skin Type, Suit design, Season Capsule), 1200×630 and 1080×1080, English and Bangla (vendored OFL font), referral code; only the fields the user ticks; never pregnancy, red flags or doctor data.
+- ✅ **GR-2:** 28-Day Glow Challenge: streak, check-ins on days 7, 14 and 28, dermatologist entry point when not improving, optional before/after photo with its own consent, removed by delete-my-data.
+- ✅ **GR-3:** occasion landing pages (Eid look, wedding guest, winter capsule), sitemap, robots, hreflang, Open Graph, schema.org; the owner's SEO rules.
+- ✅ **GR-4:** "Sign in with Google" with django-allauth, configured from env only; hidden until configured.
+- ✅ **L-2:** privacy-safe aggregate events and a staff-only metrics page.
+- ✅ **LC-1:** `docs/LAUNCH_CHECKLIST.md` and a clean `check --deploy` with production values.
 
 ### Sprint 3 items (owner-approved 9 December 2026; run file `docs/plans/run-sprints-3-5.md`)
 
