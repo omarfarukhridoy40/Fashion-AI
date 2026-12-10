@@ -980,6 +980,9 @@ inside sentences. Missing or empty Bangla always falls back to English.
 | 963 |  | What do you want your skin to look and feel like? Goals come after your concerns are treated: the plan shows when and how each one becomes possible. Goals never override skin problems. | আপনার ত্বক দেখতে ও অনুভবে কেমন হোক চান? সমস্যাগুলোর চিকিৎসার পরে লক্ষ্য আসে: কোন লক্ষ্য কখন ও কীভাবে সম্ভব হবে, পরিকল্পনা তা দেখায়। লক্ষ্য কখনো ত্বকের সমস্যাকে উপেক্ষা করে না। | |
 | 964 |  | Update my plan | আমার পরিকল্পনা আপডেট করুন | |
 | 965 |  | Step 11 — Pregnancy & breastfeeding | ধাপ ১১ — গর্ভাবস্থা ও বুকের দুধ খাওয়ানো | |
+| 966 |  | Goals are held back until a dermatologist has seen this result. | একজন চর্মরোগ বিশেষজ্ঞ এই ফলাফল না দেখা পর্যন্ত লক্ষ্যগুলো স্থগিত থাকবে। | |
+| 967 |  | What do you want your skin to look and feel like? Goals come after your concerns are treated: the plan shows when, and whether, each one is suitable for you. Goals never override skin problems. | আপনার ত্বক দেখতে ও অনুভবে কেমন হোক চান? সমস্যাগুলোর চিকিৎসার পরে লক্ষ্য আসে: কোন লক্ষ্য কখন এবং আদৌ আপনার জন্য উপযুক্ত কিনা, পরিকল্পনা তা দেখায়। লক্ষ্য কখনো ত্বকের সমস্যাকে উপেক্ষা করে না। | |
+| 968 |  | Your result is uncertain. Consider talking to a dermatologist before adding goals. | আপনার ফলাফল নিশ্চিত নয়। লক্ষ্য যোগ করার আগে একজন চর্মরোগ বিশেষজ্ঞের সাথে কথা বলার কথা ভাবুন। | |
 
 ## Skin result text: engine sentences and database content (I18N-2)
 

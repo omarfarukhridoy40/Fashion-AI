@@ -309,13 +309,19 @@ class ProfileGoalsView(APIView):
         known = {g["key"] for g in get_goal_choices()}
         if not isinstance(goals, list) or len(goals) > len(known) or not all(isinstance(g, str) and g in known for g in goals):
             return Response({"detail": _("skin_goals must be a list of known goal keys.")}, status=status.HTTP_400_BAD_REQUEST)
-        profile = UserSkinProfile.objects.filter(linked_user=request.user).first()
-        if profile is None or not profile.has_consent or not isinstance(profile.raw_input, dict) or not profile.raw_input:
-            return Response({"detail": _("No skin profile yet. Take the skin quiz first.")}, status=status.HTTP_404_NOT_FOUND)
-        raw = dict(profile.raw_input)
-        raw["skin_goals"] = list(dict.fromkeys(goals))
-        profile.raw_input = raw
-        profile.save(update_fields=["raw_input"])
+        from django.db import transaction
+
+        with transaction.atomic():         # review L5: no lost update against a concurrent re-analysis
+            profile = UserSkinProfile.objects.select_for_update().filter(linked_user=request.user).first()
+            if profile is None or not profile.has_consent or not isinstance(profile.raw_input, dict) or not profile.raw_input:
+                return Response({"detail": _("No skin profile yet. Take the skin quiz first.")}, status=status.HTTP_404_NOT_FOUND)
+            if profile.red_flag:           # review M2: as on the web, goals wait until a dermatologist has seen a red-flag result
+                return Response({"detail": _("Goals are held back until a dermatologist has seen this result.")},
+                                status=status.HTTP_409_CONFLICT)
+            raw = dict(profile.raw_input)
+            raw["skin_goals"] = list(dict.fromkeys(goals))
+            profile.raw_input = raw
+            profile.save(update_fields=["raw_input", "updated_at"])
         result = _regenerate_result(profile)
         return Response({"profile": profile_payload(profile), "routine": jsonable(localize(result)) if result else None})
 

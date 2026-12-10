@@ -76,3 +76,37 @@ class GoalsOnResultTest(SeededTestCase):
         self.assertIn(self.client.post(url, {"skin_goals": []}, content_type="application/json").status_code, (401, 403))
         self.client.force_login(self.user)
         self.assertEqual(self.client.post(url, {"skin_goals": []}, content_type="application/json").status_code, 404)
+
+
+class GoalsReviewFollowUpTest(GoalsOnResultTest):
+    def test_goals_update_keeps_the_consent_record(self):
+        from datetime import timedelta
+
+        from django.utils import timezone
+
+        self.client.force_login(self.user)
+        self.confirm(ANSWERS)
+        old = timezone.now() - timedelta(days=30)
+        UserSkinProfile.objects.filter(linked_user=self.user).update(consent_version="2026-01-1", consent_given_at=old)
+        self.client.post(reverse("confirm_result"), with_consent(dict(ANSWERS, plain_text_input="", skin_goals=["glow"], goals_update="1")))
+        profile = UserSkinProfile.objects.get(linked_user=self.user)
+        self.assertEqual((profile.consent_version, profile.consent_given_at, profile.raw_input["skin_goals"]), ("2026-01-1", old, ["glow"]))
+
+    def test_api_refuses_goals_on_a_red_flag_profile(self):
+        self.client.force_login(self.user)
+        self.confirm(ANSWERS)
+        UserSkinProfile.objects.filter(linked_user=self.user).update(red_flag=True)
+        response = self.client.post(reverse("api_me_profile_goals"), {"skin_goals": ["glow"]}, content_type="application/json")
+        self.assertEqual(response.status_code, 409)
+
+    def test_result_is_not_cached_and_quotes_in_free_text_survive_the_repost(self):
+        page = self.client.post(reverse("confirm_result"), with_consent(dict(ANSWERS, plain_text_input='my "oily" <skin>\nline two')))
+        self.assertEqual(page["Cache-Control"], "no-store")
+        self.assertIn(("plain_text_input", 'my "oily" <skin>\nline two'), page.context["goal_form"]["answers"])
+        self.assertContains(page, "my &quot;oily&quot; &lt;skin&gt;")
+
+    def test_goals_posted_from_my_routine_keep_the_camera_bands(self):
+        self.client.force_login(self.user)
+        self.confirm(dict(ANSWERS, camera_redness="mild"))
+        form = self.client.get(reverse("my_routine")).context["goal_form"]
+        self.assertIn(("camera_redness", "mild"), form["answers"])

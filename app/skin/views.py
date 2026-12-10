@@ -260,7 +260,7 @@ RAW_INPUT_MAX_VALUE_CHARS = 1000
 GOAL_FORM_FIELDS = tuple(f for f in RAW_INPUT_FIELDS if f != "skin_goals")
 
 
-def _goal_form(answers, red_flag=False):
+def _goal_form(answers, red_flag=False, low_confidence=False):
     """
     SG-1: the "Set your goals" card on the result page. It re-posts the user's own answers (one hidden input per
     value, getlist) with the chosen goals through confirm_result, so the analysis, the save and the anonymous rate
@@ -268,8 +268,18 @@ def _goal_form(answers, red_flag=False):
     """
     if red_flag:
         return None
-    hidden = [(key, value) for key in GOAL_FORM_FIELDS for value in answers.getlist(key)]
-    return {"answers": hidden, "selected": answers.getlist("skin_goals"), "choices": get_goal_choices()}
+    capped = _capped_raw_input(answers)        # review L4: the same caps as the saved answers
+    hidden = [(key, value) for key in GOAL_FORM_FIELDS for value in capped.get(key, [])]
+    return {"answers": hidden, "selected": answers.getlist("skin_goals"), "choices": get_goal_choices(),
+            "low_confidence": low_confidence}
+
+
+def _result_response(request, result, answers):
+    """The result page, with the goals card; never cached (it carries the user's answers: SG-1 healthcare review 4)."""
+    form = _goal_form(answers, bool(result.get("red_flag")), result.get("confidence_level") == "low")
+    response = render(request, "skin_profile/result.html", dict(localize(result), goal_form=form))
+    response["Cache-Control"] = "no-store"
+    return response
 
 
 def _capped_raw_input(post):
@@ -348,6 +358,12 @@ def _persist_skin_profile(request, result, post=None):
         # existing value when a returning user re-analyses.
     }
 
+    # SG-1 review M1: a "Set your goals" update keeps the consent record of the row it updates (the version the
+    # user actually agreed to, and when); only a new row takes this submission's consent.
+    create_defaults = dict(defaults)
+    if post.get("goals_update") == "1":
+        defaults = {k: v for k, v in defaults.items() if k not in ("consent_version", "consent_given_at")}
+
     if request.user.is_authenticated:
         # Authenticated users key on the account so re-analysis updates the same
         # row instead of stacking new ones. Preferring linked_user means we never
@@ -355,6 +371,7 @@ def _persist_skin_profile(request, result, post=None):
         UserSkinProfile.objects.update_or_create(
             linked_user=request.user,
             defaults=defaults,
+            create_defaults=create_defaults,
         )
     else:
         # session_key can be None until the session is saved — force a save so we
@@ -366,6 +383,7 @@ def _persist_skin_profile(request, result, post=None):
             linked_user=None,
             session_key=request.session.session_key,
             defaults=defaults,
+            create_defaults=create_defaults,
         )
     return True
 
@@ -436,8 +454,7 @@ def confirm_result(request):
             result = dict(result, not_saved_note=ANON_NOT_SAVED_NOTE)
         QuizStepCount.bump("result")
 
-        return render(request, "skin_profile/result.html",
-                      dict(localize(result), goal_form=_goal_form(request.POST, bool(result.get("red_flag")))))
+        return _result_response(request, result, request.POST)
 
     return render(request, "skin_profile/skin_form.html", {
         "goal_choices": get_goal_choices(),
@@ -466,8 +483,7 @@ def my_routine(request):
     if result is None:
         return redirect("skin_form")
 
-    return render(request, "skin_profile/result.html",
-                  dict(localize(result), goal_form=_goal_form(profile_answers(profile), bool(result.get("red_flag")))))
+    return _result_response(request, result, profile_answers(profile))
 
 
 def profile_answers(profile):
