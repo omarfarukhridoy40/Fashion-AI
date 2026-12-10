@@ -139,6 +139,11 @@ class BookingSerializer(serializers.Serializer):
         "bkash_number": serializers.CharField(), "txid": serializers.CharField(), "submitted_at": serializers.DateTimeField(allow_null=True),
         "confirmed_at": serializers.DateTimeField(allow_null=True), "pay_by": serializers.CharField(allow_null=True),
         "can_submit": serializers.BooleanField()}, required=False, help_text="Patient view only.")
+    video_link = serializers.CharField(help_text="DR-4: the call link, once confirmed.")
+    consultation = inline_serializer("BookingConsultation", {
+        "notes": serializers.CharField(), "recommendations": serializers.CharField(),
+        "follow_up_on": serializers.DateField(allow_null=True), "updated_at": serializers.DateTimeField()}, allow_null=True)
+    can_write_notes = serializers.BooleanField(help_text="Doctor view: notes can be written now.")
 
 
 def _errors(codes, status_code=status.HTTP_400_BAD_REQUEST):
@@ -302,3 +307,71 @@ class BookingPaymentView(APIView):
             return Response({"errors": {"txid": [services.payment_error_text(c) for c in errors], "codes": errors}},
                             status=status.HTTP_400_BAD_REQUEST)
         return Response(services.booking_card(_own_booking(request, pk)))
+
+
+# ── DR-4 consultation ─────────────────────────────────────────────────────
+
+class ConsultationListSerializer(serializers.Serializer):
+    booking_id = serializers.IntegerField()
+    doctor = inline_serializer("ConsultationDoctor", {"id": serializers.IntegerField(), "name": serializers.CharField()})
+    local = serializers.CharField()
+    notes = serializers.CharField()
+    recommendations = serializers.CharField()
+    follow_up_on = serializers.DateField(allow_null=True)
+    updated_at = serializers.DateTimeField()
+
+
+def _consultation_errors(codes):
+    return Response({"errors": {"consultation": [services.consultation_error_text(c) for c in codes], "codes": codes}},
+                    status=status.HTTP_400_BAD_REQUEST)
+
+
+class MyConsultationsView(APIView):
+    """DR-4: the signed-in patient's doctor notes and recommendations, newest first."""
+
+    @extend_schema(responses={200: inline_serializer("MyConsultations", {"consultations": ConsultationListSerializer(many=True)})})
+    def get(self, request):
+        return Response({"consultations": [services.consultation_list_card(n) for n in db_access.patient_consultations(request.user)]})
+
+
+class DoctorBookingVideoView(APIView):
+    """DR-4: the doctor sets their own https call link for one booking (empty: a Jitsi Meet room)."""
+
+    @extend_schema(request=inline_serializer("VideoLinkRequest", {"video_link": serializers.CharField(allow_blank=True)}),
+                   responses={200: BookingSerializer, 400: OpenApiResponse(description="{'errors': {...}}")})
+    def post(self, request, pk):
+        booking = own_doctor_booking(request, pk)
+        data = request.data if isinstance(request.data, dict) else {}
+        url = data.get("video_link") if isinstance(data.get("video_link"), str) else ""
+        errors = services.set_video_link(booking, url)
+        if errors:
+            return _consultation_errors(errors)
+        return Response(services.booking_card(own_doctor_booking(request, pk), for_doctor=True))
+
+
+class DoctorBookingConsultationView(APIView):
+    """DR-4: the doctor writes or edits notes and recommendations; the booking is marked completed."""
+
+    @extend_schema(request=inline_serializer("ConsultationRequest", {
+        "notes": serializers.CharField(allow_blank=True, required=False), "recommendations": serializers.CharField(allow_blank=True, required=False),
+        "follow_up_on": serializers.DateField(allow_null=True, required=False)}),
+        responses={200: BookingSerializer, 400: OpenApiResponse(description="{'errors': {...}}")})
+    def post(self, request, pk):
+        from django.utils.dateparse import parse_date
+
+        booking = own_doctor_booking(request, pk)
+        data = request.data if isinstance(request.data, dict) else {}
+        text = {k: data.get(k) if isinstance(data.get(k), str) else "" for k in ("notes", "recommendations")}
+        raw = data.get("follow_up_on")
+        follow_up_on = None
+        if raw not in (None, ""):
+            try:
+                follow_up_on = parse_date(raw) if isinstance(raw, str) else None
+            except ValueError:
+                follow_up_on = None
+            if follow_up_on is None:
+                return _consultation_errors(["follow_up"])
+        errors = services.save_consultation(booking, text["notes"], text["recommendations"], follow_up_on)
+        if errors:
+            return _consultation_errors(errors)
+        return Response(services.booking_card(own_doctor_booking(request, pk), for_doctor=True))

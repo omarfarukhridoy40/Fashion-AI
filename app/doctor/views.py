@@ -11,7 +11,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
 from . import db_access, rules, services
-from .forms import BookingForm, PaymentForm, RescheduleForm, SlotForm
+from .forms import BookingForm, ConsultationForm, PaymentForm, RescheduleForm, SlotForm, VideoLinkForm
 
 
 def doctor_list(request):
@@ -100,7 +100,8 @@ def book(request, pk, slot_id):
 @login_required
 def my_bookings(request):
     bookings = [services.booking_card(b) for b in db_access.patient_bookings(request.user)]
-    return render(request, "doctor/my_bookings.html", {"bookings": bookings})
+    consultations = [services.consultation_list_card(n) for n in db_access.patient_consultations(request.user)]    # DR-4
+    return render(request, "doctor/my_bookings.html", {"bookings": bookings, "consultations": consultations})
 
 
 def _own_booking(request, pk):
@@ -187,7 +188,11 @@ def doctor_booking(request, pk):
     booking = db_access.doctor_booking(doctor, pk)
     if booking is None:
         raise Http404
-    return render(request, "doctor/doctor_booking.html", {"booking": services.booking_card(booking, for_doctor=True), "obj": booking})
+    note = services.consultation_card(booking) or {}
+    return render(request, "doctor/doctor_booking.html", {
+        "booking": services.booking_card(booking, for_doctor=True), "obj": booking,
+        "video_form": VideoLinkForm(initial={"video_link": booking.video_link}),
+        "notes_form": ConsultationForm(initial={k: note.get(k) for k in ("notes", "recommendations", "follow_up_on")})})
 
 
 @login_required
@@ -201,4 +206,40 @@ def doctor_booking_cancel(request, pk):
         messages.success(request, _("The booking is cancelled and the patient has been told."))
     else:
         messages.error(request, services.booking_error_text("not_allowed"))
+    return redirect("doctor_booking", pk=pk)
+
+
+# ── DR-4 consultation ─────────────────────────────────────────────────────
+
+@login_required
+@require_POST
+def doctor_booking_video(request, pk):
+    booking = db_access.doctor_booking(_own_doctor(request), pk)
+    if booking is None:
+        raise Http404
+    form = VideoLinkForm(request.POST)
+    errors = services.set_video_link(booking, form.data.get("video_link", ""))
+    if errors:
+        messages.error(request, services.consultation_error_text(errors[0]))
+    else:
+        messages.success(request, _("The call link is saved."))
+    return redirect("doctor_booking", pk=pk)
+
+
+@login_required
+@require_POST
+def doctor_booking_notes(request, pk):
+    booking = db_access.doctor_booking(_own_doctor(request), pk)
+    if booking is None:
+        raise Http404
+    form = ConsultationForm(request.POST)
+    if not form.is_valid():
+        messages.error(request, services.consultation_error_text("follow_up" if "follow_up_on" in form.errors else "notes"))
+        return redirect("doctor_booking", pk=pk)
+    errors = services.save_consultation(booking, form.cleaned_data["notes"], form.cleaned_data["recommendations"],
+                                        form.cleaned_data["follow_up_on"])
+    if errors:
+        messages.error(request, services.consultation_error_text(errors[0]))
+    else:
+        messages.success(request, _("Your notes are saved and the patient can read them."))
     return redirect("doctor_booking", pk=pk)

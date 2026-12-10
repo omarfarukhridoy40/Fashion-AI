@@ -1,0 +1,4 @@
+{% load i18n %}{% autoescape off %}{% blocktranslate %}{{ doctor_name }} suggested a follow-up around now, after your consultation on {{ when }}. You can read the notes again and book a follow-up from your booking page.{% endblocktranslate %}
+
+{{ url }}
+{% endautoescape %}

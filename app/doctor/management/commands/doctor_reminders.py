@@ -33,4 +33,5 @@ class Command(BaseCommand):
                 notify.booking_email("reminder", booking, to="doctor")
                 sent += 1
         released = services.release_unpaid(now)
-        self.stdout.write(f"reminders sent: {sent}; unpaid released: {released}")
+        follow_ups = services.send_follow_ups(now)      # DR-4
+        self.stdout.write(f"reminders sent: {sent}; unpaid released: {released}; follow-ups sent: {follow_ups}")

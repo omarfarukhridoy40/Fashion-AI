@@ -23,6 +23,8 @@ class Doctor(models.Model):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="doctor_profile")
     display_name = models.CharField(max_length=100, help_text="As patients see it, e.g. 'Dr. Ayesha Rahman'.")
     display_name_bn = models.CharField(max_length=100, blank=True)
+    default_video_link = models.URLField(max_length=300, blank=True,
+                                         help_text="DR-4: optional https link (e.g. a Google Meet room). Empty: a Jitsi Meet room per booking.")
     bmdc_number = models.CharField("BMDC registration number", max_length=12, unique=True,
                                    validators=[RegexValidator(rules.BMDC_PATTERN, "Digits only, optionally starting with 'A-'.")])
     verified = models.BooleanField(default=False, help_text="Tick only after checking the BMDC number on bmdc.org.bd by hand. "
@@ -126,6 +128,7 @@ class Booking(models.Model):
     CANCELLED_BY = [("patient", "Patient"), ("doctor", "Doctor"), ("owner", "Owner"), ("system", "System")]
     cancelled_by = models.CharField(max_length=10, blank=True, choices=CANCELLED_BY)
     reminder_sent_at = models.DateTimeField(null=True, blank=True)
+    video_link = models.URLField(max_length=300, blank=True)    # DR-4: set when the booking is confirmed
     # DR-3: bKash Stage A (manual).
     bkash_txid = models.CharField("bKash transaction ID", max_length=20, blank=True, db_index=True)
     payment_submitted_at = models.DateTimeField(null=True, blank=True)
@@ -152,3 +155,23 @@ class BookingPhoto(models.Model):
 
     class Meta:
         ordering = ["uploaded_at"]
+
+
+class ConsultationNote(models.Model):
+    """
+    DR-4: the doctor's notes and recommendations after a consultation. Health data: shown
+    only to the patient and the booking's doctor, never in the admin; deleted with the
+    booking (CASCADE from the patient, so delete-my-data removes it).
+    """
+
+    booking = models.OneToOneField(Booking, on_delete=models.CASCADE, related_name="consultation")
+    notes = models.TextField(blank=True)
+    recommendations = models.TextField(blank=True)
+    follow_up_on = models.DateField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    notes_sent_at = models.DateTimeField(null=True, blank=True)
+    follow_up_sent_at = models.DateTimeField(null=True, blank=True)
+
+    def __str__(self):
+        return f"Consultation note for booking {self.booking_id}"

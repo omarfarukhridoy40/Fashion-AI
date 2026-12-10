@@ -52,7 +52,7 @@ def consented_skin_profile(user):
 
 
 def _bookings():
-    return Booking.objects.select_related("doctor", "slot", "patient").prefetch_related("photos")
+    return Booking.objects.select_related("doctor", "slot", "patient", "consultation").prefetch_related("photos")
 
 
 def patient_bookings(user):
@@ -73,3 +73,17 @@ def doctor_booking(doctor, pk):
 
 def active_booking_count(user):
     return Booking.objects.filter(patient=user, status__in=rules.ACTIVE).count()
+
+
+def patient_consultations(user):
+    """DR-4: the patient's consultation notes, newest first (their 'doctor notes' on the profile)."""
+    from .models import ConsultationNote
+
+    return ConsultationNote.objects.select_related("booking__doctor", "booking__slot").filter(booking__patient=user).order_by("-booking__slot__starts_at")
+
+
+def follow_ups_due(today):
+    from .models import ConsultationNote
+
+    return ConsultationNote.objects.select_related("booking__doctor__user", "booking__patient", "booking__slot").filter(
+        follow_up_on__lte=today, follow_up_sent_at__isnull=True)

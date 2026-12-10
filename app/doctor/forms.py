@@ -60,3 +60,18 @@ class RescheduleForm(forms.Form):
     def __init__(self, *args, slots=(), **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["slot"].choices = [(s["id"], s["local"]) for s in slots]
+
+
+class VideoLinkForm(forms.Form):
+    """DR-4: the doctor's own call link for one booking (empty: a Jitsi Meet room)."""
+
+    video_link = forms.CharField(label=_("Video call link (https)"), required=False, max_length=300)
+
+
+class ConsultationForm(forms.Form):
+    """DR-4: the doctor's notes after the consultation."""
+
+    notes = forms.CharField(label=_("Notes"), required=False, max_length=5000, widget=forms.Textarea(attrs={"rows": 5}))
+    recommendations = forms.CharField(label=_("Recommendations for the patient"), required=False, max_length=5000,
+                                      widget=forms.Textarea(attrs={"rows": 5}))
+    follow_up_on = forms.DateField(label=_("Follow-up date (optional)"), required=False, widget=forms.DateInput(attrs={"type": "date"}))

@@ -876,6 +876,41 @@ inside sentences. Missing or empty Bangla always falls back to English.
 | 859 |  | You can't book your own time. | নিজের সময় নিজে বুক করা যায় না। | |
 | 860 |  | Too many tries. Please reply to your booking email and our team will help. | অনেকবার চেষ্টা করা হয়েছে। বুকিংয়ের ইমেইলের উত্তর দিন, আমাদের টিম সাহায্য করবে। | |
 | 861 |  | The call link will be on the booking page before the consultation. | পরামর্শের আগে কলের লিংক বুকিং পেজে থাকবে। | |
+| 862 |  | Video call link (https) | ভিডিও কলের লিংক (https) | |
+| 863 |  | Notes | নোট | |
+| 864 |  | Recommendations for the patient | রোগীর জন্য পরামর্শ | |
+| 865 |  | Follow-up date (optional) | ফলো-আপের তারিখ (ঐচ্ছিক) | |
+| 866 |  | Enter an https link to the video call (for example Google Meet). | ভিডিও কলের একটি https লিংক দিন (যেমন Google Meet)। | |
+| 867 |  | Write at most 5000 characters in each box. | প্রতিটি ঘরে সর্বোচ্চ ৫০০০ অক্ষর লিখুন। | |
+| 868 |  | Write the notes or the recommendations. | নোট বা পরামর্শ লিখুন। | |
+| 869 |  | Choose a follow-up date in the next 6 months. | আগামী ৬ মাসের মধ্যে একটি ফলো-আপের তারিখ বেছে নিন। | |
+| 870 |  | This can't be done for this booking now. | এই বুকিংয়ের জন্য এখন এটি করা যাবে না। | |
+| 871 |  | The call link is saved. | কলের লিংক সেভ হয়েছে। | |
+| 872 |  | Your notes are saved and the patient can read them. | আপনার নোট সেভ হয়েছে, রোগী এখন পড়তে পারবেন। | |
+| 873 |  | Recommendations | পরামর্শ | |
+| 874 |  | Follow-up suggested on %(d)s. We will email you a reminder. | %(d)s-এ ফলো-আপের পরামর্শ দেওয়া হয়েছে। আমরা আপনাকে ইমেইলে মনে করিয়ে দেব। | |
+| 875 |  | Video call | ভিডিও কল | |
+| 876 |  | Start the call | কল শুরু করুন | |
+| 877 |  | Jitsi Meet asks the first person in the room to sign in (Google, GitHub or Facebook) to start it. Join a few minutes early, then let the patient in. | Jitsi Meet রুমে প্রথম যিনি ঢোকেন তাঁকে সাইন ইন করতে বলে (Google, GitHub বা Facebook)। কয়েক মিনিট আগে ঢুকুন, তারপর রোগীকে ঢুকতে দিন। | |
+| 878 |  | Paste your own link (for example Google Meet) or leave it empty for a new Jitsi Meet room. The patient is emailed the link. | নিজের লিংক দিন (যেমন Google Meet), অথবা নতুন Jitsi Meet রুমের জন্য খালি রাখুন। রোগীকে লিংকটি ইমেইলে পাঠানো হবে। | |
+| 879 |  | Save the call link | কলের লিংক সেভ করুন | |
+| 880 |  | Notes and recommendations | নোট ও পরামর্শ | |
+| 881 |  | The patient can read these on their profile. Do not write prescriptions here. | রোগী এগুলো তাঁর প্রোফাইলে পড়তে পারবেন। এখানে প্রেসক্রিপশন লিখবেন না। | |
+| 882 |  | Save notes | নোট সেভ করুন | |
+| 883 |  | You can write notes from 15 minutes before the consultation. | পরামর্শের ১৫ মিনিট আগে থেকে নোট লিখতে পারবেন। | |
+| 884 |  | Open the link at the booked time. The doctor joins first and lets you in. | বুক করা সময়ে লিংকটি খুলুন। ডাক্তার আগে ঢুকে আপনাকে ঢুকতে দেবেন। | |
+| 885 |  | Join the video call | ভিডিও কলে যোগ দিন | |
+| 886 |  | Your doctor's notes | আপনার ডাক্তারের নোট | |
+| 887 |  | Your doctors' notes | আপনার ডাক্তারদের নোট | |
+| 888 |  | Video call link (open it at the booked time): | ভিডিও কলের লিংক (বুক করা সময়ে খুলুন): | |
+| 889 |  | %(doctor_name)s suggested a follow-up around now, after your consultation on %(when)s. You can read the notes again and book a follow-up from your booking page. | %(when)s-এর পরামর্শের পর %(doctor_name)s এই সময়ে ফলো-আপের পরামর্শ দিয়েছিলেন। বুকিং পেজ থেকে নোট আবার পড়তে এবং ফলো-আপ বুক করতে পারবেন। | |
+| 890 |  | Time for your follow-up with %(doctor_name)s | %(doctor_name)s-এর সাথে ফলো-আপের সময় হয়েছে | |
+| 891 |  | %(doctor_name)s has written notes and recommendations after your consultation on %(when)s. You can read them on your booking page. | %(when)s-এর পরামর্শের পর %(doctor_name)s নোট ও পরামর্শ লিখেছেন। বুকিং পেজে পড়তে পারবেন। | |
+| 892 |  | A follow-up is suggested on %(follow_up_on)s. We will email you a reminder. | %(follow_up_on)s-এ ফলো-আপের পরামর্শ দেওয়া হয়েছে। আমরা ইমেইলে মনে করিয়ে দেব। | |
+| 893 |  | Your notes from %(doctor_name)s | %(doctor_name)s-এর নোট | |
+| 894 |  | The video call link for your consultation with %(doctor_name)s on %(when)s (Bangladesh time) is: | %(when)s-এ (বাংলাদেশ সময়) %(doctor_name)s-এর সাথে আপনার পরামর্শের ভিডিও কলের লিংক: | |
+| 895 |  | It is also on your booking page. | এটি আপনার বুকিং পেজেও আছে। | |
+| 896 |  | Video call link: %(doctor_name)s, %(when)s | ভিডিও কলের লিংক: %(doctor_name)s, %(when)s | |
 
 ## Skin result text: engine sentences and database content (I18N-2)
 

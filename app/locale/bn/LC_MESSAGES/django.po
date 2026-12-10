@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 21:14+0000\n"
+"POT-Creation-Date: 2026-12-09 21:23+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -119,6 +119,18 @@ msgstr "বিকাশ ট্রানজ্যাকশন আইডি (TrxID
 msgid "New time"
 msgstr "নতুন সময়"
 
+msgid "Video call link (https)"
+msgstr "ভিডিও কলের লিংক (https)"
+
+msgid "Notes"
+msgstr "নোট"
+
+msgid "Recommendations for the patient"
+msgstr "রোগীর জন্য পরামর্শ"
+
+msgid "Follow-up date (optional)"
+msgstr "ফলো-আপের তারিখ (ঐচ্ছিক)"
+
 #, python-format
 msgid "Choose a length of %(choices)s minutes."
 msgstr "%(choices)s মিনিটের মধ্যে একটি দৈর্ঘ্য বেছে নিন।"
@@ -209,6 +221,24 @@ msgstr ""
 "অনেকবার চেষ্টা করা হয়েছে। বুকিংয়ের ইমেইলের উত্তর দিন, আমাদের টিম সাহায্য "
 "করবে।"
 
+msgid "Enter an https link to the video call (for example Google Meet)."
+msgstr "ভিডিও কলের একটি https লিংক দিন (যেমন Google Meet)।"
+
+msgid "Write at most 5000 characters in each box."
+msgstr "প্রতিটি ঘরে সর্বোচ্চ ৫০০০ অক্ষর লিখুন।"
+
+msgid "Write the notes or the recommendations."
+msgstr "নোট বা পরামর্শ লিখুন।"
+
+msgid "Choose a follow-up date in the next 6 months."
+msgstr "আগামী ৬ মাসের মধ্যে একটি ফলো-আপের তারিখ বেছে নিন।"
+
+msgid "This can't be done for this booking now."
+msgstr "এই বুকিংয়ের জন্য এখন এটি করা যাবে না।"
+
+msgid "Something went wrong. Please try again."
+msgstr "কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।"
+
 #, python-format
 msgid "Slot added: %(when)s."
 msgstr "সময় যোগ হয়েছে: %(when)s।"
@@ -233,6 +263,12 @@ msgstr "আপনার বুকিংয়ের সময় বদলান
 
 msgid "The booking is cancelled and the patient has been told."
 msgstr "বুকিং বাতিল হয়েছে এবং রোগীকে জানানো হয়েছে।"
+
+msgid "The call link is saved."
+msgstr "কলের লিংক সেভ হয়েছে।"
+
+msgid "Your notes are saved and the patient can read them."
+msgstr "আপনার নোট সেভ হয়েছে, রোগী এখন পড়তে পারবেন।"
 
 msgid "Add this measurement, or pick a silhouette instead."
 msgstr "এই মাপটি দিন, অথবা এর বদলে একটি অবয়ব বেছে নিন।"
@@ -2869,6 +2905,51 @@ msgstr ""
 "ফ্যাশন, রং মেলানো আর স্টাইল নিয়ে যা খুশি জিজ্ঞেস করুন — সাথে সাথে পরামর্শ "
 "পান।"
 
+msgid "Recommendations"
+msgstr "পরামর্শ"
+
+#, python-format
+msgid "Follow-up suggested on %(d)s. We will email you a reminder."
+msgstr ""
+"%(d)s-এ ফলো-আপের পরামর্শ দেওয়া হয়েছে। আমরা আপনাকে ইমেইলে মনে করিয়ে দেব।"
+
+msgid "Video call"
+msgstr "ভিডিও কল"
+
+msgid "Start the call"
+msgstr "কল শুরু করুন"
+
+msgid ""
+"Jitsi Meet asks the first person in the room to sign in (Google, GitHub or "
+"Facebook) to start it. Join a few minutes early, then let the patient in."
+msgstr ""
+"Jitsi Meet রুমে প্রথম যিনি ঢোকেন তাঁকে সাইন ইন করতে বলে (Google, GitHub বা "
+"Facebook)। কয়েক মিনিট আগে ঢুকুন, তারপর রোগীকে ঢুকতে দিন।"
+
+msgid ""
+"Paste your own link (for example Google Meet) or leave it empty for a new "
+"Jitsi Meet room. The patient is emailed the link."
+msgstr ""
+"নিজের লিংক দিন (যেমন Google Meet), অথবা নতুন Jitsi Meet রুমের জন্য খালি "
+"রাখুন। রোগীকে লিংকটি ইমেইলে পাঠানো হবে।"
+
+msgid "Save the call link"
+msgstr "কলের লিংক সেভ করুন"
+
+msgid "Notes and recommendations"
+msgstr "নোট ও পরামর্শ"
+
+msgid ""
+"The patient can read these on their profile. Do not write prescriptions "
+"here."
+msgstr "রোগী এগুলো তাঁর প্রোফাইলে পড়তে পারবেন। এখানে প্রেসক্রিপশন লিখবেন না।"
+
+msgid "Save notes"
+msgstr "নোট সেভ করুন"
+
+msgid "You can write notes from 15 minutes before the consultation."
+msgstr "পরামর্শের ১৫ মিনিট আগে থেকে নোট লিখতে পারবেন।"
+
 #, python-format
 msgid ""
 "Open bKash and use <strong>Send Money</strong> to send "
@@ -2954,6 +3035,16 @@ msgstr "✦ আপনার পরামর্শ"
 
 msgid "Status"
 msgstr "অবস্থা"
+
+msgid ""
+"Open the link at the booked time. The doctor joins first and lets you in."
+msgstr "বুক করা সময়ে লিংকটি খুলুন। ডাক্তার আগে ঢুকে আপনাকে ঢুকতে দেবেন।"
+
+msgid "Join the video call"
+msgstr "ভিডিও কলে যোগ দিন"
+
+msgid "Your doctor's notes"
+msgstr "আপনার ডাক্তারের নোট"
 
 msgid "What you shared"
 msgstr "আপনি যা শেয়ার করেছেন"
@@ -3152,6 +3243,9 @@ msgstr ""
 "পেমেন্ট যাচাই হয়েছে এবং %(when)s-এ (বাংলাদেশ সময়, %(minutes)s মিনিট) "
 "%(doctor_name)s-এর সাথে ভিডিও পরামর্শ নিশ্চিত হয়েছে।"
 
+msgid "Video call link (open it at the booked time):"
+msgstr "ভিডিও কলের লিংক (বুক করা সময়ে খুলুন):"
+
 msgid "The call link will be on the booking page before the consultation."
 msgstr "পরামর্শের আগে কলের লিংক বুকিং পেজে থাকবে।"
 
@@ -3171,6 +3265,38 @@ msgstr ""
 #, python-format
 msgid "Booking released: %(doctor_name)s"
 msgstr "বুকিং ছেড়ে দেওয়া হয়েছে: %(doctor_name)s"
+
+#, python-format
+msgid ""
+"%(doctor_name)s suggested a follow-up around now, after your consultation on"
+" %(when)s. You can read the notes again and book a follow-up from your "
+"booking page."
+msgstr ""
+"%(when)s-এর পরামর্শের পর %(doctor_name)s এই সময়ে ফলো-আপের পরামর্শ "
+"দিয়েছিলেন। বুকিং পেজ থেকে নোট আবার পড়তে এবং ফলো-আপ বুক করতে পারবেন।"
+
+#, python-format
+msgid "Time for your follow-up with %(doctor_name)s"
+msgstr "%(doctor_name)s-এর সাথে ফলো-আপের সময় হয়েছে"
+
+#, python-format
+msgid ""
+"%(doctor_name)s has written notes and recommendations after your "
+"consultation on %(when)s. You can read them on your booking page."
+msgstr ""
+"%(when)s-এর পরামর্শের পর %(doctor_name)s নোট ও পরামর্শ লিখেছেন। বুকিং পেজে "
+"পড়তে পারবেন।"
+
+#, python-format
+msgid ""
+"A follow-up is suggested on %(follow_up_on)s. We will email you a reminder."
+msgstr ""
+"%(follow_up_on)s-এ ফলো-আপের পরামর্শ দেওয়া হয়েছে। আমরা ইমেইলে মনে করিয়ে "
+"দেব।"
+
+#, python-format
+msgid "Your notes from %(doctor_name)s"
+msgstr "%(doctor_name)s-এর নোট"
 
 #, python-format
 msgid ""
@@ -3213,6 +3339,21 @@ msgstr ""
 msgid "New time for your consultation: %(doctor_name)s"
 msgstr "আপনার পরামর্শের নতুন সময়: %(doctor_name)s"
 
+#, python-format
+msgid ""
+"The video call link for your consultation with %(doctor_name)s on %(when)s "
+"(Bangladesh time) is:"
+msgstr ""
+"%(when)s-এ (বাংলাদেশ সময়) %(doctor_name)s-এর সাথে আপনার পরামর্শের ভিডিও "
+"কলের লিংক:"
+
+msgid "It is also on your booking page."
+msgstr "এটি আপনার বুকিং পেজেও আছে।"
+
+#, python-format
+msgid "Video call link: %(doctor_name)s, %(when)s"
+msgstr "ভিডিও কলের লিংক: %(doctor_name)s, %(when)s"
+
 msgid "Talk to a dermatologist"
 msgstr "চর্মরোগ বিশেষজ্ঞের সাথে কথা বলুন"
 
@@ -3252,6 +3393,9 @@ msgstr "এখনো কোনো পরামর্শ নেই।"
 
 msgid "Find a dermatologist"
 msgstr "চর্মরোগ বিশেষজ্ঞ খুঁজুন"
+
+msgid "Your doctors' notes"
+msgstr "আপনার ডাক্তারদের নোট"
 
 msgid "✦ Change time"
 msgstr "✦ সময় বদলান"

@@ -286,6 +286,10 @@ def booking_card(booking, for_doctor=False):
         "reason": booking.reason if show else "",
         "shared_result": booking.result_snapshot if show and booking.share_result else None,
         "photos": [{"id": p.pk, "url": reverse("booking_photo", args=[booking.pk, p.pk])} for p in booking.photos.all()] if show else [],
+        # DR-4: the call link once confirmed; the doctor's notes once written.
+        "video_link": booking.video_link if booking.status in (rules.CONFIRMED, rules.COMPLETED) else "",
+        "consultation": consultation_card(booking) if show else None,
+        "can_write_notes": for_doctor and rules.can_write_notes(booking.status, booking.slot.starts_at, now),
     }
     if for_doctor:
         card["patient"] = {"first_name": booking.patient.first_name}
@@ -320,6 +324,8 @@ def email_context(booking):
         "url": settings.SITE_URL + f"/bookings/{booking.pk}/",
         "doctor_url": settings.SITE_URL + f"/doctor/bookings/{booking.pk}/",
         "bkash_number": settings.BKASH_NUMBER,
+        "video_link": booking.video_link,
+        "follow_up_on": (lambda n: formats.date_format(n.follow_up_on, "j F Y") if n and n.follow_up_on else "")(_note(booking)),
     }
 
 
@@ -380,7 +386,12 @@ def confirm_payment(booking, by_user, checked_txid):
 
 
 def on_confirmed(booking):
-    """Hook run inside the confirmation transaction (DR-4 adds the video link here)."""
+    """Run inside the confirmation transaction. DR-4: the call link (the doctor's own link, else a new Jitsi room)."""
+    import secrets
+
+    if not booking.video_link:
+        booking.video_link = booking.doctor.default_video_link or rules.jitsi_room(secrets.token_hex(16))
+        booking.save(update_fields=["video_link", "updated_at"])
 
 
 def reject_payment(booking):
@@ -429,3 +440,112 @@ def payment_card(booking):
         "pay_by": local_text((booking.pay_window_from or booking.created_at) + rules.PAY_WITHIN) if booking.status == rules.PENDING else None,
         "can_submit": rules.can_submit_payment(booking.status, booking.slot.starts_at, timezone.now()),
     }
+
+
+# ── DR-4 consultation ─────────────────────────────────────────────────────
+
+def consultation_error_text(code):
+    return {
+        "video_link": _("Enter an https link to the video call (for example Google Meet)."),
+        "notes": _("Write at most 5000 characters in each box."),
+        "empty": _("Write the notes or the recommendations."),
+        "follow_up": _("Choose a follow-up date in the next 6 months."),
+        "not_allowed": _("This can't be done for this booking now."),
+    }.get(code, _("Something went wrong. Please try again."))
+
+
+def _note(booking):
+    from .models import ConsultationNote
+
+    try:
+        return booking.consultation
+    except ConsultationNote.DoesNotExist:
+        return None
+
+
+def consultation_card(booking):
+    note = _note(booking)
+    if note is None:
+        return None
+    return {"notes": note.notes, "recommendations": note.recommendations,
+            "follow_up_on": note.follow_up_on.isoformat() if note.follow_up_on else None,
+            "updated_at": note.updated_at.isoformat()}
+
+
+def set_video_link(booking, url):
+    """The doctor pastes their own call link for one booking (empty: back to their default or a Jitsi room)."""
+    import secrets
+
+    from .models import Booking
+
+    url = (url or "").strip()
+    if url and not rules.video_link_ok(url):
+        return ["video_link"]
+    with transaction.atomic():
+        booking = Booking.objects.select_for_update().select_related("doctor", "slot").get(pk=booking.pk)
+        if booking.status not in rules.ACTIVE or booking.slot.starts_at + timedelta(minutes=booking.slot.minutes) <= timezone.now():
+            return ["not_allowed"]
+        if url:
+            booking.video_link = url
+        elif booking.status == rules.CONFIRMED:
+            booking.video_link = booking.doctor.default_video_link or rules.jitsi_room(secrets.token_hex(16))
+        else:
+            booking.video_link = ""
+        booking.save(update_fields=["video_link", "updated_at"])
+    if booking.status == rules.CONFIRMED:
+        notify.booking_email("video_link", booking)
+    return []
+
+
+def save_consultation(booking, notes, recommendations, follow_up_on=None):
+    """
+    The doctor writes (or edits) notes and recommendations. The booking becomes 'completed';
+    the patient is emailed the first time. Returns error codes.
+    """
+    from .models import Booking, ConsultationNote
+
+    notes, recommendations = (notes or "").strip(), (recommendations or "").strip()
+    if len(notes) > rules.NOTES_MAX or len(recommendations) > rules.NOTES_MAX:
+        return ["notes"]
+    if not notes and not recommendations:
+        return ["empty"]
+    errors = rules.follow_up_errors(follow_up_on, timezone.localdate(timezone.now(), rules.DHAKA))
+    if errors:
+        return errors
+    with transaction.atomic():
+        booking = Booking.objects.select_for_update().select_related("slot").get(pk=booking.pk)
+        if not rules.can_write_notes(booking.status, booking.slot.starts_at, timezone.now()):
+            return ["not_allowed"]
+        note, _created = ConsultationNote.objects.get_or_create(booking=booking)
+        first = note.notes_sent_at is None
+        if note.follow_up_on != follow_up_on:
+            note.follow_up_sent_at = None
+        note.notes, note.recommendations, note.follow_up_on = notes, recommendations, follow_up_on
+        if first:
+            note.notes_sent_at = timezone.now()
+        note.save()
+        if booking.status == rules.CONFIRMED:
+            booking.status = rules.COMPLETED
+            booking.save(update_fields=["status", "updated_at"])
+    if first:
+        notify.booking_email("notes", booking)
+    return []
+
+
+def send_follow_ups(now=None):
+    """Follow-up reminder emails on the date the doctor chose. Returns how many were sent."""
+    from .models import ConsultationNote
+
+    today = timezone.localdate(now or timezone.now(), rules.DHAKA)
+    sent = 0
+    for note in db_access.follow_ups_due(today):
+        if ConsultationNote.objects.filter(pk=note.pk, follow_up_sent_at__isnull=True).update(follow_up_sent_at=timezone.now()):
+            notify.booking_email("follow_up", note.booking)
+            sent += 1
+    return sent
+
+
+def consultation_list_card(note):
+    booking = note.booking
+    return {"booking_id": booking.pk, "doctor": {"id": booking.doctor_id, "name": booking.doctor.name},
+            "local": local_text(booking.slot.starts_at), **consultation_card(booking)}

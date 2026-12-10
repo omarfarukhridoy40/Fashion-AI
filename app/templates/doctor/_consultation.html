@@ -1,0 +1,7 @@
+{% load i18n %}{# DR-4: one consultation's notes (patient and doctor views). #}
+<div class="doctor-note">
+  {% if heading %}<h3 class="fashion-subhead">{{ heading }}</h3>{% endif %}
+  {% if note.notes %}<h4 class="fashion-subhead">{% translate "Notes" %}</h4><p class="card-desc">{{ note.notes|linebreaksbr }}</p>{% endif %}
+  {% if note.recommendations %}<h4 class="fashion-subhead">{% translate "Recommendations" %}</h4><p class="card-desc">{{ note.recommendations|linebreaksbr }}</p>{% endif %}
+  {% if note.follow_up_on %}<p class="card-desc">{% blocktranslate with d=note.follow_up_on %}Follow-up suggested on {{ d }}. We will email you a reminder.{% endblocktranslate %}</p>{% endif %}
+</div>

@@ -140,3 +140,41 @@ def can_submit_payment(status, slot_start, now):
 def unpaid_expired(status, window_from, slot_start, now):
     """An unpaid booking is released after PAY_WITHIN plus the grace hour, or once its time has come."""
     return status == PENDING and (now - window_from >= PAY_WITHIN + RELEASE_GRACE or slot_start <= now)
+
+
+# ── DR-4 consultation ─────────────────────────────────────────────────────
+JITSI_BASE = "https://meet.jit.si/"
+VIDEO_LINK_MAX = 300
+NOTES_MAX = 5000
+NOTES_FROM = timedelta(minutes=15)       # PROVISIONAL: notes can be written from 15 minutes before the start
+FOLLOW_UP_MAX_DAYS = 180
+
+
+def jitsi_room(token):
+    """A hard-to-guess public Jitsi Meet room (no account or API; the doctor joins first as moderator)."""
+    return f"{JITSI_BASE}FashionAI-{token}"
+
+
+def video_link_ok(url):
+    """An https link with a host, no credentials, no spaces (Jitsi, Google Meet, Zoom and the like)."""
+    from urllib.parse import urlsplit
+
+    if not url or len(url) > VIDEO_LINK_MAX or any(c.isspace() for c in url):
+        return False
+    try:
+        parts = urlsplit(url)
+    except ValueError:
+        return False
+    return parts.scheme == "https" and bool(parts.hostname) and "@" not in parts.netloc and "." in parts.hostname
+
+
+def can_write_notes(status, slot_start, now):
+    return status in (CONFIRMED, COMPLETED) and now >= slot_start - NOTES_FROM
+
+
+def follow_up_errors(follow_up_on, today):
+    if follow_up_on is None:
+        return []
+    if follow_up_on <= today or (follow_up_on - today).days > FOLLOW_UP_MAX_DAYS:
+        return ["follow_up"]
+    return []

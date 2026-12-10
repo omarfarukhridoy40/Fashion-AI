@@ -23,3 +23,8 @@
 .doctor-table { width: 100%; border-collapse: collapse; }
 .doctor-table th, .doctor-table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #eee5dc; vertical-align: top; }
 .doctor-section-title { margin: 24px 0 12px; font-size: 1.3rem; }
+
+/* DR-4 consultation notes */
+.doctor-note { border-top: 1px solid var(--border, #e5e7eb); padding-top: .75rem; margin-top: .75rem; }
+.doctor-note:first-of-type { border-top: 0; margin-top: 0; padding-top: 0; }
+.doctor-form textarea, .doctor-form input[type="text"], .doctor-form input[type="date"] { width: 100%; max-width: 40rem; }

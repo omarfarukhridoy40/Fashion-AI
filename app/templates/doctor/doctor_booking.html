@@ -18,7 +18,7 @@
       <p class="card-desc">{% translate "You will see the patient's note, skin result and photos once the booking is confirmed." %}</p>
     </div>
     {% else %}
-    {% block doctor_tools %}{% endblock %}
+    {% include "doctor/_doctor_tools.html" %}
     <div class="dash-card dash-card--active" data-testid="patient-shared">
       <div class="card-title">{% translate "What the patient shared" %}</div>
       {% if booking.reason %}<p class="card-desc">{{ booking.reason|linebreaksbr }}</p>{% else %}<p class="card-desc">{% translate "No note." %}</p>{% endif %}

@@ -25,6 +25,12 @@
       {% endif %}
       <a class="btn btn-primary" href="{% url 'doctor_list' %}">{% translate "Find a dermatologist" %}</a>
     </div>
+    {% if consultations %}
+    <div class="dash-card dash-card--active" data-testid="my-consultation-notes">
+      <div class="card-title">{% translate "Your doctors' notes" %}</div>
+      {% for c in consultations %}{% include "doctor/_consultation.html" with note=c heading=c.doctor.name|add:" · "|add:c.local %}{% endfor %}
+    </div>
+    {% endif %}
   </div>
 </section>
 {% endblock %}

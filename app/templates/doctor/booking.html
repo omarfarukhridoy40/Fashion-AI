@@ -17,6 +17,19 @@
       <div class="card-title">{% translate "Status" %}: <span class="doctor-status doctor-status--{{ booking.status }}">{{ booking.status_text }}</span></div>
       {% include "doctor/_payment.html" %}
     </div>
+    {% if booking.video_link %}
+    <div class="dash-card dash-card--active" data-testid="video-link">
+      <div class="card-title">{% translate "Video call" %}</div>
+      <p class="card-desc">{% translate "Open the link at the booked time. The doctor joins first and lets you in." %}</p>
+      <a class="btn btn-primary" href="{{ booking.video_link }}" target="_blank" rel="noopener noreferrer">{% translate "Join the video call" %}</a>
+    </div>
+    {% endif %}
+    {% if booking.consultation %}
+    <div class="dash-card dash-card--active" data-testid="consultation-notes">
+      <div class="card-title">{% translate "Your doctor's notes" %}</div>
+      {% include "doctor/_consultation.html" with note=booking.consultation %}
+    </div>
+    {% endif %}
     <div class="dash-card dash-card--active" data-testid="booking-shared">
       <div class="card-title">{% translate "What you shared" %}</div>
       {% if booking.reason %}<p class="card-desc">{{ booking.reason|linebreaksbr }}</p>{% endif %}
