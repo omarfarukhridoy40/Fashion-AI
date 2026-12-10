@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 02:02+0000\n"
+"POT-Creation-Date: 2026-12-10 02:34+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -78,6 +78,9 @@ msgstr ""
 
 msgid "Unknown step."
 msgstr "অজানা ধাপ।"
+
+msgid "skin_goals must be a list of known goal keys."
+msgstr "skin_goals অবশ্যই পরিচিত লক্ষ্যের কী-গুলোর একটি তালিকা হতে হবে।"
 
 msgid "consent must be true."
 msgstr "consent অবশ্যই true হতে হবে।"
@@ -4340,6 +4343,21 @@ msgstr "☀ সকালের রুটিন"
 msgid "🌙 Night Routine"
 msgstr "🌙 রাতের রুটিন"
 
+msgid "Set your goals"
+msgstr "আপনার লক্ষ্য ঠিক করুন"
+
+msgid ""
+"What do you want your skin to look and feel like? Goals come after your "
+"concerns are treated: the plan shows when and how each one becomes possible."
+" Goals never override skin problems."
+msgstr ""
+"আপনার ত্বক দেখতে ও অনুভবে কেমন হোক চান? সমস্যাগুলোর চিকিৎসার পরে লক্ষ্য আসে:"
+" কোন লক্ষ্য কখন ও কীভাবে সম্ভব হবে, পরিকল্পনা তা দেখায়। লক্ষ্য কখনো ত্বকের "
+"সমস্যাকে উপেক্ষা করে না।"
+
+msgid "Update my plan"
+msgstr "আমার পরিকল্পনা আপডেট করুন"
+
 msgid "Paused: check with your doctor"
 msgstr "স্থগিত: আপনার ডাক্তারের সাথে কথা বলুন"
 
@@ -4909,31 +4927,8 @@ msgstr "প্রতিদিন ১–২ ঘণ্টা বাইরে (য�
 msgid "Outdoors most of the day"
 msgstr "দিনের বেশিরভাগ সময় বাইরে"
 
-msgid "Step 11 — Your Skin Goals"
-msgstr "ধাপ ১১ — আপনার ত্বকের লক্ষ্য"
-
-msgid "What do you want your skin to look and feel like?"
-msgstr "আপনার ত্বক দেখতে আর অনুভবে কেমন চান?"
-
-msgid ""
-"Goals sit in Phase 3 of your plan — after your concerns are treated. Select "
-"as many as you want. The plan will show you when and how each goal becomes "
-"achievable."
-msgstr ""
-"লক্ষ্যগুলো আপনার প্ল্যানের ধাপ ৩-এ থাকে — সমস্যাগুলোর যত্নের পরে। যত খুশি "
-"বেছে নিন। কখন আর কীভাবে প্রতিটি লক্ষ্য পূরণ করা যাবে, প্ল্যানে তা দেখানো "
-"হবে।"
-
-msgid ""
-"Goals never override skin problems. If a goal requires your concerns to be "
-"resolved first, the plan will explain exactly when it becomes active and "
-"what needs to happen first."
-msgstr ""
-"লক্ষ্য কখনো ত্বকের সমস্যার আগে আসে না। কোনো লক্ষ্যের জন্য আগে সমস্যা মেটানো "
-"দরকার হলে, প্ল্যানে বলা থাকবে কখন সেটি চালু হবে আর আগে কী করতে হবে।"
-
-msgid "Step 12 — Pregnancy & breastfeeding"
-msgstr "ধাপ ১২ — গর্ভাবস্থা ও বুকের দুধ খাওয়ানো"
+msgid "Step 11 — Pregnancy & breastfeeding"
+msgstr "ধাপ ১১ — গর্ভাবস্থা ও বুকের দুধ খাওয়ানো"
 
 msgid "Are you pregnant or breastfeeding?"
 msgstr "আপনি কি এখন গর্ভবতী, অথবা শিশুকে বুকের দুধ খাওয়াচ্ছেন?"

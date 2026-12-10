@@ -975,6 +975,11 @@ inside sentences. Missing or empty Bangla always falls back to English.
 | 958 |  | Paused: check with your doctor | স্থগিত: আপনার ডাক্তারের সাথে কথা বলুন | |
 | 959 |  | Your answers have changed since your doctor changed your routine (or the change is more than 6 months old), so we show the app's step for now. Please check with your doctor before going back to their advice. | ডাক্তার রুটিন বদলানোর পর আপনার উত্তর বদলেছে (অথবা পরিবর্তনটি ৬ মাসের বেশি পুরোনো), তাই আপাতত অ্যাপের ধাপ দেখানো হচ্ছে। ডাক্তারের পরামর্শে ফেরার আগে তাঁর সাথে কথা বলুন। | |
 | 960 |  | Your doctor changed this routine. Some of the general advice on this page may not apply; follow your doctor's steps. | আপনার ডাক্তার এই রুটিন বদলেছেন। এই পাতার কিছু সাধারণ পরামর্শ প্রযোজ্য না-ও হতে পারে; ডাক্তারের ধাপগুলো মেনে চলুন। | |
+| 961 |  | skin_goals must be a list of known goal keys. | skin_goals অবশ্যই পরিচিত লক্ষ্যের কী-গুলোর একটি তালিকা হতে হবে। | |
+| 962 |  | Set your goals | আপনার লক্ষ্য ঠিক করুন | |
+| 963 |  | What do you want your skin to look and feel like? Goals come after your concerns are treated: the plan shows when and how each one becomes possible. Goals never override skin problems. | আপনার ত্বক দেখতে ও অনুভবে কেমন হোক চান? সমস্যাগুলোর চিকিৎসার পরে লক্ষ্য আসে: কোন লক্ষ্য কখন ও কীভাবে সম্ভব হবে, পরিকল্পনা তা দেখায়। লক্ষ্য কখনো ত্বকের সমস্যাকে উপেক্ষা করে না। | |
+| 964 |  | Update my plan | আমার পরিকল্পনা আপডেট করুন | |
+| 965 |  | Step 11 — Pregnancy & breastfeeding | ধাপ ১১ — গর্ভাবস্থা ও বুকের দুধ খাওয়ানো | |
 
 ## Skin result text: engine sentences and database content (I18N-2)
 

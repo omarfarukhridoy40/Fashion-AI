@@ -293,6 +293,33 @@ class QuizStepView(APIView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
+class ProfileGoalsView(APIView):
+    """SG-1 (decision 5): set the skin goals of the saved profile after the result (body: {"skin_goals": ["even_tone", ...]})."""
+
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(
+        request=inline_serializer("ProfileGoals", {"skin_goals": serializers.ListField(child=serializers.CharField())}),
+        responses={200: inline_serializer("ProfileGoalsResponse", {"profile": serializers.DictField(), "routine": serializers.DictField()}),
+                   400: _DETAIL, 404: _DETAIL})
+    def post(self, request):
+        from skin.goals import get_goal_choices
+
+        goals = request.data.get("skin_goals") if isinstance(request.data, dict) else None
+        known = {g["key"] for g in get_goal_choices()}
+        if not isinstance(goals, list) or len(goals) > len(known) or not all(isinstance(g, str) and g in known for g in goals):
+            return Response({"detail": _("skin_goals must be a list of known goal keys.")}, status=status.HTTP_400_BAD_REQUEST)
+        profile = UserSkinProfile.objects.filter(linked_user=request.user).first()
+        if profile is None or not profile.has_consent or not isinstance(profile.raw_input, dict) or not profile.raw_input:
+            return Response({"detail": _("No skin profile yet. Take the skin quiz first.")}, status=status.HTTP_404_NOT_FOUND)
+        raw = dict(profile.raw_input)
+        raw["skin_goals"] = list(dict.fromkeys(goals))
+        profile.raw_input = raw
+        profile.save(update_fields=["raw_input"])
+        result = _regenerate_result(profile)
+        return Response({"profile": profile_payload(profile), "routine": jsonable(localize(result)) if result else None})
+
+
 class ProfileConsentView(APIView):
     """S-11: agree that answers saved before consent existed may be used (body: {"consent": true})."""
 

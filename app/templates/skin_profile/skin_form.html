@@ -257,29 +257,10 @@
         </div>
       </div>
 
-      <!-- ═══ STEP 11 — Skin Goals ═══ -->
-      <div class="step" data-step="11" data-required="none">
-        <div class="step-tag">{% translate "Step 11 — Your Skin Goals" %} <span class="optional">{% translate "Optional" %}</span></div>
-        <div class="step-q">{% translate "What do you want your skin to look and feel like?" %}</div>
-        <div class="step-hint">{% translate "Goals sit in Phase 3 of your plan — after your concerns are treated. Select as many as you want. The plan will show you when and how each goal becomes achievable." %}</div>
-        <div class="grid-2" id="goalsGrid">
-          {% for goal in goal_choices %}
-          <div class="opt">
-            <input type="checkbox" name="skin_goals" id="goal_{{ goal.key }}" value="{{ goal.key }}">
-            <label for="goal_{{ goal.key }}"><span class="dot"></span>{{ goal.label }}</label>
-          </div>
-          {% endfor %}
-        </div>
-        <div style="margin-top:14px;padding:12px 14px;background:var(--sagelt);border-radius:10px;border:1px solid #A0C0A2">
-          <p style="font-size:12px;color:var(--sage);line-height:1.6">
-            {% translate "Goals never override skin problems. If a goal requires your concerns to be resolved first, the plan will explain exactly when it becomes active and what needs to happen first." %}
-          </p>
-        </div>
-      </div>
-
+      {# SG-1 (decision 5): the skin-goals question moved to the result page ("Set your goals"). #}
       <!-- ═══ STEP 12 — Pregnancy (E-3, D-3) ═══ -->
       <div class="step" data-step="12" data-required="none">
-        <div class="step-tag">{% translate "Step 12 — Pregnancy & breastfeeding" %} <span class="optional">{% translate "Optional" %}</span></div>
+        <div class="step-tag">{% translate "Step 11 — Pregnancy & breastfeeding" %} <span class="optional">{% translate "Optional" %}</span></div>
         <div class="step-q">{% translate "Are you pregnant or breastfeeding?" %}</div>
         <div class="step-hint">{% translate "This only changes which ingredients we suggest. If you say yes, we leave out actives that aren't recommended during pregnancy or breastfeeding." %}</div>
         <div class="opts">

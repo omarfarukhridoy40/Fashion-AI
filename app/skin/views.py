@@ -256,6 +256,22 @@ RAW_INPUT_MAX_VALUES = 12
 RAW_INPUT_MAX_VALUE_CHARS = 1000
 
 
+# SG-1 (decision 5): fields the result page re-posts with "Set your goals" (the answers, without the old goals).
+GOAL_FORM_FIELDS = tuple(f for f in RAW_INPUT_FIELDS if f != "skin_goals")
+
+
+def _goal_form(answers, red_flag=False):
+    """
+    SG-1: the "Set your goals" card on the result page. It re-posts the user's own answers (one hidden input per
+    value, getlist) with the chosen goals through confirm_result, so the analysis, the save and the anonymous rate
+    limit are exactly the quiz's. None for a red-flag result: goals are held back until a dermatologist has seen it.
+    """
+    if red_flag:
+        return None
+    hidden = [(key, value) for key in GOAL_FORM_FIELDS for value in answers.getlist(key)]
+    return {"answers": hidden, "selected": answers.getlist("skin_goals"), "choices": get_goal_choices()}
+
+
 def _capped_raw_input(post):
     """The questionnaire fields of a POST as a dict-of-lists (getlist), within the caps above."""
     return {
@@ -420,7 +436,8 @@ def confirm_result(request):
             result = dict(result, not_saved_note=ANON_NOT_SAVED_NOTE)
         QuizStepCount.bump("result")
 
-        return render(request, "skin_profile/result.html", localize(result))
+        return render(request, "skin_profile/result.html",
+                      dict(localize(result), goal_form=_goal_form(request.POST, bool(result.get("red_flag")))))
 
     return render(request, "skin_profile/skin_form.html", {
         "goal_choices": get_goal_choices(),
@@ -449,7 +466,19 @@ def my_routine(request):
     if result is None:
         return redirect("skin_form")
 
-    return render(request, "skin_profile/result.html", localize(result))
+    return render(request, "skin_profile/result.html",
+                  dict(localize(result), goal_form=_goal_form(profile_answers(profile), bool(result.get("red_flag")))))
+
+
+def profile_answers(profile):
+    """
+    The exact QueryDict the engine originally consumed, rebuilt from raw_input. setlist preserves multi-value
+    fields, so .getlist("skin_goals"/"concerns") returns every value and a regenerated routine matches the original.
+    """
+    qd = QueryDict("", mutable=True)
+    for key, values in (profile.raw_input or {}).items():
+        qd.setlist(key, values if isinstance(values, list) else [values])
+    return qd
 
 
 def _regenerate_result(profile):
@@ -464,14 +493,7 @@ def _regenerate_result(profile):
     if not profile.has_consent:
         return None
 
-    # Rebuild the exact QueryDict the engine originally consumed. setlist
-    # preserves multi-value fields, so .getlist("skin_goals"/"concerns") returns
-    # every value and the regenerated routine matches the original analysis.
-    qd = QueryDict("", mutable=True)
-    for key, values in profile.raw_input.items():
-        qd.setlist(key, values if isinstance(values, list) else [values])
-
-    result = _run_full_analysis(qd, user=profile.linked_user)
+    result = _run_full_analysis(profile_answers(profile), user=profile.linked_user)
     return None if result.get("error") else result
 
 

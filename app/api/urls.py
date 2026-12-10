@@ -11,6 +11,7 @@ urlpatterns = [
     path("skin/face-ai/", views.FaceAIView.as_view(), name="api_skin_face_ai"),
     path("me/profile/", views.ProfileView.as_view(), name="api_me_profile"),
     path("me/profile/consent/", views.ProfileConsentView.as_view(), name="api_me_profile_consent"),
+    path("me/profile/goals/", views.ProfileGoalsView.as_view(), name="api_me_profile_goals"),
     # CAM-1: aggregate questionnaire drop-off counts (no personal data).
     path("metrics/quiz-step/", views.QuizStepView.as_view(), name="api_quiz_step"),
     # FA-1: the Fashion pillar.

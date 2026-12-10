@@ -5,7 +5,7 @@
 const _ = window.gettext || (text => text);
 const _fmt = (text, values) => text.replace(/%\((\w+)\)s/g, (match, key) => (key in values ? String(values[key]) : match));
 // Every step in the page, camera check first; a mode picks which ones run.
-const TOTAL = 13;
+const TOTAL = 12;   // SG-1: the goals step moved to the result page
 const allSteps = Array.from(document.querySelectorAll('.step'));
 
 const stepMeta = [
@@ -13,7 +13,7 @@ const stepMeta = [
   {label:_('After wash')},   {label:_('After hours')},  {label:_('Texture')},
   {label:_('Concerns')},     {label:_('Your words')},   {label:_('Sensitivity')},
   {label:_('Age group')},    {label:_('Routine')},       {label:_('Dark marks')},
-  {label:_('Sun exposure')}, {label:_('Your goals')},   {label:_('Pregnancy & breastfeeding')},
+  {label:_('Sun exposure')}, {label:_('Pregnancy & breastfeeding')},
 ];
 
 // FC-1: camera + 3 questions asks after-wash feel, reactions and age, plus the optional pregnancy question.

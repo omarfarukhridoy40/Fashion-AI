@@ -8503,5 +8503,109 @@
       "confidence_score": 90
     },
     "notes": "Healthcare review of CAM-1, 9 Dec 2026."
+  },
+  {
+    "id": "SG1-001",
+    "category": "SG-1. GOALS AFTER THE RESULT",
+    "intent": "Goals set on the result page leave the analysis unchanged (standard routine)",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "oily_tzone",
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "experience": "advanced",
+      "sleep": "7-8",
+      "sun_exposure": "high_sun",
+      "concerns": [
+        "acne",
+        "pigmentation"
+      ],
+      "skin_goals": [
+        "even_tone",
+        "glass_skin"
+      ]
+    },
+    "expected": {
+      "error": false,
+      "skin_type": "Combination",
+      "recommendation_mode": "standard",
+      "phased_reason": null,
+      "top_concerns": [
+        "acne",
+        "pigmentation",
+        "comedones"
+      ]
+    },
+    "notes": "SG-1 (decision 5): goals moved from the quiz to the result page; the engine must not change when they are added later."
+  },
+  {
+    "id": "SG1-002",
+    "category": "SG-1. GOALS AFTER THE RESULT",
+    "intent": "Same answers with no goals: identical analysis (goals only feed the phase-3 roadmap)",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "oily_tzone",
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "experience": "advanced",
+      "sleep": "7-8",
+      "sun_exposure": "high_sun",
+      "concerns": [
+        "acne",
+        "pigmentation"
+      ]
+    },
+    "expected": {
+      "error": false,
+      "skin_type": "Combination",
+      "recommendation_mode": "standard",
+      "phased_reason": null,
+      "top_concerns": [
+        "acne",
+        "pigmentation",
+        "comedones"
+      ]
+    },
+    "notes": "SG-1 (decision 5): goals moved from the quiz to the result page; the engine must not change when they are added later."
+  },
+  {
+    "id": "SG1-003",
+    "category": "SG-1. GOALS AFTER THE RESULT",
+    "intent": "Goals on a barrier-repair (phased) result keep the phased plan",
+    "input": {
+      "after_wash": "tight",
+      "after_hours": "oily_tzone",
+      "pores": "visible",
+      "flaky": "yes_often",
+      "reaction": "burning",
+      "age_group": "adult_20_27",
+      "experience": "advanced",
+      "sleep": "7-8",
+      "sun_exposure": "high_sun",
+      "concerns": [
+        "acne",
+        "pigmentation"
+      ],
+      "skin_goals": [
+        "glow",
+        "anti_aging"
+      ]
+    },
+    "expected": {
+      "error": false,
+      "skin_type": "Oily",
+      "recommendation_mode": "phased",
+      "phased_reason": "barrier_state",
+      "top_concerns": [
+        "acne",
+        "sensitivity",
+        "dehydration"
+      ]
+    },
+    "notes": "SG-1 (decision 5): goals moved from the quiz to the result page; the engine must not change when they are added later."
   }
 ]

@@ -244,6 +244,25 @@
   </div>
   {% endif %}
 
+  {% if goal_form %}
+  <!-- SG-1 (decision 5): goals are set here, after the result, not in the quiz -->
+  <div class="card" data-testid="set-goals">
+    <div class="card-label">{% translate "Set your goals" %}</div>
+    <p class="conflict-text">{% translate "What do you want your skin to look and feel like? Goals come after your concerns are treated: the plan shows when and how each one becomes possible. Goals never override skin problems." %}</p>
+    <form method="post" action="{% url 'confirm_result' %}">{% csrf_token %}
+      {% for key, value in goal_form.answers %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
+      <input type="hidden" name="consent" value="yes">
+      <input type="hidden" name="confirmed" value="true">
+      <div class="grid-2">
+        {% for goal in goal_form.choices %}
+        <label class="goal-opt"><input type="checkbox" name="skin_goals" value="{{ goal.key }}"{% if goal.key in goal_form.selected %} checked{% endif %}> {{ goal.label }}</label>
+        {% endfor %}
+      </div>
+      <button type="submit" class="btn btn-primary" style="margin-top:12px">{% translate "Update my plan" %}</button>
+    </form>
+  </div>
+  {% endif %}
+
   {% if recommendation.doctor_paused %}
   <!-- Clinical review 1/4: doctor changes held back because the patient's answers changed or the change is old -->
   <div class="card" data-testid="doctor-paused">
