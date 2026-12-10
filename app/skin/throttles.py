@@ -23,3 +23,11 @@ class AnonymousSaveThrottle(SimpleRateThrottle):
 def anonymous_save_allowed(django_request):
     """True when this anonymous client may save one more result now (and counts it)."""
     return AnonymousSaveThrottle().allow_request(Request(django_request), None)
+
+
+def click_counted(django_request, product_id):
+    """P-1 review M3: True the first time this client opens this product link in 10 minutes (and remembers it)."""
+    from django.core.cache import cache
+
+    ident = AnonymousSaveThrottle().get_ident(Request(django_request))
+    return cache.add(f"p1-click:{product_id}:{ident}", 1, timeout=600)

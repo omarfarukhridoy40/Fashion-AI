@@ -33,16 +33,19 @@ class Command(BaseCommand):
                     rows.append(row)
                     if len(rows) > MAX_ROWS:
                         raise CommandError(f"More than {MAX_ROWS} rows; split the file.")
-        except OSError as error:
-            raise CommandError(f"Cannot read {options['path']}: {error}")
+        except (OSError, UnicodeDecodeError, csv.Error) as error:     # review M5: Excel ANSI files, huge fields
+            raise CommandError(f"Cannot read {options['path']} as a UTF-8 CSV file: {error}")
 
         known = set(Ingredient.objects.values_list("key", flat=True)) | {"spf"}
         clean_rows, problems, seen = [], [], set()
         for number, row in enumerate(rows, start=2):        # line 1 is the header
             clean, errors = validate_row(row, known)
-            if clean["buy_link"] in seen:
+            link = clean["buy_link"].rstrip("/")
+            if link in seen:
                 errors.append("url: repeated in this file")
-            seen.add(clean["buy_link"])
+            elif clean["buy_link"] and Product.objects.filter(buy_link=clean["buy_link"]).count() > 1:
+                errors.append("url: more than one existing product has this link; fix them in admin first")
+            seen.add(link)
             problems.extend(f"line {number}: {error}" for error in errors)
             clean_rows.append(clean)
         if problems:

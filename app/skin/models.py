@@ -3,7 +3,10 @@ import logging
 from django.conf import settings
 from django.db import DatabaseError, IntegrityError, models, transaction
 from django.db.models import F
+from django.core.validators import RegexValidator
 from django.utils import timezone
+
+from .catalogue import SHOPS, host_fits_shop, safe_shop_url
 
 logger = logging.getLogger(__name__)
 
@@ -621,8 +624,7 @@ class Product(models.Model):
     )
 
     # L-4 + P-1 (Sprint 6): the catalogue structure. No real rows yet (RS-1); demo rows are flagged.
-    shop = models.CharField(max_length=30, blank=True, default="",
-                            choices=[("daraz", "Daraz"), ("brand_site", "Brand site"), ("facebook_verified", "Verified Facebook shop")])
+    shop = models.CharField(max_length=30, blank=True, default="", choices=SHOPS)
     price_bdt = models.PositiveIntegerField(null=True, blank=True, help_text="Price in BDT when checked")
     ingredient_keys = models.JSONField(default=list, blank=True,
                                        help_text="Every ingredient key the product carries (the main one is ingredient_key); matching uses all")
@@ -635,6 +637,20 @@ class Product(models.Model):
 
     def __str__(self):
         return f"{self.name}  ({self.ingredient_key})"
+
+    def clean(self):
+        """L-4 review M2: admin saves get the same checks as the CSV import."""
+        from django.core.exceptions import ValidationError
+
+        errors = {}
+        if self.buy_link and not safe_shop_url(self.buy_link):
+            errors["buy_link"] = "Use an https link with a host."
+        elif self.buy_link and self.shop and not host_fits_shop(self.buy_link, self.shop):
+            errors["buy_link"] = f"This link is not on a {self.get_shop_display()} address."
+        if not isinstance(self.ingredient_keys, list) or not all(isinstance(k, str) and k for k in self.ingredient_keys):
+            errors["ingredient_keys"] = 'A list of ingredient keys, e.g. ["niacinamide", "zinc_pca"].'
+        if errors:
+            raise ValidationError(errors)
 
     def get_compatible_types_list(self):
         """Return compatible_skin_types as a list. Empty list = all types allowed."""
@@ -656,9 +672,9 @@ class Product(models.Model):
 class ShopAffiliate(models.Model):
     """P-1: the affiliate tag added to a shop's product links (overrides AFFILIATE_TAGS from the environment)."""
 
-    shop = models.CharField(max_length=30, unique=True,
-                            choices=[("daraz", "Daraz"), ("brand_site", "Brand site"), ("facebook_verified", "Verified Facebook shop")])
-    param = models.CharField(max_length=40, help_text="Query parameter name, e.g. aff_id")
+    shop = models.CharField(max_length=30, unique=True, choices=SHOPS)
+    param = models.CharField(max_length=40, help_text="Query parameter name, e.g. aff_id",
+                             validators=[RegexValidator(r"^[A-Za-z0-9_.-]{1,40}$", "Letters, digits, _ . - only")])
     value = models.CharField(max_length=200)
     active = models.BooleanField(default=True)
 

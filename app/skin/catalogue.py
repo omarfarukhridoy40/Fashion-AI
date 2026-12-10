@@ -11,6 +11,9 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 SHOPS = (("daraz", "Daraz"), ("brand_site", "Brand site"), ("facebook_verified", "Verified Facebook shop"))
 SHOP_KEYS = tuple(key for key, _label in SHOPS)
+# L-4 review M1: a shop's links must be on that shop's own hosts, so its affiliate tag never goes to another site.
+# A brand site can be any https host (one per brand).
+SHOP_HOSTS = {"daraz": ("daraz.com.bd",), "facebook_verified": ("facebook.com", "fb.com"), "brand_site": None}
 SKIN_TYPES = ("Oily", "Dry", "Combination", "Normal")
 BUDGET_TIERS = ("low", "medium", "high")
 PRICE_MIN, PRICE_MAX = 1, 100_000
@@ -21,8 +24,10 @@ _PARAM = re.compile(r"^[A-Za-z0-9_.-]{1,40}$")
 
 def product_keys(product):
     """Every ingredient key of a product, primary first, no repeats."""
-    keys = [getattr(product, "ingredient_key", "")] + list(getattr(product, "ingredient_keys", None) or [])
-    return list(dict.fromkeys(k for k in keys if k))
+    extra = getattr(product, "ingredient_keys", None)
+    extra = extra if isinstance(extra, list) else []          # review M2: bad JSON in admin never breaks the page
+    keys = [getattr(product, "ingredient_key", "")] + extra
+    return list(dict.fromkeys(k for k in keys if isinstance(k, str) and k))
 
 
 def skin_types_of(product):
@@ -81,6 +86,17 @@ def safe_shop_url(url):
     return parts.scheme == "https" and bool(parts.hostname) and not parts.username and not parts.password and len(url) <= URL_MAX
 
 
+def host_fits_shop(url, shop):
+    """Whether an https URL is on one of the shop's own hosts (or its subdomains)."""
+    if not safe_shop_url(url):
+        return False
+    hosts = SHOP_HOSTS.get(shop, ())
+    if hosts is None:
+        return True
+    host = (urlsplit(url).hostname or "").lower()
+    return any(host == h or host.endswith("." + h) for h in hosts)
+
+
 def _flag(value, default=False):
     text = (value or "").strip().lower()
     if not text:
@@ -106,6 +122,8 @@ def validate_row(row, known_keys):
         errors.append(f"shop: one of {', '.join(SHOP_KEYS)}")
     if not safe_shop_url(url):
         errors.append("url: an https link with a host")
+    elif shop in SHOP_KEYS and not host_fits_shop(url, shop):
+        errors.append(f"url: not a {shop} address")
     try:
         price = int(get("price_bdt"))
         if not PRICE_MIN <= price <= PRICE_MAX:

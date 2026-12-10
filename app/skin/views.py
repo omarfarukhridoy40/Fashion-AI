@@ -1,7 +1,9 @@
 import json
+import logging
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db import DatabaseError
 from django.db.models import Q
 from django.conf import settings
 from django.http import Http404, HttpResponseRedirect, QueryDict
@@ -16,12 +18,14 @@ from .goals import build_goal_roadmap, get_goal_choices
 from .routine import build_three_phase_plan
 from .db_access import get_ingredient_db
 from .localize import localize, localize_text
-from .catalogue import match_products, safe_shop_url, with_affiliate
+from .catalogue import host_fits_shop, match_products, safe_shop_url, with_affiliate
 from .models import Product, ProductClick, QuizStepCount, ShopAffiliate, UserSkinProfile
 from doctor.services import delete_patient_data
 from fashion.services import delete_fashion_data
-from .throttles import anonymous_save_allowed
+from .throttles import anonymous_save_allowed, click_counted
 from django.utils.translation import gettext, gettext_lazy
+
+logger = logging.getLogger(__name__)
 
 
 # Budget tiers ordered cheapest-first — the BD audience is budget-conscious, so we
@@ -79,13 +83,21 @@ def product_go(request, pk):
     product = Product.objects.filter(pk=pk, is_active=True).first()
     if product is None or (product.is_demo and not settings.DEBUG) or not safe_shop_url(product.buy_link):
         raise Http404
-    ProductClick.objects.create(product=product, user=request.user if request.user.is_authenticated else None)
-    tag = ShopAffiliate.objects.filter(shop=product.shop, active=True).values_list("param", "value").first()
-    if tag is None:
-        env_tag = (getattr(settings, "AFFILIATE_TAGS", {}) or {}).get(product.shop) or {}
-        tag = (env_tag.get("param", ""), env_tag.get("value", ""))
+    # Review M3/M4: count a GET once per client and product in 10 minutes; a failed log never blocks the shop.
+    if request.method == "GET" and click_counted(request, product.pk):
+        try:
+            ProductClick.objects.create(product=product, user=request.user if request.user.is_authenticated else None)
+        except DatabaseError:
+            logger.exception("P-1: product click not logged")
+    tag = ("", "")
+    if host_fits_shop(product.buy_link, product.shop):        # review M1: a shop's tag only on its own hosts
+        tag = ShopAffiliate.objects.filter(shop=product.shop, active=True).values_list("param", "value").first()
+        if tag is None:
+            env_tag = (getattr(settings, "AFFILIATE_TAGS", {}) or {}).get(product.shop)
+            env_tag = env_tag if isinstance(env_tag, dict) else {}
+            tag = (str(env_tag.get("param", "")), str(env_tag.get("value", "")))
     response = HttpResponseRedirect(with_affiliate(product.buy_link, *tag))
-    response["Referrer-Policy"] = "no-referrer"
+    response["Cache-Control"] = "no-store"
     response["X-Robots-Tag"] = "noindex, nofollow"
     return response
 

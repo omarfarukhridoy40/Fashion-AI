@@ -50,7 +50,7 @@ class CatalogueRulesTest(SimpleTestCase):
         self.assertTrue(safe_shop_url("https://www.daraz.com.bd/products/x.html"))
 
     def test_csv_row_validation(self):
-        good = {"name": "Toner", "shop": "daraz", "url": "https://daraz.test/t", "price_bdt": "450",
+        good = {"name": "Toner", "shop": "daraz", "url": "https://www.daraz.com.bd/t", "price_bdt": "450",
                 "ingredient_keys": "niacinamide; zinc", "skin_types": "normal;oily", "pregnancy_safe": "yes"}
         clean, errors = validate_row(good, {"niacinamide", "zinc"})
         self.assertEqual(errors, [])
@@ -67,7 +67,7 @@ class CatalogueOnSiteTest(SeededTestCase):
 
     def product(self, **kw):
         defaults = dict(ingredient_key="hyaluronic_acid", ingredient_keys=["niacinamide"], name="Multi Serum", note="n",
-                        buy_link="https://shop.test/multi", shop="daraz", price_bdt=650, budget_tier="low", sensitivity_safe=True)
+                        buy_link="https://www.daraz.com.bd/multi", shop="daraz", price_bdt=650, budget_tier="low", sensitivity_safe=True)
         return Product.objects.create(**dict(defaults, **kw))
 
     def result(self, **answers):
@@ -81,12 +81,12 @@ class CatalogueOnSiteTest(SeededTestCase):
         page = self.result()
         self.assertIn("Multi Serum", self.names(page))
         self.assertContains(page, reverse("product_go", args=[product.pk]))
-        self.assertNotContains(page, 'href="https://shop.test/multi"')
+        self.assertNotContains(page, 'href="https://www.daraz.com.bd/multi"')
         self.assertContains(page, "৳650")
 
     def test_pregnant_user_sees_only_pregnancy_safe_products(self):
         self.product()
-        self.product(name="Bump Safe", buy_link="https://shop.test/safe", pregnancy_safe=True)
+        self.product(name="Bump Safe", buy_link="https://www.daraz.com.bd/safe", pregnancy_safe=True)
         names = self.names(self.result(pregnancy="yes"))
         self.assertIn("Bump Safe", names)
         self.assertNotIn("Multi Serum", names)
@@ -104,19 +104,19 @@ class CatalogueOnSiteTest(SeededTestCase):
         self.client.force_login(self.user)
         with override_settings(AFFILIATE_TAGS={"daraz": {"param": "aff", "value": "ENV1"}}):
             response = self.client.get(reverse("product_go", args=[product.pk]))
-            self.assertEqual(response["Location"], "https://shop.test/multi?aff=ENV1")
+            self.assertEqual(response["Location"], "https://www.daraz.com.bd/multi?aff=ENV1")
             ShopAffiliate.objects.create(shop="daraz", param="aff_id", value="ADMIN1")
             response = self.client.get(reverse("product_go", args=[product.pk]))
-            self.assertEqual(response["Location"], "https://shop.test/multi?aff_id=ADMIN1")
-        self.assertEqual(response["Referrer-Policy"], "no-referrer")
+            self.assertEqual(response["Location"], "https://www.daraz.com.bd/multi?aff_id=ADMIN1")
+        self.assertEqual(response["Cache-Control"], "no-store")
         clicks = ProductClick.objects.filter(product=product)
-        self.assertEqual(clicks.count(), 2)
+        self.assertEqual(clicks.count(), 1)          # review M3: one count per client and product in 10 minutes
         self.assertEqual(clicks.first().user, self.user)
 
     def test_go_without_a_tag_and_anonymous(self):
         product = self.product()
         response = self.client.get(reverse("product_go", args=[product.pk]))
-        self.assertEqual(response["Location"], "https://shop.test/multi")
+        self.assertEqual(response["Location"], "https://www.daraz.com.bd/multi")
         self.assertIsNone(ProductClick.objects.get().user)
 
     def test_go_refuses_inactive_demo_and_unsafe_links(self):
@@ -154,7 +154,7 @@ class ImportProductsTest(SeededTestCase):
         return out.getvalue(), err.getvalue()
 
     def test_valid_file_imports_and_reimport_updates(self):
-        row = "Gel Cleanser,daraz,https://daraz.test/g,420,niacinamide,yes,Normal;Oily,yes,low,Gentle,yes,no\n"
+        row = "Gel Cleanser,brand_site,https://daraz.test/g,420,niacinamide,yes,Normal;Oily,yes,low,Gentle,yes,no\n"
         out, _ = self.run_csv(row)
         self.assertIn("1 new", out)
         self.run_csv(row.replace(",420,", ",480,"))
@@ -162,13 +162,68 @@ class ImportProductsTest(SeededTestCase):
         self.assertEqual((product.price_bdt, product.pregnancy_safe, product.compatible_skin_types), (480, True, "Normal,Oily"))
 
     def test_one_bad_row_imports_nothing(self):
-        body = ("Good,daraz,https://daraz.test/a,300,niacinamide,,,,,,,\n"
-                "Bad,daraz,http://daraz.test/b,300,unknown_key,,,,,,,\n")
+        body = ("Good,brand_site,https://daraz.test/a,300,niacinamide,,,,,,,\n"
+                "Bad,brand_site,http://daraz.test/b,300,unknown_key,,,,,,,\n")
         with self.assertRaises(CommandError):
             self.run_csv(body)
         self.assertFalse(Product.objects.filter(buy_link__startswith="https://daraz.test/").exists())
 
     def test_dry_run_changes_nothing(self):
-        out, _ = self.run_csv("Good,daraz,https://daraz.test/a,300,niacinamide,,,,,,,\n", "--dry-run")
+        out, _ = self.run_csv("Good,brand_site,https://daraz.test/a,300,niacinamide,,,,,,,\n", "--dry-run")
         self.assertIn("Dry run", out)
         self.assertFalse(Product.objects.filter(buy_link="https://daraz.test/a").exists())
+
+
+class CatalogueReviewFollowUpTest(CatalogueOnSiteTest):
+    def setUp(self):
+        super().setUp()
+        from django.core.cache import cache
+        cache.clear()
+        self.addCleanup(cache.clear)
+
+    def test_affiliate_tag_only_on_the_shops_own_host(self):
+        product = self.product(buy_link="https://other-site.test/p")
+        ShopAffiliate.objects.create(shop="daraz", param="aff_id", value="ADMIN1")
+        self.assertEqual(self.client.get(reverse("product_go", args=[product.pk]))["Location"], "https://other-site.test/p")
+        _, errors = validate_row({"name": "x", "shop": "daraz", "url": "https://other-site.test/p", "price_bdt": "10",
+                                  "ingredient_keys": "niacinamide"}, {"niacinamide"})
+        self.assertIn("url: not a daraz address", errors)
+
+    def test_admin_validation_and_bad_keys_never_break_the_page(self):
+        from django.core.exceptions import ValidationError
+        bad = Product(ingredient_key="niacinamide", name="Bad", note="n", buy_link="javascript:alert(1)", shop="daraz", ingredient_keys="zinc")
+        with self.assertRaises(ValidationError) as ctx:
+            bad.full_clean()
+        self.assertEqual(set(ctx.exception.message_dict) & {"buy_link", "ingredient_keys"}, {"buy_link", "ingredient_keys"})
+        self.product(ingredient_keys=7)                     # saved around admin validation
+        self.assertEqual(self.result().status_code, 200)
+
+    def test_a_failed_click_log_still_redirects(self):
+        from unittest import mock
+
+        from django.db import DatabaseError
+        product = self.product()
+        with mock.patch.object(ProductClick.objects, "create", side_effect=DatabaseError("down")):
+            response = self.client.get(reverse("product_go", args=[product.pk]))
+        self.assertEqual(response.status_code, 302)
+
+    def test_head_requests_are_not_counted(self):
+        product = self.product()
+        self.client.head(reverse("product_go", args=[product.pk]))
+        self.assertFalse(ProductClick.objects.exists())
+
+
+class ImportReviewFollowUpTest(ImportProductsTest):
+    def test_a_non_utf8_file_is_a_clean_error(self):
+        handle = tempfile.NamedTemporaryFile("wb", suffix=".csv", delete=False)
+        handle.write((self.HEADER + "Cr\xe8me,brand_site,https://b.test/c,300,niacinamide,,,,,,,\n").encode("latin-1"))
+        handle.close()
+        self.addCleanup(os.unlink, handle.name)
+        with self.assertRaises(CommandError):
+            call_command("import_products", handle.name, stdout=StringIO(), stderr=StringIO())
+
+    def test_existing_duplicate_links_are_reported(self):
+        for n in (1, 2):
+            Product.objects.create(ingredient_key="niacinamide", name=f"Dup {n}", note="n", buy_link="https://b.test/dup")
+        with self.assertRaises(CommandError):
+            self.run_csv("Dup,brand_site,https://b.test/dup,300,niacinamide,,,,,,,\n")
