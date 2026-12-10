@@ -20,4 +20,5 @@ urlpatterns = [
     path("doctor/bookings/<int:pk>/cancel/", views.doctor_booking_cancel, name="doctor_booking_cancel"),
     path("doctor/bookings/<int:pk>/video/", views.doctor_booking_video, name="doctor_booking_video"),
     path("doctor/bookings/<int:pk>/notes/", views.doctor_booking_notes, name="doctor_booking_notes"),
+    path("doctor/bookings/<int:pk>/routine/", views.doctor_booking_routine, name="doctor_booking_routine"),
 ]

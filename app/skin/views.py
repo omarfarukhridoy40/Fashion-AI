@@ -125,7 +125,7 @@ def _optional_url(name):
         return None
 
 
-def _run_full_analysis(post_data):
+def _run_full_analysis(post_data, user=None):
     """
     Run the skin engine and attach the full enrichment every template expects.
 
@@ -193,6 +193,13 @@ def _run_full_analysis(post_data):
     result["book_dermatologist_url"] = _optional_url("book_dermatologist")
     confidence_level = (result.get("confidence") or {}).get("level")
     result["dermatologist_reason"] = "red_flag" if red_flag else ("low_confidence" if confidence_level == "low" else "always")
+
+    # DR-6: a doctor's changes to this user's routine go on top of the engine, every time
+    # (fresh, regenerated, web and API), and before product matching so a removed step
+    # loses its products and a doctor's own step never gets a made-up product.
+    if user is not None and getattr(user, "is_authenticated", False):
+        from doctor.services import apply_doctor_changes
+        apply_doctor_changes(result, user)
 
     # Attach curated Product matches. Done here on the SUCCESS path so BOTH
     # confirm_result (fresh) and my_routine (regenerated) get products with no
@@ -365,7 +372,7 @@ def skin_form(request):
         if not _has_consent(request.POST):
             return _consent_error(request)
 
-        result = _run_full_analysis(request.POST)
+        result = _run_full_analysis(request.POST, user=request.user)
 
         # Missing required answers — show the form again with the engine message.
         if result.get("error"):
@@ -396,7 +403,7 @@ def confirm_result(request):
         if not _has_consent(request.POST):
             return _consent_error(request)
 
-        result = _run_full_analysis(request.POST)
+        result = _run_full_analysis(request.POST, user=request.user)
 
         # If the re-posted data somehow fails validation, fall back to the form.
         if result.get("error"):
@@ -464,7 +471,7 @@ def _regenerate_result(profile):
     for key, values in profile.raw_input.items():
         qd.setlist(key, values if isinstance(values, list) else [values])
 
-    result = _run_full_analysis(qd)
+    result = _run_full_analysis(qd, user=profile.linked_user)
     return None if result.get("error") else result
 
 

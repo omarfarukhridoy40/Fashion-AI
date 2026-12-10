@@ -1,0 +1,1 @@
+{% load i18n %}{% if step.changed_by %}<div class="step-why" data-testid="doctor-change"><strong>{% if step.doctor_action == "add" %}{% blocktranslate with name=step.changed_by %}Added by {{ name }}{% endblocktranslate %}{% else %}{% blocktranslate with name=step.changed_by %}Changed by {{ name }}{% endblocktranslate %}{% endif %}</strong></div>{% endif %}

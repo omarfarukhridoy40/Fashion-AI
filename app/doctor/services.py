@@ -1,5 +1,6 @@
 """Sprint 5: doctor-app actions shared by the web views and /api/v1/ (ARCHITECTURE.md §1)."""
 
+import copy
 from datetime import timedelta
 
 from django.db import transaction
@@ -307,6 +308,9 @@ def delete_patient_data(user):
         patient=user, status__in=rules.ACTIVE, slot__starts_at__gt=timezone.now())
     for booking in active:
         cancel_booking(booking, by="patient")
+    from .models import RoutineChange
+
+    RoutineChange.objects.filter(patient=user).delete()      # DR-6: the doctor's routine changes are health data too
     deleted, _detail = Booking.objects.filter(patient=user).delete()
     return deleted
 
@@ -566,3 +570,103 @@ def consultation_list_card(note):
     booking = note.booking
     return {"booking_id": booking.pk, "doctor": {"id": booking.doctor_id, "name": booking.doctor.name},
             "local": local_text(booking.slot.starts_at), **consultation_card(booking)}
+
+
+# ── DR-6 doctor control of the routine ────────────────────────────────────
+
+def routine_error_text(code):
+    return {
+        "part": _("Choose morning or night."),
+        "action": _("Choose what to do with the step."),
+        "step_type": _("Name the step (for example Cleanser or Serum), at most 40 characters."),
+        "instruction": _("Write the product or step, at most 300 characters."),
+        "note": _("Keep the note to at most 300 characters."),
+        "not_found": _("The routine has no step of that type to change or remove. Use 'Add' instead."),
+        "nothing_to_revert": _("You haven't changed that step."),
+        "pregnancy_confirm": _("This patient is or may be pregnant: confirm that the product is safe in pregnancy."),
+        "no_routine": _("The patient has no saved routine to change."),
+        "not_allowed": _("You can change the routine only for a confirmed consultation where the patient shared their skin result, "
+                         "until 30 days after it."),
+    }.get(code, _("Something went wrong. Please try again."))
+
+
+def _change_dict(change):
+    return {"part": change.part, "step_type": change.step_type, "action": change.action, "instruction": change.instruction,
+            "note": change.note, "doctor_name": change.doctor.name, "created_at": change.created_at.isoformat()}
+
+
+def apply_doctor_changes(result, user):
+    """Called by the skin result pipeline: the doctor's changes go on top of the engine routine."""
+    if not getattr(user, "is_authenticated", False) or not result.get("recommendation"):
+        return result
+    changes = [_change_dict(c) for c in db_access.routine_changes(user)]
+    if changes:
+        result["recommendation"] = rules.apply_routine_changes(result["recommendation"], changes)
+    return result
+
+
+def can_edit_routine(booking, now=None):
+    now = now or timezone.now()
+    ends = booking.slot.starts_at + timedelta(minutes=booking.slot.minutes)
+    return booking.status in (rules.CONFIRMED, rules.COMPLETED) and booking.share_result and now <= ends + rules.ROUTINE_EDIT_AFTER
+
+
+def _patient_result(patient):
+    from skin.views import _regenerate_result
+
+    return _regenerate_result(db_access.consented_skin_profile(patient))
+
+
+def routine_card(booking):
+    """The doctor's view of the patient's current routine (engine + doctor changes), pregnancy check and change log."""
+    result = _patient_result(booking.patient)
+    changes = list(db_access.routine_changes(booking.patient))
+    card = {"can_edit": can_edit_routine(booking) and result is not None, "routine": None, "pregnant": False,
+            "pregnancy_ingredients": [], "history": [_change_dict(c) for c in reversed(changes)]}
+    if result is None:
+        return card
+    rec = result["recommendation"]
+    card["routine"] = {"mode": rec.get("mode"), "morning": rec.get("morning"), "night": rec.get("night"), "phases": rec.get("phases"),
+                       "doctor_removed": rec.get("doctor_removed", [])}
+    card["pregnant"] = bool(result.get("pregnancy_filter"))
+    if card["pregnant"]:
+        flags = db_access.pregnancy_flags(rec.get("ingredient_keys") or [])
+        card["pregnancy_ingredients"] = [{"key": k, "label": flags.get(k, (k, False))[0], "pregnancy_safe": flags.get(k, (k, False))[1]}
+                                         for k in rec.get("ingredient_keys") or []]
+        doctor_steps = [s for _p, steps in rules._routine_lists(copy.deepcopy(rec)) for s in steps if s.get("changed_by")]
+        seen = set()
+        for step in doctor_steps:      # a doctor's own step is always listed for confirmation
+            if step["instruction"] not in seen:
+                seen.add(step["instruction"])
+                card["pregnancy_ingredients"].append({"key": "", "label": step["instruction"], "pregnancy_safe": None})
+    return card
+
+
+def change_routine(booking, part, step_type, action, instruction="", note="", pregnancy_confirmed=False):
+    """The booking's doctor changes the patient's routine. Logged (append-only); the patient is emailed. Returns error codes."""
+    from .models import Booking, RoutineChange
+
+    with transaction.atomic():
+        booking = Booking.objects.select_for_update().select_related("slot", "doctor", "patient").get(pk=booking.pk)
+        if not can_edit_routine(booking):
+            return ["not_allowed"]
+        result = _patient_result(booking.patient)
+        if result is None:
+            return ["no_routine"]
+        rec = result["recommendation"]
+        overridden = {rules.step_key(c["step_type"]) for c in rules.effective_changes(
+            [_change_dict(c) for c in db_access.routine_changes(booking.patient)]) if c["part"] == part}
+        errors = rules.routine_change_errors(part, step_type, action, instruction or "", note or "", rules.routine_step_types(rec, part) | overridden,
+                                             overridden, bool(result.get("pregnancy_filter")), pregnancy_confirmed)
+        if errors:
+            return errors
+        RoutineChange.objects.create(patient=booking.patient, doctor=booking.doctor, booking=booking, part=part,
+                                     step_type=" ".join(step_type.split()), action=action,
+                                     instruction=(instruction or "").strip() if action in ("add", "change") else "",
+                                     note=(note or "").strip(), pregnancy_confirmed=bool(pregnancy_confirmed))
+    notify.booking_email("routine_changed", booking)
+    return []
+
+
+def patient_routine_history(user):
+    return [_change_dict(c) for c in reversed(list(db_access.routine_changes(user)))]

@@ -87,3 +87,17 @@ def follow_ups_due(today):
 
     return ConsultationNote.objects.select_related("booking__doctor__user", "booking__patient", "booking__slot").filter(
         follow_up_on__lte=today, follow_up_sent_at__isnull=True, booking__status__in=(rules.CONFIRMED, rules.COMPLETED))
+
+
+def routine_changes(user):
+    """DR-6: every routine change for the patient, oldest first (the latest per step wins)."""
+    from .models import RoutineChange
+
+    return RoutineChange.objects.select_related("doctor").filter(patient=user).order_by("created_at", "pk")
+
+
+def pregnancy_flags(keys):
+    """DR-6: {ingredient key: (label, pregnancy_safe)} for the doctor's pregnancy check (reads skin content)."""
+    from skin.models import Ingredient
+
+    return {i.key: (i.label, i.pregnancy_safe) for i in Ingredient.objects.filter(key__in=list(keys))}

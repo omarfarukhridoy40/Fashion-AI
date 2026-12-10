@@ -11,7 +11,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
 from . import db_access, rules, services
-from .forms import BookingForm, ConsultationForm, PaymentForm, RescheduleForm, SlotForm, VideoLinkForm
+from .forms import BookingForm, ConsultationForm, PaymentForm, RescheduleForm, RoutineChangeForm, SlotForm, VideoLinkForm
 
 
 def doctor_list(request):
@@ -101,7 +101,8 @@ def book(request, pk, slot_id):
 def my_bookings(request):
     bookings = [services.booking_card(b) for b in db_access.patient_bookings(request.user)]
     consultations = [services.consultation_list_card(n) for n in db_access.patient_consultations(request.user)]    # DR-4
-    return render(request, "doctor/my_bookings.html", {"bookings": bookings, "consultations": consultations})
+    return render(request, "doctor/my_bookings.html", {"bookings": bookings, "consultations": consultations,
+                                                       "routine_changes": services.patient_routine_history(request.user)})
 
 
 def _own_booking(request, pk):
@@ -189,8 +190,12 @@ def doctor_booking(request, pk):
     if booking is None:
         raise Http404
     note = services.consultation_card(booking) or {}
+    card = services.booking_card(booking, for_doctor=True)
     return render(request, "doctor/doctor_booking.html", {
-        "booking": services.booking_card(booking, for_doctor=True), "obj": booking,
+        "booking": card, "obj": booking,
+        # DR-6: the patient's routine, only once the details are visible and the result was shared.
+        "routine": services.routine_card(booking) if card["details_visible"] and booking.share_result else None,
+        "routine_form": RoutineChangeForm(),
         "video_form": VideoLinkForm(initial={"video_link": booking.video_link}),
         "notes_form": ConsultationForm(initial={k: note.get(k) for k in ("notes", "recommendations", "follow_up_on")})})
 
@@ -242,4 +247,26 @@ def doctor_booking_notes(request, pk):
         messages.error(request, services.consultation_error_text(errors[0]))
     else:
         messages.success(request, _("Your notes are saved and the patient can read them."))
+    return redirect("doctor_booking", pk=pk)
+
+
+# ── DR-6 doctor control of the routine ────────────────────────────────────
+
+@login_required
+@require_POST
+def doctor_booking_routine(request, pk):
+    booking = db_access.doctor_booking(_own_doctor(request), pk)
+    if booking is None:
+        raise Http404
+    form = RoutineChangeForm(request.POST)
+    if not form.is_valid():
+        messages.error(request, services.routine_error_text(next(iter(form.errors))))
+        return redirect("doctor_booking", pk=pk)
+    data = form.cleaned_data
+    errors = services.change_routine(booking, data["part"], data["step_type"], data["action"], data["instruction"], data["note"],
+                                     data["pregnancy_confirmed"])
+    if errors:
+        messages.error(request, services.routine_error_text(errors[0]))
+    else:
+        messages.success(request, _("The routine is changed and the patient has been told."))
     return redirect("doctor_booking", pk=pk)

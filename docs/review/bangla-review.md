@@ -916,6 +916,50 @@ inside sentences. Missing or empty Bangla always falls back to English.
 | 899 |  | Something in your skin answers needs a doctor's eye. Your routine is kept to the gentle basics until then. | আপনার ত্বকের উত্তরে এমন কিছু আছে যা একজন ডাক্তারের দেখা দরকার। ততদিন আপনার রুটিন শুধু মৃদু বেসিক ধাপে রাখা হয়েছে। | |
 | 900 |  | Not sure this fits your skin? | নিশ্চিত নন এটি আপনার ত্বকের সাথে মিলছে কিনা? | |
 | 901 |  | Want a doctor to look at your skin and this routine? Book a video consultation with a verified dermatologist. | চান একজন ডাক্তার আপনার ত্বক আর এই রুটিন দেখুন? একজন যাচাই করা চর্মরোগ বিশেষজ্ঞের সাথে ভিডিও পরামর্শ বুক করুন। | |
+| 902 |  | Morning | সকাল | |
+| 903 |  | Night | রাত | |
+| 904 |  | What to do | কী করবেন | |
+| 905 |  | Change a step | একটি ধাপ বদলান | |
+| 906 |  | Add a step | একটি ধাপ যোগ করুন | |
+| 907 |  | Remove a step | একটি ধাপ বাদ দিন | |
+| 908 |  | Back to the app's step | অ্যাপের ধাপে ফিরিয়ে দিন | |
+| 909 |  | Step (for example Cleanser, Serum, Moisturizer, SPF) | ধাপ (যেমন ক্লিনজার, সিরাম, ময়েশ্চারাইজার, SPF) | |
+| 910 |  | Product or instruction | পণ্য বা নির্দেশনা | |
+| 911 |  | Note for the patient (optional) | রোগীর জন্য নোট (ঐচ্ছিক) | |
+| 912 |  | I confirm this is safe in pregnancy | আমি নিশ্চিত করছি এটি গর্ভাবস্থায় নিরাপদ | |
+| 913 |  | Choose morning or night. | সকাল বা রাত বেছে নিন। | |
+| 914 |  | Choose what to do with the step. | ধাপটি নিয়ে কী করবেন বেছে নিন। | |
+| 915 |  | Name the step (for example Cleanser or Serum), at most 40 characters. | ধাপের নাম লিখুন (যেমন ক্লিনজার বা সিরাম), সর্বোচ্চ ৪০ অক্ষর। | |
+| 916 |  | Write the product or step, at most 300 characters. | পণ্য বা ধাপ লিখুন, সর্বোচ্চ ৩০০ অক্ষর। | |
+| 917 |  | Keep the note to at most 300 characters. | নোট সর্বোচ্চ ৩০০ অক্ষরের মধ্যে রাখুন। | |
+| 918 |  | The routine has no step of that type to change or remove. Use 'Add' instead. | রুটিনে এই ধরনের কোনো ধাপ নেই যা বদলানো বা বাদ দেওয়া যায়। বরং 'যোগ করুন' ব্যবহার করুন। | |
+| 919 |  | You haven't changed that step. | আপনি এই ধাপটি বদলাননি। | |
+| 920 |  | This patient is or may be pregnant: confirm that the product is safe in pregnancy. | এই রোগী গর্ভবতী বা হতে পারেন: পণ্যটি গর্ভাবস্থায় নিরাপদ কিনা নিশ্চিত করুন। | |
+| 921 |  | The patient has no saved routine to change. | রোগীর বদলানোর মতো কোনো সেভ করা রুটিন নেই। | |
+| 922 |  | You can change the routine only for a confirmed consultation where the patient shared their skin result, until 30 days after it. | শুধু নিশ্চিত হওয়া পরামর্শে, যেখানে রোগী ত্বকের ফলাফল শেয়ার করেছেন, পরামর্শের ৩০ দিন পর পর্যন্ত রুটিন বদলাতে পারবেন। | |
+| 923 |  | The routine is changed and the patient has been told. | রুটিন বদলানো হয়েছে এবং রোগীকে জানানো হয়েছে। | |
+| 924 |  | added | যোগ করা হয়েছে | |
+| 925 |  | changed | বদলানো হয়েছে | |
+| 926 |  | removed | বাদ দেওয়া হয়েছে | |
+| 927 |  | back to the app's step | অ্যাপের ধাপে ফেরানো হয়েছে | |
+| 928 |  | The patient's routine | রোগীর রুটিন | |
+| 929 |  | Pregnant or may be pregnant: confirm each ingredient is safe in pregnancy. | গর্ভবতী বা হতে পারেন: প্রতিটি উপাদান গর্ভাবস্থায় নিরাপদ কিনা নিশ্চিত করুন। | |
+| 930 |  | doctor's step: check | ডাক্তারের ধাপ: যাচাই করুন | |
+| 931 |  | listed as pregnancy-safe | গর্ভাবস্থায় নিরাপদ হিসেবে তালিকাভুক্ত | |
+| 932 |  | NOT listed as pregnancy-safe | গর্ভাবস্থায় নিরাপদ হিসেবে তালিকাভুক্ত নয় | |
+| 933 |  | Phased plan: a change applies to every phase. | ধাপে ধাপে পরিকল্পনা: পরিবর্তনটি প্রতিটি পর্যায়ে প্রযোজ্য। | |
+| 934 |  | Removed: | বাদ দেওয়া: | |
+| 935 |  | Your change stays when the app regenerates the routine, and the patient sees that you made it. | অ্যাপ রুটিন নতুন করে তৈরি করলেও আপনার পরিবর্তন থাকবে, আর রোগী দেখবেন যে আপনি এটি করেছেন। | |
+| 936 |  | Save the change | পরিবর্তন সেভ করুন | |
+| 937 |  | Change log | পরিবর্তনের তালিকা | |
+| 938 |  | %(doctor_name)s has changed your skincare routine. Open "My routine" on your dashboard to see it; the steps your doctor changed are marked. | %(doctor_name)s আপনার স্কিনকেয়ার রুটিন বদলেছেন। দেখতে ড্যাশবোর্ডে "আমার রুটিন" খুলুন; ডাক্তারের বদলানো ধাপগুলো চিহ্নিত আছে। | |
+| 939 |  | %(doctor_name)s changed your routine | %(doctor_name)s আপনার রুটিন বদলেছেন | |
+| 940 |  | Changes your doctors made to your routine | আপনার রুটিনে ডাক্তারদের করা পরিবর্তন | |
+| 941 |  | See my routine | আমার রুটিন দেখুন | |
+| 942 |  | Added by %(name)s | %(name)s যোগ করেছেন | |
+| 943 |  | Changed by %(name)s | %(name)s বদলেছেন | |
+| 944 |  | Removed by your doctor | আপনার ডাক্তার বাদ দিয়েছেন | |
+| 945 |  | %(part)s: %(type)s (removed by %(name)s) | %(part)s: %(type)s (%(name)s বাদ দিয়েছেন) | |
 
 ## Skin result text: engine sentences and database content (I18N-2)
 

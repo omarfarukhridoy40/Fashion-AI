@@ -3,6 +3,7 @@ Sprint 5 (DR-*): pure booking rules. No models, no database: the services and
 views call these with plain values, so the rules are unit-testable on their own.
 """
 
+import copy
 import re
 from datetime import timedelta
 from zoneinfo import ZoneInfo
@@ -186,4 +187,106 @@ def follow_up_errors(follow_up_on, today):
         return []
     if follow_up_on <= today or (follow_up_on - today).days > FOLLOW_UP_MAX_DAYS:
         return ["follow_up"]
+    return []
+
+
+# ── DR-6 doctor control of the routine ────────────────────────────────────
+ROUTINE_PARTS = ("morning", "night")
+CHANGE_ACTIONS = ("add", "change", "remove", "revert")
+STEP_TYPE_MAX = 40
+CHANGE_TEXT_MAX = 300
+ROUTINE_EDIT_AFTER = timedelta(days=30)      # PROVISIONAL: the doctor can change the routine until 30 days after the consultation
+
+
+def step_key(step_type):
+    return " ".join((step_type or "").split()).lower()
+
+
+def effective_changes(changes):
+    """The latest change per (part, step type), oldest first; a 'revert' hands the step back to the engine."""
+    latest = {}
+    for change in changes:
+        latest[(change["part"], step_key(change["step_type"]))] = change
+    return [c for c in latest.values() if c["action"] != "revert"]
+
+
+def _routine_lists(recommendation):
+    if recommendation.get("mode") == "phased":
+        for phase in recommendation.get("phases") or []:
+            for part in ROUTINE_PARTS:
+                yield part, phase.setdefault(part, [])
+    else:
+        for part in ROUTINE_PARTS:
+            yield part, recommendation.setdefault(part, [])
+
+
+def routine_step_types(recommendation, part):
+    """The step types the routine has for `part` (any phase), lower-cased."""
+    return {step_key(s.get("type")) for p, steps in _routine_lists(copy.deepcopy(recommendation or {})) if p == part for s in steps}
+
+
+def apply_routine_changes(recommendation, changes):
+    """
+    The engine routine with the doctor's changes applied on top. Pure: the input is not changed.
+    A change is keyed on (part, step type), never on the engine's wording, so a regenerated
+    routine can't silently undo it: a changed step whose type the engine no longer produces
+    is added back. Doctor steps carry `changed_by`; removed steps are listed in `doctor_removed`.
+    Product matching only follows engine ingredients, so a doctor's step never gets a made-up product.
+    """
+    if not recommendation:
+        return recommendation
+    rec = copy.deepcopy(recommendation)
+    active = effective_changes(changes)
+    if not active:
+        return rec
+    removed = {}
+    for part, steps in _routine_lists(rec):
+        for change in (c for c in active if c["part"] == part):
+            key = step_key(change["step_type"])
+            index = next((i for i, s in enumerate(steps) if step_key(s.get("type")) == key), None)
+            if change["action"] == "remove":
+                if index is not None:
+                    steps.pop(index)
+                    removed[(part, key)] = {"part": part, "type": change["step_type"], "changed_by": change["doctor_name"],
+                                            "doctor_note": change.get("note", "")}
+                continue
+            step = {"type": change["step_type"], "instruction": change["instruction"], "why": change.get("note", ""), "ingredient": None,
+                    "changed_by": change["doctor_name"], "doctor_action": change["action"], "doctor_note": change.get("note", "")}
+            if index is not None:
+                steps[index] = step
+            elif steps and step_key(steps[-1].get("type")) == "spf":
+                steps.insert(len(steps) - 1, step)       # keep sunscreen last
+            else:
+                steps.append(step)
+        for number, step in enumerate(steps, start=1):
+            step["step"] = number
+    present = {s.get("ingredient") for _part, steps in _routine_lists(rec) for s in steps if s.get("ingredient")}
+    for name in ("ingredient_keys", "morning_keys", "night_keys"):
+        if isinstance(rec.get(name), list):
+            rec[name] = [k for k in rec[name] if k in present]
+    rec["doctor_removed"] = list(removed.values())
+    rec["doctor_changed"] = True
+    return rec
+
+
+def routine_change_errors(part, step_type, action, instruction, note, existing_types, overridden, pregnant, pregnancy_confirmed):
+    """Codes: part, step_type, action, instruction, note, not_found, nothing_to_revert, pregnancy_confirm."""
+    if part not in ROUTINE_PARTS:
+        return ["part"]
+    if action not in CHANGE_ACTIONS:
+        return ["action"]
+    key = step_key(step_type)
+    if not key or len(key) > STEP_TYPE_MAX:
+        return ["step_type"]
+    if len(note or "") > CHANGE_TEXT_MAX:
+        return ["note"]
+    if action in ("add", "change"):
+        if not (instruction or "").strip() or len(instruction) > CHANGE_TEXT_MAX:
+            return ["instruction"]
+        if pregnant and not pregnancy_confirmed:
+            return ["pregnancy_confirm"]
+    if action in ("change", "remove") and key not in existing_types:
+        return ["not_found"]
+    if action == "revert" and key not in overridden:
+        return ["nothing_to_revert"]
     return []

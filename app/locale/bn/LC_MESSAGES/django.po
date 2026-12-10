@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 01:23+0000\n"
+"POT-Creation-Date: 2026-12-10 01:38+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -131,6 +131,42 @@ msgstr "রোগীর জন্য পরামর্শ"
 msgid "Follow-up date (optional)"
 msgstr "ফলো-আপের তারিখ (ঐচ্ছিক)"
 
+msgid "Routine"
+msgstr "রুটিন"
+
+msgid "Morning"
+msgstr "সকাল"
+
+msgid "Night"
+msgstr "রাত"
+
+msgid "What to do"
+msgstr "কী করবেন"
+
+msgid "Change a step"
+msgstr "একটি ধাপ বদলান"
+
+msgid "Add a step"
+msgstr "একটি ধাপ যোগ করুন"
+
+msgid "Remove a step"
+msgstr "একটি ধাপ বাদ দিন"
+
+msgid "Back to the app's step"
+msgstr "অ্যাপের ধাপে ফিরিয়ে দিন"
+
+msgid "Step (for example Cleanser, Serum, Moisturizer, SPF)"
+msgstr "ধাপ (যেমন ক্লিনজার, সিরাম, ময়েশ্চারাইজার, SPF)"
+
+msgid "Product or instruction"
+msgstr "পণ্য বা নির্দেশনা"
+
+msgid "Note for the patient (optional)"
+msgstr "রোগীর জন্য নোট (ঐচ্ছিক)"
+
+msgid "I confirm this is safe in pregnancy"
+msgstr "আমি নিশ্চিত করছি এটি গর্ভাবস্থায় নিরাপদ"
+
 #, python-format
 msgid "Choose a length of %(choices)s minutes."
 msgstr "%(choices)s মিনিটের মধ্যে একটি দৈর্ঘ্য বেছে নিন।"
@@ -239,6 +275,46 @@ msgstr "এই বুকিংয়ের জন্য এখন এটি ক�
 msgid "Something went wrong. Please try again."
 msgstr "কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।"
 
+msgid "Choose morning or night."
+msgstr "সকাল বা রাত বেছে নিন।"
+
+msgid "Choose what to do with the step."
+msgstr "ধাপটি নিয়ে কী করবেন বেছে নিন।"
+
+msgid "Name the step (for example Cleanser or Serum), at most 40 characters."
+msgstr "ধাপের নাম লিখুন (যেমন ক্লিনজার বা সিরাম), সর্বোচ্চ ৪০ অক্ষর।"
+
+msgid "Write the product or step, at most 300 characters."
+msgstr "পণ্য বা ধাপ লিখুন, সর্বোচ্চ ৩০০ অক্ষর।"
+
+msgid "Keep the note to at most 300 characters."
+msgstr "নোট সর্বোচ্চ ৩০০ অক্ষরের মধ্যে রাখুন।"
+
+msgid ""
+"The routine has no step of that type to change or remove. Use 'Add' instead."
+msgstr ""
+"রুটিনে এই ধরনের কোনো ধাপ নেই যা বদলানো বা বাদ দেওয়া যায়। বরং 'যোগ করুন' "
+"ব্যবহার করুন।"
+
+msgid "You haven't changed that step."
+msgstr "আপনি এই ধাপটি বদলাননি।"
+
+msgid ""
+"This patient is or may be pregnant: confirm that the product is safe in "
+"pregnancy."
+msgstr ""
+"এই রোগী গর্ভবতী বা হতে পারেন: পণ্যটি গর্ভাবস্থায় নিরাপদ কিনা নিশ্চিত করুন।"
+
+msgid "The patient has no saved routine to change."
+msgstr "রোগীর বদলানোর মতো কোনো সেভ করা রুটিন নেই।"
+
+msgid ""
+"You can change the routine only for a confirmed consultation where the "
+"patient shared their skin result, until 30 days after it."
+msgstr ""
+"শুধু নিশ্চিত হওয়া পরামর্শে, যেখানে রোগী ত্বকের ফলাফল শেয়ার করেছেন, "
+"পরামর্শের ৩০ দিন পর পর্যন্ত রুটিন বদলাতে পারবেন।"
+
 #, python-format
 msgid "Slot added: %(when)s."
 msgstr "সময় যোগ হয়েছে: %(when)s।"
@@ -269,6 +345,9 @@ msgstr "কলের লিংক সেভ হয়েছে।"
 
 msgid "Your notes are saved and the patient can read them."
 msgstr "আপনার নোট সেভ হয়েছে, রোগী এখন পড়তে পারবেন।"
+
+msgid "The routine is changed and the patient has been told."
+msgstr "রুটিন বদলানো হয়েছে এবং রোগীকে জানানো হয়েছে।"
 
 msgid "Add this measurement, or pick a silhouette instead."
 msgstr "এই মাপটি দিন, অথবা এর বদলে একটি অবয়ব বেছে নিন।"
@@ -2999,6 +3078,54 @@ msgstr "ট্রানজ্যাকশন আইডি সংশোধন ক
 msgid "Send transaction ID"
 msgstr "ট্রানজ্যাকশন আইডি পাঠান"
 
+msgid "added"
+msgstr "যোগ করা হয়েছে"
+
+msgid "changed"
+msgstr "বদলানো হয়েছে"
+
+msgid "removed"
+msgstr "বাদ দেওয়া হয়েছে"
+
+msgid "back to the app's step"
+msgstr "অ্যাপের ধাপে ফেরানো হয়েছে"
+
+msgid "The patient's routine"
+msgstr "রোগীর রুটিন"
+
+msgid ""
+"Pregnant or may be pregnant: confirm each ingredient is safe in pregnancy."
+msgstr ""
+"গর্ভবতী বা হতে পারেন: প্রতিটি উপাদান গর্ভাবস্থায় নিরাপদ কিনা নিশ্চিত করুন।"
+
+msgid "doctor's step: check"
+msgstr "ডাক্তারের ধাপ: যাচাই করুন"
+
+msgid "listed as pregnancy-safe"
+msgstr "গর্ভাবস্থায় নিরাপদ হিসেবে তালিকাভুক্ত"
+
+msgid "NOT listed as pregnancy-safe"
+msgstr "গর্ভাবস্থায় নিরাপদ হিসেবে তালিকাভুক্ত নয়"
+
+msgid "Phased plan: a change applies to every phase."
+msgstr "ধাপে ধাপে পরিকল্পনা: পরিবর্তনটি প্রতিটি পর্যায়ে প্রযোজ্য।"
+
+msgid "Removed:"
+msgstr "বাদ দেওয়া:"
+
+msgid ""
+"Your change stays when the app regenerates the routine, and the patient sees"
+" that you made it."
+msgstr ""
+"অ্যাপ রুটিন নতুন করে তৈরি করলেও আপনার পরিবর্তন থাকবে, আর রোগী দেখবেন যে আপনি"
+" এটি করেছেন।"
+
+msgid "Save the change"
+msgstr "পরিবর্তন সেভ করুন"
+
+msgid "Change log"
+msgstr "পরিবর্তনের তালিকা"
+
 msgid "Book a consultation"
 msgstr "পরামর্শ বুক করুন"
 
@@ -3366,6 +3493,18 @@ msgstr "আপনার পরামর্শের নতুন সময়: %
 
 #, python-format
 msgid ""
+"%(doctor_name)s has changed your skincare routine. Open \"My routine\" on "
+"your dashboard to see it; the steps your doctor changed are marked."
+msgstr ""
+"%(doctor_name)s আপনার স্কিনকেয়ার রুটিন বদলেছেন। দেখতে ড্যাশবোর্ডে \"আমার "
+"রুটিন\" খুলুন; ডাক্তারের বদলানো ধাপগুলো চিহ্নিত আছে।"
+
+#, python-format
+msgid "%(doctor_name)s changed your routine"
+msgstr "%(doctor_name)s আপনার রুটিন বদলেছেন"
+
+#, python-format
+msgid ""
 "The video call link for your consultation with %(doctor_name)s on %(when)s "
 "(Bangladesh time) is:"
 msgstr ""
@@ -3418,6 +3557,12 @@ msgstr "এখনো কোনো পরামর্শ নেই।"
 
 msgid "Find a dermatologist"
 msgstr "চর্মরোগ বিশেষজ্ঞ খুঁজুন"
+
+msgid "Changes your doctors made to your routine"
+msgstr "আপনার রুটিনে ডাক্তারদের করা পরিবর্তন"
+
+msgid "See my routine"
+msgstr "আমার রুটিন দেখুন"
 
 msgid "Your doctors' notes"
 msgstr "আপনার ডাক্তারদের নোট"
@@ -3874,6 +4019,14 @@ msgstr ""
 msgid "Create Your Account"
 msgstr "আপনার অ্যাকাউন্ট খুলুন"
 
+#, python-format
+msgid "Added by %(name)s"
+msgstr "%(name)s যোগ করেছেন"
+
+#, python-format
+msgid "Changed by %(name)s"
+msgstr "%(name)s বদলেছেন"
+
 msgid "Confirm Your Skin Profile"
 msgstr "আপনার স্কিন প্রোফাইল নিশ্চিত করুন"
 
@@ -4143,6 +4296,13 @@ msgstr "☀ সকালের রুটিন"
 
 msgid "🌙 Night Routine"
 msgstr "🌙 রাতের রুটিন"
+
+msgid "Removed by your doctor"
+msgstr "আপনার ডাক্তার বাদ দিয়েছেন"
+
+#, python-format
+msgid "%(part)s: %(type)s (removed by %(name)s)"
+msgstr "%(part)s: %(type)s (%(name)s বাদ দিয়েছেন)"
 
 msgid "Why Each Ingredient Was Chosen"
 msgstr "কেন প্রতিটি উপাদান বেছে নেওয়া হয়েছে"

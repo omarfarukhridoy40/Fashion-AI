@@ -182,3 +182,31 @@ class ConsultationNote(models.Model):
 
     def __str__(self):
         return f"Consultation note for booking {self.booking_id}"
+
+
+class RoutineChange(models.Model):
+    """
+    DR-6: one change a doctor made to a patient's skincare routine. Append-only: the log and the
+    source of truth at once (the latest row per part and step type wins; 'revert' hands it back to
+    the engine). Health data: CASCADE from the patient and removed by delete-my-data.
+    """
+
+    ACTIONS = [("add", "Add"), ("change", "Change"), ("remove", "Remove"), ("revert", "Back to the app's step")]
+
+    patient = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="routine_changes")
+    doctor = models.ForeignKey(Doctor, on_delete=models.PROTECT, related_name="routine_changes")
+    booking = models.ForeignKey(Booking, on_delete=models.SET_NULL, null=True, blank=True, related_name="routine_changes")
+    part = models.CharField(max_length=10, choices=[("morning", "Morning"), ("night", "Night")])
+    step_type = models.CharField(max_length=40)
+    action = models.CharField(max_length=10, choices=ACTIONS)
+    instruction = models.CharField(max_length=300, blank=True)
+    note = models.CharField(max_length=300, blank=True)
+    pregnancy_confirmed = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["created_at", "pk"]
+        indexes = [models.Index(fields=["patient", "created_at"], name="doctor_routinechange_patient")]
+
+    def __str__(self):
+        return f"{self.action} {self.part} {self.step_type} for patient {self.patient_id}"

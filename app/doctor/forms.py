@@ -75,3 +75,15 @@ class ConsultationForm(forms.Form):
     recommendations = forms.CharField(label=_("Recommendations for the patient"), required=False, max_length=5000,
                                       widget=forms.Textarea(attrs={"rows": 5}))
     follow_up_on = forms.DateField(label=_("Follow-up date (optional)"), required=False, widget=forms.DateInput(attrs={"type": "date"}))
+
+
+class RoutineChangeForm(forms.Form):
+    """DR-6: the doctor adds, changes or removes one step of the patient's routine."""
+
+    part = forms.ChoiceField(label=_("Routine"), choices=[("morning", _("Morning")), ("night", _("Night"))])
+    action = forms.ChoiceField(label=_("What to do"), choices=[
+        ("change", _("Change a step")), ("add", _("Add a step")), ("remove", _("Remove a step")), ("revert", _("Back to the app's step"))])
+    step_type = forms.CharField(label=_("Step (for example Cleanser, Serum, Moisturizer, SPF)"), max_length=40)
+    instruction = forms.CharField(label=_("Product or instruction"), required=False, max_length=300)
+    note = forms.CharField(label=_("Note for the patient (optional)"), required=False, max_length=300)
+    pregnancy_confirmed = forms.BooleanField(label=_("I confirm this is safe in pregnancy"), required=False)

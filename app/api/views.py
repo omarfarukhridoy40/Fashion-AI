@@ -123,7 +123,7 @@ class AnalyzeView(APIView):
         serializer.is_valid(raise_exception=True)
         post = _quiz_querydict(serializer.validated_data)
 
-        result = _run_full_analysis(post)
+        result = _run_full_analysis(post, user=request.user)
         if result.get("error"):
             return Response({"detail": localize_text(result["message"]), "missing_fields": result.get("missing_fields", [])},
                             status=status.HTTP_400_BAD_REQUEST)

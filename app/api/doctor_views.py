@@ -375,3 +375,73 @@ class DoctorBookingConsultationView(APIView):
         if errors:
             return _consultation_errors(errors)
         return Response(services.booking_card(own_doctor_booking(request, pk), for_doctor=True))
+
+
+# ── DR-6 doctor control of the routine ────────────────────────────────────
+
+class RoutineChangeSerializer(serializers.Serializer):
+    part = serializers.ChoiceField(list(rules.ROUTINE_PARTS))
+    step_type = serializers.CharField()
+    action = serializers.ChoiceField(list(rules.CHANGE_ACTIONS))
+    instruction = serializers.CharField()
+    note = serializers.CharField()
+    doctor_name = serializers.CharField()
+    created_at = serializers.DateTimeField()
+
+
+class RoutineStepSerializer(serializers.Serializer):
+    step = serializers.IntegerField()
+    type = serializers.CharField()
+    instruction = serializers.CharField()
+    changed_by = serializers.CharField(required=False, help_text="Set on a doctor's step.")
+
+
+class PatientRoutineSerializer(serializers.Serializer):
+    can_edit = serializers.BooleanField()
+    routine = serializers.JSONField(allow_null=True, help_text="mode, morning, night, phases and doctor_removed, after the doctor's changes.")
+    pregnant = serializers.BooleanField()
+    pregnancy_ingredients = serializers.ListField(child=inline_serializer("PregnancyIngredient", {
+        "key": serializers.CharField(), "label": serializers.CharField(), "pregnancy_safe": serializers.BooleanField(allow_null=True)}))
+    history = RoutineChangeSerializer(many=True)
+
+
+def _routine_errors(codes):
+    return Response({"errors": {"routine": [services.routine_error_text(c) for c in codes], "codes": codes}},
+                    status=status.HTTP_400_BAD_REQUEST)
+
+
+class DoctorBookingRoutineView(APIView):
+    """DR-6: the patient's routine (engine + doctor changes) for the booking's doctor; POST adds, changes, removes or reverts a step."""
+
+    def _booking(self, request, pk):
+        booking = own_doctor_booking(request, pk)
+        if not (services.doctor_sees_details(booking) and booking.share_result):
+            raise Http404
+        return booking
+
+    @extend_schema(responses={200: PatientRoutineSerializer, 404: OpenApiResponse(description="Not your booking, not confirmed, or not shared.")})
+    def get(self, request, pk):
+        return Response(services.routine_card(self._booking(request, pk)))
+
+    @extend_schema(request=inline_serializer("RoutineChangeRequest", {
+        "part": serializers.ChoiceField(list(rules.ROUTINE_PARTS)), "action": serializers.ChoiceField(list(rules.CHANGE_ACTIONS)),
+        "step_type": serializers.CharField(), "instruction": serializers.CharField(required=False, allow_blank=True),
+        "note": serializers.CharField(required=False, allow_blank=True), "pregnancy_confirmed": serializers.BooleanField(required=False)}),
+        responses={200: PatientRoutineSerializer, 400: OpenApiResponse(description="{'errors': {...}}")})
+    def post(self, request, pk):
+        booking = self._booking(request, pk)
+        data = request.data if isinstance(request.data, dict) else {}
+        text = {k: data.get(k) if isinstance(data.get(k), str) else "" for k in ("part", "action", "step_type", "instruction", "note")}
+        errors = services.change_routine(booking, text["part"], text["step_type"], text["action"], text["instruction"], text["note"],
+                                         data.get("pregnancy_confirmed") is True)
+        if errors:
+            return _routine_errors(errors)
+        return Response(services.routine_card(self._booking(request, pk)))
+
+
+class MyRoutineChangesView(APIView):
+    """DR-6: every change a doctor made to the signed-in patient's routine, newest first."""
+
+    @extend_schema(responses={200: inline_serializer("MyRoutineChanges", {"changes": RoutineChangeSerializer(many=True)})})
+    def get(self, request):
+        return Response({"changes": services.patient_routine_history(request.user)})

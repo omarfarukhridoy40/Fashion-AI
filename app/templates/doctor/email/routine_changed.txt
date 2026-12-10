@@ -1,0 +1,4 @@
+{% load i18n %}{% autoescape off %}{% blocktranslate %}{{ doctor_name }} has changed your skincare routine. Open "My routine" on your dashboard to see it; the steps your doctor changed are marked.{% endblocktranslate %}
+
+{{ url }}
+{% endautoescape %}

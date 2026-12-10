@@ -151,7 +151,7 @@
               <div class="step-body">
                 <div class="step-type">{{ step.type|skin_label }}</div>
                 <div class="step-inst">{{ step.instruction }}</div>
-                {% if step.why %}<div class="step-why">{{ step.why }}</div>{% endif %}
+                {% if step.why %}<div class="step-why">{{ step.why }}</div>{% endif %}{% include "skin_profile/_doctor_step.html" %}
               </div>
             </li>
             {% endfor %}
@@ -166,7 +166,7 @@
               <div class="step-body">
                 <div class="step-type">{{ step.type|skin_label }}</div>
                 <div class="step-inst">{{ step.instruction }}</div>
-                {% if step.why %}<div class="step-why">{{ step.why }}</div>{% endif %}
+                {% if step.why %}<div class="step-why">{{ step.why }}</div>{% endif %}{% include "skin_profile/_doctor_step.html" %}
               </div>
             </li>
             {% endfor %}
@@ -210,7 +210,7 @@
           <div class="step-body">
             <div class="step-type">{{ step.type|skin_label }}</div>
             <div class="step-inst">{{ step.instruction }}</div>
-            {% if step.why %}<div class="step-why">{{ step.why }}</div>{% endif %}
+            {% if step.why %}<div class="step-why">{{ step.why }}</div>{% endif %}{% include "skin_profile/_doctor_step.html" %}
           </div>
         </li>
         {% endfor %}
@@ -226,7 +226,7 @@
           <div class="step-body">
             <div class="step-type">{{ step.type|skin_label }}</div>
             <div class="step-inst">{{ step.instruction }}</div>
-            {% if step.why %}<div class="step-why">{{ step.why }}</div>{% endif %}
+            {% if step.why %}<div class="step-why">{{ step.why }}</div>{% endif %}{% include "skin_profile/_doctor_step.html" %}
           </div>
         </li>
         {% endfor %}
@@ -241,6 +241,14 @@
       {% endfor %}
     </div>
     {% endif %}
+  </div>
+  {% endif %}
+
+  {% if recommendation.doctor_removed %}
+  <!-- DR-6: steps the doctor removed -->
+  <div class="card" data-testid="doctor-removed">
+    <div class="card-label">{% translate "Removed by your doctor" %}</div>
+    <ul class="conflict-text">{% for r in recommendation.doctor_removed %}<li>{% blocktranslate with part=r.part|capfirst type=r.type name=r.changed_by %}{{ part }}: {{ type }} (removed by {{ name }}){% endblocktranslate %}{% if r.doctor_note %} — {{ r.doctor_note }}{% endif %}</li>{% endfor %}</ul>
   </div>
   {% endif %}
 
