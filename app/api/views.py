@@ -35,7 +35,8 @@ from skin import face_ai
 from skin.camera import CameraDataError, analyse_camera_payload
 from skin.models import ProductClick, QuizStepCount, UserSkinProfile
 from skin.localize import localize, localize_text
-from skin.views import _persist_skin_profile, _regenerate_result, _run_full_analysis, stamp_consent
+from metrics.models import record
+from skin.views import _persist_skin_profile, _regenerate_result, _run_full_analysis, record_quiz_finished, stamp_consent
 
 from .throttles import LoginEmailThrottle, WriteScopedThrottle
 from .serializers import (
@@ -128,6 +129,7 @@ class AnalyzeView(APIView):
         if result.get("error"):
             return Response({"detail": localize_text(result["message"]), "missing_fields": result.get("missing_fields", [])},
                             status=status.HTTP_400_BAD_REQUEST)
+        record_quiz_finished(post)
 
         saved = False
         if serializer.validated_data["save"] and request.user.is_authenticated:
@@ -166,6 +168,7 @@ class CameraView(APIView):
         except CameraDataError as exc:
             # Same shape as every other validation error: {field: [message]}.
             raise ValidationError({field: [message] for field, message in exc.errors.items()})
+        record("camera_used")
         return Response(analysis)
 
 
@@ -293,6 +296,8 @@ class QuizStepView(APIView):
         if not isinstance(step, str) or step not in QuizStepCount.CLIENT_STEPS:
             return Response({"detail": _("Unknown step.")}, status=status.HTTP_400_BAD_REQUEST)
         QuizStepCount.bump(step)  # never raises; a lost count still answers 204
+        if step == "1":
+            record("quiz_started")      # L-2
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 

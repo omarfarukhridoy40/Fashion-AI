@@ -9,6 +9,7 @@ from django.utils.translation import gettext, gettext_noop
 
 from fashion.models import FashionProfile
 from fashion.services import current_season
+from metrics.models import record
 
 from .db_access import get_ingredient_db
 from .logic import REACTIVE_REACTIONS, pregnancy_unsafe_keys
@@ -58,6 +59,7 @@ def check(parsed, user, ingredient_db=None, unsafe=None):
     """The verdict for parsed ingredients, with every reason translated (pass the tables when checking many)."""
     ingredient_db = get_ingredient_db() if ingredient_db is None else ingredient_db
     found = verdict(parsed, user, ingredient_db, pregnancy_unsafe_keys() if unsafe is None else unsafe)
+    record("trend_check")                       # L-2: a count only, never the list or the verdict
     return {"verdict": found["verdict"], "verdict_label": gettext(VERDICT_LABELS[found["verdict"]]),
             "reasons": [{"level": r["level"], "text": _text(r["text"], r["args"])} for r in found["reasons"]],
             "good": [_text(g["text"], g["args"]) for g in found["good"]],

@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% load static %}
+
+{% block title %}{% translate "Usage counts" %}{% endblock %}
+
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">{% endblock %}
+
+{% block content %}
+<section class="dash">
+  <div class="container">
+    <div class="dash-header">
+      <span class="dash-eyebrow">{% translate "✦ Staff" %}</span>
+      <h1>{% translate "Usage counts" %}</h1>
+      <p>{% blocktranslate with since=report.since until=report.until %}From {{ since }} to {{ until }}. Counts only: no user, answer or text is stored with an event.{% endblocktranslate %}
+        <a href="?days={% if days == 30 %}90{% else %}30{% endif %}">{% if days == 30 %}{% translate "Show 90 days" %}{% else %}{% translate "Show 30 days" %}{% endif %}</a></p>
+    </div>
+
+    <div class="dash-card dash-card--active" data-testid="funnel">
+      <div class="card-title">{% translate "Main funnel" %}</div>
+      <table>
+        {% for step in report.funnel %}
+        <tr><th scope="row">{{ step.event }}</th><td>{{ step.total }}</td><td>{% if step.percent_of_start is not None %}{{ step.percent_of_start }}%{% endif %}</td></tr>
+        {% endfor %}
+      </table>
+    </div>
+
+    <div class="dash-card dash-card--active" data-testid="daily" style="overflow-x:auto">
+      <div class="card-title">{% translate "Daily counts" %}</div>
+      <table>
+        <thead><tr><th scope="col">{% translate "Day" %}</th>{% for name in report.events %}<th scope="col">{{ name }}</th>{% endfor %}</tr></thead>
+        <tbody>
+          {% for row in report.daily %}
+          <tr><th scope="row">{{ row.day|date:"Y-m-d" }}</th>{% for name, count in row.counts.items %}<td>{{ count }}</td>{% endfor %}</tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

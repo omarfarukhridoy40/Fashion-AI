@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 05:52+0000\n"
+"POT-Creation-Date: 2026-12-10 06:01+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1283,6 +1283,35 @@ msgstr ""
 
 msgid "This challenge is over. Start a new one any time."
 msgstr "এই চ্যালেঞ্জ শেষ। যেকোনো সময় নতুন একটি শুরু করুন।"
+
+msgid "Usage counts"
+msgstr "ব্যবহারের হিসাব"
+
+msgid "✦ Staff"
+msgstr "✦ স্টাফ"
+
+#, python-format
+msgid ""
+"From %(since)s to %(until)s. Counts only: no user, answer or text is stored "
+"with an event."
+msgstr ""
+"%(since)s থেকে %(until)s। শুধু সংখ্যা: কোনো ইভেন্টের সাথে ব্যবহারকারী, উত্তর"
+" বা লেখা সংরক্ষণ করা হয় না।"
+
+msgid "Show 90 days"
+msgstr "৯০ দিন দেখান"
+
+msgid "Show 30 days"
+msgstr "৩০ দিন দেখান"
+
+msgid "Main funnel"
+msgstr "প্রধান ফানেল"
+
+msgid "Daily counts"
+msgstr "দৈনিক হিসাব"
+
+msgid "Day"
+msgstr "দিন"
 
 msgid "The photo is too dark. Face a window or a bright light and try again."
 msgstr ""
@@ -3424,9 +3453,6 @@ msgstr "আমার পুরো রুটিন দেখুন"
 
 msgid "Your Progress"
 msgstr "আপনার অগ্রগতি"
-
-msgid "Day"
-msgstr "দিন"
 
 msgid "of your routine"
 msgstr "আপনার রুটিনের"

@@ -19,6 +19,8 @@ from .routine import build_three_phase_plan
 from .db_access import get_ingredient_db
 from .localize import localize, localize_text
 from .catalogue import host_fits_shop, match_products, safe_shop_url, with_affiliate
+from metrics.models import record
+
 from .models import Product, ProductClick, QuizStepCount, ShopAffiliate, UserSkinProfile
 from doctor.services import delete_patient_data
 from fashion.services import delete_fashion_data
@@ -85,6 +87,7 @@ def product_go(request, pk):
         raise Http404
     # Review M3/M4: count a GET once per client and product in 10 minutes; a failed log never blocks the shop.
     if request.method == "GET" and click_counted(request, product.pk):
+        record("product_click")
         try:
             ProductClick.objects.create(product=product, user=request.user if request.user.is_authenticated else None)
         except DatabaseError:
@@ -281,6 +284,12 @@ def _capped_raw_input(post):
     }
 
 
+def record_quiz_finished(post):
+    """L-2: a finished questionnaire, and how many questions were answered "Not sure" (counts only)."""
+    record("quiz_finished")
+    record("not_sure_answer", sum(1 for _key, values in post.lists() for value in values if value == "unsure"))
+
+
 def _persist_skin_profile(request, result, post=None):
     """
     Persist a confirmed, successful analysis to UserSkinProfile.
@@ -375,6 +384,7 @@ def _persist_skin_profile(request, result, post=None):
             defaults=defaults,
             create_defaults=create_defaults,
         )
+    record("result_saved")
     return True
 
 
@@ -407,6 +417,7 @@ def skin_form(request):
 
         # CAM-1: aggregate drop-off count (no personal data).
         QuizStepCount.bump("confirm")
+        record_quiz_finished(request.POST)
         # Success always goes to the confirmation screen first.
         return render(request, "skin_profile/confirm.html", localize(result))
 

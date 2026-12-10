@@ -1130,6 +1130,13 @@ inside sentences. Missing or empty Bangla always falls back to English.
 | 1113 |  | Please see a doctor before starting a new routine challenge. | নতুন রুটিন চ্যালেঞ্জ শুরুর আগে অনুগ্রহ করে একজন ডাক্তার দেখান। | |
 | 1114 |  | Your 28-Day Glow Challenge has started. Follow your routine and tick today. | আপনার ২৮ দিনের গ্লো চ্যালেঞ্জ শুরু হয়েছে। রুটিন মেনে চলুন এবং আজ টিক দিন। | |
 | 1115 |  | Sign in with Google | Google দিয়ে সাইন ইন করুন | |
+| 1116 |  | Usage counts | ব্যবহারের হিসাব | |
+| 1117 |  | ✦ Staff | ✦ স্টাফ | |
+| 1118 |  | From %(since)s to %(until)s. Counts only: no user, answer or text is stored with an event. | %(since)s থেকে %(until)s। শুধু সংখ্যা: কোনো ইভেন্টের সাথে ব্যবহারকারী, উত্তর বা লেখা সংরক্ষণ করা হয় না। | |
+| 1119 |  | Show 90 days | ৯০ দিন দেখান | |
+| 1120 |  | Show 30 days | ৩০ দিন দেখান | |
+| 1121 |  | Main funnel | প্রধান ফানেল | |
+| 1122 |  | Daily counts | দৈনিক হিসাব | |
 
 ## Skin result text: engine sentences and database content (I18N-2)
 

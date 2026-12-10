@@ -58,6 +58,7 @@ urlpatterns = [
     path("skin/", include("skin.urls")),
     path("go/<int:pk>/", skin_views.product_go, name="product_go"),
     path("", include("growth.urls")),
+    path("", include("metrics.urls")),
     path("fashion/", include("fashion.urls")),
     path("", include("doctor.urls")),
     # API-1: the versioned REST API (web and Android use the same endpoints).

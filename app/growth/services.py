@@ -20,6 +20,8 @@ from skin.models import UserSkinProfile
 from skin.templatetags.skin_labels import skin_label
 from skin.views import _regenerate_result
 
+from metrics.models import record
+
 from . import cards
 from .models import ReferralCode
 
@@ -129,5 +131,6 @@ def card_png(user, kind, size_key, fields, allow_render=lambda: True):
         if not allow_render():
             raise RateLimited
         png = cards.render(kind, size_key, title, lines, footer, swatch=swatch)
+        record("share_card_made")               # L-2: a count only (a cached repeat is not a new card)
         cache.set(key, png, PNG_TTL)
     return png

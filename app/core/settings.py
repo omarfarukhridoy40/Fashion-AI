@@ -123,6 +123,7 @@ LOCAL_APPS = [
     'fashion',
     'doctor',
     'growth',
+    'metrics',
     # GR-4: Google sign-in (only offered when GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are set).
     'allauth',
     'allauth.account',

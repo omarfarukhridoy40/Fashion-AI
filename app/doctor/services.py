@@ -7,6 +7,8 @@ from django.db import transaction
 from django.utils import formats, timezone
 from django.utils.translation import gettext as _
 
+from metrics.models import record
+
 from . import db_access, notify, rules
 from .models import Doctor, Slot
 
@@ -198,6 +200,7 @@ def create_booking(patient, doctor, slot_id, reason="", share_result=False, cons
     except IntegrityError:      # the one-booking-per-slot constraint lost a race
         return None, ["taken"]
     notify.booking_email("booked", booking)
+    record("booking_made")                      # L-2: a count only
     return booking, []
 
 
