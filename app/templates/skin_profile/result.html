@@ -477,8 +477,8 @@
   </div>
   {% endif %}
 
-  {% if book_dermatologist_url %}
-  <!-- DR-5: on every result -->
+  {% if book_dermatologist_url and dermatologist_reason != "red_flag" %}
+  <!-- DR-5: on every result (a red-flag result has the banner's button instead; review L3) -->
   <div class="card" data-testid="talk-to-dermatologist">
     <div class="card-label">{% translate "Talk to a dermatologist" %}</div>
     <div style="font-size:13px;margin-bottom:12px;line-height:1.5">{% translate "Want a doctor to look at your skin and this routine? Book a video consultation with a verified dermatologist." %}</div>

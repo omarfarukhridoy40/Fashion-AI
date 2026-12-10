@@ -58,3 +58,40 @@ class EntryPointsTest(SeededTestCase):
         self.assertTrue(data["profile"]["red_flag"])
         self.assertEqual(data["routine"]["book_dermatologist_url"], reverse("book_dermatologist"))
         self.assertEqual(data["routine"]["dermatologist_reason"], "red_flag")
+
+
+class ReviewFollowUpTest(SeededTestCase):
+    """DR-5 django-reviewer: M1/M2 backfill for rows saved before DR-5, L3 no duplicate card, test gaps."""
+
+    def setUp(self):
+        super().setUp()
+        self.user = make_user(92)
+        self.client.force_login(self.user)
+
+    def post(self, text):
+        return self.client.post(reverse("confirm_result"), with_consent(dict(BASE, plain_text_input=text)))
+
+    def test_m1_backfill_command_sets_the_flag_on_older_rows(self):
+        import io
+
+        from django.core.management import call_command
+        self.post("there is pus and oozing")
+        UserSkinProfile.objects.update(red_flag=False)          # as saved before DR-5
+        out = io.StringIO()
+        call_command("backfill_red_flag", stdout=out)
+        self.assertTrue(UserSkinProfile.objects.get(linked_user=self.user).red_flag)
+        self.assertIn("updated: 1", out.getvalue())
+
+    def test_reanalysis_clears_the_flag(self):
+        self.post("there is pus and oozing")
+        self.post("my skin is oily")
+        self.assertFalse(UserSkinProfile.objects.get(linked_user=self.user).red_flag)
+
+    def test_no_badge_without_consent(self):
+        self.post("there is pus and oozing")
+        UserSkinProfile.objects.update(consent_version="", consent_given_at=None)
+        self.assertNotContains(self.client.get(reverse("dashboard")), 'data-testid="red-flag-badge"')
+
+    def test_l3_red_flag_result_has_one_call_to_action(self):
+        page = self.post("there is pus and oozing")
+        self.assertNotContains(page, 'data-testid="talk-to-dermatologist"')
