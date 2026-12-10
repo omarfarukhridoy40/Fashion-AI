@@ -62,6 +62,15 @@
 
         {% elif skin_profile %}
 
+          {% if skin_profile.red_flag %}
+          <!-- DR-5: the saved result had a red flag -->
+          <div class="dash-card dash-card--active" data-testid="red-flag-badge" role="status">
+            <div class="card-label">{% translate "Please see a dermatologist" %}</div>
+            <p class="card-desc">{% translate "Something in your skin answers needs a doctor's eye. Your routine is kept to the gentle basics until then." %}</p>
+            <a href="{% url 'book_dermatologist' %}" class="btn btn-primary">{% translate "Book a dermatologist" %}</a>
+          </div>
+          {% endif %}
+
           <!-- Snapshot card — real persisted analysis -->
           <div class="dash-card dash-card--active">
             <div class="card-label">{% translate "Your Skin Snapshot" %}</div>

@@ -146,6 +146,7 @@ def profile_payload(profile):
         "top_concerns": [c for c in profile.top_concerns.split(",") if c],
         "primary_concern": profile.primary_concern,
         "is_phased": profile.is_phased,
+        "red_flag": profile.red_flag,
         "phased_reason": profile.phased_reason,
         "questionnaire_version": profile.questionnaire_version,
         "consent_version": profile.consent_version,

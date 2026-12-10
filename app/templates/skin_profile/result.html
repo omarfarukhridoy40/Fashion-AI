@@ -95,6 +95,10 @@
     <div style="font-size:15px;font-weight:600">{{ confidence.score }}{% translate "/100 &middot;" %} {% if confidence.level == "high" %}{% translate "High" %}{% elif confidence.level == "moderate" %}{% translate "Moderate" %}{% else %}{% translate "Low" %}{% endif %} {% translate "confidence" %}</div>
     {% for reason in confidence.reasons %}<div style="font-size:13px;color:var(--muted)">{{ reason }}</div>{% endfor %}
     {% if confidence.suggest_face_scan %}<div style="font-size:13px;margin-top:6px" data-testid="face-scan-hint">{% translate "Improve accuracy: add a face scan." %}</div>{% endif %}
+    {% if dermatologist_reason == "low_confidence" and book_dermatologist_url %}
+    <!-- DR-5: a low-confidence result points to a dermatologist -->
+    <div style="font-size:13px;margin-top:8px" data-testid="low-confidence-dermatologist">{% translate "Not sure this fits your skin?" %} <a href="{{ book_dermatologist_url }}">{% translate "Talk to a dermatologist" %}</a></div>
+    {% endif %}
   </div>
   {% endif %}
 
@@ -470,6 +474,15 @@
         <li>{{ r }}</li>
       {% endfor %}
     </ul>
+  </div>
+  {% endif %}
+
+  {% if book_dermatologist_url %}
+  <!-- DR-5: on every result -->
+  <div class="card" data-testid="talk-to-dermatologist">
+    <div class="card-label">{% translate "Talk to a dermatologist" %}</div>
+    <div style="font-size:13px;margin-bottom:12px;line-height:1.5">{% translate "Want a doctor to look at your skin and this routine? Book a video consultation with a verified dermatologist." %}</div>
+    <a class="btn" href="{{ book_dermatologist_url }}">{% translate "Talk to a dermatologist" %}</a>
   </div>
   {% endif %}
 

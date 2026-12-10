@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 01:17+0000\n"
+"POT-Creation-Date: 2026-12-10 01:23+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2774,6 +2774,19 @@ msgstr "আপনার ত্বকের তথ্য মুছে ফেল�
 msgid "Delete my saved answers"
 msgstr "আমার সেভ করা উত্তর মুছে দিন"
 
+msgid "Please see a dermatologist"
+msgstr "অনুগ্রহ করে একজন চর্মরোগ বিশেষজ্ঞ দেখান"
+
+msgid ""
+"Something in your skin answers needs a doctor's eye. Your routine is kept to"
+" the gentle basics until then."
+msgstr ""
+"আপনার ত্বকের উত্তরে এমন কিছু আছে যা একজন ডাক্তারের দেখা দরকার। ততদিন আপনার "
+"রুটিন শুধু মৃদু বেসিক ধাপে রাখা হয়েছে।"
+
+msgid "Book a dermatologist"
+msgstr "চর্মরোগ বিশেষজ্ঞের অ্যাপয়েন্টমেন্ট নিন"
+
 msgid "Your Skin Snapshot"
 msgstr "আপনার ত্বকের এক নজর"
 
@@ -4081,11 +4094,8 @@ msgstr "আপনার প্রধান সমস্যা"
 msgid "Auto-Corrections Applied"
 msgstr "স্বয়ংক্রিয় সংশোধন করা হয়েছে"
 
-msgid "Please see a dermatologist"
-msgstr "অনুগ্রহ করে একজন চর্মরোগ বিশেষজ্ঞ দেখান"
-
-msgid "Book a dermatologist"
-msgstr "চর্মরোগ বিশেষজ্ঞের অ্যাপয়েন্টমেন্ট নিন"
+msgid "Not sure this fits your skin?"
+msgstr "নিশ্চিত নন এটি আপনার ত্বকের সাথে মিলছে কিনা?"
 
 msgid "Your skin needs a phased approach"
 msgstr "আপনার ত্বকের জন্য ধাপে ধাপে যত্ন দরকার"
@@ -4231,6 +4241,13 @@ msgstr "যেভাবে ব্যবহার করবেন"
 
 msgid "How We Reached This Result"
 msgstr "আমরা কীভাবে এই ফলাফলে পৌঁছেছি"
+
+msgid ""
+"Want a doctor to look at your skin and this routine? Book a video "
+"consultation with a verified dermatologist."
+msgstr ""
+"চান একজন ডাক্তার আপনার ত্বক আর এই রুটিন দেখুন? একজন যাচাই করা চর্মরোগ "
+"বিশেষজ্ঞের সাথে ভিডিও পরামর্শ বুক করুন।"
 
 msgid "Your Personal Report"
 msgstr "আপনার নিজস্ব রিপোর্ট"

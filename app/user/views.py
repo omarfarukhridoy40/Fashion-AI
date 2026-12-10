@@ -144,6 +144,7 @@ def dashboard(request):
             "primary_concern":   profile.primary_concern,
             "conflict_detected": profile.conflict_detected,
             "is_phased":         profile.is_phased,
+            "red_flag":          profile.red_flag,
             "skin_states":       skin_states,
             "top_concerns":      top_concerns,
         }

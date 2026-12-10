@@ -913,6 +913,9 @@ inside sentences. Missing or empty Bangla always falls back to English.
 | 896 |  | Video call link: %(doctor_name)s, %(when)s | ভিডিও কলের লিংক: %(doctor_name)s, %(when)s | |
 | 897 |  | %(doctor_name)s has updated the notes and recommendations from your consultation on %(when)s. You can read them on your booking page. | %(when)s-এর পরামর্শের নোট ও পরামর্শ %(doctor_name)s হালনাগাদ করেছেন। বুকিং পেজে পড়তে পারবেন। | |
 | 898 |  | Updated notes from %(doctor_name)s | %(doctor_name)s-এর হালনাগাদ নোট | |
+| 899 |  | Something in your skin answers needs a doctor's eye. Your routine is kept to the gentle basics until then. | আপনার ত্বকের উত্তরে এমন কিছু আছে যা একজন ডাক্তারের দেখা দরকার। ততদিন আপনার রুটিন শুধু মৃদু বেসিক ধাপে রাখা হয়েছে। | |
+| 900 |  | Not sure this fits your skin? | নিশ্চিত নন এটি আপনার ত্বকের সাথে মিলছে কিনা? | |
+| 901 |  | Want a doctor to look at your skin and this routine? Book a video consultation with a verified dermatologist. | চান একজন ডাক্তার আপনার ত্বক আর এই রুটিন দেখুন? একজন যাচাই করা চর্মরোগ বিশেষজ্ঞের সাথে ভিডিও পরামর্শ বুক করুন। | |
 
 ## Skin result text: engine sentences and database content (I18N-2)
 

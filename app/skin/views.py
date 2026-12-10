@@ -188,7 +188,11 @@ def _run_full_analysis(post_data):
     result["masks"] = masks
     result["three_phase_plan"] = three_phase_plan
     result["selected_goals"] = selected_goals
-    result["book_dermatologist_url"] = _optional_url("book_dermatologist") if red_flag else None
+    # DR-5: the dermatologist link is on every result; the reason picks the wording
+    # (red flag: "Book a dermatologist"; low confidence: "Not sure? Talk to one"; else a quiet card).
+    result["book_dermatologist_url"] = _optional_url("book_dermatologist")
+    confidence_level = (result.get("confidence") or {}).get("level")
+    result["dermatologist_reason"] = "red_flag" if red_flag else ("low_confidence" if confidence_level == "low" else "always")
 
     # Attach curated Product matches. Done here on the SUCCESS path so BOTH
     # confirm_result (fresh) and my_routine (regenerated) get products with no
@@ -305,6 +309,8 @@ def _persist_skin_profile(request, result, post=None):
         # Follow-up 5: conflict_detected is the concern-pair flag again; the plan
         # mode is stored separately (the dashboard line reads is_phased).
         "conflict_detected": bool(result.get("conflict_detected")),
+        # DR-5: the dashboard badge for a result with a red flag.
+        "red_flag":          bool(result.get("red_flag")),
         "is_phased":         result.get("phased_reason") is not None,
         "phased_reason":     result.get("phased_reason") or "",
         "questionnaire_version": QUESTIONNAIRE_VERSION,
