@@ -1137,6 +1137,8 @@ inside sentences. Missing or empty Bangla always falls back to English.
 | 1120 |  | Show 30 days | ৩০ দিন দেখান | |
 | 1121 |  | Main funnel | প্রধান ফানেল | |
 | 1122 |  | Daily counts | দৈনিক হিসাব | |
+| 1123 |  | Too many sign-in attempts. Try again later. | অনেকবার সাইন ইনের চেষ্টা হয়েছে। পরে আবার চেষ্টা করুন। | |
+| 1124 |  | An account with this email already exists. Sign in with your email and password. | এই ইমেইলে আগে থেকেই একটি অ্যাকাউন্ট আছে। আপনার ইমেইল ও পাসওয়ার্ড দিয়ে সাইন ইন করুন। | |
 
 ## Skin result text: engine sentences and database content (I18N-2)
 

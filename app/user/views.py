@@ -173,12 +173,42 @@ def dashboard(request):
     )
 
 
-def google_login(request):
-    """GR-4: Google sign-in only when GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are set; otherwise the route does not exist."""
-    from allauth.socialaccount.providers.google.views import oauth2_login
-    from django.conf import settings
+GOOGLE_STARTS_PER_HOUR = 30
+
+
+def google_only(view):
+    """GR-4: an allauth view that exists only when Google sign-in is configured (otherwise 404, never a 500)."""
+    from functools import wraps
+
     from django.http import Http404
 
+    @wraps(view)
+    def wrapper(request, *args, **kwargs):
+        if not settings.GOOGLE_LOGIN_ENABLED:
+            raise Http404
+        return view(request, *args, **kwargs)
+    return wrapper
+
+
+def google_login(request):
+    """GR-4: start Google sign-in (POST). 404 unless configured; 30 starts an hour per client (review M6)."""
+    from allauth.socialaccount.providers.google.views import oauth2_login
+    from django.http import HttpResponse
+    from rest_framework.request import Request
+
+    from skin.throttles import AnonymousSaveThrottle, rate_allowed
+
     if not settings.GOOGLE_LOGIN_ENABLED:
+        from django.http import Http404
         raise Http404
+    if request.method == "POST":
+        ident = AnonymousSaveThrottle().get_ident(Request(request))
+        if not rate_allowed(f"gr4-google:{ident}", GOOGLE_STARTS_PER_HOUR, 3600):
+            return HttpResponse(_("Too many sign-in attempts. Try again later."), status=429, content_type="text/plain; charset=utf-8")
     return oauth2_login(request)
+
+
+def google_callback(request):
+    from allauth.socialaccount.providers.google.views import oauth2_callback
+
+    return google_only(oauth2_callback)(request)

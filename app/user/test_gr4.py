@@ -84,8 +84,45 @@ class GoogleOnTest(TestCase):
         self.assertNotEqual(self.client.get(reverse("google_login")).status_code, 302)
 
     def test_an_existing_email_is_not_taken_over(self):
-        owner = get_user_model().objects.create_user(first_name="G", last_name="R", email="gia@example.com", username="gia",
+        owner = get_user_model().objects.create_user(first_name="G", last_name="R", email="Gia@example.com", username="gia",
                                                      phone_number="01700005555", password="pw-test-12345")
-        self.sign_in()
+        response = self.sign_in()
+        self.assertRedirects(response, reverse("login"), fetch_redirect_response=False)     # review H1: back to our login, told why
         self.assertNotEqual(self.client.session.get("_auth_user_id"), str(owner.pk))
-        self.assertEqual(get_user_model().objects.filter(email="gia@example.com").count(), 1)
+        self.assertEqual(get_user_model().objects.filter(email__iexact="gia@example.com").count(), 1)
+
+    def test_an_anonymous_analysis_joins_the_google_account(self):
+        from skin.models import UserSkinProfile
+        self.client.get(reverse("home"))
+        self.client.session.save()
+        UserSkinProfile.objects.create(session_key=self.client.session.session_key, raw_input={"skin_type": ["oily"]})
+        self.sign_in()
+        user = get_user_model().objects.get(email="gia@example.com")
+        self.assertTrue(UserSkinProfile.objects.filter(linked_user=user).exists())
+
+    def test_start_is_rate_limited(self):
+        with mock.patch("skin.throttles.rate_allowed", return_value=False):
+            self.assertEqual(self.client.post(reverse("google_login"), {"process": "login"}).status_code, 429)
+
+
+class LockedDownTest(TestCase):
+    """GR-4 review H2/M3: no allauth email, password or connection pages; the callback is 404 when not configured."""
+
+    def test_callback_and_signup_closed_when_not_configured(self):
+        self.assertEqual(self.client.get(reverse("google_callback"), {"code": "x", "state": "y"}).status_code, 404)
+        self.assertEqual(self.client.get("/accounts/3rdparty/signup/").status_code, 404)
+        self.assertEqual(self.client.post("/accounts/google/login/token/").status_code, 404)
+
+    def test_allauth_account_pages_lead_to_ours(self):
+        for path, target in (("/accounts/email/", "dashboard"), ("/accounts/password/reset/", "login"),
+                             ("/accounts/password/change/", "dashboard"), ("/accounts/3rdparty/", "dashboard")):
+            self.assertRedirects(self.client.get(path), reverse(target), fetch_redirect_response=False)
+
+    def test_sms_skipped_without_a_phone(self):
+        from doctor import notify
+        booking = mock.Mock(pk=1)
+        booking.patient.phone_number = None
+        with mock.patch.object(notify, "send_sms") as sms, mock.patch.object(notify, "_send") as email,                 mock.patch.object(notify, "booking_email_allowed", return_value=True),                 mock.patch("doctor.services.email_context", return_value={"doctor_url": "x"}),                 self.captureOnCommitCallbacks(execute=True):
+            notify.booking_email("booked", booking)
+        self.assertTrue(email.called)
+        self.assertFalse(sms.called)

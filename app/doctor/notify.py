@@ -90,7 +90,7 @@ def booking_email(kind, booking, to="patient"):
         if to == "doctor":
             context["url"] = context["doctor_url"]
         _send(kind, recipient, context)
-        if to == "patient":
+        if to == "patient" and booking.patient.phone_number:      # GR-4: Google accounts have no phone number
             send_sms(booking.patient.phone_number, kind)
 
     transaction.on_commit(go)
