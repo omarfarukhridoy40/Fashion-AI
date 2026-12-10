@@ -154,3 +154,79 @@ class TrendPagesTest(SeededTestCase):
         for bad in ({}, {"inci": "x" * 5001}, {"item": "1"}, {"item": True}):
             self.assertEqual(self.client.post("/api/v1/trends/check/", bad, content_type="application/json").status_code, 400, bad)
         self.assertEqual(self.client.post("/api/v1/trends/check/", {"item": 999999}, content_type="application/json").status_code, 404)
+
+
+class ReviewFollowUpTest(SimpleTestCase):
+    """TR-1 healthcare review 1-7, 10 and django review H1-H2, M3."""
+
+    def run_verdict(self, text, **user):
+        return verdict(parse_inci(text), dict(PLAIN, **user), DB, UNSAFE)
+
+    def test_every_spelling_of_a_floor_family_is_caught(self):
+        parsed = parse_inci("Retinyl Propionate, Isotretinoin, Trifarotene, Capryloyl Salicylic Acid, Beta-Arbutin, Cetyl Tranexamate")
+        self.assertEqual(parsed["keys"], ["retinol", "salicylic_acid", "alpha_arbutin", "tranexamic_acid"])
+        self.assertEqual(parse_inci("Benzyl Salicylate")["keys"], [])                    # a fragrance, not BHA
+        self.assertEqual(self.run_verdict("Water, Niacinamide, Retinyl Linoleate", pregnant=True)["verdict"], NOT_FOR_YOU)
+
+    def test_a_partly_read_list_is_never_good_fit(self):
+        found = self.run_verdict("Water, Niacinamide, Mystery Complex X")
+        self.assertEqual(found["verdict"], CARE)
+        pregnant = self.run_verdict("Water, Niacinamide, Mystery Complex X", pregnant=True)
+        self.assertTrue(any("ask your doctor" in r["text"] for r in pregnant["reasons"]))
+
+    def test_a_cut_list_is_reported(self):
+        parsed = parse_inci(", ".join(["Water"] * 400) + ", Parfum")
+        self.assertTrue(parsed["truncated"])
+        self.assertEqual(verdict(parsed, PLAIN, DB, UNSAFE)["verdict"], CARE)
+
+    def test_never_ingredients_for_anyone(self):
+        for name in ("Mercurous Chloride", "Clobetasol Propionate", "Betamethasone Valerate"):
+            self.assertEqual(self.run_verdict(f"Water, {name}, Niacinamide")["verdict"], NOT_FOR_YOU, name)
+        self.assertEqual(self.run_verdict("Water, Hydroquinone")["verdict"], CARE)        # doctor's guidance outside pregnancy
+
+    def test_phased_strong_actives_without_a_table_row(self):
+        found = verdict(parse_inci("Water, Tranexamic Acid"), dict(PLAIN, phased="barrier_state"), {}, UNSAFE)
+        self.assertEqual(found["verdict"], NOT_FOR_YOU)
+
+    def test_benzoyl_peroxide_and_reactive_skin(self):
+        self.assertEqual(self.run_verdict("Water, Benzoyl Peroxide", reactive=True)["verdict"], NOT_FOR_YOU)
+
+    def test_uv_filter_wording_and_hexanediol(self):
+        found = self.run_verdict("Water, Titanium Dioxide, 1,2-Hexanediol")
+        self.assertEqual(found["verdict"], GOOD)
+        self.assertIn("SPF 30", found["good"][0]["text"])
+
+    def test_essential_oils_without_oil_at_the_end(self):
+        self.assertIn("essential_oil", parse_inci("Rosa Damascena Flower Oil, Jasminum Officinale (Jasmine) Oil Extract")["flags"])
+
+    def test_adversarial_input_is_fast(self):
+        import time
+        start = time.monotonic()
+        for text in ("1" * 5000, " " * 5000, "(" * 5000, "a" * 5000):
+            parse_inci(text)
+        self.assertLess(time.monotonic() - start, 1.0)
+
+
+class ReviewFollowUpPagesTest(TrendPagesTest):
+    def test_old_items_drop_off_and_curated_unknowns_count(self):
+        from datetime import timedelta
+
+        from django.utils import timezone
+        self.save_profile()
+        self.item(title="Old", week_of=timezone.localdate() - timedelta(weeks=9))
+        self.item(title="Odd", ingredient_keys=[], inci_text="Water, Mystery Complex X")
+        picks = self.client.get(reverse("trend_picks")).context["picks"]
+        self.assertEqual([(p["title"], p["verdict"]) for p in picks], [("Odd", CARE)])
+
+    def test_web_check_is_throttled(self):
+        from unittest import mock
+        self.save_profile()
+        with mock.patch("skin.trend_views.rate_allowed", return_value=False):
+            self.assertEqual(self.client.post(reverse("trend_check"), {"inci": "Water"}).status_code, 429)
+
+    def test_admin_validation_of_conditions(self):
+        from django.core.exceptions import ValidationError
+        item = TrendItem(title="x", why_trending="y", fit_skin_types=["oily"], fit_seasons=["spring"])
+        with self.assertRaises(ValidationError) as ctx:
+            item.full_clean()
+        self.assertEqual(set(ctx.exception.message_dict) & {"fit_skin_types", "fit_seasons"}, {"fit_skin_types", "fit_seasons"})

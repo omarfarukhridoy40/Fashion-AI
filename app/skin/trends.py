@@ -15,7 +15,8 @@ from django.utils.translation import gettext_noop
 
 GOOD, CARE, NOT_FOR_YOU = "good_fit", "use_with_care", "not_for_you"
 MAX_INCI_CHARS = 5000
-MAX_TOKENS = 120
+MAX_TOKENS = 300            # TR-1 review: the 5000-character cap bounds the work; a cut list is reported, never silent
+MAX_TOKEN_CHARS = 100
 
 # Exact INCI names (lower case, after normalising) -> ingredient key. Retinoids all count as retinol and every
 # salicylate that exfoliates as salicylic acid, so the pregnancy floor is never under-applied.
@@ -47,6 +48,12 @@ INCI_KEYS = {
     "phenylbenzimidazole sulfonic acid": "spf", "diethylhexyl butamido triazone": "spf", "tris-biphenyl triazine": "spf",
 }
 PREFIX_KEYS = (("ceramide", "ceramides"),)            # ceramide np, ceramide ap, ceramide eop ...
+# TR-1 healthcare review 1: any other spelling of a pregnancy-floor family counts as that family (retinyl propionate,
+# retinoic acid, isotretinoin, capryloyl salicylic acid, beta-arbutin, cetyl tranexamate ...). The UV-filter
+# salicylates are exact matches above (sun protection), and benzyl salicylate is a fragrance.
+FAMILY_KEYS = (("retin", "retinol"), ("trifarotene", "retinol"), ("salicyl", "salicylic_acid"), ("arbutin", "alpha_arbutin"),
+               ("tranexam", "tranexamic_acid"))
+NOT_A_FAMILY = {"benzyl salicylate"}
 CONTAINS_KEYS = (("peptide", "peptides"),)            # palmitoyl tripeptide-1, acetyl hexapeptide-8 ...
 
 EXFOLIANT_NAMES = {"glycolic acid", "mandelic acid", "gluconolactone", "lactobionic acid", "malic acid", "tartaric acid"}
@@ -55,13 +62,20 @@ FRAGRANCE_NAMES = {"parfum", "fragrance", "perfume", "aroma", "linalool", "limon
                    "citral", "coumarin", "hexyl cinnamal", "benzyl salicylate", "benzyl benzoate", "farnesol", "isoeugenol",
                    "amyl cinnamal", "cinnamal", "hydroxycitronellal", "alpha-isomethyl ionone", "butylphenyl methylpropional"}
 ESSENTIAL_OIL_WORDS = ("lavandula", "lavender", "mentha", "peppermint", "melaleuca", "tea tree", "eucalyptus", "citrus",
-                       "rosmarinus", "rosemary", "cinnamomum", "lemon", "orange peel", "bergamot")
+                       "rosmarinus", "rosemary", "cinnamomum", "lemon", "orange peel", "bergamot", "rosa damascena",
+                       "rose flower", "ylang", "cananga", "pelargonium", "geranium", "eugenia caryophyllus", "clove",
+                       "jasminum", "jasmine", "santalum", "sandalwood", "chamomilla", "chamomile", "anthemis")
 DRYING_ALCOHOLS = {"alcohol", "alcohol denat", "alcohol denat.", "denatured alcohol", "sd alcohol", "sd alcohol 40",
                    "sd alcohol 40-b", "ethanol", "isopropyl alcohol"}
 PORE_CLOGGING = {"cocos nucifera oil", "coconut oil", "isopropyl myristate", "isopropyl palmitate", "theobroma cacao seed butter",
                  "cocoa butter", "lanolin", "acetylated lanolin", "myristyl myristate", "isopropyl isostearate",
                  "algae extract", "laureth-4", "ethylhexyl palmitate"}
 PREGNANCY_EXTRA_NAMES = {"hydroquinone"}        # not in the app's ingredient table, but never in pregnancy
+# TR-1 healthcare review 5 (PROVISIONAL, clinician to confirm): found in fairness creams sold in Bangladesh;
+# mercury is never safe on skin, and potent steroids only on a doctor's prescription. Not for anyone.
+NEVER_NAMES = ("mercury", "mercurous", "mercuric", "calomel", "clobetasol", "betamethasone", "dexamethasone", "mometasone",
+               "fluocinolone", "fluocinonide", "triamcinolone", "halobetasol")
+STRONG_NAMES = {"benzoyl peroxide"}             # review 7: a strong active (clinician to decide its pregnancy status)
 # Common base ingredients: recognised, but nothing to say about them.
 BASE_NAMES = {
     "aqua", "water", "eau", "butylene glycol", "propylene glycol", "propanediol", "pentylene glycol", "1,2-hexanediol",
@@ -82,13 +96,14 @@ BASE_NAMES = {
 }
 
 _PARENS = re.compile(r"\(([^)]*)\)")
-_STRENGTH = re.compile(r"\s*\d+(?:[.,]\d+)?\s*%")
-_SPLIT = re.compile(r"[,;\n•·|]+")
+_STRENGTH = re.compile(r"(?<![\d.,])\d{1,4}(?:[.,]\d{1,3})? ?%")     # review M3: bounded, no quadratic backtracking
+# Commas split names, except a comma between digits (1,2-hexanediol).
+_SPLIT = re.compile(r"(?:,(?!\d)|(?<!\d),|[;\n•·|])+")
 
 
 def _forms(token):
     """The ways one listed name can be matched: without brackets, the bracketed part, and both together."""
-    text = _STRENGTH.sub("", token.lower()).strip(" .*+†")
+    text = _STRENGTH.sub("", token[:MAX_TOKEN_CHARS].lower()).strip(" .*+†")
     text = re.sub(r"^(?:ingredients?|inci|may contain)\s*[:/-]?\s*", "", text)
     inner = [part.strip() for part in _PARENS.findall(text) if part.strip()]
     outer = re.sub(r"\s+", " ", _PARENS.sub(" ", text)).strip(" .")
@@ -98,11 +113,15 @@ def _forms(token):
 def parse_inci(text):
     """
     -> {"keys": [ingredient keys, in list order], "flags": sorted warning flags, "unknown": [names not recognised],
-        "pregnancy_names": [names never used in pregnancy that have no key], "count": names read}.
-    Flags: exfoliant, fragrance, essential_oil, drying_alcohol, pore_clogging.
+        "pregnancy_names": [names never used in pregnancy that have no key], "never_names": [names never suggested
+        to anyone], "count": names read, "truncated": whether the list was longer than we read}.
+    Flags: exfoliant, strong_active, fragrance, essential_oil, drying_alcohol, pore_clogging.
     """
-    keys, flags, unknown, pregnancy_names = [], set(), [], []
-    tokens = [t.strip() for t in _SPLIT.split((text or "")[:MAX_INCI_CHARS]) if t.strip()][:MAX_TOKENS]
+    keys, flags, unknown, pregnancy_names, never_names = [], set(), [], [], []
+    text = text or ""
+    tokens = [t.strip() for t in _SPLIT.split(text[:MAX_INCI_CHARS]) if t.strip()]
+    truncated = len(text) > MAX_INCI_CHARS or len(tokens) > MAX_TOKENS
+    tokens = tokens[:MAX_TOKENS]
     for token in tokens:
         forms = _forms(token)
         found = False
@@ -112,6 +131,8 @@ def parse_inci(text):
                 key = next((k for prefix, k in PREFIX_KEYS if form.startswith(prefix)), None)
             if key is None:
                 key = next((k for part, k in CONTAINS_KEYS if part in form), None)
+            if key is None and form not in NOT_A_FAMILY:
+                key = next((k for part, k in FAMILY_KEYS if part in form), None)
             if key:
                 if key not in keys:
                     keys.append(key)
@@ -129,7 +150,12 @@ def parse_inci(text):
             elif form in PREGNANCY_EXTRA_NAMES:
                 if token not in pregnancy_names:
                     pregnancy_names.append(token)
-            elif form.endswith("oil") and any(word in form for word in ESSENTIAL_OIL_WORDS):
+            elif any(word in form for word in NEVER_NAMES):
+                if token not in never_names:
+                    never_names.append(token[:80])
+            elif form in STRONG_NAMES:
+                flags.add("strong_active")
+            elif "oil" in form and any(word in form for word in ESSENTIAL_OIL_WORDS):
                 flags.add("essential_oil")
             else:
                 continue
@@ -138,7 +164,8 @@ def parse_inci(text):
             unknown.append(token[:80])
     if EXFOLIANT_KEYS & set(keys):
         flags.add("exfoliant")
-    return {"keys": keys, "flags": sorted(flags), "unknown": unknown, "pregnancy_names": pregnancy_names, "count": len(tokens)}
+    return {"keys": keys, "flags": sorted(flags), "unknown": unknown, "pregnancy_names": pregnancy_names,
+            "never_names": never_names, "count": len(tokens), "truncated": truncated}
 
 
 # Actives that should not be layered in the same routine (morning or night) as each other.
@@ -146,7 +173,9 @@ CLASHES = {
     frozenset({"retinol", "salicylic_acid"}), frozenset({"retinol", "lactic_acid"}), frozenset({"retinol", "vitamin_c"}),
     frozenset({"vitamin_c", "salicylic_acid"}), frozenset({"vitamin_c", "lactic_acid"}),
 }
-STRONG_FLAGS = {"exfoliant"}
+STRONG_FLAGS = {"exfoliant", "strong_active"}
+# Review 6: strong even if the ingredient table has no row for them (phase_min falls back to 2, not 1).
+STRONG_DEFAULT = {"retinol", "salicylic_acid", "lactic_acid", "vitamin_c", "azelaic_acid", "tranexamic_acid", "alpha_arbutin"}
 NO_DOUBLING_NEEDED = {"glycerin", "spf", "hyaluronic_acid", "ceramides", "panthenol", "squalane", "centella"}
 
 
@@ -168,16 +197,25 @@ def verdict(parsed, user, ingredient_db, unsafe_keys):
     def labels(ks):
         return ", ".join(_label(k, ingredient_db) for k in ks)
 
+    unknown, never = list(parsed.get("unknown") or []), list(parsed.get("never_names") or [])
+    if never:
+        stop.append((gettext_noop("It has %(names)s, which should never be in skincare you buy yourself (mercury, or a steroid "
+                                  "that needs a doctor's prescription)."), {"names": ", ".join(never)}))
     if user.get("red_flag"):
         stop.append((gettext_noop("Your result needs a dermatologist first. Hold off new products until one has seen your skin."), {}))
     if user.get("pregnant"):
         names = [_label(k, ingredient_db) for k in keys if k in unsafe_keys] + list(parsed.get("pregnancy_names") or [])
         if names:
-            stop.append((gettext_noop("It has %(names)s, which this app never suggests during pregnancy or breastfeeding."), {"names": ", ".join(names)}))
-    if user.get("reactive") and "exfoliant" in flags:
-        stop.append((gettext_noop("It has an exfoliating acid. Your skin reacts easily, and these acids can sting and redden it."), {}))
+            stop.append((gettext_noop("It has %(names)s, which this app never suggests during pregnancy or breastfeeding. "
+                                      "Ask your doctor before using it."), {"names": ", ".join(names)}))
+    elif parsed.get("pregnancy_names"):
+        care.append((gettext_noop("It has %(names)s, which should only be used with a doctor's guidance."),
+                     {"names": ", ".join(parsed["pregnancy_names"])}))
+    if user.get("reactive") and flags & STRONG_FLAGS:
+        stop.append((gettext_noop("It has an exfoliating acid or another strong active. Your skin reacts easily, and these can "
+                                  "sting and redden it."), {}))
     if user.get("phased"):
-        strong = [k for k in keys if ((ingredient_db.get(k) or {}).get("phase_min") or 1) > 1]
+        strong = [k for k in keys if ((ingredient_db.get(k) or {}).get("phase_min") or (2 if k in STRONG_DEFAULT else 1)) > 1]
         if strong or (flags & STRONG_FLAGS):
             names = {"names": labels(strong) or gettext_noop("exfoliating acids")}
             if user.get("phased") == "barrier_state":
@@ -192,7 +230,10 @@ def verdict(parsed, user, ingredient_db, unsafe_keys):
             care.append((gettext_noop("It has fragrance or essential oils, which often bother sensitive skin. Patch test first."), {}))
         strong_for_sensitive = [k for k in keys if (ingredient_db.get(k) or {}).get("sensitivity_safe") is False]
         if strong_for_sensitive:
-            care.append((gettext_noop("%(names)s can be strong for sensitive skin. Start slowly, every other day."), {"names": labels(strong_for_sensitive)}))
+            care.append((gettext_noop("%(names)s can be strong for sensitive skin. Start slowly, every other day."),
+                         {"names": labels(strong_for_sensitive)}))
+    if user.get("pregnant") and "essential_oil" in flags:
+        care.append((gettext_noop("It has essential oils. Some are best avoided in pregnancy; ask your doctor."), {}))
     if "drying_alcohol" in flags and (user.get("skin_type") == "Dry" or user.get("sensitive")):
         care.append((gettext_noop("It has drying alcohol, which can leave dry or sensitive skin tight."), {}))
     if "pore_clogging" in flags and (set(user.get("concerns") or []) & {"acne", "comedones"} or user.get("skin_type") == "Oily"):
@@ -205,8 +246,17 @@ def verdict(parsed, user, ingredient_db, unsafe_keys):
     doubled = [k for k in keys if k in routine and k not in NO_DOUBLING_NEEDED]
     if doubled:
         care.append((gettext_noop("Your routine already has %(names)s. Don't double up; use one or the other."), {"names": labels(doubled)}))
-    if not keys and not flags and not parsed.get("pregnancy_names"):
+    # Review H1 / healthcare 2-3: a list we only partly read is never "Good fit".
+    if not keys and not flags and not parsed.get("pregnancy_names") and not never:
         care.append((gettext_noop("We did not recognise its main ingredients, so we cannot say whether it suits you."), {}))
+    elif unknown:
+        care.append((gettext_noop("We could not check every ingredient (%(count)s not recognised), so we cannot call it a good fit."),
+                     {"count": len(unknown)}))
+    if parsed.get("truncated"):
+        care.append((gettext_noop("The list was too long to read in full; only the first %(count)s names were checked."),
+                     {"count": parsed.get("count", 0)}))
+    if user.get("pregnant") and (unknown or parsed.get("truncated")) and not stop:
+        care.append((gettext_noop("You are pregnant or breastfeeding: ask your doctor about the ingredients we could not check."), {}))
 
     concerns = set(user.get("concerns") or [])
     for key in keys:
@@ -215,7 +265,7 @@ def verdict(parsed, user, ingredient_db, unsafe_keys):
             good.append((gettext_noop("It has %(name)s, an ingredient often used for %(concerns)s."),
                          {"name": _label(key, ingredient_db), "concerns": hit}))
     if "spf" in keys:
-        good.append((gettext_noop("It gives sun protection, which every routine needs in the morning."), {}))
+        good.append((gettext_noop("It contains a UV filter. Check the pack for SPF 30 or more and PA+++."), {}))
 
     level = NOT_FOR_YOU if stop else CARE if care else GOOD
     reasons = [{"level": NOT_FOR_YOU, "text": t, "args": a} for t, a in stop] + [{"level": CARE, "text": t, "args": a} for t, a in care]

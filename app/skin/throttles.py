@@ -31,3 +31,17 @@ def click_counted(django_request, product_id):
 
     ident = AnonymousSaveThrottle().get_ident(Request(django_request))
     return cache.add(f"p1-click:{product_id}:{ident}", 1, timeout=600)
+
+
+def rate_allowed(key, limit, window):
+    """True while `key` has been used fewer than `limit` times in the current `window` seconds (and counts this use)."""
+    from django.core.cache import cache
+
+    cache_key = f"rate:{key}"
+    if cache.add(cache_key, 1, timeout=window):
+        return True
+    try:
+        return cache.incr(cache_key) <= limit
+    except ValueError:          # expired between add and incr
+        cache.add(cache_key, 1, timeout=window)
+        return True

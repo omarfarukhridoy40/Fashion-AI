@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 03:15+0000\n"
+"POT-Creation-Date: 2026-12-10 03:28+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2745,11 +2745,22 @@ msgstr "বাছাই করা হয়েছে %(what)s অনুযায
 msgid "Picked for everyone this week."
 msgstr "এই সপ্তাহে সবার জন্য বাছাই করা।"
 
+msgid "You have checked a lot of products this hour. Please try again later."
+msgstr "এই ঘণ্টায় আপনি অনেক পণ্য যাচাই করেছেন। একটু পরে আবার চেষ্টা করুন।"
+
 msgid "The ingredient list you pasted"
 msgstr "আপনার দেওয়া উপাদান তালিকা"
 
 msgid "Pick a trend item or paste an ingredient list."
 msgstr "একটি ট্রেন্ড আইটেম বেছে নিন অথবা একটি উপাদান তালিকা পেস্ট করুন।"
+
+#, python-format
+msgid ""
+"It has %(names)s, which should never be in skincare you buy yourself "
+"(mercury, or a steroid that needs a doctor's prescription)."
+msgstr ""
+"এতে %(names)s আছে, যা নিজে কেনা ত্বকের পণ্যে কখনো থাকা উচিত নয় (পারদ, অথবা "
+"এমন স্টেরয়েড যার জন্য ডাক্তারের প্রেসক্রিপশন লাগে)।"
 
 msgid ""
 "Your result needs a dermatologist first. Hold off new products until one has"
@@ -2761,17 +2772,21 @@ msgstr ""
 #, python-format
 msgid ""
 "It has %(names)s, which this app never suggests during pregnancy or "
-"breastfeeding."
+"breastfeeding. Ask your doctor before using it."
 msgstr ""
 "এতে %(names)s আছে, যা এই অ্যাপ গর্ভাবস্থা বা বুকের দুধ খাওয়ানোর সময় কখনো "
-"পরামর্শ দেয় না।"
+"পরামর্শ দেয় না। ব্যবহারের আগে আপনার ডাক্তারকে জিজ্ঞেস করুন।"
+
+#, python-format
+msgid "It has %(names)s, which should only be used with a doctor's guidance."
+msgstr "এতে %(names)s আছে, যা শুধু ডাক্তারের পরামর্শে ব্যবহার করা উচিত।"
 
 msgid ""
-"It has an exfoliating acid. Your skin reacts easily, and these acids can "
-"sting and redden it."
+"It has an exfoliating acid or another strong active. Your skin reacts "
+"easily, and these can sting and redden it."
 msgstr ""
-"এতে এক্সফোলিয়েটিং অ্যাসিড আছে। আপনার ত্বক সহজে প্রতিক্রিয়া দেখায়, আর এই "
-"অ্যাসিড জ্বালা ও লালভাব তৈরি করতে পারে।"
+"এতে এক্সফোলিয়েটিং অ্যাসিড বা অন্য কোনো শক্তিশালী উপাদান আছে। আপনার ত্বক "
+"সহজে প্রতিক্রিয়া দেখায়, আর এগুলো জ্বালা ও লালভাব তৈরি করতে পারে।"
 
 msgid "exfoliating acids"
 msgstr "এক্সফোলিয়েটিং অ্যাসিড"
@@ -2804,6 +2819,12 @@ msgid ""
 "%(names)s can be strong for sensitive skin. Start slowly, every other day."
 msgstr ""
 "%(names)s সংবেদনশীল ত্বকের জন্য কড়া হতে পারে। ধীরে শুরু করুন, একদিন পরপর।"
+
+msgid ""
+"It has essential oils. Some are best avoided in pregnancy; ask your doctor."
+msgstr ""
+"এতে এসেনশিয়াল অয়েল আছে। গর্ভাবস্থায় কিছু এড়িয়ে চলাই ভালো; আপনার "
+"ডাক্তারকে জিজ্ঞেস করুন।"
 
 msgid "It has drying alcohol, which can leave dry or sensitive skin tight."
 msgstr ""
@@ -2840,12 +2861,36 @@ msgstr ""
 "পারছি না।"
 
 #, python-format
+msgid ""
+"We could not check every ingredient (%(count)s not recognised), so we cannot"
+" call it a good fit."
+msgstr ""
+"আমরা সব উপাদান যাচাই করতে পারিনি (%(count)sটি চেনা যায়নি), তাই এটিকে ভালো "
+"মিল বলতে পারছি না।"
+
+#, python-format
+msgid ""
+"The list was too long to read in full; only the first %(count)s names were "
+"checked."
+msgstr ""
+"তালিকাটি পুরো পড়ার জন্য অনেক লম্বা; শুধু প্রথম %(count)sটি নাম যাচাই করা "
+"হয়েছে।"
+
+msgid ""
+"You are pregnant or breastfeeding: ask your doctor about the ingredients we "
+"could not check."
+msgstr ""
+"আপনি গর্ভবতী বা বুকের দুধ খাওয়াচ্ছেন: যে উপাদানগুলো আমরা যাচাই করতে পারিনি "
+"সেগুলো নিয়ে আপনার ডাক্তারকে জিজ্ঞেস করুন।"
+
+#, python-format
 msgid "It has %(name)s, an ingredient often used for %(concerns)s."
 msgstr ""
 "এতে %(name)s আছে, যা প্রায়ই %(concerns)s-এর জন্য ব্যবহৃত একটি উপাদান।"
 
-msgid "It gives sun protection, which every routine needs in the morning."
-msgstr "এটি সূর্য থেকে সুরক্ষা দেয়, যা প্রতিটি রুটিনে সকালে দরকার।"
+msgid "It contains a UV filter. Check the pack for SPF 30 or more and PA+++."
+msgstr ""
+"এতে ইউভি ফিল্টার আছে। প্যাকেটে SPF ৩০ বা বেশি এবং PA+++ আছে কিনা দেখে নিন।"
 
 msgid ""
 "Please tick the box to agree that we may use your answers to suggest a "
@@ -4242,6 +4287,12 @@ msgstr ""
 "আমরা উপাদানগুলো আপনার নিজের ত্বকের উত্তরের সাথে মিলিয়ে দেখি। এটি চিকিৎসা "
 "পরামর্শ নয়, আর এর মানে কখনো এই নয় যে কোনো পণ্য কিছু সারিয়ে তোলে। নতুন "
 "কিছু ব্যবহারের আগে প্যাচ টেস্ট করুন।"
+
+msgid ""
+"Based on the ingredients we recognised and your own answers. Not medical "
+"advice."
+msgstr ""
+"আমাদের চেনা উপাদান ও আপনার নিজের উত্তরের ভিত্তিতে। এটি চিকিৎসা পরামর্শ নয়।"
 
 msgid "Confirm Your Skin Profile"
 msgstr "আপনার স্কিন প্রোফাইল নিশ্চিত করুন"

@@ -729,6 +729,13 @@ class TrendItem(models.Model):
 
         errors = {name: "A list of words, e.g. [\"acne\"]" for name in self.LIST_FIELDS
                   if not isinstance(getattr(self, name), list) or not all(isinstance(v, str) and v for v in getattr(self, name))}
+        # TR-1 review M4: a typo ("oily", "Acne") would silently never match.
+        known = {"fit_skin_types": ("Oily", "Dry", "Combination", "Normal"), "fit_seasons": ("winter", "summer", "monsoon"),
+                 "fit_budgets": ("budget", "mid", "premium"),
+                 "fit_personas": ("student", "office_men", "office_women", "creative", "modest", "homemaker", "traveller")}
+        for name, allowed in known.items():
+            if name not in errors and any(v not in allowed for v in getattr(self, name)):
+                errors[name] = "Use only: " + ", ".join(allowed)
         if errors:
             raise ValidationError(errors)
 

@@ -1032,6 +1032,17 @@ inside sentences. Missing or empty Bangla always falls back to English.
 | 1015 |  | My routine | আমার রুটিন | |
 | 1016 |  | Good fit | ভালো মিল | |
 | 1017 |  | Not for you | আপনার জন্য নয় | |
+| 1018 |  | You have checked a lot of products this hour. Please try again later. | এই ঘণ্টায় আপনি অনেক পণ্য যাচাই করেছেন। একটু পরে আবার চেষ্টা করুন। | |
+| 1019 |  | It has %(names)s, which should never be in skincare you buy yourself (mercury, or a steroid that needs a doctor's prescription). | এতে %(names)s আছে, যা নিজে কেনা ত্বকের পণ্যে কখনো থাকা উচিত নয় (পারদ, অথবা এমন স্টেরয়েড যার জন্য ডাক্তারের প্রেসক্রিপশন লাগে)। | |
+| 1020 |  | It has %(names)s, which this app never suggests during pregnancy or breastfeeding. Ask your doctor before using it. | এতে %(names)s আছে, যা এই অ্যাপ গর্ভাবস্থা বা বুকের দুধ খাওয়ানোর সময় কখনো পরামর্শ দেয় না। ব্যবহারের আগে আপনার ডাক্তারকে জিজ্ঞেস করুন। | |
+| 1021 |  | It has %(names)s, which should only be used with a doctor's guidance. | এতে %(names)s আছে, যা শুধু ডাক্তারের পরামর্শে ব্যবহার করা উচিত। | |
+| 1022 |  | It has an exfoliating acid or another strong active. Your skin reacts easily, and these can sting and redden it. | এতে এক্সফোলিয়েটিং অ্যাসিড বা অন্য কোনো শক্তিশালী উপাদান আছে। আপনার ত্বক সহজে প্রতিক্রিয়া দেখায়, আর এগুলো জ্বালা ও লালভাব তৈরি করতে পারে। | |
+| 1023 |  | It has essential oils. Some are best avoided in pregnancy; ask your doctor. | এতে এসেনশিয়াল অয়েল আছে। গর্ভাবস্থায় কিছু এড়িয়ে চলাই ভালো; আপনার ডাক্তারকে জিজ্ঞেস করুন। | |
+| 1024 |  | We could not check every ingredient (%(count)s not recognised), so we cannot call it a good fit. | আমরা সব উপাদান যাচাই করতে পারিনি (%(count)sটি চেনা যায়নি), তাই এটিকে ভালো মিল বলতে পারছি না। | |
+| 1025 |  | The list was too long to read in full; only the first %(count)s names were checked. | তালিকাটি পুরো পড়ার জন্য অনেক লম্বা; শুধু প্রথম %(count)sটি নাম যাচাই করা হয়েছে। | |
+| 1026 |  | You are pregnant or breastfeeding: ask your doctor about the ingredients we could not check. | আপনি গর্ভবতী বা বুকের দুধ খাওয়াচ্ছেন: যে উপাদানগুলো আমরা যাচাই করতে পারিনি সেগুলো নিয়ে আপনার ডাক্তারকে জিজ্ঞেস করুন। | |
+| 1027 |  | It contains a UV filter. Check the pack for SPF 30 or more and PA+++. | এতে ইউভি ফিল্টার আছে। প্যাকেটে SPF ৩০ বা বেশি এবং PA+++ আছে কিনা দেখে নিন। | |
+| 1028 |  | Based on the ingredients we recognised and your own answers. Not medical advice. | আমাদের চেনা উপাদান ও আপনার নিজের উত্তরের ভিত্তিতে। এটি চিকিৎসা পরামর্শ নয়। | |
 
 ## Skin result text: engine sentences and database content (I18N-2)
 
