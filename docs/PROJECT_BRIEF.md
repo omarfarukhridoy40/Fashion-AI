@@ -134,6 +134,13 @@ The Docker gate is green on every commit: flake8, `check`, `makemigrations --che
 
 The Docker gate is green on every commit: flake8, `check`, `makemigrations --check`, 701 tests, skin corpus 299/299, fashion corpus 88/88 and 26 JS tests. New migrations: fashion 0001–0012. All Bangla is a draft. Report, PROVISIONAL list and open questions: `docs/reports/sprint-4.md`.
 
+**Sprint 5 (10 December 2026, unattended run):** branch `sprint-5/doctor` is cut from `sprint-4/fashion` and pushed, **not merged**. Merge it after Sprints 3 and 4. It holds:
+- RS-13 (doctor service research);
+- DR-1 doctor profiles, DR-2 booking, DR-3 bKash Stage A (manual TxID, the owner confirms in the admin), DR-4 consultation (Jitsi or a pasted link, notes, follow-up), DR-5 entry points and the red-flag badge, DR-6 doctor control of the routine;
+- a review follow-up for each item, a security follow-up (TxID ledger, doctor access ends, throttles) and a clinical-safety follow-up (doctor changes pause on new safety flags, pregnancy or after 6 months; phased plans scoped).
+
+The Docker gate is green on every commit: 866 tests, skin corpus 299/299, fashion corpus 88/88, 26 JS tests. New migrations: doctor 0001–0010, skin 0016. SMS is a hook only. Ops steps: a cron job for `doctor_reminders`, `backfill_red_flag` once after deploy, `ADMINS`/`BKASH_NUMBER`/SMTP/https `SITE_URL`. Open legal and clinical questions (prescriptions, data retention, consent wording, "prefer not to say"): `docs/reports/sprint-5.md`.
+
 **After Sprint 0 (branch `sprint-0/green-build`, `f82a8e9`):**
 
 | Check | Docker (Python 3.11.18, Postgres 16) | Local CI simulation (`python:3.11` + `postgres:16` service, same steps as `ci.yml`) |
@@ -508,7 +515,7 @@ Every item lists **what**, **where**, **done when**. Items marked 🟨 need an o
   - **FC-5 📝 plan only** (`docs/research/FC-5-validation-plan.md`).
   - Open: whether camera bands should drive routines before FC-5 (sprint-2 report, question 1).
 - ✅ **Done (Sprint 4, `sprint-4/fashion`; see `docs/reports/sprint-4.md`).** **FA-1, FA-2, FA-9 … FA-12:** Fashion v1: scaffold (`94d2ab3`), profile (`fef0680`), Needs Planner (`e640e6c`), Suit Studio (`504ebd1`), shoes guide (`8b316db`), fashion corpus (`c6f1b30`, 88 cases), each with a review follow-up, and a security follow-up (`a530cc4`). Open for the owner: re-verify the Apex search link 🟨; rain day by calendar or a weather check 🟨; women's suits; Bangla digits in prices. FA-3, FA-4 and FA-7 come after the soft launch.
-- **DR-1 … DR-5:** doctor profiles, booking, payment (manual, then bKash), consultation, entry points.
+- ✅ **Done (Sprint 5, `sprint-5/doctor`; see `docs/reports/sprint-5.md`).** **RS-13, DR-1 … DR-6:** doctor profiles (`08e54b8`), booking (`503ccc5`), bKash Stage A payment (`13f72d9`), consultation (`3b0fd55`), entry points (`a845b10`), doctor control of the routine (`224d08c`), each with a review follow-up, plus a security follow-up (`4756b91`) and a clinical follow-up (`a9949ca`). Open for the owner: prescriptions (legal) 🟨; how long doctors see health data and retention 🟨; consent wording for doctor access 🟨; doctor-change expiry and a patient reset control 🟨; "prefer not to say" pregnancy and the doctor check (clinician) 🟨; SMS provider (paid) 🟨. DR-3 Stage B (bKash API) is later.
 - **TR-1, GR-1 … GR-3:** trend picks, shareable cards, 28-day challenge, occasion planners.
 - **P-1** (affiliate redirect with click logging), **L-2/L-4**, **OPS-0 … OPS-4** (OPS-0 prep ✅ in Sprint 2: env settings, WhiteNoise, gunicorn, /healthz, render.yaml; no accounts or deploy yet): deployment to fashionai.bond on Render Singapore.
 - **BZ-***: business streams. **RS-***: research tasks. ECC writes each to `docs/research/`, and the owner has Claude review it.
