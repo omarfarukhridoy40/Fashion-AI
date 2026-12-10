@@ -1,5 +1,6 @@
 """GR-1 API: share cards (PNG) and the user's referral link. GR-2: the Glow Challenge."""
 
+from django.http import Http404
 from django.urls import reverse
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema, inline_serializer
@@ -10,8 +11,9 @@ from rest_framework.renderers import BaseRenderer, JSONRenderer
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from growth import challenge_services, services
+from growth import challenge_services, seo, services
 from growth.models import GlowPhoto, ReferralCode
+from growth.occasions import OCCASIONS
 from growth.views import card_response, photo_response
 from skin.throttles import AnonymousSaveThrottle
 
@@ -156,3 +158,32 @@ class ChallengePhotoView(APIView):
     def delete(self, request, pk):
         deleted, _ = GlowPhoto.objects.filter(pk=pk, challenge__user=request.user).delete()
         return Response(status=204 if deleted else 404)
+
+
+# --- GR-3: occasion pages ----------------------------------------------------------------------------------------
+
+class OccasionListView(APIView):
+    """The occasion pages (?lang=en|bn): slug, title, description and the web URL."""
+
+    permission_classes = []
+    authentication_classes = []
+
+    @extend_schema(parameters=[OpenApiParameter("lang", str)], responses={200: OpenApiTypes.OBJECT})
+    def get(self, request):
+        lang = request.query_params.get("lang") if request.query_params.get("lang") in seo.LANGS else "en"
+        return Response({"occasions": [{k: seo.page_payload(slug, lang)[k] for k in ("slug", "title", "description", "url")}
+                                       for slug in OCCASIONS]})
+
+
+class OccasionDetailView(APIView):
+    """One occasion page's content (?lang=en|bn), with links into the Skin, Fashion and Suit tools."""
+
+    permission_classes = []
+    authentication_classes = []
+
+    @extend_schema(parameters=[OpenApiParameter("lang", str)], responses={200: OpenApiTypes.OBJECT, 404: None})
+    def get(self, request, slug):
+        if slug not in OCCASIONS:
+            raise Http404
+        lang = request.query_params.get("lang") if request.query_params.get("lang") in seo.LANGS else "en"
+        return Response(seo.page_payload(slug, lang))
