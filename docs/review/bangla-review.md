@@ -1113,6 +1113,7 @@ inside sentences. Missing or empty Bangla always falls back to English.
 | 1096 |  | This check-in is not open now. | এই চেক-ইন এখন খোলা নেই। | |
 | 1097 |  | Your 28-Day Glow Challenge has started. Do your routine and tick today. | আপনার ২৮ দিনের গ্লো চ্যালেঞ্জ শুরু হয়েছে। রুটিন করুন এবং আজ টিক দিন। | |
 | 1098 |  | This challenge is over. Start a new one any time. | এই চ্যালেঞ্জ শেষ। যেকোনো সময় নতুন একটি শুরু করুন। | |
+| 1099 |  | Too many new cards in an hour. Try again later. | এক ঘণ্টায় অনেক বেশি নতুন কার্ড। পরে আবার চেষ্টা করুন। | |
 
 ## Skin result text: engine sentences and database content (I18N-2)
 

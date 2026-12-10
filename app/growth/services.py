@@ -3,7 +3,11 @@ GR-1: what each share card may show. Only fields listed here can ever reach a ca
 ticks. Never pregnancy, red flags, doctor data, measurements, free text or budget.
 """
 
+import hashlib
+import json
+
 from django.conf import settings
+from django.core.cache import cache
 from django.urls import reverse
 from django.utils import translation
 from django.utils.translation import gettext, gettext_lazy as _
@@ -60,13 +64,34 @@ def _capsule(user):
 
 
 SOURCES = {"skin": _skin, "suit": _suit, "capsule": _capsule}
+# GR-1 review H1: one cheap query says when the source last changed; the expensive values are cached against it.
+STAMPS = {
+    "skin": lambda user: UserSkinProfile.objects.filter(linked_user=user).values_list("pk", "updated_at").first(),
+    "suit": lambda user: SuitDesign.objects.filter(user=user).values_list("pk", "updated_at").first(),
+    "capsule": lambda user: FashionProfile.objects.filter(user=user).values_list("pk", "updated_at").first(),
+}
+VALUES_TTL = 600
+
+
+def values_for(user, kind):
+    """The card values of one kind (cached until the source row changes), or None."""
+    stamp = STAMPS[kind](user)
+    if stamp is None:
+        return None
+    extra = current_season() if kind == "capsule" else ""
+    key = f"gr1-values:{user.pk}:{kind}:{translation.get_language()}:{stamp[0]}:{stamp[1].timestamp()}:{extra}"
+    values = cache.get(key)
+    if values is None:
+        values = SOURCES[kind](user) or {}
+        cache.set(key, values, VALUES_TTL)
+    return values or None
 
 
 def available(user):
     """{kind: {field: value}} for the cards this user can make (values in the active language)."""
     out = {}
-    for kind, source in SOURCES.items():
-        values = source(user)
+    for kind in SOURCES:
+        values = values_for(user, kind)
         if values:
             out[kind] = values
     return out
@@ -76,12 +101,33 @@ def referral_url(user):
     return settings.SITE_URL + reverse("referral", args=[ReferralCode.for_user(user).code])
 
 
-def card_png(user, kind, size_key, fields):
-    """The PNG for the ticked fields (unknown or empty fields are ignored). None when the card is not available."""
-    values = SOURCES[kind](user)
+class RateLimited(Exception):
+    pass
+
+
+PNG_TTL = 3600
+
+
+def card_png(user, kind, size_key, fields, allow_render=lambda: True):
+    """
+    The PNG for the ticked fields (unknown or empty fields are ignored), or None when the card is not available.
+    The same card is served from the cache; only a new render calls allow_render() (the rate limit), which may
+    refuse with RateLimited.
+    """
+    values = values_for(user, kind)
     if not values:
         return None
     chosen = [f for f in FIELDS[kind] if f in fields and values.get(f)]
     lines = [(str(FIELDS[kind][f]), values[f]) for f in chosen]
     footer = gettext("Made with Fashion AI · %(link)s") % {"link": referral_url(user)}
-    return cards.render(kind, size_key, str(KINDS[kind]), lines, footer, swatch=values.get("_swatch") if "colour" in chosen else None)
+    swatch = values.get("_swatch") if "colour" in chosen else None
+    title = str(KINDS[kind])
+    digest = hashlib.sha256(json.dumps([kind, size_key, title, lines, footer, swatch], ensure_ascii=False).encode()).hexdigest()
+    key = f"gr1-png:{user.pk}:{digest}"
+    png = cache.get(key)
+    if png is None:
+        if not allow_render():
+            raise RateLimited
+        png = cards.render(kind, size_key, title, lines, footer, swatch=swatch)
+        cache.set(key, png, PNG_TTL)
+    return png

@@ -103,5 +103,5 @@ def render(kind, size_key, title, lines, footer, swatch=None):
                                outline=accent, width=3)
     _draw(draw, (margin, height - 90), footer, 28, False, MUTED)
     out = io.BytesIO()
-    image.save(out, format="PNG", optimize=True)
+    image.save(out, format="PNG", compress_level=6)      # GR-1 review H1: optimize=True costs several times the CPU
     return out.getvalue()

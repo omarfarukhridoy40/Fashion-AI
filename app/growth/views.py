@@ -9,7 +9,9 @@ from django.utils import translation
 from django.utils.translation import gettext, gettext_lazy as _
 from django.views.decorators.http import require_POST
 
-from skin.throttles import click_counted, rate_allowed
+from rest_framework.request import Request
+
+from skin.throttles import AnonymousSaveThrottle, click_counted, rate_allowed
 
 from . import cards, challenge_services, services
 from .models import GlowPhoto, ReferralCode
@@ -17,34 +19,43 @@ from .models import GlowPhoto, ReferralCode
 CARDS_PER_HOUR = 60
 
 
-def card_request(request):
-    """(kind, size, language, fields) from the query, or None when invalid."""
-    kind, size = request.GET.get("kind", ""), request.GET.get("size", "wide")
-    lang = request.GET.get("lang", translation.get_language())
+def card_request(query):
+    """(kind, size, language, fields) from the query string, or None when invalid."""
+    kind, size = query.get("kind", ""), query.get("size", "wide")
+    lang = query.get("lang", translation.get_language())
     if kind not in services.FIELDS or size not in cards.SIZES or lang not in ("en", "bn"):
         return None
     if lang == "bn" and not cards.bangla_supported():
         lang = "en"                          # no shaping engine: an English card, never broken Bangla
-    return kind, size, lang, [f for f in request.GET.getlist("f") if f in services.FIELDS[kind]]
+    return kind, size, lang, [f for f in query.getlist("f") if f in services.FIELDS[kind]]
 
 
-def card_response(request, user=None):
-    """The PNG response (web and API). `user` is the API's authenticated user (token auth sets it on the DRF request)."""
-    user = user or request.user
-    parsed = card_request(request)
+def card_response(query, user, ident):
+    """
+    The PNG response, shared by the web page and the API (query: the GET QueryDict; ident: the client's IP).
+    Only a new render counts toward the limits: 60 an hour per user and per client (GR-1 review H1, M5).
+    """
+    parsed = card_request(query)
     if parsed is None:
         raise Http404
+
+    def allow_render():
+        return rate_allowed(f"gr1-card:{user.pk}", CARDS_PER_HOUR, 3600) and rate_allowed(f"gr1-card-ip:{ident}", CARDS_PER_HOUR, 3600)
+
     kind, size, lang, fields = parsed
-    if not rate_allowed(f"gr1-card:{user.pk}", CARDS_PER_HOUR, 3600):
-        return HttpResponse(status=429)
-    with translation.override(lang):
-        png = services.card_png(user, kind, size, fields)
+    try:
+        with translation.override(lang):
+            png = services.card_png(user, kind, size, fields, allow_render)
+    except services.RateLimited:
+        response = HttpResponse(gettext("Too many new cards in an hour. Try again later."), status=429, content_type="text/plain; charset=utf-8")
+        response["Retry-After"] = "3600"
+        return response
     if png is None:
         raise Http404
     response = HttpResponse(png, content_type="image/png")
     response["Cache-Control"] = "private, no-store"
     response["Content-Language"] = lang
-    if request.GET.get("download"):
+    if query.get("download"):
         response["Content-Disposition"] = f'attachment; filename="fashion-ai-{kind}-{size}.png"'
     return response
 
@@ -79,16 +90,26 @@ def share(request):
     return render(request, "growth/share.html", context)
 
 
+def client_ident(request):
+    return AnonymousSaveThrottle().get_ident(Request(request))
+
+
 @login_required
 def share_card(request):
-    return card_response(request)
+    return card_response(request.GET, request.user, client_ident(request))
 
 
 def referral(request, code):
-    """/r/<code>/: count the visit (once per visitor in 10 minutes, no visitor data kept), remember the code, go home."""
-    if ReferralCode.objects.filter(code=code).exists():
-        if click_counted(request, f"ref-{code}"):
-            ReferralCode.objects.filter(code=code).update(visits=F("visits") + 1)
+    """
+    /r/<code>/: count the visit (once per visitor in 10 minutes, no visitor data kept), remember the code, go home.
+    Review M3/M4: one UPDATE checks the code; the session is written only when it has no code yet, so a loop of
+    cookieless visits cannot fill the session table beyond the per-client limit.
+    """
+    if click_counted(request, f"ref-{code}"):
+        known = ReferralCode.objects.filter(code=code).update(visits=F("visits") + 1)
+    else:
+        known = ReferralCode.objects.filter(code=code).exists()
+    if known and "ref" not in request.session and rate_allowed(f"gr1-ref:{client_ident(request)}", 30, 3600):
         request.session["ref"] = code
     return redirect("home")
 

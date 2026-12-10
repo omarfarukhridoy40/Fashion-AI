@@ -3,6 +3,7 @@
 import io
 from unittest import mock
 
+from django.core.cache import cache
 from django.test import SimpleTestCase
 from django.urls import reverse
 from PIL import Image
@@ -32,6 +33,7 @@ class CardRenderTest(SimpleTestCase):
 
 class ShareCardTest(SeededTestCase):
     def setUp(self):
+        cache.clear()
         self.user = make_user(631)
         self.client.force_login(self.user)
 
@@ -100,9 +102,40 @@ class ShareCardTest(SeededTestCase):
 
     def test_nothing_to_share(self):
         self.assertContains(self.client.get(reverse("share")), 'data-testid="share-nothing"')
+        self.assertEqual(self.card(kind="skin", f=["skin_type"]).status_code, 404)
+
+    def test_the_same_card_is_cached_and_does_not_use_the_limit(self):
+        self.save_skin()
+        with mock.patch("growth.services.cards.render", return_value=b"png") as render,                 mock.patch("growth.views.rate_allowed", return_value=True) as limit:
+            self.card(kind="skin", f=["skin_type"])
+            self.card(kind="skin", f=["skin_type"])
+            self.assertEqual(render.call_count, 1)
+            self.assertEqual(limit.call_count, 2)          # one render: the user limit and the client limit
+            self.card(kind="skin", f=["skin_type", "concerns"])
+            self.assertEqual(render.call_count, 2)
+
+    def test_429_has_a_message(self):
+        self.save_skin()
+        with mock.patch("growth.views.rate_allowed", return_value=False):
+            response = self.card(kind="skin", f=["skin_type"])
+        self.assertEqual((response.status_code, response["Retry-After"]), (429, "3600"))
+        self.assertTrue(response.content)
 
 
 class ReferralTest(SeededTestCase):
+    def setUp(self):
+        cache.clear()
+
+    def test_unknown_code_sets_nothing(self):
+        self.client.get(reverse("referral", args=["nope1234"]))
+        self.assertNotIn("ref", self.client.session)
+
+    def test_the_first_code_is_kept(self):
+        first, second = ReferralCode.for_user(make_user(634)), ReferralCode.for_user(make_user(635))
+        self.client.get(reverse("referral", args=[first.code]))
+        self.client.get(reverse("referral", args=[second.code]))
+        self.assertEqual(self.client.session["ref"], first.code)
+
     def test_one_code_per_user_and_counted_visits(self):
         user = make_user(632)
         code = ReferralCode.for_user(user)
@@ -118,6 +151,18 @@ class ReferralTest(SeededTestCase):
 
 
 class ShareApiTest(SeededTestCase):
+    def setUp(self):
+        cache.clear()
+
+    def test_image_accept_header_and_anonymous(self):
+        user = make_user(636)
+        self.client.force_login(user)
+        self.client.post(reverse("confirm_result"), with_consent(dict(BASE, plain_text_input="")))
+        png = self.client.get("/api/v1/share/card/", {"kind": "skin", "f": "skin_type"}, HTTP_ACCEPT="image/png")
+        self.assertEqual((png.status_code, png["Content-Type"]), (200, "image/png"))
+        self.client.logout()
+        self.assertIn(self.client.get("/api/v1/share/card/", {"kind": "skin"}).status_code, (401, 403))
+
     def test_options_and_card(self):
         user = make_user(633)
         self.client.force_login(user)

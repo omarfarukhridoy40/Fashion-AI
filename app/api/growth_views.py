@@ -6,24 +6,42 @@ from drf_spectacular.utils import OpenApiParameter, extend_schema, inline_serial
 from rest_framework import serializers
 from rest_framework.parsers import MultiPartParser
 from rest_framework.permissions import IsAuthenticated
+from rest_framework.renderers import BaseRenderer, JSONRenderer
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from growth import challenge_services, services
 from growth.models import GlowPhoto, ReferralCode
 from growth.views import card_response, photo_response
+from skin.throttles import AnonymousSaveThrottle
+
+
+class PNGRenderer(BaseRenderer):
+    """GR-1 review M2: lets clients that send Accept: image/png (image loaders) through content negotiation."""
+
+    media_type = "image/png"
+    format = "png"
+    charset = None
+    render_style = "binary"
+
+    def render(self, data, accepted_media_type=None, renderer_context=None):
+        return data if isinstance(data, bytes) else b""
 
 
 class ShareCardView(APIView):
     """GET a PNG share card: ?kind=skin|suit|capsule&size=wide|square&lang=en|bn&f=<field>&f=... (only ticked fields)."""
 
     permission_classes = [IsAuthenticated]
+    renderer_classes = [JSONRenderer, PNGRenderer]
 
     @extend_schema(parameters=[OpenApiParameter("kind", str), OpenApiParameter("size", str), OpenApiParameter("lang", str),
                                OpenApiParameter("f", str, many=True)],
                    responses={(200, "image/png"): OpenApiTypes.BINARY, 404: None, 429: None})
     def get(self, request):
-        return card_response(request._request, request.user)
+        return card_response(request.query_params, request.user, self.throttle_ident(request))
+
+    def throttle_ident(self, request):
+        return AnonymousSaveThrottle().get_ident(request)
 
 
 class ShareOptionsView(APIView):
