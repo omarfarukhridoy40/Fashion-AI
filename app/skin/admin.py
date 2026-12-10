@@ -5,7 +5,7 @@ from .models import (
     PlainTextKeyword, NextGoal,
     FaceMask, FaceMaskIngredient, FaceMaskStep,
     SkinGoal, SkinGoalIngredient,
-    Product, ProductClick, QuizStepCount, ShopAffiliate, UserSkinProfile,
+    Product, ProductClick, QuizStepCount, ShopAffiliate, TrendItem, UserSkinProfile,
 )
 
 
@@ -161,6 +161,22 @@ class ProductAdmin(admin.ModelAdmin):
         ("Matching", {"fields": ["ingredient_key", "ingredient_keys", "compatible_skin_types", "pregnancy_safe", "sensitivity_safe",
                                  "budget_tier"],
                       "description": "Controls which users receive this product card. Bulk upload: manage.py import_products file.csv"}),
+    ]
+
+
+@admin.register(TrendItem)
+class TrendItemAdmin(admin.ModelAdmin):
+    list_display = ["title", "week_of", "active"]
+    list_filter = ["active", "week_of"]
+    list_editable = ["active"]
+    search_fields = ["title"]
+    autocomplete_fields = ["product"]
+    fieldsets = [
+        ("Trend", {"fields": ["title", "title_bn", "why_trending", "why_trending_bn", "week_of", "active", "product"]}),
+        ("Ingredients", {"fields": ["ingredient_keys", "inci_text"]}),
+        ("Shown only to users who fit", {"fields": ["fit_concerns", "fit_skin_types", "fit_personas", "fit_seasons", "fit_budgets"],
+                                         "description": "Leave a list empty ([]) to match everyone. Users the check finds it is "
+                                                        "not for (pregnancy, reactive skin, barrier repair) never see it."}),
     ]
 
 

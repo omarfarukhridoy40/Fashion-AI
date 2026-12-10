@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 02:51+0000\n"
+"POT-Creation-Date: 2026-12-10 03:15+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -85,6 +85,13 @@ msgstr "skin_goals অবশ্যই পরিচিত লক্ষ্যে�
 msgid "Goals are held back until a dermatologist has seen this result."
 msgstr ""
 "একজন চর্মরোগ বিশেষজ্ঞ এই ফলাফল না দেখা পর্যন্ত লক্ষ্যগুলো স্থগিত থাকবে।"
+
+msgid "No such trend item."
+msgstr "এমন কোনো ট্রেন্ড আইটেম নেই।"
+
+msgid "Send a trend item id or an ingredient list of up to 5000 characters."
+msgstr ""
+"একটি ট্রেন্ড আইটেমের আইডি অথবা ৫০০০ অক্ষরের মধ্যে একটি উপাদান তালিকা পাঠান।"
 
 msgid "consent must be true."
 msgstr "consent অবশ্যই true হতে হবে।"
@@ -2705,6 +2712,141 @@ msgstr "আই ক্রিম"
 msgid "Toner"
 msgstr "টোনার"
 
+msgid "Good fit"
+msgstr "ভালো মিল"
+
+msgid "Use with care"
+msgstr "সতর্কভাবে ব্যবহার করুন"
+
+msgid "Not for you"
+msgstr "আপনার জন্য নয়"
+
+#, python-format
+msgid "your concerns: %(list)s"
+msgstr "আপনার সমস্যা: %(list)s"
+
+#, python-format
+msgid "your %(type)s skin"
+msgstr "আপনার %(type)s ত্বক"
+
+msgid "this season"
+msgstr "এই ঋতু"
+
+msgid "your style profile"
+msgstr "আপনার স্টাইল প্রোফাইল"
+
+msgid "your budget"
+msgstr "আপনার বাজেট"
+
+#, python-format
+msgid "Picked for %(what)s."
+msgstr "বাছাই করা হয়েছে %(what)s অনুযায়ী।"
+
+msgid "Picked for everyone this week."
+msgstr "এই সপ্তাহে সবার জন্য বাছাই করা।"
+
+msgid "The ingredient list you pasted"
+msgstr "আপনার দেওয়া উপাদান তালিকা"
+
+msgid "Pick a trend item or paste an ingredient list."
+msgstr "একটি ট্রেন্ড আইটেম বেছে নিন অথবা একটি উপাদান তালিকা পেস্ট করুন।"
+
+msgid ""
+"Your result needs a dermatologist first. Hold off new products until one has"
+" seen your skin."
+msgstr ""
+"আপনার ফলাফল আগে একজন চর্মরোগ বিশেষজ্ঞকে দেখানো দরকার। তিনি আপনার ত্বক না "
+"দেখা পর্যন্ত নতুন পণ্য ব্যবহার করবেন না।"
+
+#, python-format
+msgid ""
+"It has %(names)s, which this app never suggests during pregnancy or "
+"breastfeeding."
+msgstr ""
+"এতে %(names)s আছে, যা এই অ্যাপ গর্ভাবস্থা বা বুকের দুধ খাওয়ানোর সময় কখনো "
+"পরামর্শ দেয় না।"
+
+msgid ""
+"It has an exfoliating acid. Your skin reacts easily, and these acids can "
+"sting and redden it."
+msgstr ""
+"এতে এক্সফোলিয়েটিং অ্যাসিড আছে। আপনার ত্বক সহজে প্রতিক্রিয়া দেখায়, আর এই "
+"অ্যাসিড জ্বালা ও লালভাব তৈরি করতে পারে।"
+
+msgid "exfoliating acids"
+msgstr "এক্সফোলিয়েটিং অ্যাসিড"
+
+#, python-format
+msgid ""
+"Not yet: your plan repairs your skin barrier first. Strong actives like "
+"%(names)s come later, when your plan says so."
+msgstr ""
+"এখন নয়: আপনার পরিকল্পনা আগে ত্বকের সুরক্ষা স্তর মেরামত করে। %(names)s-এর "
+"মতো শক্তিশালী উপাদান পরে আসবে, যখন পরিকল্পনা বলবে।"
+
+#, python-format
+msgid ""
+"Not yet: your plan adds strong actives like %(names)s one phase at a time, "
+"when your plan says so."
+msgstr ""
+"এখন নয়: আপনার পরিকল্পনা %(names)s-এর মতো শক্তিশালী উপাদান ধাপে ধাপে যোগ "
+"করে, যখন পরিকল্পনা বলবে।"
+
+msgid ""
+"It has fragrance or essential oils, which often bother sensitive skin. Patch"
+" test first."
+msgstr ""
+"এতে সুগন্ধি বা এসেনশিয়াল অয়েল আছে, যা প্রায়ই সংবেদনশীল ত্বকে সমস্যা করে। "
+"আগে প্যাচ টেস্ট করুন।"
+
+#, python-format
+msgid ""
+"%(names)s can be strong for sensitive skin. Start slowly, every other day."
+msgstr ""
+"%(names)s সংবেদনশীল ত্বকের জন্য কড়া হতে পারে। ধীরে শুরু করুন, একদিন পরপর।"
+
+msgid "It has drying alcohol, which can leave dry or sensitive skin tight."
+msgstr ""
+"এতে শুষ্ককারী অ্যালকোহল আছে, যা শুষ্ক বা সংবেদনশীল ত্বককে টানটান করে দিতে "
+"পারে।"
+
+msgid ""
+"It has an oil or butter that can clog pores, which matters for acne-prone or"
+" oily skin."
+msgstr ""
+"এতে এমন তেল বা বাটার আছে যা লোমকূপ বন্ধ করতে পারে, যা ব্রণপ্রবণ বা তৈলাক্ত "
+"ত্বকের জন্য গুরুত্বপূর্ণ।"
+
+#, python-format
+msgid ""
+"%(first)s and %(second)s should not go on in the same routine. Use them at "
+"different times of day."
+msgstr ""
+"%(first)s আর %(second)s একই রুটিনে ব্যবহার করবেন না। দিনের ভিন্ন সময়ে "
+"ব্যবহার করুন।"
+
+#, python-format
+msgid ""
+"Your routine already has %(names)s. Don't double up; use one or the other."
+msgstr ""
+"আপনার রুটিনে আগে থেকেই %(names)s আছে। দুটো একসাথে নয়; যেকোনো একটি ব্যবহার "
+"করুন।"
+
+msgid ""
+"We did not recognise its main ingredients, so we cannot say whether it suits"
+" you."
+msgstr ""
+"আমরা এর মূল উপাদানগুলো চিনতে পারিনি, তাই এটি আপনার জন্য উপযুক্ত কিনা বলতে "
+"পারছি না।"
+
+#, python-format
+msgid "It has %(name)s, an ingredient often used for %(concerns)s."
+msgstr ""
+"এতে %(name)s আছে, যা প্রায়ই %(concerns)s-এর জন্য ব্যবহৃত একটি উপাদান।"
+
+msgid "It gives sun protection, which every routine needs in the morning."
+msgstr "এটি সূর্য থেকে সুরক্ষা দেয়, যা প্রতিটি রুটিনে সকালে দরকার।"
+
 msgid ""
 "Please tick the box to agree that we may use your answers to suggest a "
 "routine. We need it before we can analyse your skin."
@@ -3781,9 +3923,6 @@ msgstr "যে রংগুলো আপনাকে মানায়"
 msgid "Easy neutrals"
 msgstr "সহজ নিউট্রাল রং"
 
-msgid "Use with care"
-msgstr "সাবধানে ব্যবহার করুন"
-
 msgid ""
 "These can still work: wear them away from your face, as trousers or a skirt,"
 " or add a contrasting dupatta or collar."
@@ -4077,6 +4216,33 @@ msgstr "%(name)s যোগ করেছেন"
 msgid "Changed by %(name)s"
 msgstr "%(name)s বদলেছেন"
 
+msgid "Is this viral product right for me?"
+msgstr "এই ভাইরাল পণ্যটি কি আমার জন্য ঠিক?"
+
+msgid "Pick a trend item"
+msgstr "একটি ট্রেন্ড আইটেম বেছে নিন"
+
+msgid "— or paste an ingredient list below —"
+msgstr "— অথবা নিচে একটি উপাদান তালিকা পেস্ট করুন —"
+
+msgid "Ingredient list from the pack (INCI)"
+msgstr "প্যাকেটের উপাদান তালিকা (INCI)"
+
+msgid "Aqua, Niacinamide, Glycerin, Zinc PCA, ..."
+msgstr "Aqua, Niacinamide, Glycerin, Zinc PCA, ..."
+
+msgid "Check it for my skin"
+msgstr "আমার ত্বকের জন্য যাচাই করুন"
+
+msgid ""
+"We compare the ingredients with your own skin answers. This is not medical "
+"advice, and it never means a product treats anything. Patch test anything "
+"new."
+msgstr ""
+"আমরা উপাদানগুলো আপনার নিজের ত্বকের উত্তরের সাথে মিলিয়ে দেখি। এটি চিকিৎসা "
+"পরামর্শ নয়, আর এর মানে কখনো এই নয় যে কোনো পণ্য কিছু সারিয়ে তোলে। নতুন "
+"কিছু ব্যবহারের আগে প্যাচ টেস্ট করুন।"
+
 msgid "Confirm Your Skin Profile"
 msgstr "আপনার স্কিন প্রোফাইল নিশ্চিত করুন"
 
@@ -4368,6 +4534,17 @@ msgstr ""
 
 msgid "Update my plan"
 msgstr "আমার পরিকল্পনা আপডেট করুন"
+
+msgid "Trend Picks"
+msgstr "ট্রেন্ড পিকস"
+
+msgid "Saw a viral product? Check whether it suits your skin before you buy."
+msgstr ""
+"কোনো ভাইরাল পণ্য দেখেছেন? কেনার আগে যাচাই করুন এটি আপনার ত্বকের উপযুক্ত "
+"কিনা।"
+
+msgid "Open Trend Picks"
+msgstr "ট্রেন্ড পিকস খুলুন"
 
 msgid "Paused: check with your doctor"
 msgstr "স্থগিত: আপনার ডাক্তারের সাথে কথা বলুন"
@@ -4987,6 +5164,41 @@ msgstr "এগিয়ে যান →"
 
 msgid "Analyse My Skin ✦"
 msgstr "আমার ত্বক বিশ্লেষণ করুন ✦"
+
+msgid "✦ Trend Picks"
+msgstr "✦ ট্রেন্ড পিকস"
+
+msgid "Is this viral product <em>right for me?</em>"
+msgstr "এই ভাইরাল পণ্যটি কি <em>আমার জন্য ঠিক?</em>"
+
+msgid "Names we did not recognise (they were not checked):"
+msgstr "যে নামগুলো আমরা চিনতে পারিনি (এগুলো যাচাই করা হয়নি):"
+
+msgid "Back to Trend Picks"
+msgstr "ট্রেন্ড পিকস-এ ফিরে যান"
+
+msgid "What's trending, <em>checked for you</em>"
+msgstr "যা ট্রেন্ডিং, <em>আপনার জন্য যাচাই করা</em>"
+
+msgid ""
+"This week's talked-about products, shown only when they fit your own skin "
+"answers, with the reason."
+msgstr ""
+"এই সপ্তাহের আলোচিত পণ্য, শুধু তখনই দেখানো হয় যখন সেগুলো আপনার ত্বকের "
+"উত্তরের সাথে মেলে, কারণসহ।"
+
+msgid ""
+"Nothing trending this week fits your skin answers. You can still check any "
+"product below."
+msgstr ""
+"এই সপ্তাহের কোনো ট্রেন্ড আপনার ত্বকের উত্তরের সাথে মেলে না। তবুও নিচে যেকোনো"
+" পণ্য যাচাই করতে পারেন।"
+
+msgid "Check a product"
+msgstr "একটি পণ্য যাচাই করুন"
+
+msgid "My routine"
+msgstr "আমার রুটিন"
 
 msgid "Confirm Password"
 msgstr "পাসওয়ার্ড আবার লিখুন"

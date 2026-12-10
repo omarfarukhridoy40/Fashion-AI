@@ -9,8 +9,9 @@ CONTENT_MODELS = (
     "FaceMask", "FaceMaskIngredient", "FaceMaskStep", "SkinGoal", "SkinGoalIngredient", "Product",
 )
 # Rows that point at content but are not content: saving one must not bump the content version (a click per
-# visit would empty the cache). P-1 ProductClick is an event log.
-NOT_CONTENT = ("ProductClick",)
+# visit would empty the cache). P-1 ProductClick is an event log; TR-1 TrendItem is read directly, never through
+# the cached db_access content.
+NOT_CONTENT = ("ProductClick", "TrendItem")
 
 
 def _clear_stale_bangla(sender, instance, raw=False, update_fields=None, **kwargs):

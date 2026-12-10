@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% load static %}
+
+{% block title %}{% translate "Is this viral product right for me?" %}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+<link rel="stylesheet" href="{% static 'css/fashion.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="dash fashion">
+  <div class="container">
+    <div class="dash-header">
+      <span class="dash-eyebrow">{% translate "✦ Trend Picks" %}</span>
+      <h1>{% translate "Is this viral product <em>right for me?</em>" %}</h1>
+    </div>
+
+    {% if result %}
+    <div class="dash-card dash-card--active" data-testid="trend-result">
+      <div class="card-title">{{ checked }}</div>
+      {% include "skin_profile/_trend_verdict.html" %}
+      {% if result.unknown %}
+      <p class="card-desc fashion-note" data-testid="trend-unknown">{% translate "Names we did not recognise (they were not checked):" %} {{ result.unknown|join:", " }}</p>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    {% include "skin_profile/_trend_form.html" %}
+
+    <p class="fashion-actions"><a href="{% url 'trend_picks' %}" class="btn btn-secondary">{% translate "Back to Trend Picks" %}</a></p>
+  </div>
+</section>
+{% endblock %}

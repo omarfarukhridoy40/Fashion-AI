@@ -16,6 +16,7 @@ import logging
 from django.contrib.auth import authenticate
 from django.core.files.uploadhandler import MemoryFileUploadHandler
 from django.http import Http404, QueryDict
+from django.urls import reverse
 from django.utils.translation import gettext as _
 from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema, inline_serializer
 from rest_framework import serializers, status
@@ -36,7 +37,7 @@ from skin.models import ProductClick, QuizStepCount, UserSkinProfile
 from skin.localize import localize, localize_text
 from skin.views import _persist_skin_profile, _regenerate_result, _run_full_analysis, stamp_consent
 
-from .throttles import LoginEmailThrottle
+from .throttles import LoginEmailThrottle, WriteScopedThrottle
 from .serializers import (
     AnalyzeRequestSerializer,
     CameraMeasurementsSerializer,
@@ -325,6 +326,57 @@ class ProfileGoalsView(APIView):
             profile.save(update_fields=["raw_input", "updated_at"])
         result = _regenerate_result(profile)
         return Response({"profile": profile_payload(profile), "routine": jsonable(localize(result)) if result else None})
+
+
+class TrendPicksView(APIView):
+    """TR-1: this week's trend items that fit the signed-in user's saved skin profile, with the reason and the check."""
+
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(responses={200: inline_serializer("TrendPicks", {"picks": serializers.ListField(child=serializers.DictField())}),
+                              404: _DETAIL})
+    def get(self, request):
+        from skin.trend_views import picks_for, trend_user
+
+        user = trend_user(request.user)
+        if user is None:
+            return Response({"detail": _("No skin profile yet. Take the skin quiz first.")}, status=status.HTTP_404_NOT_FOUND)
+        picks = [{"id": p["item"].pk, "title": p["title"], "why": p["why"], "reason": p["reason"], "verdict": p["verdict"],
+                  "verdict_label": p["verdict_label"], "reasons": p["reasons"], "good": p["good"],
+                  "go_url": reverse("product_go", args=[p["item"].product_id]) if p["item"].product_id else ""}
+                 for p in picks_for(user)]
+        return Response({"picks": picks})
+
+
+class TrendCheckView(APIView):
+    """TR-1 "Is this viral product right for me?": body {"item": <trend id>} or {"inci": "<ingredient list>"}."""
+
+    permission_classes = [IsAuthenticated]
+    throttle_classes = [WriteScopedThrottle]
+    throttle_scope = "trend_check"
+
+    @extend_schema(request=inline_serializer("TrendCheck", {"item": serializers.IntegerField(required=False),
+                                                            "inci": serializers.CharField(required=False)}),
+                   responses={200: serializers.DictField(), 400: _DETAIL, 404: _DETAIL})
+    def post(self, request):
+        from skin.models import TrendItem
+        from skin.trend_views import check, item_parsed, trend_user
+        from skin.trends import MAX_INCI_CHARS, parse_inci
+
+        user = trend_user(request.user)
+        if user is None:
+            return Response({"detail": _("No skin profile yet. Take the skin quiz first.")}, status=status.HTTP_404_NOT_FOUND)
+        data = request.data if isinstance(request.data, dict) else {}
+        item_id, inci = data.get("item"), data.get("inci")
+        if isinstance(item_id, int) and not isinstance(item_id, bool):
+            item = TrendItem.objects.filter(pk=item_id, active=True).first()
+            if item is None:
+                return Response({"detail": _("No such trend item.")}, status=status.HTTP_404_NOT_FOUND)
+            return Response(check(item_parsed(item), user))
+        if isinstance(inci, str) and inci.strip() and len(inci) <= MAX_INCI_CHARS:
+            return Response(check(parse_inci(inci), user))
+        return Response({"detail": _("Send a trend item id or an ingredient list of up to 5000 characters.")},
+                        status=status.HTTP_400_BAD_REQUEST)
 
 
 class ProfileConsentView(APIView):

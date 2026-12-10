@@ -233,6 +233,7 @@ REST_FRAMEWORK = {
         'payment': '10/hour',
         'photo': '10/hour',
         'doctor_write': '60/hour',
+        'trend_check': '60/hour',      # TR-1 (PROVISIONAL)
     },
     # Throttles key on the client address. Behind Render's proxy the address is
     # the right-most X-Forwarded-For entry; without this, a client could send a

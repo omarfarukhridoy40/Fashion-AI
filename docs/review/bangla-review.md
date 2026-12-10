@@ -593,7 +593,7 @@ inside sentences. Missing or empty Bangla always falls back to English.
 | 576 |  | Skin tone: %(depth)s, %(undertone)s undertone. | গায়ের রং: %(depth)s, আন্ডারটোন %(undertone)s। | |
 | 577 |  | Colours that suit you | যে রংগুলো আপনাকে মানায় | |
 | 578 |  | Easy neutrals | সহজ নিউট্রাল রং | |
-| 579 |  | Use with care | সাবধানে ব্যবহার করুন | |
+| 579 |  | Use with care | সতর্কভাবে ব্যবহার করুন | |
 | 580 |  | These can still work: wear them away from your face, as trousers or a skirt, or add a contrasting dupatta or collar. | এগুলোও চলতে পারে: মুখ থেকে দূরে পরুন, যেমন প্যান্ট বা স্কার্টে, অথবা সাথে বিপরীত রঙের দোপাট্টা বা কলার যোগ করুন। | |
 | 581 |  | Edit my profile | প্রোফাইল বদলান | |
 | 582 |  | Back to Fashion | ফ্যাশনে ফিরে যান | |
@@ -985,6 +985,53 @@ inside sentences. Missing or empty Bangla always falls back to English.
 | 968 |  | Your result is uncertain. Consider talking to a dermatologist before adding goals. | আপনার ফলাফল নিশ্চিত নয়। লক্ষ্য যোগ করার আগে একজন চর্মরোগ বিশেষজ্ঞের সাথে কথা বলার কথা ভাবুন। | |
 | 969 |  | Demo product (test data, not a real listing) | ডেমো পণ্য (পরীক্ষার তথ্য, আসল তালিকা নয়) | |
 | 970 |  | ৳%(price)s | ৳%(price)s | |
+| 971 |  | No such trend item. | এমন কোনো ট্রেন্ড আইটেম নেই। | |
+| 972 |  | Send a trend item id or an ingredient list of up to 5000 characters. | একটি ট্রেন্ড আইটেমের আইডি অথবা ৫০০০ অক্ষরের মধ্যে একটি উপাদান তালিকা পাঠান। | |
+| 973 |  | your concerns: %(list)s | আপনার সমস্যা: %(list)s | |
+| 974 |  | your %(type)s skin | আপনার %(type)s ত্বক | |
+| 975 |  | this season | এই ঋতু | |
+| 976 |  | your style profile | আপনার স্টাইল প্রোফাইল | |
+| 977 |  | your budget | আপনার বাজেট | |
+| 978 |  | Picked for %(what)s. | বাছাই করা হয়েছে %(what)s অনুযায়ী। | |
+| 979 |  | Picked for everyone this week. | এই সপ্তাহে সবার জন্য বাছাই করা। | |
+| 980 |  | The ingredient list you pasted | আপনার দেওয়া উপাদান তালিকা | |
+| 981 |  | Pick a trend item or paste an ingredient list. | একটি ট্রেন্ড আইটেম বেছে নিন অথবা একটি উপাদান তালিকা পেস্ট করুন। | |
+| 982 |  | Your result needs a dermatologist first. Hold off new products until one has seen your skin. | আপনার ফলাফল আগে একজন চর্মরোগ বিশেষজ্ঞকে দেখানো দরকার। তিনি আপনার ত্বক না দেখা পর্যন্ত নতুন পণ্য ব্যবহার করবেন না। | |
+| 983 |  | It has %(names)s, which this app never suggests during pregnancy or breastfeeding. | এতে %(names)s আছে, যা এই অ্যাপ গর্ভাবস্থা বা বুকের দুধ খাওয়ানোর সময় কখনো পরামর্শ দেয় না। | |
+| 984 |  | It has an exfoliating acid. Your skin reacts easily, and these acids can sting and redden it. | এতে এক্সফোলিয়েটিং অ্যাসিড আছে। আপনার ত্বক সহজে প্রতিক্রিয়া দেখায়, আর এই অ্যাসিড জ্বালা ও লালভাব তৈরি করতে পারে। | |
+| 985 |  | exfoliating acids | এক্সফোলিয়েটিং অ্যাসিড | |
+| 986 |  | Not yet: your plan repairs your skin barrier first. Strong actives like %(names)s come later, when your plan says so. | এখন নয়: আপনার পরিকল্পনা আগে ত্বকের সুরক্ষা স্তর মেরামত করে। %(names)s-এর মতো শক্তিশালী উপাদান পরে আসবে, যখন পরিকল্পনা বলবে। | |
+| 987 |  | Not yet: your plan adds strong actives like %(names)s one phase at a time, when your plan says so. | এখন নয়: আপনার পরিকল্পনা %(names)s-এর মতো শক্তিশালী উপাদান ধাপে ধাপে যোগ করে, যখন পরিকল্পনা বলবে। | |
+| 988 |  | It has fragrance or essential oils, which often bother sensitive skin. Patch test first. | এতে সুগন্ধি বা এসেনশিয়াল অয়েল আছে, যা প্রায়ই সংবেদনশীল ত্বকে সমস্যা করে। আগে প্যাচ টেস্ট করুন। | |
+| 989 |  | %(names)s can be strong for sensitive skin. Start slowly, every other day. | %(names)s সংবেদনশীল ত্বকের জন্য কড়া হতে পারে। ধীরে শুরু করুন, একদিন পরপর। | |
+| 990 |  | It has drying alcohol, which can leave dry or sensitive skin tight. | এতে শুষ্ককারী অ্যালকোহল আছে, যা শুষ্ক বা সংবেদনশীল ত্বককে টানটান করে দিতে পারে। | |
+| 991 |  | It has an oil or butter that can clog pores, which matters for acne-prone or oily skin. | এতে এমন তেল বা বাটার আছে যা লোমকূপ বন্ধ করতে পারে, যা ব্রণপ্রবণ বা তৈলাক্ত ত্বকের জন্য গুরুত্বপূর্ণ। | |
+| 992 |  | %(first)s and %(second)s should not go on in the same routine. Use them at different times of day. | %(first)s আর %(second)s একই রুটিনে ব্যবহার করবেন না। দিনের ভিন্ন সময়ে ব্যবহার করুন। | |
+| 993 |  | Your routine already has %(names)s. Don't double up; use one or the other. | আপনার রুটিনে আগে থেকেই %(names)s আছে। দুটো একসাথে নয়; যেকোনো একটি ব্যবহার করুন। | |
+| 994 |  | We did not recognise its main ingredients, so we cannot say whether it suits you. | আমরা এর মূল উপাদানগুলো চিনতে পারিনি, তাই এটি আপনার জন্য উপযুক্ত কিনা বলতে পারছি না। | |
+| 995 |  | It has %(name)s, an ingredient often used for %(concerns)s. | এতে %(name)s আছে, যা প্রায়ই %(concerns)s-এর জন্য ব্যবহৃত একটি উপাদান। | |
+| 996 |  | It gives sun protection, which every routine needs in the morning. | এটি সূর্য থেকে সুরক্ষা দেয়, যা প্রতিটি রুটিনে সকালে দরকার। | |
+| 997 |  | Is this viral product right for me? | এই ভাইরাল পণ্যটি কি আমার জন্য ঠিক? | |
+| 998 |  | Pick a trend item | একটি ট্রেন্ড আইটেম বেছে নিন | |
+| 999 |  | — or paste an ingredient list below — | — অথবা নিচে একটি উপাদান তালিকা পেস্ট করুন — | |
+| 1000 |  | Ingredient list from the pack (INCI) | প্যাকেটের উপাদান তালিকা (INCI) | |
+| 1001 |  | Aqua, Niacinamide, Glycerin, Zinc PCA, ... | Aqua, Niacinamide, Glycerin, Zinc PCA, ... | |
+| 1002 |  | Check it for my skin | আমার ত্বকের জন্য যাচাই করুন | |
+| 1003 |  | We compare the ingredients with your own skin answers. This is not medical advice, and it never means a product treats anything. Patch test anything new. | আমরা উপাদানগুলো আপনার নিজের ত্বকের উত্তরের সাথে মিলিয়ে দেখি। এটি চিকিৎসা পরামর্শ নয়, আর এর মানে কখনো এই নয় যে কোনো পণ্য কিছু সারিয়ে তোলে। নতুন কিছু ব্যবহারের আগে প্যাচ টেস্ট করুন। | |
+| 1004 |  | Trend Picks | ট্রেন্ড পিকস | |
+| 1005 |  | Saw a viral product? Check whether it suits your skin before you buy. | কোনো ভাইরাল পণ্য দেখেছেন? কেনার আগে যাচাই করুন এটি আপনার ত্বকের উপযুক্ত কিনা। | |
+| 1006 |  | Open Trend Picks | ট্রেন্ড পিকস খুলুন | |
+| 1007 |  | ✦ Trend Picks | ✦ ট্রেন্ড পিকস | |
+| 1008 |  | Is this viral product <em>right for me?</em> | এই ভাইরাল পণ্যটি কি <em>আমার জন্য ঠিক?</em> | |
+| 1009 |  | Names we did not recognise (they were not checked): | যে নামগুলো আমরা চিনতে পারিনি (এগুলো যাচাই করা হয়নি): | |
+| 1010 |  | Back to Trend Picks | ট্রেন্ড পিকস-এ ফিরে যান | |
+| 1011 |  | What's trending, <em>checked for you</em> | যা ট্রেন্ডিং, <em>আপনার জন্য যাচাই করা</em> | |
+| 1012 |  | This week's talked-about products, shown only when they fit your own skin answers, with the reason. | এই সপ্তাহের আলোচিত পণ্য, শুধু তখনই দেখানো হয় যখন সেগুলো আপনার ত্বকের উত্তরের সাথে মেলে, কারণসহ। | |
+| 1013 |  | Nothing trending this week fits your skin answers. You can still check any product below. | এই সপ্তাহের কোনো ট্রেন্ড আপনার ত্বকের উত্তরের সাথে মেলে না। তবুও নিচে যেকোনো পণ্য যাচাই করতে পারেন। | |
+| 1014 |  | Check a product | একটি পণ্য যাচাই করুন | |
+| 1015 |  | My routine | আমার রুটিন | |
+| 1016 |  | Good fit | ভালো মিল | |
+| 1017 |  | Not for you | আপনার জন্য নয় | |
 
 ## Skin result text: engine sentences and database content (I18N-2)
 

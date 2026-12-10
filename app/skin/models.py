@@ -693,6 +693,54 @@ class ProductClick(models.Model):
         ordering = ["-clicked_at"]
 
 
+class TrendItem(models.Model):
+    """
+    TR-1: a trending product the owner adds each week. It is shown only to users it fits (every condition set here
+    must match), with the reason, and never when the "right for me?" check says it is not for them.
+    """
+
+    title = models.CharField(max_length=200)
+    title_bn = models.CharField(max_length=300, blank=True, default="")
+    why_trending = models.CharField(max_length=300, help_text="One line: why people are talking about it. No claims that it treats anything.")
+    why_trending_bn = models.CharField(max_length=500, blank=True, default="")
+    ingredient_keys = models.JSONField(default=list, blank=True, help_text='Its main ingredient keys, e.g. ["niacinamide"]')
+    inci_text = models.TextField(blank=True, default="", max_length=5000,
+                                 help_text="Optional: the full ingredient list from the pack; it is read for fragrance, acids and pregnancy")
+    fit_concerns = models.JSONField(default=list, blank=True, help_text='Shown to users with any of these concerns, e.g. ["acne"]; [] = any')
+    fit_skin_types = models.JSONField(default=list, blank=True, help_text='e.g. ["Oily", "Combination"]; [] = any')
+    fit_personas = models.JSONField(default=list, blank=True, help_text='Fashion personas, e.g. ["student"]; [] = any')
+    fit_seasons = models.JSONField(default=list, blank=True, help_text='e.g. ["summer", "monsoon"]; [] = any')
+    fit_budgets = models.JSONField(default=list, blank=True, help_text='Fashion budgets: budget, mid, premium; [] = any')
+    product = models.ForeignKey(Product, on_delete=models.SET_NULL, null=True, blank=True, related_name="trend_items",
+                                help_text="Optional catalogue row, for the shop link")
+    week_of = models.DateField(default=timezone.localdate)
+    active = models.BooleanField(default=True)
+
+    LIST_FIELDS = ("ingredient_keys", "fit_concerns", "fit_skin_types", "fit_personas", "fit_seasons", "fit_budgets")
+
+    class Meta:
+        ordering = ["-week_of", "title"]
+
+    def __str__(self):
+        return self.title
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+
+        errors = {name: "A list of words, e.g. [\"acne\"]" for name in self.LIST_FIELDS
+                  if not isinstance(getattr(self, name), list) or not all(isinstance(v, str) and v for v in getattr(self, name))}
+        if errors:
+            raise ValidationError(errors)
+
+    def as_dict(self):
+        """The plain form skin/trends.py reads (bad JSON saved around clean() reads as empty)."""
+        def words(name):
+            value = getattr(self, name)
+            return [v for v in value if isinstance(v, str)] if isinstance(value, list) else []
+        return {"concerns": words("fit_concerns"), "skin_types": words("fit_skin_types"), "personas": words("fit_personas"),
+                "seasons": words("fit_seasons"), "budgets": words("fit_budgets"), "keys": words("ingredient_keys")}
+
+
 # =============================================================================
 # TABLE 13 — UserSkinProfile
 # Saves a user's analysis result (Phase 2 stub — partial implementation)

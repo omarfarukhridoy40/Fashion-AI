@@ -1,0 +1,17 @@
+{% load i18n %}
+<form method="post" action="{% url 'trend_check' %}" class="dash-card dash-card--active" data-testid="trend-check-form">
+  {% csrf_token %}
+  <div class="card-title">{% translate "Is this viral product right for me?" %}</div>
+  {% if error %}<div class="fashion-error" role="alert">{{ error }}</div>{% endif %}
+  {% if items %}
+  <label for="trend-item">{% translate "Pick a trend item" %}</label>
+  <select id="trend-item" name="item">
+    <option value="">{% translate "— or paste an ingredient list below —" %}</option>
+    {% for option in items %}<option value="{{ option.pk }}"{% if item and item.pk == option.pk %} selected{% endif %}>{{ option.title }}</option>{% endfor %}
+  </select>
+  {% endif %}
+  <label for="trend-inci">{% translate "Ingredient list from the pack (INCI)" %}</label>
+  <textarea id="trend-inci" name="inci" rows="5" maxlength="{{ max_chars }}" placeholder="{% translate 'Aqua, Niacinamide, Glycerin, Zinc PCA, ...' %}">{{ inci }}</textarea>
+  <button type="submit" class="btn btn-primary">{% translate "Check it for my skin" %}</button>
+  <p class="card-desc fashion-note">{% translate "We compare the ingredients with your own skin answers. This is not medical advice, and it never means a product treats anything. Patch test anything new." %}</p>
+</form>

@@ -265,6 +265,14 @@
   </div>
   {% endif %}
 
+  {% if user.is_authenticated and goal_form %}
+  <div class="card" data-testid="trend-link">
+    <div class="card-label">{% translate "Trend Picks" %}</div>
+    <p class="conflict-text">{% translate "Saw a viral product? Check whether it suits your skin before you buy." %}</p>
+    <a class="btn btn-secondary" href="{% url 'trend_picks' %}">{% translate "Open Trend Picks" %}</a>
+  </div>
+  {% endif %}
+
   {% if recommendation.doctor_paused %}
   <!-- Clinical review 1/4: doctor changes held back because the patient's answers changed or the change is old -->
   <div class="card" data-testid="doctor-paused">
