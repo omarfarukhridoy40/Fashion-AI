@@ -87,6 +87,49 @@ jobs:
       - name: Run camera measurement tests
         run: node --test app/*/tests/js/*.test.js
 
+  # HD-1: end-to-end flows (Playwright + Chromium, phone and desktop, English and Bangla) with an axe-core scan (HD-2).
+  e2e:
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/playwright/python:v1.65.3-noble
+    defaults:
+      run:
+        working-directory: app
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: skinapp
+          POSTGRES_USER: skinapp_user
+          POSTGRES_PASSWORD: ci_password
+        options: >-
+          --health-cmd "pg_isready -U skinapp_user -d skinapp"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DB_NAME: skinapp
+      DB_USER: skinapp_user
+      DB_PASSWORD: ci_password
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DJANGO_DEBUG: '0'
+      DJANGO_SECRET_KEY: ci-only-not-a-real-secret-0123456789abcdef
+      DJANGO_SECURE_COOKIES: '0'
+      DJANGO_CACHE: locmem
+      E2E_ARTIFACTS: /tmp/e2e
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Install dependencies
+        run: pip install --break-system-packages -r ../requirements.txt -r ../requirements.e2e.txt
+
+      - name: Run end-to-end tests
+        run: python manage.py test e2e --pattern "e2e_*.py" --noinput -v 2
+
   docker:
     runs-on: ubuntu-latest
 

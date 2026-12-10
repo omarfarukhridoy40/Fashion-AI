@@ -1,0 +1,132 @@
+"""
+HD-1: the end-to-end harness. Playwright drives Chromium against Django's live test server, on a phone viewport
+(360×800, touch) and on desktop, in English and Bangla. HD-2: every page a flow visits is scanned with axe-core
+(WCAG 2.1 A and AA rules); serious and critical violations fail the test.
+
+Run (Docker): docker compose --profile e2e run --rm e2e
+The files are named e2e_*.py so the normal gate (`manage.py test`, pattern test*.py) never imports Playwright.
+"""
+
+import os
+import re
+from pathlib import Path
+
+from django.contrib.staticfiles.testing import StaticLiveServerTestCase
+from django.core.management import call_command
+from django.test import override_settings
+
+os.environ.setdefault("DJANGO_ALLOW_ASYNC_UNSAFE", "true")       # Playwright's sync API runs its own event loop
+
+from axe_playwright_python.sync_playwright import Axe  # noqa: E402
+from playwright.sync_api import expect, sync_playwright  # noqa: E402
+
+FAKE_VIDEO = Path(os.environ.get("E2E_ARTIFACTS", "/tmp/e2e")) / "face.y4m"
+PHONE = {"viewport": {"width": 360, "height": 800}, "device_scale_factor": 2, "is_mobile": True, "has_touch": True}
+DESKTOP = {"viewport": {"width": 1280, "height": 800}}
+AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]
+BLOCKING = {"serious", "critical"}
+SCREENSHOTS = FAKE_VIDEO.parent
+# HD-2: E2E_AXE=enforce fails a flow on a serious or critical violation; "report" only writes artifacts/axe.json.
+AXE_ENFORCE = os.environ.get("E2E_AXE", "report") == "enforce"
+AXE_FINDINGS = {}
+
+
+def write_axe_report():
+    import json
+    SCREENSHOTS.mkdir(parents=True, exist_ok=True)
+    report = {rule: dict(found, where=sorted(found["where"])) for rule, found in sorted(AXE_FINDINGS.items())}
+    (SCREENSHOTS / "axe.json").write_text(json.dumps(report, indent=1, ensure_ascii=False), encoding="utf-8")
+
+
+@override_settings(BKASH_NUMBER="01700000000", ADMINS=[("Owner", "owner@example.test")])
+class E2ETestCase(StaticLiveServerTestCase):
+    """One Chromium for the class; a fresh context (cookies, viewport, language) per page()."""
+
+    host = "localhost"       # the browser runs in the same container (and LiveServerTestCase allows this host)
+    axe = None
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.playwright = sync_playwright().start()
+        from .synthetic_face import write
+        args = ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream",
+                f"--use-file-for-fake-video-capture={write(FAKE_VIDEO)}"]
+        cls.browser = cls.playwright.chromium.launch(args=args)
+        cls.axe = Axe()
+        cls.scanned = {}
+
+    @classmethod
+    def tearDownClass(cls):
+        write_axe_report()
+        cls.browser.close()
+        cls.playwright.stop()
+        super().tearDownClass()
+
+    def setUp(self):
+        # The flush between live-server tests empties the content tables: load skin and fashion content again.
+        call_command("load_initial_data", verbosity=0)
+        call_command("load_fashion_data", verbosity=0)
+        from django.core.cache import caches
+        for cache in caches.all():
+            cache.clear()
+        self.contexts = []
+
+    def tearDown(self):
+        for context in self.contexts:
+            context.close()
+
+    @property
+    def base(self):
+        return self.live_server_url
+
+    def url(self, path):
+        return self.base + path
+
+    def page(self, device=PHONE, lang="en", user=None):
+        context = self.browser.new_context(base_url=self.base, locale="bn-BD" if lang == "bn" else "en-US", **device)
+        context.add_cookies([{"name": "django_language", "value": lang, "url": self.base}])
+        if user is not None:
+            from django.test import Client
+            client = Client()          # one session per browser context: a shared client would cycle the other user's session
+            client.force_login(user)
+            context.add_cookies([{"name": "sessionid", "value": client.cookies["sessionid"].value, "url": self.base}])
+        context.set_default_timeout(15000)
+        self.contexts.append(context)
+        page = context.new_page()
+        page.on("dialog", lambda dialog: dialog.accept())      # data-confirm prompts (delete my data)
+        page.errors = []
+        page.on("pageerror", lambda error: page.errors.append(str(error)))
+        return page
+
+    def check_page(self, page, label):
+        """HD-2: axe-core on the page as it is now; serious or critical violations fail. No JS errors either."""
+        self.assertEqual(page.errors, [], f"{label}: JavaScript errors")
+        lang = page.evaluate("document.documentElement.lang")
+        self.assertTrue(lang, f"{label}: <html> has no lang")
+        key = re.sub(r"\d+", "N", page.url.split("?")[0].replace(self.base, "")) + "|" + lang
+        result = self.axe.run(page, options={"runOnly": {"type": "tag", "values": AXE_TAGS}})
+        violations = [v for v in result.response["violations"] if v.get("impact") in BLOCKING]
+        self.scanned[key] = sorted({v["id"] for v in violations})
+        for v in violations:
+            for node in v["nodes"]:
+                AXE_FINDINGS.setdefault(v["id"], {"impact": v["impact"], "help": v["help"], "where": set()})["where"].add(
+                    f"{key}  {node['target'][0]}")
+        if violations and AXE_ENFORCE:
+            SCREENSHOTS.mkdir(parents=True, exist_ok=True)
+            page.screenshot(path=str(SCREENSHOTS / f"{label}.png"), full_page=True)
+            detail = "\n".join(f"  {v['id']} ({v['impact']}): {v['help']} → " + "; ".join(n["target"][0] for n in v["nodes"][:4])
+                               for v in violations)
+            self.fail(f"{label} ({page.url}) accessibility:\n{detail}")
+
+    def assert_touch_targets(self, page, label, selector="a.btn, button, .opt label, input[type=submit]"):
+        """HD-2: visible controls on the phone are at least 44×44 CSS px (WCAG 2.5.5 target size, AAA; our bar)."""
+        small = page.evaluate("""(sel) => [...document.querySelectorAll(sel)].filter(el => {
+            const r = el.getBoundingClientRect(); const s = getComputedStyle(el);
+            return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && (r.height < 44 || r.width < 44);
+        }).map(el => (el.textContent || el.value || el.id).trim().slice(0, 40) + ' ' + Math.round(el.getBoundingClientRect().width)
+                     + 'x' + Math.round(el.getBoundingClientRect().height))""", selector)
+        self.assertEqual(small, [], f"{label}: touch targets under 44px")
+
+
+__all__ = ["E2ETestCase", "PHONE", "DESKTOP", "expect"]

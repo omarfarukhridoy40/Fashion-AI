@@ -23,6 +23,29 @@ services:
     depends_on:
       - db
 
+  # HD-1: end-to-end tests (Playwright + Chromium) against Django's live test server.
+  # docker compose --profile e2e run --rm e2e
+  e2e:
+    profiles: ["e2e"]
+    build:
+      context: .
+      dockerfile: Dockerfile.e2e
+    volumes:
+      - ./app:/app
+    working_dir: /app
+    command: python manage.py test e2e --pattern "e2e_*.py" --noinput -v 2
+    environment:
+      - DJANGO_DEBUG=0
+      - DJANGO_SECRET_KEY=e2e-only-not-a-real-secret-0123456789abcdef
+      - DJANGO_SECURE_COOKIES=0
+      - DJANGO_CACHE=locmem
+      - DB_HOST=db
+      - DB_NAME=${DB_NAME:-skinapp}
+      - DB_USER=${DB_USER:-skinapp_user}
+      - DB_PASSWORD=${DB_PASSWORD:-your_password_here}
+      - E2E_ARTIFACTS=/app/e2e/artifacts
+    depends_on:
+      - db
   db:
     image: postgres:16-alpine
     volumes:

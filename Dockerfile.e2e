@@ -1,0 +1,8 @@
+# HD-1: the end-to-end test runner. Official Playwright image (Ubuntu, Chromium and its system libraries).
+FROM mcr.microsoft.com/playwright/python:v1.65.3-noble
+
+ENV PYTHONUNBUFFERED=1 PIP_DISABLE_PIP_VERSION_CHECK=1
+# libfribidi (Bangla shaping on share cards) already ships with this image.
+COPY requirements.txt requirements.e2e.txt /tmp/
+RUN pip install --break-system-packages -r /tmp/requirements.txt -r /tmp/requirements.e2e.txt
+WORKDIR /app

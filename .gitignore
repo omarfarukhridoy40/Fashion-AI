@@ -220,3 +220,6 @@ app/static/vendor/
 
 # DR-2: local private booking photos (development only)
 private_media/
+
+# HD-1: e2e screenshots and the generated fake-camera video
+app/e2e/artifacts/
