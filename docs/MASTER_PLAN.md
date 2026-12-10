@@ -185,6 +185,8 @@ Done when: an end-to-end booking works on staging with a test doctor account.
 - **OPS-1 … OPS-4 (minimum):** production on Render Singapore with `fashionai.bond` pointed at it, backups, error tracking, `check --deploy` clean.
 - **Soft launch:** friends, Facebook groups, 50–100 users. Watch the metrics daily and fix.
 
+> **Covered by the unattended Sprint 6 run (`docs/plans/run-sprint-6.md`, 10 December 2026):** skin goals on the result page, L-4 + P-1 catalogue **structure** (no real products or affiliate IDs), TR-1, GR-1 … GR-4, L-2 and the launch checklist. **Not covered (needs the owner's accounts or presence):** OPS-1 … OPS-4 production and domain, real products and affiliate IDs, Google OAuth keys, the Sentry DSN, the soft launch itself. Sprint 7 (`docs/plans/run-sprint-7.md`) is launch hardening, no new features.
+
 **After soft launch, iterate (v1.1 → v2):**
 - closet photo upload + outfit engine (FA-3/FA-4);
 - 3D mannequin by body shape (FA-7, free CC0 base + three.js morphs), then a 3D Suit Studio;

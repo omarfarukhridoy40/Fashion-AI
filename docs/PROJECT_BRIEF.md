@@ -520,6 +520,18 @@ Every item lists **what**, **where**, **done when**. Items marked 🟨 need an o
 - **P-1** (affiliate redirect with click logging), **L-2/L-4**, **OPS-0 … OPS-4** (OPS-0 prep ✅ in Sprint 2: env settings, WhiteNoise, gunicorn, /healthz, render.yaml; no accounts or deploy yet): deployment to fashionai.bond on Render Singapore.
 - **BZ-***: business streams. **RS-***: research tasks. ECC writes each to `docs/research/`, and the owner has Claude review it.
 
+### Sprint 6 items (owner-approved 10 December 2026; run file `docs/plans/run-sprint-6.md`, plan `docs/plans/sprint-6.md`)
+Everything that needs an owner account is built switched off, turned on later by an env variable or an admin entry.
+- **SG-1 (decision 5):** skin goals move from the quiz to the result page ("Set your goals"). Saved answers keep working.
+- **L-4 + P-1 (decision 8):** catalogue structure only: `Product` (shop, URL, BDT price, several ingredient keys, its own `pregnancy_safe`, skin types, active, demo flag), admin, CSV import with validation, matching on all keys (pregnant users see safe products only), the logged redirect `/go/<id>/` with an affiliate tag from admin or env. Demo products never show when DEBUG is off.
+- **TR-1:** Trend Picks curated in admin with fit-conditions, shown only when they fit; "Is this viral product right for me?" (pick an item or paste an ingredient list) gives Good fit / Use with care / Not for you with reasons. healthcare-reviewer.
+- **GR-1:** shareable PNG cards (Skin Type, Suit design, Season Capsule), 1200×630 and 1080×1080, English and Bangla (vendored OFL font), referral code; only the fields the user ticks; never pregnancy, red flags or doctor data.
+- **GR-2:** 28-Day Glow Challenge: streak, check-ins on days 7, 14 and 28, dermatologist entry point when not improving, optional before/after photo with its own consent, removed by delete-my-data.
+- **GR-3:** occasion landing pages (Eid look, wedding guest, winter capsule), sitemap, robots, hreflang, Open Graph, schema.org; the owner's SEO rules.
+- **GR-4:** "Sign in with Google" with django-allauth, configured from env only; hidden until configured.
+- **L-2:** privacy-safe aggregate events and a staff-only metrics page.
+- **LC-1:** `docs/LAUNCH_CHECKLIST.md` and a clean `check --deploy` with production values.
+
 ### Sprint 3 items (owner-approved 9 December 2026; run file `docs/plans/run-sprints-3-5.md`)
 
 - ✅ **Done (Sprint 3, `e38f6f9`).** **E-16 (decision 3): no salicylic acid cleanser on reactive skin.** When `reaction` is `redness` or `burning`, the oily-skin salicylic acid cleanser becomes a gentle non-active cleanser. It stays allowed for `slight`. A doctor can add it back (DR-6). Healthcare-reviewer; corpus triage in writing. *Done when:* corpus cases cover both reactions, `slight`, and pregnancy combined.
