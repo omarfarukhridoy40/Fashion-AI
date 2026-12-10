@@ -244,8 +244,10 @@ class QueryBudgetDatabaseCacheTest(SeededTestCase):
         with CaptureQueriesContext(connection) as queries:
             self.assertEqual(call().status_code, 200)
         # Measured 20: 1 version read, 1 product query, 18 for three throttle scopes (6 each).
-        # L-2 (Sprint 6) adds the privacy-safe quiz_finished count: one UPDATE (two with "Not sure" answers, none here).
-        self.assertLessEqual(len(queries), 21)
+        # L-2 (Sprint 6) adds the privacy-safe quiz_finished count: one UPDATE (two with "Not sure" answers, none here),
+        # plus SAVEPOINT and RELEASE, because TestCase runs inside a transaction (in production, outside one, the
+        # count is the UPDATE alone: metrics.models.record takes the savepoint only inside a caller's transaction).
+        self.assertLessEqual(len(queries), 23)
         content_reads = [q for q in queries.captured_queries if "content:" in q["sql"] and "plain_text" not in q["sql"]]
         self.assertLessEqual(len(content_reads), 1)
 

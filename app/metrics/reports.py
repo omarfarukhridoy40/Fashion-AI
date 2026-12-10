@@ -3,15 +3,13 @@
 from datetime import timedelta
 
 from django.db.models import Sum
-from django.utils import timezone
-
-from .models import DailyEventCount
+from .models import DailyEventCount, today as metrics_today
 
 FUNNEL = ("quiz_started", "quiz_finished", "result_saved", "product_click", "booking_made")
 
 
 def report(days=30):
-    today = timezone.localdate()
+    today = metrics_today()
     since = today - timedelta(days=days - 1)
     rows = DailyEventCount.objects.filter(day__gte=since).values_list("day", "name", "count")
     table = {}

@@ -18,6 +18,7 @@
 
     <div class="dash-card dash-card--active" data-testid="funnel">
       <div class="card-title">{% translate "Main funnel" %}</div>
+      <p class="card-desc">{% translate "Approximate: quiz_started is the first question shown (sent by the page or app); quiz_finished is every analysis run, including repeats; result_saved counts every save. Days are Bangladesh days." %}</p>
       <table>
         {% for step in report.funnel %}
         <tr><th scope="row">{{ step.event }}</th><td>{{ step.total }}</td><td>{% if step.percent_of_start is not None %}{{ step.percent_of_start }}%{% endif %}</td></tr>

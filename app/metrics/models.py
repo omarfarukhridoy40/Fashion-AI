@@ -1,4 +1,6 @@
+import contextlib
 import logging
+from zoneinfo import ZoneInfo
 
 from django.db import DatabaseError, IntegrityError, models, transaction
 from django.db.models import F
@@ -30,19 +32,33 @@ class DailyEventCount(models.Model):
         return f"{self.day} {self.name}: {self.count}"
 
 
+DAY_ZONE = ZoneInfo("Asia/Dhaka")     # review L1: a day is a Bangladesh day, whatever TIME_ZONE says
+
+
+def today():
+    return timezone.localtime(timezone.now(), DAY_ZONE).date()
+
+
 def record(name, n=1):
-    """Add n to today's count. Never raises: a lost count is never worth failing a user's request."""
+    """
+    Add n to today's count. Never raises: a lost count is never worth failing a user's request.
+    Review H1: everything runs in its own savepoint, so a failure cannot break a caller's transaction.
+    """
     if name not in DailyEventCount.EVENTS or n <= 0:
         return False
-    today = timezone.localdate()
+    day = today()
+    # The savepoint is needed only inside a caller's transaction (outside one, a failed statement breaks nothing,
+    # and the savepoint would cost two queries on every request: the ARC-2 budget).
+    guard = transaction.atomic() if transaction.get_connection().in_atomic_block else contextlib.nullcontext()
     try:
-        rows = DailyEventCount.objects.filter(name=name, day=today)
-        if not rows.update(count=F("count") + n):
-            try:
-                with transaction.atomic():
-                    DailyEventCount.objects.create(name=name, day=today, count=n)
-            except IntegrityError:          # another request created today's row first
-                rows.update(count=F("count") + n)
+        with guard:
+            rows = DailyEventCount.objects.filter(name=name, day=day)
+            if not rows.update(count=F("count") + n):
+                try:
+                    with transaction.atomic():
+                        DailyEventCount.objects.create(name=name, day=day, count=n)
+                except IntegrityError:          # another request created today's row first
+                    rows.update(count=F("count") + n)
     except DatabaseError:
         logger.exception("metrics: could not record %s", name)
         return False

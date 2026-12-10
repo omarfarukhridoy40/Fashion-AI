@@ -14,3 +14,6 @@ class DailyEventCountAdmin(admin.ModelAdmin):
 
     def has_change_permission(self, request, obj=None):
         return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False                     # review L4: counts are a record, not editable

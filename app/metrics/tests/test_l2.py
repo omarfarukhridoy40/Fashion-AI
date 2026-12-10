@@ -76,3 +76,32 @@ class StaffPageTest(TestCase):
         self.assertEqual(data["totals"]["quiz_started"], 4)
         self.assertEqual([step["percent_of_start"] for step in data["funnel"]][:2], [100, 50])
         self.assertEqual(len(self.client.get("/api/v1/staff/metrics/", {"days": "90"}).json()["daily"]), 90)
+
+
+class ReviewFollowUpTest(TestCase):
+    """L-2 review follow-up (H1, L1, L4, test gaps)."""
+
+    def test_a_failed_count_leaves_the_callers_transaction_usable(self):
+        from django.db import transaction
+        user = make_user(666)
+        with transaction.atomic():
+            with mock.patch("metrics.models.DailyEventCount.objects.filter", side_effect=DatabaseError):
+                self.assertFalse(record("quiz_started"))
+            user.first_name = "Still"
+            user.save()                  # would raise TransactionManagementError without the savepoint
+        user.refresh_from_db()
+        self.assertEqual(user.first_name, "Still")
+
+    def test_only_step_1_starts_a_quiz(self):
+        cache.clear()
+        self.client.post("/api/v1/metrics/quiz-step/", {"step": "2"}, content_type="application/json")
+        self.client.post("/api/v1/metrics/quiz-step/", {"step": "nope"}, content_type="application/json")
+        self.assertEqual(count("quiz_started"), 0)
+
+    def test_dhaka_day_and_no_deleting(self):
+        from datetime import datetime, timezone as dt_timezone
+        from django.contrib.admin.sites import site
+        with mock.patch("django.utils.timezone.now", return_value=datetime(2026, 12, 9, 19, 0, tzinfo=dt_timezone.utc)):
+            record("quiz_started")
+        self.assertEqual(str(DailyEventCount.objects.get().day), "2026-12-10")      # 01:00 in Dhaka
+        self.assertFalse(site._registry[DailyEventCount].has_delete_permission(None))

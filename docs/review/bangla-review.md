@@ -1139,6 +1139,7 @@ inside sentences. Missing or empty Bangla always falls back to English.
 | 1122 |  | Daily counts | দৈনিক হিসাব | |
 | 1123 |  | Too many sign-in attempts. Try again later. | অনেকবার সাইন ইনের চেষ্টা হয়েছে। পরে আবার চেষ্টা করুন। | |
 | 1124 |  | An account with this email already exists. Sign in with your email and password. | এই ইমেইলে আগে থেকেই একটি অ্যাকাউন্ট আছে। আপনার ইমেইল ও পাসওয়ার্ড দিয়ে সাইন ইন করুন। | |
+| 1125 |  | Approximate: quiz_started is the first question shown (sent by the page or app); quiz_finished is every analysis run, including repeats; result_saved counts every save. Days are Bangladesh days. | আনুমানিক: quiz_started হলো প্রথম প্রশ্ন দেখানো (পেজ বা অ্যাপ পাঠায়); quiz_finished হলো প্রতিটি বিশ্লেষণ, পুনরাবৃত্তিসহ; result_saved প্রতিটি সংরক্ষণ গোনে। দিনগুলো বাংলাদেশ সময় অনুযায়ী। | |
 
 ## Skin result text: engine sentences and database content (I18N-2)
 
