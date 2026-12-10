@@ -139,7 +139,7 @@ The Docker gate is green on every commit: flake8, `check`, `makemigrations --che
 - DR-1 doctor profiles, DR-2 booking, DR-3 bKash Stage A (manual TxID, the owner confirms in the admin), DR-4 consultation (Jitsi or a pasted link, notes, follow-up), DR-5 entry points and the red-flag badge, DR-6 doctor control of the routine;
 - a review follow-up for each item, a security follow-up (TxID ledger, doctor access ends, throttles) and a clinical-safety follow-up (doctor changes pause on new safety flags, pregnancy or after 6 months; phased plans scoped).
 
-The Docker gate is green on every commit: 866 tests, skin corpus 299/299, fashion corpus 88/88, 26 JS tests. New migrations: doctor 0001–0010, skin 0016. SMS is a hook only. Ops steps: a cron job for `doctor_reminders`, `backfill_red_flag` once after deploy, `ADMINS`/`BKASH_NUMBER`/SMTP/https `SITE_URL`. Open legal and clinical questions (prescriptions, data retention, consent wording, "prefer not to say"): `docs/reports/sprint-5.md`.
+The Docker gate is green on every commit: 867 tests, skin corpus 299/299, fashion corpus 88/88, 26 JS tests. New migrations: doctor 0001–0010, skin 0016. SMS is a hook only. Ops steps: a cron job for `doctor_reminders`, `backfill_red_flag` once after deploy, `ADMINS`/`BKASH_NUMBER`/SMTP/https `SITE_URL`. Open legal and clinical questions (prescriptions, data retention, consent wording, "prefer not to say"): `docs/reports/sprint-5.md`.
 
 **After Sprint 0 (branch `sprint-0/green-build`, `f82a8e9`):**
 

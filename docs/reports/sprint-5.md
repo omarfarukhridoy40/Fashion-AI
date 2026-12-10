@@ -21,7 +21,7 @@
 
 | Check | At Sprint 4 end | At Sprint 5 end |
 |---|---|---|
-| Django tests (Docker gate) | 701 | **866**, all green |
+| Django tests (Docker gate) | 701 | **867**, all green |
 | JS tests (node) | 26 | 26, all green |
 | Skin corpus | 299/299 | 299/299 (unchanged: no skin engine change) |
 | Fashion corpus | 88/88 | 88/88 |
@@ -157,6 +157,14 @@ Every commit passed the Docker gate first: flake8, `check`, `makemigrations --ch
 - **Fixed:** 1, 2 (by security H2), 4, 5, 7, 8 and 10.
 - **Partly fixed:** 6, with a warning only; 12, with the confirmation text and the ledger.
 - **The rest need the owner or a clinician** (see the open questions).
+
+### CI fix: `6acdaf4`
+- **The bug:** the first PR run failed the `django` job.
+  - The two doctor signal receivers (booking photo file delete, TxID ledger) were local functions inside `ready()`, connected with the default weak reference.
+  - Outside development nothing else held them, so they were garbage-collected and **never ran**.
+  - In production that would have left photo files behind and never written the TxID ledger.
+- **The fix:** both receivers are connected with `weak=False`, with a failing test first.
+- **Also:** the photo tests now state `ENVIRONMENT=development` (photos are off outside development by design), and the local gate now runs the Django tests with CI's environment (DEBUG off).
 
 ## PROVISIONAL decisions (simplest reversible option; the owner may change any)
 
