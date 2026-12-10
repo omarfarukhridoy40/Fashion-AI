@@ -10,6 +10,7 @@ match the form's options.
 import json
 
 from django.db.models import Model
+from django.urls import reverse
 from rest_framework import serializers
 
 from skin.goals import get_goal_choices
@@ -126,11 +127,18 @@ def jsonable(value):
         return value
     if isinstance(value, Model) and value._meta.model_name == "product":
         return {
+            "id": value.pk,
             "name": value.name,
             "note": value.note,
             "buy_link": value.buy_link,
+            # P-1: clients open go_url (it logs the click and adds the affiliate tag), not buy_link.
+            "go_url": reverse("product_go", args=[value.pk]) if value.buy_link else "",
+            "shop": value.shop,
+            "price_bdt": value.price_bdt,
             "budget_tier": value.budget_tier,
             "sensitivity_safe": value.sensitivity_safe,
+            "pregnancy_safe": value.pregnancy_safe,
+            "is_demo": value.is_demo,
         }
     return str(value)
 

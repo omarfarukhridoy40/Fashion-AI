@@ -103,6 +103,7 @@ class Command(BaseCommand):
                     "sensitivity_safe": True,
                     "budget_tier": "low",
                     "is_active": True,
+                    "is_demo": True,      # L-4: never shown when DEBUG is off
                 },
             },
             {
@@ -115,6 +116,7 @@ class Command(BaseCommand):
                     "sensitivity_safe": False,
                     "budget_tier": "medium",
                     "is_active": True,
+                    "is_demo": True,      # L-4: never shown when DEBUG is off
                 },
             },
             {
@@ -128,6 +130,7 @@ class Command(BaseCommand):
                     "sensitivity_safe": True,
                     "budget_tier": "high",
                     "is_active": True,
+                    "is_demo": True,      # L-4: never shown when DEBUG is off
                 },
             },
         ]

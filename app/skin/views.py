@@ -3,7 +3,8 @@ import json
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Q
-from django.http import QueryDict
+from django.conf import settings
+from django.http import Http404, HttpResponseRedirect, QueryDict
 from django.shortcuts import redirect, render
 from django.urls import NoReverseMatch, reverse
 from django.utils import timezone
@@ -15,7 +16,8 @@ from .goals import build_goal_roadmap, get_goal_choices
 from .routine import build_three_phase_plan
 from .db_access import get_ingredient_db
 from .localize import localize, localize_text
-from .models import Product, QuizStepCount, UserSkinProfile
+from .catalogue import match_products, safe_shop_url, with_affiliate
+from .models import Product, ProductClick, QuizStepCount, ShopAffiliate, UserSkinProfile
 from doctor.services import delete_patient_data
 from fashion.services import delete_fashion_data
 from .throttles import anonymous_save_allowed
@@ -24,7 +26,6 @@ from django.utils.translation import gettext, gettext_lazy
 
 # Budget tiers ordered cheapest-first — the BD audience is budget-conscious, so we
 # surface the lowest tier first. Anything unexpected sorts last (via .get default).
-_BUDGET_ORDER = {"low": 0, "medium": 1, "high": 2}
 
 # Skin states that mark a user as sensitivity-restricted. Mirrors masks.py exactly
 # so product filtering and mask filtering use the SAME authoritative signal.
@@ -45,71 +46,48 @@ def _user_is_sensitivity_restricted(result):
 
 def _attach_product_matches(result):
     """
-    Attach curated Product recommendations to the result, grouped by ingredient.
+    Attach curated Product recommendations to the result, grouped by ingredient (L-4: skin/catalogue.py rules).
 
-    Read-only. For each recommended ingredient key, find active Products for that
-    key, then filter by skin-type fit and (if the user is sensitivity-restricted)
-    sensitivity-safety. Ingredients with no surviving product are omitted entirely,
-    so the template renders nothing for them — we never fabricate a product.
+    Read-only. A product matches on ANY of its ingredient keys, the user's skin type, sensitivity and (decision 8)
+    its own pregnancy_safe flag. Demo rows are shown only with DEBUG on. Ingredients with no surviving product are
+    omitted, so the template renders nothing for them: we never fabricate a product.
 
-    Builds result["product_matches"] = [
-        {"ingredient_key": k, "ingredient_label": <label or key>,
-         "products": [<Product>, ...]}, ...
-    ]
+    Builds result["product_matches"] = [{"ingredient_key", "ingredient_label", "products": [<Product>, ...]}, ...]
     """
-    # E-4: the engine exposes ingredient KEYS (every routine and phase, SPF as
-    # "spf"), in routine order. Product.ingredient_key matches Ingredient.key, so
-    # no label-to-key guessing is needed.
     keys = (result.get("recommendation") or {}).get("ingredient_keys") or []
     if not keys:
         result["product_matches"] = []
         return result
 
-    skin_type = result.get("skin_type", "")
-    restrict_to_safe = _user_is_sensitivity_restricted(result)
-
-    # ONE query for every relevant ingredient_key, grouped in Python — avoids an
-    # N+1 loop. Ordered so the in-Python grouping yields cheapest-first, then name.
-    products = list(
-        Product.objects.filter(is_active=True, ingredient_key__in=keys)
-    )
-
-    # Group surviving products by ingredient_key after applying the two filters.
-    by_key = {}
-    for product in products:
-        # SENSITIVITY: when restricted, keep only sensitivity-safe products.
-        if restrict_to_safe and not product.sensitivity_safe:
-            continue
-
-        # SKIN TYPE: empty compatible list = all types; otherwise must contain the
-        # user's skin type.
-        compatible = product.get_compatible_types_list()
-        if compatible and skin_type not in compatible:
-            continue
-
-        by_key.setdefault(product.ingredient_key, []).append(product)
-
-    # Label lookup for the heading (fall back to the key if no DB label exists).
+    # ONE query: the main key, or any of the extra keys (a JSON array of strings; Postgres ?|).
+    products = list(Product.objects.filter(is_active=True).filter(Q(ingredient_key__in=keys) | Q(ingredient_keys__has_any_keys=keys)))
+    groups = match_products(keys, products, result.get("skin_type", ""), sensitive=_user_is_sensitivity_restricted(result),
+                            pregnant=bool(result.get("pregnancy_filter")), show_demo=settings.DEBUG)
     ingredient_db = get_ingredient_db()
-
-    matches = []
-    for key in keys:  # preserve recommendation order
-        group = by_key.get(key)
-        if not group:
-            continue  # no surviving product for this ingredient -> render nothing
-
-        # Cheapest-first, then name. Unknown tiers sort last via the .get default.
-        group.sort(key=lambda p: (_BUDGET_ORDER.get(p.budget_tier, 99), p.name))
-
-        label = (ingredient_db.get(key) or {}).get("label") or key
-        matches.append({
-            "ingredient_key":   key,
-            "ingredient_label": label,
-            "products":         group,
-        })
-
-    result["product_matches"] = matches
+    result["product_matches"] = [
+        {"ingredient_key": key, "ingredient_label": (ingredient_db.get(key) or {}).get("label") or key, "products": groups[key]}
+        for key in keys if groups.get(key)
+    ]
     return result
+
+
+def product_go(request, pk):
+    """
+    P-1: /go/<id>/ records one click (the product, the time and the user id if signed in; nothing else), then
+    redirects to the shop with the affiliate tag added when one is set (admin first, then AFFILIATE_TAGS).
+    """
+    product = Product.objects.filter(pk=pk, is_active=True).first()
+    if product is None or (product.is_demo and not settings.DEBUG) or not safe_shop_url(product.buy_link):
+        raise Http404
+    ProductClick.objects.create(product=product, user=request.user if request.user.is_authenticated else None)
+    tag = ShopAffiliate.objects.filter(shop=product.shop, active=True).values_list("param", "value").first()
+    if tag is None:
+        env_tag = (getattr(settings, "AFFILIATE_TAGS", {}) or {}).get(product.shop) or {}
+        tag = (env_tag.get("param", ""), env_tag.get("value", ""))
+    response = HttpResponseRedirect(with_affiliate(product.buy_link, *tag))
+    response["Referrer-Policy"] = "no-referrer"
+    response["X-Robots-Tag"] = "noindex, nofollow"
+    return response
 
 
 def _optional_url(name):
@@ -564,6 +542,7 @@ def delete_my_data(request):
     deleted, _ = UserSkinProfile.objects.filter(linked_user=request.user).delete()
     deleted += delete_fashion_data(request.user)   # Sprint 4 security review H1: body measurements go too
     deleted += delete_patient_data(request.user)   # DR-2: consultation bookings, shared results and photos
+    ProductClick.objects.filter(user=request.user).update(user=None)   # P-1: clicks stay as counts, unlinked
     if deleted:
         messages.success(request, gettext("Your saved data has been deleted."))
     else:

@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
 import mimetypes
+import json
 import os
 from pathlib import Path
 
@@ -392,6 +393,15 @@ EMAIL_TIMEOUT = 10
 DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'Fashion AI <no-reply@fashionai.bond>')
 # Absolute links in emails (no request there).
 SITE_URL = os.environ.get('SITE_URL', 'http://localhost:8000').rstrip('/')
+
+# P-1 (Sprint 6): affiliate tags per shop, from the environment until set in admin (ShopAffiliate wins).
+# AFFILIATE_TAGS='{"daraz": {"param": "aff_id", "value": "..."}}'. Empty = links go out untagged.
+try:
+    AFFILIATE_TAGS = json.loads(os.environ.get('AFFILIATE_TAGS', '') or '{}')
+    if not isinstance(AFFILIATE_TAGS, dict):
+        raise ValueError
+except ValueError:
+    AFFILIATE_TAGS = {}
 # DR-3: the business bKash number patients pay to (Stage A, manual). Empty: booking says payment details will follow.
 BKASH_NUMBER = os.environ.get('BKASH_NUMBER', '').strip()
 

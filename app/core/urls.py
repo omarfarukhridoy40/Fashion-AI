@@ -24,6 +24,7 @@ from django.views.decorators.cache import cache_page
 from django.views.i18n import JavaScriptCatalog
 
 from . import views
+from skin import views as skin_views
 
 
 def _catalogue_version():
@@ -46,6 +47,7 @@ urlpatterns = [
     path("sw.js", views.service_worker, name="service_worker"),
     path("users/", include("user.urls")),
     path("skin/", include("skin.urls")),
+    path("go/<int:pk>/", skin_views.product_go, name="product_go"),
     path("fashion/", include("fashion.urls")),
     path("", include("doctor.urls")),
     # API-1: the versioned REST API (web and Android use the same endpoints).

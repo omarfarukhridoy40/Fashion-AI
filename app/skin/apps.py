@@ -8,6 +8,9 @@ CONTENT_MODELS = (
     "Ingredient", "ConcernTimeline", "ConflictPair", "AvoidIngredient", "PlainTextKeyword", "NextGoal",
     "FaceMask", "FaceMaskIngredient", "FaceMaskStep", "SkinGoal", "SkinGoalIngredient", "Product",
 )
+# Rows that point at content but are not content: saving one must not bump the content version (a click per
+# visit would empty the cache). P-1 ProductClick is an event log.
+NOT_CONTENT = ("ProductClick",)
 
 
 def _clear_stale_bangla(sender, instance, raw=False, update_fields=None, **kwargs):

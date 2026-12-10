@@ -620,6 +620,15 @@ class Product(models.Model):
         default="medium",
     )
 
+    # L-4 + P-1 (Sprint 6): the catalogue structure. No real rows yet (RS-1); demo rows are flagged.
+    shop = models.CharField(max_length=30, blank=True, default="",
+                            choices=[("daraz", "Daraz"), ("brand_site", "Brand site"), ("facebook_verified", "Verified Facebook shop")])
+    price_bdt = models.PositiveIntegerField(null=True, blank=True, help_text="Price in BDT when checked")
+    ingredient_keys = models.JSONField(default=list, blank=True,
+                                       help_text="Every ingredient key the product carries (the main one is ingredient_key); matching uses all")
+    pregnancy_safe = models.BooleanField(default=False, help_text="Decision 8: the product's own flag. Pregnant users only see products marked safe.")
+    is_demo = models.BooleanField(default=False, help_text="Demo rows are never shown when DEBUG is off")
+
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -642,6 +651,30 @@ class Product(models.Model):
         ordering = ["ingredient_key", "name"]
         verbose_name = "Product"
         verbose_name_plural = "Products"
+
+
+class ShopAffiliate(models.Model):
+    """P-1: the affiliate tag added to a shop's product links (overrides AFFILIATE_TAGS from the environment)."""
+
+    shop = models.CharField(max_length=30, unique=True,
+                            choices=[("daraz", "Daraz"), ("brand_site", "Brand site"), ("facebook_verified", "Verified Facebook shop")])
+    param = models.CharField(max_length=40, help_text="Query parameter name, e.g. aff_id")
+    value = models.CharField(max_length=200)
+    active = models.BooleanField(default=True)
+
+    def __str__(self):
+        return f"{self.get_shop_display()} affiliate tag"
+
+
+class ProductClick(models.Model):
+    """P-1: one click through /go/<id>/. Only the product, the time and (if signed in) the user id; nothing else."""
+
+    product = models.ForeignKey(Product, on_delete=models.SET_NULL, null=True, related_name="clicks")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+    clicked_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ["-clicked_at"]
 
 
 # =============================================================================

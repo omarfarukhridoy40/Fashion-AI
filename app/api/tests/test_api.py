@@ -184,7 +184,9 @@ class AnalyzeEndpointTests(ApiTestCase):
         result = self.client.post(ANALYZE, ANSWERS, format="json").json()["result"]
         products = [p for m in result["product_matches"] for p in m["products"]]
         product = next(p for p in products if p["name"] == "Test Niacinamide 10%")
-        self.assertEqual(set(product), {"name", "note", "buy_link", "budget_tier", "sensitivity_safe"})
+        # L-4 + P-1 (Sprint 6) adds the catalogue fields; clients open go_url (logged redirect), not buy_link.
+        self.assertEqual(set(product), {"id", "name", "note", "buy_link", "go_url", "shop", "price_bdt", "budget_tier",
+                                        "sensitivity_safe", "pregnancy_safe", "is_demo"})
 
     def test_anonymous_save_stores_nothing(self):
         response = self.client.post(ANALYZE, dict(ANSWERS, save=True), format="json")

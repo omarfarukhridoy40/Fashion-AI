@@ -336,9 +336,11 @@
           <div class="product-name">{{ product.name }}</div>
           <span class="budget-badge budget-{{ product.budget_tier }}">{{ product.budget_tier|skin_label }}</span>
         </div>
+        {% if product.is_demo %}<div class="product-note" data-testid="demo-product">{% translate "Demo product (test data, not a real listing)" %}</div>{% endif %}
+        {% if product.shop or product.price_bdt %}<div class="product-note">{% if product.shop %}{{ product.get_shop_display }}{% endif %}{% if product.shop and product.price_bdt %} · {% endif %}{% if product.price_bdt %}{% blocktranslate with price=product.price_bdt %}৳{{ price }}{% endblocktranslate %}{% endif %}</div>{% endif %}
         {% if product.note %}<div class="product-note">{{ product.note }}</div>{% endif %}
         {% if product.buy_link %}
-        <a class="product-link" href="{{ product.buy_link }}" target="_blank" rel="noopener noreferrer sponsored">{% translate "View Product →" %}</a>
+        <a class="product-link" href="{% url 'product_go' product.pk %}" target="_blank" rel="noopener noreferrer sponsored nofollow">{% translate "View Product →" %}</a>
         {% endif %}
       </div>
       {% endfor %}

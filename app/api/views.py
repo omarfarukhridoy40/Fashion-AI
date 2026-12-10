@@ -32,7 +32,7 @@ from doctor.services import delete_patient_data
 from fashion.services import delete_fashion_data
 from skin import face_ai
 from skin.camera import CameraDataError, analyse_camera_payload
-from skin.models import QuizStepCount, UserSkinProfile
+from skin.models import ProductClick, QuizStepCount, UserSkinProfile
 from skin.localize import localize, localize_text
 from skin.views import _persist_skin_profile, _regenerate_result, _run_full_analysis, stamp_consent
 
@@ -262,6 +262,7 @@ class ProfileView(APIView):
         profiles = UserSkinProfile.objects.filter(linked_user=request.user)
         count = profiles.count()
         profiles.delete()
+        ProductClick.objects.filter(user=request.user).update(user=None)   # P-1: clicks stay as counts, unlinked
         return Response({"deleted": count, "fashion_deleted": delete_fashion_data(request.user),
                          "doctor_deleted": delete_patient_data(request.user)})
 

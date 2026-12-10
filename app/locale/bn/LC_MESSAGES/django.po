@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 02:42+0000\n"
+"POT-Creation-Date: 2026-12-10 02:51+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -4414,6 +4414,13 @@ msgid ""
 msgstr ""
 "আপনার রুটিনের উপাদানের জন্য বাছাই করা প্রোডাক্ট। শুধু আমাদের তালিকায় থাকা "
 "প্রোডাক্টই দেখাই — কিছুই বানিয়ে দেখানো হয় না।"
+
+msgid "Demo product (test data, not a real listing)"
+msgstr "ডেমো পণ্য (পরীক্ষার তথ্য, আসল তালিকা নয়)"
+
+#, python-format
+msgid "৳%(price)s"
+msgstr "৳%(price)s"
 
 msgid "View Product →"
 msgstr "প্রোডাক্ট দেখুন →"
