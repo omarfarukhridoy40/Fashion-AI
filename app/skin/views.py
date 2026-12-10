@@ -543,6 +543,11 @@ def give_consent(request):
     return redirect("dashboard")
 
 
+def _delete_growth_data(user):
+    from growth.challenge_services import delete_growth_data   # local: growth imports skin views
+    return delete_growth_data(user)
+
+
 @login_required
 @require_POST
 def delete_my_data(request):
@@ -554,6 +559,7 @@ def delete_my_data(request):
     deleted, _ = UserSkinProfile.objects.filter(linked_user=request.user).delete()
     deleted += delete_fashion_data(request.user)   # Sprint 4 security review H1: body measurements go too
     deleted += delete_patient_data(request.user)   # DR-2: consultation bookings, shared results and photos
+    deleted += _delete_growth_data(request.user)   # GR-2: the Glow Challenge, its check-ins and photos
     ProductClick.objects.filter(user=request.user).update(user=None)   # P-1: clicks stay as counts, unlinked
     if deleted:
         messages.success(request, gettext("Your saved data has been deleted."))

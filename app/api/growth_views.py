@@ -1,15 +1,17 @@
-"""GR-1 API: share cards (PNG) and the user's referral link."""
+"""GR-1 API: share cards (PNG) and the user's referral link. GR-2: the Glow Challenge."""
 
+from django.urls import reverse
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema, inline_serializer
 from rest_framework import serializers
+from rest_framework.parsers import MultiPartParser
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from growth import services
-from growth.models import ReferralCode
-from growth.views import card_response
+from growth import challenge_services, services
+from growth.models import GlowPhoto, ReferralCode
+from growth.views import card_response, photo_response
 
 
 class ShareCardView(APIView):
@@ -39,3 +41,83 @@ class ShareOptionsView(APIView):
                  for kind in available}
         return Response({"cards": cards, "referral_url": services.referral_url(request.user),
                          "referral_visits": ReferralCode.for_user(request.user).visits})
+
+
+# --- GR-2: 28-Day Glow Challenge ---------------------------------------------------------------------------------
+
+def _challenge_payload(item):
+    if item is None:
+        return {"challenge": None}
+    data = challenge_services.state(item)
+    data["started_on"] = data["started_on"].isoformat()
+    data["checkins"] = {str(k): v for k, v in data["checkins"].items()}
+    for photo in data["photos"]:
+        photo["url"] = reverse("api_challenge_photo", args=[photo["id"]])
+    return {"challenge": data}
+
+
+class ChallengeView(APIView):
+    """GET the user's challenge; POST {"action": "start" | "done" | "checkin" | "photo_consent", "checkpoint", "change", "agree"}."""
+
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(responses={200: OpenApiTypes.OBJECT})
+    def get(self, request):
+        return Response(_challenge_payload(challenge_services.get(request.user)))
+
+    @extend_schema(request=inline_serializer("ChallengeAction", {
+        "action": serializers.ChoiceField(["start", "done", "checkin", "photo_consent"]),
+        "checkpoint": serializers.IntegerField(required=False), "change": serializers.CharField(required=False),
+        "agree": serializers.BooleanField(required=False)}), responses={200: OpenApiTypes.OBJECT, 400: OpenApiTypes.OBJECT})
+    def post(self, request):
+        action, item = request.data.get("action"), challenge_services.get(request.user)
+        if action == "start":
+            item = challenge_services.start(request.user)
+        elif item is None or action not in ("done", "checkin", "photo_consent"):
+            return Response({"error": "no_challenge" if item is None else "action"}, status=400)
+        elif action == "done":
+            if not challenge_services.mark_done(item):
+                return Response({"error": "over"}, status=400)
+        elif action == "checkin":
+            checkpoint = request.data.get("checkpoint")
+            error = challenge_services.check_in(item, checkpoint if isinstance(checkpoint, int) else 0, str(request.data.get("change", "")))
+            if error:
+                return Response({"error": error}, status=400)
+        else:
+            challenge_services.set_photo_consent(item, request.data.get("agree") is True)
+        return Response(_challenge_payload(item))
+
+
+class ChallengePhotosView(APIView):
+    """POST multipart {kind: before|after, photo}: needs the photo consent first."""
+
+    permission_classes = [IsAuthenticated]
+    parser_classes = [MultiPartParser]
+
+    @extend_schema(request={"multipart/form-data": inline_serializer("ChallengePhoto", {
+        "kind": serializers.ChoiceField(["before", "after"]), "photo": serializers.ImageField()})},
+        responses={201: OpenApiTypes.OBJECT, 400: OpenApiTypes.OBJECT})
+    def post(self, request):
+        item = challenge_services.get(request.user)
+        if item is None:
+            return Response({"error": "no_challenge"}, status=400)
+        upload = request.FILES.get("photo")
+        error = challenge_services.add_photo(item, request.data.get("kind", ""), upload) if upload else "photo_type"
+        if error:
+            return Response({"error": error}, status=400)
+        return Response(_challenge_payload(item), status=201)
+
+
+class ChallengePhotoView(APIView):
+    """GET the user's own photo (JPEG); DELETE it."""
+
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(responses={(200, "image/jpeg"): OpenApiTypes.BINARY, 404: None})
+    def get(self, request, pk):
+        return photo_response(request.user, pk)
+
+    @extend_schema(responses={204: None, 404: None})
+    def delete(self, request, pk):
+        deleted, _ = GlowPhoto.objects.filter(pk=pk, challenge__user=request.user).delete()
+        return Response(status=204 if deleted else 404)

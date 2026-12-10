@@ -1073,6 +1073,46 @@ inside sentences. Missing or empty Bangla always falls back to English.
 | 1056 |  | Share my capsule | আমার ক্যাপসুল শেয়ার করুন | |
 | 1057 |  | Share my suit | আমার স্যুট শেয়ার করুন | |
 | 1058 |  | Share my skin type | আমার ত্বকের ধরন শেয়ার করুন | |
+| 1059 |  | 28-Day Glow Challenge | ২৮ দিনের গ্লো চ্যালেঞ্জ | |
+| 1060 |  | ✦ Glow Challenge | ✦ গ্লো চ্যালেঞ্জ | |
+| 1061 |  | 28 days of your routine, <em>one tick a day</em> | আপনার রুটিনের ২৮ দিন, <em>দিনে একটি টিক</em> | |
+| 1062 |  | Do your routine every day and tick it here. On days 7, 14 and 28 tell us how your skin feels. Results take time: most routines need 4 to 12 weeks. | প্রতিদিন আপনার রুটিন করুন এবং এখানে টিক দিন। ৭, ১৪ ও ২৮তম দিনে জানান আপনার ত্বক কেমন লাগছে। ফল পেতে সময় লাগে: বেশিরভাগ রুটিনে ৪ থেকে ১২ সপ্তাহ লাগে। | |
+| 1063 |  | Start the challenge | চ্যালেঞ্জ শুরু করুন | |
+| 1064 |  | Day %(day)s of 28 | ২৮ দিনের মধ্যে %(day)sতম দিন | |
+| 1065 |  | Streak: %(streak)s day in a row / Streak: %(streak)s days in a row | টানা %(streak)s দিন / টানা %(streak)s দিন | |
+| 1066 |  | %(done)s days done | %(done)s দিন সম্পন্ন | |
+| 1067 |  | This challenge is over. Well done for sticking with it. | এই চ্যালেঞ্জ শেষ। লেগে থাকার জন্য অভিনন্দন। | |
+| 1068 |  | Start a new challenge | নতুন চ্যালেঞ্জ শুরু করুন | |
+| 1069 |  | Today is ticked. See you tomorrow. | আজকের টিক দেওয়া হয়েছে। কাল দেখা হবে। | |
+| 1070 |  | I did my routine today | আমি আজ আমার রুটিন করেছি | |
+| 1071 |  | Day %(day)s check-in | %(day)sতম দিনের চেক-ইন | |
+| 1072 |  | Compared with day 1, my skin is: | প্রথম দিনের তুলনায় আমার ত্বক: | |
+| 1073 |  | Better | ভালো হয়েছে | |
+| 1074 |  | About the same | প্রায় একই রকম | |
+| 1075 |  | Worse | খারাপ হয়েছে | |
+| 1076 |  | Save | সংরক্ষণ করুন | |
+| 1077 |  | Not improving after 28 days? | ২৮ দিন পরেও উন্নতি হচ্ছে না? | |
+| 1078 |  | That happens, and it is a good time to ask a dermatologist. A doctor can look at your skin and change the plan. | এমন হতেই পারে, আর এখনই একজন চর্মরোগ বিশেষজ্ঞকে জিজ্ঞেস করার ভালো সময়। ডাক্তার আপনার ত্বক দেখে পরিকল্পনা বদলাতে পারেন। | |
+| 1079 |  | Before and after photos (optional) | আগে ও পরের ছবি (ঐচ্ছিক) | |
+| 1080 |  | Photo upload is not available yet. | ছবি আপলোড এখনো চালু হয়নি। | |
+| 1081 |  | I agree to store my photos privately for this challenge. Only I can see them. I can delete them any time, and withdrawing this consent deletes them. | এই চ্যালেঞ্জের জন্য আমার ছবি গোপনে সংরক্ষণে আমি সম্মত। শুধু আমি এগুলো দেখতে পারব। আমি যেকোনো সময় মুছতে পারব, আর এই সম্মতি তুলে নিলে ছবিগুলো মুছে যাবে। | |
+| 1082 |  | Allow photos | ছবির অনুমতি দিন | |
+| 1083 |  | Before photo | আগের ছবি | |
+| 1084 |  | After photo | পরের ছবি | |
+| 1085 |  | Delete this photo | এই ছবি মুছুন | |
+| 1086 |  | Before | আগে | |
+| 1087 |  | After | পরে | |
+| 1088 |  | Add the photo | ছবি যোগ করুন | |
+| 1089 |  | Withdraw photo consent and delete my photos | ছবির সম্মতি তুলে নিন ও আমার ছবি মুছুন | |
+| 1090 |  | Tick the photo consent first. | আগে ছবির সম্মতিতে টিক দিন। | |
+| 1091 |  | Choose before or after. | আগে বা পরে বেছে নিন। | |
+| 1092 |  | You can keep up to 4 photos. Delete one first. | আপনি সর্বোচ্চ ৪টি ছবি রাখতে পারেন। আগে একটি মুছুন। | |
+| 1093 |  | Each photo must be under 5 MB. | প্রতিটি ছবি ৫ MB-এর কম হতে হবে। | |
+| 1094 |  | Use a JPEG, PNG or WEBP photo. | JPEG, PNG বা WEBP ছবি দিন। | |
+| 1095 |  | Choose how your skin has changed. | আপনার ত্বক কেমন বদলেছে তা বেছে নিন। | |
+| 1096 |  | This check-in is not open now. | এই চেক-ইন এখন খোলা নেই। | |
+| 1097 |  | Your 28-Day Glow Challenge has started. Do your routine and tick today. | আপনার ২৮ দিনের গ্লো চ্যালেঞ্জ শুরু হয়েছে। রুটিন করুন এবং আজ টিক দিন। | |
+| 1098 |  | This challenge is over. Start a new one any time. | এই চ্যালেঞ্জ শেষ। যেকোনো সময় নতুন একটি শুরু করুন। | |
 
 ## Skin result text: engine sentences and database content (I18N-2)
 

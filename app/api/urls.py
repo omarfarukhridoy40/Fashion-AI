@@ -16,6 +16,9 @@ urlpatterns = [
     path("trends/check/", views.TrendCheckView.as_view(), name="api_trend_check"),
     path("share/", growth_views.ShareOptionsView.as_view(), name="api_share"),
     path("share/card/", growth_views.ShareCardView.as_view(), name="api_share_card"),
+    path("challenge/", growth_views.ChallengeView.as_view(), name="api_challenge"),
+    path("challenge/photos/", growth_views.ChallengePhotosView.as_view(), name="api_challenge_photos"),
+    path("challenge/photos/<int:pk>/", growth_views.ChallengePhotoView.as_view(), name="api_challenge_photo"),
     # CAM-1: aggregate questionnaire drop-off counts (no personal data).
     path("metrics/quiz-step/", views.QuizStepView.as_view(), name="api_quiz_step"),
     # FA-1: the Fashion pillar.

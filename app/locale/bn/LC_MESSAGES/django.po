@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 03:42+0000\n"
+"POT-Creation-Date: 2026-12-10 03:52+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1009,6 +1009,120 @@ msgstr "ক্যাপসুলের পোশাক"
 msgid "Made with Fashion AI · %(link)s"
 msgstr "Fashion AI দিয়ে তৈরি · %(link)s"
 
+msgid "28-Day Glow Challenge"
+msgstr "২৮ দিনের গ্লো চ্যালেঞ্জ"
+
+msgid "✦ Glow Challenge"
+msgstr "✦ গ্লো চ্যালেঞ্জ"
+
+msgid "28 days of your routine, <em>one tick a day</em>"
+msgstr "আপনার রুটিনের ২৮ দিন, <em>দিনে একটি টিক</em>"
+
+msgid ""
+"Do your routine every day and tick it here. On days 7, 14 and 28 tell us how"
+" your skin feels. Results take time: most routines need 4 to 12 weeks."
+msgstr ""
+"প্রতিদিন আপনার রুটিন করুন এবং এখানে টিক দিন। ৭, ১৪ ও ২৮তম দিনে জানান আপনার "
+"ত্বক কেমন লাগছে। ফল পেতে সময় লাগে: বেশিরভাগ রুটিনে ৪ থেকে ১২ সপ্তাহ লাগে।"
+
+msgid "Start the challenge"
+msgstr "চ্যালেঞ্জ শুরু করুন"
+
+#, python-format
+msgid "Day %(day)s of 28"
+msgstr "২৮ দিনের মধ্যে %(day)sতম দিন"
+
+#, python-format
+msgid "Streak: %(streak)s day in a row"
+msgid_plural "Streak: %(streak)s days in a row"
+msgstr[0] "টানা %(streak)s দিন"
+msgstr[1] "টানা %(streak)s দিন"
+
+#, python-format
+msgid "%(done)s days done"
+msgstr "%(done)s দিন সম্পন্ন"
+
+msgid "This challenge is over. Well done for sticking with it."
+msgstr "এই চ্যালেঞ্জ শেষ। লেগে থাকার জন্য অভিনন্দন।"
+
+msgid "Start a new challenge"
+msgstr "নতুন চ্যালেঞ্জ শুরু করুন"
+
+msgid "Today is ticked. See you tomorrow."
+msgstr "আজকের টিক দেওয়া হয়েছে। কাল দেখা হবে।"
+
+msgid "I did my routine today"
+msgstr "আমি আজ আমার রুটিন করেছি"
+
+#, python-format
+msgid "Day %(day)s check-in"
+msgstr "%(day)sতম দিনের চেক-ইন"
+
+msgid "Compared with day 1, my skin is:"
+msgstr "প্রথম দিনের তুলনায় আমার ত্বক:"
+
+msgid "Better"
+msgstr "ভালো হয়েছে"
+
+msgid "About the same"
+msgstr "প্রায় একই রকম"
+
+msgid "Worse"
+msgstr "খারাপ হয়েছে"
+
+msgid "Save"
+msgstr "সংরক্ষণ করুন"
+
+msgid "Not improving after 28 days?"
+msgstr "২৮ দিন পরেও উন্নতি হচ্ছে না?"
+
+msgid ""
+"That happens, and it is a good time to ask a dermatologist. A doctor can "
+"look at your skin and change the plan."
+msgstr ""
+"এমন হতেই পারে, আর এখনই একজন চর্মরোগ বিশেষজ্ঞকে জিজ্ঞেস করার ভালো সময়। "
+"ডাক্তার আপনার ত্বক দেখে পরিকল্পনা বদলাতে পারেন।"
+
+msgid "Talk to a dermatologist"
+msgstr "চর্মরোগ বিশেষজ্ঞের সাথে কথা বলুন"
+
+msgid "Before and after photos (optional)"
+msgstr "আগে ও পরের ছবি (ঐচ্ছিক)"
+
+msgid "Photo upload is not available yet."
+msgstr "ছবি আপলোড এখনো চালু হয়নি।"
+
+msgid ""
+"I agree to store my photos privately for this challenge. Only I can see "
+"them. I can delete them any time, and withdrawing this consent deletes them."
+msgstr ""
+"এই চ্যালেঞ্জের জন্য আমার ছবি গোপনে সংরক্ষণে আমি সম্মত। শুধু আমি এগুলো দেখতে "
+"পারব। আমি যেকোনো সময় মুছতে পারব, আর এই সম্মতি তুলে নিলে ছবিগুলো মুছে যাবে।"
+
+msgid "Allow photos"
+msgstr "ছবির অনুমতি দিন"
+
+msgid "Before photo"
+msgstr "আগের ছবি"
+
+msgid "After photo"
+msgstr "পরের ছবি"
+
+msgid "Delete this photo"
+msgstr "এই ছবি মুছুন"
+
+msgid "Before"
+msgstr "আগে"
+
+msgid "After"
+msgstr "পরে"
+
+msgid "Add the photo"
+msgstr "ছবি যোগ করুন"
+
+msgid "Withdraw photo consent and delete my photos"
+msgstr "ছবির সম্মতি তুলে নিন ও আমার ছবি মুছুন"
+
 msgid "Share a card"
 msgstr "একটি কার্ড শেয়ার করুন"
 
@@ -1068,6 +1182,34 @@ msgid ""
 msgstr ""
 "প্রতিটি কার্ডে এই লিংক থাকে। আমরা শুধু ভিজিট গুনি; কে ভিজিট করেছে তা কখনো "
 "দেখি না।"
+
+msgid "Tick the photo consent first."
+msgstr "আগে ছবির সম্মতিতে টিক দিন।"
+
+msgid "Choose before or after."
+msgstr "আগে বা পরে বেছে নিন।"
+
+msgid "You can keep up to 4 photos. Delete one first."
+msgstr "আপনি সর্বোচ্চ ৪টি ছবি রাখতে পারেন। আগে একটি মুছুন।"
+
+msgid "Each photo must be under 5 MB."
+msgstr "প্রতিটি ছবি ৫ MB-এর কম হতে হবে।"
+
+msgid "Use a JPEG, PNG or WEBP photo."
+msgstr "JPEG, PNG বা WEBP ছবি দিন।"
+
+msgid "Choose how your skin has changed."
+msgstr "আপনার ত্বক কেমন বদলেছে তা বেছে নিন।"
+
+msgid "This check-in is not open now."
+msgstr "এই চেক-ইন এখন খোলা নেই।"
+
+msgid ""
+"Your 28-Day Glow Challenge has started. Do your routine and tick today."
+msgstr "আপনার ২৮ দিনের গ্লো চ্যালেঞ্জ শুরু হয়েছে। রুটিন করুন এবং আজ টিক দিন।"
+
+msgid "This challenge is over. Start a new one any time."
+msgstr "এই চ্যালেঞ্জ শেষ। যেকোনো সময় নতুন একটি শুরু করুন।"
 
 msgid "The photo is too dark. Face a window or a bright light and try again."
 msgstr ""
@@ -3843,9 +3985,6 @@ msgstr "এটি আপনার বুকিং পেজেও আছে।"
 #, python-format
 msgid "Video call link: %(doctor_name)s, %(when)s"
 msgstr "ভিডিও কলের লিংক: %(doctor_name)s, %(when)s"
-
-msgid "Talk to a dermatologist"
-msgstr "চর্মরোগ বিশেষজ্ঞের সাথে কথা বলুন"
 
 msgid "Talk to a <em>dermatologist</em>"
 msgstr "<em>চর্মরোগ বিশেষজ্ঞের</em> সাথে কথা বলুন"

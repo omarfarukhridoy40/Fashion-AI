@@ -257,15 +257,16 @@ class ProfileView(APIView):
 
     @extend_schema(request=None, responses={200: inline_serializer(
         "DeleteResponse", {"deleted": serializers.IntegerField(), "fashion_deleted": serializers.IntegerField(),
-                           "doctor_deleted": serializers.IntegerField()})})
+                           "doctor_deleted": serializers.IntegerField(), "growth_deleted": serializers.IntegerField()})})
     def delete(self, request):
         """S-10 delete-my-data: every skin profile of this user, and (Sprint 4 security H1) the fashion profile and suit. The account stays."""
         profiles = UserSkinProfile.objects.filter(linked_user=request.user)
         count = profiles.count()
         profiles.delete()
         ProductClick.objects.filter(user=request.user).update(user=None)   # P-1: clicks stay as counts, unlinked
+        from growth.challenge_services import delete_growth_data   # local: growth imports skin views
         return Response({"deleted": count, "fashion_deleted": delete_fashion_data(request.user),
-                         "doctor_deleted": delete_patient_data(request.user)})
+                         "doctor_deleted": delete_patient_data(request.user), "growth_deleted": delete_growth_data(request.user)})
 
 
 class QuizStepView(APIView):

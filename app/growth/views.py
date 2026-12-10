@@ -1,15 +1,18 @@
 """GR-1 share cards and referral links."""
 
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import F
-from django.http import Http404, HttpResponse, QueryDict
+from django.http import FileResponse, Http404, HttpResponse, QueryDict
 from django.shortcuts import redirect, render
 from django.utils import translation
+from django.utils.translation import gettext, gettext_lazy as _
+from django.views.decorators.http import require_POST
 
 from skin.throttles import click_counted, rate_allowed
 
-from . import cards, services
-from .models import ReferralCode
+from . import cards, challenge_services, services
+from .models import GlowPhoto, ReferralCode
 
 CARDS_PER_HOUR = 60
 
@@ -88,3 +91,81 @@ def referral(request, code):
             ReferralCode.objects.filter(code=code).update(visits=F("visits") + 1)
         request.session["ref"] = code
     return redirect("home")
+
+
+# --- GR-2: 28-Day Glow Challenge -------------------------------------------------------------------------------
+
+PHOTO_ERRORS = {
+    "consent": _("Tick the photo consent first."),
+    "photos_off": _("Photo upload is not available yet."),
+    "kind": _("Choose before or after."),
+    "photo_count": _("You can keep up to 4 photos. Delete one first."),
+    "photo_size": _("Each photo must be under 5 MB."),
+    "photo_type": _("Use a JPEG, PNG or WEBP photo."),
+}
+CHECKIN_ERRORS = {"change": _("Choose how your skin has changed."), "not_due": _("This check-in is not open now.")}
+
+
+@login_required
+def challenge_page(request):
+    item = challenge_services.get(request.user)
+    context = {"challenge": challenge_services.state(item) if item else None, "max_photos": challenge_services.MAX_PHOTOS}
+    response = render(request, "growth/challenge.html", context)
+    response["Cache-Control"] = "no-store"
+    return response
+
+
+@login_required
+@require_POST
+def challenge_action(request, action):
+    item = challenge_services.get(request.user)
+    if action == "start":
+        challenge_services.start(request.user)
+        messages.success(request, gettext("Your 28-Day Glow Challenge has started. Do your routine and tick today."))
+    elif item is None:
+        raise Http404
+    elif action == "done":
+        if not challenge_services.mark_done(item):
+            messages.info(request, gettext("This challenge is over. Start a new one any time."))
+    elif action == "checkin":
+        checkpoint = request.POST.get("checkpoint", "")
+        error = challenge_services.check_in(item, int(checkpoint) if checkpoint.isdigit() else 0, request.POST.get("change", ""))
+        if error:
+            messages.error(request, CHECKIN_ERRORS[error])
+    elif action == "photo-consent":
+        challenge_services.set_photo_consent(item, request.POST.get("agree") == "yes")
+    elif action == "photo":
+        error = challenge_services.add_photo(item, request.POST.get("kind", ""), request.FILES.get("photo")) \
+            if request.FILES.get("photo") else "photo_type"
+        if error:
+            messages.error(request, PHOTO_ERRORS[error])
+    else:
+        raise Http404
+    return redirect("challenge")
+
+
+@login_required
+@require_POST
+def challenge_photo_delete(request, pk):
+    GlowPhoto.objects.filter(pk=pk, challenge__user=request.user).delete()
+    return redirect("challenge")
+
+
+@login_required
+def challenge_photo(request, pk):
+    return photo_response(request.user, pk)
+
+
+def photo_response(user, pk):
+    """The owner's own photo only; nobody else, not staff. Shared with the API."""
+    photo = GlowPhoto.objects.filter(pk=pk, challenge__user=user).first()
+    if photo is None:
+        raise Http404
+    try:
+        handle = photo.image.open("rb")
+    except (FileNotFoundError, OSError):
+        raise Http404
+    response = FileResponse(handle, content_type="image/jpeg")
+    response["Cache-Control"] = "private, no-store"
+    response["X-Content-Type-Options"] = "nosniff"
+    return response
