@@ -65,6 +65,9 @@ class ShareOptionsView(APIView):
 
 # --- GR-2: 28-Day Glow Challenge ---------------------------------------------------------------------------------
 
+CHALLENGE_ACTIONS = ["start", "done", "checkin", "photo_consent"]
+
+
 def _challenge_payload(item):
     if item is None:
         return {"challenge": None}
@@ -86,7 +89,7 @@ class ChallengeView(APIView):
         return Response(_challenge_payload(challenge_services.get(request.user)))
 
     @extend_schema(request=inline_serializer("ChallengeAction", {
-        "action": serializers.ChoiceField(["start", "done", "checkin", "photo_consent"]),
+        "action": serializers.ChoiceField(CHALLENGE_ACTIONS),
         "checkpoint": serializers.IntegerField(required=False), "change": serializers.CharField(required=False),
         "agree": serializers.BooleanField(required=False)}), responses={200: OpenApiTypes.OBJECT, 400: OpenApiTypes.OBJECT})
     def post(self, request):
@@ -168,7 +171,7 @@ class OccasionListView(APIView):
     permission_classes = []
     authentication_classes = []
 
-    @extend_schema(parameters=[OpenApiParameter("lang", str)], responses={200: OpenApiTypes.OBJECT})
+    @extend_schema(operation_id="occasions_list", parameters=[OpenApiParameter("lang", str)], responses={200: OpenApiTypes.OBJECT})
     def get(self, request):
         lang = request.query_params.get("lang") if request.query_params.get("lang") in seo.LANGS else "en"
         return Response({"occasions": [{k: seo.page_payload(slug, lang)[k] for k in ("slug", "title", "description", "url")}

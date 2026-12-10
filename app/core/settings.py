@@ -295,6 +295,14 @@ SPECTACULAR_SETTINGS = {
     'VERSION': '1.0.0',
     'SERVE_INCLUDE_SCHEMA': False,
     'SCHEMA_PATH_PREFIX': r'/api/v1',
+    # Sprint 6 launch: one name per shared choice set (clean check --deploy).
+    'ENUM_NAME_OVERRIDES': {
+        'CameraBandEnum': 'api.serializers.CAMERA_BANDS',
+        'SkinDepthEnum': 'fashion.labels.DEPTH',
+        'UndertoneTestEnum': 'fashion.labels.METAL_TEST',
+        'GlowChallengeActionEnum': 'api.growth_views.CHALLENGE_ACTIONS',
+        'RoutineChangeActionEnum': 'doctor.rules.CHANGE_ACTIONS',
+    },
     # Swagger UI from the CDN; it only exists where API_DOCS_ENABLED is on.
 }
 
@@ -367,6 +375,21 @@ STATICFILES_DIRS = [BASE_DIR / 'static']
 # OPS-0: compressed, cache-busted static files in production (needs
 # collectstatic, which the Render build runs). Tests and local work keep the
 # plain storage, which needs no manifest.
+# Sprint 6 launch checklist: an S3-compatible bucket (AWS S3, Cloudflare R2, Backblaze B2...) from the environment.
+# Private: no public ACL, signed URLs only (the app itself streams photos through its auth-checked views).
+if os.environ.get('PRIVATE_STORAGE_BACKEND', '').startswith('storages.'):
+    PRIVATE_STORAGE_OPTIONS = {
+        'bucket_name': os.environ.get('PRIVATE_STORAGE_BUCKET', ''),
+        'endpoint_url': os.environ.get('PRIVATE_STORAGE_ENDPOINT_URL') or None,
+        'region_name': os.environ.get('PRIVATE_STORAGE_REGION') or None,
+        'access_key': os.environ.get('PRIVATE_STORAGE_ACCESS_KEY', ''),
+        'secret_key': os.environ.get('PRIVATE_STORAGE_SECRET_KEY', ''),
+        'default_acl': None, 'querystring_auth': True, 'file_overwrite': False,
+    }
+elif os.environ.get('PRIVATE_STORAGE_BACKEND'):
+    PRIVATE_STORAGE_OPTIONS = {}
+else:
+    PRIVATE_STORAGE_OPTIONS = {'location': str(BASE_DIR / 'private_media')}
 STORAGES = {
     'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
     # DR-2: doctor booking photos (health data). Never under MEDIA_ROOT and never
@@ -376,7 +399,7 @@ STORAGES = {
     # outside development, without it photo uploads are off (deploy warning doctor.W001).
     'private': {
         'BACKEND': os.environ.get('PRIVATE_STORAGE_BACKEND', 'django.core.files.storage.FileSystemStorage'),
-        'OPTIONS': {} if os.environ.get('PRIVATE_STORAGE_BACKEND') else {'location': str(BASE_DIR / 'private_media')},
+        'OPTIONS': PRIVATE_STORAGE_OPTIONS,
     },
     'staticfiles': {
         'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage'
@@ -422,6 +445,9 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 AUTH_USER_MODEL = "user.User"
 # @login_required sends signed-out users here (Django's default, /accounts/login/, does not exist).
 LOGIN_URL = 'login'
+
+# Sprint 6 launch: who gets the operational emails (bKash transaction IDs, server errors). Comma-separated addresses.
+ADMINS = [('Admin', email.strip()) for email in os.environ.get('DJANGO_ADMINS', '').split(',') if email.strip()]
 
 # GR-4: "Sign in with Google" through django-allauth. Configured only from the environment: without both
 # values no Google app exists and the button is hidden. Email + password login is unchanged (our own views);

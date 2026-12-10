@@ -18,6 +18,7 @@ from django.core.files.uploadhandler import MemoryFileUploadHandler
 from django.http import Http404, QueryDict
 from django.urls import reverse
 from django.utils.translation import gettext as _
+from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema, inline_serializer
 from rest_framework import serializers, status
 from rest_framework.exceptions import ValidationError
@@ -363,7 +364,7 @@ class TrendCheckView(APIView):
 
     @extend_schema(request=inline_serializer("TrendCheck", {"item": serializers.IntegerField(required=False),
                                                             "inci": serializers.CharField(required=False)}),
-                   responses={200: serializers.DictField(), 400: _DETAIL, 404: _DETAIL})
+                   responses={200: OpenApiTypes.OBJECT, 400: _DETAIL, 404: _DETAIL})
     def post(self, request):
         from skin.models import TrendItem
         from skin.trend_views import check, item_parsed, trend_user

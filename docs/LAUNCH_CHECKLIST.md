@@ -1,0 +1,66 @@
+# Launch checklist (soft launch)
+
+The owner's to-do list before the soft launch. Everything below needs an account, money, a signature or a professional's sign-off, so the code ships with each one **switched off** until its environment variable or admin entry exists. Tick each box when it is done.
+
+Last updated: Sprint 6 (10 December 2026).
+
+## 1. Hosting and domain
+- [ ] **Render paid plan** for the web service and Postgres. The free plan sleeps and its disk is wiped on every deploy.
+- [ ] **Domain** bought and pointed at Render, with HTTPS confirmed.
+- [ ] Set `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS` (https://…) and `SITE_URL` (https://…) to the domain.
+- [ ] Turn on HSTS in two steps: first `DJANGO_HSTS=short` for a day, then `DJANGO_HSTS=full`. Add `DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS=1` only if every subdomain is HTTPS, and `DJANGO_SECURE_HSTS_PRELOAD=1` only before submitting to hstspreload.org.
+- [ ] `DJANGO_NUM_PROXIES=1` on Render, so rate limits see the real client address.
+- [ ] Optional: `REDIS_URL` (Render Key Value) for the shared cache and rate limits. Without it, the database cache is used.
+
+## 2. Backups
+- [ ] Render Postgres daily backups on, with point-in-time recovery if the plan offers it.
+- [ ] One test restore into a scratch database, written down with the date.
+- [ ] Backups of the photo bucket (versioning or a lifecycle copy), or a written decision that photos are not backed up.
+
+## 3. Error reports
+- [ ] **Sentry** project created, and `SENTRY_DSN` set. `SENTRY_TRACES_SAMPLE_RATE` stays 0 unless performance tracing is wanted.
+- [ ] `DJANGO_ADMINS` set to the address that receives server errors and bKash transaction IDs.
+
+## 4. Email and SMS
+- [ ] An email provider (SMTP) and the `EMAIL_*` variables, with `DEFAULT_FROM_EMAIL` on the domain (SPF and DKIM set up).
+- [ ] **SMS provider** chosen and connected. `doctor/notify.send_sms` is a stub today: booking reminders go by email only. Accounts made with Google have no phone number and get no SMS.
+
+## 5. Google sign-in
+- [ ] A Google Cloud OAuth client (web application). Authorised redirect URI: `<SITE_URL>/accounts/google/login/callback/`.
+- [ ] `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` set. Without both, the button is hidden and the routes return 404.
+- [ ] OAuth consent screen published (app name, privacy policy URL, support email).
+- [ ] Decide: should a Google sign-in with the email of an existing password account join that account? Today it does not, and the user is asked to sign in with their password (PROVISIONAL).
+
+## 6. Photos (doctor bookings, Glow Challenge)
+- [ ] An S3-compatible bucket (AWS S3, Cloudflare R2 or Backblaze B2), **private**, with no public access.
+- [ ] `PRIVATE_STORAGE_BACKEND=storages.backends.s3.S3Storage` plus `PRIVATE_STORAGE_BUCKET`, `PRIVATE_STORAGE_ENDPOINT_URL`, `PRIVATE_STORAGE_REGION`, `PRIVATE_STORAGE_ACCESS_KEY` and `PRIVATE_STORAGE_SECRET_KEY`. Without them, photo uploads are switched off outside development (deploy warning doctor.W001).
+
+## 7. Money
+- [ ] **bKash** merchant or personal number for consultation fees, set as `BKASH_NUMBER`. Without it, patients are not told where to pay (deploy warning doctor.W003).
+- [ ] **Affiliate accounts**: Daraz and the brand sites. Put the affiliate tags in the admin (Shop affiliates) or `AFFILIATE_TAGS`. Without them, links go out untagged.
+- [ ] **Real catalogue (RS-1)**: real products with checked ingredient lists, prices and the pregnancy-safe flag, imported with `import_products` (try `--dry-run` first). Demo rows are never shown with DEBUG off.
+
+## 8. Clinical and legal sign-off
+- [ ] **Dermatologist's sign-off** on the review sheet: the clinical rules, the red-flag list, the pregnancy floor, the Trend Picks checks and every item marked PROVISIONAL in the sprint reports (docs/reports/).
+- [ ] **Lawyer review**:
+  - Bangladesh data protection (the PDPO / Personal Data Protection Ordinance as in force at launch);
+  - the minimum age and parental consent;
+  - telemedicine rules for paid doctor consultations;
+  - the privacy policy and terms pages (the footer links are placeholders today).
+- [ ] Verified doctors only: each doctor's BMDC registration checked in the admin before their profile is shown.
+
+## 9. Language
+- [ ] **Bangla review**: a native speaker reviews and corrects `docs/review/bangla-review.md`, and the .po files are updated from it.
+
+## 10. Final check before going live
+Run with the production values (in the Render shell or locally with the same variables):
+
+```
+python manage.py check --deploy
+```
+
+It must report **no issues**. Sprint 6 confirmed this with production-like values, including `DJANGO_DEBUG=0`, `DJANGO_ENVIRONMENT=production`, a strong `DJANGO_SECRET_KEY`, the domain, SSL redirect, `DJANGO_HSTS=full` with subdomains and preload, the static manifest, `DJANGO_CSP=enforce`, `DJANGO_ADMINS`, `BKASH_NUMBER` and the S3 storage variables. Any warning that is left is one of the boxes above.
+
+- [ ] `python manage.py migrate` and `python manage.py load_initial_data` on the production database.
+- [ ] A staff account created, and `/staff/metrics/` opens.
+- [ ] One full test run on the live site: the skin quiz, save, a doctor booking (with a test doctor), a share card and Google sign-in.
