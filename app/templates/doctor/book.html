@@ -16,6 +16,18 @@
     <div class="dash-card dash-card--active" data-testid="booking-form">
       <form method="post" enctype="multipart/form-data" class="doctor-form" data-busy="{% translate 'Sending…' %}" data-slow="{% translate 'Still sending. A slow connection can take a while, please keep this page open.' %}">{% csrf_token %}
         {% for error in form.non_field_errors %}<p class="doctor-error">{{ error }}</p>{% endfor %}
+        {% if account_form %}
+        <fieldset class="doctor-account" data-testid="booking-account">
+          <legend>{% translate "Your details" %}</legend>
+          <p class="card-desc">{% url 'login' as login_url %}{% blocktranslate with next=request.path|urlencode %}We make your account now, so you can pay, see the booking and talk to the doctor. No email check needed. Already have an account? <a href="{{ login_url }}?next={{ next }}">Log in</a>.{% endblocktranslate %}</p>
+          {% for error in account_form.non_field_errors %}<p class="doctor-error" role="alert">{{ error }}</p>{% endfor %}
+          {% for field in account_form %}
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+          {% if field.help_text %}<p class="card-desc">{{ field.help_text }}</p>{% endif %}
+          {% for error in field.errors %}<p class="doctor-error">{{ error }}</p>{% endfor %}
+          {% endfor %}
+        </fieldset>
+        {% endif %}
         <label for="{{ form.reason.id_for_label }}">{{ form.reason.label }}</label>{{ form.reason }}
         {% for error in form.reason.errors %}<p class="doctor-error">{{ error }}</p>{% endfor %}
         {% if has_result %}

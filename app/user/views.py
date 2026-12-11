@@ -6,6 +6,7 @@ from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 from django.utils.crypto import salted_hmac
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils import timezone
 
 from .forms import UserLoginForm, UserRegistrationForm
@@ -132,6 +133,10 @@ def login_view(request):
             _claim_anonymous_skin_profile(request, user)
             login(request, user)
             messages.success(request, _("You have successfully logged in."))
+            # S8-2: back to the booking that sent them here ("Log in" on the booking form); only this site's own paths.
+            target = request.POST.get("next") or request.GET.get("next") or ""
+            if target and url_has_allowed_host_and_scheme(target, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
+                return redirect(target)
             return redirect("dashboard")
         else:
             messages.error(request, _("Invalid username or password."))

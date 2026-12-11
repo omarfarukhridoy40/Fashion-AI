@@ -1166,6 +1166,13 @@ inside sentences. Missing or empty Bangla always falls back to English.
 | 1149 |  | Log out | লগ আউট | |
 | 1150 |  | Log out? | লগ আউট করবেন? | |
 | 1151 |  | On a shared phone, always log out when you're done. | অন্যের সাথে ভাগ করা ফোনে কাজ শেষে সবসময় লগ আউট করুন। | |
+| 1152 |  | We couldn't sign you in with this email and password. If it's your account, check the password, or log in first. | এই ইমেইল ও পাসওয়ার্ড দিয়ে আপনাকে সাইন ইন করানো গেল না। অ্যাকাউন্টটি আপনার হলে পাসওয়ার্ড দেখে নিন, অথবা আগে লগ ইন করুন। | |
+| 1153 |  | Your details | আপনার তথ্য | |
+| 1154 |  | We make your account now, so you can pay, see the booking and talk to the doctor. No email check needed. Already have an account? <a href="%(login_url)s?next=%(next)s">Log in</a>. | এখন আপনার অ্যাকাউন্ট তৈরি হবে, যাতে আপনি ফি দিতে, বুকিং দেখতে ও ডাক্তারের সাথে কথা বলতে পারেন। ইমেইল যাচাই লাগবে না। আগে থেকে অ্যাকাউন্ট আছে? <a href="%(login_url)s?next=%(next)s">লগ ইন করুন</a>। | |
+| 1155 |  | Your name | আপনার নাম | |
+| 1156 |  | Phone (for the doctor to reach you) | ফোন (ডাক্তার যেন আপনার সাথে যোগাযোগ করতে পারেন) | |
+| 1157 |  | Choose a password | একটি পাসওয়ার্ড দিন | |
+| 1158 |  | If you already have an account, use its email and password. | আগে থেকে অ্যাকাউন্ট থাকলে সেটির ইমেইল ও পাসওয়ার্ড দিন। | |
 
 ## Skin result text: engine sentences and database content (I18N-2)
 

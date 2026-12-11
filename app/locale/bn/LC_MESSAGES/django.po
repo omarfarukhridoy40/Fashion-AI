@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 09:11+0000\n"
+"POT-Creation-Date: 2026-12-11 12:44+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -387,6 +387,13 @@ msgstr "সময়টি সরানো হয়েছে।"
 
 msgid "That slot can't be removed."
 msgstr "এই সময়টি সরানো যাবে না।"
+
+msgid ""
+"We couldn't sign you in with this email and password. If it's your account, "
+"check the password, or log in first."
+msgstr ""
+"এই ইমেইল ও পাসওয়ার্ড দিয়ে আপনাকে সাইন ইন করানো গেল না। অ্যাকাউন্টটি আপনার "
+"হলে পাসওয়ার্ড দেখে নিন, অথবা আগে লগ ইন করুন।"
 
 msgid "Booked. Next: pay the fee so we can confirm it."
 msgstr "বুক হয়েছে। এবার ফি পরিশোধ করুন, যেন আমরা নিশ্চিত করতে পারি।"
@@ -3795,6 +3802,19 @@ msgstr "%(m)s মিনিট"
 msgid "fee ৳%(fee)s"
 msgstr "ফি ৳%(fee)s"
 
+msgid "Your details"
+msgstr "আপনার তথ্য"
+
+#, python-format
+msgid ""
+"We make your account now, so you can pay, see the booking and talk to the "
+"doctor. No email check needed. Already have an account? <a "
+"href=\"%(login_url)s?next=%(next)s\">Log in</a>."
+msgstr ""
+"এখন আপনার অ্যাকাউন্ট তৈরি হবে, যাতে আপনি ফি দিতে, বুকিং দেখতে ও ডাক্তারের "
+"সাথে কথা বলতে পারেন। ইমেইল যাচাই লাগবে না। আগে থেকে অ্যাকাউন্ট আছে? <a "
+"href=\"%(login_url)s?next=%(next)s\">লগ ইন করুন</a>।"
+
 #, python-format
 msgid ""
 "You have no saved skin result to share. You can <a "
@@ -5714,6 +5734,18 @@ msgstr "ইমেইল বা পাসওয়ার্ড সঠিক ন�
 
 msgid "This account is inactive."
 msgstr "এই অ্যাকাউন্টটি নিষ্ক্রিয়।"
+
+msgid "Your name"
+msgstr "আপনার নাম"
+
+msgid "Phone (for the doctor to reach you)"
+msgstr "ফোন (ডাক্তার যেন আপনার সাথে যোগাযোগ করতে পারেন)"
+
+msgid "Choose a password"
+msgstr "একটি পাসওয়ার্ড দিন"
+
+msgid "If you already have an account, use its email and password."
+msgstr "আগে থেকে অ্যাকাউন্ট থাকলে সেটির ইমেইল ও পাসওয়ার্ড দিন।"
 
 msgid "Account created successfully! Please log in."
 msgstr "অ্যাকাউন্ট তৈরি হয়েছে! এবার লগইন করুন।"

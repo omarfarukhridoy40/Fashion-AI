@@ -187,6 +187,37 @@ class DoctorFlowTest(E2ETestCase):
         expect(page.get_by_text("Dr. E2E Dermatologist").first).to_be_visible()
         self.check_page(page, "my-routine")
 
+    def test_anonymous_quiz_then_booking_makes_the_account(self):
+        # S8-2 (owner decision 2): no account for the quiz or the result; the account is made inside the booking form.
+        from django.contrib.auth import get_user_model
+
+        doctor = make_doctor(835, name="Dr. E2E Signup")
+        make_slot(doctor, hours=48, minutes=30)
+        make_slot(doctor, hours=72, minutes=30)               # one free time per run (the first one is taken by then)
+        for n, lang in enumerate(["en", "bn"]):
+            with self.subTest(lang=lang):
+                email = f"e2e-booking-{lang}@example.test"
+                page = self.page(PHONE, lang)                      # nobody signed in
+                answer_quiz(page, NORMAL)
+                to_result(page)
+                self.assertTrue(UserSkinProfile.objects.filter(linked_user__isnull=True).exists())
+                page.goto(f"/doctors/{doctor.pk}/")
+                page.locator('[data-testid="doctor-slots"] a.btn').first.click()
+                page.locator('[data-testid="booking-account"]').wait_for()
+                self.check_page(page, f"book-signup-{lang}")
+                page.fill('[name="account-name"]', "E2E Patient")
+                page.fill('[name="account-email"]', email)
+                page.fill('[name="account-phone_number"]', f"0171999000{n}")
+                page.fill('[name="account-password"]', "a-long-e2e-passphrase-42")
+                page.locator('label:has([name="share_result"])').click()
+                page.locator('label:has([name="consent"])').click()
+                page.locator('[data-testid="booking-form"] button[type="submit"]').click()
+                page.locator('[data-testid="payment-form"]').wait_for()
+                patient = get_user_model().objects.get(email=email)
+                booking = Booking.objects.get(patient=patient)
+                self.assertTrue(booking.share_result)
+                self.assertTrue(UserSkinProfile.objects.filter(linked_user=patient).exists())
+
 
 class GrowthFlowTest(E2ETestCase):
     def test_share_card(self):

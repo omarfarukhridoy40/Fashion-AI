@@ -65,3 +65,26 @@ class UserLoginForm(forms.Form):
 
     def get_user(self):
         return self.user if hasattr(self, "user") else None
+
+
+class BookingAccountForm(forms.Form):
+    """S8-2: the shortest sign-up, inside the booking form (name, email, phone, password). No email verification."""
+
+    name = forms.CharField(label=_("Your name"), max_length=100, widget=forms.TextInput(attrs={"autocomplete": "name"}))
+    email = forms.EmailField(label=_("Email"), max_length=100, widget=forms.EmailInput(attrs={"autocomplete": "email"}))
+    phone_number = forms.CharField(label=_("Phone (for the doctor to reach you)"), max_length=15,
+                                   widget=forms.TextInput(attrs={"autocomplete": "tel", "inputmode": "tel"}))
+    password = forms.CharField(label=_("Choose a password"), widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}),
+                               help_text=_("If you already have an account, use its email and password."))
+
+    def clean(self):
+        cleaned = super().clean()
+        password, email = cleaned.get("password"), cleaned.get("email")
+        # The project's password rules, always (checking them only for new emails would tell which emails exist).
+        if password and email:
+            first, _sep, last = (cleaned.get("name") or "").partition(" ")
+            try:
+                password_validation.validate_password(password, User(email=email, first_name=first, last_name=last))
+            except forms.ValidationError as error:
+                self.add_error("password", error)
+        return cleaned
