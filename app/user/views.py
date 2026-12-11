@@ -6,10 +6,11 @@ from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 from django.utils.crypto import salted_hmac
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils import timezone
 
 from .forms import UserLoginForm, UserRegistrationForm
-from doctor.db_access import doctor_for
+from doctor.db_access import doctor_for, has_completed_consultation
 from skin.models import UserSkinProfile
 from skin.throttles import client_ident, rate_count, rate_used
 from django.utils.translation import gettext as _
@@ -78,6 +79,43 @@ def _login_keys(request):
     return login_rate_keys(request.POST.get("email"), client_ident(request))
 
 
+def _save_new_account(form):
+    """S8-3: save the account; a phone number already in use is left off rather than refused (it would reveal it)."""
+    from django.db import IntegrityError, transaction
+
+    user = form.save(commit=False)
+    user.email = user.email.strip().lower()
+    if form.phone_taken:
+        user.phone_number = None
+    try:
+        with transaction.atomic():
+            user.save()
+    except IntegrityError:           # the same email or number a moment ago
+        return None
+    return user
+
+
+def _tell_owner_of_signup_attempt(email):
+    """S8-3: someone tried to sign up with an email that has an account; its owner hears it, the visitor learns nothing."""
+    import hashlib
+
+    from django.core.cache import cache
+    from django.core.mail import send_mail
+    from django.urls import reverse
+
+    # Sprint 8 security review M2: at most one notice per address a day, so nobody can flood an inbox through it.
+    if not cache.add("signup-notice:" + hashlib.sha256(email.strip().lower().encode()).hexdigest(), 1, 24 * 3600):
+        return
+    body = _("Someone tried to create a Fashion AI account with this email address. You already have an account, so "
+             "nothing was changed. If it was you, log in here: %(url)s\n\nIf it wasn't you, you can ignore this email.") % {
+        "url": settings.SITE_URL + reverse("login")}
+    try:
+        send_mail(_("Your Fashion AI account"), body, settings.DEFAULT_FROM_EMAIL, [email])
+    except Exception:                # noqa: BLE001 - a mail failure must never change the answer
+        import logging
+        logging.getLogger(__name__).warning("sign-up notice email failed")
+
+
 def register(request):
     # HD-4 review M2: only accounts actually made count, so typos on a shared mobile address (CGNAT) lock nobody out.
     register_key = f"web-register:{client_ident(request)}"
@@ -89,11 +127,14 @@ def register(request):
             # Capture the created user so we can claim any anonymous skin profile
             # left by this session before signup. form.save() on a ModelForm
             # returns the instance.
-            user = form.save()
             rate_count(register_key, REGISTRATIONS_PER_ADDRESS[1])
-
-            # Migrate a pre-signup anonymous analysis onto the new account.
-            _claim_anonymous_skin_profile(request, user)
+            user = None if form.email_taken else _save_new_account(form)
+            if user is None:
+                # S8-3: the same answer as a new account; the address's owner is told by email instead.
+                _tell_owner_of_signup_attempt(form.cleaned_data["email"])
+            else:
+                # Migrate a pre-signup anonymous analysis onto the new account.
+                _claim_anonymous_skin_profile(request, user)
 
             messages.success(
                 request, _("Account created successfully! Please log in.")
@@ -132,6 +173,10 @@ def login_view(request):
             _claim_anonymous_skin_profile(request, user)
             login(request, user)
             messages.success(request, _("You have successfully logged in."))
+            # S8-2: back to the booking that sent them here ("Log in" on the booking form); only this site's own paths.
+            target = request.POST.get("next") or request.GET.get("next") or ""
+            if target and url_has_allowed_host_and_scheme(target, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
+                return redirect(target)
             return redirect("dashboard")
         else:
             messages.error(request, _("Invalid username or password."))
@@ -212,6 +257,8 @@ def dashboard(request):
             "has_routine_started": has_routine_started,
             "routine_day":         routine_day,
             "consent_needed":      consent_needed,
+            # S8-11 C13: a red-flag badge after a completed consultation says so.
+            "seen_doctor":         bool(skin_profile and skin_profile["red_flag"] and has_completed_consultation(request.user, profile.updated_at)),
             "is_doctor":           doctor_for(request.user) is not None,
         },
     )

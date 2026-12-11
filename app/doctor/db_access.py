@@ -71,6 +71,19 @@ def doctor_booking(doctor, pk):
     return doctor_bookings(doctor).filter(pk=pk).first()
 
 
+def has_completed_consultation(user, since):
+    """
+    S8-11 C13: the patient had a consultation (a booking marked completed) after `since`, the time of the result
+    that raised the red flag (healthcare review H2: an older visit was about something else), and within 6 months.
+    """
+    from datetime import timedelta
+
+    from django.utils import timezone
+
+    earliest = max(since, timezone.now() - timedelta(days=183))
+    return Booking.objects.filter(patient=user, status=rules.COMPLETED, slot__starts_at__gte=earliest).exists()
+
+
 def active_booking_count(user):
     return Booking.objects.filter(patient=user, status__in=rules.ACTIVE).count()
 

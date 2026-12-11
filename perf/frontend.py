@@ -22,6 +22,7 @@ PAGES = [("start", "/"), ("quiz", "/skin/?mode=quiz"), ("result", "/skin/my-rout
          ("booking", f"/doctors/{SEED['doctors'][0]}/")]
 PHONE = {"viewport": {"width": 360, "height": 800}, "device_scale_factor": 2, "is_mobile": True, "has_touch": True}
 READY = "() => { const h = document.querySelector('#camHint'); return h && h.textContent && !/Loading/.test(h.textContent); }"
+START_READ_MS = int(os.environ.get("PERF_START_READ_MS", "10000"))   # S8-1: time spent on the start page
 FAKE = ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"]
 
 
@@ -99,6 +100,28 @@ def main():
             context.close()
             return result
 
+        # S8-1: a first visit that opens the skin start page, reads it for START_READ_MS, then taps "camera".
+        # "before" emulates Save-Data, which turns the pre-load off (the behaviour before S8-1); "after" lets
+        # preload.js warm the files while the start page is open. Service worker blocked in both (its downloads would skip the
+        # page's throttling), so the pre-load lands in the HTTP cache; on a real phone it lands in the service worker's cache.
+        def camera_after_start(context, preload):
+            if not preload:
+                context.add_init_script("Object.defineProperty(navigator, 'connection', {value: {saveData: true}});")
+            page = context.new_page()
+            sizes = throttled(context, page)
+            page.goto(BASE + "/skin/", wait_until="load")
+            page.wait_for_timeout(START_READ_MS)
+            sizes["bytes"], sizes["log"] = 0, []
+            started = time.monotonic()
+            page.click('[data-mode="camera"]')
+            page.wait_for_function(READY, timeout=120000)
+            result = {"ready_ms": round((time.monotonic() - started) * 1000), "kb_after_tap": round(sizes["bytes"] / 1024),
+                      "start_page_read_ms": START_READ_MS}
+            context.close()
+            return result
+
+        results["camera"]["start_page_before_s8_1"] = camera_after_start(context_for(browser, account, service_workers="block"), preload=False)
+        results["camera"]["start_page_after_s8_1"] = camera_after_start(context_for(browser, account, service_workers="block"), preload=True)
         results["camera"]["first"] = camera(context_for(browser, account, service_workers="block"), warm=False)
         results["camera"]["repeat"] = camera(context_for(browser, account), warm=True)
         browser.close()

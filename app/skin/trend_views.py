@@ -37,7 +37,8 @@ def trend_user(user):
     keys = (result.get("recommendation") or {}).get("ingredient_keys") or []
     return {
         "skin_type": result.get("skin_type", ""), "concerns": list(result.get("top_concerns") or []),
-        "pregnant": bool(result.get("pregnancy_filter")), "reactive": reaction in REACTIVE_REACTIONS,
+        # S8-11 review H1: the result's flag, so an unsure reaction answer counts as reactive here too.
+        "pregnant": bool(result.get("pregnancy_filter")), "reactive": bool(result.get("reactive_filter")) or reaction in REACTIVE_REACTIONS,
         "sensitive": _user_is_sensitivity_restricted(result), "red_flag": bool(result.get("red_flag")),
         "phased": result.get("phased_reason"), "routine_keys": list(keys),
         "persona": fashion.persona if fashion else None, "budget": fashion.budget if fashion else None, "season": current_season(),

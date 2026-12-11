@@ -133,9 +133,10 @@ class ContentTest(TestCase):
                         self.assertEqual(rows[0]["key"] == "rain_day", season == "monsoon")
 
     def test_apex_search_is_no_longer_linked(self):
-        # RS-4e open question 1: the template returned no results on 10 Dec 2026.
-        self.assertFalse(Shop.objects.get(key="apex").verified)
-        self.assertFalse(next(row for row in db_access.get_shops() if row["key"] == "apex")["verified"])
+        # RS-4e open question 1: the template returned no results on 10 Dec 2026. S8-10 (owner decision 12) re-checked it on
+        # 11 Dec 2026 and it works, so migration 0013 links it again: this now expects it verified (reason: that re-check).
+        self.assertTrue(Shop.objects.get(key="apex").verified)
+        self.assertTrue(next(row for row in db_access.get_shops() if row["key"] == "apex")["verified"])
 
 
 def _user(email="fa11@example.com", phone="01700001111"):
@@ -191,7 +192,8 @@ class ShoesWebTest(TestCase):
         urls = [link["url"] for outfit in response.context["outfits"] for shoe in outfit["shoes"] for link in shoe["links"]]
         self.assertTrue(urls)
         self.assertTrue(all(url.startswith("https://") for url in urls))
-        self.assertFalse(any("apex4u.com" in url for url in urls))
+        # S8-10: Apex is verified again (re-checked 11 Dec 2026), so its links may appear; they must be https like the rest.
+        self.assertTrue(all(url.startswith("https://apex4u.com/") for url in urls if "apex4u.com" in url))
 
     def test_bangla_page(self):
         response = self.client.get(reverse("fashion_shoes"), HTTP_ACCEPT_LANGUAGE="bn")
@@ -255,7 +257,7 @@ class ReviewFollowUpTest(TestCase):
         call_command("load_fashion_data", stdout=StringIO())
         call_command("load_fashion_data", stdout=StringIO())
         self.assertEqual(ShoeType.objects.count(), len(_content_fa11.SHOE_TYPES))
-        self.assertFalse(Shop.objects.get(key="apex").verified)
+        self.assertTrue(Shop.objects.get(key="apex").verified)      # S8-10: the later re-check wins over FA-11's correction
 
     def test_undertone_map_is_in_the_rules_module(self):
         self.assertEqual(shoes.UNDERTONE_SHOE_COLOURS["cool"][0], "black")

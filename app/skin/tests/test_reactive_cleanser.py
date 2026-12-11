@@ -69,12 +69,15 @@ class ReactiveSkinCleanserTest(SeededTestCase):
 
     def test_slight_keeps_salicylic_cleanser(self):
         rec, cleanser = self._cleanser(_run(reaction="slight"))
-        self.assertEqual(cleanser.get("ingredient"), "salicylic_acid")
+        # S8-11 C4 (owner decision 13, RS-2 #1): salicylic acid is night-only; the morning cleanser has no active.
+        self.assertIsNone(cleanser.get("ingredient"))
+        self.assertIn("salicylic_acid", rec["night_keys"])
         self.assertNotIn(REACTIVE_CLEANSER_NOTE, rec["notes"])
 
     def test_fine_keeps_salicylic_cleanser(self):
         rec, cleanser = self._cleanser(_run(reaction="fine"))
-        self.assertEqual(cleanser.get("ingredient"), "salicylic_acid")
+        self.assertIsNone(cleanser.get("ingredient"))      # S8-11 C4: night-only
+        self.assertIn("salicylic_acid", rec["night_keys"])
 
     def test_redness_and_pregnancy_has_no_salicylic_anywhere(self):
         rec, cleanser = self._cleanser(_run(reaction="redness", pregnancy="yes"))

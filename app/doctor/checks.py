@@ -30,6 +30,14 @@ def site_url_is_https(app_configs, **kwargs):
     return []
 
 
+@register(deploy=True)
+def admin_url_is_secret(app_configs, **kwargs):
+    """S8-3 (owner decision 2): the admin is on a secret path, not the well-known /admin/."""
+    if settings.ADMIN_URL == "admin/":
+        return [Warning("The admin is on the default /admin/ path.", hint="Set DJANGO_ADMIN_URL to a hard-to-guess path.", id="doctor.W005")]
+    return []
+
+
 def photos_enabled():
     """
     PROVISIONAL: photos need object storage outside development, because Render's

@@ -17,7 +17,13 @@ from django.conf import settings
 
 from skin import camera_assets
 
-EXEMPT_PREFIXES = ("/admin/", "/api/v1/docs/", "/api/v1/schema/")
+EXEMPT_PREFIXES = ("/api/v1/docs/", "/api/v1/schema/")       # plus the admin, wherever S8-3 put it (exempt_prefixes)
+
+
+def exempt_prefixes():
+    return ("/" + settings.ADMIN_URL,) + EXEMPT_PREFIXES
+
+
 PERMISSIONS_POLICY = "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
 
 
@@ -50,7 +56,7 @@ class ContentSecurityPolicyMiddleware:
 
     def __call__(self, request):
         response = self.get_response(request)
-        if self.mode == "off" or request.path.startswith(EXEMPT_PREFIXES):
+        if self.mode == "off" or request.path.startswith(exempt_prefixes()):
             return response
         # Pages only: JSON, redirects and files gain nothing from it.
         if not response.get("Content-Type", "").startswith("text/html"):

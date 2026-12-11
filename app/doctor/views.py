@@ -13,6 +13,9 @@ from django.views.decorators.http import require_POST
 from core.errors import too_many_requests
 
 from . import db_access, rules, services
+from user.booking_signup import account_for_booking
+from user.forms import BookingAccountForm
+
 from .forms import BookingForm, ConsultationForm, PaymentForm, RescheduleForm, RoutineChangeForm, SlotForm, VideoLinkForm
 
 
@@ -77,12 +80,27 @@ def _web_limit(request, name, default):
 
     from skin.throttles import rate_allowed
 
+    from skin.throttles import client_ident
+
     limit, window = getattr(settings, name, default)
-    return rate_allowed(f"{name}:{request.user.pk}", limit, window)
+    who = request.user.pk if request.user.is_authenticated else f"ip:{client_ident(request)}"
+    return rate_allowed(f"{name}:{who}", limit, window)
 
 
-@login_required
+def _anonymous_result(request):
+    """S8-2: a consented skin result saved in this browsing session (it joins the account made at booking)."""
+    from skin.models import UserSkinProfile
+
+    key = request.session.session_key
+    if not key:
+        return False
+    profile = UserSkinProfile.objects.filter(linked_user__isnull=True, session_key=key).first()
+    return profile is not None and profile.has_consent
+
+
 def book(request, pk, slot_id):
+    # S8-2 (owner decision 2): no account is needed until here. A visitor who isn't signed in gets the shortest
+    # sign-up inside this form; the account is made (or signed in), the anonymous result claimed, then the booking.
     doctor = db_access.listed_doctor(pk)
     if doctor is None:
         raise Http404
@@ -93,7 +111,17 @@ def book(request, pk, slot_id):
     if request.method == "POST" and not _web_limit(request, "WEB_BOOKING_LIMIT", (20, 86400)):
         return too_many_requests(request, retry_after=3600)          # HD-5: a friendly 429 page
     form = BookingForm(request.POST or None, request.FILES or None)
-    if request.method == "POST" and form.is_valid():
+    anonymous = not request.user.is_authenticated
+    account_form = BookingAccountForm(request.POST or None, prefix="account") if anonymous else None
+    if request.method == "POST" and form.is_valid() and (account_form is None or account_form.is_valid()):
+        if anonymous:
+            user, problem = account_for_booking(request, account_form.cleaned_data)
+            if problem == "limited":
+                return too_many_requests(request, retry_after=3600)
+            if problem:
+                account_form.add_error(None, _("We couldn't sign you in with this email and password. If it's your account, check "
+                                               "the password, or log in first."))
+    if request.method == "POST" and form.is_valid() and request.user.is_authenticated:
         data = form.cleaned_data
         booking, errors = services.create_booking(request.user, doctor, slot.pk, reason=data["reason"], share_result=data["share_result"],
                                                   consent=data["consent"], photos=request.FILES.getlist("photos"))
@@ -102,12 +130,16 @@ def book(request, pk, slot_id):
             return redirect("booking_detail", pk=booking.pk)
         for code in errors:
             form.add_error(None, services.booking_error_text(code))
+        if anonymous:
+            # S8-2 review L4: the account was made (or signed in) but the booking wasn't: say so, the form now shows without it.
+            messages.info(request, _("Your account is ready and you're signed in. The booking wasn't made yet: see below, then try again."))
     from .checks import photos_enabled
 
     if not photos_enabled():
         form.fields.pop("photos", None)
+    has_result = (db_access.consented_skin_profile(request.user) is not None) if request.user.is_authenticated else _anonymous_result(request)
     context = {"doctor": services.doctor_card(doctor), "slot": services.slot_card(slot), "form": form,
-               "has_result": db_access.consented_skin_profile(request.user) is not None}
+               "account_form": account_form if not request.user.is_authenticated else None, "has_result": has_result}
     return render(request, "doctor/book.html", context)
 
 
@@ -280,7 +312,7 @@ def doctor_booking_routine(request, pk):
         return redirect("doctor_booking", pk=pk)
     data = form.cleaned_data
     errors = services.change_routine(booking, data["part"], data["step_type"], data["action"], data["instruction"], data["note"],
-                                     data["pregnancy_confirmed"])
+                                     data["pregnancy_confirmed"], data["is_prescription"])
     if errors:
         messages.error(request, services.routine_error_text(errors[0]))
     else:

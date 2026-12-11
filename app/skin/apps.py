@@ -1,3 +1,5 @@
+import logging
+
 from django.apps import AppConfig
 
 # ARC-1: the models db_access caches. Any save or delete of one of them makes
@@ -62,6 +64,36 @@ def _content_changed(sender, using=None, **kwargs):
         transaction.on_commit(_bump_after_commit, using=connection.alias)
 
 
+def _keep_anonymised(sender, instance, **kwargs):
+    """
+    S8-7 (owner decision 7): however a skin profile is deleted (delete-my-data, the API, account deletion,
+    the 90-day purge), its structured answers and results stay without identity, if its consent said so.
+    """
+    from .anonymise import allowed_choices, anonymised_fields, keeps
+    from .models import AnonymisedSkinResult
+
+    if not keeps(instance.consent_version, instance.consent_given_at):
+        return
+    from django.db import transaction
+
+    from api.serializers import CONCERN_CHOICES, QUIZ_CHOICES      # the questionnaire's choice lists, listed once there
+
+    from .camera import SKIN_DEPTH_BANDS
+    from .db_access import get_goals_db
+    from .logic import CAMERA_BANDS
+
+    # Django review M2: erasure must never fail because of the copy. A failed copy is logged and the delete goes on
+    # (the savepoint keeps a database error from aborting the delete's transaction).
+    try:
+        with transaction.atomic():
+            allowed = allowed_choices(QUIZ_CHOICES, CONCERN_CHOICES, get_goals_db().keys(), CAMERA_BANDS, SKIN_DEPTH_BANDS)
+            AnonymisedSkinResult.objects.create(**anonymised_fields(instance, allowed))
+    except Exception as error:
+        # Security review L3: the error type only; a database message can quote the row's answers.
+        logging.getLogger("skin.anonymise").error("anonymised copy failed (%s); the profile is deleted without one",
+                                                  type(error).__name__)
+
+
 class SkinConfig(AppConfig):
     default_auto_field = 'django.db.models.BigAutoField'
     name = 'skin'
@@ -77,3 +109,6 @@ class SkinConfig(AppConfig):
             model = self.get_model(name)
             post_save.connect(_content_changed, sender=model, dispatch_uid=f"arc1-save-{name}")
             post_delete.connect(_content_changed, sender=model, dispatch_uid=f"arc1-delete-{name}")
+        from django.db.models.signals import pre_delete
+
+        pre_delete.connect(_keep_anonymised, sender=self.get_model("UserSkinProfile"), dispatch_uid="s8-7-anonymise")

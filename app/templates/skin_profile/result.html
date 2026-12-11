@@ -280,12 +280,20 @@
   </div>
   {% endif %}
 
-  {% if recommendation.doctor_paused %}
-  <!-- Clinical review 1/4: doctor changes held back because the patient's answers changed or the change is old -->
+  {% if recommendation.doctor_checkup %}
+  <!-- S8-8 (owner decision 9): the doctor's changes ran out after 6 months; the app's routine is back -->
+  <div class="card" data-testid="doctor-checkup">
+    <div class="card-label">{% translate "Time for a check-up" %}</div>
+    <p class="conflict-text">{% translate "Your doctor's changes to your routine were for 6 months, so we show the app's routine again. Book a check-up to see whether they still suit your skin." %}</p>
+    {% with first=recommendation.doctor_checkup.0 %}<a class="btn btn-primary" href="{% if first.doctor_id %}{% url 'doctor_detail' first.doctor_id %}{% else %}{% url 'doctor_list' %}{% endif %}">{% blocktranslate with name=first.doctor_name %}Book a check-up with {{ name }}{% endblocktranslate %}</a>{% endwith %}
+  </div>
+  {% endif %}
+  {% if recommendation.doctor_paused_safety %}
+  <!-- Clinical review 1/4: doctor changes held back because the patient's answers changed -->
   <div class="card" data-testid="doctor-paused">
     <div class="card-label">{% translate "Paused: check with your doctor" %}</div>
-    <p class="conflict-text">{% translate "Your answers have changed since your doctor changed your routine (or the change is more than 6 months old), so we show the app's step for now. Please check with your doctor before going back to their advice." %}</p>
-    <ul class="conflict-text">{% for r in recommendation.doctor_paused %}<li>{{ r.part|capfirst }}: {{ r.type }} ({{ r.changed_by }})</li>{% endfor %}</ul>
+    <p class="conflict-text">{% translate "Your answers have changed since your doctor changed your routine, so we show the app's step for now. Please check with your doctor before going back to their advice." %}</p>
+    <ul class="conflict-text">{% for r in recommendation.doctor_paused_safety %}<li>{{ r.part|capfirst }}: {{ r.type }} ({{ r.changed_by }})</li>{% endfor %}</ul>
   </div>
   {% endif %}
   {% if recommendation.doctor_changed %}
@@ -395,7 +403,7 @@
     <div class="timeline-weeks">{{ timeline.weeks }} {% translate "weeks" %} <span>{% translate "for first results" %}</span></div>
     <div class="timeline-msg">{{ timeline.popup }}</div>
     {% if timeline.purge_warning %}
-    <div class="purge-warn">{# I18N-1 healthcare review (PROVISIONAL, clinician to confirm): "Do not stop" now has a safety exception. #}{% translate "⚠ Purge warning: Your skin may look slightly worse in weeks 1–2. This is the active accelerating cell turnover and clearing congestion. It is normal. Don't stop because of a few extra small pimples, but stop and see a doctor if your skin burns, swells, gets a rash, or is still getting worse after 4 weeks." %}</div>
+    <div class="purge-warn">{# S8-11 C6 (owner decision 13): new spots in new places, burning, redness, swelling or a rash mean stop the new product. #}{% translate "⚠ If you use an exfoliating acid, a few extra small spots in weeks 1 to 2 can happen. If spots appear in new places, or your skin burns, stays red, swells or gets a rash, stop the new product and let your skin settle. See a doctor if your skin is still getting worse after 4 weeks." %}</div>
     {% endif %}
   </div>
   {% endif %}

@@ -2,7 +2,7 @@
 
 This guide covers the jobs you do each week to run Fashion AI. Each job takes a few minutes.
 
-**Where:** go to `/admin/` on the site and sign in with your owner account. The first box on the page is **Your weekly jobs**. It shows how many things are waiting for you. Click a line to go straight to them.
+**Where:** the admin is on a **secret address** (Sprint 8, S8-3), not `/admin/`. It is the value of `DJANGO_ADMIN_URL` in Render (Dashboard → the web service → Environment). For example, if it is `office-7f3k2q`, go to `https://fashionai.bond/office-7f3k2q/` and sign in with your owner account. Bookmark it, and don't share or post it. `/admin/` itself shows "page not found". If you forget it, read it again in Render; changing it there (and redeploying) moves the admin. The first box on the page is **Your weekly jobs**. It shows how many things are waiting for you. Click a line to go straight to them.
 
 **A good habit:** do the jobs in this order, once a week. Check payments more often, every day if people are booking.
 
@@ -86,6 +86,8 @@ The counts contain no names, answers or texts. Nobody can be identified from the
 ---
 
 ## Good to know
+
+- **The camera model's fingerprint (once, after the first deploy):** in Render, open the web service → **Events** → the latest deploy's log, and search for `face model sha256`. Copy the long code after it into **Environment** as `MEDIAPIPE_MODEL_SHA256`, then save (Render redeploys). This makes sure the camera always uses exactly the file we tested.
 
 - **Showing the app to someone:** see `docs/DEMO_SCRIPT.md`. The demo data is only for the staging site.
 - **Too many wrong sign-ins:** after 5 wrong passwords for one email, the site locks that email for 15 minutes, on the site and in admin. Anyone typing your email can trigger this, so a lock doesn't always mean you made a mistake. Wait 15 minutes, then try again. After 30 wrong passwords in an hour from one internet connection, that connection waits an hour. If you are locked out again and again, tell the developer.

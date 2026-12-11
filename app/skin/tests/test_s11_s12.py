@@ -21,7 +21,7 @@ from rest_framework.authtoken.models import Token
 
 from skin.models import UserSkinProfile
 from skin.throttles import AnonymousSaveThrottle
-from skin.views import ANON_NOT_SAVED_NOTE, CONSENT_VERSION, stamp_consent
+from skin.views import ANON_NOT_SAVED_NOTE, DASHBOARD_CONSENT_VERSION, stamp_consent
 
 from .helpers import SeededTestCase, qd, with_consent
 
@@ -62,7 +62,8 @@ class LegacyProfileConsentTest(SeededTestCase):
         self.assertRedirects(response, reverse("my_routine"), fetch_redirect_response=False)
         self.profile.refresh_from_db()
         self.assertTrue(self.profile.has_consent)
-        self.assertEqual(self.profile.consent_version, CONSENT_VERSION)
+        # S8-7 healthcare review L8: the dashboard box has its own wording, so its own version.
+        self.assertEqual(self.profile.consent_version, DASHBOARD_CONSENT_VERSION)
         self.assertEqual(self.client.get(reverse("my_routine")).status_code, 200)
 
     def test_without_the_box_nothing_changes(self):
@@ -199,4 +200,6 @@ class AnonymousLimitBehindProxyTest(SeededTestCase):
 
 class PrivacyTextTest(SeededTestCase):
     def test_says_anonymous_results_are_kept_for_90_days(self):
-        self.assertContains(self.client.get(reverse("skin_form")), "kept for 90 days")
+        # S8-7 (owner decision 8) rewrote the consent: logged-out answers now lose their link after 90 days
+        # (anonymised, not deleted). The 90-day promise stays; only its wording changed.
+        self.assertContains(self.client.get(reverse("skin_form")), "lose any link to me after 90 days")

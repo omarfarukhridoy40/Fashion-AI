@@ -21,9 +21,9 @@ from . import rules
 
 
 def _https_video_link(value):
-    """DR-4 review M5: the doctor's default call link must be https (same check as a pasted link)."""
+    """DR-4 review M5 / S8-5: the doctor's default call link gets the same check as a pasted one (Google Meet only)."""
     if value and not rules.video_link_ok(value):
-        raise ValidationError("Use an https link with a host, for example https://meet.google.com/abc-defg-hij.")
+        raise ValidationError("Only a Google Meet link is accepted, like https://meet.google.com/abc-defg-hij.")
 
 
 class Doctor(models.Model):
@@ -31,7 +31,7 @@ class Doctor(models.Model):
     display_name = models.CharField(max_length=100, help_text="As patients see it, e.g. 'Dr. Ayesha Rahman'.")
     display_name_bn = models.CharField(max_length=100, blank=True)
     default_video_link = models.URLField(max_length=300, blank=True, validators=[_https_video_link],
-                                         help_text="DR-4: optional https link (e.g. a Google Meet room). Empty: a Jitsi Meet room per booking.")
+                                         help_text="S8-5: optional Google Meet link used for every booking. Empty: the doctor pastes one per booking.")
     bmdc_number = models.CharField("BMDC registration number", max_length=12, unique=True,
                                    validators=[RegexValidator(rules.BMDC_PATTERN, "Digits only, optionally starting with 'A-'.")])
     verified = models.BooleanField(default=False, help_text="Tick only after checking the BMDC number on bmdc.org.bd by hand. "
@@ -202,6 +202,8 @@ class RoutineChange(models.Model):
     instruction = models.CharField(max_length=300, blank=True)
     note = models.CharField(max_length=300, blank=True)
     pregnancy_confirmed = models.BooleanField(default=False)
+    # S8-6 (owner decision 6): a prescription by a BMDC-verified doctor (their responsibility). This row is its log.
+    is_prescription = models.BooleanField(default=False)
     # Clinical review 1/4: the patient's safety flags when the doctor made the change; a new flag later pauses it.
     safety_context = models.JSONField(default=dict, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -224,9 +226,10 @@ class UsedTxid(models.Model):
     txid_hash = models.CharField(max_length=64, unique=True)
     fee_bdt = models.PositiveIntegerField()
     status = models.CharField(max_length=20)
-    submitted_at = models.DateTimeField(null=True, blank=True)
-    confirmed_at = models.DateTimeField(null=True, blank=True)
-    recorded_at = models.DateTimeField(auto_now_add=True)
+    # S8-7 (owner decision 7): an anonymised payment record keeps the amount, the dates (no times) and the TxID hash.
+    submitted_at = models.DateField(null=True, blank=True)
+    confirmed_at = models.DateField(null=True, blank=True)
+    recorded_at = models.DateField(auto_now_add=True)
 
     def __str__(self):
         return f"Used TxID ({self.status}, BDT {self.fee_bdt})"

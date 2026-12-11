@@ -11,6 +11,7 @@
 import re
 import unicodedata
 
+from .red_flag_words import MOLE_OR_SORE_WORDS, mole_or_sore_signs
 from .db_access import (
     get_ingredient_db,
     get_concern_timelines,
@@ -344,6 +345,8 @@ def validate_minimum_data(data):
     filled.pop("after_hours_source", None)
     filled.pop("unsure_fields", None)
     filled["unsure_fields"] = unsure
+    # S8-11 C5: internal, like after_hours_source; a posted value is never trusted.
+    filled["reaction_unknown"] = "reaction" in missing_recommended
     for field in ("pores", "flaky", "reaction", "experience", "sun_exposure"):
         if filled.get(field) == UNSURE:
             filled[field] = ""
@@ -557,7 +560,7 @@ def detect_skin_states(data, oil_score, dry_score):
     if reaction == "burning" and experience in ["intermediate", "advanced"]:
         states.append({
             "state":    "Sensitized",
-            "reason":   "Strong reactions combined with an existing product routine suggests acquired sensitivity — likely from over-exfoliation or product overload. This is reversible.",
+            "reason":   "Strong reactions combined with an existing product routine suggests acquired sensitivity — likely from over-exfoliation or product overload. This usually improves with a consistent, gentle routine.",
             "priority": 1,
         })
 
@@ -1021,6 +1024,8 @@ RED_FLAG_FAMILIES = {
                        "স্টেরয়েড মলম", "অ্যাকুটেন", "আইসোট্রেটিনোইন", "ট্রেটিনোইন", "প্রেসক্রিপশন", "steroid krim"),
     "skin_condition": ("eczema", "psoriasis", "rosacea", "একজিমা", "এগজিমা", "একজেমা", "সোরিয়াসিস", "সোরিওসিস", "রোসেশিয়া", "রোজেশিয়া"),
     "fungal":         ("fungal", "ringworm", "antifungal", "ছত্রাক", "দাদ", "দাউদ", "ফাঙ্গাস", "ফাঙ্গাল", "ছুলি", "chuli"),
+    # S8-9 (owner decision 11): possible skin cancer signs (NICE NG12). The words are the content's (migration 0021).
+    "mole_or_sore":   MOLE_OR_SORE_WORDS,
 }
 # Words that get the emergency line about swelling (lips, throat, breathing).
 SWOLLEN_FACE_KEYWORDS = ("swollen face", "মুখ ফুলে", "মুখ ফোলা", "ঠোঁট ফুলে", "শ্বাসকষ্ট")
@@ -1034,9 +1039,15 @@ RED_FLAG_INTRO = (
 RED_FLAG_ADVICE = {
     "severe_acne":    "Deep, painful or cystic spots can scar; a dermatologist can prescribe treatment that creams can't replace.",
     "infection":      "Please see a doctor promptly, and don't apply products on open, bleeding or oozing skin.",
-    "prescription":   "Keep following your doctor's prescription, and don't stop or start anything without talking to them.",
+    # S8-11 C10 (owner decision 13): a self-bought steroid cream is not stopped suddenly (rebound, steroid withdrawal).
+    "prescription":   "If a doctor prescribed it, keep following their instructions. If you bought a steroid cream yourself, don't stop "
+                      "or change it suddenly; a doctor can tell you how to come off it safely.",
     "skin_condition": "Conditions like eczema, psoriasis and rosacea need a diagnosis and a plan from a dermatologist.",
     "fungal":         "Don't use steroid or mixed steroid-antifungal creams: they can make fungal infections worse.",
+    "mole_or_sore":   "A mole that is new, itching, bleeding or changing in size, shape or colour, or has uneven edges, or a sore that "
+                      "hasn't healed in 3 to 4 weeks, should be checked by a doctor soon (sooner if it bleeds or grows fast). Most are "
+                      "harmless, but only a doctor can tell. Don't put creams, acids or home remedies on it, and don't try to cut, burn, "
+                      "tie off or remove it at home.",
     "other":          "A dermatologist can tell you what it is and how to treat it.",
 }
 
@@ -1511,7 +1522,7 @@ def get_recommendation(data, skin_type, skin_states, top_concerns, use_phased, d
             has_dehydration = True
 
     if use_phased:
-        return _build_phased_routine(top_concerns, has_sensitivity, has_dehydration, phased_reason)
+        return _build_phased_routine(top_concerns, has_sensitivity, has_dehydration, phased_reason, skin_type)
 
     return _build_standard_routine(
         data, skin_type, skin_states, top_concerns,
@@ -1528,18 +1539,35 @@ PHASED_REASON_NOTES = {
 }
 # Used if a caller passes no reason: true for every phased plan.
 PHASED_NEUTRAL_NOTE = "Your plan starts gently and adds stronger ingredients one phase at a time."
+# S8-11 C1: the moisturizer for oily and combination skin in every phase.
+PHASED_LIGHT_MOISTURIZER = "Light ceramide gel moisturizer"
+# S8-11 C3 (owner decision 13).
+PHASED_ACNE_NOTE = "If your spots are painful, inflamed or leaving dark marks, don't wait for Phase 3: book a dermatologist."
 PHASED_HERO_NOTES = {
     "barrier_state": "Niacinamide and Azelaic Acid come in later phases, once your skin has calmed down.",
     "concern_conflict": "Niacinamide and Azelaic Acid are your hero ingredients — they treat multiple concerns at the intersection.",
 }
 
 
-def _build_phased_routine(top_concerns, has_sensitivity, has_dehydration, phased_reason=None):
+def _build_phased_routine(top_concerns, has_sensitivity, has_dehydration, phased_reason=None, skin_type=None):
     """
     Build a 3-phase treatment routine: barrier repair first, then actives. Used
     for a Sensitized or Compromised Barrier state or a conflicting concern pair
     (`phased_reason`, E-6); the first note says which.
     """
+
+    # S8-11 C1 (owner decision 13; RS-2 §3.4 lighter textures in humid months): oily and
+    # combination skin gets a non-foaming gel cleanser and a light ceramide gel; dry
+    # (and any other) skin keeps the milk cleanser and the richer ceramide cream.
+    light_textures = skin_type in ("Oily", "Combination")
+    if light_textures:
+        cleanser_first, cleanser_same = "Gentle fragrance-free gel cleanser (non-foaming)", "Same gentle gel cleanser"
+        moisturizer_phase1, moisturizer_phase1_night = PHASED_LIGHT_MOISTURIZER, PHASED_LIGHT_MOISTURIZER
+        moisturizer_light, moisturizer_plain = PHASED_LIGHT_MOISTURIZER, PHASED_LIGHT_MOISTURIZER
+    else:
+        cleanser_first, cleanser_same = "Fragrance-free gentle milk cleanser", "Same gentle milk cleanser"
+        moisturizer_phase1, moisturizer_phase1_night = "Ceramide-rich moisturizer", "Ceramide moisturizer — richer at night"
+        moisturizer_light, moisturizer_plain = "Light ceramide moisturizer", "Ceramide moisturizer"
 
     if has_dehydration:
         phase1_serum = "Hyaluronic Acid serum — apply to damp skin, dehydration is your first priority"
@@ -1574,9 +1602,9 @@ def _build_phased_routine(top_concerns, has_sensitivity, has_dehydration, phased
     # Every step names its ingredient key (None = no keyed ingredient), so the
     # engine can expose per-phase ingredient_keys for product matching (E-4).
     phase1_morning = [
-        {"step": 1, "type": "Cleanser",    "instruction": "Fragrance-free gentle milk cleanser",   "why": "No actives, no SLS, no fragrance", "ingredient": None},
+        {"step": 1, "type": "Cleanser",    "instruction": cleanser_first,                          "why": "No actives, no SLS, no fragrance", "ingredient": None},
         {"step": 2, "type": "Serum",       "instruction": phase1_serum,                            "why": "Core barrier or hydration repair", "ingredient": phase1_serum_key},
-        {"step": 3, "type": "Moisturizer", "instruction": "Ceramide-rich moisturizer",             "why": "Rebuild lipid barrier",            "ingredient": "ceramides"},
+        {"step": 3, "type": "Moisturizer", "instruction": moisturizer_phase1,                      "why": "Rebuild lipid barrier",            "ingredient": "ceramides"},
         {"step": 4, "type": "SPF",         "instruction": "SPF 30-50 — every morning",            "why": "Prevents further damage",          "ingredient": "spf"},
     ]
     phase1_morning = build_morning_steps_with_caffeine(phase1_morning)
@@ -1591,7 +1619,7 @@ def _build_phased_routine(top_concerns, has_sensitivity, has_dehydration, phased
     phase2_morning = [
         {"step": 1, "type": "Cleanser",    "instruction": "Gentle fragrance-free cleanser",        "why": "Still fragrance-free", "ingredient": None},
         {"step": 2, "type": "Serum",       "instruction": "Niacinamide 5%",                        "why": "Multi-target: oil control, acne, pigmentation, barrier, and dullness", "ingredient": "niacinamide"},
-        {"step": 3, "type": "Moisturizer", "instruction": "Light ceramide moisturizer",            "why": "Lock in active", "ingredient": "ceramides"},
+        {"step": 3, "type": "Moisturizer", "instruction": moisturizer_light,                       "why": "Lock in active", "ingredient": "ceramides"},
         {"step": 4, "type": "SPF",         "instruction": "SPF 30-50",                             "why": "Mandatory", "ingredient": "spf"},
     ]
     phase2_morning = build_morning_steps_with_caffeine(phase2_morning)
@@ -1599,7 +1627,7 @@ def _build_phased_routine(top_concerns, has_sensitivity, has_dehydration, phased
     phase3_morning = [
         {"step": 1, "type": "Cleanser",    "instruction": "Gentle cleanser",      "why": "", "ingredient": None},
         {"step": 2, "type": "Serum",       "instruction": "Niacinamide 5%",       "why": "Maintain previous gains", "ingredient": "niacinamide"},
-        {"step": 3, "type": "Moisturizer", "instruction": "Light moisturizer",    "why": "", "ingredient": None},
+        {"step": 3, "type": "Moisturizer", "instruction": moisturizer_plain,      "why": "", "ingredient": "ceramides"},
         {"step": 4, "type": "SPF",         "instruction": "SPF 30-50",            "why": "", "ingredient": "spf"},
     ]
     phase3_morning = build_morning_steps_with_caffeine(phase3_morning)
@@ -1609,7 +1637,7 @@ def _build_phased_routine(top_concerns, has_sensitivity, has_dehydration, phased
     if "excess_oil" in top_concerns or "oiliness" in top_concerns:
         deferred_notes.append(
             "You selected excess oil — Niacinamide in Phase 2 directly regulates sebum production "
-            "while being gentle enough for your reactive skin. "
+            "and is a gentle option. "
             "Sebum improvement is expected from week 6 to 8."
         )
 
@@ -1622,8 +1650,12 @@ def _build_phased_routine(top_concerns, has_sensitivity, has_dehydration, phased
         deferred_notes.append(
             "Comedones and oiliness: Niacinamide in Phase 2 directly regulates sebum production "
             "and reduces pore congestion. "
-            "Treating comedones without stabilizing oil production first causes them to refill immediately."
+            "Steadying oil production first helps stop pores from clogging again."
         )
+
+    # S8-11 C3 (owner decision 13): painful, inflamed or marking acne should not wait for Phase 3.
+    if "acne" in top_concerns or "barrier_damage_acne" in top_concerns:
+        deferred_notes.append(PHASED_ACNE_NOTE)
 
     known_concerns = [
         "acne", "pigmentation", "dullness", "dryness", "sensitivity",
@@ -1646,10 +1678,10 @@ def _build_phased_routine(top_concerns, has_sensitivity, has_dehydration, phased
             "focus":           "Stabilize your skin barrier before introducing any actives. No exceptions.",
             "morning":         phase1_morning,
             "night": [
-                {"step": 1, "type": "Cleanser",    "instruction": "Same gentle milk cleanser",          "why": "Consistency", "ingredient": None},
+                {"step": 1, "type": "Cleanser",    "instruction": cleanser_same,                        "why": "Consistency", "ingredient": None},
                 {"step": 2, "type": "Serum",       "instruction": "Centella Asiatica serum",            "why": "Anti-inflammatory barrier repair", "ingredient": "centella"},
                 {"step": 3, "type": "Serum",       "instruction": "Panthenol (B5) serum",              "why": "Deep hydration overnight", "ingredient": "panthenol"},
-                {"step": 4, "type": "Moisturizer", "instruction": "Ceramide moisturizer — richer at night", "why": "Night repair mode", "ingredient": "ceramides"},
+                {"step": 4, "type": "Moisturizer", "instruction": moisturizer_phase1_night,           "why": "Night repair mode", "ingredient": "ceramides"},
             ],
             "hero_step_types":  ("Serum", "Moisturizer"),
             "hero_why":         "Phase 1 barrier repair stack — no actives, all barrier-safe. These rebuild your skin's foundation before anything else is introduced.",
@@ -1663,7 +1695,7 @@ def _build_phased_routine(top_concerns, has_sensitivity, has_dehydration, phased
             "night": [
                 {"step": 1, "type": "Cleanser",    "instruction": "Gentle cleanser",          "why": "", "ingredient": None},
                 {"step": 2, "type": "Serum",       "instruction": "Niacinamide 5%",           "why": "Evening application — sebum regulation, pore clearing, and barrier support", "ingredient": "niacinamide"},
-                {"step": 3, "type": "Moisturizer", "instruction": "Ceramide moisturizer",    "why": "", "ingredient": "ceramides"},
+                {"step": 3, "type": "Moisturizer", "instruction": moisturizer_plain,         "why": "", "ingredient": "ceramides"},
             ],
             "hero_step_types":  ("Serum",),
             "hero_why":         "The bridge ingredient — simultaneously treats acne, pigmentation, and barrier without conflicting with either concern. Introduced only after Phase 1 is complete.",
@@ -1676,11 +1708,11 @@ def _build_phased_routine(top_concerns, has_sensitivity, has_dehydration, phased
             "morning":         phase3_morning,
             "night": [
                 {"step": 1, "type": "Cleanser",    "instruction": "Gentle cleanser",          "why": "", "ingredient": None},
-                {"step": 2, "type": "Serum",       "instruction": "Azelaic Acid 10%",         "why": "Treats acne and pigmentation, safe for dry and sensitive skin", "ingredient": "azelaic_acid"},
-                {"step": 3, "type": "Moisturizer", "instruction": "Ceramide moisturizer",    "why": "", "ingredient": "ceramides"},
+                {"step": 2, "type": "Serum",       "instruction": "Azelaic Acid 10%",         "why": "Treats acne and pigmentation; it may sting a little at first", "ingredient": "azelaic_acid"},
+                {"step": 3, "type": "Moisturizer", "instruction": moisturizer_plain,         "why": "", "ingredient": "ceramides"},
             ],
             "hero_step_types":  ("Serum",),
-            "hero_why":         "Azelaic Acid is the only ingredient that treats acne AND fades marks while being gentle enough for sensitive and dry skin. Added only when barrier is fully stable.",
+            "hero_why":         "Azelaic Acid treats acne and fades marks; it may sting a little at first. Added only when barrier is fully stable.",
         },
     ]
 
@@ -1728,6 +1760,14 @@ REACTIVE_CLEANSER_NOTE = (
 # reactive user to an exfoliating acid either.
 REACTIVE_ACID_PATTERN = re.compile(
     r"\b(salicylic|bha|aha|glycolic|lactic|mandelic|exfoliating acids?)\b", re.IGNORECASE)
+# S8-11 C5 (owner decision 13): a "Not sure" or missing reaction answer counts as
+# reactive for the acid and active gates only (scoring keeps the "slight" default).
+UNSURE_REACTION_NOTE = (
+    "You weren't sure how your skin reacts to new products, so this routine leaves out exfoliating acids and "
+    "strong actives for now. Patch-test anything new; once you know how your skin copes, you can redo the analysis."
+)
+# S8-11 C2(b) (owner decision 13).
+ACNE_DERMATOLOGIST_NOTE = "If your spots aren't better after 8 to 12 weeks, or keep leaving dark marks, see a dermatologist."
 REACTIVE_NEXT_GOAL = (
     "Keep your routine gentle and consistent. Because your skin reacts easily, skip exfoliating acids; "
     "if you want stronger treatment later, ask a dermatologist what suits your skin."
@@ -1749,9 +1789,12 @@ def _build_standard_routine(data, skin_type, skin_states, top_concerns, is_begin
     # pregnancy routing and product matching could not see it.
     cleanser_key = None
     reactive_cleanser_swap = False
+    # S8-11 C5: an unsure or missing reaction answer is treated as reactive here.
+    reaction_unknown = bool(data.get("reaction_unknown"))
+    reactive_for_safety = data.get("reaction") in REACTIVE_REACTIONS or reaction_unknown
     if skin_is_sensitive:
         cleanser = "Fragrance-free gentle milk cleanser — no actives, no foaming agents"
-    elif skin_type == "Oily" and not has_dehydration and data.get("reaction") in REACTIVE_REACTIONS:
+    elif skin_type == "Oily" and not has_dehydration and reactive_for_safety:
         # E-16 (Sprint 3 decision 3): exfoliating acids irritate reactive skin.
         cleanser = REACTIVE_CLEANSER
         reactive_cleanser_swap = True
@@ -1776,14 +1819,13 @@ def _build_standard_routine(data, skin_type, skin_states, top_concerns, is_begin
         moisturizer_night = "Slightly richer water-gel moisturizer with Ceramides"
         moisturizer_morning_key, moisturizer_night_key = "glycerin", "ceramides"
     elif skin_type == "Oily":
-        moisturizer_morning = "Oil-free gel moisturizer — never skip, dehydrated skin produces more oil"
+        moisturizer_morning = "Oil-free gel moisturizer — don't skip it; oily skin still needs water"
         moisturizer_night = "Lightweight water-gel moisturizer"
     else:
         moisturizer_morning = "Light moisturizer"
         moisturizer_night = "Slightly richer moisturizer at night"
 
-    reaction = data.get("reaction", "")
-    reaction_safe = reaction not in ["burning", "redness"]
+    reaction_safe = not reactive_for_safety
     none_selected = "none" in _get_list(data, "concerns")
     selected_raw = [c for c in _get_list(data, "concerns") if c != "none"]
 
@@ -1793,7 +1835,9 @@ def _build_standard_routine(data, skin_type, skin_states, top_concerns, is_begin
     if cleanser_key:
         used_keys.append(cleanser_key)
     routine_notes = []
-    if reactive_cleanser_swap:
+    if reaction_unknown:
+        routine_notes.append(UNSURE_REACTION_NOTE)
+    elif reactive_cleanser_swap:
         routine_notes.append(REACTIVE_CLEANSER_NOTE)
 
     # --- Dehydration — always the first serum if present ---
@@ -1826,7 +1870,8 @@ def _build_standard_routine(data, skin_type, skin_states, top_concerns, is_begin
         if "acne" in top_concerns:
             _add_serum(night_serums, "Niacinamide 5% serum — oil control, anti-inflammatory, and brightening", "niacinamide")
             used_keys.append("niacinamide")
-            if not is_beginner and reaction_safe and not none_selected:
+            # S8-11 C2(a): no BHA toner on dehydrated skin (the seed marks it dehydrated_safe=False).
+            if not is_beginner and reaction_safe and not none_selected and not has_dehydration:
                 # SA-3: users whose marks linger start at the low strength (PIH risk).
                 low = data.get("experience") == "intermediate" or data.get("mark_tendency") == "lingers"
                 strength = "0.5-1%" if low else "1-2%"
@@ -1843,9 +1888,10 @@ def _build_standard_routine(data, skin_type, skin_states, top_concerns, is_begin
 
         # Comedones
         if "comedones" in top_concerns and "niacinamide" not in used_keys:
-            _add_serum(night_serums, "Niacinamide 5% serum — pore regulation and sebum control (essential for comedones)", "niacinamide")
+            _add_serum(night_serums, "Niacinamide 5% serum — pore regulation and sebum control (helps with comedones)", "niacinamide")
             used_keys.append("niacinamide")
-            if not is_beginner and reaction_safe and not none_selected:
+            # S8-11 C2(a): no BHA toner on dehydrated skin (the seed marks it dehydrated_safe=False).
+            if not is_beginner and reaction_safe and not none_selected and not has_dehydration:
                 # SA-3: users whose marks linger start at the low strength (PIH risk).
                 low = data.get("experience") == "intermediate" or data.get("mark_tendency") == "lingers"
                 strength = "0.5-1%" if low else "1-2%"
@@ -1877,7 +1923,10 @@ def _build_standard_routine(data, skin_type, skin_states, top_concerns, is_begin
         # Pigmentation
         if "pigmentation" in top_concerns:
             if not is_beginner:
-                _add_serum(morning_serums, "Tranexamic Acid 3-5% — melanin inhibition (highly effective for Bangladesh skin tones)", "tranexamic_acid")
+                # S8-11 C9 (owner decision 13): with vitamin C in the morning, tranexamic acid
+                # moves to the night (the seed allows AM/PM), so the morning has fewer actives.
+                tranexamic_slot = night_serums if _has_serum(morning_serums, "vitamin_c") else morning_serums
+                _add_serum(tranexamic_slot, "Tranexamic Acid 3-5% — can help fade stubborn pigmentation", "tranexamic_acid")
                 used_keys.append("tranexamic_acid")
             else:
                 _add_serum(night_serums, "Alpha Arbutin 2% — gentle dark spot reduction for beginners", "alpha_arbutin")
@@ -1907,17 +1956,27 @@ def _build_standard_routine(data, skin_type, skin_states, top_concerns, is_begin
                 _add_serum(night_serums, "Retinol 0.025% — start 2x/week, increase gradually. Never daytime.", "retinol")
                 used_keys.append("retinol")
             else:
-                _add_serum(night_serums, "Peptide serum — collagen support safe for your reactive skin", "peptides")
+                _add_serum(night_serums, "Peptide serum — collagen support, a gentle option", "peptides")
                 used_keys.append("peptides")
 
     # --- Dark circles — always runs ---
     if "dark_circles" in top_concerns:
         _add_serum(morning_serums, "Caffeine eye cream — apply cold, morning only", "caffeine")
+        morning_serums[-1]["type"] = "Eye Cream"     # S8-11 C8: an eye cream, as in phased mode
         used_keys.append("caffeine")
+
+    # S8-11 C2(b) (owner decision 13).
+    if "acne" in top_concerns:
+        routine_notes.append(ACNE_DERMATOLOGIST_NOTE)
 
     # --- E-14(b): no salicylic acid cleanser on a night that already has
     # retinol or a salicylic acid toner (the seed's own caution: never on the
-    # same night as another exfoliating acid). The morning cleanser is unchanged.
+    # same night as another exfoliating acid).
+    # S8-11 C4 (owner decision 13; RS-2 #1): the salicylic acid cleanser is a night
+    # product (seed time "PM"); the morning gets an active-free gel cleanser.
+    morning_cleanser, morning_cleanser_key = cleanser, cleanser_key
+    if cleanser_key == "salicylic_acid":
+        morning_cleanser, morning_cleanser_key = REACTIVE_CLEANSER, None
     night_cleanser, night_cleanser_key = cleanser, cleanser_key
     if cleanser_key == "salicylic_acid" and _has_serum(night_serums, "retinol"):
         night_cleanser = "Gentle balanced gel cleanser — no actives on the nights you use retinol"
@@ -1942,7 +2001,7 @@ def _build_standard_routine(data, skin_type, skin_states, top_concerns, is_begin
             next_step_number = len(steps) + 1
             steps.append({
                 "step":        next_step_number,
-                "type":        "Serum",
+                "type":        serum.get("type", "Serum"),
                 "instruction": serum["instruction"],
                 "why":         serum["why"],
                 "ingredient":  serum["ingredient"],
@@ -1973,7 +2032,7 @@ def _build_standard_routine(data, skin_type, skin_states, top_concerns, is_begin
 
         return steps
 
-    morning_steps = build_routine_steps(morning_serums, cleanser, cleanser_key, moisturizer_morning, moisturizer_morning_key, include_spf=True)
+    morning_steps = build_routine_steps(morning_serums, morning_cleanser, morning_cleanser_key, moisturizer_morning, moisturizer_morning_key, include_spf=True)
     night_steps = build_routine_steps(night_serums, night_cleanser, night_cleanser_key, moisturizer_night, moisturizer_night_key, include_spf=False)
 
     # --- Build note for when routine is based on behavioral signals only ---
@@ -1982,7 +2041,7 @@ def _build_standard_routine(data, skin_type, skin_states, top_concerns, is_begin
 
     if not selected_by_user and top_concerns:
         if explicitly_none:
-            routine_notes.append("You indicated no specific concerns — this routine focuses on prevention, protection, and maintaining your skin's current health.")
+            routine_notes.append("You didn't pick a concern, so this routine is based on your other answers.")
         else:
             routine_notes.append("These recommendations are based on your behavioral answers and age profile, not your selected concerns.")
 
@@ -2048,7 +2107,7 @@ def build_skin_story(skin_type, skin_states, top_concerns, oil_score, dry_score,
         sentence_parts.append("Your skin appears relatively balanced — less common in Bangladesh's humid, high-UV environment.")
 
     if "Sensitized" in state_names:
-        sentence_parts.append("Your barrier appears sensitized — likely from product overload or over-exfoliation rather than genetic sensitivity. This is reversible with a consistent gentle approach.")
+        sentence_parts.append("Your barrier appears sensitized — likely from product overload or over-exfoliation rather than genetic sensitivity. This usually improves with a consistent, gentle routine.")
 
     if "Compromised Barrier" in state_names:
         sentence_parts.append("Flaking combined with reactive skin strongly indicates a compromised barrier. This is the root cause of several of your other concerns and must be addressed first.")
@@ -2282,6 +2341,9 @@ def _run_skin_engine_core(data):
         plain_text = ""
     plain_text = plain_text[:PLAIN_TEXT_MAX_CHARS]
     plain_text_signals, matched_keywords = extract_plain_text_signals(plain_text)
+    # S8-9 healthcare review H1: a mole and a change (or a sore and not healing) anywhere in one sentence.
+    if not any(m["keyword"] in MOLE_OR_SORE_WORDS for m in matched_keywords):
+        matched_keywords = matched_keywords + [{"keyword": word, "maps_to": "red_flag"} for word in mole_or_sore_signs(plain_text)]
 
     # --- Step 2: Detect skin type ---
     skin_type, oil_score, dry_score = calculate_skin_type(data)
@@ -2365,7 +2427,8 @@ def _run_skin_engine_core(data):
     next_goal = RED_FLAG_NEXT_GOAL if red_flag else get_next_goal(top_concerns, use_phased)
     if pregnant and not red_flag and next_goal and unsafe_word_pattern().search(next_goal):
         next_goal = PREGNANCY_NEXT_GOAL
-    reactive = data.get("reaction") in REACTIVE_REACTIONS
+    # S8-11 review H1: an unsure or skipped reaction answer counts as reactive for every acid gate, not only the routine's.
+    reactive = data.get("reaction") in REACTIVE_REACTIONS or bool(data.get("reaction_unknown"))
     if reactive and not red_flag and next_goal and REACTIVE_ACID_PATTERN.search(next_goal):
         next_goal = REACTIVE_NEXT_GOAL
 

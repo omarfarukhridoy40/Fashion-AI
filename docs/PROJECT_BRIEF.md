@@ -156,6 +156,12 @@ The Docker gate is green on every commit: 1029 tests, skin corpus 302/302, fashi
 
 The Docker gate is green: 1103 tests, skin corpus 302/302, fashion corpus 88/88, 26 JS tests, 20 e2e tests. No new migrations. Zero known CRITICAL or HIGH bugs. Unfixed MEDIUMs (email verification, admin 2FA, registration enumeration, HSTS, the staging guard on demo data), PROVISIONAL decisions and owner questions: `docs/reports/sprint-7.md`.
 
+**Step 0 (11 December 2026):** PRs #4–#8 (Sprints 3–7) were merged into `main` in order, with merge commits, as the owner approved.
+
+**Sprint 8 (11 December 2026, unattended run):** branch `sprint-8/prelaunch` is cut from `main` and pushed with PR #9, **not merged**. It holds the owner's 13 decisions (§13): S8-1 camera pre-load (first start 7.2 s → 2.1 s); S8-2 account only at booking; S8-3 secret admin path and no registration enumeration; S8-4 `DJANGO_ALLOW_DEMO`; S8-5 Google Meet only; S8-6 prescriptions for verified doctors; S8-7 anonymise instead of delete; S8-8 the check-up prompt; S8-9 mole and sore red flags; S8-10 Bangla digits and Apex; S8-11 clinical decisions (`docs/review/clinical-decisions.md`, `docs/review/dermatologist-package.md`); S8-12 proxies and the MediaPipe hash.
+
+The Docker gate is green: 1228 tests (skin 492, doctor 218, other apps 518), skin corpus 306/306, fashion corpus 88/88, 36 JS tests, 21 e2e tests. New migrations: skin 0020–0023, doctor 0011–0013, fashion 0013. No known CRITICAL; the one open HIGH (booking sign-up enumeration and email squatting without verification) follows owner decision 2 and is the owner's call. PROVISIONAL decisions, the dermatologist's list and owner questions: `docs/reports/sprint-8.md`.
+
 **After Sprint 0 (branch `sprint-0/green-build`, `f82a8e9`):**
 
 | Check | Docker (Python 3.11.18, Postgres 16) | Local CI simulation (`python:3.11` + `postgres:16` service, same steps as `ci.yml`) |
@@ -535,6 +541,21 @@ Every item lists **what**, **where**, **done when**. Items marked 🟨 need an o
 - **P-1** (affiliate redirect with click logging), **L-2/L-4**, **OPS-0 … OPS-4** (OPS-0 prep ✅ in Sprint 2: env settings, WhiteNoise, gunicorn, /healthz, render.yaml; no accounts or deploy yet): deployment to fashionai.bond on Render Singapore.
 - **BZ-***: business streams. **RS-***: research tasks. ECC writes each to `docs/research/`, and the owner has Claude review it.
 
+### Sprint 8 items (owner-approved 11 December 2026; run file `docs/plans/run-sprint-8.md`, decisions in §13)
+Branch `sprint-8/prelaunch`, cut from `main` after PRs #4–#8 were merged.
+- ✅ **S8-1:** pre-load the camera files on the start page after render (respect Save-Data); measure first-start time.
+- ✅ **S8-2:** account created only at booking, inside the booking flow; quiz and results stay anonymous.
+- ✅ **S8-3:** admin on a secret URL (`DJANGO_ADMIN_URL`); no registration enumeration.
+- ✅ **S8-4:** `DJANGO_ALLOW_DEMO=1` required in addition to staging for demo data.
+- ✅ **S8-5:** Google Meet links only (`https://meet.google.com/...`); no generated Jitsi default.
+- ✅ **S8-6:** prescriptions for BMDC-verified doctors only, labelled and logged; the engine never suggests a prescription-only medicine.
+- ✅ **S8-7:** anonymise instead of delete (purge and delete-my-data), plus the consent wording.
+- ✅ **S8-8:** doctor changes expire at 6 months with a "Time for a check-up" prompt; "prefer not to say" counts as "no" for pregnancy.
+- ✅ **S8-9:** red-flag keywords (changing mole, bleeding mole, non-healing sore) in English, Bangla and Banglish.
+- ✅ **S8-10:** fashion fixes: rain advice by calendar season, Bangla digits in prices, Apex link re-check.
+- ✅ **S8-11:** clinical open questions decided (safe option, cited), `docs/review/clinical-decisions.md`, `docs/review/dermatologist-package.md`.
+- ✅ **S8-12:** `NUM_PROXIES=1` on Render until Cloudflare; document pinning `MEDIAPIPE_MODEL_SHA256`.
+
 ### Sprint 7 items (owner-approved 10 December 2026; run file `docs/plans/run-sprint-7.md`, plan `docs/plans/sprint-7.md`)
 ✅ = done in Sprint 7 (branch `sprint-7/hardening`, PR #8, not merged; report `docs/reports/sprint-7.md`). Open: the owner questions in the report (camera budget, unfixed MEDIUMs, a `DJANGO_ALLOW_DEMO` switch, the `doctor_reminders` cron, Bangla review, a palette pass).
 - ✅ **HD-1:** Playwright e2e on a phone and desktop, English and Bangla, all main flows; CI job `e2e`.
@@ -698,6 +719,27 @@ The owner's answers to the 15 open questions in `docs/reports/sprint-2.md`, copi
 | 13 | Dermatologist review | The owner is looking for a dermatologist. Meanwhile, the healthcare-reviewer agent does an **AI pre-review** of the review sheet into a separate `ai_prereview` column. It **never** fills `doctors_verdict`. A human dermatologist's sign-off is still required before public launch; the pre-review only shortens their work. | SA-1b |
 | 14 | Old committed images (`app/face_photos/`, `app/body_photos/`) | They are not people (both are the same downloaded desktop wallpaper). **Delete both folders** and git-ignore them. | C-1 (part) |
 | 15 | Review sheet out of date | Regenerate it after this sprint's engine changes. | SA-1b |
+
+### Sprint 8 decisions 1 … 13 (owner-approved, 11 December 2026)
+
+The owner's answers to `docs/reports/runs-3-7-summary.md`, given in chat with Claude on 11 December 2026 (17:39 Dhaka) and copied from `docs/plans/run-sprint-8.md`.
+
+| # | Topic | Decision | Item |
+|---|---|---|---|
+| 1 | Camera speed vs accuracy | **Accuracy is the key; mobile data is not a concern.** Pre-load the camera files in the background on the start page, after it has rendered, so the camera starts faster. Respect the browser's Save-Data flag if set. Accuracy work continues through FC-5 (beta users + dermatologist). | S8-1 |
+| 2 | Accounts and security | **No forced accounts.** The quiz and results stay anonymous. An account is created **only at booking**, inside the booking flow (the shortest sign-up possible). Flow: book → pay by bKash TxID → owner confirms → confirmation email. **No email verification.** Invisible protections: admin on a secret URL from env `DJANGO_ADMIN_URL`, and no registration enumeration (same message whether or not the email exists). **Admin 2FA waits until the market launch** (goes on the launch checklist). | S8-2, S8-3 |
+| 3 | Demo safety | Add `DJANGO_ALLOW_DEMO=1`, required **in addition to** `DJANGO_ENVIRONMENT=staging` for demo products, `seed_demo` and the demo owner. Off by default. | S8-4 |
+| 4 | Reminders | **Waiting list, not for the soft launch.** The booking and confirmation emails still go out immediately. | none |
+| 5 | Video calls | **Google Meet only.** The doctor pastes a Meet link; only `https://meet.google.com/...` is accepted, with a clear message otherwise. Remove the generated Jitsi default. | S8-5 |
+| 6 | Prescriptions | **Allowed for BMDC-verified doctors only.** A prescribed item is labelled "Prescribed by Dr. <name> (BMDC <no.>)" for the patient and is the doctor's responsibility. The doctor's existing pregnancy confirmation for pregnant patients stays. Every prescription is logged. **The app/engine itself never suggests a prescription-only medicine** (prove it with a test). The launch checklist gets "lawyer confirms telemedicine prescribing before market launch". | S8-6 |
+| 7 | Data: keep it, anonymised | **Anonymise instead of delete.** Keep everyone's structured answers and results forever **without identity**: no user id or session link, no name, email or phone, **no free text**, no photos, and the date only (no time). The 90-day anonymous purge becomes this anonymisation. **Delete-my-data and account deletion** remove all personal parts (account, contact details, free text, photos, doctor notes, booking details) and keep only the anonymised answers/results and an anonymised payment record (amount, date, hashed TxID). security-reviewer and healthcare-reviewer. | S8-7 |
+| 8 | Consent wording | Plain and short: what is kept (anonymised answers for research and improving the app), what is deleted on request (everything personal), and that a booked doctor sees the attached result and can change the routine. Bangla and English. | S8-7 |
+| 9 | Doctor changes expire | Keep the **6-month expiry**. At expiry the patient sees "Time for a check-up" with a Book button, and the app's routine returns. No other new buttons. | S8-8 |
+| 10 | Pregnancy | Keep it simple: **"prefer not to say" counts as "no"** for the doctor's pregnancy check too. No "trying to conceive" option. The awareness text and the "yes" safety swap stay as they are. | S8-8 |
+| 11 | New red flags | Add free-text red-flag **keywords** (no new questions): a changing mole, a bleeding mole, a sore that doesn't heal, in English, Bangla and Banglish. Content migration + `load_initial_data`, healthcare-reviewer, corpus cases. | S8-9 |
+| 12 | Fashion | Rain advice by calendar season (no weather service). Bangla digits in prices when the language is Bangla. Re-check the Apex link. Women's suits wait until after launch. The owner tests on his phone afterwards. | S8-10 |
+| 13 | Clinical questions | **ECC (with healthcare-reviewer) decides them now**, from our research (`docs/research/`, RS-2 and the cited sources), choosing the **safe option** each time, and **never adding a question for users** (the owner: more questions make users anxious). The dermatologist **verifies later**. | S8-11 |
+| — | Proxies, MediaPipe hash | `NUM_PROXIES=1` on Render until Cloudflare. Document pinning `MEDIAPIPE_MODEL_SHA256` from the first strict build. | S8-12 |
 
 ## 14. Older documents (history only)
 

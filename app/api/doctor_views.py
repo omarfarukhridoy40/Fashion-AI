@@ -361,7 +361,7 @@ class MyConsultationsView(APIView):
 
 
 class DoctorBookingVideoView(APIView):
-    """DR-4: the doctor sets their own https call link for one booking (empty: a Jitsi Meet room)."""
+    """DR-4 / S8-5: the doctor sets the Google Meet link for one booking (empty: their default link, or none yet)."""
 
     throttle_classes = [WriteScopedThrottle]
     throttle_scope = "doctor_write"
@@ -419,6 +419,7 @@ class RoutineChangeSerializer(serializers.Serializer):
     note = serializers.CharField()
     doctor_name = serializers.CharField()
     created_at = serializers.DateTimeField()
+    prescription = serializers.BooleanField(required=False, help_text="S8-6: a prescription by a BMDC-verified doctor.")
 
 
 class RoutineStepSerializer(serializers.Serializer):
@@ -426,6 +427,7 @@ class RoutineStepSerializer(serializers.Serializer):
     type = serializers.CharField()
     instruction = serializers.CharField()
     changed_by = serializers.CharField(required=False, help_text="Set on a doctor's step.")
+    prescribed_by = serializers.CharField(required=False, help_text="S8-6: 'Dr. <name> (BMDC <no.>)' on a prescribed step.")
 
 
 class PatientRoutineSerializer(serializers.Serializer):
@@ -461,14 +463,15 @@ class DoctorBookingRoutineView(APIView):
     @extend_schema(request=inline_serializer("RoutineChangeRequest", {
         "part": serializers.ChoiceField(list(rules.ROUTINE_PARTS)), "action": serializers.ChoiceField(list(rules.CHANGE_ACTIONS)),
         "step_type": serializers.CharField(), "instruction": serializers.CharField(required=False, allow_blank=True),
-        "note": serializers.CharField(required=False, allow_blank=True), "pregnancy_confirmed": serializers.BooleanField(required=False)}),
+        "note": serializers.CharField(required=False, allow_blank=True), "pregnancy_confirmed": serializers.BooleanField(required=False),
+        "is_prescription": serializers.BooleanField(required=False, help_text="S8-6: a prescription (BMDC-verified doctors only).")}),
         responses={200: PatientRoutineSerializer, 400: OpenApiResponse(description="{'errors': {...}}")})
     def post(self, request, pk):
         booking = self._booking(request, pk)
         data = request.data if isinstance(request.data, dict) else {}
         text = {k: data.get(k) if isinstance(data.get(k), str) else "" for k in ("part", "action", "step_type", "instruction", "note")}
         errors = services.change_routine(booking, text["part"], text["step_type"], text["action"], text["instruction"], text["note"],
-                                         data.get("pregnancy_confirmed") is True)
+                                         data.get("pregnancy_confirmed") is True, data.get("is_prescription") is True)
         if errors:
             return _routine_errors(errors)
         return Response(services.routine_card(self._booking(request, pk)))

@@ -71,7 +71,7 @@
     {% if challenge.worsening %}
     <div class="dash-card dash-card--active" data-testid="challenge-worse">
       <div class="card-title">{% translate "Your skin got worse" %}</div>
-      <p class="card-desc">{% translate "If your skin burns, stings for more than a few minutes, swells, peels badly or gets a rash, stop the new product and wash it off. If it does not settle in 2 to 3 days, or your lips, eyes or face swell, see a doctor." %}</p>
+      <p class="card-desc">{% translate "If your skin burns, stings for more than a few minutes, swells, peels badly or gets a rash, stop the new product and wash it off. If it does not settle in 2 to 3 days, or your eyes or face swell, see a doctor, and get emergency care if your lips or throat swell or breathing is hard." %}</p>
       <a class="btn btn-primary" href="{{ challenge.doctor_url }}">{% translate "Talk to a dermatologist" %}</a>
     </div>
     {% elif challenge.not_improving %}

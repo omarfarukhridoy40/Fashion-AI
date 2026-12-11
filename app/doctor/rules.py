@@ -144,29 +144,28 @@ def unpaid_expired(status, window_from, slot_start, now):
 
 
 # ── DR-4 consultation ─────────────────────────────────────────────────────
-JITSI_BASE = "https://meet.jit.si/"
+# S8-5 (owner decision 5): Google Meet only. The doctor pastes a Meet link; nothing else is accepted or generated.
+MEET_HOST = "meet.google.com"
+MEET_CODE = re.compile(r"/[a-z]{3}-[a-z]{4}-[a-z]{3}")      # a Meet room, e.g. /abc-defg-hij
 VIDEO_LINK_MAX = 300
 NOTES_MAX = 5000
 NOTES_FROM = timedelta(minutes=15)       # PROVISIONAL: notes can be written from 15 minutes before the start
 FOLLOW_UP_MAX_DAYS = 180
 
 
-def jitsi_room(token):
-    """A hard-to-guess public Jitsi Meet room (no account or API; the doctor joins first as moderator)."""
-    return f"{JITSI_BASE}FashionAI-{token}"
-
-
 def video_link_ok(url):
-    """An https link with a host, no credentials, no spaces (Jitsi, Google Meet, Zoom and the like)."""
+    """S8-5: only https://meet.google.com/<abc-defg-hij> (a query such as ?authuser=1 is fine; no port, credentials or fragment)."""
     from urllib.parse import urlsplit
 
     if not url or len(url) > VIDEO_LINK_MAX or any(c.isspace() for c in url):
         return False
     try:
         parts = urlsplit(url)
+        port = parts.port
     except ValueError:
         return False
-    return parts.scheme == "https" and bool(parts.hostname) and "@" not in parts.netloc and "." in parts.hostname
+    return (parts.scheme == "https" and parts.netloc == MEET_HOST and parts.hostname == MEET_HOST and port is None
+            and not parts.fragment and bool(MEET_CODE.fullmatch(parts.path)))
 
 
 NOTES_EDIT_WINDOW = timedelta(hours=72)   # PROVISIONAL (DR-4 review M2): notes can be changed up to 72 hours after the end
@@ -285,6 +284,9 @@ def _apply_one(steps, change, removed, may_add):
     step = {"type": change["step_type"], "instruction": change["instruction"], "why": change.get("note", ""), "ingredient": None,
             "changed_by": change["doctor_name"], "doctor_action": change["action"], "doctor_note": change.get("note", ""),
             "changed_at": change.get("created_at", "")}
+    if change.get("prescription"):
+        # S8-6: the patient sees who prescribed it and their BMDC number; it is the doctor's responsibility.
+        step["prescribed_by"] = f"{change['doctor_name']} (BMDC {change.get('bmdc', '')})"
     if matches:
         steps[matches[0]] = step
         for i in reversed(matches[1:]):
@@ -317,10 +319,19 @@ def apply_routine_changes(recommendation, changes, context=None, now=None):
         reason = pause_reason(change, context, now)
         if reason:
             paused.append({"part": change["part"], "type": change["step_type"], "action": change["action"],
-                           "changed_by": change["doctor_name"], "reason": reason})
+                           "changed_by": change["doctor_name"], "reason": reason, "doctor_id": change.get("doctor_id")})
         else:
             active.append(change)
     rec["doctor_paused"] = paused
+    # S8-8 (owner decision 9): a change that ran out after 6 months asks for a check-up with the doctor who made it
+    # (one entry per doctor); a change held back for safety keeps the "check with your doctor" notice.
+    rec["doctor_paused_safety"] = [p for p in paused if p["reason"] != "expired"]
+    checkup = []
+    for item in paused:
+        entry = {"doctor_id": item["doctor_id"], "doctor_name": item["changed_by"]}
+        if item["reason"] == "expired" and entry not in checkup:
+            checkup.append(entry)
+    rec["doctor_checkup"] = checkup
     if not active:
         return rec
     before = {s.get("ingredient") for _part, steps in _routine_lists(copy.deepcopy(rec)) for s in steps if s.get("ingredient")}
@@ -357,8 +368,17 @@ def apply_routine_changes(recommendation, changes, context=None, now=None):
     return rec
 
 
-def routine_change_errors(part, step_type, action, instruction, note, existing_types, overridden, pregnant, pregnancy_confirmed):
-    """Codes: part, step_type, action, instruction, note, note_required, not_found, exists, nothing_to_revert, pregnancy_confirm."""
+def routine_change_errors(part, step_type, action, instruction, note, existing_types, overridden, pregnant, pregnancy_confirmed,
+                          is_prescription=False, doctor_verified=False):
+    """
+    Codes: part, step_type, action, instruction, note, note_required, not_found, exists, nothing_to_revert, pregnancy_confirm,
+    rx_not_allowed (S8-6: only a BMDC-verified doctor prescribes), rx_flag_required (a prescription-only medicine named
+    without marking it a prescription), rx_needs_a_step (only an added or changed step can be a prescription),
+    rx_pregnancy_unsafe (harmful in pregnancy, refused for a patient who is or may be pregnant), rx_isotretinoin (never
+    through the app).
+    """
+    from skin.rx_only import ISOTRETINOIN_TERMS, PREGNANCY_UNSAFE_TERMS, rx_terms_in
+
     if part not in ROUTINE_PARTS:
         return ["part"]
     if action not in CHANGE_ACTIONS:
@@ -370,9 +390,20 @@ def routine_change_errors(part, step_type, action, instruction, note, existing_t
         return ["note"]
     if action in ("change", "remove") and not (note or "").strip():
         return ["note_required"]          # clinical review 7: a doctor overriding the app says why
+    if is_prescription and action not in ("add", "change"):
+        return ["rx_needs_a_step"]
+    if is_prescription and not doctor_verified:
+        return ["rx_not_allowed"]
     if action in ("add", "change"):
         if not (instruction or "").strip() or len(instruction) > CHANGE_TEXT_MAX:
             return ["instruction"]
+        named = set(rx_terms_in(f"{step_type} {instruction}"))
+        if named & ISOTRETINOIN_TERMS:
+            return ["rx_isotretinoin"]        # healthcare review H1: needs pregnancy prevention and blood tests, outside the app
+        if named and not is_prescription:
+            return ["rx_flag_required"]
+        if pregnant and named & PREGNANCY_UNSAFE_TERMS:
+            return ["rx_pregnancy_unsafe"]    # healthcare review H1: harmful in pregnancy; a tick doesn't unlock it
         if pregnant and not pregnancy_confirmed:
             return ["pregnancy_confirm"]
     if action in ("change", "remove") and key not in existing_types:

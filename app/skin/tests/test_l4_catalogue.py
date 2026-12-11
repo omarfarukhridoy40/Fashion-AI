@@ -97,7 +97,7 @@ class CatalogueOnSiteTest(SeededTestCase):
     def test_demo_products_are_hidden_with_debug_off(self):
         self.product(is_demo=True)
         self.assertNotIn("Multi Serum", self.names(self.result()))
-        with override_settings(SHOW_DEMO_PRODUCTS=True):
+        with override_settings(SHOW_DEMO_PRODUCTS=True, ALLOW_DEMO=True, ENVIRONMENT="staging"):   # S8-4: the demo switch on too
             page = self.result()
             self.assertIn("Multi Serum", self.names(page))
             self.assertContains(page, 'data-testid="demo-product"')

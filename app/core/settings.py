@@ -13,6 +13,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 import mimetypes
 import json
 import os
+import re
 from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
@@ -43,6 +44,17 @@ DEBUG = env_bool('DJANGO_DEBUG', False)
 ENVIRONMENT = os.environ.get('DJANGO_ENVIRONMENT', 'development' if DEBUG else 'production').strip().lower()
 if ENVIRONMENT not in ('development', 'staging', 'production'):
     raise ImproperlyConfigured('DJANGO_ENVIRONMENT must be development, staging or production.')
+
+# S8-3 (owner decision 2): the admin lives on a secret path from the environment ("admin/" only when unset, as in
+# development and tests). Letters, digits, "-" and "_" in up to three segments; a deploy check warns about "admin/".
+ADMIN_URL = os.environ.get('DJANGO_ADMIN_URL', '').strip().strip('/') or 'admin'
+if not re.fullmatch(r'[A-Za-z0-9_-]{3,64}(/[A-Za-z0-9_-]{1,64}){0,2}', ADMIN_URL):
+    raise ImproperlyConfigured('DJANGO_ADMIN_URL must be a path like "office-7f3k2q" (letters, digits, - and _).')
+# Sprint 8 security review M1: a production deploy on Render never falls back to /admin/ or a guessable short path.
+if ENVIRONMENT == 'production' and os.environ.get('RENDER', '').strip().lower() in ('1', 'true', 'yes') and (
+        ADMIN_URL == 'admin' or len(ADMIN_URL) < 12):
+    raise ImproperlyConfigured('Set DJANGO_ADMIN_URL to a secret path of at least 12 characters before a production deploy.')
+ADMIN_URL += '/'
 
 SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', '')
 _WEAK_KEY = len(SECRET_KEY) < 32 or SECRET_KEY.startswith(('change-me', 'django-insecure'))
@@ -303,9 +315,11 @@ init_sentry(os.environ.get('SENTRY_DSN', '').strip(), ENVIRONMENT, os.environ.ge
 # (a copied .env) doesn't count (OPS-1 review M1). DJANGO_API_DOCS overrides.
 API_DOCS_ENABLED = env_bool('DJANGO_API_DOCS', DEBUG or ENVIRONMENT == 'staging')
 
-# HD-6 (PROVISIONAL): demo products (flagged is_demo, named "[DEMO] ...") are shown on development and staging, so a
-# seed_demo staging site can be shown with products. Never in production, whatever the variable says.
-SHOW_DEMO_PRODUCTS = env_bool('DJANGO_SHOW_DEMO_PRODUCTS', DEBUG or ENVIRONMENT == 'staging') and ENVIRONMENT != 'production'
+# HD-6 / S8-4 (owner decision 3): demo data (products flagged is_demo and named "[DEMO] ...", seed_demo, the demo users and
+# the demo owner) needs DJANGO_ALLOW_DEMO=1 in addition to a staging or development site. Off by default; never in
+# production, whatever the variables say. core.demo.demo_allowed() reads these at call time.
+ALLOW_DEMO = env_bool('DJANGO_ALLOW_DEMO', False)
+SHOW_DEMO_PRODUCTS = env_bool('DJANGO_SHOW_DEMO_PRODUCTS', True) and ALLOW_DEMO and ENVIRONMENT in ('development', 'staging')
 
 SPECTACULAR_SETTINGS = {
     'TITLE': 'Fashion AI API',
@@ -474,8 +488,8 @@ GOOGLE_CLIENT_ID = os.environ.get('GOOGLE_CLIENT_ID', '').strip()
 GOOGLE_CLIENT_SECRET = os.environ.get('GOOGLE_CLIENT_SECRET', '').strip()
 GOOGLE_LOGIN_ENABLED = bool(GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET)
 AUTHENTICATION_BACKENDS = [
-    'django.contrib.auth.backends.ModelBackend',
-    'allauth.account.auth_backends.AuthenticationBackend',
+    'user.backends.DemoAwareModelBackend',          # S8-4: ModelBackend, but demo accounts only where demo data is allowed
+    'user.backends.DemoAwareAllauthBackend',        # S8-4: the same rule for allauth's email backend
 ]
 SOCIALACCOUNT_PROVIDERS = {
     'google': {

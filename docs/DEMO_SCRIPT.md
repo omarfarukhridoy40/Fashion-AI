@@ -4,6 +4,7 @@
 
 ## Before you start (5 minutes, once)
 
+0. **Turn demo data on (S8-4):** in Render, set `DJANGO_ALLOW_DEMO=1` on the **staging** service (it is off by default, and production ignores it). Without it, `seed_demo` refuses, demo products stay hidden and the demo accounts can't sign in. Set it back to `0` (or remove it) after the demo: the demo accounts are locked out at once, and `seed_demo --clear` removes the data.
 1. On the staging server run:
    ```
    python manage.py seed_demo --force-staging
@@ -60,6 +61,7 @@
 
 ## শুরুর আগে (একবার, ৫ মিনিট)
 
+০. **ডেমো ডেটা চালু করুন (S8-4):** Render-এ **স্টেজিং** সার্ভিসে `DJANGO_ALLOW_DEMO=1` দিন (এটি শুরুতে বন্ধ থাকে, প্রোডাকশনে কাজ করে না)। ডেমো শেষে আবার `0` করুন বা মুছে দিন: ডেমো অ্যাকাউন্টগুলো সাথে সাথে বন্ধ হবে।
 1. স্টেজিং সার্ভারে চালান: `python manage.py seed_demo --force-staging`। এটি চারটি সাইন-ইন দেখাবে, শুধু একবার। নিরাপদ জায়গায় রাখুন। আবার চালালে নতুন পাসওয়ার্ড পাবেন। `--clear` দিলে সব ডেমো ডেটা মুছে যায়।
 2. অ্যাকাউন্টগুলো:
    - `patient@demo.example.com`: সেভ করা স্কিন রেজাল্ট, রুটিন, আর ডেমো ডাক্তারের সাথে পেইড বুকিং।

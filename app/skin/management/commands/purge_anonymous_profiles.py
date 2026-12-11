@@ -1,6 +1,9 @@
 """
 S-5 (D-6, decision 3): delete anonymous skin profiles older than N days (default 90).
 
+S8-7 (owner decision 7): deleting one keeps its structured answers and results without
+identity (skin.anonymise, through the pre_delete signal in skin.apps) when its consent said so.
+
 Anonymous profiles (no linked account) hold questionnaire answers, including
 free text and the pregnancy answer. They are kept only as long as the session
 might come back to them. "Older than" counts from the last update, so a visitor
@@ -17,6 +20,7 @@ from datetime import timedelta
 from django.core.management.base import BaseCommand, CommandError
 from django.utils import timezone
 
+from skin.anonymise import KEEP_CONSENT_VERSIONS
 from skin.models import UserSkinProfile
 
 DEFAULT_DAYS = 90
@@ -38,5 +42,7 @@ class Command(BaseCommand):
         if options["dry_run"]:
             self.stdout.write(f"Would delete {stale.count()} anonymous profile(s) not updated since {cutoff:%Y-%m-%d}.")
             return
+        kept = stale.filter(consent_version__in=KEEP_CONSENT_VERSIONS, consent_given_at__isnull=False).count()
         deleted, _ = stale.delete()
-        self.stdout.write(f"Deleted {deleted} anonymous profile(s) not updated since {cutoff:%Y-%m-%d}.")
+        self.stdout.write(f"Deleted {deleted} anonymous profile(s) not updated since {cutoff:%Y-%m-%d}; "
+                          f"{kept} kept as anonymised answers.")

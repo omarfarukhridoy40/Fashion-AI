@@ -171,7 +171,9 @@ class ReviewFollowUpTest(TestCase):
 
     def test_purge_warning_tells_the_user_when_to_stop(self):
         source = (Path(settings.BASE_DIR) / "templates" / "skin_profile" / "result.html").read_text(encoding="utf-8")
-        self.assertIn("stop and see a doctor if your skin burns, swells, gets a rash", source)
+        # S8-11 C6 (owner decision 13) reworded it: new spots in new places, burning, redness, swelling or a rash mean stop.
+        self.assertIn("stop the new product and let your skin settle", source)
+        self.assertIn("See a doctor if your skin is still getting worse after 4 weeks", source)
         self.assertNotIn("It is normal. Do not stop.", source)
 
     def test_switch_is_hidden_on_pages_rendered_from_a_post(self):

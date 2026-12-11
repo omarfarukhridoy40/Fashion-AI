@@ -24,12 +24,15 @@ class SalicylicCleanserIsKeyedTest(SeededTestCase):
         result = run_skin_engine(qd(**OILY_NOT_SENSITIVE, experience="basic", age_group="adult_20_27", concerns=["acne"]))
         rec = result["recommendation"]
         self.assertEqual(rec["mode"], "standard")
-        cleanser = rec["morning"][0]
+        # S8-11 C4 (owner decision 13, RS-2 #1): the salicylic acid cleanser is night-only.
+        cleanser = rec["night"][0]
         self.assertEqual(cleanser["type"], "Cleanser")
         self.assertIn("Salicylic", cleanser["instruction"])
         self.assertEqual(cleanser.get("ingredient"), "salicylic_acid")
         self.assertIn("salicylic_acid", rec["ingredient_keys"])
-        self.assertIn("salicylic_acid", rec["morning_keys"])
+        self.assertIn("salicylic_acid", rec["night_keys"])
+        self.assertIsNone(rec["morning"][0].get("ingredient"))
+        self.assertNotIn("salicylic_acid", rec["morning_keys"])
 
     def test_gentle_cleanser_has_no_active_key(self):
         # Dehydrated oily skin gets the gentle gel cleanser: no active, no key.
@@ -65,11 +68,11 @@ class NoBhaAndRetinolSameNightTest(SeededTestCase):
         self.assertTrue(any("retinol" in note.lower() for note in rec["notes"]))
 
     def test_bha_toner_night_uses_an_active_free_cleanser(self):
-        # Acne, intermediate: salicylic cleanser (AM) + salicylic toner (PM).
-        # Two salicylic acid products must not share the night.
+        # Acne, intermediate: salicylic toner (PM). Two salicylic acid products must not share the night,
+        # and since S8-11 C4 the morning cleanser has no active either.
         result = run_skin_engine(qd(**OILY_NOT_SENSITIVE, experience="intermediate", age_group="adult_20_27", concerns=["acne"]))
         rec = result["recommendation"]
-        self.assertEqual(rec["morning"][0].get("ingredient"), "salicylic_acid")
+        self.assertIsNone(rec["morning"][0].get("ingredient"))
         self.assertTrue(any(s.get("ingredient") == "salicylic_acid" for s in rec["night"][1:]))
         self.assertIsNone(rec["night"][0].get("ingredient"))
 

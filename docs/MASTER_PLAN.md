@@ -187,6 +187,15 @@ Done when: an end-to-end booking works on staging with a test doctor account.
 
 > **Covered by the unattended Sprint 6 run (`docs/plans/run-sprint-6.md`, 10 December 2026):** skin goals on the result page, L-4 + P-1 catalogue **structure** (no real products or affiliate IDs), TR-1, GR-1 … GR-4, L-2 and the launch checklist. **Not covered (needs the owner's accounts or presence):** OPS-1 … OPS-4 production and domain, real products and affiliate IDs, Google OAuth keys, the Sentry DSN, the soft launch itself. Sprint 7 (`docs/plans/run-sprint-7.md`) is launch hardening, no new features.
 
+> **Sprint 8 (`docs/plans/run-sprint-8.md`, 11 December 2026):** pre-launch fixes S8-1 … S8-12 from the owner's answers to `docs/reports/runs-3-7-summary.md` (brief §13).
+
+**Waiting list (owner decisions, 11 December 2026; not for the soft launch):**
+- booking reminders (the `doctor_reminders` cron); the booking and confirmation emails still go out immediately;
+- admin two-factor sign-in (on the launch checklist, before the market launch);
+- email verification for accounts;
+- a "trying to conceive" option in the pregnancy question;
+- women's suits in Fashion.
+
 **After soft launch, iterate (v1.1 → v2):**
 - closet photo upload + outfit engine (FA-3/FA-4);
 - 3D mannequin by body shape (FA-7, free CC0 base + three.js morphs), then a 3D Suit Studio;

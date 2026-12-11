@@ -87,7 +87,7 @@ class ConsultationReviewTest(BookingTestCase):
         services.submit_payment(other, "QQQQQQQQQQ")
         services.confirm_payment(other, self.owner, "QQQQQQQQQQ")
         other.refresh_from_db()
-        self.assertTrue(other.video_link.startswith("https://meet.jit.si/"))
+        self.assertEqual(other.video_link, "")          # S8-5 (owner decision 5): Google Meet only; no generated Jitsi room. An invalid default is never used.
 
     def test_l6_same_link_is_not_emailed_again(self):
         link = self.booking.video_link

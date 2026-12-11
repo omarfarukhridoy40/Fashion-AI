@@ -211,7 +211,8 @@ def verdict(parsed, user, ingredient_db, unsafe_keys):
     elif parsed.get("pregnancy_names"):
         care.append((gettext_noop("It has %(names)s, which should only be used with a doctor's guidance."),
                      {"names": ", ".join(parsed["pregnancy_names"])}))
-    if user.get("reactive") and flags & STRONG_FLAGS:
+    # S8-11 C15 (owner decision 13): a retinoid on reactive skin is "Not for you", like an exfoliating acid.
+    if user.get("reactive") and (flags & STRONG_FLAGS or "retinol" in keys):
         stop.append((gettext_noop("It has an exfoliating acid or another strong active. Your skin reacts easily, and these can "
                                   "sting and redden it."), {}))
     if user.get("phased"):

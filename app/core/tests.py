@@ -37,6 +37,8 @@ class EnvHelpersTest(SimpleTestCase):
 def _settings_probe(env, expr):
     """Import the settings in a clean interpreter with `env` and print `expr`."""
     base = {k: v for k, v in os.environ.items() if not k.startswith("DJANGO_") and not k.startswith("RENDER")}
+    # Sprint 8 security review M1: a production deploy on Render needs a secret admin path; these probes are about other settings.
+    base["DJANGO_ADMIN_URL"] = "office-test-path-7f3k"
     code = f"import core.settings as s; print({expr})"
     return subprocess.run([sys.executable, "-c", code], cwd=APP_DIR, env=dict(base, **env), capture_output=True, text=True)
 
@@ -83,7 +85,8 @@ class ProductionSettingsTest(SimpleTestCase):
         # Only the HSTS subdomain and preload warnings may remain: those flags are
         # the owner's call once every subdomain serves HTTPS (.env.example).
         env = {"DJANGO_SECRET_KEY": secrets.token_urlsafe(50), "DJANGO_ALLOWED_HOSTS": "staging.fashionai.bond", "RENDER": "true",
-               "DJANGO_SECURE_SSL_REDIRECT": "1", "DJANGO_SECURE_HSTS_SECONDS": "3600"}
+               "DJANGO_SECURE_SSL_REDIRECT": "1", "DJANGO_SECURE_HSTS_SECONDS": "3600",
+               "DJANGO_ADMIN_URL": "office-test-path-7f3k"}       # Sprint 8 security review M1: required on Render production
         base = {k: v for k, v in os.environ.items() if not k.startswith("DJANGO_")}
         result = subprocess.run([sys.executable, "manage.py", "check", "--deploy"],
                                 cwd=APP_DIR, env=dict(base, **env), capture_output=True, text=True)

@@ -24,6 +24,11 @@
       <a class="btn btn-primary" href="{{ booking.video_link }}" target="_blank" rel="noopener noreferrer">{% translate "Join the video call" %}</a>
       {% if booking.video_host %}<p class="card-desc" data-testid="video-host">{% blocktranslate with host=booking.video_host %}The link opens {{ host }}.{% endblocktranslate %}</p>{% endif %}
     </div>
+    {% elif booking.status == "confirmed" %}
+    <div class="dash-card dash-card--active" data-testid="video-pending">
+      <div class="card-title">{% translate "Video call" %}</div>
+      <p class="card-desc">{% translate "The doctor will add the Google Meet link here before the call. We'll email you when it's ready." %}</p>
+    </div>
     {% endif %}
     {% if booking.consultation %}
     <div class="dash-card dash-card--active" data-testid="consultation-notes">
