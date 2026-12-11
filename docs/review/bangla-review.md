@@ -1224,6 +1224,8 @@ inside sentences. Missing or empty Bangla always falls back to English.
 | 1207 |  | Your barrier appears sensitized — likely from product overload or over-exfoliation rather than genetic sensitivity. This usually improves with a consistent, gentle routine. | আপনার ব্যারিয়ার সংবেদনশীল হয়ে পড়েছে বলে মনে হচ্ছে — সম্ভবত জন্মগত সংবেদনশীলতা নয়, বরং অনেক পণ্য বা অতিরিক্ত এক্সফোলিয়েশনের কারণে। নিয়মিত, কোমল রুটিনে এটি সাধারণত ভালো হয়ে যায়। | |
 | 1208 |  | You've seen a doctor about this. Follow their advice, and book again if it changes or gets worse. | এ বিষয়ে আপনি ডাক্তার দেখিয়েছেন। তাঁর পরামর্শ মেনে চলুন, আর বদলালে বা খারাপ হলে আবার অ্যাপয়েন্টমেন্ট নিন। | |
 | 1209 |  | ⚠ If you use an exfoliating acid, a few extra small spots in weeks 1 to 2 can happen. If spots appear in new places, or your skin burns, stays red, swells or gets a rash, stop the new product and let your skin settle. See a doctor if your skin is still getting worse after 4 weeks. | ⚠ এক্সফোলিয়েটিং অ্যাসিড ব্যবহার করলে প্রথম ১-২ সপ্তাহে কয়েকটি ছোট বাড়তি দানা উঠতে পারে। নতুন জায়গায় দানা উঠলে, বা ত্বক জ্বলে, লাল হয়ে থাকে, ফুলে যায় বা র‍্যাশ হয়, তাহলে নতুন পণ্যটি বন্ধ করুন এবং ত্বককে শান্ত হতে দিন। ৪ সপ্তাহ পরেও ত্বক খারাপ হতে থাকলে ডাক্তার দেখান। | |
+| 1210 |  | Enter a phone number, for example 01712345678. | একটি ফোন নম্বর লিখুন, যেমন 01712345678। | |
+| 1211 |  | Please use a different email address. | অনুগ্রহ করে অন্য একটি ইমেইল ঠিকানা ব্যবহার করুন। | |
 
 ## Skin result text: engine sentences and database content (I18N-2)
 
