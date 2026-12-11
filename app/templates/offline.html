@@ -1,0 +1,26 @@
+{% load i18n static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Offline · অফলাইন · Fashion AI</title>
+  {# HD-5: the service worker keeps this one page and shows it when a page can't load. It holds no user data, #}
+  {# so it is the same for everyone, and says everything in both languages (it can't know the visitor's language). #}
+  <link rel="stylesheet" href="{% static 'css/errors.css' %}">
+</head>
+<body>
+  <main id="main">
+    <section>
+      <h1>You're offline</h1>
+      <p>This page needs the internet. Check your mobile data or Wi-Fi, then try again. Nothing you entered was sent.</p>
+      <a class="btn" href="" data-testid="offline-retry">Try again</a>
+    </section>
+    <section lang="bn">
+      <h1>আপনি অফলাইনে আছেন</h1>
+      <p>এই পাতার জন্য ইন্টারনেট লাগবে। মোবাইল ডেটা বা ওয়াই-ফাই দেখে আবার চেষ্টা করুন। আপনার লেখা কিছুই পাঠানো হয়নি।</p>
+      <a class="btn" href="">আবার চেষ্টা করুন</a>
+    </section>
+  </main>
+</body>
+</html>

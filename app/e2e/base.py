@@ -84,10 +84,11 @@ class E2ETestCase(StaticLiveServerTestCase):
     def url(self, path):
         return self.base + path
 
-    def page(self, device=PHONE, lang="en", user=None):
+    def page(self, device=PHONE, lang="en", user=None, service_workers="allow"):
         # Reduced motion: axe measures colours after the fade-ins, not halfway through them (HD-2 also honours it in a11y.css).
+        # HD-5: service_workers="block" when a test intercepts requests (page.route can't see the service worker's fetches).
         context = self.browser.new_context(base_url=self.base, locale="bn-BD" if lang == "bn" else "en-US", reduced_motion="reduce",
-                                           **device)
+                                           service_workers=service_workers, **device)
         context.add_cookies([{"name": "django_language", "value": lang, "url": self.base}])
         if user is not None:
             from django.test import Client

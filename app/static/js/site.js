@@ -4,6 +4,9 @@
  *
  * - <form data-confirm="..."> asks before submitting.
  * - <button data-alert="..."> shows a message.
+ * - HD-5: <form data-busy="Sending…" data-slow="..."> (the booking flow): offline, it isn't sent and its
+ *   [data-offline-msg] shows; otherwise the button says it is sending (and, after 10 s, that a slow connection
+ *   takes a while) and can't be pressed twice. Back/forward restores the button.
  * - Registers the service worker (/sw.js), which caches static files only
  *   (network first, so a deploy never mixes old JS with new markup).
  */
@@ -14,7 +17,41 @@
     var form = event.target;
     if (form && form.dataset && form.dataset.confirm && !window.confirm(form.dataset.confirm)) {
       event.preventDefault();
+      return;
     }
+    if (form && form.dataset && form.dataset.busy && !event.defaultPrevented) busy(form, event);
+  });
+
+  function busy(form, event) {
+    var note = form.querySelector("[data-offline-msg]");
+    if (navigator.onLine === false) {
+      event.preventDefault();
+      if (note) { note.hidden = false; note.setAttribute("tabindex", "-1"); note.focus(); }
+      return;
+    }
+    if (note) note.hidden = true;
+    var button = form.querySelector("button[type=submit]");
+    if (!button) return;
+    if (button.dataset.sending) { event.preventDefault(); return; }    // no double booking from a double tap
+    button.dataset.sending = "1";
+    button.dataset.label = button.textContent;
+    button.textContent = form.dataset.busy;
+    button.setAttribute("aria-busy", "true");
+    button.classList.add("is-busy");
+    form.dataset.timer = String(setTimeout(function () {
+      if (form.dataset.slow) button.textContent = form.dataset.slow;
+    }, 10000));
+  }
+
+  // Coming back to the page (back button, bfcache): the form can be sent again.
+  window.addEventListener("pageshow", function () {
+    document.querySelectorAll("form[data-busy] button[data-sending]").forEach(function (button) {
+      clearTimeout(Number(button.form && button.form.dataset.timer));
+      button.textContent = button.dataset.label;
+      delete button.dataset.sending;
+      button.removeAttribute("aria-busy");
+      button.classList.remove("is-busy");
+    });
   });
 
   document.addEventListener("click", function (event) {

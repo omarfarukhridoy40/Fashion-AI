@@ -76,6 +76,8 @@
           <div class="cam-badge">{% translate "No makeup · good light · look straight" %}</div>
         </div>
         <p id="camHint" class="cam-hint" aria-live="polite"></p>
+        {# HD-5: shown when the face check couldn't load (a slow or dropped connection): download it again. #}
+        <button type="button" class="btn-back" id="camRetry" hidden>{% translate "Try again" %}</button>
         <div class="cam-actions">
           <button type="button" class="btn-next" id="camShoot" disabled>{% translate "Take photo" %}</button>
           <label class="cam-upload" style="position:relative">{% translate "or upload a photo" %}<input type="file" id="camUpload" accept="image/*"></label>

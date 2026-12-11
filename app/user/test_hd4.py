@@ -30,7 +30,7 @@ class WebLoginLimitTest(TestCase):
             self.login(self.user.email, "wrong-guess")
         response = self.login(self.user.email, PASSWORD)
         self.assertNotIn("_auth_user_id", self.client.session)
-        self.assertContains(response, "Too many attempts")
+        self.assertContains(response, "Too many attempts", status_code=429)      # HD-5: a friendly 429 page
 
     def test_other_accounts_still_log_in(self):
         other = make_account(2)
@@ -51,7 +51,7 @@ class WebLoginLimitTest(TestCase):
             self.login(f"nobody-{n}@example.test", "guess", ip="10.2.2.2")
         response = self.login(self.user.email, PASSWORD, ip="10.2.2.2")
         self.assertNotIn("_auth_user_id", self.client.session)
-        self.assertContains(response, "Too many attempts")
+        self.assertContains(response, "Too many attempts", status_code=429)
 
 
 class RegistrationTest(TestCase):
@@ -78,7 +78,7 @@ class RegistrationTest(TestCase):
             self.register(100 + n, PASSWORD)
         response = self.register(120, PASSWORD)
         self.assertFalse(get_user_model().objects.filter(username="hd4reg120").exists())
-        self.assertContains(response, "Too many attempts", status_code=200)
+        self.assertContains(response, "Too many attempts", status_code=429)
         self.assertEqual(get_user_model().objects.filter(username__startswith="hd4reg1").count(), 10)
 
     def test_mistakes_do_not_count_toward_the_sign_up_limit(self):

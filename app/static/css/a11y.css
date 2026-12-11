@@ -45,3 +45,11 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
   text-decoration: none;
 }
 .skip-link:focus { top: 8px; }
+
+/* HD-5: a form that is sending (booking flow): a small spinner, still on when motion is reduced (it doesn't move then). */
+.is-busy{cursor:progress;opacity:.85}
+.is-busy::before{content:"";display:inline-block;width:1em;height:1em;margin-right:.5em;vertical-align:-.15em;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:hd5-spin .8s linear infinite}
+@keyframes hd5-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.is-busy::before{animation:none}}
+/* HD-5: the hidden attribute always hides (button styles set display, which would otherwise win). */
+[hidden]{display:none !important}

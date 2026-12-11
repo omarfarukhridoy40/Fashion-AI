@@ -30,7 +30,7 @@ class WebBookingLimitTest(TestCase):
             slot = make_slot(self.doctor, hours=36)
             response = self.client.post(reverse("doctor_book", args=[self.doctor.pk, slot.pk]), {"reason": "r", "consent": "on"})
         self.assertEqual(Booking.objects.count(), 2)
-        self.assertContains(response, "Too many attempts")
+        self.assertContains(response, "Too many attempts", status_code=429)      # HD-5: a friendly 429 page
 
     def test_web_payment_stops_after_ten_an_hour(self):
         slot = make_slot(self.doctor, hours=48)
@@ -42,4 +42,4 @@ class WebBookingLimitTest(TestCase):
         response = self.client.post(url, {"txid": "8n7a6d5c4b"})
         booking.refresh_from_db()
         self.assertEqual(booking.bkash_txid, "")
-        self.assertContains(response, "Too many attempts")
+        self.assertContains(response, "Too many attempts", status_code=429)      # HD-5: a friendly 429 page

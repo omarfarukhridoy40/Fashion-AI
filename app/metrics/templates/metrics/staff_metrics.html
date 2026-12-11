@@ -18,6 +18,7 @@
 
     <div class="dash-card dash-card--active" data-testid="funnel">
       <div class="card-title">{% translate "Main funnel" %}</div>
+      {% if not report.funnel.0.total %}<p class="card-desc" data-testid="metrics-empty">{% translate "Nothing has been counted in this period yet. Counts appear here as people use the app." %}</p>{% endif %}
       <p class="card-desc">{% translate "Approximate: quiz_started is the first question shown (sent by the page or app); quiz_finished is every analysis run, including repeats; result_saved counts every save. Days are Bangladesh days." %}</p>
       <table>
         {% for step in report.funnel %}

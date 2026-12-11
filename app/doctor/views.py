@@ -10,6 +10,8 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
+from core.errors import too_many_requests
+
 from . import db_access, rules, services
 from .forms import BookingForm, ConsultationForm, PaymentForm, RescheduleForm, RoutineChangeForm, SlotForm, VideoLinkForm
 
@@ -76,10 +78,7 @@ def _web_limit(request, name, default):
     from skin.throttles import rate_allowed
 
     limit, window = getattr(settings, name, default)
-    if rate_allowed(f"{name}:{request.user.pk}", limit, window):
-        return True
-    messages.error(request, _("Too many attempts. Please wait a while and try again."))
-    return False
+    return rate_allowed(f"{name}:{request.user.pk}", limit, window)
 
 
 @login_required
@@ -91,8 +90,10 @@ def book(request, pk, slot_id):
     if slot is None:
         messages.error(request, services.booking_error_text("taken"))
         return redirect("doctor_detail", pk=pk)
+    if request.method == "POST" and not _web_limit(request, "WEB_BOOKING_LIMIT", (20, 86400)):
+        return too_many_requests(request)          # HD-5: a friendly 429 page
     form = BookingForm(request.POST or None, request.FILES or None)
-    if request.method == "POST" and _web_limit(request, "WEB_BOOKING_LIMIT", (20, 86400)) and form.is_valid():
+    if request.method == "POST" and form.is_valid():
         data = form.cleaned_data
         booking, errors = services.create_booking(request.user, doctor, slot.pk, reason=data["reason"], share_result=data["share_result"],
                                                   consent=data["consent"], photos=request.FILES.getlist("photos"))
@@ -128,8 +129,10 @@ def _own_booking(request, pk):
 @login_required
 def booking_detail(request, pk):
     booking = _own_booking(request, pk)
+    if request.method == "POST" and not _web_limit(request, "WEB_PAYMENT_LIMIT", (10, 3600)):
+        return too_many_requests(request)
     form = PaymentForm(request.POST or None)
-    if request.method == "POST" and _web_limit(request, "WEB_PAYMENT_LIMIT", (10, 3600)) and form.is_valid():
+    if request.method == "POST" and form.is_valid():
         errors = services.submit_payment(booking, form.cleaned_data["txid"])
         if not errors:
             messages.success(request, _("Thank you. We will check the payment and confirm your booking."))

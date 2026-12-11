@@ -280,6 +280,8 @@ if CSP_MODE not in ('enforce', 'report', 'off'):
 SLOW_REQUEST_MS = env_int('DJANGO_SLOW_REQUEST_MS', 500)
 # HD-4 (Sprint 7, M4): error emails and logs carry no POST values, cookies or local variables (health data).
 DEFAULT_EXCEPTION_REPORTER_FILTER = 'core.error_reports.HealthDataReporterFilter'
+# HD-5: a friendly page when a form's CSRF token has expired (JSON under /api/).
+CSRF_FAILURE_VIEW = 'core.errors.csrf_failure'
 
 LOGGING = {
     'version': 1,

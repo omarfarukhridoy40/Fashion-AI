@@ -52,6 +52,29 @@
     el.dataset.state = state || "";
   }
 
+  // HD-5: on a slow connection the face check (about 5 MB the first time) can take a while: say so, and offer a retry
+  // when it fails to load instead of giving up.
+  var SLOW_MS = 8000;
+  var slowTimer = null;
+
+  function watchSlow(mine) {
+    clearTimeout(slowTimer);
+    slowTimer = setTimeout(function () {
+      if (mine === generation && !landmarker) hint(_("Still loading. This takes longer on a slow connection, please keep this page open."), "slow");
+    }, SLOW_MS);
+  }
+
+  function showRetry(on) {
+    var b = $("camRetry");
+    if (b) b.hidden = !on;
+  }
+
+  function loadFailed() {
+    clearTimeout(slowTimer);
+    hint(_("The face check couldn't load. Check your internet connection and try again, or answer the questions instead."), "warn");
+    showRetry(true);
+  }
+
   function setShootEnabled(on) {
     var b = $("camShoot");
     if (b) b.disabled = !on;
@@ -316,15 +339,21 @@
     var mine = ++generation;
     hint(_("Loading the face check…"), "");
     setShootEnabled(false);
+    showRetry(false);
+    watchSlow(mine);
 
     var canStream = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.isSecureContext);
     var modelReady = loadLandmarker();
+    // HD-5: a fast failure (no network) can come before the camera opens and the handler below is attached; it is
+    // reported there, so don't let it surface as an unhandled rejection meanwhile.
+    modelReady.catch(function () {});
 
     if (!canStream) {
       modelReady.then(function () {
+        clearTimeout(slowTimer);
         if (mine === generation) hint(_("Live camera isn't available here. Upload a photo instead."), "warn");
       }, function () {
-        if (mine === generation) unavailable();
+        if (mine === generation) loadFailed();
       });
       return;
     }
@@ -337,6 +366,7 @@
         var video = $("camVideo");
         video.srcObject = s;
         return video.play().then(function () { return modelReady; }).then(function () {
+          clearTimeout(slowTimer);
           if (mine !== generation) return null;
           return setMode("VIDEO").then(function () {
             if (mine !== generation) return;
@@ -346,7 +376,7 @@
         }, function () {
           if (mine !== generation) return;
           stop();
-          unavailable();
+          loadFailed();
         });
       }, function (error) {
         if (mine !== generation) return;
@@ -358,6 +388,7 @@
 
   function stop() {
     generation++;
+    clearTimeout(slowTimer);
     if (timer) clearInterval(timer);
     timer = null;
     stopTracks(stream);
@@ -386,6 +417,8 @@
     $("camUpload").addEventListener("change", upload);
     var again = $("camRetake");
     if (again) again.addEventListener("click", retake);
+    var retry = $("camRetry");
+    if (retry) retry.addEventListener("click", function () { lastHint = ""; start(); });
   });
   // Never leave the camera on behind the user's back.
   window.addEventListener("pagehide", stop);
