@@ -7,6 +7,7 @@ kb (built by skin.ingredients.service from db_access.get_ingredient_kb()):
 """
 
 import difflib
+import re
 
 from ..rx_only import rx_terms_in, term_key
 from .parse import MAX_INCI_CHARS, blend_part, norm, split_label
@@ -21,8 +22,13 @@ MAX_FUZZY_FORM = 60
 FAMILIES = (("retin", "retinol"), ("trifarotene", "retinol"), ("tazarotene", "retinol"), ("adapalene", "retinol"),
             ("salicyl", "salicylic_acid"), ("arbutin", "alpha_arbutin"), ("tranexam", "tranexamic_acid"),
             # Healthcare review 5: the same families spelt in Bangla (রেটিন also covers ট্রেটিনয়িন and আইসোট্রেটিনয়িন)
-            ("রেটিন", "retinol"), ("ডাপালিন", "retinol"), ("ট্যাজারোটিন", "retinol"), ("স্যালিসাইল", "salicylic_acid"),
-            ("সালিসাইল", "salicylic_acid"), ("আরবুটিন", "alpha_arbutin"), ("ট্রানেক্সাম", "tranexamic_acid"))
+            # (matched with the ya-phala "্য" removed, so স্যালিসিলিক and অ্যাডাপ্যালিন are found too)
+            ("রেটিন", "retinol"), ("ডাপালিন", "retinol"), ("টাজারোটিন", "retinol"), ("সালিসাইল", "salicylic_acid"),
+            ("সালিসিল", "salicylic_acid"), ("আরবুটিন", "alpha_arbutin"), ("ট্রানেক্সাম", "tranexamic_acid"))
+_YA_PHALA = "\u09cd\u09af"
+# Healthcare review 2.1: "Mercury-Free", "Hydroquinone Free", "No Parabens", "পারদমুক্ত" are claims, not ingredients.
+_FREE_CLAIM = re.compile(r"[\w-]+[\s-]+(?:free|মুক্ত)\b|[\u0980-\u09ff]+মুক্ত|"
+                         r"(?:\b(?:no|without)|(?<![\d.,])0\s?%)\s+[\w-]+", re.IGNORECASE)     # one word only
 NOT_A_FAMILY = {"benzyl salicylate", "ethylhexyl salicylate", "homosalate", "octisalate", "trolamine salicylate"}
 PREFIXES = (("ceramide", "ceramides"),)
 CONTAINS = (("peptide", "peptides"),)
@@ -44,8 +50,9 @@ def _family(form):
     for prefix, key in PREFIXES:
         if form.startswith(prefix):
             return key
+    plain = form.replace(_YA_PHALA, "")
     for part, key in CONTAINS + FAMILIES:
-        if part in form:
+        if part in form or part in plain:
             return key
     return None
 
@@ -61,7 +68,7 @@ def _fuzzy(form, kb):
 
 def _terms_in(text, kb):
     pattern = kb.get("safety_pattern")
-    lowered = norm(text)
+    lowered = _FREE_CLAIM.sub(" ", norm(text))
     return ([term_key(m.group(0)) for m in pattern.finditer(lowered)] if pattern else []) + rx_terms_in(lowered)
 
 

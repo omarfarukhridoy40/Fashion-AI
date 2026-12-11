@@ -42,6 +42,7 @@ CONTENT_MIGRATIONS = [
     "skin.migrations.0028_ic2_safety_content",
     "skin.migrations.0030_ic_healthcare_review",
     "skin.migrations.0032_ic_addendum_safety_seeds",
+    "skin.migrations.0034_ic_review_reason_texts",
 ]
 
 CONTENT_MODELS = [

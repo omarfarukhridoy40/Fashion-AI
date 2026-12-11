@@ -33,7 +33,7 @@ LEVEL_TEXT = {
     NO_LIST: gettext_noop("We have no ingredient list for this product, so we can't check it. Look for the list on the pack."),
 }
 NO_LIST_WHITENING = gettext_noop("This looks like a whitening or beauty cream with no ingredient list. BSTI has found mercury in "
-                                 "creams like this, and mercury is never printed on the label. Don't use a cream whose "
+                                 "creams like this, and mercury is usually not printed on the label. Don't use a cream whose "
                                  "ingredients you can't see.")
 
 
@@ -61,16 +61,20 @@ def _host(url):
     return host[4:] if host.startswith("www.") else host
 
 
+RINSE_OFF = {"cleanser", "soap"}
+
+
 def _leave_on(profile, tables):
     """Addendum §3: MI and the MCI/MI mix are not allowed in EU leave-on products; a pasted list gets a note."""
     rules = tables.get("leave_on") or {}
     found = [k for k in dict.fromkeys(profile.get("keys", [])) if k in rules]
     if not found:
         return []
-    category = (profile.get("product") or {}).get("category", "")
-    if category and category not in tables.get("leave_on_categories", ()):
+    product = profile.get("product") or {}
+    category = product.get("category", "")
+    if category in RINSE_OFF:
         return []
-    if not category:
+    if category not in tables.get("leave_on_categories", ()):      # pasted, or a category that may be either
         return [{"level": GOOD_TO_KNOW, "code": "leave_on", "args": {"names": found}, "keys": found,
                  "text": gettext_noop("%(names)s: not allowed in EU leave-on products (creams, serums, sunscreens); allowed "
                                       "in rinse-off products such as face wash."),
@@ -79,10 +83,16 @@ def _leave_on(profile, tables):
     findings = []
     for key in found:
         reason, reason_bn, source_name, source_url, source_date = rules[key]
-        findings.append({"level": BANNED, "code": "leave_on", "args": {"name": key.replace("_", " "), "reason": reason,
-                                                                       "where": "the EU", "since": str(source_date.year)},
-                         "text": gettext_noop("It contains %(name)s, not allowed in leave-on products in %(where)s since "
-                                              "%(since)s. %(reason)s"),
+        text = gettext_noop("It contains %(name)s, not allowed in leave-on products in %(where)s since %(since)s. %(reason)s")
+        if product.get("source_kind") == "retailer":
+            text = gettext_noop("The list on %(source)s (checked %(checked)s) includes %(name)s, not allowed in leave-on "
+                                "products in %(where)s since %(since)s. Check the label on your pack: newer packs may "
+                                "differ. %(reason)s")
+        findings.append({"level": BANNED, "code": "leave_on",
+                         "args": {"name": key.replace("_", " "), "reason": reason, "where": gettext_noop("the EU"),
+                                  "since": str(source_date.year), "source": _host(product.get("source_url", "")),
+                                  "checked": product.get("checked_on", "")},
+                         "text": text,
                          "reason_bn": reason_bn, "source_name": source_name, "source_url": source_url,
                          "source_date": source_date.isoformat(), "possible": False})
     return findings
@@ -104,7 +114,7 @@ def safety_check(profile, tables):
         where, since = jurisdiction(hit)
         if hit.get("in_name"):
             code, text = "name_mentions", gettext_noop("The product name mentions %(name)s. %(reason)s")
-        elif hit["level"] == "banned" and retailer and where:
+        elif hit["level"] == "banned" and retailer and where == "the EU":
             # Addendum §4: a retailer may have copied an old or foreign list, so say where it came from.
             code, text = "banned_substance", gettext_noop("The list on %(source)s (checked %(checked)s) includes %(name)s, "
                                                           "banned in cosmetics in %(where)s since %(since)s. Check the label "
@@ -228,10 +238,14 @@ def personal_verdict(profile, user, tables, safety):
 
     levels = {f["level"] for f in safety["findings"]}
     banned = [f for f in safety["findings"] if f["level"] == BANNED]
-    if banned and all((f.get("args") or {}).get("where") == "the EU" for f in banned):
-        # Addendum §4 (healthcare-reviewer): an EU-only ban on a list that may be old or foreign.
+    eu_only = banned and all((f.get("args") or {}).get("where") == "the EU" for f in banned)
+    if eu_only and (profile.get("product") or {}).get("source_kind") == "retailer":
+        # Addendum §4 (healthcare-reviewer): an EU-only ban on a retailer's list that may be old or foreign.
         add(NOT_FOR_YOU, "banned", gettext_noop("We'd choose another product: its list includes something banned in the EU "
                                                 "(see the safety check above). If your pack's label lists it too, don't use it."))
+    elif eu_only:
+        add(NOT_FOR_YOU, "banned", gettext_noop("We'd choose another product: it contains something banned in the EU "
+                                                "(see the safety check above)."))
     elif banned:
         add(NOT_FOR_YOU, "banned", gettext_noop("It is on a banned list (see the safety check above). Don't use it."))
     if RESTRICTED in levels:
