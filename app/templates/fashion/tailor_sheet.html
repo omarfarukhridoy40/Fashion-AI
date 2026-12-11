@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% load static %}
+
+{% block title %}{% translate "Tailor sheet" %}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+<link rel="stylesheet" href="{% static 'css/fashion.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="dash fashion tailor-sheet">
+  <div class="container">
+    <p class="fashion-actions no-print">
+      <button type="button" class="btn btn-primary" data-print hidden>{% translate "Print" %}</button>
+      <a href="{% url 'fashion_suit' %}" class="btn btn-secondary">{% translate "Change the design" %}</a>
+    </p>
+    <h1>{{ sheet.text.title.en }} · <span lang="bn">{{ sheet.text.title.bn }}</span></h1>
+    <p class="sheet-note"><strong>{{ sheet.text.remeasure.en }}</strong><br><span lang="bn">{{ sheet.text.remeasure.bn }}</span></p>
+
+    <h2>{{ sheet.text.choices.en }} · <span lang="bn">{{ sheet.text.choices.bn }}</span></h2>
+    <table class="fashion-table sheet-table" data-testid="sheet-choices">
+      <tbody>
+        {% for row in sheet.choices %}
+        <tr><th scope="row">{{ row.label.en }}<br><span lang="bn">{{ row.label.bn }}</span></th>
+            <td><strong>{{ row.choice.en }}</strong><br><span lang="bn"><strong>{{ row.choice.bn }}</strong></span></td>
+            <td><small>{{ row.detail.en }}</small><br><small lang="bn">{{ row.detail.bn }}</small></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <h2>{{ sheet.text.cloth.en }} · <span lang="bn">{{ sheet.text.cloth.bn }}</span></h2>
+    <table class="fashion-table sheet-table">
+      <tbody>
+        {% if sheet.colour %}<tr><th scope="row"><svg viewBox="0 0 24 24" aria-hidden="true" class="swatch"><circle cx="12" cy="12" r="11" fill="{{ sheet.colour.hex }}"/></svg></th><td>{{ sheet.colour.label.en }}</td><td lang="bn">{{ sheet.colour.label.bn }}</td></tr>{% endif %}
+        {% if sheet.fabric %}<tr><th scope="row">{{ sheet.fabric.weight }}</th><td>{{ sheet.fabric.label.en }}</td><td lang="bn">{{ sheet.fabric.label.bn }}</td></tr>{% endif %}
+        <tr><th scope="row">{{ sheet.text.buy.en }}<br><span lang="bn">{{ sheet.text.buy.bn }}</span></th>
+            <td colspan="2"><strong>{% blocktranslate with metres=sheet.metres yards=sheet.yards %}{{ metres }} m · {{ yards }} yd{% endblocktranslate %}</strong>{% if sheet.fabric %} · {% blocktranslate with low=sheet.fabric.cost.0 high=sheet.fabric.cost.1 %}about ৳{{ low }} to ৳{{ high }}{% endblocktranslate %}{% endif %}</td></tr>
+        {% if sheet.colour %}<tr><th scope="row">{{ sheet.text.shoes.en }}<br><span lang="bn">{{ sheet.text.shoes.bn }}</span></th>
+            <td>{% for shoe in sheet.colour.shoes %}{{ shoe.en }}{% if not forloop.last %}, {% endif %}{% endfor %} · {% for style in sheet.colour.shoe_styles %}{{ style.en }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+            <td lang="bn">{% for shoe in sheet.colour.shoes %}{{ shoe.bn }}{% if not forloop.last %}, {% endif %}{% endfor %} · {% for style in sheet.colour.shoe_styles %}{{ style.bn }}{% if not forloop.last %}, {% endif %}{% endfor %}</td></tr>{% endif %}
+      </tbody>
+    </table>
+
+    <h2>{{ sheet.text.measurements.en }} · <span lang="bn">{{ sheet.text.measurements.bn }}</span></h2>
+    <table class="fashion-table sheet-table" data-testid="sheet-measurements">
+      <thead><tr><th scope="col"></th><th scope="col">{% translate "cm" %}</th><th scope="col">{% translate "inch" %}</th></tr></thead>
+      <tbody>
+        {% for row in sheet.measurements %}
+        <tr><th scope="row">{{ row.label.en }} · <span lang="bn">{{ row.label.bn }}</span></th>
+            {% if row.key == "weight" %}<td colspan="2" class="sheet-value">{% if row.kg %}{{ row.kg }} {% translate "kg" %}{% endif %}</td>{% else %}<td class="sheet-value">{{ row.cm|default:"" }}</td><td class="sheet-value">{{ row.inches|default:"" }}</td>{% endif %}</tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p class="card-desc">{{ sheet.text.blank.en }} · <span lang="bn">{{ sheet.text.blank.bn }}</span></p>
+  </div>
+</section>
+<script src="{% static 'fashion/print.js' %}" defer></script>
+{% endblock %}

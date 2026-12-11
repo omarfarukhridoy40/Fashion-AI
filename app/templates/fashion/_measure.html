@@ -1,0 +1,6 @@
+<div class="fashion-field{% if field.errors %} has-error{% endif %}"{% if gender %} data-gender="{{ gender }}"{% endif %}>
+  <label class="fashion-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+  {% if field.errors %}<div class="fashion-error" role="alert">{{ field.errors|join:" " }}</div>{% endif %}
+  <input type="number" inputmode="decimal" step="0.1" min="0" name="{{ field.html_name }}" id="{{ field.id_for_label }}" value="{{ field.value|default_if_none:'' }}">
+  <small class="fashion-hint">{{ field.help_text }}</small>
+</div>

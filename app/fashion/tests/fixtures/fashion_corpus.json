@@ -1,0 +1,1661 @@
+{
+ "version": 1,
+ "source": "docs/research/RS-4a..RS-4e; see docs/archive/corpus-triage.md (Fashion)",
+ "cases": [
+  {
+   "id": "F-001",
+   "engine": "shape",
+   "category": "A. BODY SHAPE (women)",
+   "intent": "Classic hourglass: bust and hip within 1 in, waist 10 in smaller",
+   "input": {
+    "gender": "women",
+    "measurements": {
+     "bust": 36,
+     "waist": 26,
+     "hip": 37
+    }
+   },
+   "expected": {
+    "shape": "w_hourglass"
+   },
+   "notes": "RS-4a §5.1"
+  },
+  {
+   "id": "F-002",
+   "engine": "shape",
+   "category": "A. BODY SHAPE (women)",
+   "intent": "Bottom hourglass: hip 4 in over bust, waist defined; no high hip",
+   "input": {
+    "gender": "women",
+    "measurements": {
+     "bust": 36,
+     "waist": 27,
+     "hip": 40
+    }
+   },
+   "expected": {
+    "shape": "w_bottom_hourglass"
+   },
+   "notes": "RS-4a §5.1"
+  },
+  {
+   "id": "F-003",
+   "engine": "shape",
+   "category": "A. BODY SHAPE (women)",
+   "intent": "Top hourglass: bust 2 in over hip, waist defined",
+   "input": {
+    "gender": "women",
+    "measurements": {
+     "bust": 38,
+     "waist": 28,
+     "hip": 36
+    }
+   },
+   "expected": {
+    "shape": "w_top_hourglass"
+   },
+   "notes": "RS-4a §5.1"
+  },
+  {
+   "id": "F-004",
+   "engine": "shape",
+   "category": "A. BODY SHAPE (women)",
+   "intent": "Spoon: high hip / waist 1.214 is over the 1.193 split",
+   "input": {
+    "gender": "women",
+    "measurements": {
+     "bust": 34,
+     "waist": 28,
+     "hip": 40,
+     "high_hip": 34
+    }
+   },
+   "expected": {
+    "shape": "w_spoon"
+   },
+   "notes": "RS-4a §5.1"
+  },
+  {
+   "id": "F-005",
+   "engine": "shape",
+   "category": "A. BODY SHAPE (women)",
+   "intent": "Same body without high hip falls back to bottom hourglass (PROVISIONAL default)",
+   "input": {
+    "gender": "women",
+    "measurements": {
+     "bust": 34,
+     "waist": 28,
+     "hip": 40
+    }
+   },
+   "expected": {
+    "shape": "w_bottom_hourglass"
+   },
+   "notes": "RS-4a §5.1"
+  },
+  {
+   "id": "F-006",
+   "engine": "shape",
+   "category": "A. BODY SHAPE (women)",
+   "intent": "Triangle: hip 5 in over bust, waist less defined",
+   "input": {
+    "gender": "women",
+    "measurements": {
+     "bust": 34,
+     "waist": 31,
+     "hip": 39
+    }
+   },
+   "expected": {
+    "shape": "w_triangle"
+   },
+   "notes": "RS-4a §5.1"
+  },
+  {
+   "id": "F-007",
+   "engine": "shape",
+   "category": "A. BODY SHAPE (women)",
+   "intent": "Inverted triangle: bust 5 in over hip, waist not defined",
+   "input": {
+    "gender": "women",
+    "measurements": {
+     "bust": 40,
+     "waist": 33,
+     "hip": 35
+    }
+   },
+   "expected": {
+    "shape": "w_inverted_triangle"
+   },
+   "notes": "RS-4a §5.1"
+  },
+  {
+   "id": "F-008",
+   "engine": "shape",
+   "category": "A. BODY SHAPE (women)",
+   "intent": "Rectangle: all three close",
+   "input": {
+    "gender": "women",
+    "measurements": {
+     "bust": 34,
+     "waist": 30,
+     "hip": 35
+    }
+   },
+   "expected": {
+    "shape": "w_rectangle"
+   },
+   "notes": "RS-4a §5.1"
+  },
+  {
+   "id": "F-009",
+   "engine": "shape",
+   "category": "A. BODY SHAPE (women)",
+   "intent": "Diamond: waist wider than bust and hip",
+   "input": {
+    "gender": "women",
+    "measurements": {
+     "bust": 34,
+     "waist": 36,
+     "hip": 35
+    }
+   },
+   "expected": {
+    "shape": "w_diamond"
+   },
+   "notes": "RS-4a §5.1"
+  },
+  {
+   "id": "F-010",
+   "engine": "shape",
+   "category": "A. BODY SHAPE (women)",
+   "intent": "Oval: waist wider than hip, not bust",
+   "input": {
+    "gender": "women",
+    "measurements": {
+     "bust": 40,
+     "waist": 38,
+     "hip": 37
+    }
+   },
+   "expected": {
+    "shape": "w_oval"
+   },
+   "notes": "RS-4a §5.1"
+  },
+  {
+   "id": "F-011",
+   "engine": "shape",
+   "category": "A. BODY SHAPE (women)",
+   "intent": "Boundary: hip exactly 3.6 in over bust is triangle (float trap)",
+   "input": {
+    "gender": "women",
+    "measurements": {
+     "bust": 34,
+     "waist": 32,
+     "hip": 37.6
+    }
+   },
+   "expected": {
+    "shape": "w_triangle"
+   },
+   "notes": "RS-4a §5.1"
+  },
+  {
+   "id": "F-012",
+   "engine": "shape",
+   "category": "A. BODY SHAPE (women)",
+   "intent": "Boundary: hip 3.5 in over bust stays rectangle",
+   "input": {
+    "gender": "women",
+    "measurements": {
+     "bust": 34,
+     "waist": 32,
+     "hip": 37.5
+    }
+   },
+   "expected": {
+    "shape": "w_rectangle"
+   },
+   "notes": "RS-4a §5.1"
+  },
+  {
+   "id": "F-013",
+   "engine": "shape",
+   "category": "A. BODY SHAPE (men)",
+   "intent": "Drop 2 in: rectangle",
+   "input": {
+    "gender": "men",
+    "measurements": {
+     "chest": 40,
+     "waist": 38
+    }
+   },
+   "expected": {
+    "shape": "m_rectangle"
+   },
+   "notes": "RS-4a §3.2 (PROVISIONAL thresholds)"
+  },
+  {
+   "id": "F-014",
+   "engine": "shape",
+   "category": "A. BODY SHAPE (men)",
+   "intent": "Drop 3.9 in: still rectangle",
+   "input": {
+    "gender": "men",
+    "measurements": {
+     "chest": 40,
+     "waist": 36.1
+    }
+   },
+   "expected": {
+    "shape": "m_rectangle"
+   },
+   "notes": "RS-4a §3.2 (PROVISIONAL thresholds)"
+  },
+  {
+   "id": "F-015",
+   "engine": "shape",
+   "category": "A. BODY SHAPE (men)",
+   "intent": "Drop exactly 4 in: trapezoid",
+   "input": {
+    "gender": "men",
+    "measurements": {
+     "chest": 40,
+     "waist": 36
+    }
+   },
+   "expected": {
+    "shape": "m_trapezoid"
+   },
+   "notes": "RS-4a §3.2 (PROVISIONAL thresholds)"
+  },
+  {
+   "id": "F-016",
+   "engine": "shape",
+   "category": "A. BODY SHAPE (men)",
+   "intent": "Drop 5 in: trapezoid",
+   "input": {
+    "gender": "men",
+    "measurements": {
+     "chest": 40,
+     "waist": 35
+    }
+   },
+   "expected": {
+    "shape": "m_trapezoid"
+   },
+   "notes": "RS-4a §3.2 (PROVISIONAL thresholds)"
+  },
+  {
+   "id": "F-017",
+   "engine": "shape",
+   "category": "A. BODY SHAPE (men)",
+   "intent": "Drop exactly 8 in: inverted triangle",
+   "input": {
+    "gender": "men",
+    "measurements": {
+     "chest": 44,
+     "waist": 36
+    }
+   },
+   "expected": {
+    "shape": "m_inverted_triangle"
+   },
+   "notes": "RS-4a §3.2 (PROVISIONAL thresholds)"
+  },
+  {
+   "id": "F-018",
+   "engine": "shape",
+   "category": "A. BODY SHAPE (men)",
+   "intent": "Waist over chest: oval",
+   "input": {
+    "gender": "men",
+    "measurements": {
+     "chest": 40,
+     "waist": 42
+    }
+   },
+   "expected": {
+    "shape": "m_oval"
+   },
+   "notes": "RS-4a §3.2 (PROVISIONAL thresholds)"
+  },
+  {
+   "id": "F-019",
+   "engine": "shape",
+   "category": "A. BODY SHAPE (men)",
+   "intent": "Hip 2 in over chest: triangle",
+   "input": {
+    "gender": "men",
+    "measurements": {
+     "chest": 38,
+     "waist": 34,
+     "hip": 40
+    }
+   },
+   "expected": {
+    "shape": "m_triangle"
+   },
+   "notes": "RS-4a §3.2 (PROVISIONAL thresholds)"
+  },
+  {
+   "id": "F-020",
+   "engine": "shape",
+   "category": "A. BODY SHAPE (missing)",
+   "intent": "Women without hip: no shape, no guess",
+   "input": {
+    "gender": "women",
+    "measurements": {
+     "bust": 36,
+     "waist": 28
+    }
+   },
+   "expected": {
+    "shape": null
+   },
+   "notes": ""
+  },
+  {
+   "id": "F-021",
+   "engine": "shape",
+   "category": "A. BODY SHAPE (missing)",
+   "intent": "Men without waist: no shape",
+   "input": {
+    "gender": "men",
+    "measurements": {
+     "chest": 40
+    }
+   },
+   "expected": {
+    "shape": null
+   },
+   "notes": ""
+  },
+  {
+   "id": "F-022",
+   "engine": "undertone",
+   "category": "B. UNDERTONE",
+   "intent": "cloth warm + metal warm",
+   "input": {
+    "cloth": "warm",
+    "metal": "warm"
+   },
+   "expected": {
+    "undertone": "warm"
+   },
+   "notes": "RS-4b §4"
+  },
+  {
+   "id": "F-023",
+   "engine": "undertone",
+   "category": "B. UNDERTONE",
+   "intent": "cloth cool + metal cool",
+   "input": {
+    "cloth": "cool",
+    "metal": "cool"
+   },
+   "expected": {
+    "undertone": "cool"
+   },
+   "notes": "RS-4b §4"
+  },
+  {
+   "id": "F-024",
+   "engine": "undertone",
+   "category": "B. UNDERTONE",
+   "intent": "cloth warm + metal cool",
+   "input": {
+    "cloth": "warm",
+    "metal": "cool"
+   },
+   "expected": {
+    "undertone": "neutral"
+   },
+   "notes": "RS-4b §4"
+  },
+  {
+   "id": "F-025",
+   "engine": "undertone",
+   "category": "B. UNDERTONE",
+   "intent": "cloth cool + metal warm",
+   "input": {
+    "cloth": "cool",
+    "metal": "warm"
+   },
+   "expected": {
+    "undertone": "neutral"
+   },
+   "notes": "RS-4b §4"
+  },
+  {
+   "id": "F-026",
+   "engine": "undertone",
+   "category": "B. UNDERTONE",
+   "intent": "cloth warm + metal not_sure",
+   "input": {
+    "cloth": "warm",
+    "metal": "not_sure"
+   },
+   "expected": {
+    "undertone": "warm"
+   },
+   "notes": "RS-4b §4"
+  },
+  {
+   "id": "F-027",
+   "engine": "undertone",
+   "category": "B. UNDERTONE",
+   "intent": "cloth not_sure + metal cool",
+   "input": {
+    "cloth": "not_sure",
+    "metal": "cool"
+   },
+   "expected": {
+    "undertone": "cool"
+   },
+   "notes": "RS-4b §4"
+  },
+  {
+   "id": "F-028",
+   "engine": "undertone",
+   "category": "B. UNDERTONE",
+   "intent": "cloth not_sure + metal not_sure",
+   "input": {
+    "cloth": "not_sure",
+    "metal": "not_sure"
+   },
+   "expected": {
+    "undertone": "neutral"
+   },
+   "notes": "RS-4b §4"
+  },
+  {
+   "id": "F-029",
+   "engine": "planner",
+   "category": "C. PLANNER",
+   "intent": "Office man, winter, owns nothing: shirt, chinos, formal shoe (all score 4.68)",
+   "input": {
+    "owned": {},
+    "persona": "office_men",
+    "gender": "men",
+    "modesty": "regular",
+    "budget": "mid",
+    "season": "winter"
+   },
+   "expected": {
+    "next_keys": [
+     "chinos",
+     "formal_shirt",
+     "formal_shoe_men"
+    ],
+    "categories_distinct": true
+   },
+   "notes": "(4-1) x 1 x 1.3 x 1.2 = 4.68 for each; one per category"
+  },
+  {
+   "id": "F-030",
+   "engine": "planner",
+   "category": "C. PLANNER",
+   "intent": "Owning the formal shirts drops it; the next best top-level gap comes in",
+   "input": {
+    "persona": "office_men",
+    "gender": "men",
+    "modesty": "regular",
+    "budget": "mid",
+    "season": "winter",
+    "owned": {
+     "formal_shirt": 5
+    }
+   },
+   "expected": {
+    "next_include": [
+     "chinos",
+     "formal_shoe_men"
+    ],
+    "next_exclude": [
+     "formal_shirt"
+    ],
+    "next_count": 3,
+    "categories_distinct": true
+   },
+   "notes": ""
+  },
+  {
+   "id": "F-031",
+   "engine": "planner",
+   "category": "C. PLANNER",
+   "intent": "Hijab profile sees modest-friendly items only",
+   "input": {
+    "owned": {},
+    "persona": "modest",
+    "gender": "women",
+    "modesty": "hijab",
+    "budget": "budget",
+    "season": "summer"
+   },
+   "expected": {
+    "all_modest": true,
+    "capsule_exclude": [
+     "saree_cotton",
+     "blouse_petticoat",
+     "saree_festive"
+    ],
+    "next_count": 3,
+    "capsule_include": [
+     "hijab",
+     "abaya"
+    ]
+   },
+   "notes": ""
+  },
+  {
+   "id": "F-032",
+   "engine": "planner",
+   "category": "C. PLANNER",
+   "intent": "Women never get men's items",
+   "input": {
+    "owned": {},
+    "persona": "office_women",
+    "gender": "women",
+    "modesty": "regular",
+    "budget": "mid",
+    "season": "winter"
+   },
+   "expected": {
+    "capsule_exclude": [
+     "formal_shirt",
+     "chinos",
+     "lungi",
+     "panjabi_cotton"
+    ],
+    "categories_distinct": true,
+    "capsule_include": [
+     "kurti"
+    ]
+   },
+   "notes": ""
+  },
+  {
+   "id": "F-033",
+   "engine": "planner",
+   "category": "C. PLANNER",
+   "intent": "Men never get women's items",
+   "input": {
+    "owned": {},
+    "persona": "student",
+    "gender": "men",
+    "modesty": "regular",
+    "budget": "budget",
+    "season": "monsoon"
+   },
+   "expected": {
+    "capsule_exclude": [
+     "kurti",
+     "orna",
+     "three_piece_daily"
+    ],
+    "next_include": [
+     "tshirt_cotton",
+     "chinos"
+    ],
+    "next_count": 3
+   },
+   "notes": ""
+  },
+  {
+   "id": "F-034",
+   "engine": "planner",
+   "category": "C. PLANNER",
+   "intent": "Monsoon capsule has rain footwear; winter capsule does not",
+   "input": {
+    "owned": {},
+    "persona": "student",
+    "gender": "women",
+    "modesty": "regular",
+    "budget": "budget",
+    "season": "monsoon"
+   },
+   "expected": {
+    "capsule_include": [
+     "rain_footwear"
+    ]
+   },
+   "notes": ""
+  },
+  {
+   "id": "F-035",
+   "engine": "planner",
+   "category": "C. PLANNER",
+   "intent": "Winter capsule leaves out monsoon-only gear",
+   "input": {
+    "owned": {},
+    "persona": "student",
+    "gender": "women",
+    "modesty": "regular",
+    "budget": "budget",
+    "season": "winter"
+   },
+   "expected": {
+    "capsule_exclude": [
+     "rain_footwear",
+     "raincoat"
+    ],
+    "capsule_include": [
+     "sweater"
+    ]
+   },
+   "notes": ""
+  },
+  {
+   "id": "F-036",
+   "engine": "planner",
+   "category": "C. PLANNER",
+   "intent": "Everything owned for this season: suggestions come from next season only",
+   "input": {
+    "persona": "office_men",
+    "gender": "men",
+    "modesty": "regular",
+    "budget": "mid",
+    "season": "monsoon",
+    "owned": "__all_this_season__"
+   },
+   "expected": {
+    "next_all_for_next_season": true
+   },
+   "notes": ""
+  },
+  {
+   "id": "F-037",
+   "engine": "suit",
+   "category": "D. SUIT",
+   "intent": "Inverted triangle, office: Neapolitan, notch, two-piece, flap pockets",
+   "input": {
+    "shape": "m_inverted_triangle",
+    "occasion": "office",
+    "depth": "medium",
+    "undertone": "warm",
+    "budget": "mid"
+   },
+   "expected": {
+    "design": {
+     "cut": "neapolitan",
+     "breasting": "single",
+     "lapel": "notch",
+     "pieces": "two",
+     "pockets": "flap",
+     "colour": "navy",
+     "fabric": "poly_wool"
+    }
+   },
+   "notes": ""
+  },
+  {
+   "id": "F-038",
+   "engine": "suit",
+   "category": "D. SUIT",
+   "intent": "Groom's reception: peak lapel, three-piece, no vents, jetted pockets",
+   "input": {
+    "shape": "m_rectangle",
+    "occasion": "groom_reception",
+    "budget": "premium"
+   },
+   "expected": {
+    "design": {
+     "lapel": "peak",
+     "pieces": "three",
+     "vents": "none",
+     "pockets": "jetted",
+     "colour": "black",
+     "fabric": "tropical_wool"
+    }
+   },
+   "notes": "No skin answers: first occasion colour (black)"
+  },
+  {
+   "id": "F-039",
+   "engine": "suit",
+   "category": "D. SUIT",
+   "intent": "Groom's reception with deep neutral skin: navy flatters, black isn't in the list",
+   "input": {
+    "shape": "m_rectangle",
+    "occasion": "groom_reception",
+    "depth": "deep",
+    "undertone": "neutral"
+   },
+   "expected": {
+    "design": {
+     "colour": "navy"
+    }
+   },
+   "notes": ""
+  },
+  {
+   "id": "F-040",
+   "engine": "suit",
+   "category": "D. SUIT",
+   "intent": "Eid, tan warm skin: first Eid colour that flatters is stone; patch pockets",
+   "input": {
+    "shape": "m_trapezoid",
+    "occasion": "eid",
+    "depth": "tan",
+    "undertone": "warm",
+    "budget": "budget"
+   },
+   "expected": {
+    "design": {
+     "colour": "stone",
+     "pockets": "patch",
+     "cut": "neapolitan",
+     "fabric": "tr"
+    }
+   },
+   "notes": ""
+  },
+  {
+   "id": "F-041",
+   "engine": "suit",
+   "category": "D. SUIT",
+   "intent": "Funeral, light cool skin: charcoal",
+   "input": {
+    "occasion": "funeral",
+    "depth": "light",
+    "undertone": "cool"
+   },
+   "expected": {
+    "design": {
+     "colour": "charcoal",
+     "lapel": "notch",
+     "pieces": "two"
+    }
+   },
+   "notes": ""
+  },
+  {
+   "id": "F-042",
+   "engine": "suit",
+   "category": "D. SUIT",
+   "intent": "Short man (160 cm): no trouser break, two buttons",
+   "input": {
+    "shape": "m_trapezoid",
+    "height_cm": 160
+   },
+   "expected": {
+    "design": {
+     "trouser_break": "none",
+     "buttons": "two"
+    }
+   },
+   "notes": ""
+  },
+  {
+   "id": "F-043",
+   "engine": "suit",
+   "category": "D. SUIT",
+   "intent": "Tall man (185 cm): half break",
+   "input": {
+    "height_cm": 185
+   },
+   "expected": {
+    "design": {
+     "trouser_break": "half"
+    }
+   },
+   "notes": ""
+  },
+  {
+   "id": "F-044",
+   "engine": "suit",
+   "category": "D. SUIT",
+   "intent": "Average height keeps the house quarter break",
+   "input": {
+    "height_cm": 170
+   },
+   "expected": {
+    "design": {
+     "trouser_break": "quarter"
+    }
+   },
+   "notes": ""
+  },
+  {
+   "id": "F-045",
+   "engine": "suit",
+   "category": "D. SUIT",
+   "intent": "Triangle: British cut, double vents, peak lapel",
+   "input": {
+    "shape": "m_triangle"
+   },
+   "expected": {
+    "design": {
+     "cut": "british",
+     "vents": "double",
+     "lapel": "peak"
+    }
+   },
+   "notes": ""
+  },
+  {
+   "id": "F-046",
+   "engine": "suit",
+   "category": "D. SUIT",
+   "intent": "Oval: high trouser rise, never double-breasted",
+   "input": {
+    "shape": "m_oval"
+   },
+   "expected": {
+    "design": {
+     "trouser_rise": "high",
+     "breasting": "single"
+    }
+   },
+   "notes": ""
+  },
+  {
+   "id": "F-047",
+   "engine": "suit",
+   "category": "D. SUIT",
+   "intent": "No answers at all: the house default in navy",
+   "input": {},
+   "expected": {
+    "design": {
+     "cut": "roman",
+     "breasting": "single",
+     "buttons": "two",
+     "lapel": "notch",
+     "pieces": "two",
+     "colour": "navy"
+    }
+   },
+   "notes": ""
+  },
+  {
+   "id": "F-048",
+   "engine": "suit_fix",
+   "category": "E. SUIT RULES",
+   "intent": "Double-breasted with notch becomes peak",
+   "input": {
+    "design": {
+     "breasting": "double_6x2",
+     "lapel": "notch"
+    }
+   },
+   "expected": {
+    "design": {
+     "lapel": "peak"
+    },
+    "errors_before": {
+     "lapel": "double_needs_peak"
+    },
+    "errors_after": {}
+   },
+   "notes": ""
+  },
+  {
+   "id": "F-049",
+   "engine": "suit_fix",
+   "category": "E. SUIT RULES",
+   "intent": "Shawl for the office becomes notch",
+   "input": {
+    "design": {
+     "breasting": "single",
+     "lapel": "shawl"
+    },
+    "occasion": "office"
+   },
+   "expected": {
+    "design": {
+     "lapel": "notch"
+    },
+    "errors_before": {},
+    "errors_after": {}
+   },
+   "notes": ""
+  },
+  {
+   "id": "F-050",
+   "engine": "suit_fix",
+   "category": "E. SUIT RULES",
+   "intent": "Shawl on a double-breasted (not groom) becomes peak",
+   "input": {
+    "design": {
+     "breasting": "double_6x2",
+     "lapel": "shawl"
+    },
+    "occasion": "wedding_guest"
+   },
+   "expected": {
+    "design": {
+     "lapel": "peak"
+    },
+    "errors_before": {},
+    "errors_after": {}
+   },
+   "notes": ""
+  },
+  {
+   "id": "F-051",
+   "engine": "suit_fix",
+   "category": "E. SUIT RULES",
+   "intent": "Shawl stays for the groom's reception",
+   "input": {
+    "design": {
+     "breasting": "single",
+     "lapel": "shawl"
+    },
+    "occasion": "groom_reception"
+   },
+   "expected": {
+    "design": {
+     "lapel": "shawl"
+    }
+   },
+   "notes": ""
+  },
+  {
+   "id": "F-052",
+   "engine": "suit_cloth",
+   "category": "F. SUIT CLOTH",
+   "intent": "Two-piece, average man",
+   "input": {
+    "pieces": "two"
+   },
+   "expected": {
+    "metres": 3.5,
+    "yards": 4.0
+   },
+   "notes": "RS-4c §6"
+  },
+  {
+   "id": "F-053",
+   "engine": "suit_cloth",
+   "category": "F. SUIT CLOTH",
+   "intent": "Three-piece, average man",
+   "input": {
+    "pieces": "three"
+   },
+   "expected": {
+    "metres": 4.5,
+    "yards": 5.0
+   },
+   "notes": "RS-4c §6"
+  },
+  {
+   "id": "F-054",
+   "engine": "suit_cloth",
+   "category": "F. SUIT CLOTH",
+   "intent": "Two-piece, chest 115 cm: +0.5 m",
+   "input": {
+    "pieces": "two",
+    "chest_cm": 115
+   },
+   "expected": {
+    "metres": 4.0,
+    "yards": 4.5
+   },
+   "notes": "RS-4c §6"
+  },
+  {
+   "id": "F-055",
+   "engine": "suit_cloth",
+   "category": "F. SUIT CLOTH",
+   "intent": "Three-piece, 190 cm tall: +0.5 m",
+   "input": {
+    "pieces": "three",
+    "height_cm": 190
+   },
+   "expected": {
+    "metres": 5.0,
+    "yards": 5.5
+   },
+   "notes": "RS-4c §6"
+  },
+  {
+   "id": "F-056",
+   "engine": "suit_cloth",
+   "category": "F. SUIT CLOTH",
+   "intent": "Chest exactly 112 cm: no extra",
+   "input": {
+    "pieces": "two",
+    "chest_cm": 112
+   },
+   "expected": {
+    "metres": 3.5,
+    "yards": 4.0
+   },
+   "notes": "RS-4c §6"
+  },
+  {
+   "id": "F-057",
+   "engine": "shoes",
+   "category": "G. SHOES",
+   "intent": "Monsoon: the rain-day row comes first, with rain-safe shoes only",
+   "input": {
+    "gender": "men",
+    "budget": "mid",
+    "season": "monsoon"
+   },
+   "expected": {
+    "first_row": "rain_day",
+    "row_shoes": {
+     "rain_day": [
+      "rain_eva"
+     ]
+    }
+   },
+   "notes": "PROVISIONAL: RS-4e lists sneaker_canvas for rain days but says it soaks through"
+  },
+  {
+   "id": "F-058",
+   "engine": "shoes",
+   "category": "G. SHOES",
+   "intent": "Winter: no rain-day row",
+   "input": {
+    "gender": "men",
+    "budget": "mid",
+    "season": "winter"
+   },
+   "expected": {
+    "rows_exclude": [
+     "rain_day"
+    ]
+   },
+   "notes": ""
+  },
+  {
+   "id": "F-059",
+   "engine": "shoes",
+   "category": "G. SHOES",
+   "intent": "Men never see women's outfits or shoes",
+   "input": {
+    "gender": "men",
+    "budget": "mid",
+    "season": "summer"
+   },
+   "expected": {
+    "rows_exclude": [
+     "saree_festive",
+     "salwar_kameez",
+     "abaya_modest"
+    ],
+    "shoes_exclude": [
+     "pump",
+     "jutti",
+     "block_heel"
+    ],
+    "rows_include": [
+     "suit_dark",
+     "panjabi_eid",
+     "jeans"
+    ]
+   },
+   "notes": ""
+  },
+  {
+   "id": "F-060",
+   "engine": "shoes",
+   "category": "G. SHOES",
+   "intent": "Women never see men's outfits or shoes",
+   "input": {
+    "gender": "women",
+    "budget": "mid",
+    "season": "summer"
+   },
+   "expected": {
+    "rows_exclude": [
+     "suit_dark",
+     "panjabi_eid",
+     "sherwani_wedding"
+    ],
+    "shoes_exclude": [
+     "oxford",
+     "derby",
+     "nagra"
+    ],
+    "rows_include": [
+     "saree_festive",
+     "jeans"
+    ]
+   },
+   "notes": ""
+  },
+  {
+   "id": "F-061",
+   "engine": "shoes",
+   "category": "G. SHOES",
+   "intent": "Women in monsoon get the women's rain sandal too",
+   "input": {
+    "gender": "women",
+    "budget": "budget",
+    "season": "monsoon"
+   },
+   "expected": {
+    "first_row": "rain_day",
+    "row_shoes": {
+     "rain_day": [
+      "rain_eva",
+      "women_sandal"
+     ]
+    }
+   },
+   "notes": ""
+  },
+  {
+   "id": "F-062",
+   "engine": "shoes",
+   "category": "G. SHOES",
+   "intent": "Hijab profile: abaya row first outside the monsoon",
+   "input": {
+    "gender": "women",
+    "budget": "mid",
+    "season": "winter",
+    "modesty": "hijab"
+   },
+   "expected": {
+    "first_row": "abaya_modest"
+   },
+   "notes": ""
+  },
+  {
+   "id": "F-063",
+   "engine": "shoes",
+   "category": "G. SHOES",
+   "intent": "Hijab profile in monsoon: rain row, then abaya",
+   "input": {
+    "gender": "women",
+    "budget": "mid",
+    "season": "monsoon",
+    "modesty": "hijab"
+   },
+   "expected": {
+    "row_order_start": [
+     "rain_day",
+     "abaya_modest"
+    ]
+   },
+   "notes": ""
+  },
+  {
+   "id": "F-064",
+   "engine": "shoes",
+   "category": "G. SHOES",
+   "intent": "Formal filter: only formal rows",
+   "input": {
+    "gender": "men",
+    "budget": "mid",
+    "season": "winter",
+    "kind": "formal"
+   },
+   "expected": {
+    "all_kind": "formal",
+    "rows_include": [
+     "suit_dark",
+     "panjabi_eid",
+     "sherwani_wedding"
+    ]
+   },
+   "notes": ""
+  },
+  {
+   "id": "F-065",
+   "engine": "shoes",
+   "category": "G. SHOES",
+   "intent": "Eid panjabi: slip-ons, never lace-ups",
+   "input": {
+    "gender": "men",
+    "budget": "mid",
+    "season": "summer"
+   },
+   "expected": {
+    "row_shoes": {
+     "panjabi_eid": [
+      "loafer",
+      "nagra",
+      "sandal_leather",
+      "peshawari"
+     ]
+    },
+    "row_avoid": {
+     "panjabi_eid": [
+      "derby",
+      "oxford"
+     ]
+    }
+   },
+   "notes": "RS-4e: shoes come off for Eid prayer"
+  },
+  {
+   "id": "F-066",
+   "engine": "shoes",
+   "category": "G. SHOES",
+   "intent": "Dark suit: black first; tan avoided",
+   "input": {
+    "gender": "men",
+    "budget": "mid",
+    "season": "winter"
+   },
+   "expected": {
+    "row_colours_start": {
+     "suit_dark": [
+      "black"
+     ]
+    },
+    "row_avoid_colours": {
+     "suit_dark": [
+      "tan"
+     ]
+    }
+   },
+   "notes": ""
+  },
+  {
+   "id": "F-067",
+   "engine": "shoes",
+   "category": "G. SHOES",
+   "intent": "Warm undertone moves brown tones first in jeans (tie-breaker only)",
+   "input": {
+    "gender": "men",
+    "budget": "mid",
+    "season": "winter",
+    "undertone": "warm"
+   },
+   "expected": {
+    "row_colours_start": {
+     "jeans": [
+      "brown",
+      "tan"
+     ]
+    }
+   },
+   "notes": "PROVISIONAL tie-breaker (RS-4e open question 4)"
+  },
+  {
+   "id": "F-068",
+   "engine": "shoes",
+   "category": "G. SHOES",
+   "intent": "Prices follow the budget tier: oxford budget",
+   "input": {
+    "gender": "men",
+    "budget": "budget",
+    "season": "winter"
+   },
+   "expected": {
+    "price": {
+     "oxford": [
+      800,
+      1500
+     ]
+    }
+   },
+   "notes": ""
+  },
+  {
+   "id": "F-069",
+   "engine": "shoes",
+   "category": "G. SHOES",
+   "intent": "Prices follow the budget tier: oxford premium",
+   "input": {
+    "gender": "men",
+    "budget": "premium",
+    "season": "winter"
+   },
+   "expected": {
+    "price": {
+     "oxford": [
+      6000,
+      15000
+     ]
+    }
+   },
+   "notes": ""
+  },
+  {
+   "id": "F-070",
+   "engine": "shoes",
+   "category": "G. SHOES",
+   "intent": "Monsoon warns on leather shoes outside the rain row",
+   "input": {
+    "gender": "men",
+    "budget": "mid",
+    "season": "monsoon"
+   },
+   "expected": {
+    "rain_warning": {
+     "suit_dark": {
+      "oxford": true
+     },
+     "rain_day": {
+      "rain_eva": false
+     }
+    }
+   },
+   "notes": ""
+  },
+  {
+   "id": "F-071",
+   "engine": "shoes",
+   "category": "G. SHOES (first buys)",
+   "intent": "First buys: budget men",
+   "input": {
+    "gender": "men",
+    "budget": "budget",
+    "season": "winter"
+   },
+   "expected": {
+    "first_buys": [
+     "derby",
+     "rain_eva",
+     "sandal_leather"
+    ]
+   },
+   "notes": "RS-4e §6 shoe_first_buys"
+  },
+  {
+   "id": "F-072",
+   "engine": "shoes",
+   "category": "G. SHOES (first buys)",
+   "intent": "First buys: budget women",
+   "input": {
+    "gender": "women",
+    "budget": "budget",
+    "season": "winter"
+   },
+   "expected": {
+    "first_buys": [
+     "ballet_flat",
+     "women_sandal",
+     "rain_eva"
+    ]
+   },
+   "notes": "RS-4e §6 shoe_first_buys"
+  },
+  {
+   "id": "F-073",
+   "engine": "shoes",
+   "category": "G. SHOES (first buys)",
+   "intent": "First buys: mid men",
+   "input": {
+    "gender": "men",
+    "budget": "mid",
+    "season": "winter"
+   },
+   "expected": {
+    "first_buys": [
+     "oxford",
+     "loafer",
+     "sneaker_leather",
+     "rain_eva"
+    ]
+   },
+   "notes": "RS-4e §6 shoe_first_buys"
+  },
+  {
+   "id": "F-074",
+   "engine": "shoes",
+   "category": "G. SHOES (first buys)",
+   "intent": "First buys: mid women",
+   "input": {
+    "gender": "women",
+    "budget": "mid",
+    "season": "winter"
+   },
+   "expected": {
+    "first_buys": [
+     "ballet_flat",
+     "block_heel",
+     "women_sandal",
+     "rain_eva"
+    ]
+   },
+   "notes": "RS-4e §6 shoe_first_buys"
+  },
+  {
+   "id": "F-075",
+   "engine": "shoes",
+   "category": "G. SHOES (first buys)",
+   "intent": "First buys: premium men",
+   "input": {
+    "gender": "men",
+    "budget": "premium",
+    "season": "winter"
+   },
+   "expected": {
+    "first_buys": [
+     "oxford",
+     "loafer",
+     "nagra",
+     "chelsea_boot"
+    ]
+   },
+   "notes": "RS-4e §6 shoe_first_buys"
+  },
+  {
+   "id": "F-076",
+   "engine": "shoes",
+   "category": "G. SHOES (first buys)",
+   "intent": "First buys: premium women",
+   "input": {
+    "gender": "women",
+    "budget": "premium",
+    "season": "winter"
+   },
+   "expected": {
+    "first_buys": [
+     "pump",
+     "block_heel",
+     "jutti",
+     "sneaker_leather"
+    ]
+   },
+   "notes": "RS-4e §6 shoe_first_buys"
+  },
+  {
+   "id": "F-077",
+   "engine": "shape",
+   "category": "A. BODY SHAPE (men)",
+   "intent": "Hip 1.9 in over chest: not triangle (boundary is 2 in); drop 4 makes trapezoid",
+   "input": {
+    "gender": "men",
+    "measurements": {
+     "chest": 38,
+     "waist": 34,
+     "hip": 39.9
+    }
+   },
+   "expected": {
+    "shape": "m_trapezoid"
+   },
+   "notes": "RS-4a §3.2"
+  },
+  {
+   "id": "F-078",
+   "engine": "shape",
+   "category": "A. BODY SHAPE (women)",
+   "intent": "Top hourglass boundary: bust exactly 1 in over hip is hourglass, not top hourglass",
+   "input": {
+    "gender": "women",
+    "measurements": {
+     "bust": 37,
+     "waist": 27,
+     "hip": 36
+    }
+   },
+   "expected": {
+    "shape": "w_hourglass"
+   },
+   "notes": "RS-4a §5.1 (bust-hip <= 1 in)"
+  },
+  {
+   "id": "F-079",
+   "engine": "shape",
+   "category": "A. BODY SHAPE (women)",
+   "intent": "Top hourglass boundary: bust 1.1 in over hip",
+   "input": {
+    "gender": "women",
+    "measurements": {
+     "bust": 37.1,
+     "waist": 27,
+     "hip": 36
+    }
+   },
+   "expected": {
+    "shape": "w_top_hourglass"
+   },
+   "notes": "RS-4a §5.1"
+  },
+  {
+   "id": "F-080",
+   "engine": "suit",
+   "category": "D. SUIT",
+   "intent": "Height exactly 163 cm is not short (short is below 163)",
+   "input": {
+    "height_cm": 163
+   },
+   "expected": {
+    "design": {
+     "trouser_break": "quarter"
+    }
+   },
+   "notes": "PROVISIONAL cut-off"
+  },
+  {
+   "id": "F-081",
+   "engine": "suit",
+   "category": "D. SUIT",
+   "intent": "Height 162.9 cm is short",
+   "input": {
+    "height_cm": 162.9
+   },
+   "expected": {
+    "design": {
+     "trouser_break": "none"
+    }
+   },
+   "notes": "PROVISIONAL cut-off"
+  },
+  {
+   "id": "F-082",
+   "engine": "suit",
+   "category": "D. SUIT",
+   "intent": "Height exactly 180 cm is tall",
+   "input": {
+    "height_cm": 180
+   },
+   "expected": {
+    "design": {
+     "trouser_break": "half"
+    }
+   },
+   "notes": "PROVISIONAL cut-off"
+  },
+  {
+   "id": "F-083",
+   "engine": "suit",
+   "category": "D. SUIT",
+   "intent": "Height 179.9 cm keeps the quarter break",
+   "input": {
+    "height_cm": 179.9
+   },
+   "expected": {
+    "design": {
+     "trouser_break": "quarter"
+    }
+   },
+   "notes": ""
+  },
+  {
+   "id": "F-084",
+   "engine": "suit_cloth",
+   "category": "F. SUIT CLOTH",
+   "intent": "Chest 112.1 cm: +0.5 m",
+   "input": {
+    "pieces": "two",
+    "chest_cm": 112.1
+   },
+   "expected": {
+    "metres": 4.0,
+    "yards": 4.5
+   },
+   "notes": "RS-4c §6"
+  },
+  {
+   "id": "F-085",
+   "engine": "suit_cloth",
+   "category": "F. SUIT CLOTH",
+   "intent": "Height exactly 185 cm: no extra",
+   "input": {
+    "pieces": "two",
+    "height_cm": 185
+   },
+   "expected": {
+    "metres": 3.5,
+    "yards": 4.0
+   },
+   "notes": "RS-4c §6"
+  },
+  {
+   "id": "F-086",
+   "engine": "suit_cloth",
+   "category": "F. SUIT CLOTH",
+   "intent": "Height 185.1 cm: +0.5 m",
+   "input": {
+    "pieces": "two",
+    "height_cm": 185.1
+   },
+   "expected": {
+    "metres": 4.0,
+    "yards": 4.5
+   },
+   "notes": "RS-4c §6"
+  },
+  {
+   "id": "F-087",
+   "engine": "planner",
+   "category": "C. PLANNER",
+   "intent": "Owning 3 of 5 formal shirts: share 0.4 scores 1.87, so the outer layer (jacket 3.96) takes the third place",
+   "input": {
+    "persona": "office_men",
+    "gender": "men",
+    "modesty": "regular",
+    "budget": "mid",
+    "season": "winter",
+    "owned": {
+     "formal_shirt": 3
+    }
+   },
+   "expected": {
+    "next_keys": [
+     "chinos",
+     "formal_shoe_men",
+     "jacket_light"
+    ]
+   },
+   "notes": "(4-1) x 0.4 x 1.3 x 1.2 = 1.87; jacket_light (4-1) x 1.1 x 1.2 = 3.96"
+  },
+  {
+   "id": "F-088",
+   "engine": "planner",
+   "category": "C. PLANNER",
+   "intent": "Modest (not hijab) also gets modest-friendly items only",
+   "input": {
+    "persona": "office_women",
+    "gender": "women",
+    "modesty": "modest",
+    "budget": "mid",
+    "season": "winter",
+    "owned": {}
+   },
+   "expected": {
+    "all_modest": true,
+    "capsule_include": [
+     "kurti"
+    ],
+    "capsule_exclude": [
+     "saree_cotton",
+     "blouse_petticoat"
+    ]
+   },
+   "notes": "RS-4d §4.1"
+  }
+ ]
+}

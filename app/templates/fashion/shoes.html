@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% load static %}
+
+{% block title %}{% translate "Shoes guide" %}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+<link rel="stylesheet" href="{% static 'css/fashion.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="dash fashion">
+  <div class="container">
+    <div class="dash-header">
+      <span class="dash-eyebrow">{% translate "✦ Shoes guide" %}</span>
+      <h1>{% translate "The right <em>shoes</em> for every outfit" %}</h1>
+      <p>{% translate "Which shoes go with what, formal and casual, with a fair price range for your budget." %}</p>
+    </div>
+
+    {% if not has_profile %}<p class="card-desc">{% url 'fashion_profile' as profile_url %}{% blocktranslate %}Tip: <a href="{{ profile_url }}">build your style profile</a> and we will use your clothes, budget and skin tone.{% endblocktranslate %}</p>{% endif %}
+
+    <form method="get" class="fashion-suggest" data-testid="shoe-filters">
+      <label for="shoe-gender">{% translate "Clothes" %}</label>
+      <select id="shoe-gender" name="gender">{% for key, label in genders %}<option value="{{ key }}"{% if key == gender %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+      <label for="shoe-budget">{% translate "Budget" %}</label>
+      <select id="shoe-budget" name="budget">{% for key, label in budgets %}<option value="{{ key }}"{% if key == budget %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+      <label for="shoe-season">{% translate "Season" %}</label>
+      <select id="shoe-season" name="season">{% for key, label in seasons %}<option value="{{ key }}"{% if key == season %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+      <label for="shoe-kind">{% translate "Show" %}</label>
+      <select id="shoe-kind" name="kind">{% for key, label in kinds %}<option value="{{ key }}"{% if key == kind %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+      <button type="submit" class="btn btn-secondary">{% translate "Update" %}</button>
+    </form>
+
+    {% if first_buys.shoes %}
+    <h2 class="fashion-section-title">{% blocktranslate with budget=budget_label %}Buy these first ({{ budget }}){% endblocktranslate %}</h2>
+    <div class="dash-card dash-card--active" data-testid="first-buys">
+      <p class="card-desc">{{ first_buys.why }}</p>
+      <ol class="fashion-list">
+        {% for shoe in first_buys.shoes %}<li><strong>{{ shoe.label }}</strong> · {{ shoe.price_text }}{% if shoe.links %} · {% translate "Search:" %} {% for link in shoe.links %}<a href="{{ link.url }}" target="_blank" rel="noopener noreferrer nofollow">{{ link.shop }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}</li>{% endfor %}
+      </ol>
+    </div>
+    {% endif %}
+
+    <h2 class="fashion-section-title">{% translate "What to wear with what" %}</h2>
+    <div class="fashion-grid" data-testid="shoe-outfits">
+      {% for outfit in outfits %}
+      <div class="dash-card{% if outfit.key == 'rain_day' %} fashion-warning{% endif %}" data-outfit="{{ outfit.key }}">
+        <span class="chip">{{ outfit.kind_label }}</span>
+        <div class="card-title">{{ outfit.label }}</div>
+        <p class="card-desc">{{ outfit.note }}</p>
+        <ol class="fashion-list">
+          {% for shoe in outfit.shoes %}
+          <li><strong>{{ shoe.label }}</strong> · {{ shoe.price_text }}{% if shoe.rain_warning %} <small class="fashion-hint" data-testid="rain-warning">{% translate "not for rain days" %}</small>{% endif %}
+            {% if shoe.links %}<br><small class="fashion-links">{% translate "Search:" %} {% for link in shoe.links %}<a href="{{ link.url }}" target="_blank" rel="noopener noreferrer nofollow">{{ link.shop }}</a>{% if not forloop.last %} · {% endif %}{% endfor %}</small>{% endif %}</li>
+          {% endfor %}
+        </ol>
+        <p class="card-desc">{% translate "Colours:" %} {% for colour in outfit.colours %}{{ colour.label }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+        {% if outfit.avoid %}<p class="card-desc fashion-hint">{% translate "Avoid:" %} {{ outfit.avoid|join:", " }}</p>{% endif %}
+      </div>
+      {% empty %}
+      <p class="card-desc">{% translate "Nothing to show for these choices." %}</p>
+      {% endfor %}
+    </div>
+
+    <h2 class="fashion-section-title">{% translate "Good habits" %}</h2>
+    <ul class="fashion-list dash-card">{% for rule in rules %}<li>{{ rule }}</li>{% endfor %}</ul>
+    <p class="card-desc fashion-note">{% translate "These are search links, not products we picked: we don't sell anything, and shop prices change. For budget buys, New Market and Bangabazar are worth a visit in person too." %}</p>
+
+    <p class="fashion-actions">
+      <a href="{% url 'fashion_suit' %}" class="btn btn-secondary">{% translate "Suit Studio" %}</a>
+      <a href="{% url 'fashion_home' %}" class="btn btn-secondary">{% translate "Back to Fashion" %}</a>
+    </p>
+  </div>
+</section>
+{% endblock %}

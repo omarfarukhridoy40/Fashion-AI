@@ -157,6 +157,20 @@ def band(value, thresholds):
     return "none"
 
 
+# FA-2 (RS-4b §3, PROVISIONAL): cheek L* -> the skin-depth band the Fashion
+# palette is prefilled with. Cut-offs assume b* = 17 and a well-exposed cheek;
+# the user always confirms the band. Not a signal: the skin engine never reads it.
+SKIN_DEPTH_BANDS = ("light", "wheatish", "medium", "tan", "deep")
+SKIN_DEPTH_L_CUTOFFS = ((65.0, "light"), (59.0, "wheatish"), (53.0, "medium"), (47.0, "tan"))
+
+
+def skin_depth_band(cheek_l_mean):
+    for cutoff, depth in SKIN_DEPTH_L_CUTOFFS:
+        if cheek_l_mean >= cutoff:
+            return depth
+    return "deep"
+
+
 def derive_signals(measurements):
     """Validated measurements -> {signal: {"value": float, "band": str}}."""
     values = {
@@ -206,5 +220,6 @@ def analyse_camera_payload(payload):
         "messages": [],
         "signals": signals,
         # What the web form posts on (hidden inputs) and the engine reads (FC-4).
-        "form_fields": {f"camera_{name}": signal["band"] for name, signal in signals.items()},
+        "form_fields": {**{f"camera_{name}": signal["band"] for name, signal in signals.items()},
+                        "camera_skin_depth": skin_depth_band(measurements["cheek_l_mean"])},
     }

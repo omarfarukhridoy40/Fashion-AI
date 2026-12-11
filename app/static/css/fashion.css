@@ -1,0 +1,87 @@
+/* FA-1: Fashion pages. Main-shell design language: dashboard.css cards plus these. */
+.fashion-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+@media (min-width: 768px) { .fashion-grid { grid-template-columns: repeat(2, 1fr); } }
+
+/* FA-2: the style-profile form and result. */
+.fashion-form { display: grid; gap: 18px; }
+.fashion-step { border: 0; margin: 0; }
+.fashion-step legend { padding: 0; margin-bottom: 12px; }
+.fashion-field { margin: 14px 0; }
+.fashion-label { display: block; font-weight: 600; margin-bottom: 6px; }
+.fashion-options { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.fashion-options > div, .fashion-options > div > div { display: contents; }
+.fashion-option { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.fashion-field input[type="number"], .fashion-field select { width: 100%; max-width: 260px; padding: 8px 10px; border: 1px solid #d8d0c8; border-radius: 8px; }
+.fashion-hint { display: block; color: #7a6f66; margin-top: 4px; }
+.fashion-error { color: #a33a2b; font-weight: 500; margin: 4px 0; }
+.has-error input[type="number"] { border-color: #a33a2b; }
+.fashion-note { font-style: italic; }
+.fashion-silhouettes { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; }
+.fashion-silhouette-card { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px; border: 1px solid #e5ddd5; border-radius: 12px; cursor: pointer; text-align: center; }
+.fashion-silhouette-card:has(input:checked) { border-color: #b4885c; box-shadow: 0 0 0 2px #b4885c33; }
+.fashion-silhouette { width: 64px; height: 100px; fill: #f3ebe3; stroke: #5b4a3f; stroke-width: 1.5; }
+.swatch { width: 22px; height: 22px; flex: none; stroke: #00000022; stroke-width: 1; }
+.fashion-shape { display: flex; gap: 16px; align-items: center; }
+.fashion-shape-name { font-size: 1.2rem; font-weight: 600; margin: 0 0 4px; }
+.fashion-advice { padding-left: 18px; margin: 12px 0 0; }
+.fashion-advice li { margin: 6px 0; }
+.fashion-subhead { font-size: 1rem; margin: 16px 0 6px; }
+.fashion-swatch-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px 12px; }
+.fashion-swatch-list li { display: flex; align-items: center; gap: 8px; }
+.fashion-tip { margin-top: 14px; padding: 10px 12px; background: #f8f3ee; border-radius: 10px; }
+.fashion-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
+[hidden] { display: none !important; }
+
+/* FA-2 review: fieldsets look like the old groups; selected and focus cues without :has(). */
+fieldset.fashion-field { border: 0; padding: 0; min-width: 0; }
+.fashion-silhouette-card.is-selected { border-color: #b4885c; box-shadow: 0 0 0 2px #b4885c33; }
+.fashion-silhouette-card:focus-within, .fashion-option:focus-within { outline: 2px solid #b4885c; outline-offset: 2px; border-radius: 8px; }
+
+/* FA-9: the Needs Planner. */
+.fashion-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+.fashion-tabs .chip { text-decoration: none; }
+.chip--active { background: #5b4a3f; color: #fff; }
+.fashion-section-title { margin: 24px 0 12px; font-size: 1.3rem; }
+@media (min-width: 992px) { .fashion-grid--three { grid-template-columns: repeat(3, 1fr); } }
+.fashion-price { margin: 6px 0; font-size: 1.05rem; }
+.fashion-links a { margin: 0 2px; }
+.fashion-table { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
+.fashion-table th, .fashion-table td { padding: 8px 6px; border-bottom: 1px solid #eee6de; text-align: left; vertical-align: middle; }
+.fashion-table input[type="number"] { width: 72px; padding: 6px 8px; border: 1px solid #d8d0c8; border-radius: 8px; }
+
+/* FA-10: Suit Studio and the tailor sheet. */
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.fashion-suggest { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0; }
+.fashion-suggest select { padding: 8px 10px; border: 1px solid #d8d0c8; border-radius: 8px; }
+.fashion-list { margin: 6px 0 0 18px; }
+.fashion-warning { border-left: 4px solid #c9893b; }
+.suit-studio { display: grid; gap: 20px; margin-top: 16px; }
+@media (min-width: 900px) { .suit-studio { grid-template-columns: 320px 1fr; align-items: start; } .suit-figure { position: sticky; top: 16px; } }
+.suit-figure { margin: 0; display: flex; gap: 12px; align-items: flex-end; justify-content: center; background: #faf7f3; border-radius: 16px; padding: 12px; }
+.suit-figure .suit-front { flex: 1 1 auto; width: 100%; max-width: 230px; height: auto; }
+.suit-back { width: 80px; text-align: center; font-size: .85rem; color: #7a6f66; }
+.suit-back svg { width: 80px; height: auto; }
+.suit-options { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.suit-option { display: flex; gap: 8px; align-items: flex-start; padding: 10px; border: 1px solid #e5ddd5; border-radius: 12px; cursor: pointer; }
+.suit-option span { display: flex; flex-direction: column; gap: 2px; }
+.suit-option small { color: #6f655d; }
+.suit-option.is-selected, .suit-swatch.is-selected { border-color: #b4885c; box-shadow: 0 0 0 2px #b4885c33; }
+.suit-option:focus-within, .suit-swatch:focus-within { outline: 2px solid #b4885c; outline-offset: 2px; }
+.suit-swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+.suit-swatch { padding: 6px 10px; border: 1px solid #e5ddd5; border-radius: 999px; }
+.suit-swatch .swatch { width: 20px; height: 20px; }
+.suit-measures { display: grid; gap: 4px 16px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.suit-measures input { width: 100%; max-width: 160px; padding: 6px 8px; border: 1px solid #d8d0c8; border-radius: 8px; }
+.sheet-table th { width: 32%; }
+.sheet-value { min-width: 70px; border-bottom: 1px dotted #b9ada2; }
+.sheet-note { padding: 10px 12px; background: #faf3e7; border-radius: 10px; }
+@media print {
+  nav, footer, .no-print { display: none !important; }
+  .tailor-sheet { padding: 0; }
+  .tailor-sheet h1 { font-size: 20pt; }
+  .sheet-table th, .sheet-table td { padding: 4px; }
+}

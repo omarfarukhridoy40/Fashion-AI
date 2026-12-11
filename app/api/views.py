@@ -28,6 +28,7 @@ from rest_framework.parsers import MultiPartParser
 from rest_framework.views import APIView
 
 from core.idempotency import idempotent
+from fashion.services import delete_fashion_data
 from skin import face_ai
 from skin.camera import CameraDataError, analyse_camera_payload
 from skin.models import QuizStepCount, UserSkinProfile
@@ -252,13 +253,14 @@ class ProfileView(APIView):
         return Response({"consent_required": False, "profile": profile_payload(profile),
                          "routine": jsonable(localize(result)) if result else None})
 
-    @extend_schema(request=None, responses={200: inline_serializer("DeleteResponse", {"deleted": serializers.IntegerField()})})
+    @extend_schema(request=None, responses={200: inline_serializer(
+        "DeleteResponse", {"deleted": serializers.IntegerField(), "fashion_deleted": serializers.IntegerField()})})
     def delete(self, request):
-        """S-10 delete-my-data: every skin profile of this user. The account stays."""
+        """S-10 delete-my-data: every skin profile of this user, and (Sprint 4 security H1) the fashion profile and suit. The account stays."""
         profiles = UserSkinProfile.objects.filter(linked_user=request.user)
         count = profiles.count()
         profiles.delete()
-        return Response({"deleted": count})
+        return Response({"deleted": count, "fashion_deleted": delete_fashion_data(request.user)})
 
 
 class QuizStepView(APIView):

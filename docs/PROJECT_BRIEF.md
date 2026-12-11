@@ -42,7 +42,7 @@ The app has two pillars:
 | Pillar | State | What it does |
 |---|---|---|
 | **Skin** | Built, pre-launch | 10-question behavioural questionnaire → rule-based engine → skin type, skin states, ranked concerns, morning/night routine, phased plan when concerns conflict, masks, goals, avoid list, timeline, explained reasoning, matched products |
-| **Fashion** | Not built (Sprint 4) | Style profile, Needs Planner (buy less, buy right), Suit Studio, trend picks. Closet photos and outfit engine in v1.1, then a free 3D mannequin. |
+| **Fashion** | Built in Sprint 4 (`sprint-4/fashion`, not merged): style profile, Needs Planner, Suit Studio, shoes guide | Style profile, Needs Planner (buy less, buy right), Suit Studio, trend picks. Closet photos and outfit engine in v1.1, then a free 3D mannequin. |
 | **Doctor** | Not built (Sprint 5) | Paid video consultation booking with a dermatologist, with the skin result attached |
 
 **Why it exists:** existing skincare advice ignores the humid, high-UV climate here (UV index 9–11 from March to October). It also names products nobody can buy locally and assumes the user knows skincare vocabulary. This engine asks about *behaviour* ("how does your skin feel 3 hours after washing?") rather than asking people to self-diagnose. It explains every conclusion, and it tells people to do *less* when their concerns conflict.
@@ -126,6 +126,13 @@ The Docker gate is green on every commit: flake8, `check`, `makemigrations --che
 - a security follow-up.
 
 The Docker gate is green on every commit: flake8, `check`, `makemigrations --check`, 530 tests, corpus 299/299, and 21 JS tests. New migrations: skin 0011–0015 and ai 0001–0002. All Bangla is a draft awaiting a native review (`docs/review/bangla-review.md`). Three English content fixes in 0015 are PROVISIONAL until a clinician confirms them. The SA-1b pre-review found two engine issues for the dermatologist: the phased template ignores skin type, and acne is often treated with niacinamide alone. See `docs/reports/sprint-3.md`.
+
+**Sprint 4 (9–10 December 2026, unattended run):** branch `sprint-4/fashion` is cut from `sprint-3/platform` and pushed, **not merged**. Merge it after Sprint 3. It holds:
+- the research docs RS-4a, RS-4b, RS-4c and RS-4d, plus the new RS-4e (shoes);
+- FA-1 scaffold, FA-2 style profile, FA-9 Needs Planner, FA-10 Suit Studio with the tailor sheet, FA-11 shoes guide and FA-12 fashion corpus;
+- a security follow-up: delete-my-data now covers fashion data, and there is a fashion-only delete.
+
+The Docker gate is green on every commit: flake8, `check`, `makemigrations --check`, 701 tests, skin corpus 299/299, fashion corpus 88/88 and 26 JS tests. New migrations: fashion 0001–0012. All Bangla is a draft. Report, PROVISIONAL list and open questions: `docs/reports/sprint-4.md`.
 
 **After Sprint 0 (branch `sprint-0/green-build`, `f82a8e9`):**
 
@@ -500,7 +507,7 @@ Every item lists **what**, **where**, **done when**. Items marked 🟨 need an o
   - **FC-3 ⏸ built, OFF** behind `FACE_AI_ENABLED` with no client. An owner decision is needed on provider, cost and data terms.
   - **FC-5 📝 plan only** (`docs/research/FC-5-validation-plan.md`).
   - Open: whether camera bands should drive routines before FC-5 (sprint-2 report, question 1).
-- **FA-1, FA-2, FA-9 … FA-12:** Fashion v1: scaffold, profile, Needs Planner, Suit Studio, shoes guide, fashion corpus. FA-3, FA-4 and FA-7 come after the soft launch.
+- ✅ **Done (Sprint 4, `sprint-4/fashion`; see `docs/reports/sprint-4.md`).** **FA-1, FA-2, FA-9 … FA-12:** Fashion v1: scaffold (`94d2ab3`), profile (`fef0680`), Needs Planner (`e640e6c`), Suit Studio (`504ebd1`), shoes guide (`8b316db`), fashion corpus (`c6f1b30`, 88 cases), each with a review follow-up, and a security follow-up (`a530cc4`). Open for the owner: re-verify the Apex search link 🟨; rain day by calendar or a weather check 🟨; women's suits; Bangla digits in prices. FA-3, FA-4 and FA-7 come after the soft launch.
 - **DR-1 … DR-5:** doctor profiles, booking, payment (manual, then bKash), consultation, entry points.
 - **TR-1, GR-1 … GR-3:** trend picks, shareable cards, 28-day challenge, occasion planners.
 - **P-1** (affiliate redirect with click logging), **L-2/L-4**, **OPS-0 … OPS-4** (OPS-0 prep ✅ in Sprint 2: env settings, WhiteNoise, gunicorn, /healthz, render.yaml; no accounts or deploy yet): deployment to fashionai.bond on Render Singapore.

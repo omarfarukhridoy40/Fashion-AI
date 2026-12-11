@@ -43,15 +43,15 @@
           <a href="{% url 'skin_form' %}" class="btn btn-primary">{% translate "Analyze My Skin" %}</a>
         </div>
 
-        <!-- Pillar 2: Fashion AI (coming soon) -->
+        <!-- Pillar 2: Fashion AI (FA-1: live) -->
         <div class="pillar pillar--fashion">
-          <span class="pillar-tag pillar-tag--soon"><span class="dot"></span> {% translate "Coming Soon" %}</span>
+          <span class="pillar-tag pillar-tag--live"><span class="dot"></span> {% translate "Live Now" %}</span>
           <span class="pillar-icon">👗</span>
           <h3>{% translate "Fashion AI" %}</h3>
           <p>
-            {% translate "Soon you'll get colors, outfits, and styling guidance tuned to your skin tone, body type, and the local climate — turning everyday choices into a wardrobe that feels unmistakably yours. We're building it now." %}
+            {% translate "Colours that suit your skin tone, cuts for your body shape, the next few things worth buying this season, and a suit designed with you — built for Bangladesh's weather and your budget." %}
           </p>
-          <button class="btn btn-soon" type="button" disabled aria-disabled="true">{% translate "Coming Soon" %}</button>
+          <a href="{% url 'fashion_home' %}" class="btn btn-primary">{% translate "Explore Fashion" %}</a>
         </div>
 
       </div>

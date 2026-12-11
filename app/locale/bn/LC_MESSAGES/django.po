@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 17:43+0000\n"
+"POT-Creation-Date: 2026-12-09 19:58+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,6 +17,28 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "No style profile yet."
+msgstr "এখনো কোনো স্টাইল প্রোফাইল নেই।"
+
+msgid "Send a JSON object."
+msgstr "একটি JSON অবজেক্ট পাঠান।"
+
+msgid "Send an object of item keys and counts."
+msgstr "আইটেমের কী আর সংখ্যা দিয়ে একটি অবজেক্ট পাঠান।"
+
+msgid "Unknown item."
+msgstr "অচেনা আইটেম।"
+
+msgid "Use a whole number from 0 to 20."
+msgstr "০ থেকে ২০-এর মধ্যে একটি পূর্ণ সংখ্যা দিন।"
+
+msgid "No suit design yet."
+msgstr "এখনও কোনো স্যুট ডিজাইন নেই।"
+
+#, python-format
+msgid "Choose one of: %(choices)s."
+msgstr "এগুলোর একটি বেছে নিন: %(choices)s।"
 
 msgid "This field is required unless camera_oiliness is mild or marked."
 msgstr "camera_oiliness mild বা marked না হলে এই ঘরটি পূরণ করতে হবে।"
@@ -59,6 +81,608 @@ msgstr "অজানা ধাপ।"
 
 msgid "consent must be true."
 msgstr "consent অবশ্যই true হতে হবে।"
+
+msgid "Add this measurement, or pick a silhouette instead."
+msgstr "এই মাপটি দিন, অথবা এর বদলে একটি অবয়ব বেছে নিন।"
+
+msgid "This looks out of range. Check the number and the unit (inches or cm)."
+msgstr ""
+"মাপটি স্বাভাবিক সীমার বাইরে মনে হচ্ছে। সংখ্যা আর একক (ইঞ্চি না সেমি) মিলিয়ে"
+" দেখুন।"
+
+msgid ""
+"Your bust and hip are more than 20 inches (51 cm) apart. Did you mix up "
+"inches and cm?"
+msgstr ""
+"আপনার বুক আর হিপের মাপে ২০ ইঞ্চির (৫১ সেমি) বেশি পার্থক্য। ইঞ্চি আর সেমি কি "
+"গুলিয়ে গেছে?"
+
+msgid "Which clothes should we suggest?"
+msgstr "কোন পোশাকের পরামর্শ দেব?"
+
+msgid "Which sounds most like you?"
+msgstr "কোনটি আপনার সাথে সবচেয়ে বেশি মেলে?"
+
+msgid "What do you dress for?"
+msgstr "কোন কোন উপলক্ষের জন্য পোশাক লাগে?"
+
+msgid "Your usual budget"
+msgstr "আপনার সাধারণ বাজেট"
+
+msgid "Coverage"
+msgstr "পোশাকে কতটা ঢাকা"
+
+msgid "Where do you live?"
+msgstr "আপনি কোথায় থাকেন?"
+
+msgid "Body shape"
+msgstr "শরীরের গড়ন"
+
+msgid "Unit"
+msgstr "একক"
+
+msgid "The silhouette closest to you"
+msgstr "আপনার সবচেয়ে কাছের অবয়ব"
+
+msgid "Your skin tone"
+msgstr "আপনার গায়ের রং"
+
+msgid ""
+"Hold a pure white cloth, then an off-white or cream one, under your chin in "
+"daylight."
+msgstr ""
+"দিনের আলোয় থুতনির নিচে প্রথমে ধবধবে সাদা, তারপর অফ-হোয়াইট বা ক্রিম রঙের "
+"কাপড় ধরুন।"
+
+msgid "Hold gold, then silver jewellery near your face."
+msgstr "মুখের কাছে প্রথমে সোনালি, তারপর রুপালি গয়না ধরুন।"
+
+msgid ""
+"Save my style profile, including my measurements, to my account. I can "
+"delete it at any time from my style profile page."
+msgstr ""
+"আমার মাপসহ স্টাইল প্রোফাইল আমার অ্যাকাউন্টে সেভ করুন। স্টাইল প্রোফাইলের পাতা"
+" থেকে আমি যেকোনো সময় এটি মুছে ফেলতে পারি।"
+
+msgid "This one is for the other clothing set. Choose another."
+msgstr "এটি অন্য পোশাকের জন্য। আরেকটি বেছে নিন।"
+
+msgid "Pick the silhouette closest to you."
+msgstr "আপনার সবচেয়ে কাছের অবয়বটি বেছে নিন।"
+
+msgid ""
+"A double-breasted jacket has a peak lapel (or a shawl collar for a groom's "
+"reception). Choose peak."
+msgstr ""
+"ডাবল-ব্রেস্টেড জ্যাকেটে পিক ল্যাপেল হয় (বরের রিসেপশনে শাল কলারও চলে)। পিক "
+"বেছে নিন।"
+
+msgid "Unit for lengths"
+msgstr "মাপের একক"
+
+msgid "Cloth colour"
+msgstr "কাপড়ের রং"
+
+msgid "Cloth"
+msgstr "কাপড়"
+
+msgid "What is it for?"
+msgstr "কিসের জন্য?"
+
+msgid "No particular occasion"
+msgstr "নির্দিষ্ট কোনো উপলক্ষ নেই"
+
+msgid "Women's clothing"
+msgstr "মেয়েদের পোশাক"
+
+msgid "Men's clothing"
+msgstr "ছেলেদের পোশাক"
+
+msgid "Student"
+msgstr "শিক্ষার্থী"
+
+msgid "Office worker (men)"
+msgstr "অফিসকর্মী (পুরুষ)"
+
+msgid "Office worker (women)"
+msgstr "অফিসকর্মী (নারী)"
+
+msgid "Creative or casual work"
+msgstr "ক্রিয়েটিভ বা ক্যাজুয়াল কাজ"
+
+msgid "Modest dress or hijab"
+msgstr "শালীন পোশাক বা হিজাব"
+
+msgid "Homemaker"
+msgstr "গৃহিণী"
+
+msgid "Frequent traveller"
+msgstr "প্রায়ই ভ্রমণ করেন"
+
+msgid "Everyday"
+msgstr "প্রতিদিন"
+
+msgid "Office"
+msgstr "অফিস"
+
+msgid "Weddings and gaye holud"
+msgstr "বিয়ে ও গায়ে হলুদ"
+
+msgid "Eid"
+msgstr "ঈদ"
+
+msgid "Pohela Boishakh"
+msgstr "পহেলা বৈশাখ"
+
+msgid "Funerals and days of mourning"
+msgstr "জানাজা, শেষকৃত্য ও শোকের দিন"
+
+msgid "Budget"
+msgstr "সাশ্রয়ী"
+
+msgid "Mid-range"
+msgstr "মাঝারি দামের"
+
+msgid "Premium"
+msgstr "প্রিমিয়াম"
+
+msgid "No particular preference"
+msgstr "বিশেষ কোনো পছন্দ নেই"
+
+msgid "Modest: covers arms and legs"
+msgstr "শালীন: হাত ও পা ঢাকা"
+
+msgid "Hijab-friendly"
+msgstr "হিজাবের সাথে মানানসই"
+
+msgid "Dhaka"
+msgstr "ঢাকা"
+
+msgid "Chattogram"
+msgstr "চট্টগ্রাম"
+
+msgid "Khulna"
+msgstr "খুলনা"
+
+msgid "Rajshahi"
+msgstr "রাজশাহী"
+
+msgid "Sylhet"
+msgstr "সিলেট"
+
+msgid "Barishal"
+msgstr "বরিশাল"
+
+msgid "Rangpur"
+msgstr "রংপুর"
+
+msgid "Mymensingh"
+msgstr "ময়মনসিংহ"
+
+msgid "Somewhere else"
+msgstr "অন্য কোথাও"
+
+msgid "Inches"
+msgstr "ইঞ্চি"
+
+msgid "Centimetres"
+msgstr "সেন্টিমিটার"
+
+msgid "I'll enter my measurements"
+msgstr "আমি মাপ দেব"
+
+msgid "I'll pick a silhouette"
+msgstr "আমি একটি অবয়ব বেছে নেব"
+
+msgid "Light"
+msgstr "হালকা"
+
+msgid "Wheatish"
+msgstr "গমরঙা"
+
+msgid "Medium"
+msgstr "মাঝারি"
+
+msgid "Tan or brown"
+msgstr "তামাটে বা বাদামি"
+
+msgid "Deep"
+msgstr "গাঢ়"
+
+msgid "Warm"
+msgstr "উষ্ণ"
+
+msgid "Neutral"
+msgstr "নিরপেক্ষ"
+
+msgid "Cool"
+msgstr "শীতল"
+
+msgid "Off-white or cream looks better"
+msgstr "অফ-হোয়াইট বা ক্রিম রঙে বেশি ভালো লাগে"
+
+msgid "Pure white looks better"
+msgstr "ধবধবে সাদায় বেশি ভালো লাগে"
+
+msgid "Not sure"
+msgstr "নিশ্চিত নই"
+
+msgid "Gold looks better"
+msgstr "সোনালিতে বেশি ভালো লাগে"
+
+msgid "Silver looks better"
+msgstr "রুপালিতে বেশি ভালো লাগে"
+
+msgid "Hourglass"
+msgstr "আওয়ারগ্লাস (বালিঘড়ি)"
+
+msgid "Hourglass, fuller hips"
+msgstr "আওয়ারগ্লাস, ভরাট হিপ"
+
+msgid "Hourglass, fuller bust"
+msgstr "আওয়ারগ্লাস, ভরাট বুক"
+
+msgid "Curved hips just below the waist"
+msgstr "কোমরের ঠিক নিচে বাঁকানো হিপ"
+
+msgid "Fuller hips"
+msgstr "ভরাট হিপ"
+
+msgid "Broader shoulders"
+msgstr "চওড়া কাঁধ"
+
+msgid "Straight"
+msgstr "সোজা গড়ন"
+
+msgid "Fuller middle"
+msgstr "ভরাট মাঝের অংশ"
+
+msgid "Fuller middle, narrower shoulders and hips"
+msgstr "ভরাট মাঝের অংশ, সরু কাঁধ ও হিপ"
+
+msgid "No clear match"
+msgstr "স্পষ্ট মিল নেই"
+
+msgid "Gentle taper"
+msgstr "হালকা ঢালু গড়ন"
+
+msgid "Broad shoulders, narrow waist"
+msgstr "চওড়া কাঁধ, সরু কোমর"
+
+msgid ""
+"Your closest match from your measurements. Small changes in where the tape "
+"sits can change it, so if it doesn't look like you, pick a silhouette "
+"instead."
+msgstr ""
+"আপনার মাপ থেকে সবচেয়ে কাছের মিল। ফিতা কোথায় বসছে তার সামান্য পার্থক্যেই ফল"
+" বদলে যেতে পারে, তাই এটা আপনার মতো না লাগলে একটি অবয়ব বেছে নিন।"
+
+msgid "You picked this silhouette."
+msgstr "এই অবয়বটি আপনি বেছে নিয়েছেন।"
+
+msgid ""
+"Your measurements don't clearly match one shape. Pick the silhouette that "
+"looks most like you."
+msgstr ""
+"আপনার মাপ কোনো একটি গড়নের সাথে স্পষ্টভাবে মেলে না। যে অবয়বটি আপনার সবচেয়ে"
+" কাছাকাছি, সেটি বেছে নিন।"
+
+msgid "From your measurements"
+msgstr "আপনার মাপ থেকে"
+
+msgid "You picked this silhouette"
+msgstr "এই অবয়বটি আপনি বেছে নিয়েছেন"
+
+msgid "Tops"
+msgstr "টপস"
+
+msgid "Bottoms"
+msgstr "নিচের পোশাক"
+
+msgid "Kurta and kameez"
+msgstr "কুর্তা ও কামিজ"
+
+msgid "Saree"
+msgstr "শাড়ি"
+
+msgid "Trousers"
+msgstr "প্যান্ট"
+
+msgid "Panjabi"
+msgstr "পাঞ্জাবি"
+
+msgid "Jacket"
+msgstr "জ্যাকেট"
+
+msgid "Bust"
+msgstr "বুক (বাস্ট)"
+
+msgid "Chest"
+msgstr "বুক (চেস্ট)"
+
+msgid "Waist"
+msgstr "কোমর"
+
+msgid "High hip"
+msgstr "উঁচু হিপ"
+
+msgid "Hip"
+msgstr "হিপ"
+
+msgid "Shoulder width"
+msgstr "কাঁধের চওড়া"
+
+msgid ""
+"Wear a non-padded bra. Wrap the tape around the fullest part of your bust "
+"and across your shoulder blades, level all round."
+msgstr ""
+"প্যাড ছাড়া ব্রা পরুন। বুকের সবচেয়ে ভরাট অংশ আর পিঠে কাঁধের হাড়ের ওপর "
+"দিয়ে ফিতা ঘুরিয়ে নিন, চারদিকে সমান রেখে।"
+
+msgid ""
+"Lift your arms, wrap the tape under them around the fullest part of your "
+"chest, then lower your arms and read."
+msgstr ""
+"হাত তুলুন, বগলের নিচ দিয়ে বুকের সবচেয়ে চওড়া অংশে ফিতা ঘুরিয়ে নিন, তারপর "
+"হাত নামিয়ে মাপ পড়ুন।"
+
+msgid ""
+"Find your narrowest point, usually 2-3 cm above your navel. Measure there, "
+"relaxed, without pulling in your stomach."
+msgstr ""
+"কোমরের সবচেয়ে সরু জায়গা খুঁজুন, সাধারণত নাভির ২-৩ সেমি ওপরে। পেট না টেনে, "
+"স্বাভাবিকভাবে সেখানে মাপুন।"
+
+msgid ""
+"Optional. Measure about 8-10 cm (3-4 in) below your waist, across the top of"
+" your hip bones, keeping the tape level."
+msgstr ""
+"ঐচ্ছিক। কোমরের প্রায় ৮-১০ সেমি (৩-৪ ইঞ্চি) নিচে, হিপের হাড়ের ওপর দিয়ে "
+"ফিতা সমান রেখে মাপুন।"
+
+msgid ""
+"Stand with feet together. Measure around the fullest part of your bottom, "
+"usually 18-23 cm (7-9 in) below your waist."
+msgstr ""
+"পা জোড়া করে দাঁড়ান। নিতম্বের সবচেয়ে ভরাট অংশে মাপুন, সাধারণত কোমরের ১৮-২৩"
+" সেমি (৭-৯ ইঞ্চি) নিচে।"
+
+msgid ""
+"Optional. Ask someone to measure across your back, from the bony tip of one "
+"shoulder to the other."
+msgstr ""
+"ঐচ্ছিক। কাউকে বলুন পিঠের ওপর দিয়ে এক কাঁধের হাড়ের কোণ থেকে অন্য কাঁধের কোণ"
+" পর্যন্ত মাপতে।"
+
+msgid "Winter"
+msgstr "শীত"
+
+msgid "Summer"
+msgstr "গ্রীষ্ম"
+
+msgid "Monsoon"
+msgstr "বর্ষা"
+
+msgid "November to February"
+msgstr "নভেম্বর থেকে ফেব্রুয়ারি"
+
+msgid "March to May"
+msgstr "মার্চ থেকে মে"
+
+msgid "June to October"
+msgstr "জুন থেকে অক্টোবর"
+
+msgid "Traditional wear"
+msgstr "দেশি পোশাক"
+
+msgid "Layers and outerwear"
+msgstr "লেয়ার ও বাইরের পোশাক"
+
+msgid "Accessories"
+msgstr "অ্যাক্সেসরিজ"
+
+msgid "Footwear"
+msgstr "জুতা"
+
+msgid "Rain gear"
+msgstr "বর্ষার সরঞ্জাম"
+
+msgid "Cut"
+msgstr "কাট"
+
+msgid "Front"
+msgstr "সামনের অংশ"
+
+msgid "Buttons"
+msgstr "বোতাম"
+
+msgid "Lapel"
+msgstr "ল্যাপেল"
+
+msgid "Lapel width"
+msgstr "ল্যাপেলের চওড়া"
+
+msgid "Back vents"
+msgstr "পেছনের ভেন্ট"
+
+msgid "Pockets"
+msgstr "পকেট"
+
+msgid "Trouser length (break)"
+msgstr "প্যান্টের লম্বা (ব্রেক)"
+
+msgid "Trouser rise"
+msgstr "প্যান্টের রাইজ"
+
+msgid "Pieces"
+msgstr "পিস"
+
+msgid "black"
+msgstr "কালো"
+
+msgid "dark brown"
+msgstr "গাঢ় বাদামি"
+
+msgid "burgundy"
+msgstr "মেরুন"
+
+msgid "tan"
+msgstr "হালকা বাদামি"
+
+msgid "oxford"
+msgstr "অক্সফোর্ড"
+
+msgid "derby"
+msgstr "ডার্বি"
+
+msgid "monk strap"
+msgstr "মংক স্ট্র্যাপ"
+
+msgid "loafer"
+msgstr "লোফার"
+
+msgid "You"
+msgstr "আপনি"
+
+msgid "Waistcoat"
+msgstr "ওয়েস্টকোট"
+
+msgid "Suits your skin tone"
+msgstr "আপনার গায়ের রঙে মানায়"
+
+msgid "Fine"
+msgstr "চলবে"
+
+msgid "Less flattering for your skin tone"
+msgstr "আপনার গায়ের রঙে কম মানায়"
+
+msgid "Tailor sheet"
+msgstr "দর্জির শিট"
+
+msgid "Style"
+msgstr "স্টাইল"
+
+msgid "Measurements"
+msgstr "মাপ"
+
+msgid "Tailor: please re-measure. These are home measurements."
+msgstr "দর্জি ভাই: দয়া করে আবার মাপ নিন। এগুলো বাসায় নেওয়া মাপ।"
+
+msgid "Shoes and belt (belt colour = shoe colour)"
+msgstr "জুতা ও বেল্ট (বেল্টের রং = জুতার রং)"
+
+msgid "Cloth to buy (150 cm wide)"
+msgstr "কত কাপড় কিনবেন (১৫০ সেমি বহর)"
+
+msgid "Blank lines: please measure at the shop."
+msgstr "খালি ঘর: দোকানে মাপ নিন।"
+
+msgid "brown"
+msgstr "বাদামি"
+
+msgid "navy"
+msgstr "নেভি"
+
+msgid "white"
+msgstr "সাদা"
+
+msgid "grey"
+msgstr "ধূসর"
+
+msgid "beige"
+msgstr "বেইজ"
+
+msgid "gold"
+msgstr "সোনালি"
+
+msgid "silver"
+msgstr "রুপালি"
+
+msgid "nude"
+msgstr "ন্যুড"
+
+msgid "Formal"
+msgstr "ফরমাল"
+
+msgid "Casual"
+msgstr "ক্যাজুয়াল"
+
+msgid "All"
+msgstr "সব"
+
+msgid "Your style profile"
+msgstr "আপনার স্টাইল প্রোফাইল"
+
+msgid ""
+"Body shape from your measurements or a picture, and the colours that suit "
+"your skin tone."
+msgstr "আপনার মাপ বা ছবি থেকে শরীরের গড়ন, আর আপনার গায়ের রঙে মানায় এমন রং।"
+
+msgid "Needs Planner"
+msgstr "প্রয়োজনের পরিকল্পনা"
+
+msgid ""
+"Buy less, buy right: tick what you own and see the next three things worth "
+"buying this season."
+msgstr ""
+"কম কিনুন, ঠিকটা কিনুন: আপনার যা আছে তাতে টিক দিন, আর দেখুন এই মৌসুমে পরের "
+"কোন তিনটি জিনিস কেনা সবচেয়ে কাজের।"
+
+msgid "Suit Studio"
+msgstr "স্যুট স্টুডিও"
+
+msgid ""
+"Design a suit for your shape, skin tone and budget, then print a sheet for "
+"your tailor."
+msgstr ""
+"আপনার গড়ন, গায়ের রং আর বাজেট অনুযায়ী স্যুট ডিজাইন করুন, তারপর দর্জির জন্য"
+" একটি শিট প্রিন্ট করুন।"
+
+msgid "Shoes guide"
+msgstr "জুতার গাইড"
+
+msgid "Which shoes go with what, formal and casual, for your budget."
+msgstr "আপনার বাজেটে কোন জুতা কিসের সাথে মানায় — ফরমাল ও ক্যাজুয়াল।"
+
+#, python-format
+msgid "৳%(low)s to ৳%(high)s"
+msgstr "৳%(low)s থেকে ৳%(high)s"
+
+#, python-format
+msgid "About ৳%(price)s ÷ %(wears)s wears ≈ ৳%(cpw)s per wear"
+msgstr "প্রায় ৳%(price)s ÷ %(wears)s বার পরা ≈ প্রতিবার ৳%(cpw)s"
+
+#, python-format
+msgid "You have %(owned)s of the %(qty)s you need."
+msgstr "দরকার %(qty)sটি, আপনার আছে %(owned)sটি।"
+
+msgid "Buy it before next season."
+msgstr "পরের মৌসুমের আগে কিনে নিন।"
+
+#, python-format
+msgid ""
+"Worth a look: at %(tier)s prices it costs about ৳%(cpw)s per wear, because "
+"it lasts longer."
+msgstr ""
+"একবার দেখে নিন: %(tier)s দামে এটি বেশি দিন টেকে, তাই প্রতিবার পরতে খরচ "
+"প্রায় ৳%(cpw)s।"
+
+#, python-format
+msgid "Colours that suit your skin tone: %(best)s. Less flattering: %(avoid)s"
+msgstr "আপনার গায়ের রঙে মানায়: %(best)s। কম মানায়: %(avoid)s"
+
+#, python-format
+msgid "৳%(low)s to ৳%(high)s a metre"
+msgstr "প্রতি মিটার ৳%(low)s থেকে ৳%(high)s"
+
+msgid "A shawl collar is for a groom's reception or an evening event only."
+msgstr "শাল কলার শুধু বরের রিসেপশন বা সন্ধ্যার অনুষ্ঠানের জন্য।"
+
+msgid "Your style profile and suit design have been deleted."
+msgstr "আপনার স্টাইল প্রোফাইল আর স্যুটের ডিজাইন মুছে ফেলা হয়েছে।"
+
+msgid "There was no fashion data to delete."
+msgstr "মুছে ফেলার মতো কোনো ফ্যাশন তথ্য ছিল না।"
 
 msgid "The photo is too dark. Face a window or a bright light and try again."
 msgstr ""
@@ -1524,7 +2148,6 @@ msgstr "ত্বকের প্রতিক্রিয়াশীলতা"
 msgid "steroid cream"
 msgstr "স্টেরয়েড ক্রিম"
 
-#| msgid "steroid cream"
 msgid "steroid krim"
 msgstr "steroid krim"
 
@@ -1771,9 +2394,6 @@ msgstr "দুর্বল সুরক্ষা-স্তর (ব্যার�
 msgid "Low"
 msgstr "কম"
 
-msgid "Medium"
-msgstr "মাঝারি"
-
 msgid "High"
 msgstr "বেশি"
 
@@ -1821,11 +2441,11 @@ msgstr ""
 msgid "Please agree to the use of your saved answers first."
 msgstr "আগে আপনার সেভ করা উত্তর ব্যবহারে সম্মতি দিন।"
 
-msgid "Your skin data has been deleted."
-msgstr "আপনার ত্বকের তথ্য মুছে ফেলা হয়েছে।"
+msgid "Your saved data has been deleted."
+msgstr "আপনার সেভ করা তথ্য মুছে ফেলা হয়েছে।"
 
-msgid "There was no skin data to delete."
-msgstr "মুছে ফেলার মতো কোনো ত্বকের তথ্য ছিল না।"
+msgid "There was no saved data to delete."
+msgstr "মুছে ফেলার মতো কোনো সেভ করা তথ্য ছিল না।"
 
 msgid "Login – Fashion AI"
 msgstr "লগইন – Fashion AI"
@@ -2015,14 +2635,15 @@ msgid "Your Data"
 msgstr "আপনার তথ্য"
 
 msgid ""
-"Delete your saved skin answers, results and routine progress. Your account "
-"stays; you can take the analysis again any time. Answers given while logged "
-"out that were not added to your account are deleted automatically after 90 "
-"days."
+"Delete your saved skin answers, results and routine progress, and your style"
+" profile and suit design. Your account stays; you can take the analysis "
+"again any time. Answers given while logged out that were not added to your "
+"account are deleted automatically after 90 days."
 msgstr ""
-"আপনার সেভ করা ত্বকের উত্তর, ফলাফল আর রুটিনের অগ্রগতি মুছে দিন। অ্যাকাউন্ট "
-"থেকে যাবে; যেকোনো সময় আবার বিশ্লেষণ দিতে পারবেন। লগআউট অবস্থায় দেওয়া যে "
-"উত্তর অ্যাকাউন্টে যোগ হয়নি, তা ৯০ দিন পরে নিজে থেকেই মুছে যায়।"
+"আপনার সেভ করা ত্বকের উত্তর, ফলাফল আর রুটিনের অগ্রগতি, সাথে স্টাইল প্রোফাইল "
+"আর স্যুটের ডিজাইন মুছে ফেলুন। আপনার অ্যাকাউন্ট থাকবে; যেকোনো সময় আবার "
+"বিশ্লেষণ করতে পারবেন। লগ-আউট অবস্থায় দেওয়া যে উত্তর আপনার অ্যাকাউন্টে যোগ "
+"হয়নি, তা ৯০ দিন পর নিজে থেকেই মুছে যায়।"
 
 msgid "Delete My Skin Data"
 msgstr "আমার ত্বকের তথ্য মুছুন"
@@ -2043,11 +2664,23 @@ msgstr ""
 msgid "Analyze My Skin"
 msgstr "আমার ত্বক বিশ্লেষণ করুন"
 
-msgid "Coming Soon"
-msgstr "শীঘ্রই আসছে"
-
 msgid "Fashion AI"
 msgstr "Fashion AI"
+
+msgid "Your Style"
+msgstr "আপনার স্টাইল"
+
+msgid ""
+"Body shape, colours for your skin tone, a buy-less needs planner and a Suit "
+"Studio."
+msgstr ""
+"শরীরের গড়ন, গায়ের রঙে মানানো রং, কম কেনার পরিকল্পনা, আর স্যুট স্টুডিও।"
+
+msgid "Open Fashion"
+msgstr "ফ্যাশন খুলুন"
+
+msgid "Coming Soon"
+msgstr "শীঘ্রই আসছে"
 
 msgid "Outfit Recommendation"
 msgstr "পোশাকের পরামর্শ"
@@ -2074,6 +2707,345 @@ msgid ""
 msgstr ""
 "ফ্যাশন, রং মেলানো আর স্টাইল নিয়ে যা খুশি জিজ্ঞেস করুন — সাথে সাথে পরামর্শ "
 "পান।"
+
+msgid "Fashion AI – Style for Bangladesh"
+msgstr "Fashion AI – বাংলাদেশের জন্য স্টাইল"
+
+msgid "✦ Fashion AI"
+msgstr "✦ Fashion AI"
+
+msgid "Dress for your shape, <em>your skin and our weather</em>"
+msgstr "আপনার গড়ন, <em>গায়ের রং আর আমাদের আবহাওয়া মেনে পোশাক</em>"
+
+msgid ""
+"Buy less, buy right. Every suggestion is a type of item, a price range for "
+"your budget and links to search real shops. We never invent products."
+msgstr ""
+"কম কিনুন, ঠিকটা কিনুন। প্রতিটি পরামর্শ হলো এক ধরনের পোশাক, আপনার বাজেটের "
+"দামের সীমা, আর আসল দোকানে খোঁজার লিংক। আমরা কখনো বানানো পণ্য দেখাই না।"
+
+msgid "Open"
+msgstr "খুলুন"
+
+msgid "✦ Needs Planner"
+msgstr "✦ প্রয়োজনের তালিকা"
+
+msgid "Buy less, <em>buy right</em>"
+msgstr "কম কিনুন, <em>ঠিকটা কিনুন</em>"
+
+msgid ""
+"Tell us what you already own. We suggest the next things worth buying this "
+"season, with a fair price range for your budget and the cost per wear."
+msgstr ""
+"আপনার কী কী আছে জানান। এই মৌসুমে এর পরে কোনটা কেনা সবচেয়ে কাজের, তা আমরা "
+"বলব: আপনার বাজেটে ন্যায্য দামের সীমা আর প্রতিবার পরার খরচসহ।"
+
+msgid "Season"
+msgstr "মৌসুম"
+
+msgid "now"
+msgstr "এখন"
+
+#, python-format
+msgid "%(season)s: %(months)s in Dhaka."
+msgstr "%(season)s: ঢাকায় %(months)s।"
+
+msgid "Next to buy"
+msgstr "এর পরে কিনুন"
+
+msgid "Search:"
+msgstr "খুঁজুন:"
+
+msgid ""
+"These are search links, not products we picked: we don't sell anything, and "
+"shop prices change. For budget buys, New Market and Bangabazar are worth a "
+"visit in person too."
+msgstr ""
+"এগুলো খোঁজার লিংক, আমাদের বাছাই করা পণ্য নয়: আমরা কিছু বিক্রি করি না, আর "
+"দোকানের দাম বদলায়। কম বাজেটে কিনতে নিউ মার্কেট আর বঙ্গবাজারেও একবার ঘুরে "
+"আসতে পারেন।"
+
+msgid ""
+"You have everything on the list for this season and the next. Nothing new to"
+" buy."
+msgstr ""
+"এই মৌসুম আর পরের মৌসুমের তালিকার সবকিছুই আপনার আছে। নতুন কিছু কেনার দরকার "
+"নেই।"
+
+msgid "What you own"
+msgstr "আপনার যা আছে"
+
+msgid "Some counts weren't saved. Use whole numbers from 0 to 20."
+msgstr "কিছু সংখ্যা সেভ হয়নি। ০ থেকে ২০-এর মধ্যে পূর্ণ সংখ্যা দিন।"
+
+msgid "Item"
+msgstr "আইটেম"
+
+msgid "You need"
+msgstr "দরকার"
+
+msgid "You have"
+msgstr "আছে"
+
+msgid "Save and update my list"
+msgstr "সেভ করে তালিকা হালনাগাদ করুন"
+
+msgid "My style profile"
+msgstr "আমার স্টাইল প্রোফাইল"
+
+msgid "Back to Fashion"
+msgstr "ফ্যাশনে ফিরে যান"
+
+msgid ""
+"A few questions about you, your body shape and your skin tone. It takes "
+"about three minutes."
+msgstr ""
+"আপনার, আপনার শরীরের গড়ন আর গায়ের রং নিয়ে কয়েকটি প্রশ্ন। মোটামুটি তিন "
+"মিনিট লাগবে।"
+
+msgid "1. About you"
+msgstr "১. আপনার সম্পর্কে"
+
+msgid "2. Body shape"
+msgstr "২. শরীরের গড়ন"
+
+msgid ""
+"Stand straight, breathe out normally and keep the tape flat and level, snug "
+"but not tight. Measure over thin clothes, not over a kameez or jacket."
+msgstr ""
+"সোজা হয়ে দাঁড়ান, স্বাভাবিকভাবে শ্বাস ছাড়ুন, আর ফিতা সমান ও চ্যাপ্টা রাখুন"
+" — আঁটসাঁট নয়, তবে ঢিলাও নয়। পাতলা কাপড়ের ওপর মাপুন, কামিজ বা জ্যাকেটের "
+"ওপর নয়।"
+
+msgid "3. Skin tone"
+msgstr "৩. গায়ের রং"
+
+msgid ""
+"We filled this in from your skin camera check. Phone cameras can be off by a"
+" shade, so change it if it looks wrong."
+msgstr ""
+"আপনার ত্বকের ক্যামেরা চেক থেকে এটি পূরণ করেছি। ফোনের ক্যামেরা এক ধাপ "
+"এদিক-ওদিক হতে পারে, তাই ভুল মনে হলে বদলে দিন।"
+
+msgid "Undertone: two quick checks in daylight. \"Not sure\" is fine."
+msgstr "আন্ডারটোন: দিনের আলোয় দুটি ছোট পরীক্ষা। \"নিশ্চিত নই\" বলাও ঠিক আছে।"
+
+msgid "Please tick the box so we can save your profile."
+msgstr "আপনার প্রোফাইল সংরক্ষণ করতে বক্সে টিক দিন।"
+
+msgid "See what suits me"
+msgstr "আমার কী মানায় দেখুন"
+
+msgid "What suits you"
+msgstr "আপনার কী মানায়"
+
+msgid "✦ Your style profile"
+msgstr "✦ আপনার স্টাইল প্রোফাইল"
+
+msgid ""
+"Style rules are convention, not science. Use them as a starting point and "
+"wear what you love."
+msgstr ""
+"স্টাইলের নিয়মগুলো প্রচলিত ধারণা, বিজ্ঞান নয়। এগুলোকে শুরুর জায়গা হিসেবে "
+"নিন, আর যা ভালো লাগে তা-ই পরুন।"
+
+msgid "Your colours"
+msgstr "আপনার রং"
+
+#, python-format
+msgid "Skin tone: %(depth)s, %(undertone)s undertone."
+msgstr "গায়ের রং: %(depth)s, আন্ডারটোন %(undertone)s।"
+
+msgid "Colours that suit you"
+msgstr "যে রংগুলো আপনাকে মানায়"
+
+msgid "Easy neutrals"
+msgstr "সহজ নিউট্রাল রং"
+
+msgid "Use with care"
+msgstr "সাবধানে ব্যবহার করুন"
+
+msgid ""
+"These can still work: wear them away from your face, as trousers or a skirt,"
+" or add a contrasting dupatta or collar."
+msgstr ""
+"এগুলোও চলতে পারে: মুখ থেকে দূরে পরুন, যেমন প্যান্ট বা স্কার্টে, অথবা সাথে "
+"বিপরীত রঙের দোপাট্টা বা কলার যোগ করুন।"
+
+msgid "Edit my profile"
+msgstr "প্রোফাইল বদলান"
+
+msgid ""
+"Delete your style profile, measurements and suit design? This cannot be "
+"undone."
+msgstr ""
+"আপনার স্টাইল প্রোফাইল, মাপ আর স্যুটের ডিজাইন মুছে ফেলবেন? এটি আর ফেরানো যাবে"
+" না।"
+
+msgid "Delete my fashion data"
+msgstr "আমার ফ্যাশন তথ্য মুছুন"
+
+msgid "✦ Shoes guide"
+msgstr "✦ জুতার গাইড"
+
+msgid "The right <em>shoes</em> for every outfit"
+msgstr "প্রতিটি পোশাকের জন্য ঠিক <em>জুতা</em>"
+
+msgid ""
+"Which shoes go with what, formal and casual, with a fair price range for "
+"your budget."
+msgstr ""
+"কোন জুতা কিসের সাথে মানায়, ফরমাল আর ক্যাজুয়াল, আপনার বাজেটে ন্যায্য দামের "
+"সীমাসহ।"
+
+#, python-format
+msgid ""
+"Tip: <a href=\"%(profile_url)s\">build your style profile</a> and we will "
+"use your clothes, budget and skin tone."
+msgstr ""
+"টিপস: <a href=\"%(profile_url)s\">আপনার স্টাইল প্রোফাইল বানান</a>, আমরা "
+"আপনার পোশাক, বাজেট আর গায়ের রং কাজে লাগাব।"
+
+msgid "Clothes"
+msgstr "পোশাক"
+
+msgid "Show"
+msgstr "দেখান"
+
+msgid "Update"
+msgstr "হালনাগাদ করুন"
+
+#, python-format
+msgid "Buy these first (%(budget)s)"
+msgstr "আগে এগুলো কিনুন (%(budget)s)"
+
+msgid "What to wear with what"
+msgstr "কীসের সাথে কী পরবেন"
+
+msgid "not for rain days"
+msgstr "বৃষ্টির দিনের জন্য নয়"
+
+msgid "Colours:"
+msgstr "রং:"
+
+msgid "Avoid:"
+msgstr "এড়িয়ে চলুন:"
+
+msgid "Nothing to show for these choices."
+msgstr "এই পছন্দগুলোর জন্য দেখানোর কিছু নেই।"
+
+msgid "Good habits"
+msgstr "ভালো অভ্যাস"
+
+msgid "✦ Suit Studio"
+msgstr "✦ স্যুট স্টুডিও"
+
+msgid "Design your <em>suit</em>"
+msgstr "আপনার <em>স্যুট</em> ডিজাইন করুন"
+
+msgid ""
+"Start from our suggestion, change anything you like and watch the picture "
+"change. Then print a sheet for your tailor."
+msgstr ""
+"আমাদের সাজেশন থেকে শুরু করুন, যা খুশি বদলান আর ছবিতে দেখুন। তারপর দর্জির "
+"জন্য একটা শিট প্রিন্ট করুন।"
+
+msgid ""
+"Suit Studio is cut for a men's suit for now. Guidance for women's blazers "
+"and trouser suits is coming."
+msgstr ""
+"স্যুট স্টুডিও আপাতত ছেলেদের স্যুটের জন্য। মেয়েদের ব্লেজার ও ট্রাউজার "
+"স্যুটের পরামর্শ আসছে।"
+
+#, python-format
+msgid ""
+"Tip: <a href=\"%(profile_url)s\">build your style profile</a> and we will "
+"suggest a cut for your shape and colours for your skin tone."
+msgstr ""
+"টিপস: <a href=\"%(profile_url)s\">আপনার স্টাইল প্রোফাইল বানান</a>, আমরা "
+"আপনার গড়ন অনুযায়ী কাট আর গায়ের রং অনুযায়ী রং সাজেস্ট করব।"
+
+msgid "A double-breasted jacket has a peak lapel, so the lapel is now peak."
+msgstr "ডাবল-ব্রেস্টেড জ্যাকেটে পিক ল্যাপেল হয়, তাই ল্যাপেল এখন পিক।"
+
+msgid "Suggest a suit for"
+msgstr "কোন উপলক্ষের স্যুট"
+
+msgid "Suggest"
+msgstr "সাজেস্ট করুন"
+
+msgid "Why we suggest this"
+msgstr "কেন এটা সাজেস্ট করছি"
+
+msgid "Picture of your suit"
+msgstr "আপনার স্যুটের ছবি"
+
+msgid "Back of the jacket"
+msgstr "জ্যাকেটের পেছন"
+
+msgid "Back"
+msgstr "পেছন"
+
+msgid "Worth a second thought"
+msgstr "আরেকবার ভেবে দেখুন"
+
+msgid "Best for:"
+msgstr "যাদের জন্য ভালো:"
+
+msgid "suits you"
+msgstr "মানায়"
+
+msgid "less flattering"
+msgstr "কম মানায়"
+
+msgid "Good:"
+msgstr "ভালো দিক:"
+
+msgid "Watch out:"
+msgstr "খেয়াল রাখুন:"
+
+msgid ""
+"Cloth prices are rough estimates. Check a few shops (Islampur, New Market, "
+"Elephant Road) before you buy."
+msgstr ""
+"কাপড়ের দাম আনুমানিক। কেনার আগে কয়েকটা দোকানে (ইসলামপুর, নিউ মার্কেট, "
+"এলিফ্যান্ট রোড) দাম দেখে নিন।"
+
+msgid "Your measurements (optional)"
+msgstr "আপনার মাপ (ঐচ্ছিক)"
+
+msgid ""
+"Measure over a thin shirt with a helper. Leave anything blank: the tailor "
+"measures again anyway."
+msgstr ""
+"পাতলা শার্টের ওপর কারও সাহায্যে মাপ নিন। যেকোনো ঘর খালি রাখতে পারেন: দর্জি "
+"এমনিতেই আবার মাপ নেবেন।"
+
+msgid "Save and see the tailor sheet"
+msgstr "সেভ করে দর্জির শিট দেখুন"
+
+msgid "Print"
+msgstr "প্রিন্ট"
+
+msgid "Change the design"
+msgstr "ডিজাইন বদলান"
+
+#, python-format
+msgid "%(metres)s m · %(yards)s yd"
+msgstr "%(metres)s মিটার · %(yards)s গজ"
+
+#, python-format
+msgid "about ৳%(low)s to ৳%(high)s"
+msgstr "আনুমানিক ৳%(low)s থেকে ৳%(high)s"
+
+msgid "cm"
+msgstr "সেমি"
+
+msgid "inch"
+msgstr "ইঞ্চি"
+
+msgid "kg"
+msgstr "কেজি"
 
 msgid "Fashion AI – Skincare & Style, Built for Bangladesh"
 msgstr "Fashion AI – বাংলাদেশের জন্য স্কিনকেয়ার ও স্টাইল"
@@ -2113,13 +3085,16 @@ msgstr ""
 "ব্যবহার করবেন, কোনটা এড়াবেন, আর এমন একটি প্ল্যান যা সত্যিই মেনে চলা যায়।"
 
 msgid ""
-"Soon you'll get colors, outfits, and styling guidance tuned to your skin "
-"tone, body type, and the local climate — turning everyday choices into a "
-"wardrobe that feels unmistakably yours. We're building it now."
+"Colours that suit your skin tone, cuts for your body shape, the next few "
+"things worth buying this season, and a suit designed with you — built for "
+"Bangladesh's weather and your budget."
 msgstr ""
-"শীঘ্রই পাবেন আপনার গায়ের রং, শরীরের গড়ন আর স্থানীয় আবহাওয়া অনুযায়ী রং, "
-"পোশাক আর স্টাইলের পরামর্শ — রোজকার পছন্দ থেকে একেবারে আপনার নিজের মতো "
-"আলমারি। আমরা এখন এটি বানাচ্ছি।"
+"আপনার গায়ের রঙে মানানো রং, শরীরের গড়ন অনুযায়ী কাট, এই মৌসুমে পরের কয়েকটি"
+" কেনার মতো জিনিস, আর আপনার সাথে মিলে ডিজাইন করা স্যুট — বাংলাদেশের আবহাওয়া "
+"আর আপনার বাজেট মেনে।"
+
+msgid "Explore Fashion"
+msgstr "ফ্যাশন দেখুন"
 
 msgid "The Process"
 msgstr "যেভাবে কাজ করে"
@@ -2704,9 +3679,6 @@ msgstr "আরামদায়ক"
 
 msgid "Already oily"
 msgstr "এর মধ্যেই তেলতেলে"
-
-msgid "Not sure"
-msgstr "নিশ্চিত নই"
 
 msgid "Step 2 — Skin Behavior"
 msgstr "ধাপ ২ — ত্বকের আচরণ"

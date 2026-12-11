@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% load static %}
+
+{% block title %}{% translate "Fashion AI – Style for Bangladesh" %}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+<link rel="stylesheet" href="{% static 'css/fashion.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="dash fashion">
+  <div class="container">
+    <div class="dash-header">
+      <span class="dash-eyebrow">{% translate "✦ Fashion AI" %}</span>
+      <h1>{% translate "Dress for your shape, <em>your skin and our weather</em>" %}</h1>
+      <p>{% translate "Buy less, buy right. Every suggestion is a type of item, a price range for your budget and links to search real shops. We never invent products." %}</p>
+    </div>
+
+    <div class="fashion-grid">
+      {% for section in sections %}
+        {% if section.live %}
+        <div class="dash-card dash-card--active" data-section="{{ section.key }}">
+          <div class="card-title">{{ section.title }}</div>
+          <p class="card-desc">{{ section.text }}</p>
+          <a href="{% url section.url_name %}" class="btn btn-primary">{% translate "Open" %}</a>
+        </div>
+        {% else %}
+        <div class="dash-card dash-card--soon" data-section="{{ section.key }}">
+          <span class="chip"><span class="dot"></span> {% translate "Coming Soon" %}</span>
+          <div class="card-title">{{ section.title }}</div>
+          <p class="card-desc">{{ section.text }}</p>
+          <button class="btn btn-soon" type="button" disabled aria-disabled="true">{% translate "Coming Soon" %}</button>
+        </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -16,6 +16,7 @@ from .routine import build_three_phase_plan
 from .db_access import get_ingredient_db
 from .localize import localize, localize_text
 from .models import Product, QuizStepCount, UserSkinProfile
+from fashion.services import delete_fashion_data
 from .throttles import anonymous_save_allowed
 from django.utils.translation import gettext, gettext_lazy
 
@@ -235,6 +236,8 @@ RAW_INPUT_FIELDS = (
     "mark_tendency", "pregnancy", "concerns", "skin_goals", "plain_text_input", "sleep",
     # FC-4: the camera bands (never the photo) so a saved routine regenerates the same way.
     "camera_oiliness", "camera_redness", "camera_dark_circles", "camera_uneven_tone",
+    # FA-2: the camera's skin-depth band, kept only to prefill the Fashion palette.
+    "camera_skin_depth",
 )
 RAW_INPUT_MAX_FIELDS = len(RAW_INPUT_FIELDS)
 RAW_INPUT_MAX_VALUES = 12
@@ -507,8 +510,9 @@ def delete_my_data(request):
     CSRF-protected; the dashboard asks for confirmation first.
     """
     deleted, _ = UserSkinProfile.objects.filter(linked_user=request.user).delete()
+    deleted += delete_fashion_data(request.user)   # Sprint 4 security review H1: body measurements go too
     if deleted:
-        messages.success(request, gettext("Your skin data has been deleted."))
+        messages.success(request, gettext("Your saved data has been deleted."))
     else:
-        messages.info(request, gettext("There was no skin data to delete."))
+        messages.info(request, gettext("There was no saved data to delete."))
     return redirect("dashboard")

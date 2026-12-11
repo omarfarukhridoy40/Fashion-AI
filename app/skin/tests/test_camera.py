@@ -33,7 +33,8 @@ class BandTests(SimpleTestCase):
     def test_clear_skin_is_none_everywhere(self):
         result = camera.analyse_camera_payload(payload())
         self.assertTrue(result["quality_ok"])
-        self.assertEqual(set(result["form_fields"].values()), {"none"})
+        # FA-2: camera_skin_depth is a depth band for the Fashion palette, not a signal band.
+        self.assertEqual({value for key, value in result["form_fields"].items() if key != "camera_skin_depth"}, {"none"})
 
     def test_each_signal(self):
         result = camera.analyse_camera_payload(payload(
@@ -45,6 +46,7 @@ class BandTests(SimpleTestCase):
         self.assertEqual(result["form_fields"], {
             "camera_oiliness": "mild", "camera_redness": "marked",
             "camera_dark_circles": "mild", "camera_uneven_tone": "marked",
+            "camera_skin_depth": "wheatish",  # FA-2: cheek L* 62
         })
         self.assertAlmostEqual(result["signals"]["redness"]["value"], 7.0)
 
