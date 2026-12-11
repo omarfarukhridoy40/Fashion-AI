@@ -3,9 +3,10 @@
 from io import StringIO
 
 from django.core.management import call_command
-from django.test import TestCase
+from django.test import TestCase, override_settings
 
 
+@override_settings(ALLOW_DEMO=True, ENVIRONMENT="development")       # S8-4: demo data needs the switch
 class SeedDemoProductsMessageTest(TestCase):
     def test_points_to_load_initial_data(self):
         out = StringIO()

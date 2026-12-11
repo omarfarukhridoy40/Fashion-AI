@@ -21,7 +21,7 @@ def seed(*args):
 
 
 # CI runs with DEBUG off, where ENVIRONMENT defaults to production: pin a development site here.
-@override_settings(DEBUG=True, ENVIRONMENT="development")
+@override_settings(DEBUG=True, ENVIRONMENT="development", ALLOW_DEMO=True)       # S8-4: the demo switch on
 class SeedDemoTest(TestCase):
     def test_makes_the_whole_demo(self):
         output = seed()
@@ -68,18 +68,18 @@ class SeedDemoTest(TestCase):
 
 
 class SeedDemoGuardTest(TestCase):
-    @override_settings(DEBUG=False, ENVIRONMENT="staging")
+    @override_settings(DEBUG=False, ENVIRONMENT="staging", ALLOW_DEMO=True)
     def test_refuses_with_debug_off(self):
         with self.assertRaisesMessage(CommandError, "--force-staging"):
             call_command("seed_demo", stdout=StringIO())
         self.assertFalse(get_user_model().objects.exists())
 
-    @override_settings(DEBUG=False, ENVIRONMENT="staging")
+    @override_settings(DEBUG=False, ENVIRONMENT="staging", ALLOW_DEMO=True)
     def test_force_staging_runs(self):
         seed("--force-staging")
         self.assertTrue(Doctor.objects.exists())
 
-    @override_settings(DEBUG=False, ENVIRONMENT="production")
+    @override_settings(DEBUG=False, ENVIRONMENT="production", ALLOW_DEMO=True)
     def test_never_in_production(self):
         with self.assertRaisesMessage(CommandError, "production"):
             call_command("seed_demo", "--force-staging", stdout=StringIO())

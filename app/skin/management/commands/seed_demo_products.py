@@ -21,6 +21,12 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args, **options):
+        from django.core.management.base import CommandError
+
+        from core.demo import demo_allowed
+
+        if not options["clear"] and not demo_allowed():         # S8-4 (owner decision 3)
+            raise CommandError("Demo data is off. Set DJANGO_ALLOW_DEMO=1 on a staging or development site (owner decision, S8-4).")
         # --clear: remove only our own prefixed rows, report the count, and stop.
         # This never touches a non-demo Product because the filter is scoped to
         # the "[DEMO] " name prefix.

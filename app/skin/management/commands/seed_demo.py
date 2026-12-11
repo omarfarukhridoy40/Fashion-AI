@@ -58,6 +58,10 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         if getattr(settings, "ENVIRONMENT", "") == "production":
             raise CommandError("seed_demo never runs in production (DJANGO_ENVIRONMENT=production).")
+        from core.demo import demo_allowed
+
+        if not demo_allowed() and not options["clear"]:          # S8-4: --clear still works, to remove demo data
+            raise CommandError("Demo data is off. Set DJANGO_ALLOW_DEMO=1 on a staging or development site (owner decision, S8-4).")
         if not settings.DEBUG and not options["force_staging"]:
             raise CommandError("DEBUG is off. On a staging site, run it again with --force-staging.")
         if options["clear"]:

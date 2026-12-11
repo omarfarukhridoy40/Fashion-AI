@@ -84,5 +84,5 @@ def account_for_booking(request, data):
             return None, "signin"
         rate_count(register_key, REGISTRATIONS_PER_ADDRESS[1])
     _claim_anonymous_skin_profile(request, user)          # before login() cycles the session key
-    login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+    login(request, user, backend="user.backends.DemoAwareModelBackend")
     return user, None
