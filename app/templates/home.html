@@ -112,4 +112,8 @@
     </div>
   </section>
 
+  {# S8-1: the camera files, warmed in the background after this page has rendered (preload.js). #}
+  <div id="mpPreload" hidden data-mp-bundle="{{ mediapipe.bundle }}" data-mp-wasm="{{ mediapipe.wasm }}" data-mp-model="{{ mediapipe.model }}"></div>
 {% endblock %}
+
+{% block extra_js %}<script src="{% static 'skin/camera/preload.js' %}" defer></script>{% endblock %}
