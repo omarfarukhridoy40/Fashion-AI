@@ -4,7 +4,7 @@ from django.utils.translation import gettext_noop
 
 PHRASES = (
     gettext_noop('A dermatologist can tell you what it is and how to treat it.'),
-    gettext_noop("A mole that is new, changing, itching or bleeding, or a sore that hasn't healed in 3 to 4 weeks, should be checked by a doctor soon. Most are harmless, but only a doctor can tell. Don't put creams, acids or home remedies on it."),
+    gettext_noop("A mole that is new, itching, bleeding or changing in size, shape or colour, or has uneven edges, or a sore that hasn't healed in 3 to 4 weeks, should be checked by a doctor soon (sooner if it bleeds or grows fast). Most are harmless, but only a doctor can tell. Don't put creams, acids or home remedies on it, and don't try to cut, burn, tie off or remove it at home."),
     gettext_noop('Acne is your dominant concern. The routine prioritizes sebum regulation and anti-inflammatory ingredients.'),
     gettext_noop('Acne was selected but behavioral signals show minimal breakout frequency and low oil. Priority slightly reduced.'),
     gettext_noop('Active concerns begin to improve. Acne reduces. Dark spots start to fade. Oiliness becomes more controlled. Follow the routine consistently — results take 4 to 8 weeks to show clearly.'),

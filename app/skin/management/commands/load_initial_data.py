@@ -274,7 +274,9 @@ PLAIN_TEXT_KEYWORDS = {
                        "bleeding mole", "mole bleeding", "mole is bleeding", "mole bleeds", "mole bled",
                        "sore that won't heal", "sore that doesn't heal", "sore that does not heal", "sore not healing", "non-healing sore",
                        "non healing sore", "sore won't heal", "sore doesn't heal", "sore not healed", "wound not healing", "wound won't heal",
-                       "wound that won't heal", "wound that doesn't heal"],
+                       "wound that won't heal", "wound that doesn't heal",
+                       # S8-9 healthcare review (migration 0022).
+                       "itchy mole", "mole got bigger", "mole has grown", "mole changed colour", "mole changed color", "mole changed shape", "ulcer not healing", "sore not going away"],
     # E-15 (owner decision 6, migration 0009): information-only. A match switches
     # on the pregnancy filter (same as answering "yes") and scores nothing; it is
     # no longer a red flag. "melasma pregnancy" is gone: "pregnancy" catches it.
@@ -302,7 +304,9 @@ BANGLA_KEYWORDS = {
                  "তিল বড় হচ্ছে", "তিল বড় হয়েছে", "তিল বদলাচ্ছে", "তিল বদলে গেছে", "তিলের রং বদলাচ্ছে", "তিল থেকে রক্ত", "তিলে রক্ত",
                  "ঘা শুকাচ্ছে না", "ঘা শুকায় না", "ঘা সারছে না", "ঘা সারে না", "ক্ষত শুকাচ্ছে না", "ক্ষত সারছে না", "ক্ষত শুকায় না",
                  "til boro hocche", "til boro hoyeche", "til bodlacche", "til theke rokto", "tile rokto",
-                 "gha shukacche na", "gha shukay na", "gha sarche na", "ghaa shukacche na", "khoto shukacche na", "khoto sarche na"],
+                 "gha shukacche na", "gha shukay na", "gha sarche na", "ghaa shukacche na", "khoto shukacche na", "khoto sarche na",
+                 # S8-9 healthcare review (migration 0022).
+                 "নতুন তিল", "তিল চুলকায়", "তিল চুলকাচ্ছে", "আঁচিল বড় হচ্ছে", "আঁচিল থেকে রক্ত", "ঘা শুকাচ্ছেনা", "ঘা সারছেনা", "ঘা ভালো হচ্ছে না", "ক্ষত ভালো হচ্ছে না", "notun til", "til chulkay", "achil boro hocche", "achil theke rokto", "gha valo hocche na", "gha shukasse na", "gha sarse na"],
     "pregnancy": ["গর্ভবতী", "গর্ভাবস্থা", "অন্তঃসত্ত্বা", "বুকের দুধ", "gorbhoboti", "pregnent", "breast feeding", "breastfeed", "trying to conceive", "conceive", "প্রেগন্যান্ট", "প্রেগনেন্ট", "অন্তসত্ত্বা", "gorvoboti", "gorbhobati", "buker dudh", "পোয়াতি", "সন্তানসম্ভবা", "গর্ভধারণ", "বাচ্চা নেওয়ার চেষ্টা", "সন্তান নেওয়ার চেষ্টা", "দুধ খাওয়াই", "দুধ খাওয়াচ্ছি", "ব্রেস্টফিডিং", "গর্ভকালীন", "গর্ভাবস্থায়"],
     "pitted_scars": ["গর্ত", "ব্রণের গর্ত", "খাঁজ"],
 }

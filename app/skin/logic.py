@@ -11,7 +11,7 @@
 import re
 import unicodedata
 
-from .red_flag_words import MOLE_OR_SORE_WORDS
+from .red_flag_words import MOLE_OR_SORE_WORDS, mole_or_sore_signs
 from .db_access import (
     get_ingredient_db,
     get_concern_timelines,
@@ -1040,8 +1040,10 @@ RED_FLAG_ADVICE = {
     "prescription":   "Keep following your doctor's prescription, and don't stop or start anything without talking to them.",
     "skin_condition": "Conditions like eczema, psoriasis and rosacea need a diagnosis and a plan from a dermatologist.",
     "fungal":         "Don't use steroid or mixed steroid-antifungal creams: they can make fungal infections worse.",
-    "mole_or_sore":   "A mole that is new, changing, itching or bleeding, or a sore that hasn't healed in 3 to 4 weeks, should be checked "
-                      "by a doctor soon. Most are harmless, but only a doctor can tell. Don't put creams, acids or home remedies on it.",
+    "mole_or_sore":   "A mole that is new, itching, bleeding or changing in size, shape or colour, or has uneven edges, or a sore that "
+                      "hasn't healed in 3 to 4 weeks, should be checked by a doctor soon (sooner if it bleeds or grows fast). Most are "
+                      "harmless, but only a doctor can tell. Don't put creams, acids or home remedies on it, and don't try to cut, burn, "
+                      "tie off or remove it at home.",
     "other":          "A dermatologist can tell you what it is and how to treat it.",
 }
 
@@ -2287,6 +2289,9 @@ def _run_skin_engine_core(data):
         plain_text = ""
     plain_text = plain_text[:PLAIN_TEXT_MAX_CHARS]
     plain_text_signals, matched_keywords = extract_plain_text_signals(plain_text)
+    # S8-9 healthcare review H1: a mole and a change (or a sore and not healing) anywhere in one sentence.
+    if not any(m["keyword"] in MOLE_OR_SORE_WORDS for m in matched_keywords):
+        matched_keywords = matched_keywords + [{"keyword": word, "maps_to": "red_flag"} for word in mole_or_sore_signs(plain_text)]
 
     # --- Step 2: Detect skin type ---
     skin_type, oil_score, dry_score = calculate_skin_type(data)
