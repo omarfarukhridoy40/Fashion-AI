@@ -16,7 +16,7 @@ from django.utils import translation
 from django.utils.translation import gettext, gettext_noop
 
 from ..content_cache import content_get, content_set, content_version, versioned_key
-from ..db_access import get_ingredient_kb
+from ..db_access import get_ingredient_kb, search_product_rows
 from ..ingredient_data.functions import FUNCTIONS
 from ..ingredient_data.safety import LEAVE_ON_BANNED, LEAVE_ON_CATEGORIES
 from ..logic import REACTIVE_REACTIONS, pregnancy_unsafe_keys
@@ -191,3 +191,23 @@ def check(profile, user):
                     "read_as": i["how"] == "fuzzy"} for i in found["ingredients"]]
     return {"safety": out_safety, "personal": personal, "ingredients": ingredients, "unknown": found["unknown"],
             "truncated": found["truncated"], "count": found["count"]}
+
+
+SEARCH_MIN_CHARS, SEARCH_MAX_CHARS = 2, 80
+SEARCH_CACHE_SECONDS = 600
+
+
+def search_products(q):
+    """
+    IC-6: {"query", "products": [...], "banned": [...]} for a product search (brand, name, Bangla or Banglish).
+    Fewer than 2 characters is no query. Results are cached 10 minutes per normalised query and content version.
+    """
+    q = norm(q)[:SEARCH_MAX_CHARS].strip()
+    if len(q) < SEARCH_MIN_CHARS:
+        return {"query": q, "products": [], "banned": []}
+    key = versioned_key("ic_search:" + hashlib.sha1(q.encode("utf-8")).hexdigest())
+    cached = cache.get(key)
+    if cached is None:
+        cached = search_product_rows(q)
+        cache.set(key, cached, SEARCH_CACHE_SECONDS)
+    return {"query": q, **cached}

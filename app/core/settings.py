@@ -117,6 +117,7 @@ DJANGO_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django.contrib.postgres',      # IC-6: trigram search (pg_trgm)
 ]
 
 THIRD_PARTY_APPS = [

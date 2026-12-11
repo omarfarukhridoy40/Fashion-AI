@@ -18,6 +18,10 @@
 #   plain_text_keywords, next_goals, mask_db, goals_db, product_db, bn_content_map
 # =============================================================================
 
+import re
+
+from django.db import connection
+from django.db.models import F, Q
 
 from .content_cache import bump_content_version, clear_local_content, content_get, content_set, versioned_key
 
@@ -451,3 +455,44 @@ def get_bn_content_map():
 
     content_set(cache_key, result)
     return result
+
+
+SEARCH_LIMIT = 20
+_BENGALI = re.compile(r"[ঀ-৿]")
+
+
+def _product_row(product):
+    return {"kind": "product", "pk": product.pk, "brand": product.brand, "name": product.name, "variant": product.variant,
+            "category": product.category, "has_inci": product.has_inci, "price_min_bdt": product.price_min_bdt,
+            "price_max_bdt": product.price_max_bdt}
+
+
+def search_product_rows(q):
+    """
+    IC-6 (design §5): catalogue products and BSTI-named products for an already normalised query. Trigram word
+    similarity on Postgres (popular products first when the scores are close, addendum §1); Bangla and other databases
+    use icontains. Demo rows are never shown: they are not real products.
+    """
+    products = Product.objects.filter(is_active=True, is_demo=False)
+    bangla = bool(_BENGALI.search(q))
+    if connection.vendor == "postgresql" and not bangla:
+        from django.contrib.postgres.search import TrigramSimilarity, TrigramWordSimilarity
+        from django.db.models.functions import Round
+
+        found = (products.annotate(sim=TrigramWordSimilarity(q, "search_text"))
+                 .filter(Q(sim__gte=0.3) | Q(search_text__icontains=q))
+                 .annotate(band=Round("sim", precision=1))
+                 .order_by("-band", F("weekly_sales").desc(nulls_last=True), "-sim", "brand", "name")[:SEARCH_LIMIT])
+        banned = (BannedProduct.objects.filter(is_active=True).annotate(sim=TrigramSimilarity("norm", q))
+                  .filter(Q(sim__gte=0.5) | Q(norm__icontains=q)).order_by("-sim", "name")[:5])
+    else:
+        import difflib
+        found = list(products.filter(search_text__icontains=q)[:200])
+        found.sort(key=lambda p: (-round(difflib.SequenceMatcher(None, q, p.search_text).ratio(), 1),
+                                  -(p.weekly_sales or 0), p.brand, p.name))
+        found = found[:SEARCH_LIMIT]
+        banned = BannedProduct.objects.filter(is_active=True, norm__icontains=q).order_by("name")[:5]
+    return {"products": [_product_row(p) for p in found],
+            "banned": [{"kind": "banned", "pk": b.pk, "name": b.name, "regulator": b.regulator, "reason": b.reason,
+                        "reason_bn": b.reason_bn, "source_url": b.source_url, "source_date": b.source_date.isoformat()}
+                       for b in banned]}

@@ -7,7 +7,7 @@ from .models import (
     PlainTextKeyword, NextGoal,
     FaceMask, FaceMaskIngredient, FaceMaskStep,
     SkinGoal, SkinGoalIngredient,
-    Product, ProductClick, QuizStepCount, ShopAffiliate, TrendItem, UserSkinProfile,
+    Product, ProductClick, ProductSuggestion, QuizStepCount, ShopAffiliate, TrendItem, UserSkinProfile,
 )
 
 
@@ -305,3 +305,29 @@ class BannedProductAdmin(admin.ModelAdmin):
     list_display = ["name", "brand", "regulator", "source_date", "is_active"]
     list_filter = ["regulator", "source_date", "is_active"]
     search_fields = ["name", "brand", "norm"]
+
+
+@admin.register(ProductSuggestion)
+class ProductSuggestionAdmin(admin.ModelAdmin):
+    """IC-6: the review queue. Check the label, then add or fix the Product by hand and mark the suggestion."""
+
+    list_display = ["name", "brand", "kind", "product", "status", "created_at"]
+    list_filter = ["status", "kind"]
+    search_fields = ["name", "brand"]
+    readonly_fields = ["kind", "product", "brand", "name", "inci_text", "note", "user", "created_at"]
+    fields = readonly_fields + ["status", "reviewed_at"]
+    actions = ["mark_added", "mark_rejected"]
+
+    def has_add_permission(self, request):
+        return False
+
+    @admin.action(description="Mark as added / fixed")
+    def mark_added(self, request, queryset):
+        from django.utils import timezone
+        for kind, status in (("new", "added"), ("correction", "fixed")):
+            queryset.filter(kind=kind).update(status=status, reviewed_at=timezone.now())
+
+    @admin.action(description="Mark as rejected")
+    def mark_rejected(self, request, queryset):
+        from django.utils import timezone
+        queryset.update(status="rejected", reviewed_at=timezone.now())

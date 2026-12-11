@@ -2,6 +2,7 @@ import logging
 import uuid
 
 from django.conf import settings
+from django.contrib.postgres.indexes import GinIndex
 from django.db import DatabaseError, IntegrityError, models, transaction
 from django.db.models import F
 from django.core.validators import RegexValidator
@@ -172,6 +173,7 @@ class IngredientAlias(models.Model):
     class Meta:
         ordering = ["norm"]
         verbose_name_plural = "Ingredient aliases"
+        indexes = [GinIndex(fields=["norm"], name="alias_norm_trgm", opclasses=["gin_trgm_ops"])]     # IC-6
 
 
 INGREDIENT_FLAGS = [
@@ -900,6 +902,7 @@ class Product(models.Model):
         ordering = ["ingredient_key", "name"]
         verbose_name = "Product"
         verbose_name_plural = "Products"
+        indexes = [GinIndex(fields=["search_text"], name="product_search_trgm", opclasses=["gin_trgm_ops"])]     # IC-6
 
 
 class ShopAffiliate(models.Model):
@@ -1158,3 +1161,31 @@ class QuizStepCount(models.Model):
             logger.exception("QuizStepCount.bump(%s) failed", step)
             return False
         return True
+
+
+SUGGESTION_KINDS = [("new", "A product we don't have"), ("correction", "A correction to a product")]
+SUGGESTION_STATUSES = [("new", "New"), ("added", "Added"), ("fixed", "Fixed"), ("rejected", "Rejected")]
+
+
+class ProductSuggestion(models.Model):
+    """
+    IC-6: a signed-in user's "suggest this product" (or "this is wrong") form. Nothing here is shown to anyone until an
+    admin checks it against the label and adds or fixes the Product by hand: a suggestion is never imported as is.
+    """
+
+    kind = models.CharField(max_length=12, choices=SUGGESTION_KINDS, default="new")
+    product = models.ForeignKey(Product, null=True, blank=True, on_delete=models.SET_NULL, related_name="suggestions")
+    brand = models.CharField(max_length=120, blank=True, default="")
+    name = models.CharField(max_length=200)
+    inci_text = models.TextField(blank=True, default="", help_text="The ingredient list as the user typed it (unchecked).")
+    note = models.CharField(max_length=500, blank=True, default="")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="product_suggestions")
+    status = models.CharField(max_length=10, choices=SUGGESTION_STATUSES, default="new", db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+
+    def __str__(self):
+        return f"{self.get_kind_display()}: {self.brand} {self.name}".strip()
+
+    class Meta:
+        ordering = ["status", "-created_at"]
