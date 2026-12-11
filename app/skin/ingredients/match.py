@@ -9,7 +9,7 @@ kb (built by skin.ingredients.service from db_access.get_ingredient_kb()):
 import difflib
 
 from ..rx_only import rx_terms_in, term_key
-from .parse import MAX_INCI_CHARS, norm, split_label
+from .parse import MAX_INCI_CHARS, blend_part, norm, split_label
 
 FUZZY_CUTOFF = 0.88         # PROVISIONAL (design §2.2): tuned on the corpus
 SAFETY_FUZZY_CUTOFF = 0.92  # a "looks like" hit on a banned or restricted name
@@ -59,21 +59,37 @@ def _fuzzy(form, kb):
     return hit[0] if hit else None
 
 
-def _safety_hits(text, kb, unknown_forms):
-    """Banned or restricted names anywhere in the text (whole words), plus "looks like" hits on unknown names."""
+def _terms_in(text, kb):
+    pattern = kb.get("safety_pattern")
+    lowered = norm(text)
+    return ([term_key(m.group(0)) for m in pattern.finditer(lowered)] if pattern else []) + rx_terms_in(lowered)
+
+
+def _safety_row(term, kb):
+    rows = kb.get("safety", {})
+    by_key = kb.get("safety_by_key") or {term_key(t): r for t, r in rows.items()}
+    # term_key folds hyphens into spaces, so "4-methylbenzylidene camphor" is found under its folded key too.
+    return rows.get(term) or rows.get(norm(term)) or by_key.get(term_key(term))
+
+
+def _safety_hits(text, kb, unknown_forms, matched=(), product=None):
+    """
+    Banned or restricted names anywhere in the text (whole words); names the matcher resolved to a banned or restricted
+    ingredient (addendum B2; "possible" when the match was fuzzy); "looks like" hits on unknown names; and terms in the
+    product's own name (addendum B4).
+    """
     hits, seen = [], set()
     rows = kb.get("safety", {})
-    lowered = norm(text)
-    pattern = kb.get("safety_pattern")
-    terms = [term_key(m.group(0)) for m in pattern.finditer(lowered)] if pattern else []
-    terms += rx_terms_in(lowered)
-    by_key = kb.get("safety_by_key") or {term_key(t): r for t, r in rows.items()}
-    for term in terms:
-        # term_key folds hyphens into spaces, so "4-methylbenzylidene camphor" is found under its folded key too.
-        row = rows.get(term) or rows.get(norm(term)) or by_key.get(term_key(term))
+    for term in _terms_in(text, kb):
+        row = _safety_row(term, kb)
         if row and row["term"] not in seen:
             seen.add(row["term"])
             hits.append({**row, "raw": term, "possible": False})
+    for name, raw, fuzzy in matched:
+        row = _safety_row(name, kb)
+        if row and row["term"] not in seen:
+            seen.add(row["term"])
+            hits.append({**row, "raw": raw, "possible": fuzzy})
     names = list(rows)
     for form in unknown_forms[:MAX_SAFETY_FUZZY]:
         if not MIN_FUZZY_LEN <= len(form) <= MAX_FUZZY_FORM:
@@ -82,6 +98,13 @@ def _safety_hits(text, kb, unknown_forms):
         if close and rows[close[0]]["term"] not in seen:
             seen.add(rows[close[0]]["term"])
             hits.append({**rows[close[0]], "raw": form, "possible": True})
+    if product:
+        name = " ".join(dict.fromkeys([product.get("name_norm", ""), *product.get("aliases", ())]))
+        for term in _terms_in(name, kb):
+            row = _safety_row(term, kb)
+            if row and row["term"] not in seen:
+                seen.add(row["term"])
+                hits.append({**row, "raw": term, "possible": False, "in_name": True})
     order = {"banned": 0, "restricted": 1}
     return sorted(hits, key=lambda h: order.get(h["level"], 2))
 
@@ -99,7 +122,10 @@ def match_label(text, kb, product=None):
     names, rows = kb.get("names", {}), kb.get("rows", {})
     items, keys, flags, unknown, unknown_forms = [], [], {}, [], []
     fuzzy_left, after_line, seen = MAX_FUZZY, False, set()
-    for item in split["items"]:
+    matched = []
+    pending = list(split["items"])
+    while pending:
+        item = pending.pop(0)
         key = family = how = None
         for form in item["forms"]:
             if form in names:
@@ -111,6 +137,10 @@ def match_label(text, kb, product=None):
                 if family:
                     key, how = (family if family in rows else None), "family"
                     break
+        if key is None and family is None and item.get("parts"):
+            # Addendum B5: an unknown blend ("A (and) B", "A & B", "A and B") is read as its names, at one position.
+            pending[0:0] = [blend_part(part, item["position"], item["may_contain"]) for part in item["parts"]]
+            continue
         if key is None and family is None:
             for form in item["forms"]:
                 if fuzzy_left and len(form) >= MIN_FUZZY_LEN:
@@ -120,6 +150,8 @@ def match_label(text, kb, product=None):
                         key, how = names[close], "fuzzy"
                         break
         row = rows.get(key) or {}
+        if key:
+            matched.append((norm(row.get("inci", "")) or key.replace("_", " "), item["raw"], how == "fuzzy"))
         family = family or row.get("family") or None
         if key is None and family is None:
             unknown.append(item["raw"][:80])
@@ -149,6 +181,6 @@ def match_label(text, kb, product=None):
             if norm(name) in products:
                 banned_product = products[norm(name)]
                 break
-    return {"items": items, "keys": keys, "flags": flags, "safety": _safety_hits(text, kb, unknown_forms), "unknown": unknown,
+    return {"items": items, "keys": keys, "flags": flags, "safety": _safety_hits(text, kb, unknown_forms, matched, product), "unknown": unknown,
             "count": split["count"], "truncated": split["truncated"] or cut, "has_list": bool(split["items"]),
             "product": product, "banned_product": banned_product}

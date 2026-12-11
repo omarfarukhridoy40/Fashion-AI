@@ -11,6 +11,9 @@ _SPACES = re.compile(r"\s+")
 def norm(name):
     """The comparable form of a name: NFKC, casefold, plain dashes and quotes, ASCII digits, single spaces."""
     text = unicodedata.normalize("NFKC", str(name or "")).casefold().translate(_DASHES)
+    # Addendum B3: zero-width and other format characters (category Cf) are dropped; real lists contain them.
+    if any(unicodedata.category(ch) == "Cf" for ch in text):
+        text = "".join(ch for ch in text if unicodedata.category(ch) != "Cf")
     return _SPACES.sub(" ", text).strip(" .*†‡")
 
 
@@ -26,6 +29,11 @@ _STRENGTH = re.compile(r"(?<![\d.,])\d{1,4}(?:[.,]\d{1,3})? ?%")     # bounded: 
 _BRACKETS = re.compile(r"[(\[]([^()\[\]]*)[)\]]")
 _CI = re.compile(r"\bc\.?\s?i\.?\s?(\d{5})\b")
 _FOOTNOTE = re.compile(r"^\s*[*†‡]")
+# Addendum B5: blends printed as one name. "(and)", "[and]" and "&" always join two names; a plain " and " only when
+# the whole name is not known (the matcher tries the whole first).
+_BLEND = re.compile(r"\s*(?:\(\s*and\s*\)|\[\s*and\s*\]|&)\s*|\s+and\s+", re.IGNORECASE)
+# Formula and batch codes printed in the list ("[PR-017060]", "FIL B162919/3", "(Code F.I.L. D213768/2)"): not names.
+_CODE = re.compile(r"(?:code\s+)?(?:f\.?\s?i\.?\s?l\.?\s*)?[a-z]{0,3}-?\s?[a-z]?\d{5,}(?:/\d+)?")
 
 
 def _forms(raw):
@@ -43,6 +51,18 @@ def _forms(raw):
         if ci:
             forms.append(f"ci {ci.group(1)}")
     return [f for f in dict.fromkeys(forms) if f]
+
+
+def _is_code(raw):
+    text = norm(raw).strip("[]() ")
+    return bool(_CODE.fullmatch(text)) and not _CI.search(text)
+
+
+def blend_part(raw, position, may_contain):
+    """One name of a blend, as an item of its own at the blend's position."""
+    strength = _STRENGTH.search(raw)
+    return {"raw": raw, "forms": _forms(raw), "position": position, "may_contain": may_contain, "parts": [],
+            "strength": strength.group(0).replace(" ", "") if strength else ""}
 
 
 def split_label(text):
@@ -65,9 +85,13 @@ def split_label(text):
             if len(items) >= MAX_TOKENS:
                 truncated = True
                 break
+            if _is_code(raw):
+                continue
             strength = _STRENGTH.search(raw)
             forms = _forms(raw)
             if forms:
+                parts = [p.strip(" .") for p in _BLEND.split(raw[:MAX_TOKEN_CHARS]) if p.strip(" .")]
                 items.append({"raw": raw[:MAX_TOKEN_CHARS], "forms": forms, "position": len(items) + 1,
-                              "strength": strength.group(0).replace(" ", "") if strength else "", "may_contain": bool(may_contain)})
+                              "strength": strength.group(0).replace(" ", "") if strength else "", "may_contain": bool(may_contain),
+                              "parts": parts if len(parts) > 1 else []})
     return {"items": items, "truncated": truncated, "count": len(items)}

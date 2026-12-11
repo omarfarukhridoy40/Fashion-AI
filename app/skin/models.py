@@ -837,6 +837,14 @@ class Product(models.Model):
     dedupe_key = models.CharField(max_length=400, unique=True, null=True, blank=True, editable=False)
     search_text = models.TextField(blank=True, default="", editable=False)
     is_recommendable = models.BooleanField(default=True, help_text="Shown as a routine suggestion. Imported products are False.")
+    # Addendum §1: from the research CSV (docs/data/SOURCES.md). Facts only; shown on the product page.
+    made_in = models.CharField(max_length=80, blank=True, default="")
+    sold_at = models.JSONField(default=list, blank=True, help_text='Shops where it was seen, e.g. ["Shajgoj", "Arogga"].')
+    price_min_bdt = models.PositiveIntegerField(null=True, blank=True)
+    price_max_bdt = models.PositiveIntegerField(null=True, blank=True)
+    popularity_signal = models.CharField(max_length=300, blank=True, default="")
+    weekly_sales = models.PositiveIntegerField(null=True, blank=True, help_text="Shajgoj weekly sales when collected (search tie-break).")
+    import_notes = models.TextField(blank=True, default="", help_text="Research notes (admin only).")
 
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)

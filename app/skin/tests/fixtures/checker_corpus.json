@@ -1379,5 +1379,93 @@
    "pregnant_unchecked"
   ],
   "note": "Healthcare review 13."
+ },
+ {
+  "id": "IC4-124",
+  "label": "B1_lyral",
+  "inci": "Aqua, Glycerin, Hydroxyisohexyl 3-Cyclohexene Carboxaldehyde, Linalool",
+  "user": "plain",
+  "safety": "banned",
+  "verdict": "not_for_you",
+  "codes": [
+   "banned"
+  ],
+  "note": "B1: a hyphenated banned term. Addendum, from a real list."
+ },
+ {
+  "id": "IC4-125",
+  "label": "B2_lilial_typo",
+  "inci": "Aqua, Butylphenylmethylpropional, Glycerin",
+  "user": "plain",
+  "safety": "banned",
+  "verdict": "not_for_you",
+  "codes": [
+   "banned"
+  ],
+  "note": "B2: fuzzy match to a banned ingredient. Addendum, from a real list."
+ },
+ {
+  "id": "IC4-126",
+  "label": "B3_zero_width",
+  "inci": "Aqua, Glycerin, DMDM ​​Hydantoin",
+  "user": "plain",
+  "safety": "good_to_know",
+  "verdict": "good_fit",
+  "codes": [],
+  "note": "B3: zero-width characters. Addendum, from a real list."
+ },
+ {
+  "id": "IC4-127",
+  "label": "B4_name",
+  "inci": "",
+  "user": "plain",
+  "safety": "restricted",
+  "verdict": "not_for_you",
+  "codes": [
+   "medicine_only"
+  ],
+  "note": "B4: the product name names a medicine. Addendum, from a real list.",
+  "product": {
+   "name": "Cos De BAHA 2% Hydroquinone Brightening Serum",
+   "category": "serum"
+  }
+ },
+ {
+  "id": "IC4-128",
+  "label": "B5_blend",
+  "inci": "Aqua, Benzyl Alcohol (and) Ethylhexylglycerin (and) Tocopherol, Glycerin",
+  "user": "plain",
+  "safety": "good_to_know",
+  "verdict": "good_fit",
+  "codes": [],
+  "note": "B5: a blend. Addendum, from a real list."
+ },
+ {
+  "id": "IC4-129",
+  "label": "isobutylparaben",
+  "inci": "Aqua, Glycerin, Methylparaben, Isobutylparaben",
+  "user": "plain",
+  "safety": "banned",
+  "verdict": "not_for_you",
+  "codes": [
+   "banned"
+  ],
+  "note": "§3: EU 358/2014. Addendum, from a real list."
+ },
+ {
+  "id": "IC4-130",
+  "label": "mi_sunscreen",
+  "inci": "Aqua, Homosalate, Methylisothiazolinone",
+  "user": "plain",
+  "safety": "banned",
+  "verdict": "not_for_you",
+  "codes": [
+   "banned"
+  ],
+  "note": "§3: MI in a leave-on product. Addendum, from a real list.",
+  "product": {
+   "name": "Fakeco Sun Gel",
+   "category": "sunscreen"
+  }
  }
 ]

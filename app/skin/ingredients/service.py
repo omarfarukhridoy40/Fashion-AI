@@ -18,6 +18,7 @@ from django.utils.translation import gettext, gettext_noop
 from ..content_cache import content_get, content_set, content_version, versioned_key
 from ..db_access import get_ingredient_kb
 from ..ingredient_data.functions import FUNCTIONS
+from ..ingredient_data.safety import LEAVE_ON_BANNED, LEAVE_ON_CATEGORIES
 from ..logic import REACTIVE_REACTIONS, pregnancy_unsafe_keys
 from ..rx_only import term_key
 from .match import match_label
@@ -45,7 +46,8 @@ def knowledge():
 
 def tables():
     kb = knowledge()
-    return {"rows": kb["rows"], "unsafe_keys": set(pregnancy_unsafe_keys())}
+    return {"rows": kb["rows"], "unsafe_keys": set(pregnancy_unsafe_keys()), "leave_on": LEAVE_ON_BANNED,
+            "leave_on_categories": LEAVE_ON_CATEGORIES}
 
 
 PASTE_CACHE_MAX_CHARS = 1500     # review M5: long pastes are rare; caching each one would let anyone fill the cache
@@ -74,7 +76,9 @@ def profile_for_text(text, product=None, extra_keys=()):
 
 def product_facts(product):
     return {"name_norm": norm(f"{product.brand} {product.name} {product.variant}"), "category": product.category,
-            "aliases": [norm(a) for a in (product.aliases or [])] + [norm(product.name)]}
+            "aliases": [norm(a) for a in (product.aliases or [])] + [norm(product.name)],
+            "source_kind": product.source_kind, "source_url": product.source_url,
+            "checked_on": product.checked_on.isoformat() if product.checked_on else ""}
 
 
 def profile_for_product(product):
@@ -146,6 +150,8 @@ def _text(message, args, rows, extra=None):
     values = {k: _arg(v, rows) for k, v in (args or {}).items()}
     if extra and _bangla() and extra.get("reason_bn"):
         values["reason"] = extra["reason_bn"]
+    if values.get("where"):
+        values["where"] = gettext(values["where"])
     if "slot" in values:
         values["slot"], values["other_slot"] = gettext(values["slot"]), gettext(values["other_slot"])
     return message % values if values else message

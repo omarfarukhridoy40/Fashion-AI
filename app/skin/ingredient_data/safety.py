@@ -48,12 +48,36 @@ BANNED = (
     ("4-methylbenzylidene camphor", "", "A UV filter banned in EU cosmetics since 2025 (hormone concerns).",
      "হরমোন-সংক্রান্ত উদ্বেগের কারণে ২০২৫ সাল থেকে ইউরোপের প্রসাধনীতে নিষিদ্ধ একটি ইউভি ফিল্টার।",
      "EU Regulation 2024/996 (Annex II)", "https://eur-lex.europa.eu/eli/reg/2024/996/oj", D(2025, 5, 1), True),
+    # Addendum §3: in one real list 4-MBC is split by a comma ("4-Methylbenzylidene, Camphor").
+    ("4-methylbenzylidene", "", "4-MBC: a UV filter banned in EU cosmetics since 2025 (hormone concerns).",
+     "৪-এমবিসি: হরমোন-সংক্রান্ত উদ্বেগের কারণে ২০২৫ সাল থেকে ইউরোপের প্রসাধনীতে নিষিদ্ধ একটি ইউভি ফিল্টার।",
+     "EU Regulation 2024/996 (Annex II)", "https://eur-lex.europa.eu/eli/reg/2024/996/oj", D(2025, 5, 1), True),
+    # Addendum §3: five parabens banned by EU Regulation 358/2014 (Annex II entries 1374-1378).
+    *[(name, "", "A paraben banned in EU cosmetics since 2014 (not enough safety data).",
+       "যথেষ্ট নিরাপত্তা-তথ্য না থাকায় ২০১৪ সাল থেকে ইউরোপের প্রসাধনীতে নিষিদ্ধ একটি প্যারাবেন।",
+       "EU Regulation 358/2014 (Annex II)", "https://eur-lex.europa.eu/eli/reg/2014/358/oj", D(2014, 10, 30), False)
+      for name in ("isopropylparaben", "isobutylparaben", "phenylparaben", "benzylparaben", "pentylparaben")],
     ("quaternium-15", "", "A formaldehyde-releasing preservative banned in EU cosmetics.",
      "ফরমালডিহাইড ছাড়ে এমন একটি প্রিজারভেটিভ, ইউরোপের প্রসাধনীতে নিষিদ্ধ।",
      "EU Regulation 2019/831 (Annex II)", "https://eur-lex.europa.eu/eli/reg/2019/831/oj", D(2019, 5, 22), False),
     ("lead acetate", "", "Lead compounds are banned in EU cosmetics.", "সীসার যৌগ ইউরোপের প্রসাধনীতে নিষিদ্ধ।",
      "EU Regulation 1223/2009 Annex II", EU_1223, D(2009, 11, 30), True),
 )
+
+# Addendum §3 (PROVISIONAL until the healthcare-reviewer confirms the Annex entries): not allowed in EU leave-on
+# products (creams, serums, toners, sunscreens); allowed in rinse-off products such as face wash, within a limit.
+# key: (reason, reason_bn, source_name, source_url, source_date)
+LEAVE_ON_BANNED = {
+    "methylisothiazolinone": (
+        "The EU does not allow it in leave-on products because it often causes skin allergy.",
+        "ত্বকে প্রায়ই অ্যালার্জি করে বলে ইউরোপ এটি ত্বকে রেখে দেওয়া পণ্যে অনুমোদন দেয় না।",
+        "EU Regulation 2016/1198 (Annex V)", "https://eur-lex.europa.eu/eli/reg/2016/1198/oj", D(2017, 2, 12)),
+    "methylchloroisothiazolinone": (
+        "The EU allows the MCI/MI mix only in rinse-off products because it often causes skin allergy.",
+        "ত্বকে প্রায়ই অ্যালার্জি করে বলে ইউরোপ এমসিআই/এমআই মিশ্রণ শুধু ধুয়ে ফেলার পণ্যে অনুমোদন দেয়।",
+        "EU Regulation 1003/2014 (Annex V)", "https://eur-lex.europa.eu/eli/reg/2014/1003/oj", D(2015, 7, 16)),
+}
+LEAVE_ON_CATEGORIES = {"moisturiser", "sunscreen", "serum", "toner", "whitening_cream", "beauty_cream"}   # wash-off masks are rinse-off
 
 _RX_REASON = ("A prescription medicine in Bangladesh: use it only on a doctor's advice.",
               "বাংলাদেশে এটি প্রেসক্রিপশনের ওষুধ: শুধু ডাক্তারের পরামর্শে ব্যবহার করুন।")
