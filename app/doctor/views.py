@@ -312,7 +312,7 @@ def doctor_booking_routine(request, pk):
         return redirect("doctor_booking", pk=pk)
     data = form.cleaned_data
     errors = services.change_routine(booking, data["part"], data["step_type"], data["action"], data["instruction"], data["note"],
-                                     data["pregnancy_confirmed"])
+                                     data["pregnancy_confirmed"], data["is_prescription"])
     if errors:
         messages.error(request, services.routine_error_text(errors[0]))
     else:

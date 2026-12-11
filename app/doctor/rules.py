@@ -284,6 +284,9 @@ def _apply_one(steps, change, removed, may_add):
     step = {"type": change["step_type"], "instruction": change["instruction"], "why": change.get("note", ""), "ingredient": None,
             "changed_by": change["doctor_name"], "doctor_action": change["action"], "doctor_note": change.get("note", ""),
             "changed_at": change.get("created_at", "")}
+    if change.get("prescription"):
+        # S8-6: the patient sees who prescribed it and their BMDC number; it is the doctor's responsibility.
+        step["prescribed_by"] = f"{change['doctor_name']} (BMDC {change.get('bmdc', '')})"
     if matches:
         steps[matches[0]] = step
         for i in reversed(matches[1:]):
@@ -356,8 +359,15 @@ def apply_routine_changes(recommendation, changes, context=None, now=None):
     return rec
 
 
-def routine_change_errors(part, step_type, action, instruction, note, existing_types, overridden, pregnant, pregnancy_confirmed):
-    """Codes: part, step_type, action, instruction, note, note_required, not_found, exists, nothing_to_revert, pregnancy_confirm."""
+def routine_change_errors(part, step_type, action, instruction, note, existing_types, overridden, pregnant, pregnancy_confirmed,
+                          is_prescription=False, doctor_verified=False):
+    """
+    Codes: part, step_type, action, instruction, note, note_required, not_found, exists, nothing_to_revert, pregnancy_confirm,
+    rx_not_allowed (S8-6: only a BMDC-verified doctor prescribes), rx_flag_required (a prescription-only medicine named
+    without marking it a prescription), rx_needs_a_step (only an added or changed step can be a prescription).
+    """
+    from skin.rx_only import rx_terms_in
+
     if part not in ROUTINE_PARTS:
         return ["part"]
     if action not in CHANGE_ACTIONS:
@@ -369,9 +379,15 @@ def routine_change_errors(part, step_type, action, instruction, note, existing_t
         return ["note"]
     if action in ("change", "remove") and not (note or "").strip():
         return ["note_required"]          # clinical review 7: a doctor overriding the app says why
+    if is_prescription and action not in ("add", "change"):
+        return ["rx_needs_a_step"]
+    if is_prescription and not doctor_verified:
+        return ["rx_not_allowed"]
     if action in ("add", "change"):
         if not (instruction or "").strip() or len(instruction) > CHANGE_TEXT_MAX:
             return ["instruction"]
+        if rx_terms_in(f"{step_type} {instruction}") and not is_prescription:
+            return ["rx_flag_required"]
         if pregnant and not pregnancy_confirmed:
             return ["pregnancy_confirm"]
     if action in ("change", "remove") and key not in existing_types:

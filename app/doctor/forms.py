@@ -87,3 +87,5 @@ class RoutineChangeForm(forms.Form):
     instruction = forms.CharField(label=_("Product or instruction"), required=False, max_length=300)
     note = forms.CharField(label=_("Why (shown to the patient; needed to change or remove a step)"), required=False, max_length=300)
     pregnancy_confirmed = forms.BooleanField(label=_("I confirm this is safe in pregnancy"), required=False)
+    is_prescription = forms.BooleanField(label=_("This is a prescription (a prescription-only medicine). I take responsibility for it."),
+                                         required=False)

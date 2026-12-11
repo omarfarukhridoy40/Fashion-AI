@@ -617,6 +617,9 @@ def routine_error_text(code):
         "note_required": _("Tell the patient why you are changing or removing this step."),
         "nothing_to_revert": _("You haven't changed that step."),
         "pregnancy_confirm": _("This patient is or may be pregnant: confirm that the product is safe in pregnancy."),
+        "rx_not_allowed": _("Only a BMDC-verified doctor can prescribe. Ask the owner to verify your registration."),
+        "rx_flag_required": _("This names a prescription-only medicine. Tick 'This is a prescription' to prescribe it."),
+        "rx_needs_a_step": _("Only an added or changed step can be a prescription."),
         "no_routine": _("The patient has no saved routine to change."),
         "not_allowed": _("You can change the routine only for a confirmed consultation where the patient shared their skin result, "
                          "until 30 days after it."),
@@ -626,7 +629,8 @@ def routine_error_text(code):
 def _change_dict(change):
     return {"part": change.part, "step_type": change.step_type, "action": change.action, "instruction": change.instruction,
             "note": change.note, "doctor_name": change.doctor.name, "created_at": change.created_at.isoformat(),
-            "pregnancy_confirmed": change.pregnancy_confirmed, "context": change.safety_context or {}}
+            "pregnancy_confirmed": change.pregnancy_confirmed, "context": change.safety_context or {},
+            "prescription": change.is_prescription, "bmdc": change.doctor.bmdc_number}
 
 
 def apply_doctor_changes(result, user):
@@ -683,7 +687,7 @@ def routine_card(booking):
     return card
 
 
-def change_routine(booking, part, step_type, action, instruction="", note="", pregnancy_confirmed=False):
+def change_routine(booking, part, step_type, action, instruction="", note="", pregnancy_confirmed=False, is_prescription=False):
     """The booking's doctor changes the patient's routine. Logged (append-only); the patient is emailed. Returns error codes."""
     from .models import Booking, RoutineChange
 
@@ -702,14 +706,20 @@ def change_routine(booking, part, step_type, action, instruction="", note="", pr
         overridden = {rules.step_key(c["step_type"]) for c in rules.effective_changes(
             [_change_dict(c) for c in db_access.routine_changes(booking.patient)]) if c["part"] == part}
         errors = rules.routine_change_errors(part, step_type, action, instruction or "", note or "", rules.routine_step_types(rec, part) | overridden,
-                                             overridden, bool(result.get("pregnancy_filter")), pregnancy_confirmed)
+                                             overridden, bool(result.get("pregnancy_filter")), pregnancy_confirmed,
+                                             is_prescription=bool(is_prescription), doctor_verified=doctor_in_good_standing(booking.doctor))
         if errors:
             return errors
         RoutineChange.objects.create(patient=booking.patient, doctor=booking.doctor, booking=booking, part=part,
                                      step_type=" ".join(step_type.split()), action=action,
                                      instruction=(instruction or "").strip() if action in ("add", "change") else "",
                                      note=(note or "").strip(), pregnancy_confirmed=bool(pregnancy_confirmed),
-                                     safety_context=rules.safety_context(result))
+                                     is_prescription=bool(is_prescription), safety_context=rules.safety_context(result))
+    if is_prescription:
+        # S8-6: every prescription is logged (the RoutineChange row itself, plus this line without health details).
+        import logging
+        logging.getLogger("doctor.prescriptions").info("prescription recorded: booking %s, doctor %s (BMDC %s)",
+                                                       booking.pk, booking.doctor_id, booking.doctor.bmdc_number)
     notify.booking_email("routine_changed", booking)
     return []
 

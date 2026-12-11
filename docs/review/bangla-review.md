@@ -1182,6 +1182,12 @@ inside sentences. Missing or empty Bangla always falls back to English.
 | 1165 |  | Paste the Google Meet link (https://meet.google.com/...). Only Google Meet links are accepted. The patient is emailed the link. | Google Meet লিংকটি দিন (https://meet.google.com/...)। শুধু Google Meet লিংক নেওয়া হয়। রোগীকে লিংকটি ইমেইলে পাঠানো হবে। | |
 | 1166 |  | The doctor will add the Google Meet link here before the call. We'll email you when it's ready. | কলের আগে ডাক্তার এখানে Google Meet লিংক দেবেন। লিংক তৈরি হলে আমরা আপনাকে ইমেইল করব। | |
 | 1167 |  | Calls are on Google Meet. Paste each booking's Meet link on its page (or set one default link with the owner), join first, then let the patient in. | কল হয় Google Meet-এ। প্রতিটি বুকিংয়ের পাতায় তার Meet লিংক দিন (অথবা মালিকের সাথে একটি স্থায়ী লিংক ঠিক করুন), আগে যোগ দিন, তারপর রোগীকে ঢুকতে দিন। | |
+| 1168 |  | This is a prescription (a prescription-only medicine). I take responsibility for it. | এটি একটি প্রেসক্রিপশন (শুধু প্রেসক্রিপশনে পাওয়া ওষুধ)। এর দায়িত্ব আমার। | |
+| 1169 |  | Only a BMDC-verified doctor can prescribe. Ask the owner to verify your registration. | শুধু BMDC-যাচাই করা ডাক্তার প্রেসক্রিপশন দিতে পারেন। আপনার নিবন্ধন যাচাই করতে মালিককে বলুন। | |
+| 1170 |  | This names a prescription-only medicine. Tick 'This is a prescription' to prescribe it. | এখানে শুধু প্রেসক্রিপশনে পাওয়া যায় এমন একটি ওষুধের নাম আছে। এটি দিতে 'এটি একটি প্রেসক্রিপশন' টিক দিন। | |
+| 1171 |  | Only an added or changed step can be a prescription. | শুধু যোগ করা বা বদলানো ধাপই প্রেসক্রিপশন হতে পারে। | |
+| 1172 |  | Prescribed by %(who)s | প্রেসক্রিপশন দিয়েছেন %(who)s | |
+| 1173 |  | This is your doctor's prescription and their responsibility. Use it only as they told you, and ask them before you stop or change it. | এটি আপনার ডাক্তারের প্রেসক্রিপশন এবং এর দায়িত্ব তাঁর। শুধু তাঁর বলা নিয়মে ব্যবহার করুন, আর বন্ধ বা বদলানোর আগে তাঁকে জিজ্ঞেস করুন। | |
 
 ## Skin result text: engine sentences and database content (I18N-2)
 

@@ -4,7 +4,7 @@ from django.template.response import TemplateResponse
 from django.utils.html import format_html
 
 from . import rules, services
-from .models import Booking, Doctor, Slot
+from .models import Booking, Doctor, RoutineChange, Slot
 
 BMDC_SITE = "https://bmdc.org.bd"
 
@@ -149,3 +149,22 @@ class BookingAdmin(admin.ModelAdmin):
                 self.log_change(request, booking, "Cancelled by the owner.")
                 done += 1
         self.message_user(request, f"{done} booking(s) cancelled; {queryset.count() - done} skipped.", messages.SUCCESS if done else messages.WARNING)
+
+
+@admin.register(RoutineChange)
+class RoutineChangeAdmin(admin.ModelAdmin):
+    """S8-6 (owner decision 6): the log of every doctor's routine change, prescriptions included. Read-only."""
+
+    list_display = ["created_at", "doctor", "booking", "part", "step_type", "action", "is_prescription", "pregnancy_confirmed"]
+    list_filter = ["is_prescription", "action", "part"]
+    date_hierarchy = "created_at"
+    raw_id_fields = ["patient", "doctor", "booking"]
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False

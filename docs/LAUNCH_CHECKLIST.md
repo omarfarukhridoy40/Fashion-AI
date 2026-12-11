@@ -52,6 +52,7 @@ Last updated: Sprint 6 (10 December 2026).
   - Bangladesh data protection (the PDPO / Personal Data Protection Ordinance as in force at launch);
   - the minimum age and parental consent;
   - telemedicine rules for paid doctor consultations;
+  - **the lawyer confirms telemedicine prescribing before the market launch** (Sprint 8 lets BMDC-verified doctors mark a routine step as a prescription; each one is labelled with the doctor's name and BMDC number and logged);
   - the privacy policy and terms pages (the footer links are placeholders today).
 - [ ] Verified doctors only: each doctor's BMDC registration checked in the admin before their profile is shown.
 

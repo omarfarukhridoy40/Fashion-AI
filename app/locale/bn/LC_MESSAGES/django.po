@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 13:21+0000\n"
+"POT-Creation-Date: 2026-12-11 13:28+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -223,6 +223,12 @@ msgstr "কারণ (রোগী দেখবেন; ধাপ বদলাত
 msgid "I confirm this is safe in pregnancy"
 msgstr "আমি নিশ্চিত করছি এটি গর্ভাবস্থায় নিরাপদ"
 
+msgid ""
+"This is a prescription (a prescription-only medicine). I take responsibility"
+" for it."
+msgstr ""
+"এটি একটি প্রেসক্রিপশন (শুধু প্রেসক্রিপশনে পাওয়া ওষুধ)। এর দায়িত্ব আমার।"
+
 #, python-format
 msgid "Choose a length of %(choices)s minutes."
 msgstr "%(choices)s মিনিটের মধ্যে একটি দৈর্ঘ্য বেছে নিন।"
@@ -371,6 +377,23 @@ msgid ""
 "pregnancy."
 msgstr ""
 "এই রোগী গর্ভবতী বা হতে পারেন: পণ্যটি গর্ভাবস্থায় নিরাপদ কিনা নিশ্চিত করুন।"
+
+msgid ""
+"Only a BMDC-verified doctor can prescribe. Ask the owner to verify your "
+"registration."
+msgstr ""
+"শুধু BMDC-যাচাই করা ডাক্তার প্রেসক্রিপশন দিতে পারেন। আপনার নিবন্ধন যাচাই "
+"করতে মালিককে বলুন।"
+
+msgid ""
+"This names a prescription-only medicine. Tick 'This is a prescription' to "
+"prescribe it."
+msgstr ""
+"এখানে শুধু প্রেসক্রিপশনে পাওয়া যায় এমন একটি ওষুধের নাম আছে। এটি দিতে "
+"'এটি একটি প্রেসক্রিপশন' টিক দিন।"
+
+msgid "Only an added or changed step can be a prescription."
+msgstr "শুধু যোগ করা বা বদলানো ধাপই প্রেসক্রিপশন হতে পারে।"
 
 msgid "The patient has no saved routine to change."
 msgstr "রোগীর বদলানোর মতো কোনো সেভ করা রুটিন নেই।"
@@ -4742,6 +4765,17 @@ msgstr "%(name)s যোগ করেছেন"
 #, python-format
 msgid "Changed by %(name)s"
 msgstr "%(name)s বদলেছেন"
+
+#, python-format
+msgid "Prescribed by %(who)s"
+msgstr "প্রেসক্রিপশন দিয়েছেন %(who)s"
+
+msgid ""
+"This is your doctor's prescription and their responsibility. Use it only as "
+"they told you, and ask them before you stop or change it."
+msgstr ""
+"এটি আপনার ডাক্তারের প্রেসক্রিপশন এবং এর দায়িত্ব তাঁর। শুধু তাঁর বলা নিয়মে "
+"ব্যবহার করুন, আর বন্ধ বা বদলানোর আগে তাঁকে জিজ্ঞেস করুন।"
 
 msgid "Is this viral product right for me?"
 msgstr "এই ভাইরাল পণ্যটি কি আমার জন্য ঠিক?"

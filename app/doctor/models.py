@@ -202,6 +202,8 @@ class RoutineChange(models.Model):
     instruction = models.CharField(max_length=300, blank=True)
     note = models.CharField(max_length=300, blank=True)
     pregnancy_confirmed = models.BooleanField(default=False)
+    # S8-6 (owner decision 6): a prescription by a BMDC-verified doctor (their responsibility). This row is its log.
+    is_prescription = models.BooleanField(default=False)
     # Clinical review 1/4: the patient's safety flags when the doctor made the change; a new flag later pauses it.
     safety_context = models.JSONField(default=dict, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
