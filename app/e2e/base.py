@@ -26,8 +26,8 @@ DESKTOP = {"viewport": {"width": 1280, "height": 800}}
 AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]
 BLOCKING = {"serious", "critical"}
 SCREENSHOTS = FAKE_VIDEO.parent
-# HD-2: E2E_AXE=enforce fails a flow on a serious or critical violation; "report" only writes artifacts/axe.json.
-AXE_ENFORCE = os.environ.get("E2E_AXE", "report") == "enforce"
+# HD-2: a serious or critical violation fails the flow (the default, and in CI); E2E_AXE=report only writes artifacts/axe.json.
+AXE_ENFORCE = os.environ.get("E2E_AXE", "enforce") == "enforce"
 AXE_FINDINGS = {}
 
 
@@ -84,7 +84,9 @@ class E2ETestCase(StaticLiveServerTestCase):
         return self.base + path
 
     def page(self, device=PHONE, lang="en", user=None):
-        context = self.browser.new_context(base_url=self.base, locale="bn-BD" if lang == "bn" else "en-US", **device)
+        # Reduced motion: axe measures colours after the fade-ins, not halfway through them (HD-2 also honours it in a11y.css).
+        context = self.browser.new_context(base_url=self.base, locale="bn-BD" if lang == "bn" else "en-US", reduced_motion="reduce",
+                                           **device)
         context.add_cookies([{"name": "django_language", "value": lang, "url": self.base}])
         if user is not None:
             from django.test import Client
@@ -110,8 +112,10 @@ class E2ETestCase(StaticLiveServerTestCase):
         self.scanned[key] = sorted({v["id"] for v in violations})
         for v in violations:
             for node in v["nodes"]:
+                data = (node.get("any") or [{}])[0].get("data") or {}
+                colours = f"  [{data.get('fgColor')} on {data.get('bgColor')} = {data.get('contrastRatio')}]" if "fgColor" in data else ""
                 AXE_FINDINGS.setdefault(v["id"], {"impact": v["impact"], "help": v["help"], "where": set()})["where"].add(
-                    f"{key}  {node['target'][0]}")
+                    f"{key}  {node['target'][0]}{colours}")
         if violations and AXE_ENFORCE:
             SCREENSHOTS.mkdir(parents=True, exist_ok=True)
             page.screenshot(path=str(SCREENSHOTS / f"{label}.png"), full_page=True)

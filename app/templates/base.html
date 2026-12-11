@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   {% include 'partials/pwa_head.html' %}
   <link rel="stylesheet" href="{% static 'css/lang-switch.css' %}">
+  <link rel="stylesheet" href="{% static 'css/a11y.css' %}">
 <title>{% block title %}{% translate "Fashion AI – Your Personal Style Assistant" %}{% endblock %}</title>
   {% block head_meta %}{% endblock %}
 
@@ -18,9 +19,10 @@
 </head>
 
 <body>
+  <a class="skip-link" href="#main">{% translate "Skip to content" %}</a>
 
   <!-- ── Navigation ── -->
-  <nav>
+  <nav aria-label="{% translate 'Main' %}">
     <div class="container nav-inner">
 
       <a href="{% url 'home' %}" class="nav-logo">Fashion <span>AI</span></a>
@@ -36,7 +38,7 @@
       <div class="nav-actions">
         {% block lang_switch %}{% include 'partials/language_switch.html' %}{% endblock %}
         {% if user.is_authenticated %}
-          <span style="font-size:0.85rem; color:var(--muted); font-weight:400;">{% blocktranslate with name=user.first_name %}Hi, {{ name }}{% endblocktranslate %}</span>
+          <span class="nav-hello" style="font-size:0.85rem; color:var(--muted); font-weight:400;">{% blocktranslate with name=user.first_name %}Hi, {{ name }}{% endblocktranslate %}</span>
           <a href="{% url 'logout' %}" class="btn btn-ghost">{% translate "Logout" %}</a>
         {% else %}
           <a href="{% url 'login' %}" class="btn btn-ghost">{% translate "Login" %}</a>
@@ -49,7 +51,7 @@
 
   <!-- ── Django Flash Messages ── -->
   {% if messages %}
-    <div class="messages-container">
+    <div class="messages-container" role="status">
       {% for message in messages %}
         <div class="message {{ message.tags }}">
           {% if message.tags == 'success' %}✓{% elif message.tags == 'error' %}✕{% elif message.tags == 'warning' %}⚠{% else %}ℹ{% endif %}
@@ -60,7 +62,7 @@
   {% endif %}
 
   <!-- ── Page Content ── -->
-  <main>
+  <main id="main" tabindex="-1">
     {% block content %}{% endblock %}
   </main>
 

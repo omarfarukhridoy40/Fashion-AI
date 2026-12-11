@@ -1,0 +1,44 @@
+/* HD-2 (WCAG 2.1 AA): shared accessibility rules, loaded on every page. */
+
+/* 2.3.3: people who ask their device for less motion get no fades, slides or smooth scrolling. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* 2.4.7: a clear keyboard focus ring everywhere (mouse clicks keep their usual look). */
+:focus-visible {
+  outline: 3px solid #1E5FA0;
+  outline-offset: 2px;
+}
+
+/* Visually hidden quiz inputs (opacity 0): show the focus ring on their label instead. */
+.opt input:focus-visible + label {
+  outline: 3px solid #1E5FA0;
+  outline-offset: 2px;
+}
+
+/* Inputs that drop the browser outline still get a visible ring from the keyboard. */
+input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible {
+  outline: 3px solid #1E5FA0 !important;
+  outline-offset: 2px;
+}
+
+/* 2.4.1: the skip link, visible only when focused. */
+.skip-link {
+  position: absolute;
+  left: 8px;
+  top: -48px;
+  z-index: 1000;
+  padding: 10px 14px;
+  background: #1A1210;
+  color: #FFFFFF;
+  border-radius: 8px;
+  text-decoration: none;
+}
+.skip-link:focus { top: 8px; }

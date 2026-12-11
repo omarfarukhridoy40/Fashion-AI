@@ -1,5 +1,5 @@
 /* I18N-1: the English / বাংলা switch (header and start screen). */
 .lang-switch { display: inline-flex; gap: 2px; border: 1px solid rgba(0,0,0,.12); border-radius: 999px; padding: 2px; background: #fff; }
-.lang-switch button { border: 0; background: transparent; padding: 4px 10px; border-radius: 999px; font: inherit; font-size: 0.8rem; cursor: pointer; color: inherit; }
+.lang-switch button { border: 0; background: transparent; padding: 0 12px; min-height: 44px; min-width: 44px;  /* HD-2: 44px targets */ border-radius: 999px; font: inherit; font-size: 0.8rem; cursor: pointer; color: inherit; }
 .lang-switch button[aria-current="true"] { background: #1A1210; color: #fff; cursor: default; }
 .lang-switch-bar { display: flex; justify-content: flex-end; margin-bottom: 8px; }

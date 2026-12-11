@@ -9,7 +9,7 @@
   --ink:          #1a1714;
   --muted:        #6b6560;
   --accent:       #c9a96e;
-  --accent2:      #8b6f47;
+  --accent2:      #7a6140;   /* HD-2: gold text, 4.9:1 or more on every light background */
   --white:        #ffffff;
   --radius:       14px;
   --font-display: 'Cormorant Garamond', Georgia, serif;
@@ -39,7 +39,9 @@ main { flex: 1; }
 }
 
 /* ── Buttons ── */
+/* HD-2: at least 44px tall. */
 .btn {
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -84,7 +86,11 @@ nav {
   height: 68px;
 }
 
+/* HD-2: 44px touch targets for the logo and every button. */
 .nav-logo {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   font-family: var(--font-display);
   font-size: 1.5rem;
   font-weight: 700;
@@ -92,7 +98,7 @@ nav {
   text-decoration: none;
   letter-spacing: -0.02em;
 }
-.nav-logo span { color: var(--accent); }
+.nav-logo span { color: #8C6D2C; }   /* HD-2: darker gold for text (the light gold is 2:1 on cream) */
 
 .nav-links {
   display: flex;
@@ -180,7 +186,7 @@ footer {
   color: var(--ink);
   text-decoration: none;
 }
-.footer-logo span { color: var(--accent); }
+.footer-logo span { color: #8C6D2C; }   /* HD-2: darker gold for text (the light gold is 2:1 on cream) */
 
 .footer-links {
   display: flex;
@@ -203,10 +209,15 @@ footer {
 
 /* ── Responsive ── */
 @media (max-width: 768px) {
-  .nav-links { display: none; }
+  /* HD-2: on phones the links move to a second, scrollable row instead of disappearing. */
+  .nav-inner { flex-wrap: wrap; row-gap: 4px; height: auto; padding-top: 10px; padding-bottom: 4px; }
+  .nav-links { order: 3; width: 100%; gap: 20px; overflow-x: auto; }
+  .nav-links a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; }
   .footer-inner { flex-direction: column; align-items: flex-start; }
   .messages-container { right: 16px; left: 16px; max-width: unset; }
 }
 @media (max-width: 480px) {
-  .nav-actions .btn-ghost { display: none; }
+  /* HD-2: Login and Logout stay reachable on phones; the greeting gives way instead. */
+  .nav-actions .nav-hello { display: none; }
+  .nav-actions .btn { padding: 0 14px; }
 }

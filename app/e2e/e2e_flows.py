@@ -1,6 +1,6 @@
 """
 HD-1 end-to-end flows on a phone (360×800, touch) and desktop, in English and Bangla. HD-2: each page a flow
-reaches is scanned with axe-core (WCAG 2.1 AA) and must have no serious or critical violation.
+reaches is scanned with axe-core (WCAG 2.1 AA) and must have no serious or critical violation (HD-2 turned this on).
 """
 
 from datetime import timedelta
