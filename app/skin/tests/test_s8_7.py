@@ -97,7 +97,7 @@ class AnonymiseFlowTest(SeededTestCase):
         self.assertEqual(row.skin_type, "Oily")
         self.assertEqual(row.top_concerns, "acne,dark_spots")
         self.assertTrue(row.red_flag)
-        self.assertEqual(row.day, profile.created_at.date())
+        self.assertEqual(row.day, profile.created_at.date().replace(day=1))     # IC-0b: month only
         self.assertEqual(row.answers["concerns"], ["acne"])      # dark_spots isn't a questionnaire choice: dropped
         self.assertEqual(row.answers["camera_oiliness"], ["mild"])
         self.assert_cannot_link(row, user)

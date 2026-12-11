@@ -3,8 +3,8 @@ S8-7 (owner decision 7): what survives when a skin profile is deleted.
 
 Pure functions (no model imports). A deleted profile leaves a copy of its
 structured answers and results with nothing that identifies the person: no user
-or session link, no name, email or phone, no free text, no photo, and the date
-only. Only answers given under a consent text that named this keeping are
+or session link, no name, email or phone, no free text, no photo, and the month
+only (IC-0b, owner decision of 11 December 2026; it was the day in Sprint 8). Only answers given under a consent text that named this keeping are
 copied (KEEP_CONSENT_VERSIONS); earlier consent promised deletion.
 """
 
@@ -23,6 +23,17 @@ STRUCTURED_FIELDS = (
 )
 _ANSWER_KEY = re.compile(r"[a-z0-9_\-]{1,40}")
 MAX_VALUES = 12     # api.serializers.MAX_LIST_ITEMS
+
+
+# IC-0b: the anonymised copy keeps the month, stored as its first day. Set to "day" to keep the exact date again.
+DATE_PRECISION = "month"
+
+
+def anonymised_date(day):
+    """The date kept on an anonymised copy: the first day of the month (or the day itself if DATE_PRECISION is "day")."""
+    if day is None or DATE_PRECISION == "day":
+        return day
+    return day.replace(day=1)
 
 
 def keeps(consent_version, consent_given):
@@ -53,7 +64,7 @@ def anonymised_fields(profile, allowed=None):
     """The fields of the anonymised copy of a profile (any object with the UserSkinProfile attributes)."""
     created = profile.created_at
     return {
-        "day": created.date() if created else None,
+        "day": anonymised_date(created.date()) if created else None,
         "questionnaire_version": profile.questionnaire_version or "",
         "answers": structured_answers(profile.raw_input or {}, allowed),
         "skin_type": profile.skin_type or "",

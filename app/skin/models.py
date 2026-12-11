@@ -854,11 +854,11 @@ class AnonymisedSkinResult(models.Model):
     """
     S8-7 (owner decision 7): the structured answers and results of a deleted skin profile, kept without identity
     for research and improving the app. No user or session link, no name, email or phone, no free text, no photo,
-    the date only, and a random id (no running number to line up with deletions). Written by skin.anonymise.
+    the month only (IC-0b: stored as the month's first day in `day`), and a random id (no running number to line up with deletions). Written by skin.anonymise.
     """
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    day = models.DateField(null=True, help_text="The date the answers were given (no time).")
+    day = models.DateField(null=True, help_text="The month the answers were given, stored as its first day (IC-0b).")
     questionnaire_version = models.CharField(max_length=20, blank=True)
     answers = models.JSONField(default=dict, blank=True, help_text="Structured answers only: no free text.")
     skin_type = models.CharField(max_length=50, blank=True)
