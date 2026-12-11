@@ -29,7 +29,8 @@ services:
     # content version in the cache); a no-op once it exists.
     # migrate on start (free plans have no pre-deploy command). The anonymous
     # profile purge (S-5, 90 days) also runs on every start; free instances
-    # restart after idling, so it runs often; a purge failure never blocks the
+    # restart after idling, so it runs often; so does the orphan photo-file sweep
+    # (HD-8); a purge failure never blocks the
     # start. For a daily run on a paid plan, add the cron job below. On a paid
     # plan with overlapping deploys, move migrate to preDeployCommand.
     startCommand: >-
@@ -38,6 +39,7 @@ services:
       (python manage.py purge_anonymous_profiles || true) &&
       (python manage.py purge_ai_logs || true) &&
       (python manage.py purge_cache || true) &&
+      (python manage.py sweep_orphan_photos || true) &&
       gunicorn core.wsgi:application -c gunicorn.conf.py
     envVars:
       - key: PYTHON_VERSION
