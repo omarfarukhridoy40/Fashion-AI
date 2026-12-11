@@ -634,7 +634,7 @@ def _change_dict(change):
     return {"part": change.part, "step_type": change.step_type, "action": change.action, "instruction": change.instruction,
             "note": change.note, "doctor_name": change.doctor.name, "created_at": change.created_at.isoformat(),
             "pregnancy_confirmed": change.pregnancy_confirmed, "context": change.safety_context or {},
-            "prescription": change.is_prescription, "bmdc": change.doctor.bmdc_number}
+            "prescription": change.is_prescription, "bmdc": change.doctor.bmdc_number, "doctor_id": change.doctor_id}
 
 
 def apply_doctor_changes(result, user):

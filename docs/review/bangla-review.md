@@ -1197,6 +1197,10 @@ inside sentences. Missing or empty Bangla always falls back to English.
 | 1180 |  | This medicine can harm an unborn baby, and this patient is or may be pregnant. Choose a pregnancy-safe option. | এই ওষুধ গর্ভের শিশুর ক্ষতি করতে পারে, আর এই রোগী গর্ভবতী বা গর্ভবতী হতে পারেন। গর্ভাবস্থায় নিরাপদ একটি বিকল্প বেছে নিন। | |
 | 1181 |  | Isotretinoin needs pregnancy prevention and blood tests, so it can't be prescribed through the app. Please arrange it in person. | আইসোট্রেটিনয়িনের জন্য গর্ভধারণ প্রতিরোধ ও রক্ত পরীক্ষা লাগে, তাই অ্যাপের মাধ্যমে এটি দেওয়া যায় না। সরাসরি দেখা করে ব্যবস্থা করুন। | |
 | 1182 |  | This is your doctor's prescription and their responsibility. Use it only as they told you, and ask them before you stop or change it. Stop it and contact your doctor if your skin burns, swells or blisters, or if you become pregnant. This note is not a prescription document for a pharmacy. | এটি আপনার ডাক্তারের প্রেসক্রিপশন এবং এর দায়িত্ব তাঁর। শুধু তাঁর বলা নিয়মে ব্যবহার করুন, আর বন্ধ বা বদলানোর আগে তাঁকে জিজ্ঞেস করুন। ত্বক জ্বালা করলে, ফুলে গেলে বা ফোসকা পড়লে, অথবা আপনি গর্ভবতী হলে এটি বন্ধ করে ডাক্তারের সাথে যোগাযোগ করুন। এই নোটটি ফার্মেসির জন্য প্রেসক্রিপশনের কাগজ নয়। | |
+| 1183 |  | Time for a check-up | চেক-আপের সময় হয়েছে | |
+| 1184 |  | Your doctor's changes to your routine were for 6 months, so we show the app's routine again. Book a check-up to see whether they still suit your skin. | আপনার রুটিনে ডাক্তারের পরিবর্তনগুলো ছিল ৬ মাসের জন্য, তাই আমরা আবার অ্যাপের রুটিন দেখাচ্ছি। সেগুলো এখনো আপনার ত্বকের জন্য ঠিক আছে কি না দেখতে একটি চেক-আপ বুক করুন। | |
+| 1185 |  | Book a check-up with %(name)s | %(name)s-এর সাথে চেক-আপ বুক করুন | |
+| 1186 |  | Your answers have changed since your doctor changed your routine, so we show the app's step for now. Please check with your doctor before going back to their advice. | ডাক্তার আপনার রুটিন বদলানোর পর আপনার উত্তর বদলেছে, তাই আপাতত আমরা অ্যাপের ধাপ দেখাচ্ছি। ডাক্তারের পরামর্শে ফিরে যাওয়ার আগে তাঁর সাথে কথা বলে নিন। | |
 
 ## Skin result text: engine sentences and database content (I18N-2)
 

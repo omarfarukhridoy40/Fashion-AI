@@ -319,10 +319,19 @@ def apply_routine_changes(recommendation, changes, context=None, now=None):
         reason = pause_reason(change, context, now)
         if reason:
             paused.append({"part": change["part"], "type": change["step_type"], "action": change["action"],
-                           "changed_by": change["doctor_name"], "reason": reason})
+                           "changed_by": change["doctor_name"], "reason": reason, "doctor_id": change.get("doctor_id")})
         else:
             active.append(change)
     rec["doctor_paused"] = paused
+    # S8-8 (owner decision 9): a change that ran out after 6 months asks for a check-up with the doctor who made it
+    # (one entry per doctor); a change held back for safety keeps the "check with your doctor" notice.
+    rec["doctor_paused_safety"] = [p for p in paused if p["reason"] != "expired"]
+    checkup = []
+    for item in paused:
+        entry = {"doctor_id": item["doctor_id"], "doctor_name": item["changed_by"]}
+        if item["reason"] == "expired" and entry not in checkup:
+            checkup.append(entry)
+    rec["doctor_checkup"] = checkup
     if not active:
         return rec
     before = {s.get("ingredient") for _part, steps in _routine_lists(copy.deepcopy(rec)) for s in steps if s.get("ingredient")}

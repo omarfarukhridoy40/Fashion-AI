@@ -280,12 +280,20 @@
   </div>
   {% endif %}
 
-  {% if recommendation.doctor_paused %}
-  <!-- Clinical review 1/4: doctor changes held back because the patient's answers changed or the change is old -->
+  {% if recommendation.doctor_checkup %}
+  <!-- S8-8 (owner decision 9): the doctor's changes ran out after 6 months; the app's routine is back -->
+  <div class="card" data-testid="doctor-checkup">
+    <div class="card-label">{% translate "Time for a check-up" %}</div>
+    <p class="conflict-text">{% translate "Your doctor's changes to your routine were for 6 months, so we show the app's routine again. Book a check-up to see whether they still suit your skin." %}</p>
+    {% with first=recommendation.doctor_checkup.0 %}<a class="btn btn-primary" href="{% if first.doctor_id %}{% url 'doctor_detail' first.doctor_id %}{% else %}{% url 'doctor_list' %}{% endif %}">{% blocktranslate with name=first.doctor_name %}Book a check-up with {{ name }}{% endblocktranslate %}</a>{% endwith %}
+  </div>
+  {% endif %}
+  {% if recommendation.doctor_paused_safety %}
+  <!-- Clinical review 1/4: doctor changes held back because the patient's answers changed -->
   <div class="card" data-testid="doctor-paused">
     <div class="card-label">{% translate "Paused: check with your doctor" %}</div>
-    <p class="conflict-text">{% translate "Your answers have changed since your doctor changed your routine (or the change is more than 6 months old), so we show the app's step for now. Please check with your doctor before going back to their advice." %}</p>
-    <ul class="conflict-text">{% for r in recommendation.doctor_paused %}<li>{{ r.part|capfirst }}: {{ r.type }} ({{ r.changed_by }})</li>{% endfor %}</ul>
+    <p class="conflict-text">{% translate "Your answers have changed since your doctor changed your routine, so we show the app's step for now. Please check with your doctor before going back to their advice." %}</p>
+    <ul class="conflict-text">{% for r in recommendation.doctor_paused_safety %}<li>{{ r.part|capfirst }}: {{ r.type }} ({{ r.changed_by }})</li>{% endfor %}</ul>
   </div>
   {% endif %}
   {% if recommendation.doctor_changed %}
