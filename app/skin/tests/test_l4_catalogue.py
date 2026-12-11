@@ -91,10 +91,13 @@ class CatalogueOnSiteTest(SeededTestCase):
         self.assertIn("Bump Safe", names)
         self.assertNotIn("Multi Serum", names)
 
+    # HD-6 (Sprint 7): the switch moved from DEBUG to SHOW_DEMO_PRODUCTS (on for development and staging, never in
+    # production), so the tests set it instead of relying on the test runner's DEBUG off. Same behaviour protected.
+    @override_settings(SHOW_DEMO_PRODUCTS=False)
     def test_demo_products_are_hidden_with_debug_off(self):
         self.product(is_demo=True)
         self.assertNotIn("Multi Serum", self.names(self.result()))
-        with override_settings(DEBUG=True):
+        with override_settings(SHOW_DEMO_PRODUCTS=True):
             page = self.result()
             self.assertIn("Multi Serum", self.names(page))
             self.assertContains(page, 'data-testid="demo-product"')
@@ -119,6 +122,7 @@ class CatalogueOnSiteTest(SeededTestCase):
         self.assertEqual(response["Location"], "https://www.daraz.com.bd/multi")
         self.assertIsNone(ProductClick.objects.get().user)
 
+    @override_settings(SHOW_DEMO_PRODUCTS=False)       # HD-6: was the test runner's DEBUG off
     def test_go_refuses_inactive_demo_and_unsafe_links(self):
         for kw in ({"is_active": False}, {"is_demo": True}, {"buy_link": "http://shop.test/plain"}):
             product = self.product(name=str(kw), buy_link=kw.get("buy_link", f"https://shop.test/{len(str(kw))}"),

@@ -303,6 +303,10 @@ init_sentry(os.environ.get('SENTRY_DSN', '').strip(), ENVIRONMENT, os.environ.ge
 # (a copied .env) doesn't count (OPS-1 review M1). DJANGO_API_DOCS overrides.
 API_DOCS_ENABLED = env_bool('DJANGO_API_DOCS', DEBUG or ENVIRONMENT == 'staging')
 
+# HD-6 (PROVISIONAL): demo products (flagged is_demo, named "[DEMO] ...") are shown on development and staging, so a
+# seed_demo staging site can be shown with products. Never in production, whatever the variable says.
+SHOW_DEMO_PRODUCTS = env_bool('DJANGO_SHOW_DEMO_PRODUCTS', DEBUG or ENVIRONMENT == 'staging') and ENVIRONMENT != 'production'
+
 SPECTACULAR_SETTINGS = {
     'TITLE': 'Fashion AI API',
     'DESCRIPTION': 'Versioned REST API (v1). Skin analysis, camera measurements and your own saved profile.',
