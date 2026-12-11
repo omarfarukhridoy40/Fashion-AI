@@ -1,6 +1,15 @@
-"""L-4: import catalogue rows from a CSV file, all or nothing (validation in skin/catalogue.py)."""
+"""
+L-4: import catalogue rows from a CSV file, all or nothing (validation in skin/catalogue.py).
+IC-5: a file with brand and ingredients columns is a product-ingredient file for the checker (skin/ingredients/
+importer.py): rows are deduped on brand + name + variant, imported products are never routine suggestions, and the
+names we don't know are written to docs/review/unknown-ingredients.md.
+"""
 
 import csv
+import glob
+import os
+
+from django.conf import settings
 
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
@@ -18,10 +27,23 @@ class Command(BaseCommand):
             "(updated if it exists). One bad row stops the whole import; --dry-run only checks.")
 
     def add_arguments(self, parser):
-        parser.add_argument("path")
+        parser.add_argument("path", nargs="+", help="One or more CSV files (a glob like docs/data/*.csv works too).")
         parser.add_argument("--dry-run", action="store_true")
+        parser.add_argument("--report", default=None, help="Where to write the unknown-ingredient list (checker files).")
 
     def handle(self, *args, **options):
+        paths = []
+        for pattern in options["path"]:
+            paths += sorted(glob.glob(pattern)) or [pattern]
+        if any(_is_checker(path) for path in paths):
+            from skin.product_import import import_checker_files
+            report = options["report"] or os.path.join(os.path.dirname(settings.BASE_DIR), "docs", "review", "unknown-ingredients.md")
+            summary = import_checker_files(paths, dry_run=options["dry_run"], report_path=report, stdout=self.stdout, stderr=self.stderr)
+            self.stdout.write(self.style.SUCCESS(summary))
+            return
+        if len(paths) != 1:
+            raise CommandError("Catalogue (L-4) files are imported one at a time.")
+        options["path"] = paths[0]
         try:
             with open(options["path"], encoding="utf-8-sig", newline="") as handle:
                 reader = csv.DictReader(handle)
@@ -36,7 +58,7 @@ class Command(BaseCommand):
         except (OSError, UnicodeDecodeError, csv.Error) as error:     # review M5: Excel ANSI files, huge fields
             raise CommandError(f"Cannot read {options['path']} as a UTF-8 CSV file: {error}")
 
-        known = set(Ingredient.objects.values_list("key", flat=True)) | {"spf"}
+        known = set(Ingredient.objects.filter(is_routine=True).values_list("key", flat=True)) | {"spf"}
         clean_rows, problems, seen = [], [], set()
         for number, row in enumerate(rows, start=2):        # line 1 is the header
             clean, errors = validate_row(row, known)
@@ -64,3 +86,12 @@ class Command(BaseCommand):
                 created += was_created
                 updated += not was_created
         self.stdout.write(self.style.SUCCESS(f"Imported {len(clean_rows)} row(s): {created} new, {updated} updated."))
+
+
+def _is_checker(path):
+    from skin.ingredients.importer import is_checker_file
+    try:
+        with open(path, encoding="utf-8-sig", newline="") as handle:
+            return is_checker_file(next(csv.reader(handle), []))
+    except (OSError, UnicodeDecodeError, csv.Error):
+        return False

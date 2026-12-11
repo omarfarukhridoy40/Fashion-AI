@@ -1,0 +1,5 @@
+brand,name,variant,aliases,category,ingredients,source_url,source_kind,confidence,bd_version,checked_on
+Testbrand,Madeup Gentle Gel,100 ml,madeup gel|মেডআপ জেল,cleanser,"Aqua, Glycerin, Coco-Glucoside, Niacinamide, Phenoxyethanol",https://example.com/madeup-gel,brand_site,high,bd,2026-12-11
+Testbrand,Madeup Night Serum,,,serum,"Water, Retinol, Squalane, Zorblax Essence, Phenoxyethanol",https://example.com/madeup-serum,retailer,medium,import,2026-12-11
+Testbrand,Madeup Gentle Gel,100 ml,,cleanser,"Aqua, Glycerin, Coco-Glucoside, Niacinamide, Phenoxyethanol, Quimtral 9",https://example.com/madeup-gel-2,brand_site,high,bd,2026-12-11
+Fakeco,Madeup Fairness Beauty Cream,,,beauty_cream,,https://example.com/madeup-cream,label_photo,low,unknown,
