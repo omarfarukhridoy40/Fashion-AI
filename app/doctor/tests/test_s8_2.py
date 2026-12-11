@@ -116,3 +116,66 @@ class BookingMakesTheAccountTest(TestCase):
         self.client.logout()
         response = self.client.post(login, {"email": user.email, "password": "pw-test-12345", "next": "https://evil.example/"})
         self.assertRedirects(response, reverse("dashboard"), fetch_redirect_response=False)
+
+
+@override_settings(CACHES={"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache", "LOCATION": "s8-2r"}})
+class BookingSignupReviewTest(TestCase):
+    """S8-2 security review LOWs 1-4."""
+
+    def setUp(self):
+        cache.clear()
+        self.doctor = make_doctor(811)
+        self.slot = make_slot(self.doctor)
+        self.url = reverse("doctor_book", args=[self.doctor.pk, self.slot.pk])
+
+    def post(self, **extra):
+        return self.client.post(self.url, {"reason": "", "consent": "on", **account(), **extra})
+
+    def test_emails_are_stored_in_lower_case_and_a_case_variant_signs_in(self):
+        self.post(**{"account-email": "Mixed.Case@Example.TEST"})
+        user = User.objects.get(email__iexact="mixed.case@example.test")
+        self.assertEqual(user.email, "mixed.case@example.test")
+        self.client.logout()
+        Booking.objects.all().delete()
+        self.post(**{"account-email": "MIXED.case@example.test"})
+        self.assertEqual(User.objects.filter(email__iexact="mixed.case@example.test").count(), 1)
+        self.assertEqual(Booking.objects.get().patient, user)
+
+    def test_a_phone_clash_in_a_race_retries_without_the_phone(self):
+        real_save = User.save
+        calls = []
+
+        def clash_once(instance, *args, **kwargs):
+            calls.append(instance.phone_number)
+            if len(calls) == 1:
+                from django.db import IntegrityError
+                raise IntegrityError("phone_number")
+            return real_save(instance, *args, **kwargs)
+
+        with mock.patch.object(User, "save", clash_once):
+            self.post()
+        self.assertEqual(calls[:2], ["01710000001", None])          # then login() saves last_login
+        self.assertIsNone(User.objects.get(email="new-patient@example.test").phone_number)
+        self.assertTrue(Booking.objects.exists())
+
+    def test_an_inactive_account_cannot_book(self):
+        user = make_user(812)
+        user.is_active = False
+        user.save()
+        response = self.post(**{"account-email": user.email, "account-password": "pw-test-12345"})
+        self.assertContains(response, "couldn")
+        self.assertFalse(Booking.objects.exists())
+
+    def test_the_sign_up_limit_applies_at_booking(self):
+        cache.set("web-register:127.0.0.1", 10, 3600)
+        with mock.patch("user.booking_signup.rate_used", return_value=10):
+            response = self.post()
+        self.assertEqual(response.status_code, 429)
+        self.assertFalse(User.objects.filter(email="new-patient@example.test").exists())
+
+    def test_a_taken_slot_after_sign_up_says_the_account_is_ready(self):
+        with mock.patch("doctor.services.create_booking", return_value=(None, ["taken"])):
+            response = self.post()
+        self.assertTrue(User.objects.filter(email="new-patient@example.test").exists())
+        self.assertContains(response, "Your account is ready")
+        self.assertNotContains(response, 'data-testid="booking-account"')

@@ -43,7 +43,7 @@ def account_for_booking(request, data):
     from .views import (LOGIN_FAILURES_PER_ADDRESS, LOGIN_FAILURES_PER_EMAIL, REGISTRATIONS_PER_ADDRESS,
                         _claim_anonymous_skin_profile, login_rate_keys)
 
-    email = User.objects.normalize_email(data["email"]).strip()
+    email = User.objects.normalize_email(data["email"]).strip().lower()      # S8-2 review L3: one case for every email
     ident = client_ident(request)
     existing = User.objects.filter(email__iexact=email).first()
     if existing is not None:
@@ -66,12 +66,21 @@ def account_for_booking(request, data):
         # refused, so the form never tells anyone which numbers are registered. The patient can add it later.
         if phone and User.objects.filter(phone_number=phone).exists():
             phone = None
-        try:
-            with transaction.atomic():
-                user = User(first_name=first, last_name=last, email=email, username=_unique_username(email), phone_number=phone)
-                user.set_password(data["password"])
-                user.save()
-        except IntegrityError:            # the same email, a moment ago (a double tap)
+        user = None
+        # S8-2 review L1/L2: a clash on the phone number or username (a race) retries once without the phone and with a
+        # new username; only an email that now exists is a sign-in problem.
+        for attempt_phone in (phone, None):
+            try:
+                with transaction.atomic():
+                    user = User(first_name=first, last_name=last, email=email, username=_unique_username(email), phone_number=attempt_phone)
+                    user.set_password(data["password"])
+                    user.save()
+                break
+            except IntegrityError:
+                user = None
+                if User.objects.filter(email__iexact=email).exists():      # the same email, a moment ago (a double tap)
+                    return None, "signin"
+        if user is None:
             return None, "signin"
         rate_count(register_key, REGISTRATIONS_PER_ADDRESS[1])
     _claim_anonymous_skin_profile(request, user)          # before login() cycles the session key

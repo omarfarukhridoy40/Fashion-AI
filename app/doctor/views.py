@@ -130,6 +130,9 @@ def book(request, pk, slot_id):
             return redirect("booking_detail", pk=booking.pk)
         for code in errors:
             form.add_error(None, services.booking_error_text(code))
+        if anonymous:
+            # S8-2 review L4: the account was made (or signed in) but the booking wasn't: say so, the form now shows without it.
+            messages.info(request, _("Your account is ready and you're signed in. The booking wasn't made yet: see below, then try again."))
     from .checks import photos_enabled
 
     if not photos_enabled():

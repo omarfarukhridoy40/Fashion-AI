@@ -1175,6 +1175,7 @@ inside sentences. Missing or empty Bangla always falls back to English.
 | 1158 |  | If you already have an account, use its email and password. | আগে থেকে অ্যাকাউন্ট থাকলে সেটির ইমেইল ও পাসওয়ার্ড দিন। | |
 | 1159 |  | Someone tried to create a Fashion AI account with this email address. You already have an account, so nothing was changed. If it was you, log in here: %(url)s  If it wasn't you, you can ignore this email. | কেউ এই ইমেইল ঠিকানা দিয়ে একটি Fashion AI অ্যাকাউন্ট খোলার চেষ্টা করেছেন। আপনার আগে থেকেই অ্যাকাউন্ট আছে, তাই কিছুই বদলানো হয়নি। এটি আপনি হলে এখানে লগ ইন করুন: %(url)s  এটি আপনি না হলে ইমেইলটি উপেক্ষা করতে পারেন। | |
 | 1160 |  | Your Fashion AI account | আপনার Fashion AI অ্যাকাউন্ট | |
+| 1161 |  | Your account is ready and you're signed in. The booking wasn't made yet: see below, then try again. | আপনার অ্যাকাউন্ট তৈরি হয়েছে এবং আপনি সাইন ইন করেছেন। বুকিং এখনো হয়নি: নিচে দেখুন, তারপর আবার চেষ্টা করুন। | |
 
 ## Skin result text: engine sentences and database content (I18N-2)
 
