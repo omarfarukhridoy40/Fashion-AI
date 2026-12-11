@@ -1,0 +1,8 @@
+{% load i18n %}{% autoescape off %}{% blocktranslate %}The payment is checked and the video consultation with {{ doctor_name }} on {{ when }} (Bangladesh time, {{ minutes }} minutes) is confirmed.{% endblocktranslate %}
+{% if video_link %}
+{% blocktranslate %}Video call link (open it at the booked time):{% endblocktranslate %} {{ video_link }}
+{% else %}
+{% blocktranslate %}The call link will be on the booking page before the consultation.{% endblocktranslate %}
+{% endif %}
+{{ url }}
+{% endautoescape %}

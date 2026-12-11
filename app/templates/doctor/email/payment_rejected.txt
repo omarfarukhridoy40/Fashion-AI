@@ -1,0 +1,4 @@
+{% load i18n %}{% autoescape off %}{% blocktranslate %}We couldn't find a bKash payment with the transaction ID you entered for the consultation with {{ doctor_name }} on {{ when }}. Please check the ID in your bKash message and enter it again on your booking page.{% endblocktranslate %}
+
+{{ url }}
+{% endautoescape %}

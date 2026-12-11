@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% load i18n static %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+<link rel="stylesheet" href="{% static 'css/doctor.css' %}">
+{% endblock %}
+{% block title %}{% translate "Book a consultation" %}{% endblock %}
+{% block content %}
+<section class="dash doctor">
+  <div class="container">
+    <div class="dash-header">
+      <span class="dash-eyebrow">{% translate "✦ Book a consultation" %}</span>
+      <h1>{{ doctor.name }}</h1>
+      <p>{{ slot.local }} · {% blocktranslate with m=slot.minutes %}{{ m }} min{% endblocktranslate %} · {% blocktranslate with fee=doctor.fee_bdt %}fee ৳{{ fee }}{% endblocktranslate %}</p>
+    </div>
+    <div class="dash-card dash-card--active" data-testid="booking-form">
+      <form method="post" enctype="multipart/form-data" class="doctor-form">{% csrf_token %}
+        {% for error in form.non_field_errors %}<p class="doctor-error">{{ error }}</p>{% endfor %}
+        <label for="{{ form.reason.id_for_label }}">{{ form.reason.label }}</label>{{ form.reason }}
+        {% for error in form.reason.errors %}<p class="doctor-error">{{ error }}</p>{% endfor %}
+        {% if has_result %}
+        <label class="doctor-check">{{ form.share_result }} <span>{{ form.share_result.label }}</span></label>
+        {% else %}
+        <p class="card-desc">{% url 'skin_form' as skin_url %}{% blocktranslate %}You have no saved skin result to share. You can <a href="{{ skin_url }}">analyse your skin</a> first, or book without it.{% endblocktranslate %}</p>
+        {% endif %}
+        {% if form.photos %}
+        <label for="{{ form.photos.id_for_label }}">{{ form.photos.label }}</label>{{ form.photos }}
+        <p class="card-desc">{% translate "Photos are only seen by you and this doctor. We remove hidden photo data such as location." %}</p>
+        {% for error in form.photos.errors %}<p class="doctor-error">{{ error }}</p>{% endfor %}
+        {% endif %}
+        <label class="doctor-check">{{ form.consent }} <span>{{ form.consent.label }}</span></label>
+        {% for error in form.consent.errors %}<p class="doctor-error">{{ error }}</p>{% endfor %}
+        <p class="doctor-note">{% translate "This is a video consultation, not emergency care. If your skin is getting worse very quickly, is very painful, or you have a fever, see a doctor in person today." %}</p>
+        <button type="submit" class="btn btn-primary">{% translate "Book this time" %}</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

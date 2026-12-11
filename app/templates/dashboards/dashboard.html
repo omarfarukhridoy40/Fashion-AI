@@ -21,6 +21,14 @@
       <p>{% translate "Your skincare and style, in one place." %}</p>
     </div>
 
+    {% if is_doctor %}
+    <div class="dash-card dash-card--active" data-testid="doctor-area">
+      <div class="card-title">{% translate "You are a doctor on Fashion AI" %}</div>
+      <p class="card-desc">{% translate "Manage your times, bookings and patients." %}</p>
+      <a href="{% url 'doctor_dashboard' %}" class="btn btn-primary">{% translate "Open doctor dashboard" %}</a>
+    </div>
+    {% endif %}
+
     <!-- ── Two pillars ── -->
     <div class="dash-pillars">
 
@@ -46,13 +54,22 @@
               </label>
               <button type="submit" class="btn btn-primary">{% translate "Agree and show my routine" %}</button>
             </form>
-            <form method="post" action="{% url 'delete_my_data' %}" style="margin-top:10px" data-confirm="{% translate 'Delete your skin data? This cannot be undone.' %}">
+            <form method="post" action="{% url 'delete_my_data' %}" style="margin-top:10px" data-confirm="{% translate 'Delete your skin data, consultations, doctor notes and doctor changes to your routine? Active bookings are cancelled. This cannot be undone.' %}">
               {% csrf_token %}
               <button type="submit" class="btn btn-secondary">{% translate "Delete my saved answers" %}</button>
             </form>
           </div>
 
         {% elif skin_profile %}
+
+          {% if skin_profile.red_flag %}
+          <!-- DR-5: the saved result had a red flag -->
+          <div class="dash-card dash-card--active" data-testid="red-flag-badge" role="status">
+            <div class="card-label">{% translate "Please see a dermatologist" %}</div>
+            <p class="card-desc">{% translate "Something in your skin answers needs a doctor's eye. Your routine is kept to the gentle basics until then." %}</p>
+            <a href="{% url 'book_dermatologist' %}" class="btn btn-primary">{% translate "Book a dermatologist" %}</a>
+          </div>
+          {% endif %}
 
           <!-- Snapshot card — real persisted analysis -->
           <div class="dash-card dash-card--active">
@@ -135,7 +152,7 @@
           <div class="dash-card dash-card--active" data-testid="delete-my-data">
             <div class="card-title">{% translate "Your Data" %}</div>
             <p class="card-desc">{% translate "Delete your saved skin answers, results and routine progress, and your style profile and suit design. Your account stays; you can take the analysis again any time. Answers given while logged out that were not added to your account are deleted automatically after 90 days." %}</p>
-            <form method="post" action="{% url 'delete_my_data' %}" data-confirm="{% translate 'Delete your skin data? This cannot be undone.' %}">
+            <form method="post" action="{% url 'delete_my_data' %}" data-confirm="{% translate 'Delete your skin data, consultations, doctor notes and doctor changes to your routine? Active bookings are cancelled. This cannot be undone.' %}">
               {% csrf_token %}
               <button type="submit" class="btn btn-outline">{% translate "Delete My Skin Data" %}</button>
             </form>

@@ -1,0 +1,6 @@
+{% load i18n %}{% autoescape off %}{% blocktranslate %}This is a reminder of the video consultation with {{ doctor_name }} on {{ when }} (Bangladesh time, {{ minutes }} minutes).{% endblocktranslate %}
+
+{% blocktranslate %}The call link is on the booking page.{% endblocktranslate %}
+
+{{ url }}
+{% endautoescape %}

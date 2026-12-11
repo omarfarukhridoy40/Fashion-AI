@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% load i18n static %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+<link rel="stylesheet" href="{% static 'css/doctor.css' %}">
+{% endblock %}
+{% block title %}{% translate "My consultations" %}{% endblock %}
+{% block content %}
+<section class="dash doctor">
+  <div class="container">
+    <div class="dash-header">
+      <span class="dash-eyebrow">{% translate "✦ Doctor" %}</span>
+      <h1>{% translate "My consultations" %}</h1>
+    </div>
+    <div class="dash-card dash-card--active" data-testid="my-bookings">
+      {% if bookings %}
+      <ul class="doctor-list">
+        {% for b in bookings %}
+        <li><span>{{ b.doctor.name }} · {{ b.local }}</span> <span class="doctor-status doctor-status--{{ b.status }}">{{ b.status_text }}</span>
+          <a href="{% url 'booking_detail' b.id %}">{% translate "Open" %}</a></li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="card-desc">{% translate "You have no consultations yet." %}</p>
+      {% endif %}
+      <a class="btn btn-primary" href="{% url 'doctor_list' %}">{% translate "Find a dermatologist" %}</a>
+    </div>
+    {% if routine_changes %}
+    <div class="dash-card dash-card--active" data-testid="my-routine-changes">
+      <div class="card-title">{% translate "Changes your doctors made to your routine" %}</div>
+      <ul class="doctor-list">{% for c in routine_changes %}{% include "doctor/_routine_change.html" %}{% endfor %}</ul>
+      <a class="btn btn-outline" href="{% url 'my_routine' %}">{% translate "See my routine" %}</a>
+    </div>
+    {% endif %}
+    {% if consultations %}
+    <div class="dash-card dash-card--active" data-testid="my-consultation-notes">
+      <div class="card-title">{% translate "Your doctors' notes" %}</div>
+      {% for c in consultations %}{% include "doctor/_consultation.html" with note=c heading=c.doctor.name|add:" · "|add:c.local %}{% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

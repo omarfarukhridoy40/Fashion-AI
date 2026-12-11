@@ -1,0 +1,1 @@
+{% load i18n %}{% autoescape off %}{% blocktranslate %}Video call link: {{ doctor_name }}, {{ when }}{% endblocktranslate %}{% endautoescape %}

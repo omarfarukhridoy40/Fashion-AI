@@ -1,0 +1,6 @@
+{% load i18n %}{% autoescape off %}{% blocktranslate %}The consultation with {{ doctor_name }} on {{ when }} (Bangladesh time) is cancelled.{% endblocktranslate %}
+
+{% blocktranslate %}If you already paid, reply to this email and our team will arrange the refund.{% endblocktranslate %}
+
+{{ url }}
+{% endautoescape %}

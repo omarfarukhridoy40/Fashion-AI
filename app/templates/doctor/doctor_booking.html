@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% load i18n static %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+<link rel="stylesheet" href="{% static 'css/doctor.css' %}">
+{% endblock %}
+{% block title %}{% translate "Consultation" %}{% endblock %}
+{% block content %}
+<section class="dash doctor">
+  <div class="container">
+    <div class="dash-header">
+      <span class="dash-eyebrow">{% translate "✦ Doctor dashboard" %}</span>
+      <h1>{% blocktranslate with name=booking.patient.first_name %}Consultation with {{ name }}{% endblocktranslate %}</h1>
+      <p>{{ booking.local }} · {% blocktranslate with m=booking.minutes %}{{ m }} min{% endblocktranslate %} · <span class="doctor-status doctor-status--{{ booking.status }}">{{ booking.status_text }}</span></p>
+    </div>
+    {% if not booking.details_visible %}
+    <div class="dash-card dash-card--active" data-testid="details-hidden">
+      <p class="card-desc">{% translate "You will see the patient's note, skin result and photos once the booking is confirmed." %}</p>
+    </div>
+    {% else %}
+    {% include "doctor/_doctor_tools.html" %}
+    {% if routine %}{% include "doctor/_routine_tools.html" %}{% endif %}
+    <div class="dash-card dash-card--active" data-testid="patient-shared">
+      <div class="card-title">{% translate "What the patient shared" %}</div>
+      {% if booking.reason %}<p class="card-desc">{{ booking.reason|linebreaksbr }}</p>{% else %}<p class="card-desc">{% translate "No note." %}</p>{% endif %}
+      {% if booking.photos %}<p class="card-desc">{% for p in booking.photos %}<a href="{{ p.url }}" target="_blank" rel="noopener">{% blocktranslate with n=forloop.counter %}Photo {{ n }}{% endblocktranslate %}</a>{% if not forloop.last %} · {% endif %}{% endfor %}</p>{% endif %}
+      {% with r=booking.shared_result %}{% if r %}
+      <h3 class="fashion-subhead">{% translate "Skin result at booking time" %}</h3>
+      <p class="card-desc">{% blocktranslate with t=r.skin_type c=r.top_concerns|join:", " %}Skin type: {{ t }} · concerns: {{ c }}{% endblocktranslate %}</p>
+      {% if r.red_flag %}<p class="doctor-badge">{% translate "Red flag in the patient's answers" %}</p>{% endif %}
+      {% if r.pregnant %}<p class="doctor-badge">{% translate "Pregnant or may be pregnant" %}</p>{% endif %}
+      {% for part, steps in r.routine.items %}<h4 class="fashion-subhead">{{ part|capfirst }}</h4><ol class="fashion-advice">{% for s in steps %}<li>{{ s.type }}: {{ s.instruction }}</li>{% endfor %}</ol>{% endfor %}
+      {% else %}<p class="card-desc">{% translate "The patient did not share a skin result." %}</p>{% endif %}{% endwith %}
+    </div>
+    {% endif %}
+    <div class="fashion-actions doctor-actions">
+      {% if booking.can_cancel %}<form method="post" action="{% url 'doctor_booking_cancel' booking.id %}" class="doctor-inline">{% csrf_token %}<button type="submit" class="btn btn-outline">{% translate "Cancel this booking" %}</button></form>{% endif %}
+      <a class="btn btn-outline" href="{% url 'doctor_dashboard' %}">{% translate "Back to dashboard" %}</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

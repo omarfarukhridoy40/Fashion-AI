@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% load i18n static %}
+
+{% block title %}{% translate "Doctor dashboard" %}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+<link rel="stylesheet" href="{% static 'css/doctor.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="dash doctor">
+  <div class="container">
+    <div class="dash-header">
+      <span class="dash-eyebrow">{% translate "✦ Doctor dashboard" %}</span>
+      <h1>{{ card.name }}</h1>
+      <p>{% blocktranslate with number=doctor.bmdc_number fee=card.fee_bdt %}BMDC {{ number }} · fee ৳{{ fee }}{% endblocktranslate %}</p>
+    </div>
+
+    {% if not doctor.verified %}
+    <div class="dash-card dash-card--active" data-testid="doctor-unverified">
+      <div class="card-title">{% translate "Waiting for verification" %}</div>
+      <p class="card-desc">{% translate "We check every BMDC registration by hand before patients can see you. You can add times now; they appear once you are verified." %}</p>
+    </div>
+    {% endif %}
+
+    <h2 class="doctor-section-title">{% translate "Bookings" %}</h2>
+    <div class="dash-card dash-card--active" data-testid="doctor-bookings">
+      {% if bookings %}
+      <ul class="doctor-list">
+        {% for b in bookings %}
+        <li><span>{{ b.local }} · {{ b.patient.first_name }}</span> <span class="doctor-status doctor-status--{{ b.status }}">{{ b.status_text }}</span>
+          <a href="{% url 'doctor_booking' b.id %}">{% translate "Open" %}</a></li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="card-desc">{% translate "No bookings yet." %}</p>
+      {% endif %}
+      <p class="card-desc">{% translate "For a Jitsi call, join first and sign in (Jitsi asks the first person in a room to sign in); the patient then joins as a guest." %}</p>
+    </div>
+
+    <div class="doctor-grid">
+      <div class="dash-card dash-card--active" data-testid="doctor-add-slot">
+        <div class="card-title">{% translate "Add a time" %}</div>
+        <form method="post" class="doctor-form">{% csrf_token %}
+          {% for error in form.non_field_errors %}<p class="doctor-error">{{ error }}</p>{% endfor %}
+          {% for field in form %}
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+          {% for error in field.errors %}<p class="doctor-error">{{ error }}</p>{% endfor %}
+          {% endfor %}
+          <button type="submit" class="btn btn-primary">{% translate "Add time" %}</button>
+        </form>
+      </div>
+
+      <div class="dash-card dash-card--active" data-testid="doctor-own-slots">
+        <div class="card-title">{% translate "Your upcoming times" %}</div>
+        {% if slots %}
+        <ul class="doctor-list">
+          {% for slot in slots %}
+          <li><span>{{ slot.local }} · {% blocktranslate with m=slot.minutes %}{{ m }} min{% endblocktranslate %}</span>
+            <form method="post" action="{% url 'doctor_slot_delete' slot.id %}" class="doctor-inline">{% csrf_token %}<button type="submit" class="btn btn-outline">{% translate "Remove" %}</button></form></li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="card-desc">{% translate "No upcoming times. Add one so patients can book you." %}</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

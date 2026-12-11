@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% load i18n static %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+<link rel="stylesheet" href="{% static 'css/doctor.css' %}">
+{% endblock %}
+{% block title %}{% translate "Your consultation" %}{% endblock %}
+{% block content %}
+<section class="dash doctor">
+  <div class="container">
+    <div class="dash-header">
+      <span class="dash-eyebrow">{% translate "✦ Your consultation" %}</span>
+      <h1>{{ booking.doctor.name }}</h1>
+      <p>{{ booking.local }} · {% blocktranslate with m=booking.minutes %}{{ m }} min{% endblocktranslate %} · {% blocktranslate with fee=booking.fee_bdt %}fee ৳{{ fee }}{% endblocktranslate %}</p>
+    </div>
+    <div class="dash-card dash-card--active" data-testid="booking-status">
+      <div class="card-title">{% translate "Status" %}: <span class="doctor-status doctor-status--{{ booking.status }}">{{ booking.status_text }}</span></div>
+      {% include "doctor/_payment.html" %}
+    </div>
+    {% if booking.video_link %}
+    <div class="dash-card dash-card--active" data-testid="video-link">
+      <div class="card-title">{% translate "Video call" %}</div>
+      <p class="card-desc">{% translate "Open the link at the booked time. The doctor joins first and lets you in." %}</p>
+      <a class="btn btn-primary" href="{{ booking.video_link }}" target="_blank" rel="noopener noreferrer">{% translate "Join the video call" %}</a>
+      {% if booking.video_host %}<p class="card-desc" data-testid="video-host">{% blocktranslate with host=booking.video_host %}The link opens {{ host }}.{% endblocktranslate %}</p>{% endif %}
+    </div>
+    {% endif %}
+    {% if booking.consultation %}
+    <div class="dash-card dash-card--active" data-testid="consultation-notes">
+      <div class="card-title">{% translate "Your doctor's notes" %}</div>
+      {% include "doctor/_consultation.html" with note=booking.consultation %}
+    </div>
+    {% endif %}
+    <div class="dash-card dash-card--active" data-testid="booking-shared">
+      <div class="card-title">{% translate "What you shared" %}</div>
+      {% if booking.reason %}<p class="card-desc">{{ booking.reason|linebreaksbr }}</p>{% endif %}
+      <p class="card-desc">{% if booking.shared_result %}{% translate "Your skin result and routine are shared with the doctor." %}{% else %}{% translate "Your skin result is not shared." %}{% endif %}</p>
+      {% if booking.photos %}<p class="card-desc">{% for p in booking.photos %}<a href="{{ p.url }}" target="_blank" rel="noopener">{% blocktranslate with n=forloop.counter %}Photo {{ n }}{% endblocktranslate %}</a>{% if not forloop.last %} · {% endif %}{% endfor %}</p>{% endif %}
+    </div>
+    <div class="fashion-actions doctor-actions">
+      {% if booking.can_reschedule %}<a class="btn btn-secondary" href="{% url 'booking_reschedule' booking.id %}">{% translate "Change time" %}</a>{% endif %}
+      {% if booking.can_cancel %}<form method="post" action="{% url 'booking_cancel' booking.id %}" class="doctor-inline">{% csrf_token %}<button type="submit" class="btn btn-outline" data-testid="cancel-booking">{% translate "Cancel booking" %}</button></form>{% endif %}
+      <a class="btn btn-outline" href="{% url 'my_bookings' %}">{% translate "All my consultations" %}</a>
+    </div>
+    <p class="card-desc">{% translate "Refunds for cancelled paid bookings are handled by our team by hand. Reply to your booking email if you need one." %}</p>
+  </div>
+</section>
+{% endblock %}

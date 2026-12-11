@@ -95,6 +95,10 @@
     <div style="font-size:15px;font-weight:600">{{ confidence.score }}{% translate "/100 &middot;" %} {% if confidence.level == "high" %}{% translate "High" %}{% elif confidence.level == "moderate" %}{% translate "Moderate" %}{% else %}{% translate "Low" %}{% endif %} {% translate "confidence" %}</div>
     {% for reason in confidence.reasons %}<div style="font-size:13px;color:var(--muted)">{{ reason }}</div>{% endfor %}
     {% if confidence.suggest_face_scan %}<div style="font-size:13px;margin-top:6px" data-testid="face-scan-hint">{% translate "Improve accuracy: add a face scan." %}</div>{% endif %}
+    {% if dermatologist_reason == "low_confidence" and book_dermatologist_url %}
+    <!-- DR-5: a low-confidence result points to a dermatologist -->
+    <div style="font-size:13px;margin-top:8px" data-testid="low-confidence-dermatologist">{% translate "Not sure this fits your skin?" %} <a href="{{ book_dermatologist_url }}">{% translate "Talk to a dermatologist" %}</a></div>
+    {% endif %}
   </div>
   {% endif %}
 
@@ -147,7 +151,7 @@
               <div class="step-body">
                 <div class="step-type">{{ step.type|skin_label }}</div>
                 <div class="step-inst">{{ step.instruction }}</div>
-                {% if step.why %}<div class="step-why">{{ step.why }}</div>{% endif %}
+                {% if step.why %}<div class="step-why">{{ step.why }}</div>{% endif %}{% include "skin_profile/_doctor_step.html" %}
               </div>
             </li>
             {% endfor %}
@@ -162,7 +166,7 @@
               <div class="step-body">
                 <div class="step-type">{{ step.type|skin_label }}</div>
                 <div class="step-inst">{{ step.instruction }}</div>
-                {% if step.why %}<div class="step-why">{{ step.why }}</div>{% endif %}
+                {% if step.why %}<div class="step-why">{{ step.why }}</div>{% endif %}{% include "skin_profile/_doctor_step.html" %}
               </div>
             </li>
             {% endfor %}
@@ -206,7 +210,7 @@
           <div class="step-body">
             <div class="step-type">{{ step.type|skin_label }}</div>
             <div class="step-inst">{{ step.instruction }}</div>
-            {% if step.why %}<div class="step-why">{{ step.why }}</div>{% endif %}
+            {% if step.why %}<div class="step-why">{{ step.why }}</div>{% endif %}{% include "skin_profile/_doctor_step.html" %}
           </div>
         </li>
         {% endfor %}
@@ -222,7 +226,7 @@
           <div class="step-body">
             <div class="step-type">{{ step.type|skin_label }}</div>
             <div class="step-inst">{{ step.instruction }}</div>
-            {% if step.why %}<div class="step-why">{{ step.why }}</div>{% endif %}
+            {% if step.why %}<div class="step-why">{{ step.why }}</div>{% endif %}{% include "skin_profile/_doctor_step.html" %}
           </div>
         </li>
         {% endfor %}
@@ -237,6 +241,25 @@
       {% endfor %}
     </div>
     {% endif %}
+  </div>
+  {% endif %}
+
+  {% if recommendation.doctor_paused %}
+  <!-- Clinical review 1/4: doctor changes held back because the patient's answers changed or the change is old -->
+  <div class="card" data-testid="doctor-paused">
+    <div class="card-label">{% translate "Paused: check with your doctor" %}</div>
+    <p class="conflict-text">{% translate "Your answers have changed since your doctor changed your routine (or the change is more than 6 months old), so we show the app's step for now. Please check with your doctor before going back to their advice." %}</p>
+    <ul class="conflict-text">{% for r in recommendation.doctor_paused %}<li>{{ r.part|capfirst }}: {{ r.type }} ({{ r.changed_by }})</li>{% endfor %}</ul>
+  </div>
+  {% endif %}
+  {% if recommendation.doctor_changed %}
+  <p class="card-desc" data-testid="doctor-changed-notice">{% translate "Your doctor changed this routine. Some of the general advice on this page may not apply; follow your doctor's steps." %}</p>
+  {% endif %}
+  {% if recommendation.doctor_removed %}
+  <!-- DR-6: steps the doctor removed -->
+  <div class="card" data-testid="doctor-removed">
+    <div class="card-label">{% translate "Removed by your doctor" %}</div>
+    <ul class="conflict-text">{% for r in recommendation.doctor_removed %}<li>{% blocktranslate with part=r.part|capfirst type=r.type name=r.changed_by %}{{ part }}: {{ type }} (removed by {{ name }}){% endblocktranslate %}{% if r.doctor_note %} — {{ r.doctor_note }}{% endif %}</li>{% endfor %}</ul>
   </div>
   {% endif %}
 
@@ -470,6 +493,15 @@
         <li>{{ r }}</li>
       {% endfor %}
     </ul>
+  </div>
+  {% endif %}
+
+  {% if book_dermatologist_url and dermatologist_reason != "red_flag" %}
+  <!-- DR-5: on every result (a red-flag result has the banner's button instead; review L3) -->
+  <div class="card" data-testid="talk-to-dermatologist">
+    <div class="card-label">{% translate "Talk to a dermatologist" %}</div>
+    <div style="font-size:13px;margin-bottom:12px;line-height:1.5">{% translate "Want a doctor to look at your skin and this routine? Book a video consultation with a verified dermatologist." %}</div>
+    <a class="btn" href="{{ book_dermatologist_url }}">{% translate "Talk to a dermatologist" %}</a>
   </div>
   {% endif %}
 

@@ -692,6 +692,8 @@ class UserSkinProfile(models.Model):
     # is not a reliable pair marker for rows with a blank questionnaire_version.
     conflict_detected = models.BooleanField(default=False)
     is_phased = models.BooleanField(default=False)
+    # DR-5: the saved result had a red flag (dashboard badge). Rows saved before DR-5 stay False until the next analysis.
+    red_flag = models.BooleanField(default=False)
     phased_reason = models.CharField(
         max_length=30,
         blank=True,

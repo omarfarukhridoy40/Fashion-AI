@@ -120,6 +120,7 @@ LOCAL_APPS = [
     'api',
     'ai',
     'fashion',
+    'doctor',
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -174,6 +175,10 @@ WSGI_APPLICATION = 'core.wsgi.application'
 # far larger (Django's default is 2.5 MB). Field count stays bounded too.
 DATA_UPLOAD_MAX_MEMORY_SIZE = 65536
 DATA_UPLOAD_MAX_NUMBER_FIELDS = 200
+# Sprint 5 security review M2: booking photo requests (3 x 5 MB plus the form) are refused above this
+# before Django parses them; the proxy should cap the body too.
+DATA_UPLOAD_MAX_NUMBER_FILES = 10
+MAX_BOOKING_UPLOAD_BYTES = 16 * 1024 * 1024
 
 DATABASES = {
     'default': {
@@ -222,6 +227,11 @@ REST_FRAMEWORK = {
         # S-12: PROVISIONAL 60/hour, not 20: mobile carriers in Bangladesh put many users behind one address (CGNAT).
         'anon_web_save': '60/hour',
         'login_email': '5/15m',
+        # Sprint 5 security review M1: writes only (reads are not limited by these).
+        'booking': '20/day',
+        'payment': '10/hour',
+        'photo': '10/hour',
+        'doctor_write': '60/hour',
     },
     # Throttles key on the client address. Behind Render's proxy the address is
     # the right-most X-Forwarded-For entry; without this, a client could send a
@@ -349,6 +359,15 @@ STATICFILES_DIRS = [BASE_DIR / 'static']
 # plain storage, which needs no manifest.
 STORAGES = {
     'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+    # DR-2: doctor booking photos (health data). Never under MEDIA_ROOT and never
+    # served by URL: only the auth-checked view reads them. Production sets
+    # PRIVATE_STORAGE_BACKEND to an object-storage backend (ARCHITECTURE.md §6,
+    # e.g. storages.backends.s3.S3Storage once django-storages and a bucket exist);
+    # outside development, without it photo uploads are off (deploy warning doctor.W001).
+    'private': {
+        'BACKEND': os.environ.get('PRIVATE_STORAGE_BACKEND', 'django.core.files.storage.FileSystemStorage'),
+        'OPTIONS': {} if os.environ.get('PRIVATE_STORAGE_BACKEND') else {'location': str(BASE_DIR / 'private_media')},
+    },
     'staticfiles': {
         'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage'
         if env_bool('DJANGO_STATIC_MANIFEST', False)
@@ -360,6 +379,21 @@ STORAGES = {
 # https://docs.djangoproject.com/en/5.2/topics/files/
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR.parent / "media"
+
+# DR-2: booking emails. Development prints them to the console; elsewhere SMTP from env.
+EMAIL_BACKEND = os.environ.get('EMAIL_BACKEND', 'django.core.mail.backends.console.EmailBackend' if DEBUG
+                               else 'django.core.mail.backends.smtp.EmailBackend')
+EMAIL_HOST = os.environ.get('EMAIL_HOST', 'localhost')
+EMAIL_PORT = env_int('EMAIL_PORT', 587)
+EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
+EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
+EMAIL_USE_TLS = env_bool('EMAIL_USE_TLS', True)
+EMAIL_TIMEOUT = 10
+DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'Fashion AI <no-reply@fashionai.bond>')
+# Absolute links in emails (no request there).
+SITE_URL = os.environ.get('SITE_URL', 'http://localhost:8000').rstrip('/')
+# DR-3: the business bKash number patients pay to (Stage A, manual). Empty: booking says payment details will follow.
+BKASH_NUMBER = os.environ.get('BKASH_NUMBER', '').strip()
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field

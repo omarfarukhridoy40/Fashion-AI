@@ -1,0 +1,3 @@
+{% load i18n %}<li data-testid="routine-change"><span>{{ c.doctor_name }} · {{ c.part|capfirst }} · {{ c.step_type }}:
+  {% if c.action == "add" %}{% translate "added" %}{% elif c.action == "change" %}{% translate "changed" %}{% elif c.action == "remove" %}{% translate "removed" %}{% else %}{% translate "back to the app's step" %}{% endif %}
+  {% if c.instruction %}"{{ c.instruction }}"{% endif %}{% if c.note %} — {{ c.note }}{% endif %}</span></li>

@@ -1,0 +1,27 @@
+{% load i18n %}{% with pay=booking.payment %}
+{% if booking.status == "pending_payment" %}
+<div data-testid="payment-instructions">
+  {% if pay.bkash_number %}
+  <ol class="fashion-advice">
+    <li>{% blocktranslate with fee=booking.fee_bdt number=pay.bkash_number %}Open bKash and use <strong>Send Money</strong> to send <strong>৳{{ fee }}</strong> to <strong>{{ number }}</strong>.{% endblocktranslate %}</li>
+    <li>{% translate "Copy the transaction ID (TrxID) from the bKash message." %}</li>
+    <li>{% blocktranslate with by=pay.pay_by %}Enter it below by {{ by }}. Unpaid bookings are released after that.{% endblocktranslate %}</li>
+  </ol>
+  {% else %}
+  <p class="card-desc">{% translate "Payment details will be sent to you by email shortly." %}</p>
+  {% endif %}
+</div>
+{% elif booking.status == "payment_submitted" %}
+<p class="card-desc" data-testid="payment-checking">{% blocktranslate with txid=pay.txid %}We are checking your payment (TrxID {{ txid }}). You will get an email when the booking is confirmed.{% endblocktranslate %}</p>
+{% elif booking.status == "confirmed" or booking.status == "completed" %}
+<p class="card-desc">{% blocktranslate with txid=pay.txid %}Paid by bKash (TrxID {{ txid }}).{% endblocktranslate %}</p>
+{% endif %}
+{% if pay.can_submit and pay.bkash_number and payment_form %}
+<form method="post" class="doctor-form" data-testid="payment-form">{% csrf_token %}
+  <label for="{{ payment_form.txid.id_for_label }}">{% if booking.status == "payment_submitted" %}{% translate "Correct the transaction ID" %}{% else %}{{ payment_form.txid.label }}{% endif %}</label>
+  {{ payment_form.txid }}
+  {% for error in payment_form.txid.errors %}<p class="doctor-error">{{ error }}</p>{% endfor %}
+  <button type="submit" class="btn btn-primary">{% translate "Send transaction ID" %}</button>
+</form>
+{% endif %}
+{% endwith %}

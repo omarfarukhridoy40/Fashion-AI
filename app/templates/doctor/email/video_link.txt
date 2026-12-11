@@ -1,0 +1,7 @@
+{% load i18n %}{% autoescape off %}{% blocktranslate %}The video call link for your consultation with {{ doctor_name }} on {{ when }} (Bangladesh time) is:{% endblocktranslate %}
+
+{{ video_link }}
+
+{% blocktranslate %}It is also on your booking page.{% endblocktranslate %}
+{{ url }}
+{% endautoescape %}

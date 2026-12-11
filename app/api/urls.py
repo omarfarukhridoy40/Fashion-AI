@@ -2,7 +2,7 @@ from django.conf import settings
 from django.urls import path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
-from . import fashion_views, views
+from . import doctor_views, fashion_views, views
 
 urlpatterns = [
     path("auth/token/", views.TokenView.as_view(), name="api_token"),
@@ -14,6 +14,26 @@ urlpatterns = [
     # CAM-1: aggregate questionnaire drop-off counts (no personal data).
     path("metrics/quiz-step/", views.QuizStepView.as_view(), name="api_quiz_step"),
     # FA-1: the Fashion pillar.
+    path("doctors/", doctor_views.DoctorListView.as_view(), name="api_doctor_list"),
+    path("doctors/<int:pk>/slots/", doctor_views.DoctorSlotsView.as_view(), name="api_doctor_slots"),
+    path("doctor/me/", doctor_views.DoctorMeView.as_view(), name="api_doctor_me"),
+    path("doctor/slots/", doctor_views.DoctorSlotCreateView.as_view(), name="api_doctor_slot_create"),
+    path("doctor/slots/<int:slot_id>/", doctor_views.DoctorSlotView.as_view(), name="api_doctor_slot"),
+    path("bookings/", doctor_views.BookingListView.as_view(), name="api_bookings"),
+    path("bookings/<int:pk>/", doctor_views.BookingDetailView.as_view(), name="api_booking"),
+    path("bookings/<int:pk>/cancel/", doctor_views.BookingCancelView.as_view(), name="api_booking_cancel"),
+    path("bookings/<int:pk>/reschedule/", doctor_views.BookingRescheduleView.as_view(), name="api_booking_reschedule"),
+    path("bookings/<int:pk>/photos/", doctor_views.BookingPhotosView.as_view(), name="api_booking_photos"),
+    path("bookings/<int:pk>/payment/", doctor_views.BookingPaymentView.as_view(), name="api_booking_payment"),
+    path("bookings/<int:pk>/photos/<int:photo_id>/", doctor_views.BookingPhotoView.as_view(), name="api_booking_photo"),
+    path("doctor/bookings/", doctor_views.DoctorBookingListView.as_view(), name="api_doctor_bookings"),
+    path("doctor/bookings/<int:pk>/", doctor_views.DoctorBookingDetailView.as_view(), name="api_doctor_booking"),
+    path("doctor/bookings/<int:pk>/cancel/", doctor_views.DoctorBookingCancelView.as_view(), name="api_doctor_booking_cancel"),
+    path("doctor/bookings/<int:pk>/video-link/", doctor_views.DoctorBookingVideoView.as_view(), name="api_doctor_booking_video"),
+    path("doctor/bookings/<int:pk>/consultation/", doctor_views.DoctorBookingConsultationView.as_view(), name="api_doctor_booking_consultation"),
+    path("me/consultations/", doctor_views.MyConsultationsView.as_view(), name="api_my_consultations"),
+    path("doctor/bookings/<int:pk>/routine/", doctor_views.DoctorBookingRoutineView.as_view(), name="api_doctor_booking_routine"),
+    path("me/routine-changes/", doctor_views.MyRoutineChangesView.as_view(), name="api_my_routine_changes"),
     path("fashion/", fashion_views.FashionIndexView.as_view(), name="api_fashion_index"),
     path("fashion/profile/", fashion_views.FashionProfileView.as_view(), name="api_fashion_profile"),
     path("fashion/planner/", fashion_views.FashionPlannerView.as_view(), name="api_fashion_planner"),

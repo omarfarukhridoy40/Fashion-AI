@@ -16,6 +16,7 @@ from .routine import build_three_phase_plan
 from .db_access import get_ingredient_db
 from .localize import localize, localize_text
 from .models import Product, QuizStepCount, UserSkinProfile
+from doctor.services import delete_patient_data
 from fashion.services import delete_fashion_data
 from .throttles import anonymous_save_allowed
 from django.utils.translation import gettext, gettext_lazy
@@ -124,7 +125,7 @@ def _optional_url(name):
         return None
 
 
-def _run_full_analysis(post_data):
+def _run_full_analysis(post_data, user=None):
     """
     Run the skin engine and attach the full enrichment every template expects.
 
@@ -187,7 +188,18 @@ def _run_full_analysis(post_data):
     result["masks"] = masks
     result["three_phase_plan"] = three_phase_plan
     result["selected_goals"] = selected_goals
-    result["book_dermatologist_url"] = _optional_url("book_dermatologist") if red_flag else None
+    # DR-5: the dermatologist link is on every result; the reason picks the wording
+    # (red flag: "Book a dermatologist"; low confidence: "Not sure? Talk to one"; else a quiet card).
+    result["book_dermatologist_url"] = _optional_url("book_dermatologist")
+    confidence_level = (result.get("confidence") or {}).get("level")
+    result["dermatologist_reason"] = "red_flag" if red_flag else ("low_confidence" if confidence_level == "low" else "always")
+
+    # DR-6: a doctor's changes to this user's routine go on top of the engine, every time
+    # (fresh, regenerated, web and API), and before product matching so a removed step
+    # loses its products and a doctor's own step never gets a made-up product.
+    if user is not None and getattr(user, "is_authenticated", False):
+        from doctor.services import apply_doctor_changes
+        apply_doctor_changes(result, user)
 
     # Attach curated Product matches. Done here on the SUCCESS path so BOTH
     # confirm_result (fresh) and my_routine (regenerated) get products with no
@@ -304,6 +316,8 @@ def _persist_skin_profile(request, result, post=None):
         # Follow-up 5: conflict_detected is the concern-pair flag again; the plan
         # mode is stored separately (the dashboard line reads is_phased).
         "conflict_detected": bool(result.get("conflict_detected")),
+        # DR-5: the dashboard badge for a result with a red flag.
+        "red_flag":          bool(result.get("red_flag")),
         "is_phased":         result.get("phased_reason") is not None,
         "phased_reason":     result.get("phased_reason") or "",
         "questionnaire_version": QUESTIONNAIRE_VERSION,
@@ -358,7 +372,7 @@ def skin_form(request):
         if not _has_consent(request.POST):
             return _consent_error(request)
 
-        result = _run_full_analysis(request.POST)
+        result = _run_full_analysis(request.POST, user=request.user)
 
         # Missing required answers — show the form again with the engine message.
         if result.get("error"):
@@ -389,7 +403,7 @@ def confirm_result(request):
         if not _has_consent(request.POST):
             return _consent_error(request)
 
-        result = _run_full_analysis(request.POST)
+        result = _run_full_analysis(request.POST, user=request.user)
 
         # If the re-posted data somehow fails validation, fall back to the form.
         if result.get("error"):
@@ -457,7 +471,7 @@ def _regenerate_result(profile):
     for key, values in profile.raw_input.items():
         qd.setlist(key, values if isinstance(values, list) else [values])
 
-    result = _run_full_analysis(qd)
+    result = _run_full_analysis(qd, user=profile.linked_user)
     return None if result.get("error") else result
 
 
@@ -511,6 +525,7 @@ def delete_my_data(request):
     """
     deleted, _ = UserSkinProfile.objects.filter(linked_user=request.user).delete()
     deleted += delete_fashion_data(request.user)   # Sprint 4 security review H1: body measurements go too
+    deleted += delete_patient_data(request.user)   # DR-2: consultation bookings, shared results and photos
     if deleted:
         messages.success(request, gettext("Your saved data has been deleted."))
     else:

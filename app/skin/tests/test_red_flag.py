@@ -76,8 +76,10 @@ class RedFlagRoutingTest(SeededTestCase):
 
 class RedFlagPageTest(SeededTestCase):
     def test_banner_renders_without_a_booking_route(self):
+        # DR-5: the book_dermatologist route now exists, so "no route" is simulated (the guard still matters).
         data = dict(BASE, plain_text_input="there is pus and oozing")
-        response = Client().post(reverse("confirm_result"), with_consent(data))
+        with mock.patch("skin.views._optional_url", return_value=None):
+            response = Client().post(reverse("confirm_result"), with_consent(data))
         self.assertContains(response, 'data-testid="red-flag-banner"')
         self.assertContains(response, "dermatologist")
         self.assertNotContains(response, "Book a dermatologist")

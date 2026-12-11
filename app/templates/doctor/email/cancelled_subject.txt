@@ -1,0 +1,1 @@
+{% load i18n %}{% autoescape off %}{% blocktranslate %}Booking cancelled: {{ doctor_name }}{% endblocktranslate %}{% endautoescape %}

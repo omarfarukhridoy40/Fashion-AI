@@ -1,0 +1,6 @@
+{% load i18n %}{% autoescape off %}{% blocktranslate %}{{ doctor_name }} has written notes and recommendations after your consultation on {{ when }}. You can read them on your booking page.{% endblocktranslate %}
+{% if follow_up_on %}
+{% blocktranslate %}A follow-up is suggested on {{ follow_up_on }}. We will email you a reminder.{% endblocktranslate %}
+{% endif %}
+{{ url }}
+{% endautoescape %}

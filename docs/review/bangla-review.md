@@ -738,6 +738,243 @@ inside sentences. Missing or empty Bangla always falls back to English.
 | 721 |  | Delete your saved skin answers, results and routine progress, and your style profile and suit design. Your account stays; you can take the analysis again any time. Answers given while logged out that were not added to your account are deleted automatically after 90 days. | আপনার সেভ করা ত্বকের উত্তর, ফলাফল আর রুটিনের অগ্রগতি, সাথে স্টাইল প্রোফাইল আর স্যুটের ডিজাইন মুছে ফেলুন। আপনার অ্যাকাউন্ট থাকবে; যেকোনো সময় আবার বিশ্লেষণ করতে পারবেন। লগ-আউট অবস্থায় দেওয়া যে উত্তর আপনার অ্যাকাউন্টে যোগ হয়নি, তা ৯০ দিন পর নিজে থেকেই মুছে যায়। | |
 | 722 |  | Delete your style profile, measurements and suit design? This cannot be undone. | আপনার স্টাইল প্রোফাইল, মাপ আর স্যুটের ডিজাইন মুছে ফেলবেন? এটি আর ফেরানো যাবে না। | |
 | 723 |  | Delete my fashion data | আমার ফ্যাশন তথ্য মুছুন | |
+| 724 |  | Date | তারিখ | |
+| 725 |  | Start time (Bangladesh) | শুরুর সময় (বাংলাদেশ) | |
+| 726 |  | Length | সময়ের দৈর্ঘ্য | |
+| 727 |  | %(m)s minutes | %(m)s মিনিট | |
+| 728 |  | Choose a length of %(choices)s minutes. | %(choices)s মিনিটের মধ্যে একটি দৈর্ঘ্য বেছে নিন। | |
+| 729 |  | That time has already passed. | এই সময়টি পার হয়ে গেছে। | |
+| 730 |  | Open slots at most %(days)s days ahead. | সর্বোচ্চ %(days)s দিন আগে পর্যন্ত সময় খুলতে পারবেন। | |
+| 731 |  | That time overlaps one of your other slots. | এই সময়টি আপনার অন্য একটি সময়ের সাথে মিলে যাচ্ছে। | |
+| 732 |  | You already have the most open slots allowed (%(n)s). | আপনার খোলা সময়ের সংখ্যা সর্বোচ্চ সীমায় পৌঁছে গেছে (%(n)s)। | |
+| 733 |  | Bangla | বাংলা | |
+| 734 |  | English | ইংরেজি | |
+| 735 |  | Slot added: %(when)s. | সময় যোগ হয়েছে: %(when)s। | |
+| 736 |  | Slot removed. | সময়টি সরানো হয়েছে। | |
+| 737 |  | That slot can't be removed. | এই সময়টি সরানো যাবে না। | |
+| 738 |  | You are a doctor on Fashion AI | আপনি Fashion AI-তে একজন ডাক্তার | |
+| 739 |  | Manage your times, bookings and patients. | আপনার সময়, বুকিং আর রোগীদের দেখুন ও সামলান। | |
+| 740 |  | Open doctor dashboard | ডাক্তারের ড্যাশবোর্ড খুলুন | |
+| 741 |  | Doctor dashboard | ডাক্তারের ড্যাশবোর্ড | |
+| 742 |  | ✦ Doctor dashboard | ✦ ডাক্তারের ড্যাশবোর্ড | |
+| 743 |  | BMDC %(number)s · fee ৳%(fee)s | বিএমডিসি %(number)s · ফি ৳%(fee)s | |
+| 744 |  | Waiting for verification | যাচাইয়ের অপেক্ষায় | |
+| 745 |  | We check every BMDC registration by hand before patients can see you. You can add times now; they appear once you are verified. | রোগীরা আপনাকে দেখার আগে আমরা প্রতিটি বিএমডিসি রেজিস্ট্রেশন হাতে যাচাই করি। আপনি এখনই সময় যোগ করতে পারেন; যাচাই হলে সেগুলো দেখা যাবে। | |
+| 746 |  | Add a time | একটি সময় যোগ করুন | |
+| 747 |  | Add time | সময় যোগ করুন | |
+| 748 |  | Your upcoming times | আপনার আসন্ন সময়গুলো | |
+| 749 |  | %(m)s min | %(m)s মিনিট | |
+| 750 |  | Remove | সরান | |
+| 751 |  | No upcoming times. Add one so patients can book you. | কোনো আসন্ন সময় নেই। রোগীরা যেন বুক করতে পারেন, একটি সময় যোগ করুন। | |
+| 752 |  | ✦ Doctor | ✦ ডাক্তার | |
+| 753 |  | Video consultation · fee ৳%(fee)s | ভিডিও পরামর্শ · ফি ৳%(fee)s | |
+| 754 |  | Registration checked with the Bangladesh Medical & Dental Council (BMDC). | বাংলাদেশ মেডিকেল অ্যান্ড ডেন্টাল কাউন্সিলে (বিএমডিসি) রেজিস্ট্রেশন যাচাই করা হয়েছে। | |
+| 755 |  | Open times (Bangladesh time) | খালি সময় (বাংলাদেশ সময়) | |
+| 756 |  | No open times right now. Please check again later. | এখন কোনো খালি সময় নেই। পরে আবার দেখুন। | |
+| 757 |  | Talk to a dermatologist | চর্মরোগ বিশেষজ্ঞের সাথে কথা বলুন | |
+| 758 |  | Talk to a <em>dermatologist</em> | <em>চর্মরোগ বিশেষজ্ঞের</em> সাথে কথা বলুন | |
+| 759 |  | Book a paid video consultation with a dermatologist registered with the BMDC. You can share your skin result so the doctor sees it before the call. | বিএমডিসি-নিবন্ধিত চর্মরোগ বিশেষজ্ঞের সাথে পেইড ভিডিও পরামর্শ বুক করুন। কলের আগে ডাক্তার যেন দেখতে পান, আপনি আপনার ত্বকের ফলাফল শেয়ার করতে পারেন। | |
+| 760 |  | Fee ৳%(fee)s | ফি ৳%(fee)s | |
+| 761 |  | See times | সময় দেখুন | |
+| 762 |  | No doctors are available yet | এখনো কোনো ডাক্তার পাওয়া যাচ্ছে না | |
+| 763 |  | We are adding dermatologists now. Please check again soon. If your skin is getting worse quickly, is very painful, or you have a fever, see a doctor in person today. | আমরা এখন চর্মরোগ বিশেষজ্ঞ যোগ করছি। শিগগিরই আবার দেখুন। যদি ত্বক দ্রুত খারাপ হয়, খুব ব্যথা করে, বা জ্বর থাকে, আজই সরাসরি একজন ডাক্তার দেখান। | |
+| 764 |  | What would you like help with? (optional) | কী বিষয়ে সাহায্য চান? (ঐচ্ছিক) | |
+| 765 |  | Share my latest skin result and routine with the doctor | আমার সর্বশেষ ত্বকের ফলাফল আর রুটিন ডাক্তারের সাথে শেয়ার করুন | |
+| 766 |  | Photos of the area (optional, up to 3) | জায়গাটির ছবি (ঐচ্ছিক, সর্বোচ্চ ৩টি) | |
+| 767 |  | I agree that this doctor can see what I share here (my note, and my skin result and photos if I add them), and that it is kept with my account until I delete it. | আমি রাজি যে এখানে যা শেয়ার করছি (আমার লেখা, আর যোগ করলে আমার ত্বকের ফলাফল ও ছবি) এই ডাক্তার দেখতে পারবেন, এবং আমি মুছে না ফেলা পর্যন্ত এগুলো আমার অ্যাকাউন্টে থাকবে। | |
+| 768 |  | New time | নতুন সময় | |
+| 769 |  | Please agree to share these details with the doctor. | এই তথ্য ডাক্তারের সাথে শেয়ার করতে সম্মতি দিন। | |
+| 770 |  | Sorry, that time was just booked. Please choose another. | দুঃখিত, এই সময়টি এইমাত্র বুক হয়ে গেছে। অন্য একটি সময় বেছে নিন। | |
+| 771 |  | That time starts too soon to book. Please choose a later time. | এই সময়টি বুক করার জন্য খুব কাছে। পরের কোনো সময় বেছে নিন। | |
+| 772 |  | You already have %(n)s open bookings. Finish or cancel one first. | আপনার ইতিমধ্যে %(n)sটি চালু বুকিং আছে। আগে একটি শেষ বা বাতিল করুন। | |
+| 773 |  | Photos must be JPEG, PNG or WebP images. | ছবি অবশ্যই JPEG, PNG বা WebP হতে হবে। | |
+| 774 |  | Each photo must be under %(mb)s MB. | প্রতিটি ছবি %(mb)s MB-এর কম হতে হবে। | |
+| 775 |  | You can attach at most %(n)s photos. | সর্বোচ্চ %(n)sটি ছবি যোগ করতে পারবেন। | |
+| 776 |  | This booking can't be changed now. | এই বুকিং এখন বদলানো যাবে না। | |
+| 777 |  | Please keep the note under %(n)s characters. | লেখাটি %(n)s অক্ষরের মধ্যে রাখুন। | |
+| 778 |  | Waiting for payment | পেমেন্টের অপেক্ষায় | |
+| 779 |  | Payment sent, waiting for confirmation | পেমেন্ট পাঠানো হয়েছে, নিশ্চিতকরণের অপেক্ষায় | |
+| 780 |  | Confirmed | নিশ্চিত | |
+| 781 |  | Completed | সম্পন্ন | |
+| 782 |  | Cancelled | বাতিল | |
+| 783 |  | Booked. Next: pay the fee so we can confirm it. | বুক হয়েছে। এবার ফি পরিশোধ করুন, যেন আমরা নিশ্চিত করতে পারি। | |
+| 784 |  | Your booking is cancelled. | আপনার বুকিং বাতিল হয়েছে। | |
+| 785 |  | Your booking is moved. | আপনার বুকিংয়ের সময় বদলানো হয়েছে। | |
+| 786 |  | The booking is cancelled and the patient has been told. | বুকিং বাতিল হয়েছে এবং রোগীকে জানানো হয়েছে। | |
+| 787 |  | Book a consultation | পরামর্শ বুক করুন | |
+| 788 |  | ✦ Book a consultation | ✦ পরামর্শ বুক করুন | |
+| 789 |  | fee ৳%(fee)s | ফি ৳%(fee)s | |
+| 790 |  | You have no saved skin result to share. You can <a href="%(skin_url)s">analyse your skin</a> first, or book without it. | শেয়ার করার মতো কোনো সেভ করা ত্বকের ফলাফল নেই। আগে <a href="%(skin_url)s">ত্বক বিশ্লেষণ</a> করতে পারেন, অথবা এটি ছাড়াই বুক করুন। | |
+| 791 |  | Photos are only seen by you and this doctor. We remove hidden photo data such as location. | ছবিগুলো শুধু আপনি আর এই ডাক্তার দেখতে পাবেন। লোকেশনের মতো লুকানো তথ্য আমরা মুছে ফেলি। | |
+| 792 |  | This is a video consultation, not emergency care. If your skin is getting worse very quickly, is very painful, or you have a fever, see a doctor in person today. | এটি ভিডিও পরামর্শ, জরুরি চিকিৎসা নয়। যদি ত্বক খুব দ্রুত খারাপ হয়, খুব ব্যথা করে, বা জ্বর থাকে, আজই সরাসরি একজন ডাক্তার দেখান। | |
+| 793 |  | Book this time | এই সময়টি বুক করুন | |
+| 794 |  | Your consultation | আপনার পরামর্শ | |
+| 795 |  | ✦ Your consultation | ✦ আপনার পরামর্শ | |
+| 796 |  | Status | অবস্থা | |
+| 797 |  | What you shared | আপনি যা শেয়ার করেছেন | |
+| 798 |  | Your skin result and routine are shared with the doctor. | আপনার ত্বকের ফলাফল আর রুটিন ডাক্তারের সাথে শেয়ার করা হয়েছে। | |
+| 799 |  | Your skin result is not shared. | আপনার ত্বকের ফলাফল শেয়ার করা হয়নি। | |
+| 800 |  | Photo %(n)s | ছবি %(n)s | |
+| 801 |  | Change time | সময় বদলান | |
+| 802 |  | Cancel booking | বুকিং বাতিল করুন | |
+| 803 |  | All my consultations | আমার সব পরামর্শ | |
+| 804 |  | Refunds for cancelled paid bookings are handled by our team by hand. Reply to your booking email if you need one. | পরিশোধিত বুকিং বাতিল হলে টাকা ফেরত আমাদের টিম হাতে দেখে। দরকার হলে বুকিংয়ের ইমেইলের উত্তর দিন। | |
+| 805 |  | Bookings | বুকিং | |
+| 806 |  | No bookings yet. | এখনো কোনো বুকিং নেই। | |
+| 807 |  | For a Jitsi call, join first and sign in (Jitsi asks the first person in a room to sign in); the patient then joins as a guest. | Jitsi কলে আগে ঢুকে সাইন ইন করুন (রুমে প্রথম যিনি ঢোকেন, Jitsi তাঁকে সাইন ইন করতে বলে); তারপর রোগী অতিথি হিসেবে যোগ দেবেন। | |
+| 808 |  | Book | বুক করুন | |
+| 809 |  | Consultation | পরামর্শ | |
+| 810 |  | Consultation with %(name)s | %(name)s-এর সাথে পরামর্শ | |
+| 811 |  | You will see the patient's note, skin result and photos once the booking is confirmed. | বুকিং নিশ্চিত হলে রোগীর লেখা, ত্বকের ফলাফল আর ছবি দেখতে পাবেন। | |
+| 812 |  | What the patient shared | রোগী যা শেয়ার করেছেন | |
+| 813 |  | No note. | কোনো লেখা নেই। | |
+| 814 |  | Skin result at booking time | বুকিংয়ের সময়ের ত্বকের ফলাফল | |
+| 815 |  | Skin type: %(t)s · concerns: %(c)s | ত্বকের ধরন: %(t)s · সমস্যা: %(c)s | |
+| 816 |  | Red flag in the patient's answers | রোগীর উত্তরে সতর্কসংকেত আছে | |
+| 817 |  | Pregnant or may be pregnant | গর্ভবতী বা গর্ভবতী হতে পারেন | |
+| 818 |  | The patient did not share a skin result. | রোগী ত্বকের ফলাফল শেয়ার করেননি। | |
+| 819 |  | Cancel this booking | এই বুকিং বাতিল করুন | |
+| 820 |  | Back to dashboard | ড্যাশবোর্ডে ফিরে যান | |
+| 821 |  | We have your booking with %(doctor_name)s on %(when)s (Bangladesh time, %(minutes)s minutes). The fee is ৳%(fee)s. | %(when)s-এ (বাংলাদেশ সময়, %(minutes)s মিনিট) %(doctor_name)s-এর সাথে আপনার বুকিং আমরা পেয়েছি। ফি ৳%(fee)s। | |
+| 822 |  | Next: pay the fee and send us the transaction ID from your booking page. We confirm the booking once we have checked the payment. | এবার ফি পরিশোধ করে বুকিং পেজ থেকে ট্রানজ্যাকশন আইডি পাঠান। পেমেন্ট যাচাই করার পর আমরা বুকিং নিশ্চিত করব। | |
+| 823 |  | Booking received: %(doctor_name)s | বুকিং পাওয়া গেছে: %(doctor_name)s | |
+| 824 |  | The consultation with %(doctor_name)s on %(when)s (Bangladesh time) is cancelled. | %(when)s-এ (বাংলাদেশ সময়) %(doctor_name)s-এর সাথে পরামর্শটি বাতিল হয়েছে। | |
+| 825 |  | If you already paid, reply to this email and our team will arrange the refund. | যদি ইতিমধ্যে টাকা দিয়ে থাকেন, এই ইমেইলের উত্তর দিন; আমাদের টিম টাকা ফেরতের ব্যবস্থা করবে। | |
+| 826 |  | Booking cancelled: %(doctor_name)s | বুকিং বাতিল: %(doctor_name)s | |
+| 827 |  | This is a reminder of the video consultation with %(doctor_name)s on %(when)s (Bangladesh time, %(minutes)s minutes). | মনে করিয়ে দিচ্ছি: %(when)s-এ (বাংলাদেশ সময়, %(minutes)s মিনিট) %(doctor_name)s-এর সাথে ভিডিও পরামর্শ আছে। | |
+| 828 |  | The call link is on the booking page. | কলের লিংক বুকিং পেজে আছে। | |
+| 829 |  | Reminder: consultation on %(when)s | মনে করিয়ে দেওয়া: %(when)s-এ পরামর্শ | |
+| 830 |  | The consultation with %(doctor_name)s is now on %(when)s (Bangladesh time, %(minutes)s minutes). | %(doctor_name)s-এর সাথে পরামর্শটি এখন %(when)s-এ (বাংলাদেশ সময়, %(minutes)s মিনিট)। | |
+| 831 |  | New time for your consultation: %(doctor_name)s | আপনার পরামর্শের নতুন সময়: %(doctor_name)s | |
+| 832 |  | My consultations | আমার পরামর্শ | |
+| 833 |  | You have no consultations yet. | এখনো কোনো পরামর্শ নেই। | |
+| 834 |  | Find a dermatologist | চর্মরোগ বিশেষজ্ঞ খুঁজুন | |
+| 835 |  | ✦ Change time | ✦ সময় বদলান | |
+| 836 |  | Now: %(when)s | এখন: %(when)s | |
+| 837 |  | Move my booking | আমার বুকিং সরান | |
+| 838 |  | This doctor has no other open times right now. | এই ডাক্তারের এখন আর কোনো খালি সময় নেই। | |
+| 839 |  | Photo uploads are not available yet. Please book without photos. | ছবি আপলোড এখনো চালু হয়নি। ছবি ছাড়া বুক করুন। | |
+| 840 |  | bKash transaction ID (TrxID) | বিকাশ ট্রানজ্যাকশন আইডি (TrxID) | |
+| 841 |  | Enter the 10-character transaction ID (TrxID) from your bKash message. | বিকাশের মেসেজে থাকা ১০ অক্ষরের ট্রানজ্যাকশন আইডি (TrxID) লিখুন। | |
+| 842 |  | That transaction ID is already used for another booking. Please check it. | এই ট্রানজ্যাকশন আইডি আরেকটি বুকিংয়ে ব্যবহার হয়েছে। দয়া করে মিলিয়ে দেখুন। | |
+| 843 |  | Thank you. We will check the payment and confirm your booking. | ধন্যবাদ। আমরা পেমেন্ট যাচাই করে আপনার বুকিং নিশ্চিত করব। | |
+| 844 |  | Open bKash and use <strong>Send Money</strong> to send <strong>৳%(fee)s</strong> to <strong>%(number)s</strong>. | বিকাশ খুলে <strong>সেন্ড মানি</strong> দিয়ে <strong>%(number)s</strong> নম্বরে <strong>৳%(fee)s</strong> পাঠান। | |
+| 845 |  | Copy the transaction ID (TrxID) from the bKash message. | বিকাশের মেসেজ থেকে ট্রানজ্যাকশন আইডি (TrxID) কপি করুন। | |
+| 846 |  | Enter it below by %(by)s. Unpaid bookings are released after that. | %(by)s-এর মধ্যে নিচে লিখুন। এরপর অপরিশোধিত বুকিং ছেড়ে দেওয়া হয়। | |
+| 847 |  | Payment details will be sent to you by email shortly. | পেমেন্টের বিস্তারিত শিগগিরই ইমেইলে পাঠানো হবে। | |
+| 848 |  | We are checking your payment (TrxID %(txid)s). You will get an email when the booking is confirmed. | আমরা আপনার পেমেন্ট যাচাই করছি (TrxID %(txid)s)। বুকিং নিশ্চিত হলে ইমেইল পাবেন। | |
+| 849 |  | Paid by bKash (TrxID %(txid)s). | বিকাশে পরিশোধিত (TrxID %(txid)s)। | |
+| 850 |  | Correct the transaction ID | ট্রানজ্যাকশন আইডি সংশোধন করুন | |
+| 851 |  | Send transaction ID | ট্রানজ্যাকশন আইডি পাঠান | |
+| 852 |  | Next: send ৳%(fee)s by bKash "Send Money" to %(bkash_number)s, then enter the transaction ID (TrxID) on your booking page within 24 hours. We confirm the booking once we have checked the payment. | এবার বিকাশের "সেন্ড মানি" দিয়ে %(bkash_number)s নম্বরে ৳%(fee)s পাঠান, তারপর ২৪ ঘণ্টার মধ্যে বুকিং পেজে ট্রানজ্যাকশন আইডি (TrxID) লিখুন। পেমেন্ট যাচাই করার পর আমরা বুকিং নিশ্চিত করব। | |
+| 853 |  | The payment is checked and the video consultation with %(doctor_name)s on %(when)s (Bangladesh time, %(minutes)s minutes) is confirmed. | পেমেন্ট যাচাই হয়েছে এবং %(when)s-এ (বাংলাদেশ সময়, %(minutes)s মিনিট) %(doctor_name)s-এর সাথে ভিডিও পরামর্শ নিশ্চিত হয়েছে। | |
+| 854 |  | Confirmed: consultation on %(when)s | নিশ্চিত: %(when)s-এ পরামর্শ | |
+| 855 |  | We didn't receive the payment for the consultation with %(doctor_name)s on %(when)s, so the time has been released for other patients. You can book again at any time. | %(when)s-এ %(doctor_name)s-এর সাথে পরামর্শের পেমেন্ট আমরা পাইনি, তাই সময়টি অন্য রোগীদের জন্য ছেড়ে দেওয়া হয়েছে। যেকোনো সময় আবার বুক করতে পারেন। | |
+| 856 |  | Booking released: %(doctor_name)s | বুকিং ছেড়ে দেওয়া হয়েছে: %(doctor_name)s | |
+| 857 |  | We couldn't find a bKash payment with the transaction ID you entered for the consultation with %(doctor_name)s on %(when)s. Please check the ID in your bKash message and enter it again on your booking page. | %(when)s-এ %(doctor_name)s-এর সাথে পরামর্শের জন্য আপনার দেওয়া ট্রানজ্যাকশন আইডিতে কোনো বিকাশ পেমেন্ট আমরা পাইনি। বিকাশের মেসেজে আইডিটি মিলিয়ে বুকিং পেজে আবার লিখুন। | |
+| 858 |  | We couldn't find your payment: %(doctor_name)s | আপনার পেমেন্ট পাওয়া যায়নি: %(doctor_name)s | |
+| 859 |  | You can't book your own time. | নিজের সময় নিজে বুক করা যায় না। | |
+| 860 |  | Too many tries. Please reply to your booking email and our team will help. | অনেকবার চেষ্টা করা হয়েছে। বুকিংয়ের ইমেইলের উত্তর দিন, আমাদের টিম সাহায্য করবে। | |
+| 861 |  | The call link will be on the booking page before the consultation. | পরামর্শের আগে কলের লিংক বুকিং পেজে থাকবে। | |
+| 862 |  | Video call link (https) | ভিডিও কলের লিংক (https) | |
+| 863 |  | Notes | নোট | |
+| 864 |  | Recommendations for the patient | রোগীর জন্য পরামর্শ | |
+| 865 |  | Follow-up date (optional) | ফলো-আপের তারিখ (ঐচ্ছিক) | |
+| 866 |  | Enter an https link to the video call (for example Google Meet). | ভিডিও কলের একটি https লিংক দিন (যেমন Google Meet)। | |
+| 867 |  | Write at most 5000 characters in each box. | প্রতিটি ঘরে সর্বোচ্চ ৫০০০ অক্ষর লিখুন। | |
+| 868 |  | Write the notes or the recommendations. | নোট বা পরামর্শ লিখুন। | |
+| 869 |  | Choose a follow-up date in the next 6 months. | আগামী ৬ মাসের মধ্যে একটি ফলো-আপের তারিখ বেছে নিন। | |
+| 870 |  | This can't be done for this booking now. | এই বুকিংয়ের জন্য এখন এটি করা যাবে না। | |
+| 871 |  | The call link is saved. | কলের লিংক সেভ হয়েছে। | |
+| 872 |  | Your notes are saved and the patient can read them. | আপনার নোট সেভ হয়েছে, রোগী এখন পড়তে পারবেন। | |
+| 873 |  | Recommendations | পরামর্শ | |
+| 874 |  | Follow-up suggested on %(d)s. We will email you a reminder. | %(d)s-এ ফলো-আপের পরামর্শ দেওয়া হয়েছে। আমরা আপনাকে ইমেইলে মনে করিয়ে দেব। | |
+| 875 |  | Video call | ভিডিও কল | |
+| 876 |  | Start the call | কল শুরু করুন | |
+| 877 |  | Jitsi Meet asks the first person in the room to sign in (Google, GitHub or Facebook) to start it. Join a few minutes early, then let the patient in. | Jitsi Meet রুমে প্রথম যিনি ঢোকেন তাঁকে সাইন ইন করতে বলে (Google, GitHub বা Facebook)। কয়েক মিনিট আগে ঢুকুন, তারপর রোগীকে ঢুকতে দিন। | |
+| 878 |  | Paste your own link (for example Google Meet) or leave it empty for a new Jitsi Meet room. The patient is emailed the link. | নিজের লিংক দিন (যেমন Google Meet), অথবা নতুন Jitsi Meet রুমের জন্য খালি রাখুন। রোগীকে লিংকটি ইমেইলে পাঠানো হবে। | |
+| 879 |  | Save the call link | কলের লিংক সেভ করুন | |
+| 880 |  | Notes and recommendations | নোট ও পরামর্শ | |
+| 881 |  | The patient can read these on their profile. Do not write prescriptions here. | রোগী এগুলো তাঁর প্রোফাইলে পড়তে পারবেন। এখানে প্রেসক্রিপশন লিখবেন না। | |
+| 882 |  | Save notes | নোট সেভ করুন | |
+| 883 |  | You can write notes from 15 minutes before the consultation. | পরামর্শের ১৫ মিনিট আগে থেকে নোট লিখতে পারবেন। | |
+| 884 |  | Open the link at the booked time. The doctor joins first and lets you in. | বুক করা সময়ে লিংকটি খুলুন। ডাক্তার আগে ঢুকে আপনাকে ঢুকতে দেবেন। | |
+| 885 |  | Join the video call | ভিডিও কলে যোগ দিন | |
+| 886 |  | Your doctor's notes | আপনার ডাক্তারের নোট | |
+| 887 |  | Your doctors' notes | আপনার ডাক্তারদের নোট | |
+| 888 |  | Video call link (open it at the booked time): | ভিডিও কলের লিংক (বুক করা সময়ে খুলুন): | |
+| 889 |  | %(doctor_name)s suggested a follow-up around now, after your consultation on %(when)s. You can read the notes again and book a follow-up from your booking page. | %(when)s-এর পরামর্শের পর %(doctor_name)s এই সময়ে ফলো-আপের পরামর্শ দিয়েছিলেন। বুকিং পেজ থেকে নোট আবার পড়তে এবং ফলো-আপ বুক করতে পারবেন। | |
+| 890 |  | Time for your follow-up with %(doctor_name)s | %(doctor_name)s-এর সাথে ফলো-আপের সময় হয়েছে | |
+| 891 |  | %(doctor_name)s has written notes and recommendations after your consultation on %(when)s. You can read them on your booking page. | %(when)s-এর পরামর্শের পর %(doctor_name)s নোট ও পরামর্শ লিখেছেন। বুকিং পেজে পড়তে পারবেন। | |
+| 892 |  | A follow-up is suggested on %(follow_up_on)s. We will email you a reminder. | %(follow_up_on)s-এ ফলো-আপের পরামর্শ দেওয়া হয়েছে। আমরা ইমেইলে মনে করিয়ে দেব। | |
+| 893 |  | Your notes from %(doctor_name)s | %(doctor_name)s-এর নোট | |
+| 894 |  | The video call link for your consultation with %(doctor_name)s on %(when)s (Bangladesh time) is: | %(when)s-এ (বাংলাদেশ সময়) %(doctor_name)s-এর সাথে আপনার পরামর্শের ভিডিও কলের লিংক: | |
+| 895 |  | It is also on your booking page. | এটি আপনার বুকিং পেজেও আছে। | |
+| 896 |  | Video call link: %(doctor_name)s, %(when)s | ভিডিও কলের লিংক: %(doctor_name)s, %(when)s | |
+| 897 |  | %(doctor_name)s has updated the notes and recommendations from your consultation on %(when)s. You can read them on your booking page. | %(when)s-এর পরামর্শের নোট ও পরামর্শ %(doctor_name)s হালনাগাদ করেছেন। বুকিং পেজে পড়তে পারবেন। | |
+| 898 |  | Updated notes from %(doctor_name)s | %(doctor_name)s-এর হালনাগাদ নোট | |
+| 899 |  | Something in your skin answers needs a doctor's eye. Your routine is kept to the gentle basics until then. | আপনার ত্বকের উত্তরে এমন কিছু আছে যা একজন ডাক্তারের দেখা দরকার। ততদিন আপনার রুটিন শুধু মৃদু বেসিক ধাপে রাখা হয়েছে। | |
+| 900 |  | Not sure this fits your skin? | নিশ্চিত নন এটি আপনার ত্বকের সাথে মিলছে কিনা? | |
+| 901 |  | Want a doctor to look at your skin and this routine? Book a video consultation with a verified dermatologist. | চান একজন ডাক্তার আপনার ত্বক আর এই রুটিন দেখুন? একজন যাচাই করা চর্মরোগ বিশেষজ্ঞের সাথে ভিডিও পরামর্শ বুক করুন। | |
+| 902 |  | Morning | সকাল | |
+| 903 |  | Night | রাত | |
+| 904 |  | What to do | কী করবেন | |
+| 905 |  | Change a step | একটি ধাপ বদলান | |
+| 906 |  | Add a step | একটি ধাপ যোগ করুন | |
+| 907 |  | Remove a step | একটি ধাপ বাদ দিন | |
+| 908 |  | Back to the app's step | অ্যাপের ধাপে ফিরিয়ে দিন | |
+| 909 |  | Step (for example Cleanser, Serum, Moisturizer, SPF) | ধাপ (যেমন ক্লিনজার, সিরাম, ময়েশ্চারাইজার, SPF) | |
+| 910 |  | Product or instruction | পণ্য বা নির্দেশনা | |
+| 911 |  | Note for the patient (optional) | রোগীর জন্য নোট (ঐচ্ছিক) | |
+| 912 |  | I confirm this is safe in pregnancy | আমি নিশ্চিত করছি এটি গর্ভাবস্থায় নিরাপদ | |
+| 913 |  | Choose morning or night. | সকাল বা রাত বেছে নিন। | |
+| 914 |  | Choose what to do with the step. | ধাপটি নিয়ে কী করবেন বেছে নিন। | |
+| 915 |  | Name the step (for example Cleanser or Serum), at most 40 characters. | ধাপের নাম লিখুন (যেমন ক্লিনজার বা সিরাম), সর্বোচ্চ ৪০ অক্ষর। | |
+| 916 |  | Write the product or step, at most 300 characters. | পণ্য বা ধাপ লিখুন, সর্বোচ্চ ৩০০ অক্ষর। | |
+| 917 |  | Keep the note to at most 300 characters. | নোট সর্বোচ্চ ৩০০ অক্ষরের মধ্যে রাখুন। | |
+| 918 |  | The routine has no step of that type to change or remove. Use 'Add' instead. | রুটিনে এই ধরনের কোনো ধাপ নেই যা বদলানো বা বাদ দেওয়া যায়। বরং 'যোগ করুন' ব্যবহার করুন। | |
+| 919 |  | You haven't changed that step. | আপনি এই ধাপটি বদলাননি। | |
+| 920 |  | This patient is or may be pregnant: confirm that the product is safe in pregnancy. | এই রোগী গর্ভবতী বা হতে পারেন: পণ্যটি গর্ভাবস্থায় নিরাপদ কিনা নিশ্চিত করুন। | |
+| 921 |  | The patient has no saved routine to change. | রোগীর বদলানোর মতো কোনো সেভ করা রুটিন নেই। | |
+| 922 |  | You can change the routine only for a confirmed consultation where the patient shared their skin result, until 30 days after it. | শুধু নিশ্চিত হওয়া পরামর্শে, যেখানে রোগী ত্বকের ফলাফল শেয়ার করেছেন, পরামর্শের ৩০ দিন পর পর্যন্ত রুটিন বদলাতে পারবেন। | |
+| 923 |  | The routine is changed and the patient has been told. | রুটিন বদলানো হয়েছে এবং রোগীকে জানানো হয়েছে। | |
+| 924 |  | added | যোগ করা হয়েছে | |
+| 925 |  | changed | বদলানো হয়েছে | |
+| 926 |  | removed | বাদ দেওয়া হয়েছে | |
+| 927 |  | back to the app's step | অ্যাপের ধাপে ফেরানো হয়েছে | |
+| 928 |  | The patient's routine | রোগীর রুটিন | |
+| 929 |  | Pregnant or may be pregnant: confirm each ingredient is safe in pregnancy. | গর্ভবতী বা হতে পারেন: প্রতিটি উপাদান গর্ভাবস্থায় নিরাপদ কিনা নিশ্চিত করুন। | |
+| 930 |  | doctor's step: check | ডাক্তারের ধাপ: যাচাই করুন | |
+| 931 |  | listed as pregnancy-safe | গর্ভাবস্থায় নিরাপদ হিসেবে তালিকাভুক্ত | |
+| 932 |  | NOT listed as pregnancy-safe | গর্ভাবস্থায় নিরাপদ হিসেবে তালিকাভুক্ত নয় | |
+| 933 |  | Phased plan: a change applies to every phase. | ধাপে ধাপে পরিকল্পনা: পরিবর্তনটি প্রতিটি পর্যায়ে প্রযোজ্য। | |
+| 934 |  | Removed: | বাদ দেওয়া: | |
+| 935 |  | Your change stays when the app regenerates the routine, and the patient sees that you made it. | অ্যাপ রুটিন নতুন করে তৈরি করলেও আপনার পরিবর্তন থাকবে, আর রোগী দেখবেন যে আপনি এটি করেছেন। | |
+| 936 |  | Save the change | পরিবর্তন সেভ করুন | |
+| 937 |  | Change log | পরিবর্তনের তালিকা | |
+| 938 |  | %(doctor_name)s has changed your skincare routine. Open "My routine" on your dashboard to see it; the steps your doctor changed are marked. | %(doctor_name)s আপনার স্কিনকেয়ার রুটিন বদলেছেন। দেখতে ড্যাশবোর্ডে "আমার রুটিন" খুলুন; ডাক্তারের বদলানো ধাপগুলো চিহ্নিত আছে। | |
+| 939 |  | %(doctor_name)s changed your routine | %(doctor_name)s আপনার রুটিন বদলেছেন | |
+| 940 |  | Changes your doctors made to your routine | আপনার রুটিনে ডাক্তারদের করা পরিবর্তন | |
+| 941 |  | See my routine | আমার রুটিন দেখুন | |
+| 942 |  | Added by %(name)s | %(name)s যোগ করেছেন | |
+| 943 |  | Changed by %(name)s | %(name)s বদলেছেন | |
+| 944 |  | Removed by your doctor | আপনার ডাক্তার বাদ দিয়েছেন | |
+| 945 |  | %(part)s: %(type)s (removed by %(name)s) | %(part)s: %(type)s (%(name)s বাদ দিয়েছেন) | |
+| 946 |  | We can't accept that transaction ID. Please check it in your bKash message. | এই ট্রানজেকশন আইডি গ্রহণ করা যাচ্ছে না। আপনার বিকাশ মেসেজে আইডিটি মিলিয়ে দেখুন। | |
+| 947 |  | The link opens %(host)s. | লিংকটি %(host)s খুলবে। | |
+| 948 |  | Why (shown to the patient; needed to change or remove a step) | কারণ (রোগী দেখবেন; ধাপ বদলাতে বা বাদ দিতে লাগবে) | |
+| 949 |  | The routine already has a step of that type. Use 'Change' instead. | রুটিনে এই ধরনের ধাপ আগে থেকেই আছে। বরং 'বদলান' ব্যবহার করুন। | |
+| 950 |  | Tell the patient why you are changing or removing this step. | এই ধাপটি কেন বদলাচ্ছেন বা বাদ দিচ্ছেন, রোগীকে জানান। | |
+| 951 |  | Delete your skin data, consultations, doctor notes and doctor changes to your routine? Active bookings are cancelled. This cannot be undone. | আপনার ত্বকের তথ্য, পরামর্শ, ডাক্তারের নোট ও রুটিনে ডাক্তারের পরিবর্তন মুছে ফেলবেন? চলমান বুকিং বাতিল হবে। এটি আর ফেরানো যাবে না। | |
+| 952 |  | Phased plan: a change touches only the phases that have that step; a new step goes into the last phase, never the early repair phases. | ধাপে ধাপে পরিকল্পনা: পরিবর্তন শুধু সেই পর্যায়গুলোতে হয় যেখানে ধাপটি আছে; নতুন ধাপ যায় শেষ পর্যায়ে, শুরুর মেরামত পর্যায়ে কখনো নয়। | |
+| 953 |  | Phase %(n)s | পর্যায় %(n)s | |
+| 954 |  | Paused (the patient sees the app's step): | স্থগিত (রোগী অ্যাপের ধাপ দেখছেন): | |
+| 955 |  | Your change stays when the app regenerates the routine, and the patient sees that you made it. It pauses if the patient later reports pregnancy, a warning sign or reactive skin, and after 6 months. | অ্যাপ রুটিন নতুন করে তৈরি করলেও আপনার পরিবর্তন থাকবে, আর রোগী দেখবেন যে আপনি এটি করেছেন। রোগী পরে গর্ভাবস্থা, সতর্কসংকেত বা সংবেদনশীল ত্বকের কথা জানালে, এবং ৬ মাস পরে, এটি স্থগিত হবে। | |
+| 956 |  | Do not write prescriptions here: no prescription-only medicines. Use the consultation notes for advice. | এখানে প্রেসক্রিপশন লিখবেন না: প্রেসক্রিপশন-ছাড়া-অবিক্রয়যোগ্য ওষুধ নয়। পরামর্শের জন্য কনসালটেশন নোট ব্যবহার করুন। | |
+| 957 |  | A booked call can take a day or more to confirm. If your skin is getting worse very quickly, is very painful, or you have a fever, see a doctor in person today. | বুক করা কল নিশ্চিত হতে এক দিন বা তার বেশি লাগতে পারে। ত্বক খুব দ্রুত খারাপ হলে, খুব ব্যথা হলে বা জ্বর থাকলে আজই সরাসরি ডাক্তার দেখান। | |
+| 958 |  | Paused: check with your doctor | স্থগিত: আপনার ডাক্তারের সাথে কথা বলুন | |
+| 959 |  | Your answers have changed since your doctor changed your routine (or the change is more than 6 months old), so we show the app's step for now. Please check with your doctor before going back to their advice. | ডাক্তার রুটিন বদলানোর পর আপনার উত্তর বদলেছে (অথবা পরিবর্তনটি ৬ মাসের বেশি পুরোনো), তাই আপাতত অ্যাপের ধাপ দেখানো হচ্ছে। ডাক্তারের পরামর্শে ফেরার আগে তাঁর সাথে কথা বলুন। | |
+| 960 |  | Your doctor changed this routine. Some of the general advice on this page may not apply; follow your doctor's steps. | আপনার ডাক্তার এই রুটিন বদলেছেন। এই পাতার কিছু সাধারণ পরামর্শ প্রযোজ্য না-ও হতে পারে; ডাক্তারের ধাপগুলো মেনে চলুন। | |
 
 ## Skin result text: engine sentences and database content (I18N-2)
 

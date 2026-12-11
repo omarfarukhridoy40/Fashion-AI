@@ -1,0 +1,27 @@
+{% load i18n %}{# DR-4: the doctor's call link and notes for one confirmed booking. #}
+<div class="dash-card dash-card--active" data-testid="doctor-video">
+  <div class="card-title">{% translate "Video call" %}</div>
+  {% if booking.video_link %}<p class="card-desc"><a class="btn btn-primary" href="{{ booking.video_link }}" target="_blank" rel="noopener noreferrer">{% translate "Start the call" %}</a></p>{% endif %}
+  <p class="card-desc">{% translate "Jitsi Meet asks the first person in the room to sign in (Google, GitHub or Facebook) to start it. Join a few minutes early, then let the patient in." %}</p>
+  {% if booking.status == "confirmed" %}
+  <form method="post" action="{% url 'doctor_booking_video' booking.id %}" class="doctor-form">{% csrf_token %}
+    {{ video_form.as_p }}
+    <p class="card-desc">{% translate "Paste your own link (for example Google Meet) or leave it empty for a new Jitsi Meet room. The patient is emailed the link." %}</p>
+    <button type="submit" class="btn btn-secondary">{% translate "Save the call link" %}</button>
+  </form>
+  {% endif %}
+</div>
+<div class="dash-card dash-card--active" data-testid="doctor-notes">
+  <div class="card-title">{% translate "Notes and recommendations" %}</div>
+  {% if booking.can_write_notes %}
+  <form method="post" action="{% url 'doctor_booking_notes' booking.id %}" class="doctor-form">{% csrf_token %}
+    {{ notes_form.as_p }}
+    <p class="card-desc">{% translate "The patient can read these on their profile. Do not write prescriptions here." %}</p>
+    <button type="submit" class="btn btn-primary">{% translate "Save notes" %}</button>
+  </form>
+  {% elif booking.consultation %}
+  {% include "doctor/_consultation.html" with note=booking.consultation %}
+  {% else %}
+  <p class="card-desc">{% translate "You can write notes from 15 minutes before the consultation." %}</p>
+  {% endif %}
+</div>
