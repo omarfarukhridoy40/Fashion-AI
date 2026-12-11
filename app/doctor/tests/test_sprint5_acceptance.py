@@ -58,13 +58,16 @@ class Sprint5AcceptanceTest(SeededTestCase):
         self.assertEqual(booking.status, rules.PAID)
 
         # The owner confirms in the admin; the call link appears for both.
+        # S8-5 (owner decision 5): Google Meet only; no generated Jitsi room. The doctor's default Meet link is used.
+        booking.doctor.default_video_link = "https://meet.google.com/abc-defg-hij"
+        booking.doctor.save()
         self.client.force_login(owner)
         with self.captureOnCommitCallbacks(execute=True):
             self.client.post(reverse("admin:doctor_booking_changelist"), {"action": "confirm_payments", "_selected_action": [booking.pk],
                                                                           "post": "yes", f"txid_{booking.pk}": TXID})
         booking.refresh_from_db()
         self.assertEqual(booking.status, rules.CONFIRMED)
-        self.assertTrue(booking.video_link.startswith("https://meet.jit.si/"))
+        self.assertEqual(booking.video_link, "https://meet.google.com/abc-defg-hij")
         self.client.force_login(patient)
         self.assertEqual(self.client.get(reverse("api_booking", args=[booking.pk])).json()["video_link"], booking.video_link)
 

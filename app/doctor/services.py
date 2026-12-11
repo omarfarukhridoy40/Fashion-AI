@@ -420,14 +420,12 @@ def confirm_payment(booking, by_user, checked_txid):
 
 
 def on_confirmed(booking):
-    """Run inside the confirmation transaction. DR-4: the call link (the doctor's own link, else a new Jitsi room)."""
-    import secrets
-
+    """Run inside the confirmation transaction. S8-5: the doctor's default Meet link, if valid; else the doctor pastes one."""
     if not booking.video_link:
         default = booking.doctor.default_video_link
-        # DR-4 review M5: the doctor's default link gets the same check as a pasted one, else a Jitsi room.
-        booking.video_link = default if rules.video_link_ok(default) else rules.jitsi_room(secrets.token_hex(16))
-        booking.save(update_fields=["video_link", "updated_at"])
+        if rules.video_link_ok(default):
+            booking.video_link = default
+            booking.save(update_fields=["video_link", "updated_at"])
 
 
 def reject_payment(booking):
@@ -482,7 +480,7 @@ def payment_card(booking):
 
 def consultation_error_text(code):
     return {
-        "video_link": _("Enter an https link to the video call (for example Google Meet)."),
+        "video_link": _("Only a Google Meet link works here. Paste the link from Google Meet, like https://meet.google.com/abc-defg-hij."),
         "notes": _("Write at most 5000 characters in each box."),
         "empty": _("Write the notes or the recommendations."),
         "follow_up": _("Choose a follow-up date in the next 6 months."),
@@ -509,9 +507,7 @@ def consultation_card(booking):
 
 
 def set_video_link(booking, url):
-    """The doctor pastes their own call link for one booking (empty: back to their default or a Jitsi room)."""
-    import secrets
-
+    """The doctor pastes their Google Meet link for one booking (empty: back to their default link, or none)."""
     from .models import Booking
 
     url = (url or "").strip()
@@ -527,7 +523,8 @@ def set_video_link(booking, url):
         if url:
             booking.video_link = url
         elif booking.status == rules.CONFIRMED:
-            booking.video_link = booking.doctor.default_video_link or rules.jitsi_room(secrets.token_hex(16))
+            default = booking.doctor.default_video_link
+            booking.video_link = default if rules.video_link_ok(default) else ""
         else:
             booking.video_link = ""
         booking.save(update_fields=["video_link", "updated_at"])

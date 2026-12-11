@@ -114,6 +114,8 @@ class FashionFlowTest(E2ETestCase):
 class DoctorFlowTest(E2ETestCase):
     def test_booking_to_routine_change(self):
         doctor = make_doctor(830, name="Dr. E2E Dermatologist")
+        doctor.default_video_link = "https://meet.google.com/abc-defg-hij"       # S8-5: Google Meet only, no generated room
+        doctor.save()
         slot = make_slot(doctor, hours=48, minutes=30)
         patient = make_user(831)
         owner = make_user(832, is_staff=True, is_superuser=True)

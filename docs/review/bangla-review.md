@@ -1176,6 +1176,12 @@ inside sentences. Missing or empty Bangla always falls back to English.
 | 1159 |  | Someone tried to create a Fashion AI account with this email address. You already have an account, so nothing was changed. If it was you, log in here: %(url)s  If it wasn't you, you can ignore this email. | কেউ এই ইমেইল ঠিকানা দিয়ে একটি Fashion AI অ্যাকাউন্ট খোলার চেষ্টা করেছেন। আপনার আগে থেকেই অ্যাকাউন্ট আছে, তাই কিছুই বদলানো হয়নি। এটি আপনি হলে এখানে লগ ইন করুন: %(url)s  এটি আপনি না হলে ইমেইলটি উপেক্ষা করতে পারেন। | |
 | 1160 |  | Your Fashion AI account | আপনার Fashion AI অ্যাকাউন্ট | |
 | 1161 |  | Your account is ready and you're signed in. The booking wasn't made yet: see below, then try again. | আপনার অ্যাকাউন্ট তৈরি হয়েছে এবং আপনি সাইন ইন করেছেন। বুকিং এখনো হয়নি: নিচে দেখুন, তারপর আবার চেষ্টা করুন। | |
+| 1162 |  | Only a Google Meet link works here. Paste the link from Google Meet, like https://meet.google.com/abc-defg-hij. | এখানে শুধু Google Meet লিংক চলবে। Google Meet থেকে লিংকটি কপি করে দিন, যেমন https://meet.google.com/abc-defg-hij। | |
+| 1163 |  | Add the Google Meet link for this booking. The patient can't join until you do. | এই বুকিংয়ের জন্য Google Meet লিংক দিন। আপনি না দেওয়া পর্যন্ত রোগী যোগ দিতে পারবেন না। | |
+| 1164 |  | Create a meeting in Google Meet, join a few minutes early, then let the patient in. | Google Meet-এ একটি মিটিং তৈরি করুন, কয়েক মিনিট আগে যোগ দিন, তারপর রোগীকে ঢুকতে দিন। | |
+| 1165 |  | Paste the Google Meet link (https://meet.google.com/...). Only Google Meet links are accepted. The patient is emailed the link. | Google Meet লিংকটি দিন (https://meet.google.com/...)। শুধু Google Meet লিংক নেওয়া হয়। রোগীকে লিংকটি ইমেইলে পাঠানো হবে। | |
+| 1166 |  | The doctor will add the Google Meet link here before the call. We'll email you when it's ready. | কলের আগে ডাক্তার এখানে Google Meet লিংক দেবেন। লিংক তৈরি হলে আমরা আপনাকে ইমেইল করব। | |
+| 1167 |  | Calls are on Google Meet. Paste each booking's Meet link on its page (or set one default link with the owner), join first, then let the patient in. | কল হয় Google Meet-এ। প্রতিটি বুকিংয়ের পাতায় তার Meet লিংক দিন (অথবা মালিকের সাথে একটি স্থায়ী লিংক ঠিক করুন), আগে যোগ দিন, তারপর রোগীকে ঢুকতে দিন। | |
 
 ## Skin result text: engine sentences and database content (I18N-2)
 

@@ -63,7 +63,7 @@ class RescheduleForm(forms.Form):
 
 
 class VideoLinkForm(forms.Form):
-    """DR-4: the doctor's own call link for one booking (empty: a Jitsi Meet room)."""
+    """DR-4 / S8-5: the doctor's Google Meet link for one booking (empty: their default link, or none yet)."""
 
     video_link = forms.CharField(label=_("Video call link (https)"), required=False, max_length=300)
 

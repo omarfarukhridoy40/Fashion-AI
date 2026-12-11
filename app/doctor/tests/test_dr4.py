@@ -19,14 +19,18 @@ TXID = "8N7A6D5C4B"
 
 class VideoRulesTest(SimpleTestCase):
     def test_links(self):
-        for good in ("https://meet.google.com/abc-defg-hij", "https://meet.jit.si/FashionAI-1234", "https://zoom.us/j/123?pwd=x"):
+        # S8-5 (owner decision 5): Google Meet only; no generated Jitsi room.
+        for good in ("https://meet.google.com/abc-defg-hij", "https://meet.google.com/abc-defg-hij?authuser=1"):
             self.assertTrue(rules.video_link_ok(good), good)
-        for bad in ("", "http://meet.google.com/x", "javascript:alert(1)", "https://user:pw@evil.test/x", "https://meet google.com",
+        for bad in ("", "http://meet.google.com/x", "javascript:alert(1)", "https://meet.jit.si/FashionAI-1234", "https://zoom.us/j/123?pwd=x",
+                    "https://meet.google.com/", "https://meet.google.com/abc-defg", "https://meet.google.com:8443/abc-defg-hij",
+                    "https://meet.google.com.evil.test/abc-defg-hij", "https://evil.test/meet.google.com/abc-defg-hij",
+                    "https://meet.google.com/abc-defg-hij#x", "https://x@meet.google.com/abc-defg-hij", "https://user:pw@evil.test/x", "https://meet google.com",
                     "https://localhost/x", "ftp://x.test", "https://" + "a" * 300 + ".test"):
             self.assertFalse(rules.video_link_ok(bad), bad)
 
-    def test_jitsi_room_and_notes_window(self):
-        self.assertTrue(rules.jitsi_room("ab12").startswith("https://meet.jit.si/"))
+    def test_notes_window(self):
+        self.assertFalse(hasattr(rules, "jitsi_room"))          # S8-5 (owner decision 5): Google Meet only; no generated Jitsi room.
         now = timezone.now()
         self.assertTrue(rules.can_write_notes(rules.CONFIRMED, now + timedelta(minutes=10), now))
         self.assertFalse(rules.can_write_notes(rules.CONFIRMED, now + timedelta(hours=1), now))
@@ -60,13 +64,25 @@ class ConsultationTest(BookingTestCase):
         booking.refresh_from_db()
         return booking
 
-    def test_confirming_creates_a_private_jitsi_room_and_emails_it(self):
+    def test_confirming_without_a_default_link_leaves_it_for_the_doctor(self):
+        # S8-5 (owner decision 5): Google Meet only; no generated Jitsi room.
         mail.outbox.clear()
         booking = self.confirm()
-        self.assertRegex(booking.video_link, r"^https://meet\.jit\.si/FashionAI-[0-9a-f]{32}$")
-        self.assertTrue(all(booking.video_link in m.body for m in mail.outbox if "confirmed" in m.subject.lower()))
-        other, _ = self.book(user=self.stranger, slot=self.slot2)
-        self.assertNotEqual(self.confirm(other).video_link, booking.video_link)
+        self.assertEqual(booking.video_link, "")
+        confirmed = [m.body for m in mail.outbox if "confirmed" in m.subject.lower()]
+        self.assertTrue(confirmed and all("The call link will be on the booking page" in body for body in confirmed))
+        self.client.force_login(self.patient)
+        self.assertContains(self.client.get(reverse("booking_detail", args=[booking.pk])), 'data-testid="video-pending"')
+        self.client.force_login(self.doctor.user)
+        self.assertContains(self.client.get(reverse("doctor_booking", args=[booking.pk])), 'data-testid="video-missing"')
+
+    def test_other_video_services_are_refused_with_a_clear_message(self):
+        self.confirm()
+        self.client.force_login(self.doctor.user)
+        response = self.client.post(reverse("doctor_booking_video", args=[self.booking.pk]), {"video_link": "https://zoom.us/j/123"}, follow=True)
+        self.assertContains(response, "Only a Google Meet link works here")
+        self.booking.refresh_from_db()
+        self.assertEqual(self.booking.video_link, "")
 
     def test_doctor_default_link_is_used(self):
         self.doctor.default_video_link = "https://meet.google.com/abc-defg-hij"
@@ -93,10 +109,12 @@ class ConsultationTest(BookingTestCase):
         bad = self.client.post(url, {"video_link": "javascript:alert(1)"}, content_type="application/json")
         self.assertEqual(bad.json()["errors"]["codes"], ["video_link"])
         ok = self.client.post(url, {"video_link": ""}, content_type="application/json")
-        self.assertTrue(ok.json()["video_link"].startswith("https://meet.jit.si/"))
+        self.assertEqual(ok.json()["video_link"], "")          # S8-5 (owner decision 5): Google Meet only; no generated Jitsi room. empty: no link until the doctor pastes one
 
     def test_full_consultation_path_web(self):
         """book → bKash TxID → owner confirms → video link → doctor notes → patient reads them → follow-up email."""
+        self.doctor.default_video_link = "https://meet.google.com/abc-defg-hij"        # S8-5 (owner decision 5): Google Meet only; no generated Jitsi room.
+        self.doctor.save()
         self.client.force_login(self.patient)
         with self.captureOnCommitCallbacks(execute=True):
             self.client.post(reverse("booking_detail", args=[self.booking.pk]), {"txid": TXID})

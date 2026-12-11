@@ -361,7 +361,7 @@ class MyConsultationsView(APIView):
 
 
 class DoctorBookingVideoView(APIView):
-    """DR-4: the doctor sets their own https call link for one booking (empty: a Jitsi Meet room)."""
+    """DR-4 / S8-5: the doctor sets the Google Meet link for one booking (empty: their default link, or none yet)."""
 
     throttle_classes = [WriteScopedThrottle]
     throttle_scope = "doctor_write"

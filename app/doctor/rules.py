@@ -144,29 +144,28 @@ def unpaid_expired(status, window_from, slot_start, now):
 
 
 # ── DR-4 consultation ─────────────────────────────────────────────────────
-JITSI_BASE = "https://meet.jit.si/"
+# S8-5 (owner decision 5): Google Meet only. The doctor pastes a Meet link; nothing else is accepted or generated.
+MEET_HOST = "meet.google.com"
+MEET_CODE = re.compile(r"/[a-z]{3}-[a-z]{4}-[a-z]{3}")      # a Meet room, e.g. /abc-defg-hij
 VIDEO_LINK_MAX = 300
 NOTES_MAX = 5000
 NOTES_FROM = timedelta(minutes=15)       # PROVISIONAL: notes can be written from 15 minutes before the start
 FOLLOW_UP_MAX_DAYS = 180
 
 
-def jitsi_room(token):
-    """A hard-to-guess public Jitsi Meet room (no account or API; the doctor joins first as moderator)."""
-    return f"{JITSI_BASE}FashionAI-{token}"
-
-
 def video_link_ok(url):
-    """An https link with a host, no credentials, no spaces (Jitsi, Google Meet, Zoom and the like)."""
+    """S8-5: only https://meet.google.com/<abc-defg-hij> (a query such as ?authuser=1 is fine; no port, credentials or fragment)."""
     from urllib.parse import urlsplit
 
     if not url or len(url) > VIDEO_LINK_MAX or any(c.isspace() for c in url):
         return False
     try:
         parts = urlsplit(url)
+        port = parts.port
     except ValueError:
         return False
-    return parts.scheme == "https" and bool(parts.hostname) and "@" not in parts.netloc and "." in parts.hostname
+    return (parts.scheme == "https" and parts.netloc == MEET_HOST and parts.hostname == MEET_HOST and port is None
+            and not parts.fragment and bool(MEET_CODE.fullmatch(parts.path)))
 
 
 NOTES_EDIT_WINDOW = timedelta(hours=72)   # PROVISIONAL (DR-4 review M2): notes can be changed up to 72 hours after the end
