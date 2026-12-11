@@ -11,11 +11,13 @@ import os
 import re
 from pathlib import Path
 
+from django.conf import settings
 from django.contrib.staticfiles.testing import StaticLiveServerTestCase
 from django.core.management import call_command
 from django.test import override_settings
 
-os.environ.setdefault("DJANGO_ALLOW_ASYNC_UNSAFE", "true")       # Playwright's sync API runs its own event loop
+# Playwright's sync API runs its own event loop. Process-wide: only the e2e run (pattern e2e_*.py) ever imports this module.
+os.environ.setdefault("DJANGO_ALLOW_ASYNC_UNSAFE", "true")
 
 from axe_playwright_python.sync_playwright import Axe  # noqa: E402
 from playwright.sync_api import expect, sync_playwright  # noqa: E402
@@ -47,21 +49,20 @@ class E2ETestCase(StaticLiveServerTestCase):
 
     @classmethod
     def setUpClass(cls):
+        backend = settings.CACHES["default"]["BACKEND"]
+        assert backend.endswith("LocMemCache"), f"e2e clears every cache between tests: run it with DJANGO_CACHE=locmem, not {backend}"
         super().setUpClass()
+        # Class cleanups run even if a later step here fails, so the live server and the browser never leak.
         cls.playwright = sync_playwright().start()
+        cls.addClassCleanup(cls.playwright.stop)
         from .synthetic_face import write
         args = ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream",
                 f"--use-file-for-fake-video-capture={write(FAKE_VIDEO)}"]
         cls.browser = cls.playwright.chromium.launch(args=args)
+        cls.addClassCleanup(cls.browser.close)
+        cls.addClassCleanup(write_axe_report)
         cls.axe = Axe()
         cls.scanned = {}
-
-    @classmethod
-    def tearDownClass(cls):
-        write_axe_report()
-        cls.browser.close()
-        cls.playwright.stop()
-        super().tearDownClass()
 
     def setUp(self):
         # The flush between live-server tests empties the content tables: load skin and fashion content again.
@@ -92,18 +93,35 @@ class E2ETestCase(StaticLiveServerTestCase):
             from django.test import Client
             client = Client()          # one session per browser context: a shared client would cycle the other user's session
             client.force_login(user)
-            context.add_cookies([{"name": "sessionid", "value": client.cookies["sessionid"].value, "url": self.base}])
+            name = settings.SESSION_COOKIE_NAME
+            context.add_cookies([{"name": name, "value": client.cookies[name].value, "url": self.base}])
         context.set_default_timeout(15000)
         self.contexts.append(context)
         page = context.new_page()
         page.on("dialog", lambda dialog: dialog.accept())      # data-confirm prompts (delete my data)
         page.errors = []
         page.on("pageerror", lambda error: page.errors.append(str(error)))
+        # HD-1 review: a 404 or 500 page would pass axe; record the document status and any failed same-site request.
+        page.status = None
+        page.failed = []
+
+        def on_response(response):
+            if not response.url.startswith(self.base):
+                return
+            if response.request.is_navigation_request() and response.frame == page.main_frame:
+                page.status = response.status
+                page.failed = []
+            elif response.status >= 400:
+                page.failed.append(f"{response.status} {response.url.replace(self.base, '')}")
+        page.on("response", on_response)
         return page
 
     def check_page(self, page, label):
         """HD-2: axe-core on the page as it is now; serious or critical violations fail. No JS errors either."""
         self.assertEqual(page.errors, [], f"{label}: JavaScript errors")
+        self.assertIsNotNone(page.status, f"{label}: no page was loaded")
+        self.assertLess(page.status, 400, f"{label}: {page.url} answered {page.status}")
+        self.assertEqual(page.failed, [], f"{label}: requests that failed")
         lang = page.evaluate("document.documentElement.lang")
         self.assertTrue(lang, f"{label}: <html> has no lang")
         key = re.sub(r"\d+", "N", page.url.split("?")[0].replace(self.base, "")) + "|" + lang

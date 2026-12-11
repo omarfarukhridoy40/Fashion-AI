@@ -90,7 +90,10 @@ jobs:
   # HD-1: end-to-end flows (Playwright + Chromium, phone and desktop, English and Bangla) with an axe-core scan (HD-2).
   e2e:
     runs-on: ubuntu-latest
-    container: mcr.microsoft.com/playwright/python:v1.65.3-noble
+    timeout-minutes: 30
+    container:
+      image: mcr.microsoft.com/playwright/python:v1.65.3-noble
+      options: --ipc=host      # Chromium crashes on Docker's default 64 MB /dev/shm
     defaults:
       run:
         working-directory: app
@@ -129,6 +132,14 @@ jobs:
 
       - name: Run end-to-end tests
         run: python manage.py test e2e --pattern "e2e_*.py" --noinput -v 2
+
+      - name: Keep the axe report and failure screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-artifacts
+          path: /tmp/e2e
+          if-no-files-found: ignore
 
   docker:
     runs-on: ubuntu-latest

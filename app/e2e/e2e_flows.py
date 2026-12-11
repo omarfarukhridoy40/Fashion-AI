@@ -77,8 +77,8 @@ class SkinFlowTest(E2ETestCase):
         answer_quiz(page, NORMAL)
         to_result(page)
         page.goto("/users/dashboard/")
-        page.locator('[data-testid="delete-my-data"] button[type="submit"]').click()
-        page.wait_for_load_state()
+        with page.expect_navigation():
+            page.locator('[data-testid="delete-my-data"] button[type="submit"]').click()
         self.assertFalse(UserSkinProfile.objects.filter(linked_user=user).exists())
         self.check_page(page, "after-delete")
 
@@ -99,6 +99,7 @@ class FashionFlowTest(E2ETestCase):
         page.locator('[data-testid="fashion-palette"]').wait_for()
         self.check_page(page, "fashion-result")
         page.goto("/fashion/planner/")
+        expect(page.locator('[data-testid="next-items"], [data-testid="nothing-to-buy"]').first).to_be_visible()
         self.check_page(page, "planner")
         page.goto("/fashion/suit/")
         for field, value in (("m_chest", "40"), ("m_height", "68"), ("m_weight", "72"), ("m_waistcoat_length", "25")):
@@ -143,10 +144,14 @@ class DoctorFlowTest(E2ETestCase):
         admin.locator(f'input[name="_selected_action"][value="{booking.pk}"]').check()
         admin.select_option('select[name="action"]', "confirm_payments")
         admin.locator('button[name="index"], input[name="index"]').first.click()
-        admin.locator('input[type="submit"][value^="Yes"]').click()
-        admin.wait_for_load_state()
+        with admin.expect_navigation():
+            admin.locator('input[type="submit"][value^="Yes"]').click()
         booking.refresh_from_db()
         self.assertEqual(booking.status, rules.CONFIRMED)
+
+        # Nobody else can open it: another patient gets a 404, not the booking.
+        stranger = self.page(PHONE, "en", make_user(833))
+        self.assertEqual(stranger.goto(f"/bookings/{booking.pk}/").status, 404)
 
         # Both sides see the call link.
         page.goto(f"/bookings/{booking.pk}/")
@@ -163,13 +168,14 @@ class DoctorFlowTest(E2ETestCase):
         form.locator('[name="action"]').select_option("add")
         form.locator('[name="step_type"]').fill("Treatment")
         form.locator('[name="instruction"]').fill("Azelaic acid 15% gel, thin layer")
-        form.locator('button[type="submit"]').click()
-        doc.wait_for_load_state()
+        with doc.expect_navigation():
+            form.locator('button[type="submit"]').click()
+        expect(doc.get_by_text("Azelaic acid 15% gel, thin layer").first).to_be_visible()
         notes = doc.locator('[data-testid="doctor-notes"] form')
         notes.locator('[name="notes"]').fill("Nodular acne on the jaw.")
         notes.locator('[name="recommendations"]').fill("Use the gel at night; see me in 4 weeks.")
-        notes.locator('button[type="submit"]').click()
-        doc.wait_for_load_state()
+        with doc.expect_navigation():
+            notes.locator('button[type="submit"]').click()
         booking.refresh_from_db()
         self.assertEqual(booking.status, rules.COMPLETED)
 
@@ -212,6 +218,6 @@ class GrowthFlowTest(E2ETestCase):
         checkin.wait_for()
         self.check_page(page, "challenge-checkin")
         choose(page, "change", "better")
-        checkin.locator('button[type="submit"]').click()
-        page.wait_for_load_state()
+        with page.expect_navigation():
+            checkin.locator('button[type="submit"]').click()
         self.assertTrue(GlowChallenge.objects.get(user=user).checkins.exists())
