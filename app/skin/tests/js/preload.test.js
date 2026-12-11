@@ -81,6 +81,38 @@ test("files download one after another, and a failure never throws", async () =>
     }));
   };
   const count = await P.warm(["a", "b", "c.wasm", "d"], fetchFn);
-  assert.equal(count, 4);
+  assert.equal(count, 2, "only a and d loaded: b was not ok, c.wasm failed");
   assert.equal(most, 1);
+});
+
+test("files the service worker already holds are not downloaded again", async () => {
+  const fetched = [];
+  const fetchFn = (url) => { fetched.push(url); return Promise.resolve({ ok: true, arrayBuffer: () => Promise.resolve(null) }); };
+  const count = await P.warm(["a", "b"], fetchFn, (url) => Promise.resolve(url === "a"));
+  assert.equal(count, 2);
+  assert.deepEqual(fetched, ["b"]);
+});
+
+test("a 2G link turns the pre-load off; 3G and 4G keep it", () => {
+  assert.equal(P.saveData({ connection: { effectiveType: "slow-2g" } }), true);
+  assert.equal(P.saveData({ connection: { effectiveType: "2g" } }), true);
+  assert.equal(P.saveData({ connection: { effectiveType: "3g" } }), false);
+  assert.equal(P.saveData({}), false);
+});
+
+test("bodies are streamed to the end, not held whole", async () => {
+  let reads = 0;
+  const chunks = [{ done: false }, { done: false }, { done: true }];
+  const response = { ok: true, body: { getReader: () => ({ read: () => Promise.resolve(chunks[reads++]) }) },
+    arrayBuffer: () => { throw new Error("not used"); } };
+  assert.equal(await P.drain(response), true);
+  assert.equal(reads, 3);
+  assert.equal(await P.drain({ ok: false }), false);
+});
+
+test("without requestIdleCallback the pre-load waits a second instead", () => {
+  const { win } = fakeWindow({ elements: { mpPreload: holder(URLS) } });
+  delete win.requestIdleCallback;
+  P.start(win);
+  assert.equal(typeof win.idle, "function");
 });

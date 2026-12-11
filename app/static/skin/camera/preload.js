@@ -24,20 +24,36 @@
     return [d.mpBundle, wasm + "/vision_wasm_internal.js", wasm + "/vision_wasm_internal.wasm", d.mpModel];
   }
 
+  // Save-Data, or a 2G link where the download would compete with the page itself (the owner: data cost is not a concern).
   function saveData(nav) {
     var c = nav && nav.connection;
-    return !!(c && c.saveData);
+    return !!(c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || "")));
+  }
+
+  // Read the body to the end so the HTTP cache keeps it, without holding several MB in memory at once.
+  function drain(response) {
+    if (!response || !response.ok) return Promise.resolve(false);
+    if (response.body && typeof response.body.getReader === "function") {
+      var reader = response.body.getReader();
+      var next = function () { return reader.read().then(function (r) { return r.done ? true : next(); }); };
+      return next();
+    }
+    return response.arrayBuffer().then(function () { return true; });
   }
 
   // Download one file after another (low priority), so the page's own requests always come first.
-  function warm(urls, fetchFn) {
+  // Files the service worker already holds are skipped. Resolves to the number of files now warm.
+  function warm(urls, fetchFn, cached) {
+    var ok = 0;
+    var have = cached || function () { return Promise.resolve(false); };
     return urls.reduce(function (chain, url) {
       return chain.then(function () {
-        return fetchFn(url, { priority: "low" })
-          .then(function (response) { return response && response.ok ? response.arrayBuffer() : null; })
-          .catch(function () { return null; });
+        return have(url).then(function (hit) {
+          if (hit) return true;
+          return fetchFn(url, { priority: "low" }).then(drain);
+        }).then(function (done) { if (done) ok += 1; }, function () { /* a later download covers it */ });
       });
-    }, Promise.resolve()).then(function () { return urls.length; });
+    }, Promise.resolve()).then(function () { return ok; });
   }
 
   function start(win) {
@@ -47,7 +63,10 @@
       // The home page has a hidden #mpPreload holder; the skin start page reuses the camera step's own URLs.
       var doc = win.document;
       var urls = urlsFrom(doc.getElementById("mpPreload") || doc.getElementById("cameraStep"));
-      if (urls.length) warm(urls, win.fetch.bind(win));
+      var cached = win.caches && typeof win.caches.match === "function"
+        ? function (url) { return win.caches.match(url).then(Boolean, function () { return false; }); }
+        : null;
+      if (urls.length) warm(urls, win.fetch.bind(win), cached);
     };
     var idle = function () {
       if (typeof win.requestIdleCallback === "function") win.requestIdleCallback(run, { timeout: 3000 });
@@ -57,5 +76,5 @@
     else win.addEventListener("load", idle, { once: true });
   }
 
-  return { urlsFrom: urlsFrom, saveData: saveData, warm: warm, start: start };
+  return { urlsFrom: urlsFrom, saveData: saveData, drain: drain, warm: warm, start: start };
 });
