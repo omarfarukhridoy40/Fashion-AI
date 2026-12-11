@@ -9,7 +9,8 @@ Last updated: Sprint 6 (10 December 2026).
 - [ ] **Domain** bought and pointed at Render, with HTTPS confirmed.
 - [ ] Set `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS` (https://…) and `SITE_URL` (https://…) to the domain.
 - [ ] Turn on HSTS in two steps: first `DJANGO_HSTS=short` for a day, then `DJANGO_HSTS=full`. Add `DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS=1` only if every subdomain is HTTPS, and `DJANGO_SECURE_HSTS_PRELOAD=1` only before submitting to hstspreload.org.
-- [ ] `DJANGO_NUM_PROXIES` equal to the real number of proxies in front of the app (1 on Render). Too low and every user shares one rate-limit bucket; too high and an attacker can forge `X-Forwarded-For` and is never throttled.
+- [ ] `DJANGO_NUM_PROXIES` equal to the real number of proxies in front of the app (1 on Render; S8-12: render.yaml sets 1 until Cloudflare, then 2 in the same deploy that adds Cloudflare).
+- [ ] `MEDIAPIPE_MODEL_SHA256` pinned (S8-12): after the first deploy, open the build log, find the line `face model sha256 <hash>` printed by `fetch_mediapipe --strict`, and paste the hash into Render → Environment. From then on a changed model file fails the build instead of reaching users. Update it only on purpose, when the MediaPipe version in `fetch_mediapipe.py` changes. Too low and every user shares one rate-limit bucket; too high and an attacker can forge `X-Forwarded-For` and is never throttled.
 - [ ] A shared cache in production: `REDIS_URL` or the database cache, never locmem with more than one worker (rate limits would be per worker).
 - [ ] A request body limit at the proxy or CDN (about 20 MB). The app also stops file uploads past 16 MB as they stream.
 - [ ] **Secret admin address (S8-3):** set `DJANGO_ADMIN_URL` in Render to a hard-to-guess path (for example `office-` plus 6 random letters and digits). Bookmark `https://<domain>/<that path>/`. `check --deploy` warns (doctor.W005) while it is still `/admin/`.

@@ -68,8 +68,13 @@ services:
       - key: DJANGO_HSTS
         value: "off"
       # Render's proxy is one hop: throttles key on the real client address.
+      # S8-12: "1" until Cloudflare (or any other proxy) is put in front; then it becomes "2" in the same deploy.
       - key: DJANGO_NUM_PROXIES
         value: "1"
+      # S8-12: the face model's sha256, set in the dashboard from the first strict build's log line
+      # "face model sha256 <hash>"; from then on a changed download fails the build instead of shipping.
+      - key: MEDIAPIPE_MODEL_SHA256
+        sync: false
       - key: DB_HOST
         fromDatabase: {name: fashion-ai-db, property: host}
       - key: DB_PORT
