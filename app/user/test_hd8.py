@@ -60,3 +60,18 @@ class AdminLoginLimitTest(TestCase):
         response = self.login(PASSWORD)
         self.assertEqual(response.status_code, 302)
         self.assertEqual(int(self.client.session["_auth_user_id"]), self.owner.pk)
+
+
+class AdminLoginReviewTest(TestCase):
+    """HD-8 review M1: success is judged by this attempt, not by who was already signed in."""
+
+    def setUp(self):
+        cache.clear()
+        self.owner = make_account(20, is_staff=True, is_superuser=True)
+
+    def test_a_signed_in_staff_member_guessing_is_counted(self):
+        self.client.force_login(make_account(21, is_staff=True))
+        for _ in range(5):
+            self.client.post("/admin/login/?next=/admin/", {"username": self.owner.email, "password": "wrong"}, REMOTE_ADDR="10.9.9.9")
+        response = self.client.post("/admin/login/?next=/admin/", {"username": self.owner.email, "password": PASSWORD}, REMOTE_ADDR="10.9.9.9")
+        self.assertEqual(response.status_code, 429)

@@ -88,5 +88,5 @@ The counts contain no names, answers or texts. Nobody can be identified from the
 ## Good to know
 
 - **Showing the app to someone:** see `docs/DEMO_SCRIPT.md`. The demo data is only for the staging site.
-- **Too many wrong sign-ins:** the site locks that email for 15 minutes. Wait, then try again.
+- **Too many wrong sign-ins:** after 5 wrong passwords for one email, the site locks that email for 15 minutes, on the site and in admin. Anyone typing your email can trigger this, so a lock doesn't always mean you made a mistake. Wait 15 minutes, then try again. After 30 wrong passwords in an hour from one internet connection, that connection waits an hour. If you are locked out again and again, tell the developer.
 - **Something looks wrong:** take a screenshot, write down the time, and tell the developer. Don't change medical content or delete records to fix it.

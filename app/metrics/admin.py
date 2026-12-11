@@ -43,7 +43,9 @@ def _limited_admin_login(request, extra_context=None):
         if rate_used(key) >= limit:
             return too_many_requests(request, retry_after=window)
     response = _admin_login(request, extra_context)
-    if not (request.user.is_authenticated and request.user.is_staff):
+    # Review M1: judge this attempt by its answer (a successful admin login redirects), never by who was already signed in,
+    # so a signed-in staff member guessing another account's password is counted too.
+    if response.status_code != 302:
         rate_count(email_key, LOGIN_FAILURES_PER_EMAIL[1])
         rate_count(ip_key, LOGIN_FAILURES_PER_ADDRESS[1])
     return response

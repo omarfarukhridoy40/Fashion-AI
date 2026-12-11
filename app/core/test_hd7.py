@@ -78,3 +78,23 @@ class OwnerAdminTest(TestCase):
         self.client.force_login(make_user(704))
         self.assertEqual(self.client.get(reverse("admin:index")).status_code, 302)
         self.assertEqual(Doctor.objects.filter(verified=True).count(), 1)
+
+
+class OwnerAdminReviewTest(TestCase):
+    """HD-7 review M3, M4: staff see only the jobs they may do; unverifying needs the change permission."""
+
+    def test_staff_without_permissions_see_no_counts(self):
+        from django.contrib.auth.models import Permission
+        staff = make_user(710, is_staff=True)
+        staff.user_permissions.add(Permission.objects.get(codename="view_trenditem"))
+        self.client.force_login(staff)
+        page = self.client.get(reverse("admin:index"))
+        self.assertContains(page, "Your weekly jobs")
+        self.assertContains(page, 'data-testid="job-trends"')
+        for key in ("doctors", "payments", "suggestions"):
+            self.assertNotContains(page, f'data-testid="job-{key}"')
+
+    def test_unverify_needs_change_permission(self):
+        from django.contrib.admin.sites import site
+        from doctor.admin import DoctorAdmin
+        self.assertEqual(DoctorAdmin(Doctor, site).unverify.allowed_permissions, ["change"])

@@ -63,7 +63,7 @@ class DoctorAdmin(admin.ModelAdmin):
             count += 1
         self.message_user(request, f"{count} doctor(s) verified and shown to patients.", messages.SUCCESS)
 
-    @admin.action(description="Remove verification (hide from patients)")
+    @admin.action(permissions=["change"], description="Remove verification (hide from patients)")
     def unverify(self, request, queryset):
         for doctor in queryset:     # save() keeps verified_at in step
             doctor.verified = False
