@@ -364,9 +364,11 @@ def routine_change_errors(part, step_type, action, instruction, note, existing_t
     """
     Codes: part, step_type, action, instruction, note, note_required, not_found, exists, nothing_to_revert, pregnancy_confirm,
     rx_not_allowed (S8-6: only a BMDC-verified doctor prescribes), rx_flag_required (a prescription-only medicine named
-    without marking it a prescription), rx_needs_a_step (only an added or changed step can be a prescription).
+    without marking it a prescription), rx_needs_a_step (only an added or changed step can be a prescription),
+    rx_pregnancy_unsafe (harmful in pregnancy, refused for a patient who is or may be pregnant), rx_isotretinoin (never
+    through the app).
     """
-    from skin.rx_only import rx_terms_in
+    from skin.rx_only import ISOTRETINOIN_TERMS, PREGNANCY_UNSAFE_TERMS, rx_terms_in
 
     if part not in ROUTINE_PARTS:
         return ["part"]
@@ -386,8 +388,13 @@ def routine_change_errors(part, step_type, action, instruction, note, existing_t
     if action in ("add", "change"):
         if not (instruction or "").strip() or len(instruction) > CHANGE_TEXT_MAX:
             return ["instruction"]
-        if rx_terms_in(f"{step_type} {instruction}") and not is_prescription:
+        named = set(rx_terms_in(f"{step_type} {instruction}"))
+        if named & ISOTRETINOIN_TERMS:
+            return ["rx_isotretinoin"]        # healthcare review H1: needs pregnancy prevention and blood tests, outside the app
+        if named and not is_prescription:
             return ["rx_flag_required"]
+        if pregnant and named & PREGNANCY_UNSAFE_TERMS:
+            return ["rx_pregnancy_unsafe"]    # healthcare review H1: harmful in pregnancy; a tick doesn't unlock it
         if pregnant and not pregnancy_confirmed:
             return ["pregnancy_confirm"]
     if action in ("change", "remove") and key not in existing_types:

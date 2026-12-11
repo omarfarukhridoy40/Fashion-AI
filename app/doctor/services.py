@@ -620,6 +620,10 @@ def routine_error_text(code):
         "rx_not_allowed": _("Only a BMDC-verified doctor can prescribe. Ask the owner to verify your registration."),
         "rx_flag_required": _("This names a prescription-only medicine. Tick 'This is a prescription' to prescribe it."),
         "rx_needs_a_step": _("Only an added or changed step can be a prescription."),
+        "rx_pregnancy_unsafe": _("This medicine can harm an unborn baby, and this patient is or may be pregnant. Choose a "
+                                 "pregnancy-safe option."),
+        "rx_isotretinoin": _("Isotretinoin needs pregnancy prevention and blood tests, so it can't be prescribed through the "
+                             "app. Please arrange it in person."),
         "no_routine": _("The patient has no saved routine to change."),
         "not_allowed": _("You can change the routine only for a confirmed consultation where the patient shared their skin result, "
                          "until 30 days after it."),

@@ -31,8 +31,25 @@ class RxRulesTest(SimpleTestCase):
         self.assertEqual(self.errors(rx=False, instruction="Azelaic acid 10% gel"), [])
 
     def test_the_pregnancy_confirmation_stays(self):
-        self.assertEqual(self.errors(pregnant=True), ["pregnancy_confirm"])
-        self.assertEqual(self.errors(pregnant=True, confirmed=True), [])
+        # Healthcare review H1: tretinoin is now refused outright in pregnancy, so this uses clindamycin.
+        self.assertEqual(self.errors(pregnant=True, instruction="Clindamycin 1% gel"), ["pregnancy_confirm"])
+        self.assertEqual(self.errors(pregnant=True, confirmed=True, instruction="Clindamycin 1% gel"), [])
+
+    def test_s8_6_review_harmful_in_pregnancy_is_refused_even_when_confirmed(self):
+        for medicine in ("Tretinoin 0.025% cream", "Spironolactone 50 mg", "Doxycycline 100 mg", "Tazarotene 0.1%", "Retino-A 0.05%"):
+            self.assertEqual(self.errors(pregnant=True, confirmed=True, instruction=medicine), ["rx_pregnancy_unsafe"], medicine)
+        self.assertEqual(self.errors(pregnant=False, instruction="Spironolactone 50 mg"), [])
+
+    def test_s8_6_review_isotretinoin_never_goes_through_the_app(self):
+        for medicine in ("Isotretinoin 10 mg", "Roaccutane 20 mg", "Accutane"):
+            self.assertEqual(self.errors(instruction=medicine), ["rx_isotretinoin"], medicine)
+
+    def test_s8_6_review_more_terms_and_brands(self):
+        for text in ("Betnovate cream", "Dermovate", "Elocon", "Melacare", "Tri-Luma", "retin a 0.05%", "fusidic acid cream",
+                     "mupirocin", "terbinafine 250 mg", "fluconazole", "clobetasone", "methotrexate", "tranexamic acid 500 mg tablet"):
+            self.assertTrue(rx_terms_in(text), text)
+        for text in ("tranexamic acid 3% serum", "salicylic acid 2%", "sulphur soap"):
+            self.assertEqual(rx_terms_in(text), [], text)
 
     def test_only_an_added_or_changed_step(self):
         self.assertEqual(self.errors(action="remove"), ["rx_needs_a_step"])
