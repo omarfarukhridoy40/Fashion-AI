@@ -1,18 +1,67 @@
 from django.contrib import admin, messages
 from django.template.response import TemplateResponse
 
-from . import services
+from django.utils.html import format_html
+
+from . import rules, services
 from .models import Booking, Doctor, Slot
+
+BMDC_SITE = "https://bmdc.org.bd"
+
+
+class BmdcCheckFilter(admin.SimpleListFilter):
+    """HD-7: the owner's weekly job, in plain words."""
+    title = "BMDC check"
+    parameter_name = "bmdc"
+
+    def lookups(self, request, model_admin):
+        return [("waiting", "Waiting for you: not checked yet"), ("verified", "Checked and shown to patients")]
+
+    def queryset(self, request, queryset):
+        if self.value() == "waiting":
+            return queryset.filter(verified=False)
+        if self.value() == "verified":
+            return queryset.filter(verified=True)
+        return queryset
+
+
+class NeedsYouFilter(admin.SimpleListFilter):
+    """HD-7: bookings the owner has to act on."""
+    title = "Needs you"
+    parameter_name = "needs"
+
+    def lookups(self, request, model_admin):
+        return [("payment", "Waiting for you: payment to check")]
+
+    def queryset(self, request, queryset):
+        if self.value() == "payment":
+            return queryset.filter(status=rules.PAID).order_by("payment_submitted_at")      # oldest first
+        return queryset
 
 
 @admin.register(Doctor)
 class DoctorAdmin(admin.ModelAdmin):
-    list_display = ("display_name", "bmdc_number", "verified", "verified_at", "fee_bdt", "user")
-    list_filter = ("verified", "speaks_bangla", "speaks_english")
+    list_display = ("display_name", "bmdc_number", "check_on_bmdc", "verified", "verified_at", "fee_bdt", "user")
+    list_filter = (BmdcCheckFilter, "speaks_bangla", "speaks_english")
     search_fields = ("display_name", "display_name_bn", "bmdc_number", "user__email")
     raw_id_fields = ("user",)
     readonly_fields = ("verified_at", "created_at")
-    actions = ["unverify"]
+    ordering = ("verified", "-created_at")          # HD-7: doctors waiting for a check come first
+    actions = ["verify", "unverify"]
+
+    @admin.display(description="Check")
+    def check_on_bmdc(self, doctor):
+        return format_html('<a href="{}" target="_blank" rel="noopener noreferrer">Open the BMDC site</a>', BMDC_SITE)
+
+    @admin.action(description="Verify (I found this BMDC number and this name on bmdc.org.bd)", permissions=["change"])
+    def verify(self, request, queryset):
+        count = 0
+        for doctor in queryset.filter(verified=False):     # save() sets verified_at
+            doctor.verified = True
+            doctor.save()
+            self.log_change(request, doctor, "Verified (BMDC checked).")
+            count += 1
+        self.message_user(request, f"{count} doctor(s) verified and shown to patients.", messages.SUCCESS)
 
     @admin.action(description="Remove verification (hide from patients)")
     def unverify(self, request, queryset):
@@ -38,7 +87,7 @@ class BookingAdmin(admin.ModelAdmin):
     """
 
     list_display = ("id", "doctor", "slot_time", "status", "fee_bdt", "bkash_txid", "payment_submitted_at", "payment_confirmed_at")
-    list_filter = ("status", "doctor")
+    list_filter = (NeedsYouFilter, "status", "doctor")
     search_fields = ("bkash_txid", "patient__email")
     list_select_related = ("doctor", "slot")
     fields = ("doctor", "slot", "patient", "status", "fee_bdt", "bkash_txid", "payment_submitted_at", "payment_confirmed_at",

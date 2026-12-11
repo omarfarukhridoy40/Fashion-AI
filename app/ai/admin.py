@@ -38,7 +38,7 @@ class SuggestionAdmin(admin.ModelAdmin):
     real content task exists.
     """
 
-    list_display = ("created_at", "task", "kind", "target", "status", "reviewed_by", "reviewed_at")
+    list_display = ("created_at", "kind", "target", "proposed_text", "status", "reviewed_by", "reviewed_at")
     list_filter = ("status", "kind", "task")
     # Decisions only through the actions below (each one logged), never by editing the form.
     readonly_fields = ("task", "kind", "target", "proposed", "status", "created_at", "reviewed_by", "reviewed_at")
@@ -46,6 +46,15 @@ class SuggestionAdmin(admin.ModelAdmin):
 
     def has_add_permission(self, request):
         return False
+
+    @admin.display(description="Proposed")
+    def proposed_text(self, suggestion):
+        """HD-7: what is proposed, readable in the list (a Bangla text, a tag), so it can be approved without opening each one."""
+        value = suggestion.proposed
+        if isinstance(value, dict):
+            value = value.get("text") or value.get("value") or ", ".join(f"{k}: {v}" for k, v in value.items())
+        text = str(value)
+        return text if len(text) <= 120 else text[:119] + "…"
 
     def _review(self, request, queryset, status):
         if not self.has_change_permission(request):
