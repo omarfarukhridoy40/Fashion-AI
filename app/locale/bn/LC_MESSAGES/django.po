@@ -142,9 +142,6 @@ msgstr "অনেকবার চেষ্টা করা হয়েছে।
 msgid "Try again in a few minutes. This limit protects your account."
 msgstr "কয়েক মিনিট পরে আবার চেষ্টা করুন। এই সীমা আপনার অ্যাকাউন্ট সুরক্ষিত রাখে।"
 
-msgid "A sentence that is not in the catalogue."
-msgstr ""
-
 msgid "Date"
 msgstr "তারিখ"
 
