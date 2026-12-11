@@ -11,6 +11,7 @@
 import re
 import unicodedata
 
+from .red_flag_words import MOLE_OR_SORE_WORDS
 from .db_access import (
     get_ingredient_db,
     get_concern_timelines,
@@ -1021,6 +1022,8 @@ RED_FLAG_FAMILIES = {
                        "স্টেরয়েড মলম", "অ্যাকুটেন", "আইসোট্রেটিনোইন", "ট্রেটিনোইন", "প্রেসক্রিপশন", "steroid krim"),
     "skin_condition": ("eczema", "psoriasis", "rosacea", "একজিমা", "এগজিমা", "একজেমা", "সোরিয়াসিস", "সোরিওসিস", "রোসেশিয়া", "রোজেশিয়া"),
     "fungal":         ("fungal", "ringworm", "antifungal", "ছত্রাক", "দাদ", "দাউদ", "ফাঙ্গাস", "ফাঙ্গাল", "ছুলি", "chuli"),
+    # S8-9 (owner decision 11): possible skin cancer signs (NICE NG12). The words are the content's (migration 0021).
+    "mole_or_sore":   MOLE_OR_SORE_WORDS,
 }
 # Words that get the emergency line about swelling (lips, throat, breathing).
 SWOLLEN_FACE_KEYWORDS = ("swollen face", "মুখ ফুলে", "মুখ ফোলা", "ঠোঁট ফুলে", "শ্বাসকষ্ট")
@@ -1037,6 +1040,8 @@ RED_FLAG_ADVICE = {
     "prescription":   "Keep following your doctor's prescription, and don't stop or start anything without talking to them.",
     "skin_condition": "Conditions like eczema, psoriasis and rosacea need a diagnosis and a plan from a dermatologist.",
     "fungal":         "Don't use steroid or mixed steroid-antifungal creams: they can make fungal infections worse.",
+    "mole_or_sore":   "A mole that is new, changing, itching or bleeding, or a sore that hasn't healed in 3 to 4 weeks, should be checked "
+                      "by a doctor soon. Most are harmless, but only a doctor can tell. Don't put creams, acids or home remedies on it.",
     "other":          "A dermatologist can tell you what it is and how to treat it.",
 }
 

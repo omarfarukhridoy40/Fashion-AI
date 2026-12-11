@@ -1201,6 +1201,7 @@ inside sentences. Missing or empty Bangla always falls back to English.
 | 1184 |  | Your doctor's changes to your routine were for 6 months, so we show the app's routine again. Book a check-up to see whether they still suit your skin. | আপনার রুটিনে ডাক্তারের পরিবর্তনগুলো ছিল ৬ মাসের জন্য, তাই আমরা আবার অ্যাপের রুটিন দেখাচ্ছি। সেগুলো এখনো আপনার ত্বকের জন্য ঠিক আছে কি না দেখতে একটি চেক-আপ বুক করুন। | |
 | 1185 |  | Book a check-up with %(name)s | %(name)s-এর সাথে চেক-আপ বুক করুন | |
 | 1186 |  | Your answers have changed since your doctor changed your routine, so we show the app's step for now. Please check with your doctor before going back to their advice. | ডাক্তার আপনার রুটিন বদলানোর পর আপনার উত্তর বদলেছে, তাই আপাতত আমরা অ্যাপের ধাপ দেখাচ্ছি। ডাক্তারের পরামর্শে ফিরে যাওয়ার আগে তাঁর সাথে কথা বলে নিন। | |
+| 1187 |  | A mole that is new, changing, itching or bleeding, or a sore that hasn't healed in 3 to 4 weeks, should be checked by a doctor soon. Most are harmless, but only a doctor can tell. Don't put creams, acids or home remedies on it. | নতুন, বদলাতে থাকা, চুলকানো বা রক্ত পড়া তিল, অথবা ৩ থেকে ৪ সপ্তাহে না শুকানো ঘা শিগগিরই একজন ডাক্তারকে দেখানো উচিত। বেশিরভাগই ক্ষতিকর নয়, কিন্তু শুধু ডাক্তারই বলতে পারেন। এর ওপর কোনো ক্রিম, অ্যাসিড বা ঘরোয়া টোটকা লাগাবেন না। | |
 
 ## Skin result text: engine sentences and database content (I18N-2)
 

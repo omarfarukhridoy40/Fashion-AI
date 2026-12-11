@@ -8607,5 +8607,95 @@
       ]
     },
     "notes": "SG-1 (decision 5): goals moved from the quiz to the result page; the engine must not change when they are added later."
+  },
+  {
+    "id": "S8-9-001",
+    "category": "O. RED FLAGS (E-2)",
+    "intent": "S8-9 (owner decision 11): English possible skin cancer sign -> 'mole_or_sore' red flag, dermatologist banner, basics-only routine",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "oily_tzone",
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_28_35",
+      "experience": "advanced",
+      "sleep": "7-8",
+      "sun_exposure": "high_sun",
+      "concerns": [
+        "acne",
+        "pigmentation"
+      ],
+      "plain_text_input": "My mole is changing shape and getting darker"
+    },
+    "expected": {
+      "error": false,
+      "red_flag_families": [
+        "mole_or_sore"
+      ],
+      "basics_only": true,
+      "recommendation_mode": "standard"
+    },
+    "notes": "S8-9 decided 11 Dec 2026 (NICE NG12). New case; no existing expectation changed."
+  },
+  {
+    "id": "S8-9-002",
+    "category": "O. RED FLAGS (E-2)",
+    "intent": "S8-9 (owner decision 11): Bangla possible skin cancer sign -> 'mole_or_sore' red flag, dermatologist banner, basics-only routine",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "oily_tzone",
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_28_35",
+      "experience": "advanced",
+      "sleep": "7-8",
+      "sun_exposure": "high_sun",
+      "concerns": [
+        "acne",
+        "pigmentation"
+      ],
+      "plain_text_input": "গালের তিল থেকে রক্ত পড়ে"
+    },
+    "expected": {
+      "error": false,
+      "red_flag_families": [
+        "mole_or_sore"
+      ],
+      "basics_only": true,
+      "recommendation_mode": "standard"
+    },
+    "notes": "S8-9 decided 11 Dec 2026 (NICE NG12). New case; no existing expectation changed."
+  },
+  {
+    "id": "S8-9-003",
+    "category": "O. RED FLAGS (E-2)",
+    "intent": "S8-9 (owner decision 11): Banglish possible skin cancer sign -> 'mole_or_sore' red flag, dermatologist banner, basics-only routine",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "oily_tzone",
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "age_group": "adult_28_35",
+      "experience": "advanced",
+      "sleep": "7-8",
+      "sun_exposure": "high_sun",
+      "concerns": [
+        "acne",
+        "pigmentation"
+      ],
+      "plain_text_input": "nak er pashe ekta gha shukacche na 2 mash dhore"
+    },
+    "expected": {
+      "error": false,
+      "red_flag_families": [
+        "mole_or_sore"
+      ],
+      "basics_only": true,
+      "recommendation_mode": "standard"
+    },
+    "notes": "S8-9 decided 11 Dec 2026 (NICE NG12). New case; no existing expectation changed."
   }
 ]

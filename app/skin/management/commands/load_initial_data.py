@@ -267,7 +267,14 @@ PLAIN_TEXT_KEYWORDS = {
     # loop, which only scores keys that exist in `scores`. Wire them in the engine to
     # route the user to "see a doctor" instead of handing them a routine.
     "red_flag":       ["cystic", "nodule", "nodular", "boil", "bleeding", "pus", "oozing", "swollen face", "accutane", "isotretinoin", "tretinoin", "prescribed by doctor", "steroid cream", "eczema", "psoriasis", "rosacea", "fungal", "ringworm",
-                       "antifungal"],
+                       "antifungal",
+                       # S8-9 (owner decision 11, migration 0021): possible skin cancer signs, phrases only.
+                       "changing mole", "mole changing", "mole is changing", "mole has changed", "mole changed", "mole is growing",
+                       "mole growing", "growing mole", "mole getting bigger", "mole is getting bigger", "new mole", "mole itches",
+                       "bleeding mole", "mole bleeding", "mole is bleeding", "mole bleeds", "mole bled",
+                       "sore that won't heal", "sore that doesn't heal", "sore that does not heal", "sore not healing", "non-healing sore",
+                       "non healing sore", "sore won't heal", "sore doesn't heal", "sore not healed", "wound not healing", "wound won't heal",
+                       "wound that won't heal", "wound that doesn't heal"],
     # E-15 (owner decision 6, migration 0009): information-only. A match switches
     # on the pregnancy filter (same as answering "yes") and scores nothing; it is
     # no longer a red flag. "melasma pregnancy" is gone: "pregnancy" catches it.
@@ -290,7 +297,12 @@ BANGLA_KEYWORDS = {
     "comedones": ["ব্ল্যাকহেড", "হোয়াইটহেড", "বন্ধ লোমকূপ", "লোমকূপ বন্ধ", "ব্ল্যাকহেডস", "হোয়াইটহেডস"],
     "aging": ["বলিরেখা", "চামড়া ঝুলে", "চামড়া কুঁচকে", "bolirekha"],
     "dehydration": ["পানির ঘাটতি", "ত্বকে পানির অভাব", "panir ghatti"],
-    "red_flag": ["পুঁজ", "রক্ত পড়ে", "রক্ত বের", "মুখ ফুলে", "একজিমা", "সোরিয়াসিস", "রোসেশিয়া", "ছত্রাক", "দাদ", "স্টেরয়েড ক্রিম", "puj", "steroid krim", "পুজ", "রস বের", "রস পড়ে", "ঘা", "ঠোঁট ফুলে", "মুখ ফোলা", "শ্বাসকষ্ট", "ফোড়া", "ফোঁড়া", "সিস্টিক", "সিস্ট", "fora", "দাউদ", "ফাঙ্গাস", "ফাঙ্গাল", "ছুলি", "chuli", "অ্যাকুটেন", "আইসোট্রেটিনোইন", "ট্রেটিনোইন", "প্রেসক্রিপশন", "স্টেরয়েড মলম", "রোজেশিয়া", "এগজিমা", "একজেমা", "সোরিওসিস"],
+    "red_flag": ["পুঁজ", "রক্ত পড়ে", "রক্ত বের", "মুখ ফুলে", "একজিমা", "সোরিয়াসিস", "রোসেশিয়া", "ছত্রাক", "দাদ", "স্টেরয়েড ক্রিম", "puj", "steroid krim", "পুজ", "রস বের", "রস পড়ে", "ঘা", "ঠোঁট ফুলে", "মুখ ফোলা", "শ্বাসকষ্ট", "ফোড়া", "ফোঁড়া", "সিস্টিক", "সিস্ট", "fora", "দাউদ", "ফাঙ্গাস", "ফাঙ্গাল", "ছুলি", "chuli", "অ্যাকুটেন", "আইসোট্রেটিনোইন", "ট্রেটিনোইন", "প্রেসক্রিপশন", "স্টেরয়েড মলম", "রোজেশিয়া", "এগজিমা", "একজেমা", "সোরিওসিস",
+                 # S8-9 (owner decision 11, migration 0021): a changing or bleeding mole (তিল), a sore (ঘা, ক্ষত) that doesn't heal.
+                 "তিল বড় হচ্ছে", "তিল বড় হয়েছে", "তিল বদলাচ্ছে", "তিল বদলে গেছে", "তিলের রং বদলাচ্ছে", "তিল থেকে রক্ত", "তিলে রক্ত",
+                 "ঘা শুকাচ্ছে না", "ঘা শুকায় না", "ঘা সারছে না", "ঘা সারে না", "ক্ষত শুকাচ্ছে না", "ক্ষত সারছে না", "ক্ষত শুকায় না",
+                 "til boro hocche", "til boro hoyeche", "til bodlacche", "til theke rokto", "tile rokto",
+                 "gha shukacche na", "gha shukay na", "gha sarche na", "ghaa shukacche na", "khoto shukacche na", "khoto sarche na"],
     "pregnancy": ["গর্ভবতী", "গর্ভাবস্থা", "অন্তঃসত্ত্বা", "বুকের দুধ", "gorbhoboti", "pregnent", "breast feeding", "breastfeed", "trying to conceive", "conceive", "প্রেগন্যান্ট", "প্রেগনেন্ট", "অন্তসত্ত্বা", "gorvoboti", "gorbhobati", "buker dudh", "পোয়াতি", "সন্তানসম্ভবা", "গর্ভধারণ", "বাচ্চা নেওয়ার চেষ্টা", "সন্তান নেওয়ার চেষ্টা", "দুধ খাওয়াই", "দুধ খাওয়াচ্ছি", "ব্রেস্টফিডিং", "গর্ভকালীন", "গর্ভাবস্থায়"],
     "pitted_scars": ["গর্ত", "ব্রণের গর্ত", "খাঁজ"],
 }
