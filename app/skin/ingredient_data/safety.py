@@ -12,7 +12,7 @@ Annex entry numbers are PROVISIONAL until checked against CosIng (RS-20 open que
 import datetime
 
 from ..ingredients.parse import norm
-from ..rx_only import PREGNANCY_UNSAFE_TERMS, RX_ONLY_TERMS, term_key
+from ..rx_only import ISOTRETINOIN_TERMS, PREGNANCY_UNSAFE_TERMS, RX_ONLY_TERMS, term_key
 
 EU_1223 = "https://eur-lex.europa.eu/eli/reg/2009/1223/oj"
 MINAMATA = "https://minamataconvention.org/en/topics/mercury-cosmetics"
@@ -44,6 +44,13 @@ BANNED = (
      "ইউরোপের প্রসাধনীতে নিষিদ্ধ একটি থ্যালেট।", "EU Regulation 1223/2009 Annex II", EU_1223, D(2009, 11, 30), True),
     ("hexachlorophene", "", "An antibacterial banned in EU cosmetics.", "ইউরোপের প্রসাধনীতে নিষিদ্ধ একটি জীবাণুনাশক।",
      "EU Regulation 1223/2009 Annex II", EU_1223, D(2009, 11, 30), True),
+    # Healthcare review 4 (PROVISIONAL until checked against CosIng): moved to Annex II.
+    ("4-methylbenzylidene camphor", "", "A UV filter banned in EU cosmetics since 2025 (hormone concerns).",
+     "হরমোন-সংক্রান্ত উদ্বেগের কারণে ২০২৫ সাল থেকে ইউরোপের প্রসাধনীতে নিষিদ্ধ একটি ইউভি ফিল্টার।",
+     "EU Regulation 2024/996 (Annex II)", "https://eur-lex.europa.eu/eli/reg/2024/996/oj", D(2025, 5, 1), True),
+    ("quaternium-15", "", "A formaldehyde-releasing preservative banned in EU cosmetics.",
+     "ফরমালডিহাইড ছাড়ে এমন একটি প্রিজারভেটিভ, ইউরোপের প্রসাধনীতে নিষিদ্ধ।",
+     "EU Regulation 2019/831 (Annex II)", "https://eur-lex.europa.eu/eli/reg/2019/831/oj", D(2019, 5, 22), False),
     ("lead acetate", "", "Lead compounds are banned in EU cosmetics.", "সীসার যৌগ ইউরোপের প্রসাধনীতে নিষিদ্ধ।",
      "EU Regulation 1223/2009 Annex II", EU_1223, D(2009, 11, 30), True),
 )
@@ -68,7 +75,7 @@ def restricted_rows():
     rows = []
     for term in dict.fromkeys(term_key(t) for t in RX_ONLY_TERMS):
         reason, reason_bn = _STEROID if term in _STEROIDS else _RX_REASON
-        rows.append((term, reason, reason_bn, *_RX_EU.get(term, _RX_SOURCE), term in PREGNANCY_UNSAFE_TERMS))
+        rows.append((term, reason, reason_bn, *_RX_EU.get(term, _RX_SOURCE), term in PREGNANCY_UNSAFE_TERMS | ISOTRETINOIN_TERMS))
     rows.append(("oral tranexamic acid", *_RX_REASON, *_RX_SOURCE, False))
     return rows
 

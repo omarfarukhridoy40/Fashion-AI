@@ -35,6 +35,7 @@ FLAG_SOURCES = {
     "strong_active": ("Fashion AI ingredient review RS-20", _REPO + "research/RS-20-ingredient-checkers.md"),
     "drying_alcohol": ("Fashion AI ingredient review RS-20", _REPO + "research/RS-20-ingredient-checkers.md"),
     "uv_filter": ("EU Regulation 1223/2009 Annex VI (allowed UV filters)", EU_1223),
+    "eu_strength_limit": ("EU Regulation 1223/2009 Annex III (substances allowed only within set limits)", EU_1223),
 }
 # The data files' short flag names -> model flag names.
 FLAG_NAMES = {"pregnancy_ask": "pregnancy_ask_doctor", "fragrance_allergen": "eu_fragrance_allergen"}
@@ -81,6 +82,10 @@ def load_knowledge(Ingredient, IngredientAlias, IngredientFlag):
     """Create or update every checker ingredient with its aliases and flags. Returns (created, updated)."""
     rows = all_rows()
     existing = {i.key: i for i in Ingredient.objects.filter(key__in=[r["key"] for r in rows])}
+    # Review H1: a reload only fills what is missing. Text an admin wrote, aliases they added and flag notes they
+    # changed stay; derived fields (family, base) are recomputed. Deleted seed aliases and flags come back.
+    text_fields = ("inci_name", "functions", "what_it_does", "what_it_does_bn")
+    derived_fields = ("family_key", "is_base")
     to_create, to_update = [], []
     for row in rows:
         key = row["key"]
@@ -93,20 +98,22 @@ def load_knowledge(Ingredient, IngredientAlias, IngredientFlag):
         }
         if key in existing:
             obj = existing[key]
-            for name, value in fields.items():
-                setattr(obj, name, value)
+            for name in text_fields:
+                if not getattr(obj, name):
+                    setattr(obj, name, fields[name])
+            for name in derived_fields:
+                setattr(obj, name, fields[name])
             to_update.append(obj)
         elif key not in ROUTINE_KEYS:
             to_create.append(Ingredient(key=key, label=row["inci_name"][:200], is_routine=False, targets=",".join(row["targets"]),
                                         why="", product_type="", time="", sensitivity_safe=True, dehydrated_safe=True,
                                         phase_min=1, pregnancy_safe="pregnancy_avoid" not in row["flags"], **fields))
     Ingredient.objects.bulk_create(to_create, batch_size=500)
-    Ingredient.objects.bulk_update(to_update, list(fields), batch_size=500)
+    Ingredient.objects.bulk_update(to_update, list(text_fields + derived_fields), batch_size=500)
 
     by_key = {i.key: i for i in Ingredient.objects.filter(key__in=[r["key"] for r in rows])}
-    IngredientAlias.objects.filter(ingredient__in=by_key.values()).delete()
-    IngredientFlag.objects.filter(ingredient__in=by_key.values()).delete()
     taken = set(IngredientAlias.objects.values_list("norm", flat=True))
+    have_flags = set(IngredientFlag.objects.values_list("ingredient_id", "flag"))
     aliases, flags = [], []
     for row in rows:
         obj = by_key.get(row["key"])
@@ -117,6 +124,9 @@ def load_knowledge(Ingredient, IngredientAlias, IngredientFlag):
                 taken.add(alias_norm)
                 aliases.append(IngredientAlias(ingredient=obj, alias=alias[:200], norm=alias_norm, lang=lang, kind=kind))
         for flag in dict.fromkeys(row["flags"]):
+            if (obj.pk, flag) in have_flags:
+                continue
+            have_flags.add((obj.pk, flag))
             source_name, source_url = FLAG_SOURCES[flag]
             flags.append(IngredientFlag(ingredient=obj, flag=flag, source_name=source_name, source_url=source_url,
                                         checked_on=CHECKED_ON))

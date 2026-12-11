@@ -14,7 +14,7 @@ INGREDIENTS = (
     ),
     (
         "salicylic_acid", "Salicylic Acid", "exfoliating preservative active",
-        "bha|beta hydroxy acid|salicylic|স্যালিসাইলিক অ্যাসিড",
+        "beta hydroxy acid|salicylic|স্যালিসাইলিক অ্যাসিড",
         "pregnancy_avoid reactive_irritant exfoliant",
         "acne|comedones|excess_oil",
         "A BHA that works inside the pores. Often used for blackheads, whiteheads and oily, acne-prone skin.",
@@ -179,7 +179,7 @@ INGREDIENTS = (
     (
         "capryloyl_salicylic_acid", "Capryloyl Salicylic Acid", "exfoliating skin_conditioning",
         "lha|lipo hydroxy acid",
-        "pregnancy_ask reactive_irritant exfoliant",
+        "pregnancy_avoid reactive_irritant exfoliant",
         "comedones",
         "A salicylic acid relative that exfoliates slowly. Often used for clogged pores.",
         "স্যালিসাইলিক অ্যাসিডের মতো একটি উপাদান যা ধীরে এক্সফোলিয়েট করে। বন্ধ লোমকূপের জন্য প্রায়ই ব্যবহার হয়।",
@@ -187,7 +187,7 @@ INGREDIENTS = (
     (
         "betaine_salicylate", "Betaine Salicylate", "exfoliating skin_conditioning",
         "",
-        "pregnancy_ask reactive_irritant exfoliant",
+        "pregnancy_avoid reactive_irritant exfoliant",
         "comedones",
         "A milder salicylic acid relative, often used for clogged pores.",
         "স্যালিসাইলিক অ্যাসিডের একটি মৃদু রূপ, বন্ধ লোমকূপের জন্য প্রায়ই ব্যবহার হয়।",
@@ -374,12 +374,12 @@ INGREDIENTS = (
     (
         "salix_alba_bark_extract", "Salix Alba Bark Extract", "skin_conditioning astringent",
         "willow bark extract|white willow bark extract",
-        "",
+        "pregnancy_ask",
         "",
         "Willow bark extract, a plant source of salicylates often added to products for oily skin.",
         "উইলো গাছের ছালের নির্যাস, তৈলাক্ত ত্বকের পণ্যে প্রায়ই যোগ করা হয়।",
     ),
-    ("salix_nigra_bark_extract", "Salix Nigra Bark Extract", "skin_conditioning", "black willow bark extract", "", "", "", ""),
+    ("salix_nigra_bark_extract", "Salix Nigra Bark Extract", "skin_conditioning", "black willow bark extract", "pregnancy_ask", "", "", ""),
     (
         "saccharum_officinarum_extract", "Saccharum Officinarum Extract", "skin_conditioning humectant",
         "sugar cane extract|আখের নির্যাস",

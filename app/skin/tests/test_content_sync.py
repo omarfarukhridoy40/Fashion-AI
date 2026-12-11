@@ -40,6 +40,7 @@ CONTENT_MIGRATIONS = [
     "skin.migrations.0023_s8_11_clinical_decisions",
     "skin.migrations.0026_ic1_ingredient_content",
     "skin.migrations.0028_ic2_safety_content",
+    "skin.migrations.0030_ic_healthcare_review",
 ]
 
 CONTENT_MODELS = [

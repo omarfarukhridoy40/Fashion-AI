@@ -383,11 +383,24 @@ def get_ingredient_kb():
     for name in names:
         buckets.setdefault((name[:1], len(name) // 4), []).append(name)
     safety = {}
+    other_names = []
     for row in SafetySubstance.objects.filter(is_active=True).order_by("level").values(
             "level", "term", "term_bn", "rx_only", "pregnancy_unsafe", "reason", "reason_bn", "source_name", "source_url",
-            "source_date"):
+            "source_date", "ingredient_id"):
         row["source_date"] = row["source_date"].isoformat()
+        ingredient_id = row.pop("ingredient_id")
         safety.setdefault(row["term"], row)      # banned sorts first, so it wins over restricted
+        # Healthcare review 2: a banned substance is caught by its Bangla name and by every name of its ingredient
+        # ("Lilial", "Pyrithione Zinc", "ZPT", পারদ), not only by the term itself.
+        if row["level"] == "banned":
+            if row["term_bn"]:
+                other_names.append((norm(row["term_bn"]), row))
+            key = ids.get(ingredient_id)
+            if key and not rows[key]["is_routine"]:
+                other_names += [(alias, row) for alias, alias_key in names.items() if alias_key == key]
+    for name, row in other_names:
+        if name:
+            safety.setdefault(name, row)
     banned = {}
     for row in BannedProduct.objects.filter(is_active=True).order_by("-source_date").values(
             "name", "norm", "aliases", "regulator", "reason", "reason_bn", "source_url", "source_date"):

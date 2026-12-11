@@ -84,7 +84,8 @@ def product_go(request, pk):
     P-1: /go/<id>/ records one click (the product, the time and the user id if signed in; nothing else), then
     redirects to the shop with the affiliate tag added when one is set (admin first, then AFFILIATE_TAGS).
     """
-    product = Product.objects.filter(pk=pk, is_active=True).first()
+    # Review L13: imported checker products are never routine suggestions, so they have no shop click-out.
+    product = Product.objects.filter(pk=pk, is_active=True, is_recommendable=True).first()
     if product is None or (product.is_demo and not show_demo_products()) or not safe_shop_url(product.buy_link):
         raise Http404
     # Review M3/M4: count a GET once per client and product in 10 minutes; a failed log never blocks the shop.

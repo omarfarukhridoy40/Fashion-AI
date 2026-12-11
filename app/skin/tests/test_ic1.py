@@ -94,6 +94,8 @@ class KnowledgeLoadedTest(SeededTestCase):
                | set(trends.DRYING_ALCOHOLS))
         # Prescription retinoids are recognised by the family rule and the restricted list (IC-2), not as aliases.
         old -= {"tretinoin", "adapalene", "tazarotene"}
+        # Healthcare review 8: "BHA" on a label is as often butylated hydroxyanisole, so it is no longer an exact name.
+        old -= {"bha"}
         self.assertEqual(sorted(n for n in old if norm(n) not in names), [])
 
     def test_ic1_bangla_and_ci_names(self):

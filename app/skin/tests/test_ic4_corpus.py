@@ -11,6 +11,7 @@ import time
 from skin.ingredients import service
 from skin.ingredients import verdict as engine
 from skin.ingredients.match import match_label
+from skin.ingredients.parse import norm
 
 from .helpers import SeededTestCase
 
@@ -35,6 +36,14 @@ USERS = {
 }
 
 
+def case_product(case):
+    """A case may name a product (its name and category) to check the whitening and BSTI rules."""
+    product = case.get("product")
+    if not product:
+        return None
+    return {"name_norm": norm(product["name"]), "category": product.get("category", ""), "aliases": [norm(product["name"])]}
+
+
 def load_cases():
     with open(CORPUS, encoding="utf-8") as handle:
         return json.load(handle)
@@ -50,7 +59,7 @@ class CheckerCorpusTest(SeededTestCase):
         for case in load_cases():
             user = USERS[case["user"]]
             user = None if user is None else dict(BASE, **user)
-            found = engine.check(service.profile_for_text(case["inci"]), user, tables)
+            found = engine.check(service.profile_for_text(case["inci"], product=case_product(case)), user, tables)
             got_verdict = found["personal"]["verdict"] if found["personal"] else None
             codes = {r["code"] for r in found["personal"]["reasons"]} if found["personal"] else set()
             if found["safety"]["level"] != case["safety"] or got_verdict != case["verdict"] or not set(case["codes"]) <= codes:

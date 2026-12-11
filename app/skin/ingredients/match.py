@@ -9,15 +9,20 @@ kb (built by skin.ingredients.service from db_access.get_ingredient_kb()):
 import difflib
 
 from ..rx_only import rx_terms_in, term_key
-from .parse import norm, split_label
+from .parse import MAX_INCI_CHARS, norm, split_label
 
 FUZZY_CUTOFF = 0.88         # PROVISIONAL (design §2.2): tuned on the corpus
 SAFETY_FUZZY_CUTOFF = 0.92  # a "looks like" hit on a banned or restricted name
 MAX_FUZZY = 40
 MIN_FUZZY_LEN = 6
+MAX_SAFETY_FUZZY = 60       # review H3: "looks like" checks per text, and the longest name they try
+MAX_FUZZY_FORM = 60
 # The TR-1 substring families (healthcare review 1): any spelling of a pregnancy-floor family counts as that family.
 FAMILIES = (("retin", "retinol"), ("trifarotene", "retinol"), ("tazarotene", "retinol"), ("adapalene", "retinol"),
-            ("salicyl", "salicylic_acid"), ("arbutin", "alpha_arbutin"), ("tranexam", "tranexamic_acid"))
+            ("salicyl", "salicylic_acid"), ("arbutin", "alpha_arbutin"), ("tranexam", "tranexamic_acid"),
+            # Healthcare review 5: the same families spelt in Bangla (রেটিন also covers ট্রেটিনয়িন and আইসোট্রেটিনয়িন)
+            ("রেটিন", "retinol"), ("ডাপালিন", "retinol"), ("ট্যাজারোটিন", "retinol"), ("স্যালিসাইল", "salicylic_acid"),
+            ("সালিসাইল", "salicylic_acid"), ("আরবুটিন", "alpha_arbutin"), ("ট্রানেক্সাম", "tranexamic_acid"))
 NOT_A_FAMILY = {"benzyl salicylate", "ethylhexyl salicylate", "homosalate", "octisalate", "trolamine salicylate"}
 PREFIXES = (("ceramide", "ceramides"),)
 CONTAINS = (("peptide", "peptides"),)
@@ -62,14 +67,16 @@ def _safety_hits(text, kb, unknown_forms):
     pattern = kb.get("safety_pattern")
     terms = [term_key(m.group(0)) for m in pattern.finditer(lowered)] if pattern else []
     terms += rx_terms_in(lowered)
+    by_key = kb.get("safety_by_key") or {term_key(t): r for t, r in rows.items()}
     for term in terms:
-        row = rows.get(term) or rows.get(norm(term))
+        # term_key folds hyphens into spaces, so "4-methylbenzylidene camphor" is found under its folded key too.
+        row = rows.get(term) or rows.get(norm(term)) or by_key.get(term_key(term))
         if row and row["term"] not in seen:
             seen.add(row["term"])
             hits.append({**row, "raw": term, "possible": False})
     names = list(rows)
-    for form in unknown_forms:
-        if len(form) < MIN_FUZZY_LEN:
+    for form in unknown_forms[:MAX_SAFETY_FUZZY]:
+        if not MIN_FUZZY_LEN <= len(form) <= MAX_FUZZY_FORM:
             continue
         close = difflib.get_close_matches(form, names, n=1, cutoff=SAFETY_FUZZY_CUTOFF)
         if close and rows[close[0]]["term"] not in seen:
@@ -85,6 +92,9 @@ def match_label(text, kb, product=None):
     "keys": family keys in order, "flags": {flag: [keys]}, "safety": [hits], "unknown": [raw], "count", "truncated",
     "has_list", "product", "banned_product"}.
     """
+    text = str(text or "")
+    cut = len(text) > MAX_INCI_CHARS     # review H3: the whole-text safety scan never reads more than the parser
+    text = text[:MAX_INCI_CHARS]
     split = split_label(text)
     names, rows = kb.get("names", {}), kb.get("rows", {})
     items, keys, flags, unknown, unknown_forms = [], [], {}, [], []
@@ -140,5 +150,5 @@ def match_label(text, kb, product=None):
                 banned_product = products[norm(name)]
                 break
     return {"items": items, "keys": keys, "flags": flags, "safety": _safety_hits(text, kb, unknown_forms), "unknown": unknown,
-            "count": split["count"], "truncated": split["truncated"], "has_list": bool(split["items"]),
+            "count": split["count"], "truncated": split["truncated"] or cut, "has_list": bool(split["items"]),
             "product": product, "banned_product": banned_product}

@@ -19,6 +19,7 @@ from ..content_cache import content_get, content_set, content_version, versioned
 from ..db_access import get_ingredient_kb
 from ..ingredient_data.functions import FUNCTIONS
 from ..logic import REACTIVE_REACTIONS, pregnancy_unsafe_keys
+from ..rx_only import term_key
 from .match import match_label
 from .parse import norm
 from .verdict import GOOD, NOT_FOR_YOU, NOT_NEEDED, CARE, check as run_check
@@ -35,6 +36,7 @@ def knowledge():
     if _memo["version"] != version or _memo["kb"] is None:
         kb = dict(get_ingredient_kb())
         terms = sorted(kb["safety"], key=len, reverse=True)
+        kb["safety_by_key"] = {term_key(t): row for t, row in kb["safety"].items()}
         kb["safety_pattern"] = re.compile(
             r"(?<![\w])(" + "|".join(re.escape(t).replace("\\ ", "[\\s-]+") for t in terms) + r")(?![\w])") if terms else None
         _memo.update(version=version, kb=kb)
@@ -46,11 +48,14 @@ def tables():
     return {"rows": kb["rows"], "unsafe_keys": set(pregnancy_unsafe_keys())}
 
 
+PASTE_CACHE_MAX_CHARS = 1500     # review M5: long pastes are rare; caching each one would let anyone fill the cache
+
+
 def profile_for_text(text, product=None, extra_keys=()):
     """The profile of a pasted list (or a curated trend item's list plus its keys). Nothing personal is cached."""
     text = str(text or "")
     key = None
-    if product is None and not extra_keys:
+    if product is None and not extra_keys and len(text) <= PASTE_CACHE_MAX_CHARS:
         key = versioned_key("ic_paste:" + hashlib.sha256(norm(text).encode("utf-8")).hexdigest()[:32])
         cached = cache.get(key)
         if cached is not None:

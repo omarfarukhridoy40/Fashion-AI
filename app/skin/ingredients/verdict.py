@@ -216,7 +216,11 @@ def personal_verdict(profile, user, tables, safety):
     if doubled_strong:
         add(CARE, "double_strong", gettext_noop("Your routine already has %(names)s. Don't double up; use one or the other."),
             {"names": labels(doubled_strong)})
-    if not profile.get("has_list"):
+    if not profile.get("has_list") and _whitening(profile):
+        # Healthcare review 1: a whitening cream that hides its list is how mercury reaches people here.
+        add(NOT_FOR_YOU, "no_list_whitening", gettext_noop("A whitening cream with no ingredient list can hide mercury or "
+                                                           "steroids. Don't use one whose ingredients you can't see."))
+    elif not profile.get("has_list"):
         add(CARE, "no_list", gettext_noop("It has no ingredient list we can check, so we can't say whether it suits you."))
     elif not keys and not flags and not profile.get("safety"):
         add(CARE, "unchecked", gettext_noop("We did not recognise its main ingredients, so we cannot say whether it suits you."))

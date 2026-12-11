@@ -150,6 +150,17 @@ class IngredientAlias(models.Model):
     kind = models.CharField(max_length=12, choices=ALIAS_KINDS, default="common")
     is_active = models.BooleanField(default=True)
 
+    def clean_fields(self, exclude=None):
+        from .ingredients.parse import norm
+        self.norm = norm(self.alias or "")[:200]
+        super().clean_fields(exclude)
+
+    def clean(self):
+        """Review H2: a name another ingredient already uses is a form error, not a 500."""
+        from django.core.exceptions import ValidationError
+        if IngredientAlias.objects.filter(norm=self.norm).exclude(pk=self.pk).exists():
+            raise ValidationError({"alias": "Another ingredient already has this name (after normalising)."})
+
     def save(self, *args, **kwargs):
         from .ingredients.parse import norm
         self.norm = norm(self.alias)[:200]
@@ -224,6 +235,17 @@ class SafetySubstance(models.Model):
     source_date = models.DateField()
     annex_ref = models.CharField(max_length=40, blank=True, default="", help_text="PROVISIONAL until checked against CosIng.")
     is_active = models.BooleanField(default=True)
+
+    def clean_fields(self, exclude=None):
+        from .ingredients.parse import norm
+        self.term = norm(self.term or "")[:120]
+        super().clean_fields(exclude)
+
+    def clean(self):
+        """Review H2: the same normalised term twice on one list is a form error, not a 500."""
+        from django.core.exceptions import ValidationError
+        if SafetySubstance.objects.filter(level=self.level, term=self.term).exclude(pk=self.pk).exists():
+            raise ValidationError({"term": "This term is already on this list."})
 
     def save(self, *args, **kwargs):
         from .ingredients.parse import norm
@@ -834,11 +856,20 @@ class Product(models.Model):
             errors["buy_link"] = f"This link is not on a {self.get_shop_display()} address."
         if not isinstance(self.ingredient_keys, list) or not all(isinstance(k, str) and k for k in self.ingredient_keys):
             errors["ingredient_keys"] = 'A list of ingredient keys, e.g. ["niacinamide", "zinc_pca"].'
+        if self.brand:
+            key = product_dedupe_key(self.brand, self.name, self.variant)
+            if Product.objects.filter(dedupe_key=key).exclude(pk=self.pk).exists():
+                errors["name"] = "This brand already has a product with this name and variant."
         if errors:
             raise ValidationError(errors)
 
+    DERIVED_FIELDS = ("inci_list", "has_inci", "search_text", "dedupe_key")
+
     def save(self, *args, **kwargs):
         from .ingredients.parse import norm, split_label
+        # Review M6: a partial save still writes the fields derived from the ones it changes.
+        if kwargs.get("update_fields") is not None:
+            kwargs["update_fields"] = list(dict.fromkeys([*kwargs["update_fields"], *self.DERIVED_FIELDS]))
         self.inci_list = [item["raw"] for item in split_label(self.inci_raw)["items"]] if self.inci_raw else []
         self.has_inci = bool(self.inci_list)
         self.search_text = norm(" ".join([self.brand, self.name, self.variant, *[str(a) for a in (self.aliases or [])]]))
