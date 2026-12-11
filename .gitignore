@@ -224,3 +224,6 @@ private_media/
 # HD-1: e2e screenshots and the generated fake-camera video
 app/e2e/artifacts/
 perf/out/
+
+# Claude Code local settings (launch.json etc.): never committed
+.claude/

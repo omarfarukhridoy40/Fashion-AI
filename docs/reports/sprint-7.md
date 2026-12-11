@@ -191,7 +191,7 @@ Lighthouse's own throttle (1.6 Mbps) puts quiz and result LCP at 2.9 s. Self-hos
 
 **LOWs accepted:**
 - **routine_card** shows every doctor's notes to the booking's doctor.
-- **Video-link phishing** is limited to the allowed hosts.
+- **Video-link phishing:** a doctor can paste any https link (no host allowlist; Sprint 5 question 10).
 - **style-src** includes `'unsafe-inline'`, and the CDN fallback remains.
 - **API tokens** never expire.
 - **Error reports** still carry the request path and the exception message.
