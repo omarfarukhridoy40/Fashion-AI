@@ -73,15 +73,18 @@ def import_checker_files(paths, dry_run=False, report_path=None, stdout=None, st
               f"{recognised} of {listed} listed names recognised, {len(unknown)} unknown name(s)")
     for warning in warnings:
         stdout and stdout.write(f"warning: {warning}")
-    if report_path and not dry_run:
-        _write_report(report_path, unknown, [w for w in warnings if "whitening/beauty cream" in w])
     if dry_run:
         return f"{len(rows_by_key)} product(s) are valid: {counts}. Dry run: nothing was imported."
     created = updated = 0
+    kept = []
     with transaction.atomic():
         existing = {p.dedupe_key: p for p in Product.objects.filter(dedupe_key__in=list(rows_by_key))}
         for key, clean in rows_by_key.items():
             product = existing.get(key) or Product(is_recommendable=False, note="", ingredient_key="")
+            if product.pk and (product.is_recommendable or product.is_demo or product.ingredient_key):
+                # Sprint 9 review: a curated routine product or a demo row is never overwritten by a CSV row.
+                kept.append(str(product))
+                continue
             created += product.pk is None
             updated += product.pk is not None
             for field, value in clean.items():
@@ -89,7 +92,12 @@ def import_checker_files(paths, dry_run=False, report_path=None, stdout=None, st
             product.is_recommendable = False if product.pk is None else product.is_recommendable
             product.save()
     clear_all_caches()
-    return f"Imported {len(rows_by_key)} product(s): {created} new, {updated} updated; {counts}."
+    if report_path:
+        _write_report(report_path, unknown, [w for w in warnings if "whitening/beauty cream" in w])
+    for name in kept:
+        stdout and stdout.write(f"kept: {name} is a curated or demo product; the CSV row was not imported")
+    kept_text = f", {len(kept)} curated kept as they are" if kept else ""
+    return f"Imported {len(rows_by_key) - len(kept)} product(s): {created} new, {updated} updated{kept_text}; {counts}."
 
 
 def _write_report(path, unknown, no_list):

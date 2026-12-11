@@ -11,6 +11,7 @@ check(profile, user)        the verdict, translated into the active language
 import hashlib
 import re
 
+from .urls import web_url
 from django.core.cache import cache
 from django.utils import translation
 from django.utils.translation import gettext, gettext_noop
@@ -77,7 +78,7 @@ def profile_for_text(text, product=None, extra_keys=()):
 def product_facts(product):
     return {"name_norm": norm(f"{product.brand} {product.name} {product.variant}"), "category": product.category,
             "aliases": [norm(a) for a in (product.aliases or [])] + [norm(product.name)],
-            "source_kind": product.source_kind, "source_url": product.source_url,
+            "source_kind": product.source_kind, "source_url": web_url(product.source_url),
             "checked_on": product.checked_on.isoformat() if product.checked_on else ""}
 
 
@@ -177,7 +178,7 @@ def check(profile, user):
         "level": safety["level"], "label_note": gettext(safety["label_note"]),
         "headline": _text(safety["headline"], safety["headline_args"], rows) if safety["headline"] else "",
         "findings": [{"level": f["level"], "code": f["code"], "text": _text(f["text"], f["args"], rows, f),
-                      "source_name": f["source_name"], "source_url": f["source_url"], "source_date": f["source_date"],
+                      "source_name": f["source_name"], "source_url": web_url(f["source_url"]), "source_date": f["source_date"],
                       "possible": f["possible"]} for f in safety["findings"]],
     }
     personal = found["personal"]
@@ -197,12 +198,15 @@ SEARCH_MIN_CHARS, SEARCH_MAX_CHARS = 2, 80
 SEARCH_CACHE_SECONDS = 600
 
 
+_CONTROL = re.compile(r"[\x00-\x1f\x7f]")
+
+
 def search_products(q):
     """
     IC-6: {"query", "products": [...], "banned": [...]} for a product search (brand, name, Bangla or Banglish).
     Fewer than 2 characters is no query. Results are cached 10 minutes per normalised query and content version.
     """
-    q = norm(q)[:SEARCH_MAX_CHARS].strip()
+    q = norm(_CONTROL.sub(" ", str(q or "")))[:SEARCH_MAX_CHARS].strip()     # security review: no NUL to Postgres
     if len(q) < SEARCH_MIN_CHARS:
         return {"query": q, "products": [], "banned": []}
     key = versioned_key("ic_search:" + hashlib.sha1(q.encode("utf-8")).hexdigest())

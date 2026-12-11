@@ -16,7 +16,7 @@ from rest_framework.views import APIView
 from skin import checker_views
 from skin.ingredients import service as checker
 from skin.ingredients.parse import MAX_INCI_CHARS
-from skin.ingredients.suggest import SuggestionForm, save_suggestion
+from skin.ingredients.suggest import SuggestionForm, save_suggestion, suggestion_allowed
 
 _DETAIL = inline_serializer("IngredientCheckerDetail", {"detail": serializers.CharField()})
 
@@ -106,6 +106,11 @@ class ProductSuggestView(APIView):
         if not form.is_valid():
             return Response(form.errors, status=status.HTTP_400_BAD_REQUEST)
         product = data.get("product")
-        product = product if isinstance(product, int) and not isinstance(product, bool) else None
+        if product is not None:
+            if not isinstance(product, int) or isinstance(product, bool) or not checker_views.visible_products().filter(pk=product).exists():
+                return Response({"product": [_("No such product.")]}, status=status.HTTP_400_BAD_REQUEST)
+        if not suggestion_allowed(request.user):     # one daily count shared with the web form
+            return Response({"detail": _("You have sent a lot of suggestions today. Please try again tomorrow.")},
+                            status=status.HTTP_429_TOO_MANY_REQUESTS)
         suggestion = save_suggestion(request.user, form.cleaned_data, product)
         return Response({"id": suggestion.pk, "kind": suggestion.kind}, status=status.HTTP_201_CREATED)

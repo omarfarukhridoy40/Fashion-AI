@@ -72,6 +72,10 @@ class BanglaContentTest(SeededTestCase):
         for model_name, fields in BANGLA_FIELDS:
             for row in getattr(skin_models, model_name).objects.all():
                 for field in fields:
+                    if model_name == "Ingredient" and field == "label" and not row.is_routine:
+                        # IC-1: a checker row's label is its INCI name, printed in Latin script on Bangla packs too,
+                        # so it is shown as printed (its "what it does" text is still translated).
+                        continue
                     if (getattr(row, field) or "").strip() and not getattr(row, f"{field}_bn").strip():
                         missing.append(f"{model_name}.{field}: {getattr(row, field)[:50]}")
         self.assertEqual(missing, [])

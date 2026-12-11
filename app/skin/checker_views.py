@@ -4,6 +4,7 @@ pages are open to everyone; the personal verdict appears only for a signed-in us
 (api/ingredient_views.py) calls the same functions. We judge only what's printed on the label.
 """
 
+from skin.ingredients.urls import web_url
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import Http404
@@ -49,7 +50,7 @@ def product_info(product):
         "category": product.category, "category_label": product.get_category_display() if product.category else "",
         "has_inci": product.has_inci, "inci_raw": product.inci_raw, "made_in": product.made_in,
         "sold_at": list(product.sold_at or []), "price_min_bdt": product.price_min_bdt, "price_max_bdt": product.price_max_bdt,
-        "source_url": product.source_url, "source_kind": product.source_kind,
+        "source_url": web_url(product.source_url), "source_kind": product.source_kind,
         "source_kind_label": product.get_source_kind_display() if product.source_kind else "",
         "bd_version": product.bd_version, "checked_on": product.checked_on.isoformat() if product.checked_on else "",
         "confidence": product.confidence,
@@ -79,9 +80,9 @@ def ingredient_info(key):
         "key": ingredient.key, "label": checker.label_for(ingredient.key, rows), "inci_name": ingredient.inci_name or ingredient.label,
         "explain": checker.explain(ingredient.key, rows),
         "functions": [FUNCTIONS[f][1 if checker._bangla() else 0] for f in (ingredient.functions or []) if f in FUNCTIONS],
-        "aliases": sorted(ingredient.aliases.filter(is_active=True).values_list("alias", flat=True))[:30],
+        "aliases": list(ingredient.aliases.filter(is_active=True).order_by("alias").values_list("alias", flat=True)[:30]),
         "flags": [{"flag": f.flag, "label": gettext(f.get_flag_display()), "note": f.note, "source_name": f.source_name,
-                   "source_url": f.source_url, "checked_on": f.checked_on.isoformat() if f.checked_on else ""} for f in flags],
+                   "source_url": web_url(f.source_url), "checked_on": f.checked_on.isoformat() if f.checked_on else ""} for f in flags],
     }
 
 
@@ -138,7 +139,7 @@ def ingredient_detail(request, key):
 @login_required
 def product_suggest(request):
     product_pk = request.GET.get("product") or request.POST.get("product") or ""
-    product = visible_products().filter(pk=int(product_pk)).first() if str(product_pk).isdigit() else None
+    product = visible_products().filter(pk=int(product_pk)).first() if str(product_pk).isascii() and str(product_pk).isdecimal() else None
     initial = {"brand": product.brand, "name": product.name} if product else {}
     form = SuggestionForm(request.POST or None, initial=initial)
     if request.method == "POST" and form.is_valid():

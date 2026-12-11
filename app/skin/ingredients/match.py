@@ -27,7 +27,8 @@ FAMILIES = (("retin", "retinol"), ("trifarotene", "retinol"), ("tazarotene", "re
             ("সালিসিল", "salicylic_acid"), ("আরবুটিন", "alpha_arbutin"), ("ট্রানেক্সাম", "tranexamic_acid"))
 _YA_PHALA = "\u09cd\u09af"
 # Healthcare review 2.1: "Mercury-Free", "Hydroquinone Free", "No Parabens", "পারদমুক্ত" are claims, not ingredients.
-_FREE_CLAIM = re.compile(r"[\w-]+[\s-]+(?:free|মুক্ত)\b|[\u0980-\u09ff]+মুক্ত|"
+# Security review: each alternative starts only at a word start and has one separator, so it is linear (no ReDoS).
+_FREE_CLAIM = re.compile(r"(?<![\w-])\w+(?:-\w+)*(?: ?- ?| )(?:free|মুক্ত)\b|(?<![\u0980-\u09ff])[\u0980-\u09ff]+মুক্ত|"
                          r"(?:\b(?:no|without)|(?<![\d.,])0\s?%)\s+[\w-]+", re.IGNORECASE)     # one word only
 NOT_A_FAMILY = {"benzyl salicylate", "ethylhexyl salicylate", "homosalate", "octisalate", "trolamine salicylate"}
 PREFIXES = (("ceramide", "ceramides"),)
