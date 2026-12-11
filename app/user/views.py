@@ -97,9 +97,15 @@ def _save_new_account(form):
 
 def _tell_owner_of_signup_attempt(email):
     """S8-3: someone tried to sign up with an email that has an account; its owner hears it, the visitor learns nothing."""
+    import hashlib
+
+    from django.core.cache import cache
     from django.core.mail import send_mail
     from django.urls import reverse
 
+    # Sprint 8 security review M2: at most one notice per address a day, so nobody can flood an inbox through it.
+    if not cache.add("signup-notice:" + hashlib.sha256(email.strip().lower().encode()).hexdigest(), 1, 24 * 3600):
+        return
     body = _("Someone tried to create a Fashion AI account with this email address. You already have an account, so "
              "nothing was changed. If it was you, log in here: %(url)s\n\nIf it wasn't you, you can ignore this email.") % {
         "url": settings.SITE_URL + reverse("login")}

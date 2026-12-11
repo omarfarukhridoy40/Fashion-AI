@@ -88,8 +88,10 @@ def _keep_anonymised(sender, instance, **kwargs):
         with transaction.atomic():
             allowed = allowed_choices(QUIZ_CHOICES, CONCERN_CHOICES, get_goals_db().keys(), CAMERA_BANDS, SKIN_DEPTH_BANDS)
             AnonymisedSkinResult.objects.create(**anonymised_fields(instance, allowed))
-    except Exception:
-        logging.getLogger("skin.anonymise").exception("anonymised copy failed; the profile is deleted without one")
+    except Exception as error:
+        # Security review L3: the error type only; a database message can quote the row's answers.
+        logging.getLogger("skin.anonymise").error("anonymised copy failed (%s); the profile is deleted without one",
+                                                  type(error).__name__)
 
 
 class SkinConfig(AppConfig):

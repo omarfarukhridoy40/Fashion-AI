@@ -50,6 +50,10 @@ if ENVIRONMENT not in ('development', 'staging', 'production'):
 ADMIN_URL = os.environ.get('DJANGO_ADMIN_URL', '').strip().strip('/') or 'admin'
 if not re.fullmatch(r'[A-Za-z0-9_-]{3,64}(/[A-Za-z0-9_-]{1,64}){0,2}', ADMIN_URL):
     raise ImproperlyConfigured('DJANGO_ADMIN_URL must be a path like "office-7f3k2q" (letters, digits, - and _).')
+# Sprint 8 security review M1: a production deploy on Render never falls back to /admin/ or a guessable short path.
+if ENVIRONMENT == 'production' and os.environ.get('RENDER', '').strip().lower() in ('1', 'true', 'yes') and (
+        ADMIN_URL == 'admin' or len(ADMIN_URL) < 12):
+    raise ImproperlyConfigured('Set DJANGO_ADMIN_URL to a secret path of at least 12 characters before a production deploy.')
 ADMIN_URL += '/'
 
 SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', '')

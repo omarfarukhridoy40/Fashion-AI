@@ -5877,10 +5877,10 @@ msgstr ""
 " ইন করুন।"
 
 msgid "Enter a phone number, for example 01712345678."
-msgstr ""
+msgstr "একটি ফোন নম্বর লিখুন, যেমন 01712345678।"
 
 msgid "Please use a different email address."
-msgstr ""
+msgstr "অনুগ্রহ করে অন্য একটি ইমেইল ঠিকানা ব্যবহার করুন।"
 
 msgid "Confirm Password"
 msgstr "পাসওয়ার্ড আবার লিখুন"
