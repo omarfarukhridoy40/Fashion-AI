@@ -18,20 +18,22 @@ var OFFLINE_URL = "/offline/";
 var OFFLINE_CACHE = "fashion-ai-offline-v1";   // the offline page and its stylesheet, never trimmed
 var MAX_ENTRIES = 80;  // old hashed names are trimmed, oldest first
 
-self.addEventListener("install", function (event) {
-  event.waitUntil(
-    caches.open(OFFLINE_CACHE).then(function (cache) {
-      return fetch(new Request(OFFLINE_URL, { cache: "reload" })).then(function (response) {
-        if (!cacheable(response)) throw new Error("offline page " + response.status);
-        return response.clone().text().then(function (html) {
-          // its own stylesheet too (a hashed name), so the page looks right with no network
-          var sheets = (html.match(/href="\/static\/[^"]+\.css"/g) || []).map(function (m) { return m.slice(6, -1); });
-          return cache.put(OFFLINE_URL, response).then(function () { return cache.addAll(sheets); });
-        });
+// The offline page and its own stylesheet (a hashed name), so it looks right with no network.
+function keepOfflinePage() {
+  return caches.open(OFFLINE_CACHE).then(function (cache) {
+    return fetch(new Request(OFFLINE_URL, { cache: "reload" })).then(function (response) {
+      if (!cacheable(response)) throw new Error("offline page " + response.status);
+      return response.clone().text().then(function (html) {
+        var sheets = (html.match(/href="\/static\/[^"]+\.css"/g) || []).map(function (m) { return m.slice(6, -1); });
+        return cache.put(OFFLINE_URL, response).then(function () { return cache.addAll(sheets); });
       });
-    }).catch(function () { /* no offline page this time; the next install tries again */ })
-      .then(function () { return self.skipWaiting(); })
-  );
+    });
+  });
+}
+
+self.addEventListener("install", function (event) {
+  event.waitUntil(keepOfflinePage().catch(function () { /* kept later, on the next page that loads */ })
+    .then(function () { return self.skipWaiting(); }));
 });
 
 self.addEventListener("activate", function (event) {
@@ -66,8 +68,12 @@ self.addEventListener("fetch", function (event) {
   if (url.origin !== self.location.origin) return;
 
   if (request.mode === "navigate") {
-    // Always the network; the kept offline page only when there is none.
-    event.respondWith(fetch(request).catch(function () {
+    // Always the network; the kept offline page only when there is none. HD-5 review M3: if it wasn't kept at
+    // install (a failed fetch then), keep it now, after a page has loaded.
+    event.respondWith(fetch(request).then(function (response) {
+      event.waitUntil(caches.match(OFFLINE_URL).then(function (hit) { return hit || keepOfflinePage(); }).catch(function () {}));
+      return response;
+    }, function () {
       return caches.match(OFFLINE_URL).then(function (hit) { return hit || Response.error(); });
     }));
     return;

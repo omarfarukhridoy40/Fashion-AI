@@ -160,3 +160,36 @@ class SlowNetworkMarkupTest(TestCase):
         page = self.client.get(f"/doctors/{doctor.pk}/book/{slot.pk}/").content.decode()
         self.assertIn('data-busy="', page)
         self.assertIn('data-offline-msg', page)
+
+
+class HD5ReviewFollowUpTest(TestCase):
+    """HD-5 review: the 500 page must survive its own template failing; 429s say when to retry; every API error has a code."""
+
+    @override_settings(ROOT_URLCONF="core.test_hd5")
+    def test_500_page_falls_back_when_its_template_fails(self):
+        self.client.raise_request_exception = False
+        with mock.patch("core.errors.loader.get_template", side_effect=ValueError("Missing staticfiles manifest entry")):
+            response = self.client.get("/hd5-boom/")
+        self.assertContains(response, "Something went wrong", status_code=500)
+
+    def test_429_says_when_to_retry(self):
+        cache.clear()
+        for _ in range(6):
+            response = self.client.post("/users/login/", {"email": "nobody@example.test", "password": "wrong"})
+        self.assertEqual(response.status_code, 429)
+        self.assertEqual(response["Retry-After"], "900")
+
+    def test_hand_written_api_errors_carry_a_code(self):
+        response = self.client.post("/api/v1/auth/token/", {"email": "nobody@example.test", "password": "wrong-pass"},
+                                    content_type="application/json")
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.json()["code"], "invalid")
+        self.assertIn("detail", response.json())
+
+    def test_a_field_named_detail_keeps_drf_shape(self):
+        from rest_framework.exceptions import ValidationError
+
+        from api.exceptions import api_exception_handler
+
+        response = api_exception_handler(ValidationError({"detail": ["This field is required."]}), {})
+        self.assertNotIn("code", response.data)

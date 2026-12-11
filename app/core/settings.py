@@ -222,7 +222,7 @@ REST_FRAMEWORK = {
         'rest_framework.authentication.SessionAuthentication',
     ],
     'DEFAULT_PERMISSION_CLASSES': ['rest_framework.permissions.IsAuthenticated'],
-    'DEFAULT_RENDERER_CLASSES': ['rest_framework.renderers.JSONRenderer'],
+    'DEFAULT_RENDERER_CLASSES': ['api.exceptions.JSONRenderer'],     # HD-5: error answers carry a code
     # Size-capped JSON (DRF's own parser bypasses DATA_UPLOAD_MAX_MEMORY_SIZE).
     'DEFAULT_PARSER_CLASSES': ['api.parsers.LimitedJSONParser'],
     # HD-4: JSON 413 for a body over Django's own size cap (DRF 3.18 hits that cap before our parser).

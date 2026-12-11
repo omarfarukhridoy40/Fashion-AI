@@ -54,7 +54,7 @@ class OfflinePageTest(E2ETestCase):
         page.context.set_offline(True)
         page.goto("/fashion/")
         expect(page.get_by_role("heading", name="You're offline")).to_be_visible()
-        expect(page.locator("section[lang=bn] h1")).to_have_text("আপনি অফলাইনে আছেন")
+        expect(page.locator("section[lang=bn] h2")).to_have_text("আপনি অফলাইনে আছেন")
         page.context.set_offline(False)
         page.get_by_test_id("offline-retry").click()
         expect(page.locator("h1").first).not_to_have_text("You're offline")

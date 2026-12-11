@@ -22,6 +22,8 @@
     if (form && form.dataset && form.dataset.busy && !event.defaultPrevented) busy(form, event);
   });
 
+  var GIVE_UP_MS = 90000;   // HD-5 review M4: a send that never navigates (Stop pressed, cancelled) frees the button again
+
   function busy(form, event) {
     var note = form.querySelector("[data-offline-msg]");
     if (navigator.onLine === false) {
@@ -34,24 +36,34 @@
     if (!button) return;
     if (button.dataset.sending) { event.preventDefault(); return; }    // no double booking from a double tap
     button.dataset.sending = "1";
-    button.dataset.label = button.textContent;
-    button.textContent = form.dataset.busy;
-    button.setAttribute("aria-busy", "true");
-    button.classList.add("is-busy");
-    form.dataset.timer = String(setTimeout(function () {
-      if (form.dataset.slow) button.textContent = form.dataset.slow;
-    }, 10000));
+    // A later submit handler may still cancel the send: then it isn't sending, so don't show it as busy.
+    setTimeout(function () {
+      if (event.defaultPrevented) { delete button.dataset.sending; return; }
+      button.dataset.label = button.textContent;
+      button.textContent = form.dataset.busy;
+      button.setAttribute("aria-busy", "true");
+      button.classList.add("is-busy");
+      var started = Date.now();
+      form.dataset.timer = String(setInterval(function () {
+        var waited = Date.now() - started;
+        if (waited >= GIVE_UP_MS) reset(button);
+        else if (waited >= 10000 && form.dataset.slow) button.textContent = form.dataset.slow;
+      }, 1000));
+    }, 0);
+  }
+
+  function reset(button) {
+    if (!button.dataset.sending) return;
+    clearInterval(Number(button.form && button.form.dataset.timer));
+    if (button.dataset.label) button.textContent = button.dataset.label;
+    delete button.dataset.sending;
+    button.removeAttribute("aria-busy");
+    button.classList.remove("is-busy");
   }
 
   // Coming back to the page (back button, bfcache): the form can be sent again.
   window.addEventListener("pageshow", function () {
-    document.querySelectorAll("form[data-busy] button[data-sending]").forEach(function (button) {
-      clearTimeout(Number(button.form && button.form.dataset.timer));
-      button.textContent = button.dataset.label;
-      delete button.dataset.sending;
-      button.removeAttribute("aria-busy");
-      button.classList.remove("is-busy");
-    });
+    document.querySelectorAll("form[data-busy] button[data-sending]").forEach(reset);
   });
 
   document.addEventListener("click", function (event) {

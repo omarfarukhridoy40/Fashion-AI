@@ -365,7 +365,10 @@
         stream = s;
         var video = $("camVideo");
         video.srcObject = s;
-        return video.play().then(function () { return modelReady; }).then(function () {
+        // HD-5 review M2: a model that failed to load is told apart from a video that wouldn't play.
+        return video.play().then(function () {
+          return modelReady.then(null, function () { throw { modelFailed: true }; });
+        }).then(function () {
           clearTimeout(slowTimer);
           if (mine !== generation) return null;
           return setMode("VIDEO").then(function () {
@@ -373,13 +376,15 @@
             if (timer) clearInterval(timer);
             timer = setInterval(tick, 250);
           });
-        }, function () {
+        }, function (error) {
           if (mine !== generation) return;
           stop();
-          loadFailed();
+          if (error && error.modelFailed) loadFailed();
+          else hint(_("The camera couldn't start. You can upload a photo instead."), "warn");
         });
       }, function (error) {
         if (mine !== generation) return;
+        clearTimeout(slowTimer);      // HD-5 review M1: "still loading" must not replace this message later
         hint(error && error.name === "NotAllowedError"
           ? _("Camera permission was refused. You can upload a photo instead.")
           : _("The camera couldn't start. You can upload a photo instead."), "warn");

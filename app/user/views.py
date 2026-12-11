@@ -62,10 +62,10 @@ LOGIN_FAILURES_PER_ADDRESS = (30, 60 * 60)
 REGISTRATIONS_PER_ADDRESS = (10, 60 * 60)
 
 
-def _too_many(request):
+def _too_many(request, window):
     from core.errors import too_many_requests      # HD-5: a friendly 429 page
 
-    return too_many_requests(request)
+    return too_many_requests(request, retry_after=window)
 
 
 def _login_keys(request):
@@ -78,7 +78,7 @@ def register(request):
     # HD-4 review M2: only accounts actually made count, so typos on a shared mobile address (CGNAT) lock nobody out.
     register_key = f"web-register:{client_ident(request)}"
     if request.method == "POST" and rate_used(register_key) >= REGISTRATIONS_PER_ADDRESS[0]:
-        return _too_many(request)
+        return _too_many(request, REGISTRATIONS_PER_ADDRESS[1])
     if request.method == "POST":
         form = UserRegistrationForm(request.POST)
         if form.is_valid():
@@ -111,8 +111,10 @@ def login_view(request):
 
     if request.method == "POST":
         email_key, ip_key = _login_keys(request)
-        if rate_used(email_key) >= LOGIN_FAILURES_PER_EMAIL[0] or rate_used(ip_key) >= LOGIN_FAILURES_PER_ADDRESS[0]:
-            return _too_many(request)
+        if rate_used(email_key) >= LOGIN_FAILURES_PER_EMAIL[0]:
+            return _too_many(request, LOGIN_FAILURES_PER_EMAIL[1])
+        if rate_used(ip_key) >= LOGIN_FAILURES_PER_ADDRESS[0]:
+            return _too_many(request, LOGIN_FAILURES_PER_ADDRESS[1])
         form = UserLoginForm(request.POST)
         if not form.is_valid():
             rate_count(email_key, LOGIN_FAILURES_PER_EMAIL[1])

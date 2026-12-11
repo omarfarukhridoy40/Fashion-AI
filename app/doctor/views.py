@@ -91,7 +91,7 @@ def book(request, pk, slot_id):
         messages.error(request, services.booking_error_text("taken"))
         return redirect("doctor_detail", pk=pk)
     if request.method == "POST" and not _web_limit(request, "WEB_BOOKING_LIMIT", (20, 86400)):
-        return too_many_requests(request)          # HD-5: a friendly 429 page
+        return too_many_requests(request, retry_after=3600)          # HD-5: a friendly 429 page
     form = BookingForm(request.POST or None, request.FILES or None)
     if request.method == "POST" and form.is_valid():
         data = form.cleaned_data
@@ -130,7 +130,7 @@ def _own_booking(request, pk):
 def booking_detail(request, pk):
     booking = _own_booking(request, pk)
     if request.method == "POST" and not _web_limit(request, "WEB_PAYMENT_LIMIT", (10, 3600)):
-        return too_many_requests(request)
+        return too_many_requests(request, retry_after=600)
     form = PaymentForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         errors = services.submit_payment(booking, form.cleaned_data["txid"])
