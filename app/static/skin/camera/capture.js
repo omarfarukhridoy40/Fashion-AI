@@ -52,6 +52,29 @@
     el.dataset.state = state || "";
   }
 
+  // HD-5: on a slow connection the face check (about 5 MB the first time) can take a while: say so, and offer a retry
+  // when it fails to load instead of giving up.
+  var SLOW_MS = 8000;
+  var slowTimer = null;
+
+  function watchSlow(mine) {
+    clearTimeout(slowTimer);
+    slowTimer = setTimeout(function () {
+      if (mine === generation && !landmarker) hint(_("Still loading. This takes longer on a slow connection, please keep this page open."), "slow");
+    }, SLOW_MS);
+  }
+
+  function showRetry(on) {
+    var b = $("camRetry");
+    if (b) b.hidden = !on;
+  }
+
+  function loadFailed() {
+    clearTimeout(slowTimer);
+    hint(_("The face check couldn't load. Check your internet connection and try again, or answer the questions instead."), "warn");
+    showRetry(true);
+  }
+
   function setShootEnabled(on) {
     var b = $("camShoot");
     if (b) b.disabled = !on;
@@ -76,10 +99,16 @@
   function loadLandmarker() {
     if (!landmarkerPromise) {
       var urls = assets();
-      landmarkerPromise = import(urls.bundle).then(function (vision) {
+      // HD-3: the model (about 3 MB) downloads at the same time as the bundle and the wasm, not after them.
+      var modelBytes = fetch(urls.model).then(function (response) {
+        if (!response.ok) throw new Error("model " + response.status);
+        return response.arrayBuffer();
+      }).then(function (buffer) { return new Uint8Array(buffer); });
+      landmarkerPromise = Promise.all([import(urls.bundle), modelBytes]).then(function (loaded) {
+        var vision = loaded[0], model = loaded[1];
         return vision.FilesetResolver.forVisionTasks(urls.wasm).then(function (fileset) {
           return vision.FaceLandmarker.createFromOptions(fileset, {
-            baseOptions: { modelAssetPath: urls.model },
+            baseOptions: { modelAssetBuffer: model },
             runningMode: "VIDEO",
             numFaces: 1,
             outputFacialTransformationMatrixes: true
@@ -310,15 +339,21 @@
     var mine = ++generation;
     hint(_("Loading the face check…"), "");
     setShootEnabled(false);
+    showRetry(false);
+    watchSlow(mine);
 
     var canStream = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.isSecureContext);
     var modelReady = loadLandmarker();
+    // HD-5: a fast failure (no network) can come before the camera opens and the handler below is attached; it is
+    // reported there, so don't let it surface as an unhandled rejection meanwhile.
+    modelReady.catch(function () {});
 
     if (!canStream) {
       modelReady.then(function () {
+        clearTimeout(slowTimer);
         if (mine === generation) hint(_("Live camera isn't available here. Upload a photo instead."), "warn");
       }, function () {
-        if (mine === generation) unavailable();
+        if (mine === generation) loadFailed();
       });
       return;
     }
@@ -330,20 +365,26 @@
         stream = s;
         var video = $("camVideo");
         video.srcObject = s;
-        return video.play().then(function () { return modelReady; }).then(function () {
+        // HD-5 review M2: a model that failed to load is told apart from a video that wouldn't play.
+        return video.play().then(function () {
+          return modelReady.then(null, function () { throw { modelFailed: true }; });
+        }).then(function () {
+          clearTimeout(slowTimer);
           if (mine !== generation) return null;
           return setMode("VIDEO").then(function () {
             if (mine !== generation) return;
             if (timer) clearInterval(timer);
             timer = setInterval(tick, 250);
           });
-        }, function () {
+        }, function (error) {
           if (mine !== generation) return;
           stop();
-          unavailable();
+          if (error && error.modelFailed) loadFailed();
+          else hint(_("The camera couldn't start. You can upload a photo instead."), "warn");
         });
       }, function (error) {
         if (mine !== generation) return;
+        clearTimeout(slowTimer);      // HD-5 review M1: "still loading" must not replace this message later
         hint(error && error.name === "NotAllowedError"
           ? _("Camera permission was refused. You can upload a photo instead.")
           : _("The camera couldn't start. You can upload a photo instead."), "warn");
@@ -352,6 +393,7 @@
 
   function stop() {
     generation++;
+    clearTimeout(slowTimer);
     if (timer) clearInterval(timer);
     timer = null;
     stopTracks(stream);
@@ -380,6 +422,8 @@
     $("camUpload").addEventListener("change", upload);
     var again = $("camRetake");
     if (again) again.addEventListener("click", retake);
+    var retry = $("camRetry");
+    if (retry) retry.addEventListener("click", function () { lastHint = ""; start(); });
   });
   // Never leave the camera on behind the user's back.
   window.addEventListener("pagehide", stop);

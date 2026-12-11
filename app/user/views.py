@@ -5,11 +5,13 @@ from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
+from django.utils.crypto import salted_hmac
 from django.utils import timezone
 
 from .forms import UserLoginForm, UserRegistrationForm
 from doctor.db_access import doctor_for
 from skin.models import UserSkinProfile
+from skin.throttles import client_ident, rate_count, rate_used
 from django.utils.translation import gettext as _
 
 
@@ -52,7 +54,35 @@ def _claim_anonymous_skin_profile(request, user):
     anon.save(update_fields=["linked_user", "updated_at"])
 
 
+# HD-4 (Sprint 7, H1 and M1): the web login and sign-up had no limits. Failed logins are counted per email (5 in 15
+# minutes, like the API's token endpoint) and per address (30 an hour); a locked attempt never reaches the password
+# check. Successful logins are not counted. Sign-ups: 10 an hour per address.
+LOGIN_FAILURES_PER_EMAIL = (5, 15 * 60)
+LOGIN_FAILURES_PER_ADDRESS = (30, 60 * 60)
+REGISTRATIONS_PER_ADDRESS = (10, 60 * 60)
+
+
+def _too_many(request, window):
+    from core.errors import too_many_requests      # HD-5: a friendly 429 page
+
+    return too_many_requests(request, retry_after=window)
+
+
+def login_rate_keys(email, ident):
+    """The failure counters for one email and one address (shared by the web and admin logins: one budget)."""
+    hashed = salted_hmac("web-login", (email or "").strip().lower()).hexdigest()[:32]       # no email addresses in cache keys
+    return f"web-login:email:{hashed}", f"web-login:ip:{ident}"
+
+
+def _login_keys(request):
+    return login_rate_keys(request.POST.get("email"), client_ident(request))
+
+
 def register(request):
+    # HD-4 review M2: only accounts actually made count, so typos on a shared mobile address (CGNAT) lock nobody out.
+    register_key = f"web-register:{client_ident(request)}"
+    if request.method == "POST" and rate_used(register_key) >= REGISTRATIONS_PER_ADDRESS[0]:
+        return _too_many(request, REGISTRATIONS_PER_ADDRESS[1])
     if request.method == "POST":
         form = UserRegistrationForm(request.POST)
         if form.is_valid():
@@ -60,6 +90,7 @@ def register(request):
             # left by this session before signup. form.save() on a ModelForm
             # returns the instance.
             user = form.save()
+            rate_count(register_key, REGISTRATIONS_PER_ADDRESS[1])
 
             # Migrate a pre-signup anonymous analysis onto the new account.
             _claim_anonymous_skin_profile(request, user)
@@ -83,7 +114,15 @@ def login_view(request):
         return redirect("dashboard")
 
     if request.method == "POST":
+        email_key, ip_key = _login_keys(request)
+        if rate_used(email_key) >= LOGIN_FAILURES_PER_EMAIL[0]:
+            return _too_many(request, LOGIN_FAILURES_PER_EMAIL[1])
+        if rate_used(ip_key) >= LOGIN_FAILURES_PER_ADDRESS[0]:
+            return _too_many(request, LOGIN_FAILURES_PER_ADDRESS[1])
         form = UserLoginForm(request.POST)
+        if not form.is_valid():
+            rate_count(email_key, LOGIN_FAILURES_PER_EMAIL[1])
+            rate_count(ip_key, LOGIN_FAILURES_PER_ADDRESS[1])
         if form.is_valid():
             user = form.get_user()
             # S-10 review: claim a logged-out analysis BEFORE login() cycles the
@@ -102,9 +141,14 @@ def login_view(request):
 
 
 def logout_view(request):
-    # Implement logout logic here
-    logout(request)
-    return redirect("home")
+    # HD-8 (security pass L1): only a POST logs out, so another site (an image tag) can't sign a user out.
+    # A GET (an old bookmark) shows a one-button page instead.
+    if request.method == "POST":
+        logout(request)
+        return redirect("home")
+    if not request.user.is_authenticated:
+        return redirect("home")
+    return render(request, "accounts/logout.html")
 
 
 @login_required

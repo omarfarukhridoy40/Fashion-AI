@@ -21,6 +21,14 @@ def service_worker(request):
     return response
 
 
+@require_GET
+def offline(request):
+    """HD-5: the page the service worker shows when a page can't load. The same for everyone: no user data."""
+    response = render(request, "offline.html")
+    response["Cache-Control"] = "no-cache"
+    return response
+
+
 def home(request):
     return render(request, "home.html")
 

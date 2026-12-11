@@ -15,9 +15,10 @@
     </div>
     <div class="dash-card dash-card--active">
       {% if slots %}
-      <form method="post" class="doctor-form">{% csrf_token %}
+      <form method="post" class="doctor-form" data-busy="{% translate 'Sending…' %}" data-slow="{% translate 'Still sending. A slow connection can take a while, please keep this page open.' %}">{% csrf_token %}
         {% for error in form.non_field_errors %}<p class="doctor-error">{{ error }}</p>{% endfor %}
         <label for="{{ form.slot.id_for_label }}">{{ form.slot.label }}</label>{{ form.slot }}
+        <p class="doctor-error" data-offline-msg role="alert" hidden>{% translate "You're offline. Check your internet connection, then press the button again. Nothing was sent." %}</p>
         <button type="submit" class="btn btn-primary">{% translate "Move my booking" %}</button>
       </form>
       {% else %}

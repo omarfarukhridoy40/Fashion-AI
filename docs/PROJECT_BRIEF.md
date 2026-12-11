@@ -149,6 +149,13 @@ The Docker gate is green on every commit: 867 tests, skin corpus 299/299, fashio
 
 The Docker gate is green on every commit: 1029 tests, skin corpus 302/302, fashion corpus 88/88, 26 JS tests. New migrations: skin 0017–0019, growth 0001–0002, metrics 0001, user 0002. New dependencies: django-allauth 65, django-storages. Everything that needs an owner account (Google keys, affiliate tags, bucket, bKash, SMS, Sentry) is on the launch checklist. PROVISIONAL decisions, clinician decisions and owner questions: `docs/reports/sprint-6.md`.
 
+**Sprint 7 (10–11 December 2026, unattended run):** branch `sprint-7/hardening` is cut from `sprint-6/growth` and pushed with PR #8, **not merged**. Merge it after Sprints 3–6. It adds no features. It holds:
+- HD-1 Playwright end-to-end tests (10 flows, phone and desktop, English and Bangla, CI job `e2e`); HD-2 WCAG 2.1 AA (axe in every flow, 0 serious or critical); HD-3 performance (a `perf` profile; every §2 budget met except the camera's first start on Fast 4G, 6.8 s, explained);
+- HD-4 security pass (web login, sign-up, booking and payment limits; error reports without health data; Pillow 13 and DRF 3.18; CI job `audit`); HD-5 error, empty and offline states;
+- HD-6 `seed_demo` and `docs/DEMO_SCRIPT.md`; HD-7 the owner's weekly jobs in admin and `docs/OWNER_GUIDE.md`; HD-8 bug bash (logout POST, de-verified doctors can't write, admin login limit, `sweep_orphan_photos`).
+
+The Docker gate is green: 1103 tests, skin corpus 302/302, fashion corpus 88/88, 26 JS tests, 20 e2e tests. No new migrations. Zero known CRITICAL or HIGH bugs. Unfixed MEDIUMs (email verification, admin 2FA, registration enumeration, HSTS, the staging guard on demo data), PROVISIONAL decisions and owner questions: `docs/reports/sprint-7.md`.
+
 **After Sprint 0 (branch `sprint-0/green-build`, `f82a8e9`):**
 
 | Check | Docker (Python 3.11.18, Postgres 16) | Local CI simulation (`python:3.11` + `postgres:16` service, same steps as `ci.yml`) |
@@ -527,6 +534,17 @@ Every item lists **what**, **where**, **done when**. Items marked 🟨 need an o
 - **TR-1, GR-1 … GR-3:** trend picks, shareable cards, 28-day challenge, occasion planners.
 - **P-1** (affiliate redirect with click logging), **L-2/L-4**, **OPS-0 … OPS-4** (OPS-0 prep ✅ in Sprint 2: env settings, WhiteNoise, gunicorn, /healthz, render.yaml; no accounts or deploy yet): deployment to fashionai.bond on Render Singapore.
 - **BZ-***: business streams. **RS-***: research tasks. ECC writes each to `docs/research/`, and the owner has Claude review it.
+
+### Sprint 7 items (owner-approved 10 December 2026; run file `docs/plans/run-sprint-7.md`, plan `docs/plans/sprint-7.md`)
+✅ = done in Sprint 7 (branch `sprint-7/hardening`, PR #8, not merged; report `docs/reports/sprint-7.md`). Open: the owner questions in the report (camera budget, unfixed MEDIUMs, a `DJANGO_ALLOW_DEMO` switch, the `doctor_reminders` cron, Bangla review, a palette pass).
+- ✅ **HD-1:** Playwright e2e on a phone and desktop, English and Bangla, all main flows; CI job `e2e`.
+- ✅ **HD-2:** WCAG 2.1 AA: axe enforced, contrast, focus, skip link, 44 px targets, phone nav bug (Sprint 1) fixed.
+- ✅ **HD-3:** load test, Lighthouse and Fast 4G numbers; Brotli, parallel model download, quiz layout shift fixed.
+- ✅ **HD-4:** security pass; every HIGH fixed, MEDIUMs listed.
+- ✅ **HD-5:** friendly error pages, JSON API errors with codes, offline page, slow-network states on the camera and booking.
+- ✅ **HD-6:** `seed_demo` (staging only) and `docs/DEMO_SCRIPT.md`.
+- ✅ **HD-7:** admin "Your weekly jobs", filters and actions; `docs/OWNER_GUIDE.md`.
+- ✅ **HD-8:** bug bash; zero known CRITICAL or HIGH.
 
 ### Sprint 6 items (owner-approved 10 December 2026; run file `docs/plans/run-sprint-6.md`, plan `docs/plans/sprint-6.md`)
 Everything that needs an owner account is built switched off, turned on later by an env variable or an admin entry.

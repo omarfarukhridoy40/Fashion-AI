@@ -10,6 +10,8 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
+from core.errors import too_many_requests
+
 from . import db_access, rules, services
 from .forms import BookingForm, ConsultationForm, PaymentForm, RescheduleForm, RoutineChangeForm, SlotForm, VideoLinkForm
 
@@ -69,6 +71,16 @@ def doctor_slot_delete(request, slot_id):
 
 # ── DR-2 booking ──────────────────────────────────────────────────────────
 
+def _web_limit(request, name, default):
+    """HD-4 (Sprint 7, M5): per-user limits on the web booking and payment forms, as the API has (booking 20/day, payment 10/hour)."""
+    from django.conf import settings
+
+    from skin.throttles import rate_allowed
+
+    limit, window = getattr(settings, name, default)
+    return rate_allowed(f"{name}:{request.user.pk}", limit, window)
+
+
 @login_required
 def book(request, pk, slot_id):
     doctor = db_access.listed_doctor(pk)
@@ -78,6 +90,8 @@ def book(request, pk, slot_id):
     if slot is None:
         messages.error(request, services.booking_error_text("taken"))
         return redirect("doctor_detail", pk=pk)
+    if request.method == "POST" and not _web_limit(request, "WEB_BOOKING_LIMIT", (20, 86400)):
+        return too_many_requests(request, retry_after=3600)          # HD-5: a friendly 429 page
     form = BookingForm(request.POST or None, request.FILES or None)
     if request.method == "POST" and form.is_valid():
         data = form.cleaned_data
@@ -115,6 +129,8 @@ def _own_booking(request, pk):
 @login_required
 def booking_detail(request, pk):
     booking = _own_booking(request, pk)
+    if request.method == "POST" and not _web_limit(request, "WEB_PAYMENT_LIMIT", (10, 3600)):
+        return too_many_requests(request, retry_after=600)
     form = PaymentForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         errors = services.submit_payment(booking, form.cleaned_data["txid"])

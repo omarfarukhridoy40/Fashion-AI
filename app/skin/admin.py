@@ -1,4 +1,5 @@
-from django.contrib import admin
+from django.contrib import admin, messages
+from django.utils import timezone
 
 from .models import (
     Ingredient, ConcernTimeline, ConflictPair, AvoidIngredient,
@@ -166,11 +167,28 @@ class ProductAdmin(admin.ModelAdmin):
 
 @admin.register(TrendItem)
 class TrendItemAdmin(admin.ModelAdmin):
-    list_display = ["title", "week_of", "active"]
+    list_display = ["title", "week_of", "active", "product", "fits"]
     list_filter = ["active", "week_of"]
     list_editable = ["active"]
-    search_fields = ["title"]
+    search_fields = ["title", "title_bn"]
     autocomplete_fields = ["product"]
+    list_select_related = ["product"]
+    actions = ["show_this_week", "hide"]       # HD-7: the weekly trend pick in two clicks
+
+    @admin.display(description="Shown to")
+    def fits(self, item):
+        words = [*item.fit_concerns, *item.fit_skin_types, *item.fit_personas, *item.fit_seasons, *item.fit_budgets]
+        return ", ".join(words) if words else "everyone"
+
+    @admin.action(description="Show this week (active, dated this week)", permissions=["change"])
+    def show_this_week(self, request, queryset):
+        count = queryset.update(active=True, week_of=timezone.localdate())
+        self.message_user(request, f"{count} trend item(s) shown this week.", messages.SUCCESS)
+
+    @admin.action(description="Hide from users", permissions=["change"])
+    def hide(self, request, queryset):
+        count = queryset.update(active=False)
+        self.message_user(request, f"{count} trend item(s) hidden.", messages.SUCCESS)
     fieldsets = [
         ("Trend", {"fields": ["title", "title_bn", "why_trending", "why_trending_bn", "week_of", "active", "product"]}),
         ("Ingredients", {"fields": ["ingredient_keys", "inci_text"]}),

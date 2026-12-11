@@ -1,0 +1,18 @@
+{% extends "admin/index.html" %}
+{% load owner_jobs %}
+{# HD-7: the owner's weekly jobs first, then the usual list of everything. Steps: docs/OWNER_GUIDE.md. #}
+{% block content %}
+{% owner_jobs as jobs %}
+<div class="module" id="owner-jobs" style="margin-bottom:20px">
+  <h2>Your weekly jobs</h2>
+  <table style="width:100%">
+    {% for job in jobs %}
+    <tr data-testid="job-{{ job.key }}">
+      <th scope="row"><a href="{{ job.url }}">{{ job.label }}{% if job.count is not None %}: {{ job.count }}{% endif %}</a></th>
+      <td>{% if job.count %}<strong>{% if job.key == "trends" %}live{% else %}waiting{% endif %}</strong>{% elif job.count == 0 %}nothing waiting{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{{ block.super }}
+{% endblock %}

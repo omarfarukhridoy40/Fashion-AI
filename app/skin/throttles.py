@@ -33,6 +33,30 @@ def click_counted(django_request, product_id):
     return cache.add(f"p1-click:{product_id}:{ident}", 1, timeout=600)
 
 
+def client_ident(django_request):
+    """The caller's address the way the API throttles see it (NUM_PROXIES)."""
+    return AnonymousSaveThrottle().get_ident(Request(django_request))
+
+
+def rate_used(key):
+    """How many times `key` was counted in its current window (counts nothing)."""
+    from django.core.cache import cache
+
+    return cache.get(f"rate:{key}", 0)
+
+
+def rate_count(key, window):
+    """Count one use of `key` (a window starts with the first use)."""
+    from django.core.cache import cache
+
+    cache_key = f"rate:{key}"
+    if not cache.add(cache_key, 1, timeout=window):
+        try:
+            cache.incr(cache_key)
+        except ValueError:
+            cache.add(cache_key, 1, timeout=window)
+
+
 def rate_allowed(key, limit, window):
     """True while `key` has been used fewer than `limit` times in the current `window` seconds (and counts this use)."""
     from django.core.cache import cache

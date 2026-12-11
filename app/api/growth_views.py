@@ -7,10 +7,11 @@ from drf_spectacular.utils import OpenApiParameter, extend_schema, inline_serial
 from rest_framework import serializers
 from rest_framework.parsers import MultiPartParser
 from rest_framework.permissions import IsAuthenticated
-from rest_framework.renderers import BaseRenderer, JSONRenderer
+from rest_framework.renderers import BaseRenderer
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from api.exceptions import JSONRenderer
 from growth import challenge_services, seo, services
 from growth.models import GlowPhoto, ReferralCode
 from growth.occasions import OCCASIONS

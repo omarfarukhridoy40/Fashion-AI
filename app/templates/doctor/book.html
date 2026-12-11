@@ -14,7 +14,7 @@
       <p>{{ slot.local }} · {% blocktranslate with m=slot.minutes %}{{ m }} min{% endblocktranslate %} · {% blocktranslate with fee=doctor.fee_bdt %}fee ৳{{ fee }}{% endblocktranslate %}</p>
     </div>
     <div class="dash-card dash-card--active" data-testid="booking-form">
-      <form method="post" enctype="multipart/form-data" class="doctor-form">{% csrf_token %}
+      <form method="post" enctype="multipart/form-data" class="doctor-form" data-busy="{% translate 'Sending…' %}" data-slow="{% translate 'Still sending. A slow connection can take a while, please keep this page open.' %}">{% csrf_token %}
         {% for error in form.non_field_errors %}<p class="doctor-error">{{ error }}</p>{% endfor %}
         <label for="{{ form.reason.id_for_label }}">{{ form.reason.label }}</label>{{ form.reason }}
         {% for error in form.reason.errors %}<p class="doctor-error">{{ error }}</p>{% endfor %}
@@ -31,6 +31,7 @@
         <label class="doctor-check">{{ form.consent }} <span>{{ form.consent.label }}</span></label>
         {% for error in form.consent.errors %}<p class="doctor-error">{{ error }}</p>{% endfor %}
         <p class="doctor-note">{% translate "This is a video consultation, not emergency care. If your skin is getting worse very quickly, is very painful, or you have a fever, see a doctor in person today." %}</p>
+        <p class="doctor-error" data-offline-msg role="alert" hidden>{% translate "You're offline. Check your internet connection, then press the button again. Nothing was sent." %}</p>
         <button type="submit" class="btn btn-primary">{% translate "Book this time" %}</button>
       </form>
     </div>

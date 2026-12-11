@@ -23,6 +23,111 @@ services:
     depends_on:
       - db
 
+  # HD-1: end-to-end tests (Playwright + Chromium) against Django's live test server.
+  # docker compose --profile e2e run --rm e2e
+  e2e:
+    profiles: ["e2e"]
+    build:
+      context: .
+      dockerfile: Dockerfile.e2e
+    volumes:
+      - ./app:/app
+    working_dir: /app
+    command: python manage.py test e2e --pattern "e2e_*.py" --noinput -v 2
+    ipc: host                 # Chromium needs more than Docker's default 64 MB /dev/shm
+    environment:
+      - DJANGO_DEBUG=0
+      - DJANGO_SECRET_KEY=e2e-only-not-a-real-secret-0123456789abcdef
+      - DJANGO_SECURE_COOKIES=0
+      - DJANGO_CACHE=locmem
+      - DB_HOST=db
+      - DB_NAME=${DB_NAME:-skinapp}
+      - DB_USER=${DB_USER:-skinapp_user}
+      - DB_PASSWORD=${DB_PASSWORD:-your_password_here}
+      - E2E_ARTIFACTS=/app/e2e/artifacts
+    depends_on:
+      - db
+  # HD-3: performance runs. The app as on Render (DEBUG off, gunicorn, database cache) on a throwaway database,
+  # then locust (about 20 users) and the front-end tools. See docs/reports/sprint-7.md for how to read the numbers.
+  #   docker compose --profile perf up -d perfapp
+  #   docker compose --profile perf run --rm locust
+  #   docker compose --profile perf run --rm perftools python /perf/frontend.py
+  #   docker compose --profile perf run --rm perftools sh /perf/lighthouse.sh
+  #   docker compose --profile perf down
+  perfdb:
+    profiles: ["perf"]
+    image: postgres:16-alpine
+    tmpfs:
+      - /var/lib/postgresql/data
+    environment:
+      - POSTGRES_DB=skinapp_perf
+      - POSTGRES_USER=perf
+      - POSTGRES_PASSWORD=perf-only
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U perf -d skinapp_perf"]
+      interval: 2s
+      retries: 30
+
+  perfapp:
+    profiles: ["perf"]
+    build:
+      context: .
+    volumes:
+      - ./app:/app
+      - ./perf:/perf
+    working_dir: /app
+    command: sh /perf/serve.sh
+    # One CPU and 512 MB, like a small Render instance, so the numbers are not a fast laptop's.
+    cpus: 1.0
+    mem_limit: 512m
+    ports:
+      - "8001:8001"
+    environment:
+      - DJANGO_DEBUG=0
+      - DJANGO_SECRET_KEY=perf-only-not-a-real-secret-0123456789abcdef
+      - DJANGO_ALLOWED_HOSTS=perfapp,localhost
+      - DJANGO_SECURE_COOKIES=0
+      - DJANGO_CACHE=database
+      - DJANGO_NUM_PROXIES=1
+      - DJANGO_STATIC_MANIFEST=1        # as on Render: hashed, compressed static files
+      - DB_HOST=perfdb
+      - DB_NAME=skinapp_perf
+      - DB_USER=perf
+      - DB_PASSWORD=perf-only
+    depends_on:
+      perfdb:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request;urllib.request.urlopen('http://localhost:8001/healthz')\""]
+      interval: 5s
+      retries: 60
+
+  locust:
+    profiles: ["perf"]
+    image: locustio/locust:2.48.0
+    volumes:
+      - ./perf:/perf
+    command: -f /perf/locustfile.py --headless -u 20 -r 4 -t 120s -H http://perfapp:8001 --csv /perf/out/run --only-summary
+    depends_on:
+      perfapp:
+        condition: service_healthy
+
+  perftools:
+    profiles: ["perf"]
+    build:
+      context: .
+      dockerfile: Dockerfile.perf
+    ipc: host
+    # perfapp's own network, so the app is http://localhost: a secure context (camera, service worker) as https is on Render.
+    network_mode: "service:perfapp"
+    volumes:
+      - ./perf:/perf
+    environment:
+      - PERF_BASE=http://localhost:8001
+    depends_on:
+      perfapp:
+        condition: service_healthy
+
   db:
     image: postgres:16-alpine
     volumes:

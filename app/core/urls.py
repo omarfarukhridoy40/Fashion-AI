@@ -45,6 +45,7 @@ urlpatterns = [
     path("healthz", views.healthz, name="healthz"),
     # ARC-3: PWA service worker (root scope).
     path("sw.js", views.service_worker, name="service_worker"),
+    path("offline/", views.offline, name="offline"),          # HD-5: kept by the service worker
     path("users/", include("user.urls")),
     # GR-4: allauth serves only the Google flow (review H2: no allauth email, password or connection pages).
     path("accounts/", include("user.allauth_urls")),
@@ -63,3 +64,9 @@ urlpatterns = [
 # by the web server / object storage instead.
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
+# HD-5: friendly pages in English and Bangla; JSON under /api/.
+handler400 = "core.errors.bad_request"
+handler403 = "core.errors.permission_denied"
+handler404 = "core.errors.page_not_found"
+handler500 = "core.errors.server_error"

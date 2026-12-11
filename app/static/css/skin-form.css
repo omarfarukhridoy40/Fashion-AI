@@ -1,15 +1,15 @@
 /* C-5 / ARC-3: moved out of skin_profile/skin_form.html so it caches. */
 :root {
   --ink:      #1A1210;
-  --rose:     #B5614A;
+  --rose:     #96503D;
   --roselt:   #F0E0D6;
-  --sage:     #5C7A5E;
+  --sage:     #557157;
   --sagelt:   #E8F0E8;
   --cream:    #FAF6F1;
   --paper:    #FFFFFF;
   --border:   #E5DDD5;
   --muted:    #7A6A5E;
-  --warn:     #C8820A;
+  --warn:     #976207;
   --warnlt:   #FEF3DC;
   --shadow:   rgba(26,18,16,0.07);
 }
@@ -107,7 +107,7 @@ body::before{
 .plain-wrap textarea{
   width:100%;padding:14px 16px;border:1.5px solid var(--border);border-radius:11px;
   font-family:'Jost',sans-serif;font-size:14px;color:var(--ink);background:var(--cream);
-  resize:vertical;min-height:110px;line-height:1.6;outline:none;transition:border .18s;
+  resize:vertical;min-height:110px;line-height:1.6;transition:border .18s;
 }
 .plain-wrap textarea:focus{border-color:var(--rose)}
 .plain-wrap textarea::placeholder{color:var(--muted);font-style:italic}
@@ -129,7 +129,7 @@ body::before{
 .btn-next:active,.btn-submit:active{transform:translateY(0)}
 
 /* Error */
-.err{display:none;background:#FEF2F2;border:1px solid #FECACA;color:#DC2626;border-radius:8px;padding:10px 14px;font-size:13px;margin-top:12px}
+.err{display:none;background:#FEF2F2;border:1px solid #FECACA;color:#B91C1C;border-radius:8px;padding:10px 14px;font-size:13px;margin-top:12px}
 .err.show{display:block}
 
 /* Age-gated note */

@@ -40,7 +40,7 @@
   line-height: 1.2;
   margin-bottom: 8px;
 }
-.dash-header h1 em { font-style: italic; color: var(--accent); }
+.dash-header h1 em { font-style: italic; color: var(--accent2); }   /* HD-2 */
 .dash-header p { font-size: 0.95rem; color: var(--muted); font-weight: 300; }
 
 /* ── Two-pillar grid (mobile-first: stack, then 2 columns) ── */

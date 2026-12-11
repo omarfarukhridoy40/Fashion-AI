@@ -149,6 +149,7 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'core.middleware.SignedInNoStoreMiddleware',
     'allauth.account.middleware.AccountMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
@@ -221,9 +222,11 @@ REST_FRAMEWORK = {
         'rest_framework.authentication.SessionAuthentication',
     ],
     'DEFAULT_PERMISSION_CLASSES': ['rest_framework.permissions.IsAuthenticated'],
-    'DEFAULT_RENDERER_CLASSES': ['rest_framework.renderers.JSONRenderer'],
+    'DEFAULT_RENDERER_CLASSES': ['api.exceptions.JSONRenderer'],     # HD-5: error answers carry a code
     # Size-capped JSON (DRF's own parser bypasses DATA_UPLOAD_MAX_MEMORY_SIZE).
     'DEFAULT_PARSER_CLASSES': ['api.parsers.LimitedJSONParser'],
+    # HD-4: JSON 413 for a body over Django's own size cap (DRF 3.18 hits that cap before our parser).
+    'EXCEPTION_HANDLER': 'api.exceptions.api_exception_handler',
     'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
     'DEFAULT_THROTTLE_CLASSES': [
         'rest_framework.throttling.AnonRateThrottle',
@@ -275,6 +278,11 @@ if CSP_MODE not in ('enforce', 'report', 'off'):
 # the "core.slow" log. Sentry only when SENTRY_DSN is set (bodies, cookies,
 # headers and user details are stripped before sending).
 SLOW_REQUEST_MS = env_int('DJANGO_SLOW_REQUEST_MS', 500)
+# HD-4 (Sprint 7, M4): error emails and logs carry no POST values, cookies or local variables (health data).
+DEFAULT_EXCEPTION_REPORTER_FILTER = 'core.error_reports.HealthDataReporterFilter'
+# HD-5: a friendly page when a form's CSRF token has expired (JSON under /api/).
+CSRF_FAILURE_VIEW = 'core.errors.csrf_failure'
+
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
@@ -294,6 +302,10 @@ init_sentry(os.environ.get('SENTRY_DSN', '').strip(), ENVIRONMENT, os.environ.ge
 # and on staging, never in production by default. "development" without DEBUG
 # (a copied .env) doesn't count (OPS-1 review M1). DJANGO_API_DOCS overrides.
 API_DOCS_ENABLED = env_bool('DJANGO_API_DOCS', DEBUG or ENVIRONMENT == 'staging')
+
+# HD-6 (PROVISIONAL): demo products (flagged is_demo, named "[DEMO] ...") are shown on development and staging, so a
+# seed_demo staging site can be shown with products. Never in production, whatever the variable says.
+SHOW_DEMO_PRODUCTS = env_bool('DJANGO_SHOW_DEMO_PRODUCTS', DEBUG or ENVIRONMENT == 'staging') and ENVIRONMENT != 'production'
 
 SPECTACULAR_SETTINGS = {
     'TITLE': 'Fashion AI API',

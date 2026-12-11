@@ -10,17 +10,22 @@
   {% block head_meta %}{% endblock %}
 
   <!-- Google Fonts -->
+  {# HD-3: start the font connections early (the font CSS blocks the first paint). #}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="{% static 'css/base.css' %}">
 
   {% block extra_css %}{% endblock %}
+  <link rel="stylesheet" href="{% static 'css/a11y.css' %}">
 </head>
 
 <body>
+  <a class="skip-link" href="#main">{% translate "Skip to content" %}</a>
 
   <!-- ── Navigation ── -->
-  <nav>
+  <nav aria-label="{% translate 'Main' %}">
     <div class="container nav-inner">
 
       <a href="{% url 'home' %}" class="nav-logo">Fashion <span>AI</span></a>
@@ -36,8 +41,9 @@
       <div class="nav-actions">
         {% block lang_switch %}{% include 'partials/language_switch.html' %}{% endblock %}
         {% if user.is_authenticated %}
-          <span style="font-size:0.85rem; color:var(--muted); font-weight:400;">{% blocktranslate with name=user.first_name %}Hi, {{ name }}{% endblocktranslate %}</span>
-          <a href="{% url 'logout' %}" class="btn btn-ghost">{% translate "Logout" %}</a>
+          <span class="nav-hello" style="font-size:0.85rem; color:var(--muted); font-weight:400;">{% blocktranslate with name=user.first_name %}Hi, {{ name }}{% endblocktranslate %}</span>
+          {# HD-8: logging out is a POST (security pass L1) #}
+          <form action="{% url 'logout' %}" method="post" class="nav-logout">{% csrf_token %}<button type="submit" class="btn btn-ghost">{% translate "Logout" %}</button></form>
         {% else %}
           <a href="{% url 'login' %}" class="btn btn-ghost">{% translate "Login" %}</a>
           <a href="{% url 'register' %}" class="btn btn-primary">{% translate "Create Account" %}</a>
@@ -49,7 +55,7 @@
 
   <!-- ── Django Flash Messages ── -->
   {% if messages %}
-    <div class="messages-container">
+    <div class="messages-container" role="status">
       {% for message in messages %}
         <div class="message {{ message.tags }}">
           {% if message.tags == 'success' %}✓{% elif message.tags == 'error' %}✕{% elif message.tags == 'warning' %}⚠{% else %}ℹ{% endif %}
@@ -60,7 +66,7 @@
   {% endif %}
 
   <!-- ── Page Content ── -->
-  <main>
+  <main id="main" tabindex="-1">
     {% block content %}{% endblock %}
   </main>
 

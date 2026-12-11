@@ -1,0 +1,19 @@
+{% load i18n static %}<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE|default:'en' }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>{{ title }} · Fashion AI</title>
+  {# HD-5: standalone (no navigation, no user data, no database) so it renders even when the app is in trouble. #}
+  <link rel="stylesheet" href="{% static 'css/errors.css' %}">
+</head>
+<body>
+  <main id="main">
+    <p class="code">{% translate "Error" %} {{ status }}</p>
+    <h1>{{ title }}</h1>
+    <p>{{ message }}</p>
+    <a class="btn" href="/">{% translate "Go to the home page" %}</a>
+  </main>
+</body>
+</html>

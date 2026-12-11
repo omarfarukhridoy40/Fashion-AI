@@ -68,7 +68,7 @@ def _attach_product_matches(result):
     # ONE query: the main key, or any of the extra keys (a JSON array of strings; Postgres ?|).
     products = list(Product.objects.filter(is_active=True).filter(Q(ingredient_key__in=keys) | Q(ingredient_keys__has_any_keys=keys)))
     groups = match_products(keys, products, result.get("skin_type", ""), sensitive=_user_is_sensitivity_restricted(result),
-                            pregnant=bool(result.get("pregnancy_filter")), show_demo=settings.DEBUG)
+                            pregnant=bool(result.get("pregnancy_filter")), show_demo=settings.SHOW_DEMO_PRODUCTS)
     ingredient_db = get_ingredient_db()
     result["product_matches"] = [
         {"ingredient_key": key, "ingredient_label": (ingredient_db.get(key) or {}).get("label") or key, "products": groups[key]}
@@ -83,7 +83,7 @@ def product_go(request, pk):
     redirects to the shop with the affiliate tag added when one is set (admin first, then AFFILIATE_TAGS).
     """
     product = Product.objects.filter(pk=pk, is_active=True).first()
-    if product is None or (product.is_demo and not settings.DEBUG) or not safe_shop_url(product.buy_link):
+    if product is None or (product.is_demo and not settings.SHOW_DEMO_PRODUCTS) or not safe_shop_url(product.buy_link):
         raise Http404
     # Review M3/M4: count a GET once per client and product in 10 minutes; a failed log never blocks the shop.
     if request.method == "GET" and click_counted(request, product.pk):

@@ -1140,6 +1140,32 @@ inside sentences. Missing or empty Bangla always falls back to English.
 | 1123 |  | Too many sign-in attempts. Try again later. | অনেকবার সাইন ইনের চেষ্টা হয়েছে। পরে আবার চেষ্টা করুন। | |
 | 1124 |  | An account with this email already exists. Sign in with your email and password. | এই ইমেইলে আগে থেকেই একটি অ্যাকাউন্ট আছে। আপনার ইমেইল ও পাসওয়ার্ড দিয়ে সাইন ইন করুন। | |
 | 1125 |  | Approximate: quiz_started is the first question shown (sent by the page or app); quiz_finished is every analysis run, including repeats; result_saved counts every save. Days are Bangladesh days. | আনুমানিক: quiz_started হলো প্রথম প্রশ্ন দেখানো (পেজ বা অ্যাপ পাঠায়); quiz_finished হলো প্রতিটি বিশ্লেষণ, পুনরাবৃত্তিসহ; result_saved প্রতিটি সংরক্ষণ গোনে। দিনগুলো বাংলাদেশ সময় অনুযায়ী। | |
+| 1126 |  | Skip to content | মূল অংশে যান | |
+| 1127 |  | Main | প্রধান | |
+| 1128 |  | Too many attempts. Please wait a while and try again. | অনেকবার চেষ্টা করা হয়েছে। একটু অপেক্ষা করে আবার চেষ্টা করুন। | |
+| 1129 |  | We can't find that page | পাতাটি খুঁজে পাওয়া যায়নি | |
+| 1130 |  | The link may be old or mistyped. Start again from the home page. | লিংকটি পুরোনো বা ভুল হতে পারে। হোম পেজ থেকে আবার শুরু করুন। | |
+| 1131 |  | You don't have access to this page | এই পাতাটি দেখার অনুমতি আপনার নেই | |
+| 1132 |  | If you think you should, log in with the right account and try again. | আপনার অনুমতি থাকার কথা হলে, সঠিক অ্যাকাউন্টে লগইন করে আবার চেষ্টা করুন। | |
+| 1133 |  | Something about that request wasn't right | অনুরোধটিতে কিছু একটা ঠিক ছিল না | |
+| 1134 |  | Go back and try again. | পেছনে ফিরে আবার চেষ্টা করুন। | |
+| 1135 |  | Something went wrong | কিছু একটা ভুল হয়েছে | |
+| 1136 |  | It's our fault, not yours. Please try again in a minute. | ভুলটা আমাদের, আপনার নয়। এক মিনিট পরে আবার চেষ্টা করুন। | |
+| 1137 |  | This form has expired | এই ফর্মের মেয়াদ শেষ হয়ে গেছে | |
+| 1138 |  | For your safety, forms stop working after a while. Go back, reload the page and send it again. | আপনার নিরাপত্তার জন্য কিছু সময় পর ফর্ম আর কাজ করে না। পেছনে ফিরে পাতাটি রিলোড করে আবার পাঠান। | |
+| 1139 |  | Try again in a few minutes. This limit protects your account. | কয়েক মিনিট পরে আবার চেষ্টা করুন। এই সীমা আপনার অ্যাকাউন্ট সুরক্ষিত রাখে। | |
+| 1140 |  | Nothing has been counted in this period yet. Counts appear here as people use the app. | এই সময়ে এখনো কিছু গোনা হয়নি। মানুষ অ্যাপ ব্যবহার করলে এখানে সংখ্যা দেখা যাবে। | |
+| 1141 |  | Sending… | পাঠানো হচ্ছে… | |
+| 1142 |  | Still sending. A slow connection can take a while, please keep this page open. | এখনো পাঠানো হচ্ছে। ধীর সংযোগে একটু সময় লাগতে পারে, পাতাটি খোলা রাখুন। | |
+| 1143 |  | You're offline. Check your internet connection, then press the button again. Nothing was sent. | আপনি অফলাইনে আছেন। ইন্টারনেট সংযোগ দেখে আবার বোতামটি চাপুন। কিছুই পাঠানো হয়নি। | |
+| 1144 |  | Error | ত্রুটি | |
+| 1145 |  | Go to the home page | হোম পেজে যান | |
+| 1146 |  | Try again | আবার চেষ্টা করুন | |
+| 1147 |  | Still loading. This takes longer on a slow connection, please keep this page open. | এখনো লোড হচ্ছে। ধীর সংযোগে বেশি সময় লাগে, পাতাটি খোলা রাখুন। | |
+| 1148 |  | The face check couldn't load. Check your internet connection and try again, or answer the questions instead. | ফেস চেক লোড হয়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন, অথবা প্রশ্নগুলোর উত্তর দিন। | |
+| 1149 |  | Log out | লগ আউট | |
+| 1150 |  | Log out? | লগ আউট করবেন? | |
+| 1151 |  | On a shared phone, always log out when you're done. | অন্যের সাথে ভাগ করা ফোনে কাজ শেষে সবসময় লগ আউট করুন। | |
 
 ## Skin result text: engine sentences and database content (I18N-2)
 

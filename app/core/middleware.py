@@ -47,3 +47,24 @@ class RequestTimingMiddleware:
         if duration_ms > getattr(settings, "SLOW_REQUEST_MS", 500):
             slow_log.warning("slow request %s %s %s %.1fms queries=%d", *fields)
         return response
+
+
+class SignedInNoStoreMiddleware:
+    """
+    HD-4 (Sprint 7, L7): pages shown to a signed-in person hold their health data. Browsers must not keep them, so
+    after logging out on a shared phone the back button can't show them. Public pages keep their own caching.
+    """
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        response = self.get_response(request)
+        user = getattr(request, "user", None)
+        if (user is not None and user.is_authenticated and response.get("Content-Type", "").startswith("text/html")
+                and "no-store" not in response.get("Cache-Control", "")):      # a view's own no-store stays as it is
+            from django.utils.cache import add_never_cache_headers, patch_cache_control
+
+            add_never_cache_headers(response)
+            patch_cache_control(response, private=True)
+        return response

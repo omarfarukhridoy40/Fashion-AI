@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 06:15+0000\n"
+"POT-Creation-Date: 2026-12-11 09:11+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -95,6 +95,48 @@ msgstr ""
 
 msgid "consent must be true."
 msgstr "consent অবশ্যই true হতে হবে।"
+
+msgid "We can't find that page"
+msgstr "পাতাটি খুঁজে পাওয়া যায়নি"
+
+msgid "The link may be old or mistyped. Start again from the home page."
+msgstr "লিংকটি পুরোনো বা ভুল হতে পারে। হোম পেজ থেকে আবার শুরু করুন।"
+
+msgid "You don't have access to this page"
+msgstr "এই পাতাটি দেখার অনুমতি আপনার নেই"
+
+msgid "If you think you should, log in with the right account and try again."
+msgstr ""
+"আপনার অনুমতি থাকার কথা হলে, সঠিক অ্যাকাউন্টে লগইন করে আবার চেষ্টা করুন।"
+
+msgid "Something about that request wasn't right"
+msgstr "অনুরোধটিতে কিছু একটা ঠিক ছিল না"
+
+msgid "Go back and try again."
+msgstr "পেছনে ফিরে আবার চেষ্টা করুন।"
+
+msgid "Something went wrong"
+msgstr "কিছু একটা ভুল হয়েছে"
+
+msgid "It's our fault, not yours. Please try again in a minute."
+msgstr "ভুলটা আমাদের, আপনার নয়। এক মিনিট পরে আবার চেষ্টা করুন।"
+
+msgid "This form has expired"
+msgstr "এই ফর্মের মেয়াদ শেষ হয়ে গেছে"
+
+msgid ""
+"For your safety, forms stop working after a while. Go back, reload the page "
+"and send it again."
+msgstr ""
+"আপনার নিরাপত্তার জন্য কিছু সময় পর ফর্ম আর কাজ করে না। পেছনে ফিরে পাতাটি "
+"রিলোড করে আবার পাঠান।"
+
+msgid "Too many attempts. Please wait a while and try again."
+msgstr "অনেকবার চেষ্টা করা হয়েছে। একটু অপেক্ষা করে আবার চেষ্টা করুন।"
+
+msgid "Try again in a few minutes. This limit protects your account."
+msgstr ""
+"কয়েক মিনিট পরে আবার চেষ্টা করুন। এই সীমা আপনার অ্যাকাউন্ট সুরক্ষিত রাখে।"
 
 msgid "Date"
 msgstr "তারিখ"
@@ -1306,6 +1348,13 @@ msgstr "৩০ দিন দেখান"
 
 msgid "Main funnel"
 msgstr "প্রধান ফানেল"
+
+msgid ""
+"Nothing has been counted in this period yet. Counts appear here as people "
+"use the app."
+msgstr ""
+"এই সময়ে এখনো কিছু গোনা হয়নি। মানুষ অ্যাপ ব্যবহার করলে এখানে সংখ্যা দেখা "
+"যাবে।"
 
 msgid ""
 "Approximate: quiz_started is the first question shown (sent by the page or "
@@ -3292,6 +3341,15 @@ msgstr "অ্যাকাউন্ট নেই?"
 msgid "Create a free account"
 msgstr "ফ্রি অ্যাকাউন্ট খুলুন"
 
+msgid "Log out"
+msgstr "লগ আউট"
+
+msgid "Log out?"
+msgstr "লগ আউট করবেন?"
+
+msgid "On a shared phone, always log out when you're done."
+msgstr "অন্যের সাথে ভাগ করা ফোনে কাজ শেষে সবসময় লগ আউট করুন।"
+
 msgid "Create Account – Fashion AI"
 msgstr "অ্যাকাউন্ট খুলুন – Fashion AI"
 
@@ -3315,6 +3373,12 @@ msgstr "সাইন ইন করুন"
 
 msgid "Fashion AI – Your Personal Style Assistant"
 msgstr "Fashion AI – আপনার নিজস্ব স্টাইল সহকারী"
+
+msgid "Skip to content"
+msgstr "মূল অংশে যান"
+
+msgid "Main"
+msgstr "প্রধান"
 
 msgid "Home"
 msgstr "হোম"
@@ -3627,8 +3691,24 @@ msgstr ""
 msgid "Paid by bKash (TrxID %(txid)s)."
 msgstr "বিকাশে পরিশোধিত (TrxID %(txid)s)।"
 
+msgid "Sending…"
+msgstr "পাঠানো হচ্ছে…"
+
+msgid ""
+"Still sending. A slow connection can take a while, please keep this page "
+"open."
+msgstr ""
+"এখনো পাঠানো হচ্ছে। ধীর সংযোগে একটু সময় লাগতে পারে, পাতাটি খোলা রাখুন।"
+
 msgid "Correct the transaction ID"
 msgstr "ট্রানজ্যাকশন আইডি সংশোধন করুন"
+
+msgid ""
+"You're offline. Check your internet connection, then press the button again."
+" Nothing was sent."
+msgstr ""
+"আপনি অফলাইনে আছেন। ইন্টারনেট সংযোগ দেখে আবার বোতামটি চাপুন। কিছুই পাঠানো "
+"হয়নি।"
 
 msgid "Send transaction ID"
 msgstr "ট্রানজ্যাকশন আইডি পাঠান"
@@ -4163,6 +4243,12 @@ msgstr "আমার বুকিং সরান"
 
 msgid "This doctor has no other open times right now."
 msgstr "এই ডাক্তারের এখন আর কোনো খালি সময় নেই।"
+
+msgid "Error"
+msgstr "ত্রুটি"
+
+msgid "Go to the home page"
+msgstr "হোম পেজে যান"
 
 msgid "Fashion AI – Style for Bangladesh"
 msgstr "Fashion AI – বাংলাদেশের জন্য স্টাইল"
@@ -5181,6 +5267,9 @@ msgstr "ফোনটি হাত সোজা করে ধরুন আর স
 
 msgid "No makeup · good light · look straight"
 msgstr "মেকআপ নয় · ভালো আলো · সোজা তাকান"
+
+msgid "Try again"
+msgstr "আবার চেষ্টা করুন"
 
 msgid "Take photo"
 msgstr "ছবি তুলুন"

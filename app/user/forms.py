@@ -1,5 +1,5 @@
 from django import forms
-from django.contrib.auth import authenticate
+from django.contrib.auth import authenticate, password_validation
 
 from .models import User
 from django.utils.translation import gettext_lazy as _
@@ -25,6 +25,15 @@ class UserRegistrationForm(forms.ModelForm):
         if password and password_confirm:
             if password != password_confirm:
                 raise forms.ValidationError(_("Passwords do not match."))
+        if password:
+            # HD-4 (Sprint 7, M1): the project's AUTH_PASSWORD_VALIDATORS were never applied here; "1" was accepted.
+            candidate = self.instance
+            for field in ("username", "email", "first_name", "last_name"):
+                setattr(candidate, field, cleaned_data.get(field) or getattr(candidate, field, ""))
+            try:
+                password_validation.validate_password(password, candidate)
+            except forms.ValidationError as error:
+                self.add_error("password", error)
 
         return cleaned_data
 

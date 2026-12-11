@@ -1,0 +1,3 @@
+# HD-1 end-to-end tests: Playwright drives Chromium against Django's live test server (docker compose --profile e2e).
+playwright==1.65.3
+axe-playwright-python==0.1.10  # HD-2: bundles axe-core for the accessibility scan in every flow
