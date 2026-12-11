@@ -80,3 +80,9 @@ class RegistrationTest(TestCase):
         self.assertFalse(get_user_model().objects.filter(username="hd4reg120").exists())
         self.assertContains(response, "Too many attempts", status_code=200)
         self.assertEqual(get_user_model().objects.filter(username__startswith="hd4reg1").count(), 10)
+
+    def test_mistakes_do_not_count_toward_the_sign_up_limit(self):
+        for n in range(12):
+            self.register(200 + n, "1")          # refused: weak password
+        self.register(250, PASSWORD)
+        self.assertTrue(get_user_model().objects.filter(username="hd4reg250").exists())

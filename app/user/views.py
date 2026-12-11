@@ -11,7 +11,7 @@ from django.utils import timezone
 from .forms import UserLoginForm, UserRegistrationForm
 from doctor.db_access import doctor_for
 from skin.models import UserSkinProfile
-from skin.throttles import client_ident, rate_allowed, rate_count, rate_used
+from skin.throttles import client_ident, rate_count, rate_used
 from django.utils.translation import gettext as _
 
 
@@ -73,7 +73,9 @@ def _login_keys(request):
 
 
 def register(request):
-    if request.method == "POST" and not rate_allowed(f"web-register:{client_ident(request)}", *REGISTRATIONS_PER_ADDRESS):
+    # HD-4 review M2: only accounts actually made count, so typos on a shared mobile address (CGNAT) lock nobody out.
+    register_key = f"web-register:{client_ident(request)}"
+    if request.method == "POST" and rate_used(register_key) >= REGISTRATIONS_PER_ADDRESS[0]:
         _too_many(request)
         return render(request, "accounts/register.html", {"form": UserRegistrationForm(request.POST)})
     if request.method == "POST":
@@ -83,6 +85,7 @@ def register(request):
             # left by this session before signup. form.save() on a ModelForm
             # returns the instance.
             user = form.save()
+            rate_count(register_key, REGISTRATIONS_PER_ADDRESS[1])
 
             # Migrate a pre-signup anonymous analysis onto the new account.
             _claim_anonymous_skin_profile(request, user)
