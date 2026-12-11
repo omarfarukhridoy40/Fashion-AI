@@ -1,6 +1,75 @@
 from django.apps import AppConfig
 
+# ARC-1: the models db_access caches. Any save or delete of one of them makes
+# every cached content entry stale, in every worker. queryset.update() and
+# bulk_create() send no signals: code that uses them on these models must call
+# db_access.clear_all_caches() (content_sync and load_initial_data do).
+CONTENT_MODELS = (
+    "Ingredient", "ConcernTimeline", "ConflictPair", "AvoidIngredient", "PlainTextKeyword", "NextGoal",
+    "FaceMask", "FaceMaskIngredient", "FaceMaskStep", "SkinGoal", "SkinGoalIngredient", "Product",
+)
+
+
+def _clear_stale_bangla(sender, instance, raw=False, update_fields=None, **kwargs):
+    """
+    I18N-2: when an English content text changes and its Bangla does not, blank
+    the Bangla, so readers never see the old meaning next to new English (a
+    changed caution). Blank Bangla shows the English until someone translates it.
+    """
+    from .content_sync import BANGLA_FIELDS
+
+    if raw or instance.pk is None:
+        return
+    fields = dict(BANGLA_FIELDS)[sender.__name__]
+    if update_fields is not None:
+        fields = [field for field in fields if field in update_fields]
+    if not fields:
+        return
+    old = sender.objects.filter(pk=instance.pk).values(*fields, *(f"{field}_bn" for field in fields)).first()
+    if old is None:
+        return
+    stale = [f"{field}_bn" for field in fields
+             if old[field] != getattr(instance, field) and old[f"{field}_bn"] and getattr(instance, f"{field}_bn") == old[f"{field}_bn"]]
+    for name in stale:
+        setattr(instance, name, "")
+    left_out = [name for name in stale if update_fields is not None and name not in update_fields]
+    if left_out:
+        sender.objects.filter(pk=instance.pk).update(**{name: "" for name in left_out})
+
+
+def _bump_after_commit():
+    from .content_cache import bump_content_version
+    bump_content_version()
+
+
+def _content_changed(sender, using=None, **kwargs):
+    """
+    Bump the content version now (so this transaction's own later reads see the
+    change) and once more after the commit, so no worker re-caches the rows as
+    they were before the change. The after-commit bump is queued once per
+    transaction, not once per row (a mask saved with ten inline steps).
+    """
+    from django.db import connections, transaction
+
+    from .content_cache import bump_content_version
+    bump_content_version()
+    connection = connections[using or "default"]
+    if connection.in_atomic_block and not any(func is _bump_after_commit for _, func, _ in connection.run_on_commit):
+        transaction.on_commit(_bump_after_commit, using=connection.alias)
+
 
 class SkinConfig(AppConfig):
     default_auto_field = 'django.db.models.BigAutoField'
     name = 'skin'
+
+    def ready(self):
+        from django.db.models.signals import post_delete, post_save, pre_save
+
+        from .content_sync import BANGLA_FIELDS
+
+        for name, _fields in BANGLA_FIELDS:
+            pre_save.connect(_clear_stale_bangla, sender=self.get_model(name), dispatch_uid=f"i18n2-bangla-{name}")
+        for name in CONTENT_MODELS:
+            model = self.get_model(name)
+            post_save.connect(_content_changed, sender=model, dispatch_uid=f"arc1-save-{name}")
+            post_delete.connect(_content_changed, sender=model, dispatch_uid=f"arc1-delete-{name}")

@@ -41,6 +41,8 @@ jobs:
       DB_PORT: 5432
       # OPS-0: settings refuse to start without a secret key when DEBUG is off.
       DJANGO_SECRET_KEY: ci-only-not-a-real-secret-0123456789abcdef
+      # ARC-1: LocMem in tests (production uses Redis or the database cache).
+      DJANGO_CACHE: locmem
 
     steps:
       - name: Checkout code

@@ -1,0 +1,963 @@
+# Bangla review sheet
+
+**Status: PROVISIONAL drafts.** Written by the build agent (I18N-1 / I18N-2, Sprint 3), not by a native speaker.
+Every line needs a native Bangla reviewer before launch; rows marked **CLINICAL** also need a clinician.
+
+How to fix a line: edit `msgstr` in `app/locale/bn/LC_MESSAGES/django.po` (or `djangojs.po` for quiz/camera text),
+then run `docker compose run --rm app sh -c "python manage.py compilemessages -l bn"` and commit both the `.po` and `.mo`.
+Content from the database (concern names, routine steps, notes) is in the `*_bn` columns; see the second table.
+
+Rules used for the drafts: plain everyday Bangla, the app's own English terms kept where people in Bangladesh use them
+(SPF, T-zone, serum, AI), Banglish words from the questionnaire written in Bangla script, numbers in Bangla digits
+inside sentences. Missing or empty Bangla always falls back to English.
+
+## Interface text (I18N-1)
+
+| # | Flag | English | Bangla draft | Reviewer OK? |
+|---|---|---|---|---|
+| 1 |  | This field is required unless camera_oiliness is mild or marked. | camera_oiliness mild বা marked না হলে এই ঘরটি পূরণ করতে হবে। | |
+| 2 |  | Consent is required before we can analyse your skin. | আপনার ত্বক বিশ্লেষণের আগে আপনার সম্মতি দরকার। | |
+| 3 |  | Unknown goal(s): %(goals)s. | অজানা লক্ষ্য: %(goals)s। | |
+| 4 |  | Email or password is wrong. | ইমেইল বা পাসওয়ার্ড ভুল। | |
+| 5 |  | No photo, or the photo is larger than 2 MB. | কোনো ছবি নেই, অথবা ছবিটি ২ MB-এর বেশি বড়। | |
+| 6 |  | Please agree to send this one photo for the AI read. | AI দিয়ে দেখার জন্য এই একটি ছবি পাঠাতে রাজি হোন। | |
+| 7 |  | You've used today's AI reads. Please try again tomorrow. | আজকের AI রিড শেষ হয়ে গেছে। আগামীকাল আবার চেষ্টা করুন। | |
+| 8 |  | The AI read is not available right now. | AI রিড এখন পাওয়া যাচ্ছে না। | |
+| 9 |  | The AI read could not be used. Nothing was saved. | AI রিড ব্যবহার করা যায়নি। কিছুই সেভ করা হয়নি। | |
+| 10 |  | No skin profile yet. Take the skin quiz first. | এখনও কোনো স্কিন প্রোফাইল নেই। আগে স্কিন কুইজ দিন। | |
+| 11 |  | Agree to the use of your saved answers first: POST me/profile/consent/. | আগে আপনার সেভ করা উত্তর ব্যবহারে সম্মতি দিন: POST me/profile/consent/। | |
+| 12 |  | Unknown step. | অজানা ধাপ। | |
+| 13 |  | consent must be true. | consent অবশ্যই true হতে হবে। | |
+| 14 |  | The photo is too dark. Face a window or a bright light and try again. | ছবিটি খুব অন্ধকার। জানালা বা উজ্জ্বল আলোর দিকে মুখ করে আবার চেষ্টা করুন। | |
+| 15 |  | The photo is too bright. Move out of direct sunlight or away from the lamp. | ছবিটি খুব উজ্জ্বল। সরাসরি রোদ বা বাতি থেকে একটু সরে দাঁড়ান। | |
+| 16 |  | The photo is blurry. Hold the phone still, or rest it on something, and try again. | ছবিটি ঝাপসা। ফোন স্থির রাখুন বা কিছুর উপর রেখে আবার চেষ্টা করুন। | |
+| 17 |  | Your face is turned or tilted. Look straight at the camera. | আপনার মুখ ঘোরানো বা কাত হয়ে আছে। সোজা ক্যামেরার দিকে তাকান। | |
+| 18 |  | Move the phone a little closer so your face fills the oval. | ফোনটি একটু কাছে আনুন, যাতে মুখ ডিম্বাকার ঘরটি ভরে যায়। | |
+| 19 |  | Move the phone a little further away so your whole face fits in the oval. | ফোনটি একটু দূরে নিন, যাতে পুরো মুখ ডিম্বাকার ঘরের ভেতরে আসে। | |
+| 20 |  | Please tick the box to agree that we may use your answers to suggest a routine. We need it before we can analyse your skin. | রুটিন সাজেস্ট করতে আমরা আপনার উত্তর ব্যবহার করতে পারি, এতে রাজি থাকলে বক্সে টিক দিন। ত্বক বিশ্লেষণের আগে এটি দরকার। | |
+| 21 |  | We showed your result but didn't save it, because many results were sent from your network recently. Sign in to keep your routine. | আপনার ফলাফল দেখানো হয়েছে কিন্তু সেভ করা হয়নি, কারণ সম্প্রতি আপনার নেটওয়ার্ক থেকে অনেক ফলাফল পাঠানো হয়েছে। রুটিন রাখতে সাইন ইন করুন। | |
+| 22 |  | Please agree to the use of your saved answers first. | আগে আপনার সেভ করা উত্তর ব্যবহারে সম্মতি দিন। | |
+| 23 |  | Your skin data has been deleted. | আপনার ত্বকের তথ্য মুছে ফেলা হয়েছে। | |
+| 24 |  | There was no skin data to delete. | মুছে ফেলার মতো কোনো ত্বকের তথ্য ছিল না। | |
+| 25 |  | Login – Fashion AI | লগইন – Fashion AI | |
+| 26 |  | ✦ Welcome Back | ✦ আবার স্বাগতম | |
+| 27 |  | Sign In | সাইন ইন | |
+| 28 |  | Enter your credentials to continue your style journey. | আপনার স্টাইল যাত্রা চালিয়ে যেতে লগইন তথ্য দিন। | |
+| 29 |  | Forgot password? | পাসওয়ার্ড ভুলে গেছেন? | |
+| 30 |  | Sign In → | সাইন ইন → | |
+| 31 |  | don't have an account? | অ্যাকাউন্ট নেই? | |
+| 32 |  | Create a free account | ফ্রি অ্যাকাউন্ট খুলুন | |
+| 33 |  | Create Account – Fashion AI | অ্যাকাউন্ট খুলুন – Fashion AI | |
+| 34 |  | ✦ Get Started Free | ✦ ফ্রিতে শুরু করুন | |
+| 35 |  | Create Account | অ্যাকাউন্ট খুলুন | |
+| 36 |  | Set up your profile and discover your personal style. | প্রোফাইল সাজিয়ে নিন আর নিজের স্টাইল খুঁজে নিন। | |
+| 37 |  | Create My Account → | আমার অ্যাকাউন্ট খুলুন → | |
+| 38 |  | already have an account? | আগে থেকেই অ্যাকাউন্ট আছে? | |
+| 39 |  | Sign in instead | সাইন ইন করুন | |
+| 40 |  | Confirm Password | পাসওয়ার্ড আবার লিখুন | |
+| 41 |  | Passwords do not match. | পাসওয়ার্ড দুটি মেলেনি। | |
+| 42 |  | Email | ইমেইল | |
+| 43 |  | Invalid email or password. | ইমেইল বা পাসওয়ার্ড সঠিক নয়। | |
+| 44 |  | This account is inactive. | এই অ্যাকাউন্টটি নিষ্ক্রিয়। | |
+| 45 |  | Account created successfully! Please log in. | অ্যাকাউন্ট তৈরি হয়েছে! এবার লগইন করুন। | |
+| 46 |  | You have successfully logged in. | আপনি লগইন করেছেন। | |
+| 47 |  | Invalid username or password. | ইউজারনেম বা পাসওয়ার্ড সঠিক নয়। | |
+| 48 |  | Fashion AI – Your Personal Style Assistant | Fashion AI – আপনার নিজস্ব স্টাইল সহকারী | |
+| 49 |  | Home | হোম | |
+| 50 |  | How It Works | কীভাবে কাজ করে | |
+| 51 |  | Dashboard | ড্যাশবোর্ড | |
+| 52 |  | Hi, %(name)s | হাই, %(name)s | |
+| 53 |  | Logout | লগআউট | |
+| 54 |  | Login | লগইন | |
+| 55 |  | About | আমাদের কথা | |
+| 56 |  | Privacy | গোপনীয়তা | |
+| 57 |  | Contact | যোগাযোগ | |
+| 58 |  | Fashion AI. All rights reserved. | Fashion AI. সর্বস্বত্ব সংরক্ষিত। | |
+| 59 |  | Dashboard – Fashion AI | ড্যাশবোর্ড – Fashion AI | |
+| 60 |  | ✦ Your Hub | ✦ আপনার জায়গা | |
+| 61 |  | Welcome back, | আবার স্বাগতম, | |
+| 62 |  | Your skincare and style, in one place. | আপনার স্কিনকেয়ার আর স্টাইল, এক জায়গায়। | |
+| 63 |  | Live | চালু | |
+| 64 |  | Skin AI | স্কিন AI | |
+| 65 |  | Before we continue | এগোনোর আগে | |
+| 66 |  | May we use your saved skin answers? | আপনার সেভ করা ত্বকের উত্তরগুলো কি আমরা ব্যবহার করতে পারি? | |
+| 67 |  | You took the skin analysis before we asked for consent. We won't use those answers until you agree. You can also delete them, or take the analysis again. | আমরা সম্মতি চাওয়ার আগে আপনি স্কিন বিশ্লেষণ দিয়েছিলেন। আপনি রাজি না হওয়া পর্যন্ত ওই উত্তর ব্যবহার করব না। চাইলে সেগুলো মুছে দিতে বা আবার বিশ্লেষণ দিতে পারেন। | |
+| 68 |  | I agree that Fashion AI may use my saved answers, including anything I wrote about my skin or health, to suggest a skincare routine. I can delete them from my dashboard at any time. | আমি রাজি যে Fashion AI স্কিনকেয়ার রুটিন সাজেস্ট করতে আমার সেভ করা উত্তর, আমার ত্বক বা স্বাস্থ্য নিয়ে যা লিখেছি তা সহ, ব্যবহার করতে পারে। আমি যেকোনো সময় ড্যাশবোর্ড থেকে এগুলো মুছে দিতে পারি। | |
+| 69 |  | Agree and show my routine | রাজি, আমার রুটিন দেখান | |
+| 70 |  | Delete your skin data? This cannot be undone. | আপনার ত্বকের তথ্য মুছে ফেলবেন? এটি আর ফেরানো যাবে না। | |
+| 71 |  | Delete my saved answers | আমার সেভ করা উত্তর মুছে দিন | |
+| 72 |  | Your Skin Snapshot | আপনার ত্বকের এক নজর | |
+| 73 |  | Skin Type | ত্বকের ধরন | |
+| 74 |  | Primary Concern | প্রধান সমস্যা | |
+| 75 |  | Skin States | ত্বকের অবস্থা | |
+| 76 |  | Top Concerns | প্রধান সমস্যাগুলো | |
+| 77 |  | ⚠ Your plan follows a phased, barrier-first approach. | ⚠ আপনার প্ল্যান ধাপে ধাপে চলে, আগে ত্বকের সুরক্ষা-স্তর (ব্যারিয়ার) ঠিক করা হয়। | |
+| 78 |  | Update My Skin Analysis | আমার স্কিন বিশ্লেষণ আপডেট করুন | |
+| 79 |  | Your Routine | আপনার রুটিন | |
+| 80 |  | Your full morning and night routine, ingredients, and phased plan — rebuilt from your saved analysis. | আপনার পুরো সকাল ও রাতের রুটিন, উপাদান আর ধাপে ধাপে প্ল্যান — সেভ করা বিশ্লেষণ থেকে আবার তৈরি। | |
+| 81 |  | View My Full Routine | আমার পুরো রুটিন দেখুন | |
+| 82 |  | Your Progress | আপনার অগ্রগতি | |
+| 83 |  | Day | দিন | |
+| 84 |  | of your routine | আপনার রুটিনের | |
+| 85 |  | Restart | আবার শুরু | |
+| 86 |  | Start your routine to track your progress day by day. | প্রতিদিনের অগ্রগতি দেখতে রুটিন শুরু করুন। | |
+| 87 |  | Start My Routine | আমার রুটিন শুরু করুন | |
+| 88 |  | Your Data | আপনার তথ্য | |
+| 89 |  | Delete your saved skin answers, results and routine progress. Your account stays; you can take the analysis again any time. Answers given while logged out that were not added to your account are deleted automatically after 90 days. | আপনার সেভ করা ত্বকের উত্তর, ফলাফল আর রুটিনের অগ্রগতি মুছে দিন। অ্যাকাউন্ট থেকে যাবে; যেকোনো সময় আবার বিশ্লেষণ দিতে পারবেন। লগআউট অবস্থায় দেওয়া যে উত্তর অ্যাকাউন্টে যোগ হয়নি, তা ৯০ দিন পরে নিজে থেকেই মুছে যায়। | |
+| 90 |  | Delete My Skin Data | আমার ত্বকের তথ্য মুছুন | |
+| 91 |  | Get Started | শুরু করুন | |
+| 92 |  | Analyze your skin to get started | শুরু করতে আপনার ত্বক বিশ্লেষণ করুন | |
+| 93 |  | Answer a few quick questions to get your skin type, concerns, and a morning-and-night routine built for Bangladesh's climate and your budget. | কয়েকটি ছোট প্রশ্নের উত্তর দিন, পেয়ে যাবেন আপনার ত্বকের ধরন, সমস্যা আর বাংলাদেশের আবহাওয়া ও আপনার বাজেট অনুযায়ী সকাল-রাতের রুটিন। | |
+| 94 |  | Analyze My Skin | আমার ত্বক বিশ্লেষণ করুন | |
+| 95 |  | Coming Soon | শীঘ্রই আসছে | |
+| 96 |  | Fashion AI | Fashion AI | |
+| 97 |  | Outfit Recommendation | পোশাকের পরামর্শ | |
+| 98 |  | Personalized outfits matched to your skin tone, body type, and the local climate. | আপনার গায়ের রং, শরীরের গড়ন আর স্থানীয় আবহাওয়া মিলিয়ে নিজের মতো পোশাক। | |
+| 99 |  | Virtual Closet | ভার্চুয়াল আলমারি | |
+| 100 |  | Upload your wardrobe and let AI mix, match, and plan complete looks for you. | আপনার পোশাকগুলো যোগ করুন, AI মিলিয়ে পুরো লুক সাজিয়ে দেবে। | |
+| 101 |  | Style Chatbot | স্টাইল চ্যাটবট | |
+| 102 |  | Ask anything about fashion, colour matching, and styling — and get instant advice. | ফ্যাশন, রং মেলানো আর স্টাইল নিয়ে যা খুশি জিজ্ঞেস করুন — সাথে সাথে পরামর্শ পান। | |
+| 103 |  | Fashion AI – Skincare & Style, Built for Bangladesh | Fashion AI – বাংলাদেশের জন্য স্কিনকেয়ার ও স্টাইল | |
+| 104 |  | ✦ Skincare &amp; Style for Bangladesh | ✦ বাংলাদেশের জন্য স্কিনকেয়ার ও স্টাইল | |
+| 105 |  | Your skin and style,<br><em>decoded by AI</em> | আপনার ত্বক আর স্টাইল,<br><em>AI দিয়ে বোঝা</em> | |
+| 106 |  | Personalized skincare and fashion guidance built for Bangladesh's climate, local skin tones, and real-world budgets — so your routine and your wardrobe actually fit your life. | বাংলাদেশের আবহাওয়া, এখানকার গায়ের রং আর বাস্তব বাজেট মাথায় রেখে স্কিনকেয়ার ও ফ্যাশন গাইড — যাতে আপনার রুটিন আর পোশাক সত্যিই আপনার জীবনের সাথে মেলে। | |
+| 107 |  | Two Pillars | দুটি অংশ | |
+| 108 |  | Where would you like to start? | কোথা থেকে শুরু করতে চান? | |
+| 109 |  | Live Now | এখন চালু | |
+| 110 |  | Answer a few quick questions and get a personalized read on your skin type, concerns, and a morning-and-night routine matched to Bangladesh's humidity and your budget. Clear ingredients to use, ingredients to avoid, and a plan you can actually follow. | কয়েকটি ছোট প্রশ্নের উত্তর দিন, আর পান আপনার ত্বকের ধরন, সমস্যা আর বাংলাদেশের আর্দ্রতা ও আপনার বাজেট অনুযায়ী সকাল-রাতের রুটিন। কোন উপাদান ব্যবহার করবেন, কোনটা এড়াবেন, আর এমন একটি প্ল্যান যা সত্যিই মেনে চলা যায়। | |
+| 111 |  | Soon you'll get colors, outfits, and styling guidance tuned to your skin tone, body type, and the local climate — turning everyday choices into a wardrobe that feels unmistakably yours. We're building it now. | শীঘ্রই পাবেন আপনার গায়ের রং, শরীরের গড়ন আর স্থানীয় আবহাওয়া অনুযায়ী রং, পোশাক আর স্টাইলের পরামর্শ — রোজকার পছন্দ থেকে একেবারে আপনার নিজের মতো আলমারি। আমরা এখন এটি বানাচ্ছি। | |
+| 112 |  | The Process | যেভাবে কাজ করে | |
+| 113 |  | Tell us about your skin | আপনার ত্বকের কথা বলুন | |
+| 114 |  | Answer a short, mobile-friendly questionnaire — no photos or sign-up required to begin. | মোবাইলে সহজ একটি ছোট প্রশ্নমালার উত্তর দিন — শুরু করতে ছবি বা সাইন আপ লাগবে না। | |
+| 115 |  | Get your analysis | আপনার বিশ্লেষণ নিন | |
+| 116 |  | See your skin type, primary concern, and a routine built for local weather and budgets. | দেখুন আপনার ত্বকের ধরন, প্রধান সমস্যা আর স্থানীয় আবহাওয়া ও বাজেট অনুযায়ী রুটিন। | |
+| 117 |  | Follow your plan | প্ল্যান মেনে চলুন | |
+| 118 |  | Use your day and night steps, recommended ingredients, and goals to track real progress. | দিন ও রাতের ধাপ, পরামর্শ দেওয়া উপাদান আর লক্ষ্য দিয়ে আসল অগ্রগতি দেখুন। | |
+| 119 |  | Welcome back — your skin<br>is ready when you are | আবার স্বাগতম — আপনি প্রস্তুত হলেই<br>আপনার ত্বকও প্রস্তুত | |
+| 120 |  | Jump back into your dashboard or run a fresh skin analysis in minutes. | ড্যাশবোর্ডে ফিরে যান বা কয়েক মিনিটে নতুন করে স্কিন বিশ্লেষণ দিন। | |
+| 121 |  | Go to Dashboard | ড্যাশবোর্ডে যান | |
+| 122 |  | Ready to understand<br>your skin? | নিজের ত্বক বুঝতে<br>প্রস্তুত? | |
+| 123 |  | Create a free account to save your results, or log in to pick up where you left off. | ফলাফল সেভ করতে ফ্রি অ্যাকাউন্ট খুলুন, বা যেখানে থেমেছিলেন সেখান থেকে শুরু করতে লগইন করুন। | |
+| 124 |  | Create Your Account | আপনার অ্যাকাউন্ট খুলুন | |
+| 125 |  | Confirm Your Skin Profile | আপনার স্কিন প্রোফাইল নিশ্চিত করুন | |
+| 126 |  | Review Before We Continue | এগোনোর আগে দেখে নিন | |
+| 127 |  | Here's What We Found | আমরা যা পেয়েছি | |
+| 128 |  | Read through what your answers revealed about your skin.<br>Confirm if it sounds right — or go back and correct anything. | আপনার উত্তর থেকে ত্বক সম্পর্কে যা জানা গেছে তা পড়ে দেখুন।<br>ঠিক মনে হলে নিশ্চিত করুন — নইলে ফিরে গিয়ে ঠিক করে নিন। | |
+| 129 |  | How confident is this result? | এই ফলাফল কতটা নিশ্চিত? | |
+| 130 |  | /100 &middot; | /১০০ &middot; | |
+| 131 |  | High | বেশি | |
+| 132 |  | Moderate | মাঝারি | |
+| 133 |  | Low | কম | |
+| 134 |  | confidence | নিশ্চয়তা | |
+| 135 |  | Improve accuracy: add a face scan. | আরও নির্ভুল করতে: মুখের স্ক্যান যোগ করুন। | |
+| 136 |  | Your Skin Story | আপনার ত্বকের গল্প | |
+| 137 |  | Detected Skin Type | পাওয়া ত্বকের ধরন | |
+| 138 |  | Consistent sebum overproduction — throughout the day, beyond the T-zone. | সারা দিন ধরে বেশি তেল (সিবাম) তৈরি হয় — T-জোনের বাইরেও। | |
+| 139 |  | Below-average natural oil production with barrier weakness signals. | স্বাভাবিকের চেয়ে কম প্রাকৃতিক তেল, আর ত্বকের সুরক্ষা-স্তর দুর্বল হওয়ার লক্ষণ। | |
+| 140 |  | T-zone oily, cheeks normal or dry — the most common BD skin type. | T-জোন তৈলাক্ত, গাল স্বাভাবিক বা শুষ্ক — বাংলাদেশে সবচেয়ে বেশি দেখা যায় এমন ত্বক। | |
+| 141 |  | Balanced: comfortable after washing, no shine or flaking. Less common in Bangladesh's humid climate. | ভারসাম্যপূর্ণ: মুখ ধোয়ার পর আরাম লাগে, তেলতেলে বা খসখসে নয়। বাংলাদেশের আর্দ্র আবহাওয়ায় কম দেখা যায়। | |
+| 142 |  | Relatively balanced — rare in Bangladesh's climate. | মোটামুটি ভারসাম্যপূর্ণ — বাংলাদেশের আবহাওয়ায় বিরল। | |
+| 143 |  | Detected Skin States (Overlay Conditions) | পাওয়া ত্বকের অবস্থা (সাথে থাকা অবস্থা) | |
+| 144 |  | Detected Top Concerns | পাওয়া প্রধান সমস্যা | |
+| 145 |  | Detected from Your Description | আপনার লেখা থেকে পাওয়া | |
+| 146 |  | %(counter)s mention / %(counter)s mentions | %(counter)s বার উল্লেখ / %(counter)s বার উল্লেখ | |
+| 147 |  | Auto-Corrections & Notes | স্বয়ংক্রিয় সংশোধন ও নোট | |
+| 148 |  | Why These Results — Signal Trace | কেন এই ফলাফল — সংকেতের হিসাব | |
+| 149 |  | Your camera check | আপনার ক্যামেরা চেক | |
+| 150 |  | Shine | তেলতেলে ভাব | |
+| 151 |  | Redness | লালচে ভাব | |
+| 152 |  | Under-eye darkness | চোখের নিচে কালচে ভাব | |
+| 153 |  | Uneven tone | অসমান রং | |
+| 154 |  | not picked up | ধরা পড়েনি | |
+| 155 |  | a little | একটু | |
+| 156 |  | more | বেশি | |
+| 157 |  | &middot; | &middot; | |
+| 158 |  | We used the shine in your photo instead of asking how your skin looks after a few hours. | কয়েক ঘণ্টা পরে ত্বক কেমন দেখায় তা জিজ্ঞেস না করে আমরা আপনার ছবির তেলতেলে ভাব ব্যবহার করেছি। | |
+| 159 | CLINICAL | Rough readings from one photo, not a diagnosis. Redness can be hard for a camera to pick up on medium and deeper skin tones, so if products make your skin red, sting or burn, say so in the questions: your answer counts more than the photo. | একটি ছবি থেকে মোটামুটি হিসাব, রোগনির্ণয় নয়। মাঝারি ও গাঢ় গায়ের রঙে ক্যামেরার পক্ষে লালচে ভাব ধরা কঠিন হতে পারে, তাই কোনো প্রোডাক্টে ত্বক লাল হলে, জ্বালা বা পোড়া লাগলে প্রশ্নে তা বলুন: ছবির চেয়ে আপনার উত্তরের গুরুত্ব বেশি। | |
+| 160 |  | Your photo and your answers | আপনার ছবি আর আপনার উত্তর | |
+| 161 |  | Keep or change? | রাখবেন না বদলাবেন? | |
+| 162 |  | Shine can also come from moisturiser, sunscreen, sweat or a bright lamp. | তেলতেলে ভাব ময়েশ্চারাইজার, সানস্ক্রিন, ঘাম বা উজ্জ্বল বাতি থেকেও আসতে পারে। | |
+| 163 |  | To keep your answer, just carry on below. | আপনার উত্তর রাখতে চাইলে নিচে এগিয়ে যান। | |
+| 164 |  | Use what the photo shows | ছবিতে যা দেখা গেছে তা ব্যবহার করুন | |
+| 165 |  | My skin does react a little | আমার ত্বকে একটু প্রতিক্রিয়া হয় | |
+| 166 |  | Your Decision | আপনার সিদ্ধান্ত | |
+| 167 |  | Does this sound like your skin? | এটা কি আপনার ত্বকের মতো শোনাচ্ছে? | |
+| 168 |  | If yes, we'll generate your personalized routine and ingredient plan.<br>If something is off, go back and adjust your answers. | হ্যাঁ হলে আমরা আপনার নিজস্ব রুটিন আর উপাদানের প্ল্যান তৈরি করব।<br>কিছু ভুল মনে হলে ফিরে গিয়ে উত্তর বদলান। | |
+| 169 |  | Yes — Show My Routine ✦ | হ্যাঁ — আমার রুটিন দেখান ✦ | |
+| 170 |  | ← Correct Something | ← কিছু ঠিক করুন | |
+| 171 | CLINICAL | Fashion AI gives skincare suggestions, not medical advice. It doesn't diagnose skin conditions; for anything that worries you, see a doctor. | Fashion AI স্কিনকেয়ারের পরামর্শ দেয়, চিকিৎসা পরামর্শ নয়। এটি ত্বকের কোনো রোগ নির্ণয় করে না; যেকোনো বিষয়ে আপনার দুশ্চিন্তা হলে ডাক্তার দেখান। | |
+| 172 |  | Your Skin Results | আপনার ত্বকের ফলাফল | |
+| 173 |  | Analysis Complete | বিশ্লেষণ সম্পূর্ণ | |
+| 174 |  | Your Skin Profile | আপনার স্কিন প্রোফাইল | |
+| 175 |  | Personalized analysis based on your answers and behavioral signals | আপনার উত্তর আর ত্বকের আচরণের সংকেত থেকে নিজস্ব বিশ্লেষণ | |
+| 176 |  | Consistent sebum overproduction throughout the day. Focus: regulation without stripping. | সারা দিন বেশি তেল তৈরি হয়। লক্ষ্য: ত্বক শুষ্ক না করে তেল নিয়ন্ত্রণ। | |
+| 177 |  | Below-average natural oil, barrier weakness. Focus: hydration and lipid repair. | স্বাভাবিকের চেয়ে কম তেল, দুর্বল সুরক্ষা-স্তর। লক্ষ্য: আর্দ্রতা আর ত্বকের প্রাকৃতিক তেল-স্তর (লিপিড) মেরামত। | |
+| 178 |  | T-zone oily, cheeks balanced or dry. Focus: zone-appropriate balance. | T-জোন তৈলাক্ত, গাল ভারসাম্যপূর্ণ বা শুষ্ক। লক্ষ্য: জায়গা অনুযায়ী ভারসাম্য। | |
+| 179 |  | Balanced oil and moisture, no flaking. Focus: protection (SPF) and maintenance. | তেল আর আর্দ্রতা ভারসাম্যপূর্ণ, খসখসে নয়। লক্ষ্য: সুরক্ষা (SPF) আর যত্ন বজায় রাখা। | |
+| 180 |  | Relatively balanced. Focus: maintenance and targeted concerns. | মোটামুটি ভারসাম্যপূর্ণ। লক্ষ্য: যত্ন বজায় রাখা আর নির্দিষ্ট সমস্যা। | |
+| 181 |  | Active Skin States | বর্তমান ত্বকের অবস্থা | |
+| 182 |  | Your Top Concerns | আপনার প্রধান সমস্যা | |
+| 183 |  | Auto-Corrections Applied | স্বয়ংক্রিয় সংশোধন করা হয়েছে | |
+| 184 | CLINICAL | Please see a dermatologist | অনুগ্রহ করে একজন চর্মরোগ বিশেষজ্ঞ দেখান | |
+| 185 |  | Book a dermatologist | চর্মরোগ বিশেষজ্ঞের অ্যাপয়েন্টমেন্ট নিন | |
+| 186 |  | Your skin needs a phased approach | আপনার ত্বকের জন্য ধাপে ধাপে যত্ন দরকার | |
+| 187 | CLINICAL | Your skin barrier needs repair first — actives on irritated skin make things worse, not better. We've built a 3-phase plan that heals the barrier before introducing anything stronger. Follow each phase fully before moving to the next. | আগে আপনার ত্বকের সুরক্ষা-স্তর (ব্যারিয়ার) মেরামত দরকার — জ্বালা হওয়া ত্বকে অ্যাকটিভ (শক্তিশালী কার্যকর উপাদান) দিলে অবস্থা ভালো না হয়ে খারাপ হয়। আমরা ৩ ধাপের একটি প্ল্যান বানিয়েছি, যা আরও শক্তিশালী কিছু দেওয়ার আগে সুরক্ষা-স্তর সারিয়ে তোলে। পরের ধাপে যাওয়ার আগে প্রতিটি ধাপ পুরোপুরি মেনে চলুন। | |
+| 188 | CLINICAL | Your concerns conflict at the ingredient level — rushing actives will make things worse, not better. We've built a 3-phase plan that introduces ingredients in the correct order. Follow each phase fully before moving to the next. | আপনার বিভিন্ন সমস্যার জন্য দরকারি উপাদানগুলো একসাথে ব্যবহার করা ঠিক নয় — তাড়াহুড়া করে অ্যাকটিভ (শক্তিশালী কার্যকর উপাদান) দিলে অবস্থা ভালো না হয়ে খারাপ হবে। আমরা ৩ ধাপের একটি প্ল্যান বানিয়েছি, যা সঠিক ক্রমে উপাদান যোগ করে। পরের ধাপে যাওয়ার আগে প্রতিটি ধাপ পুরোপুরি মেনে চলুন। | |
+| 189 |  | Your Phased Skincare Routine | আপনার ধাপে ধাপে স্কিনকেয়ার রুটিন | |
+| 190 |  | ☀ Morning | ☀ সকাল | |
+| 191 |  | 🌙 Night | 🌙 রাত | |
+| 192 |  | <strong>What to expect:</strong> | <strong>কী আশা করবেন:</strong> | |
+| 193 |  | Your Daily Routine | আপনার প্রতিদিনের রুটিন | |
+| 194 |  | ☀ Morning Routine | ☀ সকালের রুটিন | |
+| 195 |  | 🌙 Night Routine | 🌙 রাতের রুটিন | |
+| 196 |  | Why Each Ingredient Was Chosen | কেন প্রতিটি উপাদান বেছে নেওয়া হয়েছে | |
+| 197 |  | Hero Ingredients Across All Phases | সব ধাপের প্রধান উপাদান | |
+| 198 |  | Ph %(number)s | ধাপ %(number)s | |
+| 199 |  | Recommended Products | পরামর্শ দেওয়া প্রোডাক্ট | |
+| 200 |  | Curated picks for the ingredients in your routine. We only show products we have — nothing is auto-generated. | আপনার রুটিনের উপাদানের জন্য বাছাই করা প্রোডাক্ট। শুধু আমাদের তালিকায় থাকা প্রোডাক্টই দেখাই — কিছুই বানিয়ে দেখানো হয় না। | |
+| 201 |  | View Product → | প্রোডাক্ট দেখুন → | |
+| 202 |  | Why Your Skin Looks Dull | কেন আপনার ত্বক নিস্তেজ দেখায় | |
+| 203 |  | Ingredients to Avoid | যে উপাদান এড়িয়ে চলবেন | |
+| 204 |  | What to Expect | কী আশা করবেন | |
+| 205 |  | weeks | সপ্তাহ | |
+| 206 |  | for first results | প্রথম ফলাফলের জন্য | |
+| 207 | CLINICAL | ⚠ Purge warning: Your skin may look slightly worse in weeks 1–2. This is the active accelerating cell turnover and clearing congestion. It is normal. Don't stop because of a few extra small pimples, but stop and see a doctor if your skin burns, swells, gets a rash, or is still getting worse after 4 weeks. | ⚠ পার্জিং (শুরুতে ব্রণ সাময়িক বেড়ে যাওয়া) সতর্কতা: প্রথম ১–২ সপ্তাহে ত্বক একটু খারাপ দেখাতে পারে। অ্যাকটিভ উপাদান কোষ বদলের গতি বাড়ায় আর বন্ধ লোমকূপ পরিষ্কার করে, তাই এমন হয়। এটা স্বাভাবিক। কয়েকটা ছোট ব্রণ বাড়লে বন্ধ করবেন না, কিন্তু ত্বকে জ্বালাপোড়া, ফোলা বা র‍্যাশ হলে, বা ৪ সপ্তাহ পরেও খারাপ হতে থাকলে ব্যবহার বন্ধ করে ডাক্তার দেখান। | |
+| 208 |  | Your Next Goal | আপনার পরের লক্ষ্য | |
+| 209 |  | ⚠ Follow the phases in order | ⚠ ধাপগুলো ক্রম অনুযায়ী মেনে চলুন | |
+| 210 |  | Your steps are in <strong>Your Daily Routine</strong> above. | আপনার ধাপগুলো উপরে <strong>আপনার প্রতিদিনের রুটিন</strong>-এ আছে। | |
+| 211 |  | Awaiting Phase 2 | ধাপ ২-এর অপেক্ষায় | |
+| 212 |  | Active in Phase 3 | ধাপ ৩-এ চালু | |
+| 213 |  | Phase 3 ingredients for this goal: | এই লক্ষ্যের জন্য ধাপ ৩-এর উপাদান: | |
+| 214 |  | No goals selected yet. When you are ready to define your skin goals, you can add them to your plan. | এখনও কোনো লক্ষ্য বেছে নেননি। প্রস্তুত হলে প্ল্যানে ত্বকের লক্ষ্য যোগ করতে পারবেন। | |
+| 215 |  | Weekly Face Masks — Homemade | সাপ্তাহিক ফেস মাস্ক — ঘরে তৈরি | |
+| 216 | CLINICAL | Use 1 to 2 times per week maximum. Never use on the same day you use strong actives. | সপ্তাহে সর্বোচ্চ ১ থেকে ২ বার ব্যবহার করুন। যেদিন শক্তিশালী অ্যাকটিভ ব্যবহার করবেন, সেদিন কখনোই নয়। | |
+| 217 |  | &nbsp;·&nbsp; | &nbsp;·&nbsp; | |
+| 218 |  | Ingredients | উপাদান | |
+| 219 |  | How to Use | যেভাবে ব্যবহার করবেন | |
+| 220 |  | How We Reached This Result | আমরা কীভাবে এই ফলাফলে পৌঁছেছি | |
+| 221 |  | Your Personal Report | আপনার নিজস্ব রিপোর্ট | |
+| 222 |  | Download as PDF | PDF হিসেবে ডাউনলোড | |
+| 223 |  | Save your complete skin profile, three-phase plan, mask guide, and goal roadmap as a personal report. | আপনার পুরো স্কিন প্রোফাইল, তিন ধাপের প্ল্যান, মাস্ক গাইড আর লক্ষ্যের রোডম্যাপ একটি রিপোর্ট হিসেবে সেভ করুন। | |
+| 224 |  | PDF export is coming soon. Your report will be available to download in the next update. | PDF এক্সপোর্ট শীঘ্রই আসছে। পরের আপডেটে রিপোর্ট ডাউনলোড করা যাবে। | |
+| 225 |  | ↓ Download My Skin Report | ↓ আমার স্কিন রিপোর্ট ডাউনলোড করুন | |
+| 226 |  | PDF export — coming soon | PDF এক্সপোর্ট — শীঘ্রই আসছে | |
+| 227 |  | Skin Analysis | স্কিন বিশ্লেষণ | |
+| 228 |  | Skin Intelligence | স্কিন ইন্টেলিজেন্স | |
+| 229 |  | Your Personal<br><em>Skin Analysis</em> | আপনার নিজস্ব<br><em>স্কিন বিশ্লেষণ</em> | |
+| 230 |  | Step 1 of 12 | ১২টির মধ্যে ধাপ ১ | |
+| 231 |  | After wash | ধোয়ার পর | |
+| 232 |  | How would you like to start? | কীভাবে শুরু করতে চান? | |
+| 233 |  | Camera check + questions | ক্যামেরা চেক + প্রশ্ন | |
+| 234 |  | Recommended | পরামর্শ দেওয়া | |
+| 235 |  | <small>Most accurate: a quick photo check of shine, redness, under-eyes and tone, then the full set of questions.</small> | <small>সবচেয়ে নির্ভুল: তেলতেলে ভাব, লালচে ভাব, চোখের নিচ আর রঙের দ্রুত ছবি-চেক, তারপর সব প্রশ্ন।</small> | |
+| 236 |  | Camera check + 3 questions <small>Quickest: a photo check, then three short questions.</small> | ক্যামেরা চেক + ৩টি প্রশ্ন <small>সবচেয়ে দ্রুত: একটি ছবি-চেক, তারপর তিনটি ছোট প্রশ্ন।</small> | |
+| 237 |  | Questions only <small>No camera: answer twelve short questions.</small> | শুধু প্রশ্ন <small>ক্যামেরা ছাড়া: বারোটি ছোট প্রশ্নের উত্তর দিন।</small> | |
+| 238 |  | With the camera check, your photo stays on your phone. Only a few numbers are sent. | ক্যামেরা চেকে আপনার ছবি ফোনেই থাকে। শুধু কয়েকটি সংখ্যা পাঠানো হয়। | |
+| 239 |  | Camera check | ক্যামেরা চেক | |
+| 240 |  | Let's look at your skin | চলুন আপনার ত্বক দেখি | |
+| 241 |  | Wash your face and pat it dry. <strong>No makeup</strong>, cream or sunscreen. | মুখ ধুয়ে আলতো করে মুছে নিন। <strong>মেকআপ</strong>, ক্রিম বা সানস্ক্রিন নয়। | |
+| 242 |  | Face a window or a bright light. Avoid a lamp behind you. | জানালা বা উজ্জ্বল আলোর দিকে মুখ করুন। পেছনে বাতি রাখবেন না। | |
+| 243 |  | Hold the phone at arm's length and look straight at it. | ফোনটি হাত সোজা করে ধরুন আর সোজা তাকান। | |
+| 244 |  | No makeup · good light · look straight | মেকআপ নয় · ভালো আলো · সোজা তাকান | |
+| 245 |  | Take photo | ছবি তুলুন | |
+| 246 |  | or upload a photo | বা একটি ছবি আপলোড করুন | |
+| 247 |  | What the camera saw | ক্যামেরা যা দেখেছে | |
+| 248 |  | These are rough readings from one photo. Redness is harder to see on brown skin, so we weigh it carefully. You can still answer the questions your own way. | এগুলো একটি ছবি থেকে মোটামুটি হিসাব। বাদামি ত্বকে লালচে ভাব দেখা বেশি কঠিন, তাই আমরা এটি সাবধানে বিবেচনা করি। আপনি তবুও নিজের মতো প্রশ্নের উত্তর দিতে পারেন। | |
+| 249 |  | Take it again | আবার তুলুন | |
+| 250 |  | Also send this one photo for an AI read of acne, dark spots, shine, redness and under-eye darkness. Unlike the camera check, the photo leaves your phone for this. It is not saved by us, and you can skip it. | ব্রণ, কালো দাগ, তেলতেলে ভাব, লালচে ভাব আর চোখের নিচের কালচে ভাব AI দিয়ে দেখতে এই একটি ছবিও পাঠান। ক্যামেরা চেকের মতো নয়, এর জন্য ছবিটি আপনার ফোন থেকে বাইরে যায়। আমরা এটি সেভ করি না, আর চাইলে বাদ দিতে পারেন। | |
+| 251 |  | Your photo stays on your phone. We only send a few numbers, like how shiny your forehead is. Nothing is saved from the photo. | আপনার ছবি ফোনেই থাকে। আমরা শুধু কয়েকটি সংখ্যা পাঠাই, যেমন কপাল কতটা তেলতেলে। ছবি থেকে কিছুই সেভ হয় না। | |
+| 252 |  | Answer questions instead → | এর বদলে প্রশ্নের উত্তর দিন → | |
+| 253 |  | Change how I start | শুরুর ধরন বদলান | |
+| 254 |  | Step 1 — Skin Behavior | ধাপ ১ — ত্বকের আচরণ | |
+| 255 |  | Wash your face with your usual face wash and pat dry. Before putting anything on, how does it feel? | আপনার সাধারণ ফেসওয়াশ দিয়ে মুখ ধুয়ে আলতো করে মুছুন। কিছু লাগানোর আগে কেমন লাগে? | |
+| 256 |  | If your face wash is a bar soap, tightness may come from the soap. | ফেসওয়াশ হিসেবে সাবান ব্যবহার করলে টানটান ভাব সাবান থেকেও হতে পারে। | |
+| 257 |  | Tight or rough (<em>tan tan lage</em>) | টানটান বা খসখসে (<em>টান টান লাগে</em>) | |
+| 258 |  | Comfortable | আরামদায়ক | |
+| 259 |  | Already oily | এর মধ্যেই তেলতেলে | |
+| 260 |  | Not sure | নিশ্চিত নই | |
+| 261 |  | Step 2 — Skin Behavior | ধাপ ২ — ত্বকের আচরণ | |
+| 262 |  | Around midday on a normal day, press a tissue on your forehead, nose and cheeks. What do you see? | সাধারণ একটি দিনে দুপুরের দিকে কপাল, নাক আর গালে একটি টিস্যু চেপে ধরুন। কী দেখেন? | |
+| 263 |  | Sweat dries clear. Oil leaves a see-through greasy spot. Answer for a normal day, not right after the gym or a long time in the sun. | ঘাম শুকিয়ে কোনো দাগ রাখে না। তেল একটি স্বচ্ছ তেলতেলে দাগ রাখে। সাধারণ দিনের কথা ভেবে উত্তর দিন, জিমের ঠিক পরে বা অনেকক্ষণ রোদে থাকার পরের নয়। | |
+| 264 |  | Nothing, and skin feels tight or dry | কিছুই না, আর ত্বক টানটান বা শুষ্ক লাগে | |
+| 265 |  | Little or no oil anywhere | কোথাও তেমন তেল নেই | |
+| 266 |  | Oil on forehead and nose only | শুধু কপাল আর নাকে তেল | |
+| 267 |  | Oil on forehead, nose <strong>and</strong> cheeks (<em>mukh telte</em>) | কপাল, নাক <strong>আর</strong> গালে তেল (<em>মুখ তেলতেলে</em>) | |
+| 268 |  | Step 3 — Texture Signals | ধাপ ৩ — ত্বকের গঠন | |
+| 269 |  | Two quick texture questions | ত্বকের গঠন নিয়ে দুটি ছোট প্রশ্ন | |
+| 270 |  | These fine-tune your skin type accuracy — especially for the dehydration and oil detection. | এগুলো ত্বকের ধরন আরও নির্ভুল করে — বিশেষ করে ত্বকে পানির ঘাটতি (আর্দ্রতার অভাব) আর তেল বোঝার জন্য। | |
+| 271 |  | Pore visibility on your nose and cheeks | নাক আর গালে লোমকূপ কতটা দেখা যায় | |
+| 272 |  | (look in a mirror in daylight: tiny dots, not blackheads) | (দিনের আলোয় আয়নায় দেখুন: ছোট ছোট বিন্দু, ব্ল্যাকহেড নয়) | |
+| 273 |  | Not really visible | তেমন দেখা যায় না | |
+| 274 |  | Somewhat visible, especially on nose | কিছুটা দেখা যায়, বিশেষ করে নাকে | |
+| 275 |  | Very visible on cheeks and nose | গাল আর নাকে বেশ দেখা যায় | |
+| 276 |  | Do you get dry, flaky patches? | ত্বকে কি শুষ্ক, খসখসে ছোপ হয়? | |
+| 277 |  | Never | কখনো না | |
+| 278 |  | Only in AC or in the cooler months | শুধু এসিতে বা শীতের মাসে | |
+| 279 |  | Sometimes through the year | সারা বছর মাঝে মাঝে | |
+| 280 |  | Often (<em>shukno</em>, peeling) | প্রায়ই (<em>শুকনো</em>, চামড়া ওঠে) | |
+| 281 |  | Step 4 — Your Concerns | ধাপ ৪ — আপনার সমস্যা | |
+| 282 |  | What are your biggest skin worries right now? | এখন ত্বক নিয়ে আপনার সবচেয়ে বড় চিন্তা কী? | |
+| 283 |  | Pick up to 3. Or select "My skin is fine" if you have no specific concerns. | সর্বোচ্চ ৩টি বেছে নিন। নির্দিষ্ট কোনো সমস্যা না থাকলে "আমার ত্বক ঠিক আছে" বেছে নিন। | |
+| 284 |  | Pimples (<em>brono</em>) | <em>ব্রণ</em> (পিম্পল) | |
+| 285 |  | Dark spots or marks left by pimples (<em>dag</em>) | কালো দাগ বা ব্রণের পরে থাকা <em>দাগ</em> | |
+| 286 |  | Dull or tired (<em>nistej</em>) | <em>নিস্তেজ</em> বা ক্লান্ত দেখায় | |
+| 287 |  | Dry or peeling (<em>shukno</em>) | <em>শুকনো</em> বা চামড়া ওঠা | |
+| 288 |  | Too oily (<em>telte</em>) | খুব <em>তেলতেলে</em> | |
+| 289 |  | Redness or irritation | লালচে ভাব বা জ্বালা | |
+| 290 |  | Dark circles | চোখের নিচে কালি (কালচে ভাব) | |
+| 291 |  | Blackheads or whiteheads | ব্ল্যাকহেড বা হোয়াইটহেড | |
+| 292 |  | Fine lines (28+) | সূক্ষ্ম রেখা (২৮+) | |
+| 293 |  | My skin is generally fine — no major concerns | আমার ত্বক মোটামুটি ঠিক আছে — বড় কোনো সমস্যা নেই | |
+| 294 |  | Selected: | বেছে নেওয়া: | |
+| 295 |  | / 3 &nbsp;·&nbsp; | / ৩ &nbsp;·&nbsp; | |
+| 296 |  | Step 5 — Your Skin in Your Words | ধাপ ৫ — নিজের ভাষায় আপনার ত্বক | |
+| 297 |  | Optional | ঐচ্ছিক | |
+| 298 |  | Describe your skin the way you'd tell a friend | বন্ধুকে যেভাবে বলতেন, সেভাবে আপনার ত্বকের কথা লিখুন | |
+| 299 | CLINICAL | Mention any medicines or creams a doctor gave you. Any problems, history, or things you've noticed that the questions didn't cover. The more detail you give, the more the engine can cross-check and catch what you might have missed. | ডাক্তার কোনো ওষুধ বা ক্রিম দিয়ে থাকলে লিখুন। কোনো সমস্যা, আগের ইতিহাস, বা প্রশ্নে আসেনি এমন কিছু লক্ষ্য করে থাকলে তাও। যত বিস্তারিত লিখবেন, তত ভালোভাবে মিলিয়ে দেখে আপনার বাদ পড়া কিছু ধরা যাবে। | |
+| 300 |  | <strong>Why we ask this:</strong> Your written description is scanned for skin keywords and cross-checked against your answers. If you mention something you didn't select — like dark spots or sensitivity — we'll detect it and add it to your analysis. You'll see exactly what we found on the next screen before your routine is shown. | <strong>কেন জিজ্ঞেস করছি:</strong> আপনার লেখায় ত্বক-সংক্রান্ত শব্দ খোঁজা হয় আর আপনার উত্তরের সাথে মিলিয়ে দেখা হয়। বেছে নেননি এমন কিছু লিখলে — যেমন কালো দাগ বা সংবেদনশীলতা — আমরা তা ধরে বিশ্লেষণে যোগ করব। রুটিন দেখানোর আগে পরের পাতায় ঠিক কী পেয়েছি তা দেখতে পাবেন। | |
+| 301 |  | Step 6 — Sensitivity | ধাপ ৬ — সংবেদনশীলতা | |
+| 302 | CLINICAL | When you use a new product, or after sweat or sun, does your face sting, burn or itch? | নতুন প্রোডাক্ট ব্যবহার করলে, বা ঘাম বা রোদের পরে কি মুখে জ্বালা, পোড়া ভাব বা চুলকানি হয়? | |
+| 303 |  | Think about how your skin feels, not about breakouts. | ব্রণ নয়, ত্বকে কেমন অনুভূতি হয় তা ভাবুন। | |
+| 304 |  | Rarely or never | কদাচিৎ বা কখনো না | |
+| 305 |  | Sometimes, mildly | মাঝে মাঝে, হালকা | |
+| 306 |  | Often, with redness | প্রায়ই, লালচে ভাবসহ | |
+| 307 | CLINICAL | Very easily; many products burn (<em>jala kore</em>) | খুব সহজেই; অনেক প্রোডাক্টে <em>জ্বালা করে</em> | |
+| 308 |  | Step 7 — Age & Experience | ধাপ ৭ — বয়স ও অভিজ্ঞতা | |
+| 309 |  | Which age group are you in? | আপনার বয়স কোন গ্রুপে? | |
+| 310 |  | Age determines which concerns and ingredients are relevant to you. Younger skin and mature skin need different approaches. | কোন সমস্যা আর উপাদান আপনার জন্য প্রাসঙ্গিক তা বয়সের উপর নির্ভর করে। কম বয়সী আর বেশি বয়সী ত্বকের যত্ন আলাদা। | |
+| 311 |  | Under 20 | ২০-এর নিচে | |
+| 312 |  | 35 or older | ৩৫ বা তার বেশি | |
+| 313 |  | Prefer not to say | বলতে চাই না | |
+| 314 |  | Step 8 — Current Routine | ধাপ ৮ — বর্তমান রুটিন | |
+| 315 |  | What does your current skincare routine look like? | আপনার বর্তমান স্কিনকেয়ার রুটিন কেমন? | |
+| 316 |  | Be honest — your routine is matched to where you actually are, not where you want to be. | সত্যি বলুন — আপনি যেখানে আছেন সেই অনুযায়ী রুটিন সাজানো হয়, যেখানে থাকতে চান সেই অনুযায়ী নয়। | |
+| 317 |  | I use nothing right now | এখন কিছুই ব্যবহার করি না | |
+| 318 |  | Just face wash — nothing else | শুধু ফেসওয়াশ — আর কিছু না | |
+| 319 |  | A few products — wash, moisturizer, maybe SPF | কয়েকটি প্রোডাক্ট — ফেসওয়াশ, ময়েশ্চারাইজার, হয়তো SPF | |
+| 320 |  | Full routine — serums, actives, multiple steps | পুরো রুটিন — সিরাম, অ্যাকটিভ, অনেক ধাপ | |
+| 321 |  | Step 9 — Dark Marks | ধাপ ৯ — কালো দাগ | |
+| 322 |  | When a pimple, insect bite or scratch heals, what is usually left? | ব্রণ, পোকার কামড় বা আঁচড় সেরে গেলে সাধারণত কী থাকে? | |
+| 323 |  | <em>Dag thake?</em> This tells us how careful to be with strong actives. | <em>দাগ থাকে?</em> এ থেকে বুঝি শক্তিশালী অ্যাকটিভ নিয়ে কতটা সাবধান হতে হবে। | |
+| 324 |  | No mark | কোনো দাগ নেই | |
+| 325 |  | A light mark that fades within a few weeks | হালকা দাগ, কয়েক সপ্তাহে মিলিয়ে যায় | |
+| 326 |  | A dark brown or black mark that stays for months (<em>kalo dag</em>) | গাঢ় বাদামি বা কালো দাগ, মাসের পর মাস থাকে (<em>কালো দাগ</em>) | |
+| 327 |  | Step 10 — Sun Exposure | ধাপ ১০ — রোদে থাকা | |
+| 328 |  | How long are you outside in daylight on a normal day? Commuting by rickshaw, bus or on foot counts. | সাধারণ একটি দিনে কতক্ষণ দিনের আলোয় বাইরে থাকেন? রিকশা, বাস বা হেঁটে যাতায়াতও ধরবেন। | |
+| 329 | CLINICAL | Bangladesh's UV Index reaches 9–11 from March to October. Your answer changes the SPF recommendation and affects pigmentation and dullness treatment. | মার্চ থেকে অক্টোবর বাংলাদেশে UV ইনডেক্স (সূর্যের অতিবেগুনি রশ্মির মাত্রা) ৯–১১ পর্যন্ত ওঠে। আপনার উত্তরে SPF-এর পরামর্শ বদলায়, আর দাগ-ছোপ (পিগমেন্টেশন) ও নিস্তেজ ভাবের যত্নেও প্রভাব পড়ে। | |
+| 330 |  | Mostly indoors — office or home | বেশিরভাগ সময় ঘরের ভেতরে — অফিস বা বাসা | |
+| 331 |  | Outdoors 1–2 hours daily (commuting, errands) | প্রতিদিন ১–২ ঘণ্টা বাইরে (যাতায়াত, কাজকর্ম) | |
+| 332 |  | Outdoors most of the day | দিনের বেশিরভাগ সময় বাইরে | |
+| 333 |  | Step 11 — Your Skin Goals | ধাপ ১১ — আপনার ত্বকের লক্ষ্য | |
+| 334 |  | What do you want your skin to look and feel like? | আপনার ত্বক দেখতে আর অনুভবে কেমন চান? | |
+| 335 |  | Goals sit in Phase 3 of your plan — after your concerns are treated. Select as many as you want. The plan will show you when and how each goal becomes achievable. | লক্ষ্যগুলো আপনার প্ল্যানের ধাপ ৩-এ থাকে — সমস্যাগুলোর যত্নের পরে। যত খুশি বেছে নিন। কখন আর কীভাবে প্রতিটি লক্ষ্য পূরণ করা যাবে, প্ল্যানে তা দেখানো হবে। | |
+| 336 |  | Goals never override skin problems. If a goal requires your concerns to be resolved first, the plan will explain exactly when it becomes active and what needs to happen first. | লক্ষ্য কখনো ত্বকের সমস্যার আগে আসে না। কোনো লক্ষ্যের জন্য আগে সমস্যা মেটানো দরকার হলে, প্ল্যানে বলা থাকবে কখন সেটি চালু হবে আর আগে কী করতে হবে। | |
+| 337 | CLINICAL | Step 12 — Pregnancy & breastfeeding | ধাপ ১২ — গর্ভাবস্থা ও বুকের দুধ খাওয়ানো | |
+| 338 | CLINICAL | Are you pregnant or breastfeeding? | আপনি কি এখন গর্ভবতী, অথবা শিশুকে বুকের দুধ খাওয়াচ্ছেন? | |
+| 339 | CLINICAL | This only changes which ingredients we suggest. If you say yes, we leave out actives that aren't recommended during pregnancy or breastfeeding. | এতে শুধু কোন উপাদান সাজেস্ট করব তা বদলায়। হ্যাঁ বললে, গর্ভাবস্থায় বা বুকের দুধ খাওয়ানোর সময় যে অ্যাকটিভ উপাদান ব্যবহারের পরামর্শ দেওয়া হয় না, সেগুলো বাদ দিই। | |
+| 340 |  | Yes | হ্যাঁ | |
+| 341 |  | No or not applicable | না বা প্রযোজ্য নয় | |
+| 342 | CLINICAL | I agree that Fashion AI may use my answers, including anything I wrote about my skin or health, to suggest a skincare routine. If I am logged in, they are saved to my account and I can delete them from my dashboard at any time; otherwise they are kept for 90 days and then deleted. | আমি রাজি যে Fashion AI স্কিনকেয়ার রুটিন সাজেস্ট করতে আমার উত্তর, আমার ত্বক বা স্বাস্থ্য নিয়ে যা লিখেছি তা সহ, ব্যবহার করতে পারে। আমি লগইন থাকলে এগুলো আমার অ্যাকাউন্টে সেভ হয় আর আমি যেকোনো সময় ড্যাশবোর্ড থেকে মুছে দিতে পারি; নইলে ৯০ দিন রাখা হয়, তারপর মুছে ফেলা হয়। | |
+| 343 |  | Please make a selection to continue. | এগোতে একটি উত্তর বেছে নিন। | |
+| 344 |  | ← Back | ← পেছনে | |
+| 345 |  | Continue → | এগিয়ে যান → | |
+| 346 |  | Analyse My Skin ✦ | আমার ত্বক বিশ্লেষণ করুন ✦ | |
+| 347 |  | not seen | দেখা যায়নি | |
+| 348 |  | clearly | স্পষ্টভাবে | |
+| 349 |  | Move so your whole face is inside the oval. | এমনভাবে সরুন যাতে পুরো মুখ ডিম্বাকার ঘরের ভেতরে থাকে। | |
+| 350 |  | Put your whole face inside the oval. | পুরো মুখ ডিম্বাকার ঘরের ভেতরে আনুন। | |
+| 351 |  | Looks good. Hold still and tap “Take photo”. | ঠিক আছে। স্থির থাকুন আর “ছবি তুলুন” চাপুন। | |
+| 352 |  | Checking the numbers… | সংখ্যাগুলো দেখা হচ্ছে… | |
+| 353 |  | Please try again. | আবার চেষ্টা করুন। | |
+| 354 |  | We couldn't check that photo. Please try again, or answer the questions instead. | ছবিটি দেখা যায়নি। আবার চেষ্টা করুন, বা এর বদলে প্রশ্নের উত্তর দিন। | |
+| 355 |  | Done. Your photo was not sent or saved, only these readings. | হয়ে গেছে। আপনার ছবি পাঠানো বা সেভ করা হয়নি, শুধু এই হিসাবগুলো। | |
+| 356 |  | We couldn't find your face. Try again. | আপনার মুখ খুঁজে পাওয়া যায়নি। আবার চেষ্টা করুন। | |
+| 357 |  | Something went wrong. Please try again. | কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন। | |
+| 358 |  | That photo is too large. Please pick a smaller one. | ছবিটি অনেক বড়। ছোট একটি ছবি বেছে নিন। | |
+| 359 |  | Reading the photo on your phone… | আপনার ফোনেই ছবিটি দেখা হচ্ছে… | |
+| 360 |  | We couldn't find a face in that photo. Try one taken straight on, in good light. | ছবিতে কোনো মুখ পাওয়া যায়নি। ভালো আলোয়, সোজা তোলা একটি ছবি দিন। | |
+| 361 |  | That photo couldn't be read. Try another one. | ছবিটি পড়া যায়নি। অন্য একটি দিন। | |
+| 362 |  | The camera check isn't available right now. Please answer the questions instead. | ক্যামেরা চেক এখন পাওয়া যাচ্ছে না। এর বদলে প্রশ্নের উত্তর দিন। | |
+| 363 |  | Loading the face check… | মুখ-চেক লোড হচ্ছে… | |
+| 364 |  | Live camera isn't available here. Upload a photo instead. | এখানে লাইভ ক্যামেরা পাওয়া যাচ্ছে না। এর বদলে একটি ছবি আপলোড করুন। | |
+| 365 |  | Camera permission was refused. You can upload a photo instead. | ক্যামেরার অনুমতি দেওয়া হয়নি। এর বদলে একটি ছবি আপলোড করতে পারেন। | |
+| 366 |  | The camera couldn't start. You can upload a photo instead. | ক্যামেরা চালু হয়নি। এর বদলে একটি ছবি আপলোড করতে পারেন। | |
+| 367 |  | After hours | কয়েক ঘণ্টা পর | |
+| 368 |  | Texture | ত্বকের গঠন | |
+| 369 |  | Concerns | সমস্যা | |
+| 370 |  | Your words | আপনার কথা | |
+| 371 |  | Sensitivity | সংবেদনশীলতা | |
+| 372 |  | Age group | বয়স | |
+| 373 |  | Routine | রুটিন | |
+| 374 |  | Dark marks | কালো দাগ | |
+| 375 |  | Sun exposure | রোদে থাকা | |
+| 376 |  | Your goals | আপনার লক্ষ্য | |
+| 377 |  | Pregnancy & breastfeeding | গর্ভাবস্থা ও বুকের দুধ খাওয়ানো | |
+| 378 |  | Step %(n)s of %(total)s | %(total)sটির মধ্যে ধাপ %(n)s | |
+| 379 |  | Take a photo first, or tap “Answer questions instead”. | আগে একটি ছবি তুলুন, বা “এর বদলে প্রশ্নের উত্তর দিন” চাপুন। | |
+| 380 |  | Please tick the consent box to see your result. | ফলাফল দেখতে সম্মতির বক্সে টিক দিন। | |
+| 381 |  | Great — we'll build a prevention routine based on your skin type. | চমৎকার — আপনার ত্বকের ধরন অনুযায়ী আমরা সমস্যা প্রতিরোধের রুটিন বানাব। | |
+| 382 |  | Maximum 3 selected. | সর্বোচ্চ ৩টি বেছে নেওয়া হয়েছে। | |
+| 383 |  | Example: my skin gets really oily by lunch but feels tight after washing. I get pimples around my chin every month. I have dark marks from old pimples that will not fade. My under-eyes always look dark even after sleep... | উদাহরণ: দুপুরের মধ্যে মুখ খুব তেলতেলে হয়ে যায়, কিন্তু ধোয়ার পর টান টান লাগে। প্রতি মাসে থুতনির চারপাশে ব্রণ ওঠে। পুরনো ব্রণের কালো দাগ যায় না। ঘুমানোর পরেও চোখের নিচে কালি থাকে... | |
+| 384 |  | This field is required. | এই ঘরটি পূরণ করতে হবে। | |
+| 385 |  | Must be a number. | একটি সংখ্যা হতে হবে। | |
+| 386 |  | Must be between %(low)s and %(high)s. | %(low)s থেকে %(high)s-এর মধ্যে হতে হবে। | |
+| 387 |  | Unknown field. | অজানা ঘর। | |
+| 388 |  | Unsupported image type. | এই ধরনের ছবি চলবে না। | |
+| 389 |  | Image is empty or too large. | ছবিটি খালি বা অনেক বড়। | |
+| 390 |  | The file is not the image type it claims to be. | ফাইলটি যে ধরনের ছবি বলে দাবি করছে, আসলে তা নয়। | |
+| 391 |  | %(signal)s: %(band)s | %(signal)s: %(band)s | |
+| 392 |  | (a little more at night) | (রাতে একটু বেশি) | |
+| 393 |  | (provisional readings) | (প্রাথমিক রিডিং, নিশ্চিত নয়) | |
+| 394 |  | shine none | চকচকে ভাব নেই | |
+| 395 |  | shine mild | হালকা চকচকে ভাব | |
+| 396 |  | shine marked | বেশি চকচকে ভাব | |
+| 397 |  | redness none | লালচে ভাব নেই | |
+| 398 |  | redness mild | হালকা লালচে ভাব | |
+| 399 |  | redness marked | বেশি লালচে ভাব | |
+| 400 |  | under-eye darkness none | চোখের নিচে কালি নেই | |
+| 401 |  | under-eye darkness mild | চোখের নিচে হালকা কালি | |
+| 402 |  | under-eye darkness marked | চোখের নিচে বেশি কালি | |
+| 403 |  | uneven tone none | অসমান রং নেই | |
+| 404 |  | uneven tone mild | হালকা অসমান রং | |
+| 405 |  | uneven tone marked | বেশি অসমান রং | |
+| 406 |  | Oily | তৈলাক্ত | |
+| 407 |  | Dry | শুষ্ক | |
+| 408 |  | Combination | মিশ্র (কম্বিনেশন) | |
+| 409 |  | Normal | স্বাভাবিক | |
+| 410 |  | Acne | ব্রণ | |
+| 411 |  | Dark spots | কালো দাগ | |
+| 412 |  | Dullness | নিস্তেজ ভাব | |
+| 413 |  | Dryness | শুষ্কতা | |
+| 414 |  | Oiliness | তৈলাক্ত ভাব | |
+| 415 |  | Blackheads and clogged pores | ব্ল্যাকহেড ও বন্ধ লোমকূপ | |
+| 416 |  | Ageing | বয়সের ছাপ | |
+| 417 |  | Dehydration | ত্বকে পানির ঘাটতি | |
+| 418 |  | Breakouts from a damaged barrier | দুর্বল সুরক্ষা-স্তর (ব্যারিয়ার) থেকে ব্রণ | |
+| 419 |  | Medium | মাঝারি | |
+| 420 |  | visible | দেখা যায় | |
+| 421 |  | very visible | খুব বেশি দেখা যায় | |
+| 422 |  | not visible | দেখা যায় না | |
+| 423 |  | slight | সামান্য | |
+| 424 |  | redness | লালচে ভাব | |
+| 425 |  | burning | জ্বালাপোড়া | |
+| 426 |  | acne | ব্রণ | |
+| 427 |  | pigmentation | দাগ-ছোপ (পিগমেন্টেশন) | |
+| 428 |  | dullness | নিস্তেজ ভাব | |
+| 429 |  | dryness | শুষ্কতা | |
+| 430 |  | oiliness | তৈলাক্ত ভাব | |
+| 431 |  | sensitivity | সংবেদনশীলতা | |
+| 432 |  | dark_circles | চোখের নিচে কালি | |
+| 433 |  | comedones | ব্ল্যাকহেড/হোয়াইটহেড (কমেডোন) | |
+| 434 |  | aging | বয়সের ছাপ | |
+| 435 |  | dehydration | ত্বকে পানির ঘাটতি | |
+| 436 |  | barrier_damage_acne | দুর্বল সুরক্ষা-স্তর (ব্যারিয়ার) থেকে ব্রণ | |
+| 437 |  | Pitted acne scars | ব্রণের ক্ষতচিহ্ন (গর্ত) | |
+| 438 |  | See a doctor | ডাক্তার দেখান | |
+| 439 |  | Pregnancy | গর্ভাবস্থা | |
+| 440 |  | Cleanser | ক্লেনজার | |
+| 441 |  | Serum | সিরাম | |
+| 442 |  | Moisturizer | ময়েশ্চারাইজার | |
+| 443 |  | Sunscreen (SPF) | সানস্ক্রিন (SPF) | |
+| 444 |  | Eye cream | আই ক্রিম | |
+| 445 |  | Toner | টোনার | |
+
+## Skin result text: engine sentences and database content (I18N-2)
+
+| # | Flag | Where | English | Bangla draft | Reviewer OK? |
+|---|---|---|---|---|---|
+| 1 | CLINICAL | engine | A dermatologist can tell you what it is and how to treat it. | একজন চর্মরোগ বিশেষজ্ঞ আপনাকে বলতে পারবেন এটি কী এবং কীভাবে এর চিকিৎসা করতে হয়। | |
+| 2 |  | engine | Acne is your dominant concern. The routine prioritizes sebum regulation and anti-inflammatory ingredients. | ব্রণ আপনার প্রধান সমস্যা। এই রুটিনে সিবাম (ত্বকের তেল) নিয়ন্ত্রণ এবং প্রদাহ-রোধী উপাদানকে অগ্রাধিকার দেওয়া হয়েছে। | |
+| 3 |  | engine | Acne was selected but behavioral signals show minimal breakout frequency and low oil. Priority slightly reduced. | ব্রণ বেছে নেওয়া হয়েছে, কিন্তু আপনার অভ্যাস-সংক্রান্ত উত্তরের লক্ষণ বলছে ব্রণ খুব কম ওঠে এবং তেলও কম। অগ্রাধিকার কিছুটা কমানো হয়েছে। | |
+| 4 |  | engine | Active concerns begin to improve. Acne reduces. Dark spots start to fade. Oiliness becomes more controlled. Follow the routine consistently — results take 4 to 8 weeks to show clearly. | সক্রিয় সমস্যাগুলোর উন্নতি শুরু হয়। ব্রণ কমে। কালো দাগ ফিকে হতে শুরু করে। তৈলাক্ত ভাব আরও নিয়ন্ত্রণে আসে। নিয়মিত রুটিন মেনে চলুন — ফল স্পষ্টভাবে দেখা দিতে ৪ থেকে ৮ সপ্তাহ লাগে। | |
+| 5 | CLINICAL | engine | Add Azelaic Acid — treats acne and pigmentation without aggravating any conflict. | Azelaic Acid যোগ করুন — পরস্পরবিরোধী কোনো সমস্যাকে না বাড়িয়ে ব্রণ ও দাগ-ছোপের (পিগমেন্টেশন) চিকিৎসা করে। | |
+| 6 |  | engine | Alpha Arbutin | Alpha Arbutin | |
+| 7 | CLINICAL | engine | Alpha Arbutin 2% — gentle dark spot reduction for beginners | Alpha Arbutin 2% — নতুনদের জন্য কালো দাগ কমানোর মৃদু উপায় | |
+| 8 |  | engine | Anti-inflammatory barrier repair | প্রদাহ-রোধী সুরক্ষা-স্তর (ব্যারিয়ার) মেরামত | |
+| 9 |  | engine | Anti-inflammatory. Reduces redness and repairs the barrier without any irritation risk. | প্রদাহ-রোধী। কোনো জ্বালার ঝুঁকি ছাড়াই লালচে ভাব কমায় এবং সুরক্ষা-স্তর (ব্যারিয়ার) মেরামত করে। | |
+| 10 | CLINICAL | engine | Apple cider vinegar undiluted (pH destroys acid mantle) | পানি না মেশানো অ্যাপল সাইডার ভিনেগার (এর pH ত্বকের প্রাকৃতিক অম্লীয় আবরণ নষ্ট করে) | |
+| 11 | CLINICAL | engine | Azelaic Acid 10% | Azelaic Acid 10% | |
+| 12 | CLINICAL | engine | Azelaic Acid is the only ingredient that treats acne AND fades marks while being gentle enough for sensitive and dry skin. Added only when barrier is fully stable. | Azelaic Acid-ই একমাত্র উপাদান যা ব্রণের চিকিৎসা করে এবং দাগ ফিকে করে, আবার সংবেদনশীল ও শুষ্ক ত্বকের জন্যও যথেষ্ট মৃদু। সুরক্ষা-স্তর (ব্যারিয়ার) পুরোপুরি স্থিতিশীল হলে তবেই এটি যোগ করা হয়। | |
+| 13 |  | engine | B5 draws moisture in and supports the repair of the skin barrier overnight. | B5 ত্বকে আর্দ্রতা টেনে আনে এবং রাতে ত্বকের সুরক্ষা-স্তর (ব্যারিয়ার) মেরামতে সহায়তা করে। | |
+| 14 |  | engine | Baking soda (pH 9 disrupts skin barrier and causes long-term damage) | বেকিং সোডা (pH 9 ত্বকের সুরক্ষা-স্তর নষ্ট করে এবং দীর্ঘমেয়াদি ক্ষতি করে) | |
+| 15 | CLINICAL | engine | Because you mentioned pregnancy, we chose ingredients generally considered safe in pregnancy. Please check any new product with your doctor. | যেহেতু আপনি গর্ভাবস্থার কথা উল্লেখ করেছেন, আমরা এমন উপাদান বেছে নিয়েছি যা গর্ভাবস্থায় সাধারণত নিরাপদ বলে মনে করা হয়। যেকোনো নতুন পণ্য ব্যবহারের আগে অনুগ্রহ করে আপনার ডাক্তারের সাথে যাচাই করে নিন। | |
+| 16 |  | engine | Because your concerns conflict, Phase 2 starts with one bridge ingredient — Niacinamide — which safely treats acne, pigmentation, barrier, and oiliness simultaneously. Only after your skin shows it tolerates this does Phase 2 expand further. | যেহেতু আপনার সমস্যাগুলো পরস্পরবিরোধী, ধাপ ২ শুরু হয় একটি "সেতু" উপাদান দিয়ে — Niacinamide — যা একসাথে নিরাপদে ব্রণ, দাগ-ছোপ (পিগমেন্টেশন), সুরক্ষা-স্তর (ব্যারিয়ার) ও তৈলাক্ত ভাবের চিকিৎসা করে। আপনার ত্বক এটি সহ্য করছে বোঝা গেলে তবেই ধাপ ২ আরও বাড়ানো হয়। | |
+| 17 | CLINICAL | engine | Because your skin reacts easily, your cleanser has no exfoliating acid. Acid cleansers can sting and redden reactive skin. A doctor can add one back later if it suits you. | যেহেতু আপনার ত্বক সহজেই প্রতিক্রিয়া দেখায়, আপনার ক্লেনজারে কোনো এক্সফোলিয়েটিং অ্যাসিড নেই। অ্যাসিডযুক্ত ক্লেনজার প্রতিক্রিয়াশীল ত্বকে চিনচিনে জ্বালা ও লালচে ভাব আনতে পারে। আপনার জন্য উপযুক্ত হলে পরে একজন ডাক্তার এটি আবার যোগ করতে পারেন। | |
+| 18 | CLINICAL | engine | Before any treatment begins, your skin needs a stable foundation. Phase 1 is simple by design — cleanser, moisturizer, and SPF every single day. This builds the base your skin needs so that when actives are introduced in Phase 2, they can actually work instead of irritating a fragile surface. | কোনো চিকিৎসা শুরুর আগে আপনার ত্বকের একটি স্থিতিশীল ভিত্তি দরকার। ধাপ ১ ইচ্ছা করেই সহজ রাখা হয়েছে — প্রতিদিন ক্লেনজার, ময়েশ্চারাইজার এবং SPF। এতে আপনার ত্বকের প্রয়োজনীয় ভিত্তি তৈরি হয়, যাতে ধাপ ২-এ অ্যাকটিভ উপাদান শুরু হলে সেগুলো দুর্বল ত্বকে জ্বালা না করে সত্যিই কাজ করতে পারে। | |
+| 19 | CLINICAL | engine | Burning and stinging indicate a compromised barrier. Barrier repair is the first priority before anything else. | জ্বালাপোড়া ও চিনচিন করা দুর্বল সুরক্ষা-স্তরের (ব্যারিয়ার) লক্ষণ। অন্য সবকিছুর আগে সুরক্ষা-স্তর মেরামতই প্রথম অগ্রাধিকার। | |
+| 20 |  | engine | Caffeine eye cream — apply cold, morning only | Caffeine আই ক্রিম — ফ্রিজে রেখে ঠান্ডা করে লাগান, শুধু সকালে | |
+| 21 |  | engine | Caffeine eye cream — apply cold, morning only. Safe during all phases. | Caffeine আই ক্রিম — ফ্রিজে রেখে ঠান্ডা করে লাগান, শুধু সকালে। সব ধাপেই নিরাপদ। | |
+| 22 |  | engine | Camera check: | ক্যামেরা যাচাই: | |
+| 23 |  | engine | Centella Asiatica (Cica) serum — calming and barrier-strengthening | Centella Asiatica (Cica) সিরাম — ত্বক শান্ত করে ও সুরক্ষা-স্তর (ব্যারিয়ার) মজবুত করে | |
+| 24 |  | engine | Centella Asiatica serum | Centella Asiatica সিরাম | |
+| 25 |  | engine | Centella Asiatica serum — calms and strengthens barrier | Centella Asiatica সিরাম — ত্বক শান্ত করে ও সুরক্ষা-স্তর (ব্যারিয়ার) মজবুত করে | |
+| 26 |  | engine | Ceramide moisturizer | Ceramide ময়েশ্চারাইজার | |
+| 27 |  | engine | Ceramide moisturizer — richer at night | Ceramide ময়েশ্চারাইজার — রাতে একটু বেশি ঘন | |
+| 28 |  | engine | Ceramide-rich moisturizer | Ceramide-সমৃদ্ধ ময়েশ্চারাইজার | |
+| 29 |  | engine | Ceramide-rich moisturizer (medium weight) | Ceramide-সমৃদ্ধ ময়েশ্চারাইজার (মাঝারি ঘনত্বের) | |
+| 30 |  | engine | Ceramide-rich moisturizer (richer at night) | Ceramide-সমৃদ্ধ ময়েশ্চারাইজার (রাতে আরও ঘন) | |
+| 31 |  | engine | Ceramide-rich moisturizer — medium weight | Ceramide-সমৃদ্ধ ময়েশ্চারাইজার — মাঝারি ঘনত্বের | |
+| 32 |  | engine | Ceramide-rich moisturizer — slightly richer formula at night | Ceramide-সমৃদ্ধ ময়েশ্চারাইজার — রাতে একটু বেশি ঘন ফর্মুলা | |
+| 33 |  | engine | Ceramides rebuild the skin barrier. This is the most important product in Phase 1. | Ceramide ত্বকের সুরক্ষা-স্তর (ব্যারিয়ার) আবার গড়ে তোলে। ধাপ ১-এ এটিই সবচেয়ে গুরুত্বপূর্ণ পণ্য। | |
+| 34 | CLINICAL | engine | Cinnamon (causes chemical burns and contact dermatitis) | দারুচিনি (রাসায়নিক পোড়া ও কন্টাক্ট ডার্মাটাইটিস ঘটায়) | |
+| 35 |  | engine | Comedones and oiliness: Niacinamide in Phase 2 directly regulates sebum production and reduces pore congestion. Treating comedones without stabilizing oil production first causes them to refill immediately. | বন্ধ লোমকূপ ও তৈলাক্ত ভাব: ধাপ ২-এর Niacinamide সরাসরি সিবাম (ত্বকের তেল) তৈরি নিয়ন্ত্রণ করে এবং লোমকূপ বন্ধ হওয়া কমায়। আগে তেল তৈরি স্থিতিশীল না করে বন্ধ লোমকূপের চিকিৎসা করলে সেগুলো সঙ্গে সঙ্গে আবার ভরে যায়। | |
+| 36 |  | engine | Complete Phase 1 (barrier repair) fully before thinking ahead. Your only goal for the next 6 weeks is stability. | সামনের কথা ভাবার আগে ধাপ ১ (সুরক্ষা-স্তর মেরামত) পুরোপুরি শেষ করুন। আগামী ৬ সপ্তাহ আপনার একমাত্র লক্ষ্য স্থিতিশীলতা। | |
+| 37 |  | engine | Compromised Barrier | দুর্বল সুরক্ষা-স্তর (ব্যারিয়ার) | |
+| 38 | CLINICAL | engine | Conditions like eczema, psoriasis and rosacea need a diagnosis and a plan from a dermatologist. | একজিমা, সোরিয়াসিস ও রোজেশিয়ার মতো রোগের জন্য চর্মরোগ বিশেষজ্ঞের রোগনির্ণয় ও চিকিৎসা-পরিকল্পনা প্রয়োজন। | |
+| 39 |  | engine | Core barrier or hydration repair | মূল সুরক্ষা-স্তর (ব্যারিয়ার) বা আর্দ্রতা মেরামত | |
+| 40 |  | engine | Cream or milk cleanser — no SLS, no foaming agents | ক্রিম বা মিল্ক ক্লেনজার — SLS নেই, ফেনা তৈরির উপাদান নেই | |
+| 41 |  | engine | Dark circles: Caffeine eye cream is included from Phase 1 — it is safe at all stages. | চোখের নিচে কালি: ধাপ ১ থেকেই Caffeine আই ক্রিম রাখা হয়েছে — এটি সব পর্যায়েই নিরাপদ। | |
+| 42 |  | engine | Deep hydration overnight | রাতভর গভীর আর্দ্রতা | |
+| 43 | CLINICAL | engine | Deep, painful or cystic spots can scar; a dermatologist can prescribe treatment that creams can't replace. | গভীর, ব্যথাযুক্ত বা সিস্টিক ব্রণ দাগ রেখে যেতে পারে; একজন চর্মরোগ বিশেষজ্ঞ এমন চিকিৎসা দিতে পারেন যার বিকল্প ক্রিম হতে পারে না। | |
+| 44 |  | engine | Dehydration is your most urgent and fastest-to-fix concern. Most people feel a significant difference within 1-2 weeks of consistent hydration layering. | ত্বকে পানির ঘাটতি আপনার সবচেয়ে জরুরি এবং সবচেয়ে দ্রুত ঠিক হওয়া সমস্যা। নিয়মিত স্তরে স্তরে আর্দ্রতা দিলে বেশিরভাগ মানুষ ১-২ সপ্তাহের মধ্যে উল্লেখযোগ্য পার্থক্য টের পান। | |
+| 45 |  | engine | Do not skip phases. Stability first, treatment second. | কোনো ধাপ বাদ দেবেন না। আগে স্থিতিশীলতা, পরে চিকিৎসা। | |
+| 46 |  | engine | Don't use steroid or mixed steroid-antifungal creams: they can make fungal infections worse. | স্টেরয়েড বা স্টেরয়েড-অ্যান্টিফাঙ্গাল মিশ্র ক্রিম ব্যবহার করবেন না: এগুলো ছত্রাক সংক্রমণ আরও খারাপ করতে পারে। | |
+| 47 |  | engine | Dry skin needs a cleanser that cleans without removing what little moisture it has. | শুষ্ক ত্বকের জন্য এমন ক্লেনজার দরকার যা ত্বকের সামান্য আর্দ্রতাটুকু না সরিয়ে পরিষ্কার করে। | |
+| 48 |  | engine | Evening application — sebum regulation, pore clearing, and barrier support | সন্ধ্যায় লাগানোর জন্য — সিবাম (ত্বকের তেল) নিয়ন্ত্রণ, লোমকূপ পরিষ্কার এবং সুরক্ষা-স্তর (ব্যারিয়ার) সহায়তা | |
+| 49 |  | engine | Eye Cream | আই ক্রিম | |
+| 50 |  | engine | Flaking combined with reactive skin strongly indicates a compromised barrier. This is the root cause of several of your other concerns and must be addressed first. | চামড়া ওঠার সাথে প্রতিক্রিয়াশীল ত্বক জোরালোভাবে দুর্বল সুরক্ষা-স্তরের (ব্যারিয়ার) ইঙ্গিত দেয়। এটিই আপনার আরও কয়েকটি সমস্যার মূল কারণ এবং এটি আগে সমাধান করতে হবে। | |
+| 51 |  | engine | Flaking combined with reactive skin strongly indicates a damaged moisture barrier — the root cause of many secondary concerns. | চামড়া ওঠার সাথে প্রতিক্রিয়াশীল ত্বক জোরালোভাবে ক্ষতিগ্রস্ত আর্দ্রতা-সুরক্ষা-স্তরের (ব্যারিয়ার) ইঙ্গিত দেয় — যা অনেক আনুষঙ্গিক সমস্যার মূল কারণ। | |
+| 52 |  | engine | Follow the phases in order. Do not use Phase 2 products during Phase 1. Do not use Phase 3 products until Phase 2 is established. Using everything at once can trigger reactions, breakouts, or barrier damage. The sequence exists for a medical reason — trust it. | ধাপগুলো ক্রমানুসারে মেনে চলুন। ধাপ ১ চলাকালীন ধাপ ২-এর পণ্য ব্যবহার করবেন না। ধাপ ২ প্রতিষ্ঠিত না হওয়া পর্যন্ত ধাপ ৩-এর পণ্য ব্যবহার করবেন না। সবকিছু একসাথে ব্যবহার করলে প্রতিক্রিয়া, ব্রণ বা সুরক্ষা-স্তরের (ব্যারিয়ার) ক্ষতি হতে পারে। এই ক্রমের পেছনে চিকিৎসাগত কারণ আছে — এর ওপর ভরসা রাখুন। | |
+| 53 |  | engine | Fragrance-free ceramide moisturizer | সুগন্ধিমুক্ত Ceramide ময়েশ্চারাইজার | |
+| 54 |  | engine | Fragrance-free gentle milk cleanser | সুগন্ধিমুক্ত মৃদু মিল্ক ক্লেনজার | |
+| 55 |  | engine | Fragrance-free gentle milk cleanser — no actives, no SLS, no fragrance | সুগন্ধিমুক্ত মৃদু মিল্ক ক্লেনজার — অ্যাকটিভ উপাদান নেই, SLS নেই, সুগন্ধি নেই | |
+| 56 |  | engine | Fragrance-free gentle milk cleanser — no actives, no foaming agents | সুগন্ধিমুক্ত মৃদু মিল্ক ক্লেনজার — অ্যাকটিভ উপাদান নেই, ফেনা তৈরির উপাদান নেই | |
+| 57 | CLINICAL | engine | Fragrance-free mineral (zinc oxide) SPF | সুগন্ধিমুক্ত মিনারেল (zinc oxide) SPF | |
+| 58 | CLINICAL | engine | Gel cleanser with Salicylic Acid 0.5-1% — controls oil and clears pores | Salicylic Acid 0.5-1% যুক্ত জেল ক্লেনজার — তেল নিয়ন্ত্রণ করে ও লোমকূপ পরিষ্কার করে | |
+| 59 |  | engine | Gentle balanced gel cleanser | মৃদু, ভারসাম্যপূর্ণ জেল ক্লেনজার | |
+| 60 | CLINICAL | engine | Gentle balanced gel cleanser — no actives on the nights you use retinol | মৃদু, ভারসাম্যপূর্ণ জেল ক্লেনজার — যে রাতগুলোতে Retinol ব্যবহার করেন, সেসব রাতে অ্যাকটিভ উপাদান ছাড়া | |
+| 61 | CLINICAL | engine | Gentle balanced gel cleanser — your salicylic acid toner already does this job at night | মৃদু, ভারসাম্যপূর্ণ জেল ক্লেনজার — রাতে আপনার Salicylic Acid টোনারই এই কাজটি করে | |
+| 62 |  | engine | Gentle cleanser | মৃদু ক্লেনজার | |
+| 63 |  | engine | Gentle cleansing keeps the skin ready for what comes in Phase 2. | মৃদুভাবে পরিষ্কার করলে ধাপ ২-এ যা আসছে তার জন্য ত্বক প্রস্তুত থাকে। | |
+| 64 |  | engine | Gentle fragrance-free cleanser | মৃদু সুগন্ধিমুক্ত ক্লেনজার | |
+| 65 | CLINICAL | engine | Gentle gel cleanser (no SLS, no actives) — avoid stripping, skin is dehydrated despite oiliness | মৃদু জেল ক্লেনজার (SLS নেই, অ্যাকটিভ উপাদান নেই) — ত্বকের প্রাকৃতিক তেল-আর্দ্রতা পুরো সরিয়ে ফেলবেন না; তৈলাক্ত হলেও ত্বকে পানির ঘাটতি আছে | |
+| 66 |  | engine | Gentle gel cleanser (no actives) | মৃদু জেল ক্লেনজার (অ্যাকটিভ উপাদান নেই) | |
+| 67 |  | engine | Gentle gel cleanser — no actives yet, just clean the skin | মৃদু জেল ক্লেনজার — এখনো কোনো অ্যাকটিভ উপাদান নয়, শুধু ত্বক পরিষ্কার করুন | |
+| 68 |  | engine | Gentle gel cleanser — no actives, no SLS | মৃদু জেল ক্লেনজার — অ্যাকটিভ উপাদান নেই, SLS নেই | |
+| 69 | CLINICAL | engine | Gentle non-stripping gel cleanser — avoid SLS, avoid actives | মৃদু জেল ক্লেনজার যা ত্বকের প্রাকৃতিক তেল-আর্দ্রতা সরিয়ে ফেলে না — SLS এড়িয়ে চলুন, অ্যাকটিভ উপাদান এড়িয়ে চলুন | |
+| 70 |  | engine | Glycerin serum or toner — lightweight hydration safe for oily skin | Glycerin সিরাম বা টোনার — হালকা আর্দ্রতা, তৈলাক্ত ত্বকের জন্য নিরাপদ | |
+| 71 |  | engine | Glycerin — locks in moisture without heaviness | Glycerin — ভারী ভাব ছাড়াই আর্দ্রতা ধরে রাখে | |
+| 72 |  | engine | Hot water as a base (breaks down ingredients and increases irritation risk) | গরম পানিকে বেস হিসেবে ব্যবহার (উপাদান নষ্ট করে এবং জ্বালার ঝুঁকি বাড়ায়) | |
+| 73 | CLINICAL | engine | Hyaluronic Acid serum — apply to damp skin right after washing | Hyaluronic Acid সিরাম — মুখ ধোয়ার ঠিক পরে হালকা ভেজা ত্বকে লাগান | |
+| 74 | CLINICAL | engine | Hyaluronic Acid serum — apply to damp skin, dehydration is your first priority | Hyaluronic Acid সিরাম — হালকা ভেজা ত্বকে লাগান, ত্বকে পানির ঘাটতি দূর করাই আপনার প্রথম অগ্রাধিকার | |
+| 75 | CLINICAL | engine | Hyaluronic Acid serum — apply to damp skin, hydration foundation | Hyaluronic Acid সিরাম — হালকা ভেজা ত্বকে লাগান, আর্দ্রতার ভিত্তি | |
+| 76 | CLINICAL | engine | Hyaluronic Acid serum — damp skin before moisturizer | Hyaluronic Acid সিরাম — ময়েশ্চারাইজারের আগে হালকা ভেজা ত্বকে | |
+| 77 | CLINICAL | engine | If your face is swollen, see a doctor today, and get emergency care if your lips or throat swell or breathing is hard. | আপনার মুখ ফুলে থাকলে আজই ডাক্তার দেখান, আর ঠোঁট বা গলা ফুলে গেলে বা শ্বাস নিতে কষ্ট হলে জরুরি চিকিৎসা নিন। | |
+| 78 |  | engine | Introduce Niacinamide — addresses acne, pigmentation, oiliness, dullness and barrier simultaneously. | Niacinamide শুরু করুন — একসাথে ব্রণ, দাগ-ছোপ (পিগমেন্টেশন), তৈলাক্ত ভাব, নিস্তেজ ভাব এবং সুরক্ষা-স্তর (ব্যারিয়ার) — সবগুলোর ওপর কাজ করে। | |
+| 79 |  | engine | Introduce Niacinamide — regulates sebum, clears pore congestion, addresses comedones and oiliness, and bridges barrier repair. | Niacinamide শুরু করুন — সিবাম নিয়ন্ত্রণ করে, লোমকূপে জমে থাকা তেল-ময়লা পরিষ্কার করে, বন্ধ লোমকূপ ও তৈলাক্ত ভাবের ওপর কাজ করে এবং সুরক্ষা-স্তর (ব্যারিয়ার) মেরামতের সাথে সেতুবন্ধন করে। | |
+| 80 | CLINICAL | engine | Introduce actives one at a time. If you are starting a new active ingredient, use it every other day for the first two weeks. If your skin tolerates it well, move to daily use. Never start two new actives in the same week. | অ্যাকটিভ উপাদান একটি একটি করে শুরু করুন। নতুন কোনো অ্যাকটিভ উপাদান শুরু করলে প্রথম দুই সপ্তাহ এক দিন পরপর ব্যবহার করুন। ত্বক ভালোভাবে সহ্য করলে প্রতিদিন ব্যবহার শুরু করুন। একই সপ্তাহে কখনো দুটি নতুন অ্যাকটিভ উপাদান শুরু করবেন না। | |
+| 81 | CLINICAL | engine | Keep following your doctor's prescription, and don't stop or start anything without talking to them. | আপনার ডাক্তারের দেওয়া প্রেসক্রিপশন মেনে চলুন, এবং তাঁর সাথে কথা না বলে কিছু বন্ধ বা শুরু করবেন না। | |
+| 82 | CLINICAL | engine | Keep going with your current routine. Azelaic acid and niacinamide are generally considered safe options in pregnancy for breakouts and dark marks; check with your doctor before adding anything new. | আপনার বর্তমান রুটিন চালিয়ে যান। গর্ভাবস্থায় ব্রণ ও কালো দাগের জন্য Azelaic acid ও niacinamide সাধারণত নিরাপদ বিকল্প বলে মনে করা হয়; নতুন কিছু যোগ করার আগে আপনার ডাক্তারের সাথে যাচাই করে নিন। | |
+| 83 | CLINICAL | engine | Keep your routine gentle and consistent. Because your skin reacts easily, skip exfoliating acids; if you want stronger treatment later, ask a dermatologist what suits your skin. | রুটিন মৃদু ও নিয়মিত রাখুন। যেহেতু আপনার ত্বক সহজেই প্রতিক্রিয়া দেখায়, এক্সফোলিয়েটিং অ্যাসিড বাদ দিন; পরে আরও জোরালো চিকিৎসা চাইলে আপনার ত্বকের জন্য কী উপযুক্ত তা একজন চর্মরোগ বিশেষজ্ঞকে জিজ্ঞেস করুন। | |
+| 84 |  | engine | Keeps skin hydrated and ready for Phase 2 actives. | ত্বককে আর্দ্র রাখে এবং ধাপ ২-এর অ্যাকটিভ উপাদানের জন্য প্রস্তুত রাখে। | |
+| 85 | CLINICAL | engine | Keeps the barrier calm and hydrated while you wait to see a dermatologist | চর্মরোগ বিশেষজ্ঞ দেখানোর অপেক্ষার সময়টায় সুরক্ষা-স্তর (ব্যারিয়ার) শান্ত ও আর্দ্র রাখে | |
+| 86 | CLINICAL | engine | Lemon juice (phototoxic and too acidic — pH of 2 damages skin barrier) | লেবুর রস (রোদে ত্বক পুড়িয়ে দিতে পারে (ফটোটক্সিক) এবং অতিরিক্ত অম্লীয় — pH 2 ত্বকের সুরক্ষা-স্তর (ব্যারিয়ার) নষ্ট করে) | |
+| 87 |  | engine | Less than 5 hours sleep — dullness and dark circles scores boosted | ৫ ঘণ্টার কম ঘুম — নিস্তেজ ভাব ও চোখের নিচে কালির স্কোর বাড়ানো হয়েছে | |
+| 88 |  | engine | Light ceramide moisturizer | হালকা Ceramide ময়েশ্চারাইজার | |
+| 89 |  | engine | Light daily moisturizer | হালকা দৈনিক ময়েশ্চারাইজার | |
+| 90 |  | engine | Light enough for oily skin but still seals in hydration overnight. | তৈলাক্ত ত্বকের জন্য যথেষ্ট হালকা, তবুও রাতভর আর্দ্রতা ধরে রাখে। | |
+| 91 |  | engine | Light moisturizer | হালকা ময়েশ্চারাইজার | |
+| 92 |  | engine | Light, oil-free gel moisturizer | হালকা, তেলমুক্ত জেল ময়েশ্চারাইজার | |
+| 93 |  | engine | Lightweight water-gel moisturizer | হালকা ওয়াটার-জেল ময়েশ্চারাইজার | |
+| 94 |  | engine | Lock in active | সিরামের পরে লাগান — আর্দ্রতা ধরে রাখে | |
+| 95 |  | engine | Maintain previous gains | আগের উন্নতি ধরে রাখা | |
+| 96 |  | engine | Mild Dehydration Tendency | ত্বকে হালকা পানির ঘাটতির প্রবণতা | |
+| 97 |  | engine | Multi-target: oil control, acne, pigmentation, barrier, and dullness | বহুমুখী: তেল নিয়ন্ত্রণ, ব্রণ, দাগ-ছোপ (পিগমেন্টেশন), সুরক্ষা-স্তর (ব্যারিয়ার) এবং নিস্তেজ ভাব | |
+| 98 | CLINICAL | engine | Niacinamide 5% | Niacinamide 5% | |
+| 99 | CLINICAL | engine | Niacinamide 5% serum — oil control, anti-inflammatory, and brightening | Niacinamide 5% সিরাম — তেল নিয়ন্ত্রণ, প্রদাহ-রোধী এবং ত্বক উজ্জ্বল করে | |
+| 100 | CLINICAL | engine | Niacinamide 5% serum — pore regulation and sebum control (essential for comedones) | Niacinamide 5% সিরাম — লোমকূপ ও সিবাম নিয়ন্ত্রণ (বন্ধ লোমকূপের জন্য অপরিহার্য) | |
+| 101 | CLINICAL | engine | Niacinamide 5% — brightening, sebum regulation, and barrier support | Niacinamide 5% — ত্বক উজ্জ্বল করা, সিবাম নিয়ন্ত্রণ এবং সুরক্ষা-স্তর (ব্যারিয়ার) সহায়তা | |
+| 102 | CLINICAL | engine | Niacinamide 5% — fades pigmentation and regulates sebum simultaneously | Niacinamide 5% — একসাথে দাগ-ছোপ (পিগমেন্টেশন) ফিকে করে এবং সিবাম নিয়ন্ত্রণ করে | |
+| 103 | CLINICAL | engine | Niacinamide and Azelaic Acid are your hero ingredients — they treat multiple concerns at the intersection. | Niacinamide ও Azelaic Acid আপনার প্রধান উপাদান — যেখানে সমস্যাগুলো একে অপরের সাথে মেলে, সেখানে এরা একাধিক সমস্যার চিকিৎসা করে। | |
+| 104 | CLINICAL | engine | Niacinamide and Azelaic Acid come in later phases, once your skin has calmed down. | আপনার ত্বক শান্ত হলে পরের ধাপগুলোতে Niacinamide ও Azelaic Acid আসবে। | |
+| 105 |  | engine | Night moisturizer supports the skin's natural overnight repair cycle. | রাতের ময়েশ্চারাইজার রাতে ত্বকের স্বাভাবিক মেরামত-প্রক্রিয়াকে সহায়তা করে। | |
+| 106 |  | engine | Night repair mode | রাতের মেরামত মোড | |
+| 107 |  | engine | Night version adds Ceramides to lock in the hydration restored during the day. | রাতের সংস্করণে Ceramide যোগ করা হয়, যাতে দিনে ফিরে পাওয়া আর্দ্রতা ধরে রাখা যায়। | |
+| 108 |  | engine | No actives, no SLS, no fragrance | অ্যাকটিভ উপাদান নেই, SLS নেই, সুগন্ধি নেই | |
+| 109 |  | engine | No after-hours answer: the shine in your photo was used instead | কয়েক ঘণ্টা পরের প্রশ্নের উত্তর নেই: তার বদলে আপনার ছবির চকচকে ভাব ব্যবহার করা হয়েছে | |
+| 110 |  | engine | Non-comedogenic, fragrance-free ceramide moisturizer | নন-কমেডোজেনিক (লোমকূপ বন্ধ করে না), সুগন্ধিমুক্ত Ceramide ময়েশ্চারাইজার | |
+| 111 |  | engine | Not enough information to generate a result. Please answer at minimum: how your skin feels after washing and after a few hours. | ফলাফল তৈরির জন্য যথেষ্ট তথ্য নেই। অনুগ্রহ করে অন্তত এটুকুর উত্তর দিন: মুখ ধোয়ার পরে এবং কয়েক ঘণ্টা পরে আপনার ত্বক কেমন লাগে। | |
+| 112 |  | engine | Oil-free gel moisturizer — lightweight but do not skip it | তেলমুক্ত জেল ময়েশ্চারাইজার — হালকা, তবে বাদ দেবেন না | |
+| 113 | CLINICAL | engine | Oil-free gel moisturizer — never skip, dehydrated skin produces more oil | তেলমুক্ত জেল ময়েশ্চারাইজার — কখনো বাদ দেবেন না, পানির ঘাটতিযুক্ত ত্বক বেশি তেল তৈরি করে | |
+| 114 |  | engine | Oily skin still needs moisture. Skipping moisturizer makes oil production worse. | তৈলাক্ত ত্বকেরও আর্দ্রতা দরকার। ময়েশ্চারাইজার বাদ দিলে তেল তৈরি আরও বেড়ে যায়। | |
+| 115 |  | engine | Panthenol (B5) serum | Panthenol (B5) সিরাম | |
+| 116 |  | engine | Panthenol (B5) serum — barrier repair focus | Panthenol (B5) সিরাম — সুরক্ষা-স্তর (ব্যারিয়ার) মেরামতে জোর | |
+| 117 |  | engine | Panthenol (B5) serum — deep barrier repair overnight | Panthenol (B5) সিরাম — রাতভর গভীরভাবে সুরক্ষা-স্তর (ব্যারিয়ার) মেরামত | |
+| 118 |  | engine | Panthenol (Vitamin B5) serum — deep barrier repair while you sleep | Panthenol (Vitamin B5) সিরাম — ঘুমের সময় গভীরভাবে সুরক্ষা-স্তর (ব্যারিয়ার) মেরামত | |
+| 119 | CLINICAL | engine | Peptide serum — a gentle option that pairs well with your salicylic acid toner | Peptide সিরাম — একটি মৃদু বিকল্প, যা আপনার Salicylic Acid টোনারের সাথে ভালোভাবে মানিয়ে যায় | |
+| 120 |  | engine | Peptide serum — collagen support safe for your reactive skin | Peptide সিরাম — কোলাজেন সহায়তা, আপনার প্রতিক্রিয়াশীল ত্বকের জন্য নিরাপদ | |
+| 121 |  | engine | Peptide serum — gentle collagen support | Peptide সিরাম — মৃদু কোলাজেন সহায়তা | |
+| 122 |  | engine | Persistently tight and dry — water content is low across the board. Humectants come first. | সবসময় টানটান ও শুষ্ক — ত্বকে পানির পরিমাণ সব দিক থেকেই কম। হিউমেকট্যান্ট (যে উপাদান ত্বকে পানি টেনে আনে) আগে। | |
+| 123 |  | engine | Phase 1 - Barrier Repair | ধাপ ১ - সুরক্ষা-স্তর (ব্যারিয়ার) মেরামত | |
+| 124 |  | engine | Phase 1 barrier repair stack — no actives, all barrier-safe. These rebuild your skin's foundation before anything else is introduced. | ধাপ ১-এর সুরক্ষা-স্তর মেরামতের পণ্যগুলো — কোনো অ্যাকটিভ উপাদান নেই, সবই সুরক্ষা-স্তরের (ব্যারিয়ার) জন্য নিরাপদ। অন্য কিছু শুরু করার আগে এগুলো আপনার ত্বকের ভিত্তি আবার গড়ে তোলে। | |
+| 125 |  | engine | Phase 1 — Build Your Skin Foundation | ধাপ ১ — ত্বকের ভিত্তি গড়ুন | |
+| 126 |  | engine | Phase 2 - First Active | ধাপ ২ - প্রথম অ্যাকটিভ উপাদান | |
+| 127 |  | engine | Phase 2 — Treat Your Skin Concerns | ধাপ ২ — ত্বকের সমস্যার চিকিৎসা করুন | |
+| 128 |  | engine | Phase 3 - Target Remaining Concerns | ধাপ ৩ - বাকি সমস্যাগুলোর দিকে মনোযোগ | |
+| 129 |  | engine | Phase 3 is where your skin reaches its full potential. Once your concerns are stable, you can focus on enhancement — deeper glow, better texture, long-term anti-aging. When you are ready to define your skin goals, you can add them to your plan. | ধাপ ৩-এ আপনার ত্বক তার পূর্ণ সম্ভাবনায় পৌঁছায়। আপনার সমস্যাগুলো স্থিতিশীল হলে আপনি ত্বকের আরও উন্নতির দিকে মন দিতে পারেন — গভীর উজ্জ্বলতা, ভালো টেক্সচার, দীর্ঘমেয়াদি অ্যান্টি-এজিং। ত্বকের লক্ষ্য ঠিক করতে প্রস্তুত হলে সেগুলো আপনার পরিকল্পনায় যোগ করতে পারেন। | |
+| 130 |  | engine | Phase 3 is your personal enhancement phase. Every goal below has a specific plan for how your routine supports it over time. | ধাপ ৩ আপনার নিজস্ব উন্নতির ধাপ। নিচের প্রতিটি লক্ষ্যের জন্য একটি নির্দিষ্ট পরিকল্পনা আছে — সময়ের সাথে আপনার রুটিন কীভাবে তাতে সহায়তা করবে। | |
+| 131 |  | engine | Phase 3 — Pursue Your Skin Goals | ধাপ ৩ — ত্বকের লক্ষ্য অর্জন করুন | |
+| 132 | CLINICAL | engine | Pigmentation is your primary concern. Bangladesh's UV Index reaches 9-11 from March-October — daily SPF is as important as any brightening ingredient you apply. | দাগ-ছোপ (পিগমেন্টেশন) আপনার প্রধান সমস্যা। মার্চ থেকে অক্টোবর বাংলাদেশে UV ইনডেক্স ৯-১১ পর্যন্ত পৌঁছায় — ত্বক উজ্জ্বল করার যেকোনো উপাদানের মতোই প্রতিদিন SPF ব্যবহার সমান গুরুত্বপূর্ণ। | |
+| 133 | CLINICAL | engine | Please see a doctor promptly, and don't apply products on open, bleeding or oozing skin. | অনুগ্রহ করে দ্রুত ডাক্তার দেখান, এবং খোলা, রক্ত পড়া বা রস বের হওয়া ত্বকে কোনো পণ্য লাগাবেন না। | |
+| 134 |  | engine | Possible dehydration (not sleep) | সম্ভবত ত্বকে পানির ঘাটতি (ঘুমের কারণে নয়) | |
+| 135 |  | engine | Prevents UV-induced melanin overproduction and collagen breakdown | UV-জনিত অতিরিক্ত মেলানিন তৈরি এবং কোলাজেন ভেঙে যাওয়া প্রতিরোধ করে | |
+| 136 |  | engine | Prevents further damage | আরও ক্ষতি প্রতিরোধ করে | |
+| 137 |  | engine | Protects skin while it is being assessed | মূল্যায়ন চলার সময় ত্বককে সুরক্ষা দেয় | |
+| 138 |  | engine | Pulls water into the skin and holds it. Apply while skin is still slightly damp for best absorption. | ত্বকে পানি টেনে এনে ধরে রাখে। ভালোভাবে শোষণের জন্য ত্বক হালকা ভেজা থাকতেই লাগান। | |
+| 139 | CLINICAL | engine | Raw garlic directly on skin (can cause chemical burns) | কাঁচা রসুন সরাসরি ত্বকে (রাসায়নিক পোড়া ঘটাতে পারে) | |
+| 140 |  | engine | Rebuild lipid barrier | লিপিড (চর্বিজাত) সুরক্ষা-স্তর আবার গড়ে তোলা | |
+| 141 |  | engine | Removes oil without stripping. Phase 2 will introduce the active cleanser. | ত্বকের প্রাকৃতিক আর্দ্রতা না সরিয়ে তেল পরিষ্কার করে। ধাপ ২-এ অ্যাকটিভ উপাদানযুক্ত ক্লেনজার শুরু হবে। | |
+| 142 |  | engine | Removes residue without disrupting barrier | সুরক্ষা-স্তর (ব্যারিয়ার) নষ্ট না করে ত্বকে লেগে থাকা অবশিষ্টাংশ পরিষ্কার করে | |
+| 143 |  | engine | Restores water content without adding heaviness to oily skin. | তৈলাক্ত ত্বকে ভারী ভাব না এনে ত্বকে পানির পরিমাণ ফিরিয়ে আনে। | |
+| 144 | CLINICAL | engine | Retinol 0.025% — start 2x/week, increase gradually. Never daytime. | Retinol 0.025% — সপ্তাহে ২ বার দিয়ে শুরু করুন, ধীরে ধীরে বাড়ান। কখনো দিনের বেলায় নয়। | |
+| 145 | CLINICAL | engine | Retinol is not in this routine because your night routine already has a salicylic acid toner, and using both on the same night raises the risk of irritation and dark marks. If you want retinol, use it on nights you skip the salicylic acid toner. | এই রুটিনে Retinol নেই, কারণ আপনার রাতের রুটিনে ইতিমধ্যে একটি Salicylic Acid টোনার আছে, এবং একই রাতে দুটো ব্যবহার করলে জ্বালা ও কালো দাগের ঝুঁকি বাড়ে। Retinol ব্যবহার করতে চাইলে যে রাতগুলোতে Salicylic Acid টোনার ব্যবহার করেন না, সেই রাতগুলোতে ব্যবহার করুন। | |
+| 146 | CLINICAL | engine | SPF 30 to 50 — the last step every single morning | SPF 30 থেকে 50 — প্রতিদিন সকালের শেষ ধাপ | |
+| 147 | CLINICAL | engine | SPF 30-50 — every morning | SPF 30-50 — প্রতিদিন সকালে | |
+| 148 | CLINICAL | engine | SPF 30-50 — last step every morning, most important anti-aging and anti-pigmentation product | SPF 30-50 — প্রতিদিন সকালের শেষ ধাপ, সবচেয়ে গুরুত্বপূর্ণ অ্যান্টি-এজিং ও দাগ-ছোপ (পিগমেন্টেশন) প্রতিরোধী পণ্য | |
+| 149 | CLINICAL | engine | SPF 50 PA++++ — mandatory for your sun exposure level. Reapply every 2 hours outdoors. | SPF 50 PA++++ — আপনি যতটা রোদে থাকেন, তাতে এটি বাধ্যতামূলক। বাইরে থাকলে প্রতি ২ ঘণ্টা পরপর আবার লাগান। | |
+| 150 | CLINICAL | engine | SPF is not optional. UV damage undoes every other step in this routine. | SPF ঐচ্ছিক নয়। UV-র ক্ষতি এই রুটিনের বাকি সব ধাপের উপকার নষ্ট করে দেয়। | |
+| 151 | CLINICAL | engine | Salicylic Acid | Salicylic Acid | |
+| 152 |  | engine | Same gentle milk cleanser | একই মৃদু মিল্ক ক্লেনজার | |
+| 153 |  | engine | Seals in actives and maintains barrier hydration | অ্যাকটিভ উপাদানের পরে লাগানো হয় — আর্দ্রতা আটকে রাখে ও সুরক্ষা-স্তরের (ব্যারিয়ার) আর্দ্রতা বজায় রাখে | |
+| 154 | CLINICAL | engine | See a dermatologist first. Once they have looked at your skin, come back and redo the analysis to get treatment steps that fit their advice. | আগে একজন চর্মরোগ বিশেষজ্ঞ দেখান। তিনি আপনার ত্বক দেখার পর ফিরে এসে আবার বিশ্লেষণটি করুন, যাতে তাঁর পরামর্শের সাথে মিলিয়ে চিকিৎসার ধাপ পান। | |
+| 155 |  | engine | Sensitivity-safe; no conflict with barrier repair ingredients | সংবেদনশীল ত্বকের জন্য নিরাপদ; সুরক্ষা-স্তর (ব্যারিয়ার) মেরামতের উপাদানগুলোর সাথে কোনো দ্বন্দ্ব নেই | |
+| 156 |  | engine | Since no major concerns were detected, Phase 2 focuses on maintenance and prevention. | যেহেতু বড় কোনো সমস্যা পাওয়া যায়নি, ধাপ ২ রক্ষণাবেক্ষণ ও প্রতিরোধে মনোযোগ দেয়। | |
+| 157 |  | engine | Skin is very oily 3 hours after washing — strong oily signal (weight: 3) | মুখ ধোয়ার ৩ ঘণ্টা পর ত্বক খুব তৈলাক্ত — তৈলাক্ত ত্বকের জোরালো লক্ষণ (গুরুত্ব: ৩) | |
+| 158 |  | engine | Skin repairs itself overnight. A richer ceramide formula supports that process. | রাতে ত্বক নিজেকে মেরামত করে। আরও ঘন Ceramide ফর্মুলা সেই প্রক্রিয়ায় সহায়তা করে। | |
+| 159 |  | engine | Skin stays dry hours after washing — dry skin confirmed (weight: 3) | মুখ ধোয়ার কয়েক ঘণ্টা পরেও ত্বক শুষ্ক থাকে — শুষ্ক ত্বক নিশ্চিত (গুরুত্ব: ৩) | |
+| 160 |  | engine | Sleep deprivation is actively affecting your skin — it reduces collagen repair, increases inflammation, and worsens dark circles. The routine alone cannot fully compensate. | ঘুমের ঘাটতি সক্রিয়ভাবে আপনার ত্বকের ওপর প্রভাব ফেলছে — এটি কোলাজেন মেরামত কমায়, প্রদাহ বাড়ায় এবং চোখের নিচে কালি আরও বাড়ায়। শুধু রুটিন দিয়ে এটি পুরোপুরি পূরণ করা যায় না। | |
+| 161 |  | engine | Slightly richer moisturizer at night | রাতে একটু বেশি ঘন ময়েশ্চারাইজার | |
+| 162 |  | engine | Slightly richer water-gel moisturizer with Ceramides | Ceramide যুক্ত একটু বেশি ঘন ওয়াটার-জেল ময়েশ্চারাইজার | |
+| 163 |  | engine | Slightly richer water-gel moisturizer with Ceramides at night | রাতে Ceramide যুক্ত একটু বেশি ঘন ওয়াটার-জেল ময়েশ্চারাইজার | |
+| 164 | CLINICAL | engine | Some acne scars are small dips or holes in the skin. Creams and serums can't fill these in, so this routine won't make them go away. A skin doctor (dermatologist) has treatments that can help. Please don't try needles or derma-rollers at home. Your routine can still fade dark marks and help stop new scars. | ব্রণের কিছু ক্ষতচিহ্ন (স্কার) ত্বকে ছোট খাঁজ বা গর্তের মতো হয়। ক্রিম ও সিরাম এগুলো ভরাট করতে পারে না, তাই এই রুটিনে এগুলো চলে যাবে না। একজন ত্বকের ডাক্তারের (চর্মরোগ বিশেষজ্ঞ) কাছে এমন চিকিৎসা আছে যা সাহায্য করতে পারে। অনুগ্রহ করে বাড়িতে সুই বা ডার্মা-রোলার ব্যবহার করবেন না। আপনার রুটিন তবুও কালো দাগ ফিকে করতে এবং নতুন ক্ষতচিহ্ন হওয়া ঠেকাতে সাহায্য করতে পারে। | |
+| 165 |  | engine | Some of your skin goals can start alongside Phase 2 treatment. Others will begin once your concerns are fully stable. Your full goal roadmap is below — each one with a clear timeline. | আপনার ত্বকের কিছু লক্ষ্য ধাপ ২-এর চিকিৎসার পাশাপাশি শুরু হতে পারে। বাকিগুলো শুরু হবে আপনার সমস্যাগুলো পুরোপুরি স্থিতিশীল হলে। নিচে আপনার সম্পূর্ণ লক্ষ্য-পরিকল্পনা আছে — প্রতিটির স্পষ্ট সময়সূচিসহ। | |
+| 166 |  | engine | Some oily signals detected despite dry classification — you may be experiencing barrier-related shine rather than true oil production. | শুষ্ক ত্বক হিসেবে চিহ্নিত হলেও কিছু তৈলাক্ত লক্ষণ পাওয়া গেছে — আপনার চকচকে ভাব হয়তো আসল তেল তৈরির কারণে নয়, বরং সুরক্ষা-স্তরের (ব্যারিয়ার) সমস্যার কারণে। | |
+| 167 | CLINICAL | engine | Something you described should be checked by a dermatologist. Until then, keep to the gentle basics below: a mild cleanser, a moisturiser and sunscreen, with no actives. | আপনার বর্ণনার একটি বিষয় চর্মরোগ বিশেষজ্ঞকে দিয়ে পরীক্ষা করানো উচিত। ততদিন নিচের মৃদু মৌলিক ধাপগুলো মেনে চলুন: একটি মৃদু ক্লেনজার, একটি ময়েশ্চারাইজার ও সানস্ক্রিন, কোনো অ্যাকটিভ উপাদান ছাড়া। | |
+| 168 |  | engine | Stabilize your skin barrier before introducing any actives. No exceptions. | কোনো অ্যাকটিভ উপাদান শুরু করার আগে ত্বকের সুরক্ষা-স্তর (ব্যারিয়ার) স্থিতিশীল করুন। কোনো ব্যতিক্রম নেই। | |
+| 169 |  | engine | Still fragrance-free | এখনো সুগন্ধিমুক্ত | |
+| 170 |  | engine | Strong reactions combined with an existing product routine suggests acquired sensitivity — likely from over-exfoliation or product overload. This is reversible. | আগে থেকে চলা পণ্যের রুটিনের সাথে তীব্র প্রতিক্রিয়া অর্জিত সংবেদনশীলতার ইঙ্গিত দেয় — সম্ভবত অতিরিক্ত এক্সফোলিয়েশন (মরা চামড়া তোলা) বা অতিরিক্ত পণ্য ব্যবহারের কারণে। এটি আগের অবস্থায় ফেরানো যায়। | |
+| 171 |  | engine | Sun damage | রোদে ক্ষতি | |
+| 172 |  | engine | T-zone oiliness detected at 3 hours — combination or dehydrated oily indicator | ৩ ঘণ্টা পরে T-জোনে তৈলাক্ত ভাব পাওয়া গেছে — মিশ্র (কম্বিনেশন) ত্বক বা পানির ঘাটতিযুক্ত তৈলাক্ত ত্বকের লক্ষণ | |
+| 173 |  | engine | The bridge ingredient — simultaneously treats acne, pigmentation, and barrier without conflicting with either concern. Introduced only after Phase 1 is complete. | "সেতু" উপাদান — কোনো সমস্যার সাথে দ্বন্দ্ব না করে একসাথে ব্রণ, দাগ-ছোপ (পিগমেন্টেশন) ও সুরক্ষা-স্তরের (ব্যারিয়ার) চিকিৎসা করে। ধাপ ১ শেষ হওয়ার পরেই কেবল শুরু করা হয়। | |
+| 174 |  | engine | The tightness after washing is NOT dryness — it is your skin lacking water while still overproducing oil. These are two separate systems that need separate treatment. | মুখ ধোয়ার পরের টানটান ভাব শুষ্কতা নয় — এর মানে আপনার ত্বকে পানির ঘাটতি আছে, অথচ তেল তখনও বেশি তৈরি হচ্ছে। এগুলো দুটি আলাদা ব্যবস্থা, যাদের আলাদা চিকিৎসা দরকার। | |
+| 175 |  | engine | These recommendations are based on your behavioral answers and age profile, not your selected concerns. | এই পরামর্শগুলো আপনার বেছে নেওয়া সমস্যার ভিত্তিতে নয়, বরং আপনার অভ্যাস-সংক্রান্ত উত্তর ও বয়সের ভিত্তিতে। | |
+| 176 |  | engine | This goal is delayed because your skin currently has: | এই লক্ষ্যটি পিছিয়ে রাখা হয়েছে, কারণ আপনার ত্বকে বর্তমানে আছে: | |
+| 177 |  | engine | This phase targets your main concerns: | এই ধাপ আপনার প্রধান সমস্যাগুলোকে লক্ষ্য করে: | |
+| 178 |  | engine | Tight after wash + oily after hours = dehydrated oily skin pattern detected | ধোয়ার পর টানটান + কয়েক ঘণ্টা পর তৈলাক্ত = পানির ঘাটতিযুক্ত তৈলাক্ত ত্বকের ধরন পাওয়া গেছে | |
+| 179 |  | engine | Tight right after washing but normalizes within hours — your skin loses surface water immediately after cleansing but self-regulates. Apply a humectant serum to damp skin within 60 seconds of washing. | মুখ ধোয়ার ঠিক পরে টানটান লাগে, কিন্তু কয়েক ঘণ্টার মধ্যে স্বাভাবিক হয়ে যায় — পরিষ্কারের ঠিক পরে আপনার ত্বক ওপরের স্তরের পানি হারায়, কিন্তু নিজে থেকেই ভারসাম্য ফিরিয়ে আনে। মুখ ধোয়ার ৬০ সেকেন্ডের মধ্যে হালকা ভেজা ত্বকে একটি হিউমেকট্যান্ট (পানি টেনে আনা) সিরাম লাগান। | |
+| 180 |  | engine | Tight right after washing but oily within hours — classic dehydrated oily skin. Your skin lacks water and overproduces oil to compensate. These are two separate systems. | মুখ ধোয়ার ঠিক পরে টানটান, কিন্তু কয়েক ঘণ্টার মধ্যে তৈলাক্ত — পানির ঘাটতিযুক্ত তৈলাক্ত ত্বকের পরিচিত লক্ষণ। আপনার ত্বকে পানির ঘাটতি আছে এবং তা পূরণ করতে ত্বক বেশি তেল তৈরি করে। এগুলো দুটি আলাদা ব্যবস্থা। | |
+| 181 |  | engine | Toothpaste (contains SLS and menthol — both irritating) | টুথপেস্ট (এতে SLS ও মেনথল থাকে — দুটোই জ্বালা সৃষ্টি করে) | |
+| 182 | CLINICAL | engine | Tranexamic Acid | Tranexamic Acid | |
+| 183 | CLINICAL | engine | Tranexamic Acid 3-5% — melanin inhibition (highly effective for Bangladesh skin tones) | Tranexamic Acid 3-5% — মেলানিন তৈরি কমায় (বাংলাদেশিদের ত্বকের রঙে খুব কার্যকর) | |
+| 184 |  | engine | Treats acne and pigmentation, safe for dry and sensitive skin | ব্রণ ও দাগ-ছোপের (পিগমেন্টেশন) চিকিৎসা করে, শুষ্ক ও সংবেদনশীল ত্বকের জন্য নিরাপদ | |
+| 185 |  | engine | Visible pores combined with persistent oiliness indicates active congestion — sebum is not clearing efficiently from pores. | বড় দেখা লোমকূপের সাথে স্থায়ী তৈলাক্ত ভাব সক্রিয়ভাবে লোমকূপ বন্ধ হওয়ার ইঙ্গিত দেয় — সিবাম (ত্বকের তেল) লোমকূপ থেকে ঠিকমতো বের হচ্ছে না। | |
+| 186 | CLINICAL | engine | Vitamin C 10% serum — antioxidant brightening (morning + SPF always) | Vitamin C 10% সিরাম — অ্যান্টিঅক্সিডেন্ট, ত্বক উজ্জ্বল করে (সকালে + সবসময় SPF সহ) | |
+| 187 |  | engine | Water-based gel moisturizer with Glycerin | Glycerin যুক্ত পানি-ভিত্তিক জেল ময়েশ্চারাইজার | |
+| 188 |  | engine | Week 12 onward | ১২তম সপ্তাহ থেকে | |
+| 189 |  | engine | Weeks 1 to 2 | ১ থেকে ২ সপ্তাহ | |
+| 190 |  | engine | Weeks 1 to 3 | ১ থেকে ৩ সপ্তাহ | |
+| 191 |  | engine | Weeks 1 to 6 | ১ থেকে ৬ সপ্তাহ | |
+| 192 |  | engine | Weeks 1-6 | ১-৬ সপ্তাহ | |
+| 193 |  | engine | Weeks 12+ | ১২+ সপ্তাহ | |
+| 194 |  | engine | Weeks 3 to 12 | ৩ থেকে ১২ সপ্তাহ | |
+| 195 |  | engine | Weeks 6 to 12 | ৬ থেকে ১২ সপ্তাহ | |
+| 196 |  | engine | Weeks 6-12 | ৬-১২ সপ্তাহ | |
+| 197 |  | engine | You did not select any concerns but behavioral answers point to several. Results are based on your behavioral signals — review carefully. | আপনি কোনো সমস্যা বেছে নেননি, কিন্তু আপনার অভ্যাস-সংক্রান্ত উত্তর কয়েকটি সমস্যার দিকে ইঙ্গিত করে। ফলাফল আপনার উত্তরের লক্ষণের ভিত্তিতে তৈরি — মনোযোগ দিয়ে দেখে নিন। | |
+| 198 | CLINICAL | engine | You indicated no specific concerns — however, your skin's reactivity required a phased approach for medical reasons. Azelaic Acid in Phase 3 is included for skin stability, not because of a concern you selected. | আপনি নির্দিষ্ট কোনো সমস্যার কথা বলেননি — তবে আপনার ত্বকের প্রতিক্রিয়াশীলতার কারণে চিকিৎসাগত কারণে ধাপে ধাপে এগোনো প্রয়োজন হয়েছে। ধাপ ৩-এ Azelaic Acid রাখা হয়েছে ত্বকের স্থিতিশীলতার জন্য, আপনার বেছে নেওয়া কোনো সমস্যার কারণে নয়। | |
+| 199 |  | engine | You indicated no specific concerns — this routine focuses on prevention, protection, and maintaining your skin's current health. | আপনি নির্দিষ্ট কোনো সমস্যার কথা বলেননি — এই রুটিন প্রতিরোধ, সুরক্ষা এবং ত্বকের বর্তমান সুস্থতা বজায় রাখার ওপর জোর দেয়। | |
+| 200 |  | engine | You report adequate sleep but dullness is high — the cause is likely dehydration or sun damage, not lifestyle. The routine addresses this directly. | আপনি পর্যাপ্ত ঘুমের কথা বলেছেন, কিন্তু নিস্তেজ ভাব বেশি — কারণটি সম্ভবত ত্বকে পানির ঘাটতি বা রোদে ক্ষতি, জীবনযাপন নয়। রুটিন সরাসরি এর সমাধান করে। | |
+| 201 |  | engine | You said dark marks tend to stay for months after a spot heals. Daily sunscreen keeps marks from getting darker and helps them fade sooner, and gentle actives at low strength are less likely to leave new marks than strong ones. | আপনি বলেছেন, ব্রণ সেরে যাওয়ার পরও কালো দাগ কয়েক মাস থেকে যায়। প্রতিদিন সানস্ক্রিন ব্যবহার দাগকে আরও গাঢ় হতে দেয় না এবং দ্রুত ফিকে হতে সাহায্য করে, আর কম শক্তির মৃদু অ্যাকটিভ উপাদানে জোরালোগুলোর চেয়ে নতুন দাগ পড়ার সম্ভাবনা কম। | |
+| 202 |  | engine | You selected dry patches — your skin's oily behavior suggests this is dehydration rather than true dryness. Niacinamide in your routine strengthens the skin barrier and addresses both conditions. Glycerin provides gentle hydration safe for oily skin. | আপনি শুষ্ক ছোপ বেছে নিয়েছেন — আপনার ত্বকের তৈলাক্ত আচরণ বলছে এটি প্রকৃত শুষ্কতা নয়, বরং ত্বকে পানির ঘাটতি। আপনার রুটিনের Niacinamide ত্বকের সুরক্ষা-স্তর (ব্যারিয়ার) মজবুত করে এবং দুই অবস্থারই সমাধান করে। Glycerin মৃদু আর্দ্রতা দেয়, যা তৈলাক্ত ত্বকের জন্য নিরাপদ। | |
+| 203 |  | engine | You selected excess oil — Niacinamide in Phase 2 directly regulates sebum production while being gentle enough for your reactive skin. Sebum improvement is expected from week 6 to 8. | আপনি অতিরিক্ত তেল বেছে নিয়েছেন — ধাপ ২-এর Niacinamide সরাসরি সিবাম (ত্বকের তেল) তৈরি নিয়ন্ত্রণ করে এবং আপনার প্রতিক্রিয়াশীল ত্বকের জন্যও যথেষ্ট মৃদু। ৬ থেকে ৮ সপ্তাহের মধ্যে সিবামের উন্নতি আশা করা যায়। | |
+| 204 |  | engine | You selected excess oil — your skin's current reactivity means oil-control actives could cause a flare right now. Niacinamide (introduced in Phase 2) regulates sebum while being gentle enough for reactive skin. You will see oil improvement from week 6-8. | আপনি অতিরিক্ত তেল বেছে নিয়েছেন — আপনার ত্বক এখন প্রতিক্রিয়াশীল, তাই তেল নিয়ন্ত্রণের অ্যাকটিভ উপাদান এই মুহূর্তে সমস্যা হঠাৎ বাড়িয়ে দিতে পারে (ফ্লেয়ার)। Niacinamide (ধাপ ২-এ শুরু হয়) সিবাম নিয়ন্ত্রণ করে এবং প্রতিক্রিয়াশীল ত্বকের জন্যও যথেষ্ট মৃদু। ৬-৮ সপ্তাহ থেকে আপনি তেলের উন্নতি দেখবেন। | |
+| 205 |  | engine | You selected oily skin but answers indicate dry skin. The shine may be from a damaged barrier rather than true oil production. | আপনি তৈলাক্ত ত্বক বেছে নিয়েছেন, কিন্তু উত্তরগুলো শুষ্ক ত্বকের ইঙ্গিত দেয়। চকচকে ভাবটি হয়তো আসল তেল তৈরির কারণে নয়, বরং ক্ষতিগ্রস্ত সুরক্ষা-স্তরের (ব্যারিয়ার) কারণে। | |
+| 206 |  | engine | Your answers show an unusual pattern — oily right after washing but dry or tight within hours. This may indicate dehydrated combination skin, or the oily sensation right after washing may be from your cleanser rather than genuine sebum. Try switching to a gentler cleanser and observe whether the pattern changes. | আপনার উত্তরে একটি অস্বাভাবিক ধরন দেখা যাচ্ছে — মুখ ধোয়ার ঠিক পরে তৈলাক্ত, কিন্তু কয়েক ঘণ্টার মধ্যে শুষ্ক বা টানটান। এটি পানির ঘাটতিযুক্ত মিশ্র (কম্বিনেশন) ত্বকের ইঙ্গিত হতে পারে, অথবা ধোয়ার ঠিক পরের তৈলাক্ত অনুভূতি আসল সিবাম থেকে নয়, আপনার ক্লেনজার থেকে হতে পারে। আরও মৃদু একটি ক্লেনজার ব্যবহার করে দেখুন এবং লক্ষ করুন ধরনটি বদলায় কি না। | |
+| 207 |  | engine | Your barrier appears sensitized — likely from product overload or over-exfoliation rather than genetic sensitivity. This is reversible with a consistent gentle approach. | আপনার সুরক্ষা-স্তর (ব্যারিয়ার) সংবেদনশীল হয়ে পড়েছে বলে মনে হচ্ছে — সম্ভবত বংশগত সংবেদনশীলতা নয়, বরং অতিরিক্ত পণ্য ব্যবহার বা অতিরিক্ত এক্সফোলিয়েশনের (মরা চামড়া তোলা) কারণে। নিয়মিত মৃদু যত্নে এটি আগের অবস্থায় ফেরানো যায়। | |
+| 208 |  | engine | Your barrier is sensitive right now. A harsh cleanser will set back recovery. | আপনার সুরক্ষা-স্তর (ব্যারিয়ার) এখন সংবেদনশীল। কড়া ক্লেনজার সেরে ওঠাকে পিছিয়ে দেবে। | |
+| 209 |  | engine | Your breakouts appear barrier-damage driven rather than sebum-driven — an important distinction. Standard acne treatments would make this worse. Barrier repair comes first. | আপনার ব্রণ সিবামের কারণে নয়, বরং সুরক্ষা-স্তরের (ব্যারিয়ার) ক্ষতির কারণে হচ্ছে বলে মনে হচ্ছে — এটি একটি গুরুত্বপূর্ণ পার্থক্য। সাধারণ ব্রণের চিকিৎসা এতে অবস্থা আরও খারাপ করবে। আগে সুরক্ষা-স্তর মেরামত। | |
+| 210 |  | engine | Your photo shows less shine than you described. A photo can't show oil that builds up over a few hours, so check your after-hours answer. | আপনি যা বলেছেন, আপনার ছবিতে তার চেয়ে কম চকচকে ভাব দেখা যাচ্ছে। কয়েক ঘণ্টায় জমা হওয়া তেল ছবিতে দেখা যায় না, তাই কয়েক ঘণ্টা পরের প্রশ্নে আপনার উত্তরটি আবার দেখে নিন। | |
+| 211 |  | engine | Your photo shows more redness than you described. | আপনি যা বলেছেন, আপনার ছবিতে তার চেয়ে বেশি লালচে ভাব দেখা যাচ্ছে। | |
+| 212 |  | engine | Your photo shows more shine than you described. | আপনি যা বলেছেন, আপনার ছবিতে তার চেয়ে বেশি চকচকে ভাব দেখা যাচ্ছে। | |
+| 213 | CLINICAL | engine | Your photo shows some redness. Patch-test each new product on a small area for a few days, start any active ingredient two or three nights a week, and stop it if your skin stings or turns red. | আপনার ছবিতে কিছুটা লালচে ভাব দেখা যাচ্ছে। প্রতিটি নতুন পণ্য কয়েক দিন ত্বকের ছোট একটি জায়গায় প্যাচ টেস্ট করুন, যেকোনো অ্যাকটিভ উপাদান সপ্তাহে দুই বা তিন রাত দিয়ে শুরু করুন, এবং ত্বকে চিনচিন করলে বা লাল হয়ে গেলে তা বন্ধ করুন। | |
+| 214 |  | engine | Your photo's readings are shown, but on their own they don't add active ingredients until the camera check has been tested on more skin tones. | আপনার ছবির রিডিং দেখানো হয়েছে, তবে ক্যামেরা যাচাই আরও বিভিন্ন ত্বকের রঙে পরীক্ষা না হওয়া পর্যন্ত শুধু এগুলোর ভিত্তিতে কোনো অ্যাকটিভ উপাদান যোগ করা হয় না। | |
+| 215 |  | engine | Your plan is phased: barrier repair and your current concerns come first. This goal will become the focus of Phase 3 once your skin is stable. | আপনার পরিকল্পনা ধাপে ধাপে সাজানো: সুরক্ষা-স্তর (ব্যারিয়ার) মেরামত ও আপনার বর্তমান সমস্যাগুলো আগে। ত্বক স্থিতিশীল হলে এই লক্ষ্যটি ধাপ ৩-এর মূল মনোযোগ হবে। | |
+| 216 |  | engine | Your plan starts gently and adds stronger ingredients one phase at a time. | আপনার পরিকল্পনা মৃদুভাবে শুরু হয় এবং এক এক ধাপে আরও জোরালো উপাদান যোগ করে। | |
+| 217 |  | engine | Your pores show active congestion — sebum is not clearing efficiently, which contributes to both blackheads and breakout risk. | আপনার লোমকূপে তেল-ময়লা জমে আছে — সিবাম ঠিকমতো বের হচ্ছে না, যা ব্ল্যাকহেড ও ব্রণের ঝুঁকি দুটোই বাড়ায়। | |
+| 218 |  | engine | Your routine has 3 phases over 12+ weeks. Each phase has a specific purpose — do not rush ahead. | আপনার রুটিনে ১২+ সপ্তাহে ৩টি ধাপ আছে। প্রতিটি ধাপের নির্দিষ্ট উদ্দেশ্য আছে — তাড়াহুড়ো করে এগিয়ে যাবেন না। | |
+| 219 |  | engine | Your skin appears balanced: comfortable after washing, no midday shine and no flaking. That is less common in Bangladesh's humid, high-UV environment, so protection is your main job. | আপনার ত্বক ভারসাম্যপূর্ণ বলে মনে হচ্ছে: ধোয়ার পর আরামদায়ক, দুপুরে চকচকে ভাব নেই এবং চামড়া ওঠে না। বাংলাদেশের আর্দ্র, উচ্চ-UV পরিবেশে এটি তুলনামূলক কম দেখা যায়, তাই সুরক্ষাই আপনার প্রধান কাজ। | |
+| 220 |  | engine | Your skin appears relatively balanced — less common in Bangladesh's humid, high-UV environment. | আপনার ত্বক তুলনামূলকভাবে ভারসাম্যপূর্ণ বলে মনে হচ্ছে — বাংলাদেশের আর্দ্র, উচ্চ-UV পরিবেশে এটি তুলনামূলক কম দেখা যায়। | |
+| 221 |  | engine | Your skin barrier needs repair first — actives on irritated skin make things worse, not better. | আপনার ত্বকের সুরক্ষা-স্তর (ব্যারিয়ার) আগে মেরামত দরকার — জ্বালাযুক্ত ত্বকে অ্যাকটিভ উপাদান অবস্থা ভালো নয়, আরও খারাপ করে। | |
+| 222 |  | engine | Your skin behaves differently across zones — oilier in the T-zone and drier or balanced on the cheeks. This is the most common skin type in Bangladesh's climate. | আপনার ত্বক বিভিন্ন জায়গায় ভিন্ন আচরণ করে — T-জোনে বেশি তৈলাক্ত এবং গালে শুষ্ক বা ভারসাম্যপূর্ণ। বাংলাদেশের আবহাওয়ায় এটিই সবচেয়ে সাধারণ ত্বকের ধরন। | |
+| 223 |  | engine | Your skin consistently produces excess sebum throughout the day. This is a structural characteristic of your skin type, not caused by diet or habits alone. | আপনার ত্বক সারাদিন ধরে নিয়মিত অতিরিক্ত সিবাম (ত্বকের তেল) তৈরি করে। এটি আপনার ত্বকের ধরনের একটি গঠনগত বৈশিষ্ট্য, শুধু খাবার বা অভ্যাসের কারণে নয়। | |
+| 224 |  | engine | Your skin goals are in the plan — they are waiting for the right moment. Phase 1 and 2 are clearing the path. Once the active concerns are stable, each goal below becomes the focus. This is not delay — this is the correct order. | আপনার ত্বকের লক্ষ্যগুলো পরিকল্পনায় আছে — সঠিক সময়ের অপেক্ষায়। ধাপ ১ ও ২ পথ পরিষ্কার করছে। সক্রিয় সমস্যাগুলো স্থিতিশীল হলে নিচের প্রতিটি লক্ষ্য মূল মনোযোগ হবে। এটি দেরি নয় — এটাই সঠিক ক্রম। | |
+| 225 |  | engine | Your skin has concerns that conflict with each other at the ingredient level — treating them at the same time would make both worse. Phase 1 is the most important phase for you. It builds the foundation that makes Phase 2 treatment safe and effective. Do not rush ahead — the results in Phase 3 will be significantly better because of the patience you show in Phase 1. | আপনার ত্বকের সমস্যাগুলো উপাদানের স্তরে একে অপরের সাথে দ্বন্দ্বপূর্ণ — একসাথে চিকিৎসা করলে দুটোই আরও খারাপ হবে। আপনার জন্য ধাপ ১-ই সবচেয়ে গুরুত্বপূর্ণ ধাপ। এটি এমন ভিত্তি গড়ে যা ধাপ ২-এর চিকিৎসাকে নিরাপদ ও কার্যকর করে। তাড়াহুড়ো করে এগোবেন না — ধাপ ১-এ আপনার ধৈর্যের কারণে ধাপ ৩-এর ফল অনেক ভালো হবে। | |
+| 226 |  | engine | Your skin has conflicting concerns — rushing actives will make things worse. | আপনার ত্বকের সমস্যাগুলো পরস্পরবিরোধী — তাড়াহুড়ো করে অ্যাকটিভ উপাদান শুরু করলে অবস্থা আরও খারাপ হবে। | |
+| 227 | CLINICAL | engine | Your skin is currently reactive. This means it cannot handle any active ingredients yet — they would cause irritation before they could help. Phase 1 focuses entirely on calming your skin and repairing its natural barrier. Once the barrier is stable and your skin stops reacting to gentle products, Phase 2 begins with the safest possible active first. | আপনার ত্বক এখন প্রতিক্রিয়াশীল। এর মানে এটি এখনো কোনো অ্যাকটিভ উপাদান সহ্য করতে পারবে না — উপকার করার আগেই সেগুলো জ্বালা সৃষ্টি করবে। ধাপ ১ পুরোপুরি আপনার ত্বক শান্ত করা ও এর প্রাকৃতিক সুরক্ষা-স্তর (ব্যারিয়ার) মেরামতে মনোযোগ দেয়। সুরক্ষা-স্তর স্থিতিশীল হলে এবং মৃদু পণ্যে আপনার ত্বক প্রতিক্রিয়া দেখানো বন্ধ করলে, ধাপ ২ শুরু হয় সবচেয়ে নিরাপদ অ্যাকটিভ উপাদানটি দিয়ে। | |
+| 228 |  | engine | Your skin is oily but dehydrated. A stripping cleanser makes both worse. | আপনার ত্বক তৈলাক্ত, কিন্তু এতে পানির ঘাটতি আছে। ত্বকের তেল-আর্দ্রতা সরিয়ে ফেলা কড়া ক্লেনজার দুটোই আরও খারাপ করে। | |
+| 229 |  | engine | Your skin is showing dehydration signals — it lacks water, not just oil. Phase 1 restores that water content before anything else. Dehydration is the fastest concern to fix — most people notice a difference within 1 to 2 weeks of consistent hydration. Once your skin is properly hydrated, Phase 2 treatment becomes more effective. | আপনার ত্বকে পানির ঘাটতির লক্ষণ দেখা যাচ্ছে — এতে শুধু তেলের নয়, পানির অভাব আছে। অন্য কিছুর আগে ধাপ ১ সেই পানির পরিমাণ ফিরিয়ে আনে। ত্বকে পানির ঘাটতি সবচেয়ে দ্রুত ঠিক হওয়া সমস্যা — নিয়মিত আর্দ্রতা দিলে বেশিরভাগ মানুষ ১ থেকে ২ সপ্তাহের মধ্যে পার্থক্য টের পান। ত্বক ঠিকমতো আর্দ্র হলে ধাপ ২-এর চিকিৎসা আরও কার্যকর হয়। | |
+| 230 |  | engine | Your skin is stable and concerns are controlled. Phase 3 is about enhancement — glow, texture, long-term strength. This phase has no end date. It is your ongoing skin care practice. | আপনার ত্বক স্থিতিশীল এবং সমস্যাগুলো নিয়ন্ত্রণে। ধাপ ৩ হলো আরও উন্নতির জন্য — উজ্জ্বলতা, টেক্সচার, দীর্ঘমেয়াদি মজবুতি। এই ধাপের কোনো শেষ তারিখ নেই। এটি আপনার চলমান ত্বকের যত্নের অভ্যাস। | |
+| 231 |  | engine | Your skin is stable. Now treatment begins. Phase 2 introduces active ingredients one at a time — following medical logic, not all at once. | আপনার ত্বক স্থিতিশীল। এখন চিকিৎসা শুরু। ধাপ ২-এ অ্যাকটিভ উপাদান একটি একটি করে শুরু করা হয় — চিকিৎসাগত যুক্তি মেনে, সব একসাথে নয়। | |
+| 232 |  | engine | Your skin produces excess oil throughout the day but shows clear signs of water dehydration underneath — a very common condition called dehydrated oily skin. | আপনার ত্বক সারাদিন অতিরিক্ত তেল তৈরি করে, কিন্তু ভেতরে ভেতরে পানির ঘাটতির স্পষ্ট লক্ষণ দেখা যায় — এটি খুব সাধারণ একটি অবস্থা, যাকে বলে পানির ঘাটতিযুক্ত তৈলাক্ত ত্বক। | |
+| 233 |  | engine | Your skin produces less natural oil than average and shows signs of moisture barrier weakness. Hydration and barrier repair are your non-negotiable foundation. | আপনার ত্বক গড়ের চেয়ে কম প্রাকৃতিক তেল তৈরি করে এবং আর্দ্রতা-সুরক্ষা-স্তর (ব্যারিয়ার) দুর্বল হওয়ার লক্ষণ দেখায়। আর্দ্রতা ও সুরক্ষা-স্তর মেরামত আপনার অপরিহার্য ভিত্তি। | |
+| 234 |  | engine | Your skin type is a best guess, because you weren't sure how your skin feels after washing or later in the day. | আপনার ত্বকের ধরনটি একটি আনুমানিক ধারণা, কারণ মুখ ধোয়ার পরে বা দিনের পরের দিকে আপনার ত্বক কেমন লাগে সে বিষয়ে আপনি নিশ্চিত ছিলেন না। | |
+| 235 |  | engine | Your skin will feel more comfortable and less reactive. Dryness and tightness reduce. Oiliness may still be present. Do not add any new products during this phase. | আপনার ত্বক আরও আরামদায়ক লাগবে এবং কম প্রতিক্রিয়া দেখাবে। শুষ্কতা ও টানটান ভাব কমে। তৈলাক্ত ভাব তখনও থাকতে পারে। এই ধাপে কোনো নতুন পণ্য যোগ করবেন না। | |
+| 236 |  | engine | Your skin's reactivity is the main limiting factor right now. Every recommendation is filtered through this — nothing that your barrier cannot currently handle. | আপনার ত্বকের প্রতিক্রিয়াশীলতাই এখন প্রধান সীমাবদ্ধতা। প্রতিটি পরামর্শ এটি মাথায় রেখে বাছাই করা হয়েছে — আপনার সুরক্ষা-স্তর (ব্যারিয়ার) এখন সহ্য করতে পারবে না এমন কিছুই নেই। | |
+| 237 |  | engine | Your tight-after-washing + oily-later pattern is NOT a contradiction — it is dehydrated oily skin. Your routine is adjusted accordingly. | আপনার "ধোয়ার পর টানটান + পরে তৈলাক্ত" ধরনটি পরস্পরবিরোধী নয় — এটি পানির ঘাটতিযুক্ত তৈলাক্ত ত্বক। আপনার রুটিন সেই অনুযায়ী সাজানো হয়েছে। | |
+| 238 |  | engine | Zinc PCA serum — regulates sebum without drying | Zinc PCA সিরাম — ত্বক শুষ্ক না করে সিবাম নিয়ন্ত্রণ করে | |
+| 239 |  | engine | acne and breakouts | ব্রণ ও ফুসকুড়ি | |
+| 240 |  | engine | active acne | সক্রিয় ব্রণ | |
+| 241 |  | engine | active pigmentation | সক্রিয় দাগ-ছোপ (পিগমেন্টেশন) | |
+| 242 |  | engine | active pore congestion | লোমকূপে তেল-ময়লা জমে থাকা (বন্ধ লোমকূপ) | |
+| 243 |  | engine | barrier-damage acne | সুরক্ষা-স্তরের (ব্যারিয়ার) ক্ষতিজনিত ব্রণ | |
+| 244 |  | engine | barrier-damage driven breakouts | সুরক্ষা-স্তরের (ব্যারিয়ার) ক্ষতি থেকে হওয়া ব্রণ | |
+| 245 |  | engine | blackheads and clogged pores | ব্ল্যাকহেড ও বন্ধ লোমকূপ | |
+| 246 |  | engine | dark circles | চোখের নিচে কালি | |
+| 247 |  | engine | dark spots and uneven tone | কালো দাগ ও অসমান ত্বকের রং | |
+| 248 |  | engine | dryness and barrier weakness | শুষ্কতা ও দুর্বল সুরক্ষা-স্তর (ব্যারিয়ার) | |
+| 249 |  | engine | dull and tired-looking skin | নিস্তেজ ও ক্লান্ত দেখানো ত্বক | |
+| 250 |  | engine | early aging signs | বার্ধক্যের প্রাথমিক লক্ষণ | |
+| 251 |  | engine | excess oiliness | অতিরিক্ত তৈলাক্ত ভাব | |
+| 252 |  | engine | oily right after washing but dry a few hours later | ধোয়ার ঠিক পরে তৈলাক্ত, কিন্তু কয়েক ঘণ্টা পরে শুষ্ক | |
+| 253 | CLINICAL | engine | prescribed by doctor | ডাক্তারের দেওয়া (প্রেসক্রিপশন) | |
+| 254 |  | engine | skin dehydration | ত্বকে পানির ঘাটতি | |
+| 255 |  | engine | skin dryness | ত্বকের শুষ্কতা | |
+| 256 |  | engine | skin reactivity | ত্বকের প্রতিক্রিয়াশীলতা | |
+| 257 |  | engine | steroid cream | স্টেরয়েড ক্রিম | |
+| 258 |  | engine | swollen face | ফোলা মুখ | |
+| 259 |  | engine | uncontrolled oiliness | অনিয়ন্ত্রিত তৈলাক্ত ভাব | |
+| 260 |  | engine | under-eye darkness | চোখের নিচের কালচে ভাব | |
+| 261 |  | engine | uneven tone | অসমান ত্বকের রং | |
+| 262 |  | engine | you chose dry patches, but your answers point to oily skin | আপনি শুষ্ক ছোপ বেছে নিয়েছেন, কিন্তু আপনার উত্তর তৈলাক্ত ত্বকের দিকে ইঙ্গিত করে | |
+| 263 |  | engine | you chose pimples, but your answers show little oil | আপনি ব্রণ বেছে নিয়েছেন, কিন্তু আপনার উত্তরে তেল কম দেখা যাচ্ছে | |
+| 264 |  | engine | your answers mix oily and dry signs | আপনার উত্তরে তৈলাক্ত ও শুষ্ক দুই ধরনের লক্ষণই মিশে আছে | |
+| 265 |  | engine | Each ingredient is chosen for your specific profile — not a generic recommendation. | প্রতিটি উপাদান আপনার নিজের ত্বকের তথ্য দেখে বেছে নেওয়া হয়েছে — এটি সবার জন্য একই রকম সাধারণ পরামর্শ নয়। | |
+| 266 |  | engine | These concerns are being addressed in Phase 2. Once stable, Phase 3 will work toward this goal. | এই সমস্যাগুলোর যত্ন ধাপ ২-এ নেওয়া হচ্ছে। ত্বক স্থিতিশীল হলে ধাপ ৩ এই লক্ষ্যের দিকে কাজ করবে। | |
+| 267 |  | engine | steroid krim | steroid krim | |
+| 268 | CLINICAL | engine | %(p1)s 30-50 — last step every morning. | %(p1)s 30-50 — প্রতিদিন সকালের শেষ ধাপ। | |
+| 269 | CLINICAL | engine | %(p1)s 50 PA++++ — reapply every 2 hours outdoors. | %(p1)s 50 PA++++ — বাইরে থাকলে প্রতি ২ ঘণ্টা পরপর আবার লাগান। | |
+| 270 | CLINICAL | engine | %(p1)s detected: %(p2)s... | %(p1)s পাওয়া গেছে: %(p2)s... | |
+| 271 | CLINICAL | engine | %(p1)s — generally considered safe in pregnancy | %(p1)s — গর্ভাবস্থায় সাধারণত নিরাপদ বলে মনে করা হয় | |
+| 272 | CLINICAL | engine | '%(p1)s' in top concerns — score: %(p2)s | '%(p1)s' শীর্ষ সমস্যাগুলোর মধ্যে আছে — স্কোর: %(p2)s | |
+| 273 | CLINICAL | engine | Because you are pregnant or breastfeeding, this plan leaves out %(removed)s and uses alternatives generally considered safe in pregnancy instead. Check any new product with your doctor. | যেহেতু আপনি গর্ভবতী বা বুকের দুধ খাওয়াচ্ছেন, এই পরিকল্পনায় %(removed)s বাদ রাখা হয়েছে এবং তার বদলে গর্ভাবস্থায় সাধারণত নিরাপদ বলে মনে করা হয় এমন বিকল্প ব্যবহার করা হয়েছে। যেকোনো নতুন পণ্য ব্যবহারের আগে আপনার ডাক্তারের সাথে যাচাই করে নিন। | |
+| 274 | CLINICAL | engine | Plain text analysis found signals for: %(p1)s | সাধারণ লেখা বিশ্লেষণ করে এগুলোর লক্ষণ পাওয়া গেছে: %(p1)s | |
+| 275 | CLINICAL | engine | Pores are %(p1)s — sebum activity confirmed, acne and comedone risk elevated | লোমকূপ %(p1)s — সিবাম সক্রিয়তা নিশ্চিত, ব্রণ ও বন্ধ লোমকূপের ঝুঁকি বেশি | |
+| 276 | CLINICAL | engine | Salicylic Acid %(p1)s toner — dissolves sebum plugs in pores | Salicylic Acid %(p1)s টোনার — লোমকূপে জমে থাকা সিবামের প্লাগ গলিয়ে দেয় | |
+| 277 | CLINICAL | engine | Salicylic Acid %(p1)s toner — pore clearing, alternate nights if sensitive | Salicylic Acid %(p1)s টোনার — লোমকূপ পরিষ্কার করে, সংবেদনশীল হলে এক রাত পরপর | |
+| 278 | CLINICAL | engine | Skin reaction level: %(p1)s — sensitivity flagged as priority concern | ত্বকের প্রতিক্রিয়ার মাত্রা: %(p1)s — সংবেদনশীলতাকে অগ্রাধিকারের সমস্যা হিসেবে চিহ্নিত করা হয়েছে | |
+| 279 | CLINICAL | engine | Some answers disagree: %(p1)s. | কিছু উত্তর একে অপরের সাথে মেলে না: %(p1)s। | |
+| 280 | CLINICAL | engine | You skipped: %(p1)s. | আপনি বাদ দিয়েছেন: %(p1)s। | |
+| 281 | CLINICAL | engine | You weren't sure about: %(p1)s. | আপনি নিশ্চিত ছিলেন না: %(p1)s। | |
+| 282 |  | content Ingredient.label | Alpha Arbutin 2% | Alpha Arbutin 2% | |
+| 283 |  | content Ingredient.label | Azelaic Acid 10% | Azelaic Acid 10% | |
+| 284 |  | content Ingredient.label | Broad Spectrum SPF 30-50 | Broad Spectrum SPF 30-50 সানস্ক্রিন | |
+| 285 |  | content Ingredient.label | Caffeine Extract | Caffeine Extract (ক্যাফেইন নির্যাস) | |
+| 286 |  | content Ingredient.label | Centella Asiatica (Cica) | Centella Asiatica (Cica) | |
+| 287 |  | content Ingredient.label | Ceramides | Ceramides (সেরামাইড) | |
+| 288 |  | content Ingredient.label | Glycerin | Glycerin (গ্লিসারিন) | |
+| 289 |  | content Ingredient.label | Hyaluronic Acid | Hyaluronic Acid (হায়ালুরোনিক অ্যাসিড) | |
+| 290 |  | content Ingredient.label | Lactic Acid 5% | Lactic Acid 5% | |
+| 291 |  | content Ingredient.label | Niacinamide 5% | Niacinamide 5% | |
+| 292 |  | content Ingredient.label | Panthenol (Vitamin B5) | Panthenol (Vitamin B5) | |
+| 293 |  | content Ingredient.label | Peptides | Peptides (পেপটাইড) | |
+| 294 |  | content Ingredient.label | Retinol 0.025-0.1% | Retinol 0.025-0.1% | |
+| 295 |  | content Ingredient.label | Salicylic Acid 1-2% | Salicylic Acid 1-2% | |
+| 296 |  | content Ingredient.label | Squalane | Squalane (স্কোয়ালেন) | |
+| 297 |  | content Ingredient.label | Tranexamic Acid 3-5% | Tranexamic Acid 3-5% | |
+| 298 |  | content Ingredient.label | Vitamin C 10% | Vitamin C 10% | |
+| 299 |  | content Ingredient.label | Zinc PCA | Zinc PCA | |
+| 300 |  | content Ingredient.why | Accelerates cell turnover and stimulates collagen — most evidence-backed anti-aging ingredient, requires careful introduction | ত্বকের কোষ পুনর্নবীকরণ দ্রুত করে এবং কোলাজেন তৈরিতে উদ্দীপনা দেয় — বয়সের ছাপ প্রতিরোধে সবচেয়ে বেশি প্রমাণভিত্তিক উপাদান, তবে সাবধানে ধীরে ধীরে শুরু করতে হয় | |
+| 301 |  | content Ingredient.why | Anti-inflammatory herb that calms reactive skin and accelerates barrier repair — widely available in BD market | প্রদাহ কমায় এমন ভেষজ উপাদান, যা সহজে প্রতিক্রিয়া দেখানো ত্বককে শান্ত করে এবং ত্বকের সুরক্ষা-স্তর (ব্যারিয়ার) দ্রুত সারিয়ে তোলে — বাংলাদেশের বাজারে সহজেই পাওয়া যায় | |
+| 302 |  | content Ingredient.why | Antioxidant that inhibits melanin and boosts collagen — most effective brightener for sun-damaged skin | অ্যান্টিঅক্সিডেন্ট, যা মেলানিন তৈরি কমায় এবং কোলাজেন বাড়ায় — রোদে ক্ষতিগ্রস্ত ত্বক উজ্জ্বল করতে সবচেয়ে কার্যকর | |
+| 303 |  | content Ingredient.why | Constricts blood vessels under thin eye skin, reducing dark circles and puffiness — apply cold for best effect | চোখের নিচের পাতলা ত্বকের রক্তনালি সংকুচিত করে, চোখের নিচে কালি ও ফোলাভাব কমায় — সবচেয়ে ভালো ফলের জন্য ঠান্ডা অবস্থায় লাগান | |
+| 304 |  | content Ingredient.why | Draws moisture into skin and supports barrier healing — ideal Phase 1 ingredient for all conflict routines | ত্বকে আর্দ্রতা টেনে আনে এবং ত্বকের সুরক্ষা-স্তর (ব্যারিয়ার) সারাতে সাহায্য করে — পরস্পরবিরোধী সমস্যার সব রুটিনে ধাপ ১-এর জন্য আদর্শ উপাদান | |
+| 305 |  | content Ingredient.why | Gentle melanin inhibitor — slower than Vitamin C but safe for sensitive skin | মৃদুভাবে মেলানিন তৈরি কমায় — Vitamin C-এর চেয়ে ধীরে কাজ করে, তবে সংবেদনশীল ত্বকের জন্য নিরাপদ | |
+| 306 | CLINICAL | content Ingredient.why | Gentler AHA exfoliant — larger molecule than glycolic acid, so less irritating. Safe for dry skin types that cannot tolerate salicylic acid. | তুলনামূলক কোমল AHA এক্সফোলিয়েন্ট — glycolic acid-এর চেয়ে এর অণু বড়, তাই জ্বালা কম করে। যে শুষ্ক ত্বক salicylic acid সহ্য করতে পারে না, তার জন্য নিরাপদ। | |
+| 307 |  | content Ingredient.why | Highly effective for melanin overproduction from sun damage — particularly relevant for Bangladesh skin tones | রোদের ক্ষতির কারণে অতিরিক্ত মেলানিন তৈরি হলে খুবই কার্যকর — বাংলাদেশিদের ত্বকের রঙের জন্য বিশেষভাবে প্রাসঙ্গিক | |
+| 308 |  | content Ingredient.why | Lightweight non-comedogenic oil that mimics skin's natural lipids — uniquely safe for dry AND acne-prone skin | হালকা, নন-কমেডোজেনিক (লোমকূপ বন্ধ করে না) তেল, যা ত্বকের প্রাকৃতিক লিপিড (চর্বিজাতীয় উপাদান)-এর মতো কাজ করে — শুষ্ক এবং ব্রণপ্রবণ, দুই ধরনের ত্বকের জন্যই অনন্যভাবে নিরাপদ | |
+| 309 | CLINICAL | content Ingredient.why | Oil-soluble acid that penetrates pores and dissolves sebum plugs — gold standard for acne and blackheads | তেলে দ্রবণীয় অ্যাসিড, যা লোমকূপের ভেতরে ঢুকে জমে থাকা সেবাম (ত্বকের তেল) গলিয়ে দেয় — ব্রণ ও ব্ল্যাকহেডের জন্য সবচেয়ে স্বীকৃত উপাদান | |
+| 310 |  | content Ingredient.why | Pulls water into the skin and holds it — essential for any dehydration state regardless of skin type | ত্বকে পানি টেনে এনে ধরে রাখে — ত্বকের ধরন যা-ই হোক, ত্বকে পানির ঘাটতি থাকলে এটি অপরিহার্য | |
+| 311 |  | content Ingredient.why | Regulates sebaceous gland activity without drying — ideal for dehydrated oily skin | ত্বক শুষ্ক না করেই তেলগ্রন্থির কাজ নিয়ন্ত্রণ করে — পানির ঘাটতি থাকা তৈলাক্ত ত্বকের জন্য আদর্শ | |
+| 312 |  | content Ingredient.why | Regulates sebum and controls oiliness, reduces pore appearance, calms redness and inflammation, brightens dull skin, and fades pigmentation — safe across all skin states including sensitive and reactive skin | সেবাম (ত্বকের তেল) নিয়ন্ত্রণ করে ও তেলতেলে ভাব কমায়, লোমকূপ কম দৃশ্যমান করে, লালচে ভাব ও প্রদাহ শান্ত করে, নিস্তেজ ত্বক উজ্জ্বল করে এবং দাগ-ছোপ (পিগমেন্টেশন) হালকা করে — সংবেদনশীল ও সহজে প্রতিক্রিয়া দেখানো ত্বকসহ ত্বকের সব অবস্থায় নিরাপদ | |
+| 313 |  | content Ingredient.why | Signal proteins that stimulate collagen production — gentle enough for sensitive skin, effective for 28+ age group | সংকেতবাহী প্রোটিন, যা কোলাজেন তৈরিতে উদ্দীপনা দেয় — সংবেদনশীল ত্বকের জন্যও যথেষ্ট কোমল, ২৮+ বয়সীদের জন্য কার্যকর | |
+| 314 |  | content Ingredient.why | Structural lipids that rebuild the skin barrier — the foundation of all barrier repair routines | ত্বকের গঠনগত লিপিড, যা ত্বকের সুরক্ষা-স্তর (ব্যারিয়ার) আবার গড়ে তোলে — ব্যারিয়ার মেরামতের সব রুটিনের মূল ভিত্তি | |
+| 315 |  | content Ingredient.why | The most universally safe humectant — safe for all skin types, states, and ages | সবচেয়ে সর্বজনীনভাবে নিরাপদ হিউমেকট্যান্ট (আর্দ্রতা টেনে আনে এমন উপাদান) — সব ধরনের ত্বক, ত্বকের সব অবস্থা ও সব বয়সের জন্য নিরাপদ | |
+| 316 |  | content Ingredient.why | The single most effective product for pigmentation and aging. Bangladesh runs a UV index of 9 to 11 from March through October — without daily sunscreen, every brightening ingredient in your routine is working against the sun and losing | দাগ-ছোপ (পিগমেন্টেশন) এবং বয়সের ছাপের জন্য একক সবচেয়ে কার্যকর পণ্য। বাংলাদেশে মার্চ থেকে অক্টোবর পর্যন্ত UV index ৯ থেকে ১১ থাকে — প্রতিদিন সানস্ক্রিন ছাড়া আপনার রুটিনের প্রতিটি উজ্জ্বলকারী উপাদান রোদের বিরুদ্ধে লড়ছে এবং হেরে যাচ্ছে | |
+| 317 | CLINICAL | content Ingredient.why | Unique dual-action: treats acne AND fades marks while being gentle for sensitive and dry skin — the hero conflict ingredient, and one of the few actives usually considered acceptable during pregnancy | অনন্য দ্বিমুখী কাজ: ব্রণের চিকিৎসা করে এবং দাগও হালকা করে, অথচ সংবেদনশীল ও শুষ্ক ত্বকের জন্য কোমল — পরস্পরবিরোধী সমস্যায় সবচেয়ে কাজের উপাদান, এবং গর্ভাবস্থায় সাধারণত গ্রহণযোগ্য বলে বিবেচিত অল্প কয়েকটি অ্যাকটিভ উপাদানের একটি | |
+| 318 |  | content Ingredient.caution | A mild tingle for the first few minutes is normal and settles within a week or two. | প্রথম কয়েক মিনিট হালকা চিনচিনে ভাব স্বাভাবিক, এবং এক-দুই সপ্তাহের মধ্যে তা কমে যায়। | |
+| 319 |  | content Ingredient.caution | Apply to damp skin and seal with moisturizer straight after. On bare dry skin in an air-conditioned room it can pull water out instead of in. | ভেজা ত্বকে লাগান এবং সঙ্গে সঙ্গে ময়েশ্চারাইজার দিয়ে আটকে দিন। এসি ঘরে খালি শুষ্ক ত্বকে লাগালে এটি ত্বকে পানি টেনে আনার বদলে ত্বক থেকে পানি টেনে বের করে নিতে পারে। | |
+| 320 |  | content Ingredient.caution | Caffeine helps puffiness and the bluish shadow from blood vessels. If your dark circles are brown pigment or a hollow under the eye, this will not change them — those need different treatment. | Caffeine ফোলাভাব এবং রক্তনালির কারণে হওয়া নীলচে ছায়ায় সাহায্য করে। আপনার চোখের নিচে কালি যদি বাদামি পিগমেন্টের কারণে হয়, বা চোখের নিচে গর্তের মতো বসে যাওয়ার কারণে হয়, তাহলে এটি তা বদলাবে না — সেগুলোর জন্য ভিন্ন চিকিৎসা দরকার। | |
+| 321 |  | content Ingredient.caution | If your skin stings or flushes in the first week, drop to every other day for two weeks before going daily. | প্রথম সপ্তাহে ত্বক জ্বালা করলে বা লালচে হয়ে গেলে, প্রতিদিন ব্যবহার শুরুর আগে দুই সপ্তাহ একদিন পরপর ব্যবহার করুন। | |
+| 322 |  | content Ingredient.caution | Morning use only, and always follow with sunscreen. Vitamin C oxidises — if your bottle turns dark orange or brown, it has gone off and will not work. | শুধু সকালে ব্যবহার করুন, এবং এর পরে সবসময় সানস্ক্রিন লাগান। Vitamin C বাতাসের সংস্পর্শে নষ্ট (অক্সিডাইজ) হয় — বোতলের সিরাম গাঢ় কমলা বা বাদামি হয়ে গেলে বুঝবেন এটি নষ্ট হয়ে গেছে এবং আর কাজ করবে না। | |
+| 323 | CLINICAL | content Ingredient.caution | Night only, and sunscreen every morning without exception. Start twice a week at 0.025%. Weeks 2-6 often bring dryness and flaking — that is normal, but if skin burns or stays red, stop and let it settle. Do not use retinol if you are pregnant, trying to conceive, or breastfeeding. | শুধু রাতে ব্যবহার করুন, এবং কোনো ব্যতিক্রম ছাড়া প্রতিদিন সকালে সানস্ক্রিন লাগান। 0.025% দিয়ে সপ্তাহে দুইবার শুরু করুন। ২–৬ সপ্তাহে প্রায়ই শুষ্কতা ও চামড়া ওঠা দেখা দেয় — এটা স্বাভাবিক, তবে ত্বক জ্বালাপোড়া করলে বা লাল হয়ে থাকলে ব্যবহার বন্ধ করুন এবং ত্বক শান্ত হতে দিন। গর্ভাবস্থায়, গর্ভধারণের চেষ্টা করার সময় বা বুকের দুধ খাওয়ানোর সময় retinol ব্যবহার করবেন না। | |
+| 324 |  | content Ingredient.caution | Reapply every two to three hours if you are outdoors. A mineral sunscreen with zinc oxide is usually the better choice for reactive or acne-prone skin. Sunscreen works through cloud cover and through car windows. | বাইরে থাকলে প্রতি দুই থেকে তিন ঘণ্টা পরপর আবার লাগান। সহজে প্রতিক্রিয়া দেখানো বা ব্রণপ্রবণ ত্বকের জন্য zinc oxide যুক্ত মিনারেল সানস্ক্রিন সাধারণত ভালো পছন্দ। মেঘলা আকাশের নিচে এবং গাড়ির জানালার ভেতরেও সানস্ক্রিন কাজ করে। | |
+| 325 | CLINICAL | content Ingredient.caution | Twice a week is enough to start. Exfoliating acids make skin more sun-sensitive, so daily sunscreen is not optional while using this. | শুরুতে সপ্তাহে দুইবারই যথেষ্ট। এক্সফোলিয়েটিং অ্যাসিড ত্বককে রোদের প্রতি বেশি সংবেদনশীল করে, তাই এটি ব্যবহারের সময় প্রতিদিন সানস্ক্রিন ঐচ্ছিক নয়। | |
+| 326 | CLINICAL | content Ingredient.caution | Use at night only, and never on the same night as another exfoliating acid. If you are pregnant or breastfeeding, ask a doctor before using this. | শুধু রাতে ব্যবহার করুন, এবং কখনোই অন্য কোনো এক্সফোলিয়েটিং অ্যাসিডের সঙ্গে একই রাতে নয়। গর্ভাবস্থায় বা বুকের দুধ খাওয়ানোর সময় এটি ব্যবহারের আগে ডাক্তারের পরামর্শ নিন। | |
+| 327 | CLINICAL | content Ingredient.caution | Will not work without daily sunscreen — pigmentation returns faster than it fades. Ask a doctor first if you are pregnant or breastfeeding. | প্রতিদিন সানস্ক্রিন ছাড়া কাজ করবে না — দাগ-ছোপ (পিগমেন্টেশন) যত দ্রুত হালকা হয়, তার চেয়ে দ্রুত ফিরে আসে। গর্ভাবস্থায় বা বুকের দুধ খাওয়ানোর সময় আগে ডাক্তারের পরামর্শ নিন। | |
+| 328 | CLINICAL | content Ingredient.caution | Works slowly — give it eight weeks before judging. Not recommended during pregnancy or breastfeeding. | ধীরে কাজ করে — ফল বিচার করার আগে আট সপ্তাহ সময় দিন। গর্ভাবস্থায় বা বুকের দুধ খাওয়ানোর সময় ব্যবহারের পরামর্শ দেওয়া হয় না। | |
+| 329 | CLINICAL | content ConcernTimeline.popup_text | Acne usually starts improving in 4-6 weeks. Your skin may look slightly worse in weeks 1-2 — this is normal purging. The active is accelerating cell turnover and pushing congestion to the surface. Do not stop. If breakouts are deep, painful lumps rather than surface spots, see a doctor — that type does not respond to over-the-counter routines. | ব্রণ সাধারণত ৪–৬ সপ্তাহে কমতে শুরু করে। প্রথম ১–২ সপ্তাহে ত্বক একটু খারাপ দেখাতে পারে — এটি স্বাভাবিক পার্জিং (শুরুতে ব্রণ সাময়িক বেড়ে যাওয়া)। অ্যাকটিভ উপাদানটি কোষ পুনর্নবীকরণ দ্রুত করছে এবং লোমকূপে জমে থাকা ময়লা-তেল উপরিভাগে ঠেলে আনছে। বন্ধ করবেন না। ব্রণ যদি ত্বকের উপরের দানার বদলে গভীর, ব্যথাযুক্ত গোটা হয়, তাহলে ডাক্তার দেখান — এই ধরনের ব্রণ প্রেসক্রিপশন ছাড়া পাওয়া পণ্যের রুটিনে সাড়া দেয় না। | |
+| 330 | CLINICAL | content ConcernTimeline.popup_text | Anti-aging is a long game — real visible results take 12+ weeks, and retinol needs a full 3 months before you judge it. Expect some dryness and flaking in weeks 2-6 as skin adjusts. Daily sunscreen does more for this than any serum. | বয়সের ছাপ প্রতিরোধ দীর্ঘমেয়াদি ব্যাপার — সত্যিকারের দৃশ্যমান ফল পেতে ১২+ সপ্তাহ লাগে, আর retinol-এর ফল বিচার করার আগে পুরো ৩ মাস সময় দিতে হয়। ত্বক মানিয়ে নেওয়ার সময় ২–৬ সপ্তাহে কিছুটা শুষ্কতা ও চামড়া ওঠা হতে পারে। এ ক্ষেত্রে যেকোনো সিরামের চেয়ে প্রতিদিনের সানস্ক্রিন বেশি কাজ করে। | |
+| 331 |  | content ConcernTimeline.popup_text | Barrier repair takes 2-4 weeks of gentle, consistent care. Introduce no new products during this window. | ত্বকের সুরক্ষা-স্তর (ব্যারিয়ার) মেরামতে ২–৪ সপ্তাহ কোমল, নিয়মিত যত্ন লাগে। এই সময়ে নতুন কোনো পণ্য শুরু করবেন না। | |
+| 332 |  | content ConcernTimeline.popup_text | Barrier-damage driven acne responds slower. Focus on barrier repair first — breakouts reduce as the barrier heals. Expect 6-8 weeks. | ব্যারিয়ারের ক্ষতির কারণে হওয়া ব্রণ ধীরে সাড়া দেয়। আগে ত্বকের সুরক্ষা-স্তর (ব্যারিয়ার) মেরামতে মনোযোগ দিন — ব্যারিয়ার সেরে উঠলে ব্রণ কমে আসে। ৬–৮ সপ্তাহ সময় লাগবে বলে ধরে নিন। | |
+| 333 | CLINICAL | content ConcernTimeline.popup_text | Blackheads and whiteheads clear gradually over 4-6 weeks. Never squeeze — it pushes bacteria deeper and can leave a mark that lasts far longer than the blackhead would have. | ব্ল্যাকহেড ও হোয়াইটহেড ৪–৬ সপ্তাহে ধীরে ধীরে পরিষ্কার হয়। কখনোই চিপবেন না — এতে ব্যাকটেরিয়া আরও গভীরে ঢুকে যায় এবং এমন দাগ পড়তে পারে যা ব্ল্যাকহেডটির চেয়ে অনেক বেশি দিন থাকে। | |
+| 334 | CLINICAL | content ConcernTimeline.popup_text | Dark spots are the slowest concern — 8-12 weeks minimum. Daily SPF is non-negotiable. Without SPF, brightening actives cannot work. | কালো দাগ সবচেয়ে ধীরে কমে — কমপক্ষে ৮–১২ সপ্তাহ। প্রতিদিন SPF ব্যবহার বাধ্যতামূলক, এতে কোনো ছাড় নেই। SPF ছাড়া উজ্জ্বলকারী অ্যাকটিভ উপাদান কাজ করতে পারে না। | |
+| 335 |  | content ConcernTimeline.popup_text | Dehydration is usually the fastest to improve — many people feel a difference within 1-2 weeks of consistent hydration layering. | ত্বকে পানির ঘাটতি সাধারণত সবচেয়ে দ্রুত ঠিক হয় — নিয়মিত স্তরে স্তরে আর্দ্রতা দেওয়ার ১–২ সপ্তাহের মধ্যেই অনেকে পার্থক্য টের পান। | |
+| 336 |  | content ConcernTimeline.popup_text | Dullness is the fastest win — most users notice visible glow within 2-3 weeks of consistent routine use. | নিস্তেজ ভাব সবচেয়ে দ্রুত দূর হয় — নিয়মিত রুটিন মেনে চলার ২–৩ সপ্তাহের মধ্যে বেশিরভাগ ব্যবহারকারী দৃশ্যমান উজ্জ্বলতা লক্ষ করেন। | |
+| 337 | CLINICAL | content ConcernTimeline.popup_text | Give this 6-8 weeks. Apply eye cream cold, in the morning. Dark circles have four common causes — pigment, blood vessels showing through thin skin, a hollow under the eye, and lack of sleep. Caffeine helps the last two. If nothing changes by week 8, the cause is likely pigment or structure, and that needs a doctor rather than a cream. | এর জন্য ৬–৮ সপ্তাহ সময় দিন। আই ক্রিম ঠান্ডা অবস্থায়, সকালে লাগান। চোখের নিচে কালির চারটি সাধারণ কারণ আছে — পিগমেন্ট, পাতলা ত্বকের নিচ দিয়ে রক্তনালি দেখা যাওয়া, চোখের নিচে গর্তের মতো বসে যাওয়া, এবং ঘুমের অভাব। Caffeine শেষের দুটিতে সাহায্য করে। ৮ সপ্তাহের মধ্যে কোনো পরিবর্তন না হলে, কারণটি সম্ভবত পিগমেন্ট বা গঠনগত, এবং সে ক্ষেত্রে ক্রিম নয়, ডাক্তার দেখানো দরকার। | |
+| 338 |  | content ConcernTimeline.popup_text | Oil control improves over 4-6 weeks. Do not over-cleanse — stripping oil makes the skin overproduce more. | তেলতেলে ভাব ৪–৬ সপ্তাহে ধীরে ধীরে নিয়ন্ত্রণে আসে। বারবার মুখ ধোবেন না — তেল পুরোপুরি তুলে ফেললে ত্বক আরও বেশি তেল তৈরি করে। | |
+| 339 |  | content ConcernTimeline.popup_text | Sensitized skin needs full 4-6 weeks of gentle routine before any active is introduced. No experiments. | সংবেদনশীল হয়ে পড়া ত্বকে কোনো অ্যাকটিভ উপাদান শুরু করার আগে পুরো ৪–৬ সপ্তাহ কোমল রুটিন দরকার। কোনো পরীক্ষা-নিরীক্ষা নয়। | |
+| 340 |  | content AvoidIngredient.ingredient_name | Alcohol denat | Alcohol denat (অ্যালকোহল) | |
+| 341 |  | content AvoidIngredient.ingredient_name | Alcohol-based mattifying toners | অ্যালকোহলযুক্ত ম্যাটিফাইং (তেলতেলে ভাব কমানো) টোনার | |
+| 342 |  | content AvoidIngredient.ingredient_name | Alcohol-based toners | অ্যালকোহলযুক্ত টোনার | |
+| 343 |  | content AvoidIngredient.ingredient_name | Alcohol-heavy toners | বেশি অ্যালকোহলযুক্ত টোনার | |
+| 344 |  | content AvoidIngredient.ingredient_name | Benzoyl peroxide (high%) | Benzoyl peroxide (বেশি %) | |
+| 345 |  | content AvoidIngredient.ingredient_name | Citrus essential oils | লেবুজাতীয় ফলের এসেনশিয়াল অয়েল | |
+| 346 |  | content AvoidIngredient.ingredient_name | Cocoa butter | Cocoa butter (কোকো বাটার) | |
+| 347 |  | content AvoidIngredient.ingredient_name | Coconut oil | নারকেল তেল | |
+| 348 |  | content AvoidIngredient.ingredient_name | Daily clay masks | প্রতিদিন ক্লে (মাটির) মাস্ক | |
+| 349 |  | content AvoidIngredient.ingredient_name | Essential oils (lemon, peppermint, tea tree at full strength) | এসেনশিয়াল অয়েল (লেবু, পিপারমিন্ট, পূর্ণ মাত্রার tea tree) | |
+| 350 |  | content AvoidIngredient.ingredient_name | Fragranced eye creams | সুগন্ধিযুক্ত আই ক্রিম | |
+| 351 |  | content AvoidIngredient.ingredient_name | Harsh foaming cleansers | কড়া ফেনাযুক্ত ক্লেনজার | |
+| 352 |  | content AvoidIngredient.ingredient_name | Harsh scrubs used daily | প্রতিদিন কড়া স্ক্রাব ব্যবহার | |
+| 353 |  | content AvoidIngredient.ingredient_name | Heavy cream moisturizers | ভারী ক্রিম ময়েশ্চারাইজার | |
+| 354 |  | content AvoidIngredient.ingredient_name | Heavy facial oils | ভারী ফেসিয়াল অয়েল | |
+| 355 |  | content AvoidIngredient.ingredient_name | Heavy occlusive balms | ভারী অক্লুসিভ বাম (ত্বকের ওপর পুরু আবরণ তৈরি করে) | |
+| 356 |  | content AvoidIngredient.ingredient_name | High-fragrance products | তীব্র সুগন্ধিযুক্ত পণ্য | |
+| 357 |  | content AvoidIngredient.ingredient_name | Hot water on the face | মুখে গরম পানি | |
+| 358 |  | content AvoidIngredient.ingredient_name | Isopropyl myristate | Isopropyl myristate | |
+| 359 |  | content AvoidIngredient.ingredient_name | Lanolin | Lanolin (ল্যানোলিন) | |
+| 360 |  | content AvoidIngredient.ingredient_name | Lemon juice or any citrus on skin (phototoxic — can burn in sunlight) | ত্বকে লেবুর রস বা যেকোনো লেবুজাতীয় ফল (ফটোটক্সিক — রোদে ত্বক পুড়িয়ে দিতে পারে) | |
+| 361 |  | content AvoidIngredient.ingredient_name | Over-exfoliation | অতিরিক্ত এক্সফোলিয়েশন | |
+| 362 |  | content AvoidIngredient.ingredient_name | Photosensitizing actives without SPF | SPF ছাড়া রোদে সংবেদনশীলতা বাড়ায় এমন অ্যাকটিভ উপাদান | |
+| 363 |  | content AvoidIngredient.ingredient_name | Physical scrubs | দানাদার (ফিজিক্যাল) স্ক্রাব | |
+| 364 |  | content AvoidIngredient.ingredient_name | Physical scrubs on mature skin | পরিণত বয়সের ত্বকে দানাদার (ফিজিক্যাল) স্ক্রাব | |
+| 365 |  | content AvoidIngredient.ingredient_name | Pore strips used regularly | নিয়মিত পোর স্ট্রিপ ব্যবহার | |
+| 366 |  | content AvoidIngredient.ingredient_name | Rubbing or dragging the eye area | চোখের চারপাশ ঘষা বা টানা | |
+| 367 |  | content AvoidIngredient.ingredient_name | SLS cleansers | SLS যুক্ত ক্লেনজার | |
+| 368 |  | content AvoidIngredient.ingredient_name | SLS foaming cleansers | SLS যুক্ত ফেনাযুক্ত ক্লেনজার | |
+| 369 |  | content AvoidIngredient.ingredient_name | Skipping moisturizer to control oil | তেল নিয়ন্ত্রণের জন্য ময়েশ্চারাইজার বাদ দেওয়া | |
+| 370 |  | content AvoidIngredient.ingredient_name | Skipping sunscreen | সানস্ক্রিন বাদ দেওয়া | |
+| 371 |  | content AvoidIngredient.ingredient_name | Squeezing or extracting at home | বাড়িতে চিপে বা খুঁটে বের করা | |
+| 372 |  | content AvoidIngredient.ingredient_name | Strong actives too close to the eye | চোখের খুব কাছে কড়া অ্যাকটিভ উপাদান | |
+| 373 |  | content AvoidIngredient.ingredient_name | Strong exfoliating acids | কড়া এক্সফোলিয়েটিং অ্যাসিড | |
+| 374 |  | content AvoidIngredient.ingredient_name | Synthetic fragrance | কৃত্রিম সুগন্ধি | |
+| 375 |  | content AvoidIngredient.ingredient_name | Thick occlusive creams (shea-heavy) | ঘন অক্লুসিভ ক্রিম (বেশি shea butter যুক্ত) | |
+| 376 |  | content AvoidIngredient.ingredient_name | Unregulated skin-lightening creams containing mercury or high-dose hydroquinone | পারদ (mercury) বা উচ্চমাত্রার hydroquinone যুক্ত অনিয়ন্ত্রিত ত্বক ফর্সাকারী ক্রিম | |
+| 377 |  | content AvoidIngredient.ingredient_name | Very hot showers on the face | গোসলের সময় মুখে খুব গরম পানি | |
+| 378 |  | content AvoidIngredient.ingredient_name | Walnut shell or apricot kernel scrubs | আখরোটের খোসা বা অ্যাপ্রিকট বীজের স্ক্রাব | |
+| 379 |  | content NextGoal.goal_text | After 3 months, if your skin has tolerated retinol with no ongoing irritation, you can consider a step up in strength. Response matters more than the calendar — if you are still getting dryness or redness, stay where you are. | ৩ মাস পর, যদি আপনার ত্বক retinol সহ্য করে থাকে এবং কোনো চলমান জ্বালা না থাকে, তাহলে শক্তি একধাপ বাড়ানোর কথা ভাবতে পারেন। ক্যালেন্ডারের চেয়ে ত্বকের প্রতিক্রিয়া বেশি গুরুত্বপূর্ণ — এখনও শুষ্কতা বা লালচে ভাব থাকলে যেখানে আছেন সেখানেই থাকুন। | |
+| 380 |  | content NextGoal.goal_text | After 6 weeks of barrier repair, introduce Niacinamide 5% slowly — twice a week for the first fortnight, then every other day, then daily if your skin stays calm. | ৬ সপ্তাহ ব্যারিয়ার মেরামতের পর, ধীরে ধীরে Niacinamide 5% শুরু করুন — প্রথম দুই সপ্তাহ সপ্তাহে দুইবার, তারপর একদিন পরপর, তারপর ত্বক শান্ত থাকলে প্রতিদিন। | |
+| 381 |  | content NextGoal.goal_text | After 8 weeks of brightening, you could add gentle exfoliation (Lactic Acid 5%, twice a week) to speed up cell turnover — only if your skin has stayed calm throughout. | ৮ সপ্তাহ উজ্জ্বলতার রুটিনের পর, কোষ পুনর্নবীকরণ দ্রুত করতে কোমল এক্সফোলিয়েশন (Lactic Acid 5%, সপ্তাহে দুইবার) যোগ করতে পারেন — শুধু তখনই, যদি পুরো সময় আপনার ত্বক শান্ত থেকে থাকে। | |
+| 382 |  | content NextGoal.goal_text | After barrier is repaired (week 4), gradually introduce Niacinamide — the safest first active. | ত্বকের সুরক্ষা-স্তর (ব্যারিয়ার) মেরামত হয়ে গেলে (৪র্থ সপ্তাহে), ধীরে ধীরে Niacinamide শুরু করুন — প্রথম অ্যাকটিভ উপাদান হিসেবে এটিই সবচেয়ে নিরাপদ। | |
+| 383 |  | content NextGoal.goal_text | After barrier repair (week 6-8), reassess whether acne persists. Many barrier-damage breakouts resolve on their own. | ব্যারিয়ার মেরামতের পর (৬–৮ সপ্তাহে), আবার দেখুন ব্রণ রয়ে গেছে কি না। ব্যারিয়ারের ক্ষতির কারণে হওয়া অনেক ব্রণ নিজে থেকেই সেরে যায়। | |
+| 384 |  | content NextGoal.goal_text | After comedones clear, switch to a maintenance BHA toner 2x per week to prevent recurrence. | ব্ল্যাকহেড/হোয়াইটহেড (কমেডোন) পরিষ্কার হয়ে গেলে, আবার যাতে না হয় সেজন্য রক্ষণাবেক্ষণ হিসেবে সপ্তাহে ২ বার BHA টোনারে চলে যান। | |
+| 385 |  | content NextGoal.goal_text | After glow is established (week 3), add antioxidant protection and consider an SPF upgrade. | উজ্জ্বলতা স্থির হলে (৩য় সপ্তাহে), অ্যান্টিঅক্সিডেন্ট সুরক্ষা যোগ করুন এবং আরও ভালো SPF-এ যাওয়ার কথা ভাবুন। | |
+| 386 |  | content NextGoal.goal_text | After hydration improves (week 2), assess remaining concerns — oiliness often reduces once dehydration resolves. | আর্দ্রতা বাড়লে (২য় সপ্তাহে), বাকি সমস্যাগুলো যাচাই করুন — ত্বকে পানির ঘাটতি দূর হলে তেলতেলে ভাব প্রায়ই কমে যায়। | |
+| 387 |  | content NextGoal.goal_text | After oil control improves, evaluate whether acne or pigmentation needs targeting next. | তেল নিয়ন্ত্রণে এলে, এরপর ব্রণ নাকি দাগ-ছোপ (পিগমেন্টেশন) নিয়ে কাজ করা দরকার তা যাচাই করুন। | |
+| 388 |  | content NextGoal.goal_text | If 6-8 weeks of caffeine has not shifted them, the cause is probably pigment or the shape of the socket rather than blood flow. Worth asking a dermatologist rather than buying a stronger cream. | ৬–৮ সপ্তাহ caffeine ব্যবহারেও যদি কালি না কমে, তাহলে কারণটি সম্ভবত রক্তপ্রবাহ নয়, বরং পিগমেন্ট বা চোখের কোটরের গঠন। আরও কড়া ক্রিম কেনার বদলে একজন চর্মরোগ বিশেষজ্ঞের পরামর্শ নেওয়াই ভালো। | |
+| 389 |  | content NextGoal.goal_text | Once breakouts are controlled (week 4-6), your next goal is fading post-acne dark marks with Alpha Arbutin or Azelaic Acid. | ব্রণ নিয়ন্ত্রণে এলে (৪–৬ সপ্তাহে), আপনার পরের লক্ষ্য হলো Alpha Arbutin বা Azelaic Acid দিয়ে ব্রণের পরে থেকে যাওয়া কালো দাগ হালকা করা। | |
+| 390 |  | content FaceMask.name | Aloe Vera and Cucumber Calm Mask | অ্যালোভেরা ও শসার প্রশান্তি মাস্ক | |
+| 391 |  | content FaceMask.name | Banana and Milk Nourishing Mask | কলা ও দুধের পুষ্টিকর মাস্ক | |
+| 392 |  | content FaceMask.name | Egg White and Honey Firming Mask | ডিমের সাদা অংশ ও মধুর টানটান মাস্ক | |
+| 393 |  | content FaceMask.name | Honey and Oat Hydration Mask | মধু ও ওটসের আর্দ্রতা মাস্ক | |
+| 394 |  | content FaceMask.name | Multani Mitti Cooling Mask | মুলতানি মাটির শীতল মাস্ক | |
+| 395 |  | content FaceMask.name | Neem and Turmeric Anti-Acne Mask | নিম ও হলুদের ব্রণরোধী মাস্ক | |
+| 396 |  | content FaceMask.name | Oat and Yogurt Anti-Aging Mask | ওটস ও টক দইয়ের অ্যান্টি-এজিং মাস্ক | |
+| 397 |  | content FaceMask.name | Potato and Rose Water Brightening Mask | আলু ও গোলাপজলের উজ্জ্বলতা মাস্ক | |
+| 398 |  | content FaceMask.name | Tomato and Sandalwood Glow Mask | টমেটো ও চন্দনের গ্লো মাস্ক | |
+| 399 |  | content FaceMask.benefit | A traditional remedy used across South Asia for uneven tone and under-eye shadows. Cooling and gentle, though the evidence for it is mostly anecdotal. | অসমান ত্বকের রং ও চোখের নিচের ছায়ার জন্য দক্ষিণ এশিয়াজুড়ে ব্যবহৃত একটি প্রচলিত ঘরোয়া উপায়। শীতল ও কোমল, যদিও এর পক্ষে প্রমাণ বেশিরভাগই লোকমুখে শোনা অভিজ্ঞতা। | |
+| 400 |  | content FaceMask.benefit | Absorbs excess oil, unclogs pores, and cools inflamed acne skin. | অতিরিক্ত তেল শুষে নেয়, বন্ধ লোমকূপ খুলে দেয় এবং প্রদাহযুক্ত ব্রণের ত্বক ঠান্ডা করে। | |
+| 401 |  | content FaceMask.benefit | Aloe vera calms redness and supports the skin barrier. Cucumber cools and reduces the look of inflammation. | অ্যালোভেরা লালচে ভাব শান্ত করে এবং ত্বকের সুরক্ষা-স্তর (ব্যারিয়ার) মজবুত রাখতে সাহায্য করে। শসা ঠান্ডা করে এবং প্রদাহের ভাব কম দেখায়। | |
+| 402 |  | content FaceMask.benefit | Banana softens dry skin. Milk lactic acid brightens gently. | কলা শুষ্ক ত্বক নরম করে। দুধের lactic acid ত্বককে কোমলভাবে উজ্জ্বল করে। | |
+| 403 |  | content FaceMask.benefit | Egg white temporarily tightens the look of pores. Honey moisturizes and adds antioxidants. | ডিমের সাদা অংশ সাময়িকভাবে লোমকূপ টানটান দেখায়। মধু ত্বক আর্দ্র রাখে এবং অ্যান্টিঅক্সিডেন্ট যোগ করে। | |
+| 404 |  | content FaceMask.benefit | Honey is a natural humectant that draws moisture into skin. Oats soothe irritation and support the barrier. | মধু একটি প্রাকৃতিক হিউমেকট্যান্ট (আর্দ্রতা টেনে আনে এমন উপাদান), যা ত্বকে আর্দ্রতা টেনে আনে। ওটস জ্বালা প্রশমিত করে এবং ত্বকের সুরক্ষা-স্তর (ব্যারিয়ার) মজবুত রাখতে সাহায্য করে। | |
+| 405 |  | content FaceMask.benefit | Neem has antibacterial properties traditionally used for acne. Turmeric calms redness. Yogurt lactic acid gently brightens. | নিমের ব্যাকটেরিয়ারোধী গুণ আছে, যা প্রচলিতভাবে ব্রণের জন্য ব্যবহার হয়। হলুদ লালচে ভাব শান্ত করে। টক দইয়ের lactic acid ত্বককে কোমলভাবে উজ্জ্বল করে। | |
+| 406 |  | content FaceMask.benefit | Tomato contains lycopene, an antioxidant. Sandalwood is traditionally used to soothe and cool the skin. | টমেটোতে lycopene নামের একটি অ্যান্টিঅক্সিডেন্ট আছে। চন্দন প্রচলিতভাবে ত্বককে প্রশান্ত ও শীতল করতে ব্যবহার হয়। | |
+| 407 |  | content FaceMask.benefit | Yogurt lactic acid gently resurfaces without irritation. Oats soothe while supporting barrier strength. | টক দইয়ের lactic acid জ্বালা না করে কোমলভাবে ত্বকের উপরিভাগ মসৃণ করে। ওটস ত্বক প্রশান্ত করে এবং ব্যারিয়ার মজবুত রাখতে সাহায্য করে। | |
+| 408 |  | content FaceMask.frequency | Once or twice per week | সপ্তাহে একবার বা দুইবার | |
+| 409 |  | content FaceMask.frequency | Once per week | সপ্তাহে একবার | |
+| 410 |  | content FaceMask.frequency | Twice per week | সপ্তাহে দুইবার | |
+| 411 | CLINICAL | content FaceMask.warning | Gentle enough for mature or sensitive skin. Patch test if dairy has irritated you before. | পরিণত বয়সের বা সংবেদনশীল ত্বকের জন্যও যথেষ্ট কোমল। আগে কখনো দুধ বা দুগ্ধজাত কিছুতে জ্বালা হয়ে থাকলে প্যাচ টেস্ট করে নিন। | |
+| 412 | CLINICAL | content FaceMask.warning | Keep turmeric to a tiny pinch — more will stain your skin yellow for a day or two, and it stains fabric permanently. Neem can irritate skin that is already reactive, so patch test first. | হলুদ শুধু খুব সামান্য এক চিমটি দিন — বেশি দিলে এক-দুই দিন ত্বক হলুদ হয়ে থাকবে, আর কাপড়ে এর দাগ স্থায়ী হয়ে যায়। যে ত্বক আগে থেকেই সহজে প্রতিক্রিয়া দেখায়, নিম তাতে জ্বালা করতে পারে, তাই আগে প্যাচ টেস্ট করুন। | |
+| 413 | CLINICAL | content FaceMask.warning | Patch test if you have ever reacted to honey, oats or dairy. Otherwise this is one of the gentler options on the list. | মধু, ওটস বা দুগ্ধজাত কিছুতে কখনো প্রতিক্রিয়া হয়ে থাকলে প্যাচ টেস্ট করুন। তা না হলে এটি এই তালিকার তুলনামূলক কোমল বিকল্পগুলোর একটি। | |
+| 414 |  | content FaceMask.warning | Skip this one if your skin is oily or breakout-prone — it is heavier than it looks. Rinse fully; leftover residue in the hairline is a common cause of forehead breakouts. | ত্বক তৈলাক্ত বা ব্রণপ্রবণ হলে এটি বাদ দিন — যতটা মনে হয় তার চেয়ে এটি ভারী। পুরোপুরি ধুয়ে ফেলুন; চুলের গোড়ার কাছে লেগে থাকা অবশিষ্টাংশ কপালে ব্রণ ওঠার একটি সাধারণ কারণ। | |
+| 415 |  | content FaceMask.warning | Take it off while it is still slightly damp. Letting clay dry hard and crack pulls water out of the skin and leaves the barrier worse than before — this is the most common mistake with Multani Mitti. | মাস্কটি সামান্য ভেজা থাকতেই তুলে ফেলুন। মাটি শক্ত হয়ে শুকিয়ে ফেটে গেলে তা ত্বক থেকে পানি টেনে নেয় এবং ত্বকের সুরক্ষা-স্তর (ব্যারিয়ার) আগের চেয়ে খারাপ অবস্থায় রেখে যায় — মুলতানি মাটি ব্যবহারে এটিই সবচেয়ে সাধারণ ভুল। | |
+| 416 |  | content FaceMask.warning | The gentlest mask on this list. If you cut aloe from the plant yourself, let the yellow sap drain off first and rinse the gel — that sap is the part that irritates. | এই তালিকার সবচেয়ে কোমল মাস্ক। গাছ থেকে নিজে অ্যালোভেরা কাটলে আগে হলুদ কষ ঝরে যেতে দিন এবং জেল ধুয়ে নিন — ওই কষই জ্বালা সৃষ্টি করে। | |
+| 417 | CLINICAL | content FaceMask.warning | The tightening is temporary and cosmetic — it lasts an hour or two, not longer. Skip entirely if you have an egg allergy. Some recipes online add lemon juice to this mask: do not. Lemon on skin reacts with sunlight and can cause a real burn that leaves a mark for months. | টানটান ভাবটি সাময়িক এবং শুধু বাহ্যিক — এটি এক-দুই ঘণ্টা থাকে, এর বেশি নয়। ডিমে অ্যালার্জি থাকলে এটি পুরোপুরি বাদ দিন। অনলাইনের কিছু রেসিপিতে এই মাস্কে লেবুর রস যোগ করা হয়: তা করবেন না। ত্বকে লেবু রোদের সঙ্গে বিক্রিয়া করে সত্যিকারের পোড়া সৃষ্টি করতে পারে, যার দাগ মাসের পর মাস থেকে যায়। | |
+| 418 | CLINICAL | content FaceMask.warning | Tomato is acidic enough to sting broken or reactive skin. Rinse immediately if it burns rather than tingles. Use at night or indoors — do not apply and then go out into the sun. | টমেটো যথেষ্ট অম্লীয়, তাই কাটা-ছেঁড়া বা সহজে প্রতিক্রিয়া দেখানো ত্বকে জ্বালা করতে পারে। হালকা চিনচিনে ভাবের বদলে জ্বালাপোড়া করলে সঙ্গে সঙ্গে ধুয়ে ফেলুন। রাতে বা ঘরের ভেতরে ব্যবহার করুন — লাগিয়ে তারপর রোদে বের হবেন না। | |
+| 419 |  | content FaceMask.warning | Use the juice fresh and throw away what you do not use — potato juice spoils quickly. This is a mild, supportive treatment, not a replacement for sunscreen and a brightening serum. | রস টাটকা ব্যবহার করুন এবং যা ব্যবহার করবেন না তা ফেলে দিন — আলুর রস দ্রুত নষ্ট হয়। এটি একটি মৃদু, সহায়ক যত্ন; সানস্ক্রিন ও উজ্জ্বলকারী সিরামের বিকল্প নয়। | |
+| 420 |  | content FaceMaskIngredient.text | 1 egg white (separate from yolk carefully) | ১টি ডিমের সাদা অংশ (কুসুম থেকে সাবধানে আলাদা করুন) | |
+| 421 |  | content FaceMaskIngredient.text | 1 tablespoon fresh cucumber juice (grate and squeeze) | ১ টেবিল চামচ টাটকা শসার রস (কুরিয়ে নিয়ে চিপে নিন) | |
+| 422 |  | content FaceMaskIngredient.text | 1 tablespoon fresh tomato pulp (scoop from inside a ripe tomato) | ১ টেবিল চামচ টাটকা টমেটোর শাঁস (পাকা টমেটোর ভেতর থেকে চামচ দিয়ে তুলে নিন) | |
+| 423 |  | content FaceMaskIngredient.text | 1 tablespoon full-fat milk | ১ টেবিল চামচ ফুল-ফ্যাট দুধ | |
+| 424 |  | content FaceMaskIngredient.text | 1 tablespoon plain yogurt (no flavoring) | ১ টেবিল চামচ সাধারণ টক দই (কোনো ফ্লেভার ছাড়া) | |
+| 425 |  | content FaceMaskIngredient.text | 1 tablespoon raw honey (unprocessed) | ১ টেবিল চামচ কাঁচা মধু (প্রক্রিয়াজাত নয়) | |
+| 426 |  | content FaceMaskIngredient.text | 1 tablespoon rose water | ১ টেবিল চামচ গোলাপজল | |
+| 427 |  | content FaceMaskIngredient.text | 1 teaspoon aloe vera gel | ১ চা চামচ অ্যালোভেরা জেল | |
+| 428 |  | content FaceMaskIngredient.text | 1 teaspoon honey | ১ চা চামচ মধু | |
+| 429 |  | content FaceMaskIngredient.text | 1 teaspoon neem powder or 4-5 fresh neem leaves ground to paste | ১ চা চামচ নিম গুঁড়া অথবা ৪–৫টি তাজা নিমপাতা বেটে তৈরি পেস্ট | |
+| 430 |  | content FaceMaskIngredient.text | 1 teaspoon plain cold yogurt | ১ চা চামচ ঠান্ডা সাধারণ টক দই | |
+| 431 |  | content FaceMaskIngredient.text | 1 teaspoon plain whole milk yogurt | ১ চা চামচ ফুল-ফ্যাট দুধের সাধারণ টক দই | |
+| 432 |  | content FaceMaskIngredient.text | 1 teaspoon raw honey | ১ চা চামচ কাঁচা মধু | |
+| 433 |  | content FaceMaskIngredient.text | 1 teaspoon sandalwood powder | ১ চা চামচ চন্দন গুঁড়া | |
+| 434 |  | content FaceMaskIngredient.text | 2 tablespoons Multani Mitti (Fuller's Earth) | ২ টেবিল চামচ মুলতানি মাটি (Fuller's Earth) | |
+| 435 |  | content FaceMaskIngredient.text | 2 tablespoons finely ground oats | ২ টেবিল চামচ মিহি করে গুঁড়া করা ওটস | |
+| 436 |  | content FaceMaskIngredient.text | 2 tablespoons finely ground oats (blend rolled oats into powder) | ২ টেবিল চামচ মিহি করে গুঁড়া করা ওটস (রোলড ওটস ব্লেন্ড করে গুঁড়া করুন) | |
+| 437 |  | content FaceMaskIngredient.text | 2 tablespoons fresh aloe vera gel (from the plant leaf if possible) | ২ টেবিল চামচ টাটকা অ্যালোভেরা জেল (সম্ভব হলে গাছের পাতা থেকে) | |
+| 438 |  | content FaceMaskIngredient.text | 2 tablespoons fresh potato juice (grate a small raw potato and squeeze the juice) | ২ টেবিল চামচ টাটকা আলুর রস (একটি ছোট কাঁচা আলু কুরিয়ে রস চিপে নিন) | |
+| 439 |  | content FaceMaskIngredient.text | 2 tablespoons plain full-fat yogurt | ২ টেবিল চামচ ফুল-ফ্যাট সাধারণ টক দই | |
+| 440 |  | content FaceMaskIngredient.text | A few drops of rose water to adjust consistency | ঘনত্ব ঠিক করতে কয়েক ফোঁটা গোলাপজল | |
+| 441 |  | content FaceMaskIngredient.text | A tiny pinch of turmeric (less than 1/8 teaspoon — turmeric stains) | খুব সামান্য এক চিমটি হলুদ (১/৮ চা চামচের কম — হলুদে দাগ পড়ে) | |
+| 442 |  | content FaceMaskIngredient.text | Half a ripe banana, mashed smooth | অর্ধেকটা পাকা কলা, মসৃণ করে চটকানো | |
+| 443 |  | content FaceMaskStep.text | Add rose water drops to reach a spreadable consistency. | লাগানোর মতো ঘনত্ব না আসা পর্যন্ত কয়েক ফোঁটা গোলাপজল যোগ করুন। | |
+| 444 |  | content FaceMaskStep.text | Apply a thin, even layer to clean dry skin. | পরিষ্কার, শুকনো ত্বকে পাতলা ও সমান স্তরে লাগান। | |
+| 445 |  | content FaceMaskStep.text | Apply to clean damp skin in a gentle circular motion. | পরিষ্কার, ভেজা ত্বকে আলতো করে গোল গোল করে লাগান। | |
+| 446 | CLINICAL | content FaceMaskStep.text | Apply to clean skin avoiding the eye area. | চোখের চারপাশ বাদ দিয়ে পরিষ্কার ত্বকে লাগান। | |
+| 447 |  | content FaceMaskStep.text | Apply to clean skin in upward strokes. | পরিষ্কার ত্বকে নিচ থেকে উপরের দিকে টেনে লাগান। | |
+| 448 |  | content FaceMaskStep.text | Apply to clean skin or under-eye area with a cotton pad. | তুলার প্যাড দিয়ে পরিষ্কার ত্বকে বা চোখের নিচে লাগান। | |
+| 449 |  | content FaceMaskStep.text | Apply to clean skin. | পরিষ্কার ত্বকে লাগান। | |
+| 450 |  | content FaceMaskStep.text | Extract fresh aloe gel from a leaf or use pure store-bought gel. | পাতা থেকে টাটকা অ্যালোভেরা জেল বের করে নিন, অথবা দোকান থেকে কেনা খাঁটি জেল ব্যবহার করুন। | |
+| 451 |  | content FaceMaskStep.text | Follow immediately with moisturizer. | সঙ্গে সঙ্গে ময়েশ্চারাইজার লাগান। | |
+| 452 |  | content FaceMaskStep.text | Follow with moisturizer. | এরপর ময়েশ্চারাইজার লাগান। | |
+| 453 |  | content FaceMaskStep.text | Follow with your regular moisturizer. | এরপর আপনার নিয়মিত ময়েশ্চারাইজার লাগান। | |
+| 454 |  | content FaceMaskStep.text | Grate a small raw potato and press through a cloth to extract the juice. | একটি ছোট কাঁচা আলু কুরিয়ে কাপড়ে চেপে রস বের করুন। | |
+| 455 |  | content FaceMaskStep.text | Grate cucumber and press to extract juice. | শসা কুরিয়ে চেপে রস বের করুন। | |
+| 456 |  | content FaceMaskStep.text | Leave on for 10 minutes, less if it tingles. | ১০ মিনিট রেখে দিন, চিনচিন করলে আরও কম সময়। | |
+| 457 |  | content FaceMaskStep.text | Leave on for 10 minutes. | ১০ মিনিট রেখে দিন। | |
+| 458 |  | content FaceMaskStep.text | Leave on for 10 to 12 minutes — not until fully dry. | ১০ থেকে ১২ মিনিট রেখে দিন — পুরোপুরি শুকানো পর্যন্ত নয়। | |
+| 459 |  | content FaceMaskStep.text | Leave on for 15 minutes — the mask will feel tight as it dries. | ১৫ মিনিট রেখে দিন — শুকানোর সময় মাস্কটি টানটান লাগবে। | |
+| 460 |  | content FaceMaskStep.text | Leave on for 15 minutes. | ১৫ মিনিট রেখে দিন। | |
+| 461 |  | content FaceMaskStep.text | Leave on for 15 to 20 minutes. | ১৫ থেকে ২০ মিনিট রেখে দিন। | |
+| 462 |  | content FaceMaskStep.text | Mash banana until no lumps remain. | কোনো দলা না থাকা পর্যন্ত কলা চটকান। | |
+| 463 |  | content FaceMaskStep.text | Mix all ingredients into a smooth paste. | সব উপকরণ মিশিয়ে মসৃণ পেস্ট তৈরি করুন। | |
+| 464 |  | content FaceMaskStep.text | Mix all ingredients to a smooth paste. | সব উপকরণ মিশিয়ে একটি মসৃণ পেস্ট বানান। | |
+| 465 |  | content FaceMaskStep.text | Mix all ingredients until smooth. | মসৃণ না হওয়া পর্যন্ত সব উপকরণ মেশান। | |
+| 466 |  | content FaceMaskStep.text | Mix all three ingredients. | তিনটি উপকরণই একসঙ্গে মেশান। | |
+| 467 |  | content FaceMaskStep.text | Mix in honey. | মধু মিশিয়ে নিন। | |
+| 468 |  | content FaceMaskStep.text | Mix in milk and honey. | দুধ ও মধু মিশিয়ে নিন। | |
+| 469 |  | content FaceMaskStep.text | Mix ingredients into a thick paste. | উপকরণগুলো মিশিয়ে ঘন পেস্ট তৈরি করুন। | |
+| 470 |  | content FaceMaskStep.text | Mix potato juice, rose water and aloe vera together. | আলুর রস, গোলাপজল ও অ্যালোভেরা একসঙ্গে মেশান। | |
+| 471 |  | content FaceMaskStep.text | Mix tomato pulp and sandalwood powder into a paste. | টমেটোর শাঁস ও চন্দন গুঁড়া মিশিয়ে পেস্ট তৈরি করুন। | |
+| 472 | CLINICAL | content FaceMaskStep.text | Patch test on your jaw and wait 24 hours before using it on your face. | চোয়ালে প্যাচ টেস্ট করুন এবং মুখে ব্যবহারের আগে ২৪ ঘণ্টা অপেক্ষা করুন। | |
+| 473 | CLINICAL | content FaceMaskStep.text | Patch test on your jaw first — tomato is acidic. | আগে চোয়ালে প্যাচ টেস্ট করুন — টমেটো অম্লীয়। | |
+| 474 |  | content FaceMaskStep.text | Rinse gently with cool water. | হালকা ঠান্ডা পানি দিয়ে আলতো করে ধুয়ে ফেলুন। | |
+| 475 |  | content FaceMaskStep.text | Rinse thoroughly with lukewarm water. | কুসুম গরম পানি দিয়ে ভালোভাবে ধুয়ে ফেলুন। | |
+| 476 |  | content FaceMaskStep.text | Rinse with cool to lukewarm water. | হালকা ঠান্ডা বা কুসুম গরম পানি দিয়ে ধুয়ে ফেলুন। | |
+| 477 |  | content FaceMaskStep.text | Rinse with cool water using gentle circular motions. | হালকা ঠান্ডা পানি দিয়ে আলতো করে গোল গোল করে ধুয়ে ফেলুন। | |
+| 478 |  | content FaceMaskStep.text | Rinse with cool water. | হালকা ঠান্ডা পানি দিয়ে ধুয়ে ফেলুন। | |
+| 479 |  | content FaceMaskStep.text | Wash your hands and any bowl that touched raw egg. | হাত এবং কাঁচা ডিম লেগেছে এমন যেকোনো বাটি ধুয়ে ফেলুন। | |
+| 480 |  | content FaceMaskStep.text | Whisk egg white until slightly foamy. | ডিমের সাদা অংশ হালকা ফেনা না হওয়া পর্যন্ত ফেটিয়ে নিন। | |
+| 481 |  | content SkinGoal.label | Anti-Aging Prevention | বয়সের ছাপ প্রতিরোধ | |
+| 482 |  | content SkinGoal.label | Control Oiliness Throughout the Day | সারাদিন তেলতেলে ভাব নিয়ন্ত্রণ | |
+| 483 |  | content SkinGoal.label | Even Skin Tone | ত্বকের রং সমান করা | |
+| 484 |  | content SkinGoal.label | Fade Acne Scars and Marks | ব্রণের ক্ষতচিহ্ন ও দাগ হালকা করা | |
+| 485 |  | content SkinGoal.label | Glass Skin | গ্লাস স্কিন (কাচের মতো মসৃণ ত্বক) | |
+| 486 |  | content SkinGoal.label | Natural Glow | প্রাকৃতিক উজ্জ্বলতা | |
+| 487 |  | content SkinGoal.label | Plump and Hydrated Look | ভরাট ও আর্দ্র ত্বক | |
+| 488 |  | content SkinGoal.label | Smaller-Looking Pores | লোমকূপ ছোট দেখানো | |
+| 489 |  | content SkinGoal.roadmap_text | A natural glow comes from good hydration, regular gentle exfoliation, and antioxidant protection. Your routine already starts building this from Phase 1 with barrier repair and hydration. In Phase 3, Vitamin C and gentle exfoliation are added to amplify the glow effect. | প্রাকৃতিক উজ্জ্বলতা আসে ভালো আর্দ্রতা, নিয়মিত কোমল এক্সফোলিয়েশন এবং অ্যান্টিঅক্সিডেন্ট সুরক্ষা থেকে। ত্বকের সুরক্ষা-স্তর (ব্যারিয়ার) মেরামত ও আর্দ্রতার মাধ্যমে আপনার রুটিন ধাপ ১ থেকেই এটি গড়ে তুলতে শুরু করে। ধাপ ৩-এ উজ্জ্বলতা আরও বাড়াতে Vitamin C এবং কোমল এক্সফোলিয়েশন যোগ করা হয়। | |
+| 490 | CLINICAL | content SkinGoal.roadmap_text | Even tone means reducing melanin overproduction and clearing existing dark marks — evening out patchiness, not changing your natural skin colour. SPF every morning is the most important step. Without it, brightening ingredients cannot win against the sun. The brightening actives introduced in Phase 2 already serve this goal, and Phase 3 can combine two if your skin tolerates it. Avoid any cream promising fast whitening — unregulated products in this category have been found to contain mercury and high-dose hydroquinone. | ত্বকের রং সমান করা মানে অতিরিক্ত মেলানিন তৈরি কমানো এবং বিদ্যমান কালো দাগ দূর করা — ছোপ ছোপ ভাব সমান করা, আপনার স্বাভাবিক গায়ের রং বদলানো নয়। প্রতিদিন সকালে SPF সবচেয়ে গুরুত্বপূর্ণ ধাপ। এটি ছাড়া উজ্জ্বলকারী উপাদান রোদের সঙ্গে পেরে উঠতে পারে না। ধাপ ২-এ শুরু করা উজ্জ্বলকারী অ্যাকটিভ উপাদানগুলো ইতিমধ্যে এই লক্ষ্যে কাজ করে, এবং ত্বক সহ্য করলে ধাপ ৩-এ দুটি একসঙ্গে ব্যবহার করা যেতে পারে। দ্রুত ফর্সা করার প্রতিশ্রুতি দেয় এমন যেকোনো ক্রিম এড়িয়ে চলুন — এই ধরনের অনিয়ন্ত্রিত পণ্যে পারদ (mercury) ও উচ্চমাত্রার hydroquinone পাওয়া গেছে। | |
+| 491 | CLINICAL | content SkinGoal.roadmap_text | Flat brown or red marks left behind by old spots will fade, and this routine speeds that up. Pitted or indented scars are a different thing — those are texture damage and creams will not fill them. That needs a dermatologist and an in-clinic treatment. You also cannot fade marks while new breakouts are still forming, so Phase 2 clears active acne first. | পুরোনো ব্রণের রেখে যাওয়া সমতল বাদামি বা লাল দাগ হালকা হয়ে যাবে, আর এই রুটিন সেটি দ্রুত করে। গর্তের মতো বা বসে যাওয়া ক্ষতচিহ্ন আলাদা বিষয় — সেগুলো ত্বকের গঠনের ক্ষতি, ক্রিম দিয়ে তা ভরাট হবে না। এর জন্য চর্মরোগ বিশেষজ্ঞ এবং ক্লিনিকে চিকিৎসা দরকার। নতুন ব্রণ উঠতে থাকা অবস্থায় দাগ হালকা করাও সম্ভব নয়, তাই ধাপ ২-এ আগে সক্রিয় ব্রণ সারানো হয়। | |
+| 492 |  | content SkinGoal.roadmap_text | Glass skin is the result of deep, consistent hydration and a completely intact skin barrier. It cannot be achieved over active acne or a compromised barrier — the surface texture will not be clear. Phase 1 and 2 build the barrier and clear congestion. Phase 3 introduces layered hydration and a sealing oil that creates the glass-like finish. Worth saying plainly: much of what you see online is lighting, makeup and editing. Healthy, hydrated skin is the real target. | গ্লাস স্কিন হলো গভীর, নিয়মিত আর্দ্রতা এবং পুরোপুরি অক্ষত ত্বকের সুরক্ষা-স্তর (ব্যারিয়ার)-এর ফল। সক্রিয় ব্রণ বা দুর্বল ব্যারিয়ার থাকা অবস্থায় এটি পাওয়া সম্ভব নয় — ত্বকের উপরিভাগ মসৃণ ও পরিষ্কার হবে না। ধাপ ১ ও ২ ব্যারিয়ার গড়ে তোলে এবং লোমকূপে জমে থাকা ময়লা-তেল পরিষ্কার করে। ধাপ ৩-এ স্তরে স্তরে আর্দ্রতা এবং আর্দ্রতা আটকে রাখার একটি তেল যোগ করা হয়, যা কাচের মতো ফিনিশ তৈরি করে। স্পষ্ট করে বলা ভালো: অনলাইনে যা দেখেন তার অনেকটাই আলো, মেকআপ আর এডিটিংয়ের ফল। স্বাস্থ্যকর, আর্দ্র ত্বকই আসল লক্ষ্য। | |
+| 493 |  | content SkinGoal.roadmap_text | Long-term oil control comes from consistent sebum regulation, not from stripping the skin. Over-washing is the single most common cause of worse oiliness — skin compensates for what you remove. Niacinamide in Phase 2 already begins this work, and Phase 3 can add Zinc PCA alongside it. In Bangladesh's humidity, blotting paper during the day does more than another cleanse. | দীর্ঘমেয়াদি তেল নিয়ন্ত্রণ আসে নিয়মিত সেবাম (ত্বকের তেল) নিয়ন্ত্রণ থেকে, ত্বক থেকে তেল পুরোপুরি তুলে ফেলা থেকে নয়। বারবার মুখ ধোয়াই তেলতেলে ভাব বেড়ে যাওয়ার একক সবচেয়ে সাধারণ কারণ — আপনি যা তুলে ফেলেন, ত্বক তা পূরণ করে নেয়। ধাপ ২-এর Niacinamide ইতিমধ্যে এই কাজ শুরু করে, এবং ধাপ ৩-এ এর সঙ্গে Zinc PCA যোগ করা যেতে পারে। বাংলাদেশের আর্দ্র আবহাওয়ায় দিনের বেলা ব্লটিং পেপার আরেকবার মুখ ধোয়ার চেয়ে বেশি কাজ করে। | |
+| 494 |  | content SkinGoal.roadmap_text | Plump hydrated skin starts in Phase 1 — the entire barrier repair phase is building this foundation. This goal has no blocking concerns. Phase 3 adds a sealing facial oil at night to lock hydration in and amplify the plump effect. | ভরাট, আর্দ্র ত্বকের শুরু ধাপ ১ থেকেই — পুরো ব্যারিয়ার মেরামত ধাপটিই এর ভিত্তি তৈরি করছে। এই লক্ষ্যে বাধা দেয় এমন কোনো সমস্যা নেই। ধাপ ৩-এ রাতে আর্দ্রতা আটকে রাখার একটি ফেসিয়াল অয়েল যোগ করা হয়, যা আর্দ্রতা ধরে রাখে এবং ভরাট ভাব আরও বাড়ায়। | |
+| 495 |  | content SkinGoal.roadmap_text | Pore size is largely genetic — nothing shrinks a pore permanently. What changes is how visible they are, and pores look smaller when they are not packed with sebum. Niacinamide in Phase 2 already starts this by regulating oil. Phase 3 maintains it with a BHA toner used twice a week as upkeep, not daily. | লোমকূপের আকার মূলত বংশগত — কোনো কিছুই লোমকূপ স্থায়ীভাবে ছোট করে না। যা বদলায় তা হলো এগুলো কতটা দেখা যায়, আর লোমকূপ সেবামে (ত্বকের তেলে) ঠাসা না থাকলে ছোট দেখায়। ধাপ ২-এর Niacinamide তেল নিয়ন্ত্রণ করে ইতিমধ্যে এই কাজ শুরু করে। ধাপ ৩-এ রক্ষণাবেক্ষণের জন্য সপ্তাহে দুইবার BHA টোনার দিয়ে এটি ধরে রাখা হয়, প্রতিদিন নয়। | |
+| 496 | CLINICAL | content SkinGoal.roadmap_text | The best anti-aging step is sunscreen every single morning — it is already in your Phase 1 routine and it outperforms every serum in this list. In Phase 3, Retinol is introduced if your skin is stable and tolerating actives. Start at 0.025% twice a week. Increase only when your skin has gone a full month without irritation, not on a fixed schedule. Peptides can be added alongside for collagen support. Retinol is not suitable during pregnancy or breastfeeding. | বয়সের ছাপ প্রতিরোধে সবচেয়ে ভালো ধাপ হলো প্রতিদিন সকালে সানস্ক্রিন — এটি ইতিমধ্যে আপনার ধাপ ১-এর রুটিনে আছে, এবং এই তালিকার যেকোনো সিরামের চেয়ে বেশি কার্যকর। ত্বক স্থিতিশীল থাকলে এবং অ্যাকটিভ উপাদান সহ্য করলে ধাপ ৩-এ Retinol শুরু করা হয়। 0.025% দিয়ে সপ্তাহে দুইবার শুরু করুন। নির্দিষ্ট সময়সূচি ধরে নয়, শুধু তখনই বাড়াবেন যখন আপনার ত্বক পুরো এক মাস কোনো জ্বালা ছাড়া কাটিয়েছে। কোলাজেনের সহায়তার জন্য এর সঙ্গে Peptides যোগ করা যেতে পারে। গর্ভাবস্থায় বা বুকের দুধ খাওয়ানোর সময় Retinol উপযুক্ত নয়। | |

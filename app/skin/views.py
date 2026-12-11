@@ -2,6 +2,7 @@ import json
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db.models import Q
 from django.http import QueryDict
 from django.shortcuts import redirect, render
 from django.urls import NoReverseMatch, reverse
@@ -13,7 +14,10 @@ from .masks import get_mask_recommendations
 from .goals import build_goal_roadmap, get_goal_choices
 from .routine import build_three_phase_plan
 from .db_access import get_ingredient_db
-from .models import Product, UserSkinProfile
+from .localize import localize, localize_text
+from .models import Product, QuizStepCount, UserSkinProfile
+from .throttles import anonymous_save_allowed
+from django.utils.translation import gettext, gettext_lazy
 
 
 # Budget tiers ordered cheapest-first — the BD audience is budget-conscious, so we
@@ -153,6 +157,8 @@ def _run_full_analysis(post_data):
         phased=result["phased_reason"] is not None,
         # E-15: the question or the free text switches the pregnancy filter on.
         pregnant=bool(result.get("pregnancy_filter")),
+        # E-16: redness or burning drops exfoliating acids from the roadmap.
+        reactive=bool(result.get("reactive_filter")),
     )
 
     masks = [] if red_flag else get_mask_recommendations(
@@ -195,10 +201,17 @@ QUESTIONNAIRE_VERSION = "2026-12"
 
 # S-10 (D-6, decision 3): the consent text on the questionnaire. Bump the
 # version whenever the wording in skin_form.html changes.
-CONSENT_VERSION = "2026-12"
-CONSENT_REQUIRED_MESSAGE = (
+# S-12 (decision 8): "kept for 90 days" wording, 9 Dec 2026.
+CONSENT_VERSION = "2026-12-2"
+CONSENT_REQUIRED_MESSAGE = gettext_lazy(
     "Please tick the box to agree that we may use your answers to suggest a routine. "
     "We need it before we can analyse your skin."
+)
+
+
+ANON_NOT_SAVED_NOTE = gettext_lazy(
+    "We showed your result but didn't save it, because many results were sent from your network recently. "
+    "Sign in to keep your routine."
 )
 
 
@@ -347,12 +360,14 @@ def skin_form(request):
         # Missing required answers — show the form again with the engine message.
         if result.get("error"):
             return render(request, "skin_profile/skin_form.html", {
-                "form_error":   result["message"],
+                "form_error":   localize_text(result["message"]),
                 "goal_choices": goal_choices,
             })
 
+        # CAM-1: aggregate drop-off count (no personal data).
+        QuizStepCount.bump("confirm")
         # Success always goes to the confirmation screen first.
-        return render(request, "skin_profile/confirm.html", result)
+        return render(request, "skin_profile/confirm.html", localize(result))
 
     return render(request, "skin_profile/skin_form.html", {
         "goal_choices": goal_choices,
@@ -376,14 +391,19 @@ def confirm_result(request):
         # If the re-posted data somehow fails validation, fall back to the form.
         if result.get("error"):
             return render(request, "skin_profile/skin_form.html", {
-                "form_error":   result["message"],
+                "form_error":   localize_text(result["message"]),
                 "goal_choices": get_goal_choices(),
             })
 
-        # Persist only on the confirmed success path.
-        _persist_skin_profile(request, result)
+        # Persist only on the confirmed success path. S-12: anonymous saves are
+        # limited per IP; over the limit the result is shown but not kept.
+        if request.user.is_authenticated or anonymous_save_allowed(request):
+            _persist_skin_profile(request, result)
+        else:
+            result = dict(result, not_saved_note=ANON_NOT_SAVED_NOTE)
+        QuizStepCount.bump("result")
 
-        return render(request, "skin_profile/result.html", result)
+        return render(request, "skin_profile/result.html", localize(result))
 
     return render(request, "skin_profile/skin_form.html", {
         "goal_choices": get_goal_choices(),
@@ -401,6 +421,10 @@ def my_routine(request):
     be redundant and could clobber routine_start_date semantics).
     """
     profile = UserSkinProfile.objects.filter(linked_user=request.user).first()
+    # S-11: answers saved before consent existed are not used until the user agrees.
+    if profile is not None and not profile.has_consent:
+        messages.info(request, gettext("Please agree to the use of your saved answers first."))
+        return redirect("dashboard")
 
     result = _regenerate_result(profile)
     # No profile, an empty raw_input (a pre-Brief-01.5 row that never
@@ -408,7 +432,7 @@ def my_routine(request):
     if result is None:
         return redirect("skin_form")
 
-    return render(request, "skin_profile/result.html", result)
+    return render(request, "skin_profile/result.html", localize(result))
 
 
 def _regenerate_result(profile):
@@ -418,6 +442,9 @@ def _regenerate_result(profile):
     regenerate from or the stored answers no longer validate.
     """
     if profile is None or not isinstance(profile.raw_input, dict) or not profile.raw_input:
+        return None
+    # S-11: never regenerate from answers saved without consent.
+    if not profile.has_consent:
         return None
 
     # Rebuild the exact QueryDict the engine originally consumed. setlist
@@ -442,13 +469,32 @@ def start_routine(request):
     """
     if request.method == "POST":
         profile = UserSkinProfile.objects.filter(linked_user=request.user).first()
-        if profile is not None:
+        # S-11: a profile saved without consent is not used, so it is not started either.
+        if profile is not None and profile.has_consent:
             profile.routine_start_date = timezone.now()
             # Narrow write — only the two columns we touch. "updated_at" must be
             # listed explicitly: auto_now only fires for fields named in
             # update_fields on a partial save.
             profile.save(update_fields=["routine_start_date", "updated_at"])
 
+    return redirect("dashboard")
+
+
+def stamp_consent(user):
+    """S-11: record consent (current version, now) on the user's profiles that lack it. Returns how many."""
+    return UserSkinProfile.objects.filter(linked_user=user).filter(
+        Q(consent_version="") | Q(consent_given_at__isnull=True),
+    ).update(consent_version=CONSENT_VERSION, consent_given_at=timezone.now())
+
+
+@login_required
+@require_POST
+def give_consent(request):
+    """S-11 (decision 5): the user agrees that their earlier answers may be used."""
+    if _has_consent(request.POST):
+        stamp_consent(request.user)
+        return redirect("my_routine")
+    messages.error(request, CONSENT_REQUIRED_MESSAGE)
     return redirect("dashboard")
 
 
@@ -462,7 +508,7 @@ def delete_my_data(request):
     """
     deleted, _ = UserSkinProfile.objects.filter(linked_user=request.user).delete()
     if deleted:
-        messages.success(request, "Your skin data has been deleted.")
+        messages.success(request, gettext("Your skin data has been deleted."))
     else:
-        messages.info(request, "There was no skin data to delete.")
+        messages.info(request, gettext("There was no skin data to delete."))
     return redirect("dashboard")

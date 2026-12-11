@@ -2,7 +2,8 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
 from skin import models as skin_models
-from skin.content_sync import merge_retired, sync_content
+from skin.content_bangla import BANGLA_CONTENT
+from skin.content_sync import fill_bangla, merge_retired, sync_content
 from skin.db_access import clear_all_caches
 from skin.models import (
     AvoidIngredient,
@@ -185,12 +186,12 @@ INGREDIENT_DB = {
         "why": "The single most effective product for pigmentation and aging. Bangladesh runs a UV index of 9 to 11 from March through October — without daily sunscreen, every brightening ingredient in your routine is working against the sun and losing",
         "sensitivity_safe": True, "dehydrated_safe": True, "pregnancy_safe": True,
         "phase_min": 1, "product_type": "sunscreen", "time": "AM",
-        "caution": "Reapply every two to three hours if you are outdoors. A mineral sunscreen with zinc oxide is usually the better choice for reactive or acne-prone skin. Sunscreen works through cloud cover and through car windows.",
+        "caution": "Reapply every two to three hours if you are outdoors. A mineral sunscreen with zinc oxide is usually the better choice for reactive or acne-prone skin. UV reaches your skin through cloud cover and car windows, so wear sunscreen on cloudy days and when travelling too.",
     },
 }
 
 CONCERN_TIMELINES = {
-    "acne":               {"weeks": "4-6",   "popup": "Acne usually starts improving in 4-6 weeks. Your skin may look slightly worse in weeks 1-2 — this is normal purging. The active is accelerating cell turnover and pushing congestion to the surface. Do not stop. If breakouts are deep, painful lumps rather than surface spots, see a doctor — that type does not respond to over-the-counter routines.", "purge_warning": True},
+    "acne":               {"weeks": "4-6",   "popup": "Acne usually starts improving in 4-6 weeks. Your skin may look slightly worse in weeks 1-2 — this is normal purging. The active is accelerating cell turnover and pushing congestion to the surface. Don't stop because of a few extra small pimples, but stop and see a doctor if your skin burns, swells, gets a rash, or is still getting worse after 4 weeks. If breakouts are deep, painful lumps rather than surface spots, see a doctor — that type does not respond to over-the-counter routines.", "purge_warning": True},
     "barrier_damage_acne": {"weeks": "6-8",   "popup": "Barrier-damage driven acne responds slower. Focus on barrier repair first — breakouts reduce as the barrier heals. Expect 6-8 weeks.", "purge_warning": False},
     "pigmentation":       {"weeks": "8-12",  "popup": "Dark spots are the slowest concern — 8-12 weeks minimum. Daily SPF is non-negotiable. Without SPF, brightening actives cannot work.", "purge_warning": False},
     "dullness":           {"weeks": "2-3",   "popup": "Dullness is the fastest win — most users notice visible glow within 2-3 weeks of consistent routine use.", "purge_warning": False},
@@ -199,7 +200,7 @@ CONCERN_TIMELINES = {
     "dehydration":        {"weeks": "1-2",   "popup": "Dehydration is usually the fastest to improve — many people feel a difference within 1-2 weeks of consistent hydration layering.", "purge_warning": False},
     "oiliness":           {"weeks": "4-6",   "popup": "Oil control improves over 4-6 weeks. Do not over-cleanse — stripping oil makes the skin overproduce more.", "purge_warning": False},
     # [REVIEW] Rewritten. Caffeine only addresses two of the four common causes.
-    "dark_circles":       {"weeks": "6-8",   "popup": "Give this 6-8 weeks. Apply eye cream cold, in the morning. Dark circles have four common causes — pigment, blood vessels showing through thin skin, a hollow under the eye, and lack of sleep. Caffeine helps the last two. If nothing changes by week 8, the cause is likely pigment or structure, and that needs a doctor rather than a cream.", "purge_warning": False},
+    "dark_circles":       {"weeks": "6-8",   "popup": "Give this 6-8 weeks. Apply eye cream cold, in the morning. Dark circles have four common causes — pigment, blood vessels showing through thin skin, a hollow under the eye, and lack of sleep. Caffeine can help the blood-vessel shadow and puffiness from poor sleep. If nothing changes by week 8, the cause is likely pigment or structure, and that needs a doctor rather than a cream.", "purge_warning": False},
     "comedones":          {"weeks": "4-6",   "popup": "Blackheads and whiteheads clear gradually over 4-6 weeks. Never squeeze — it pushes bacteria deeper and can leave a mark that lasts far longer than the blackhead would have.", "purge_warning": False},
     # [REVIEW] purge_warning was True. Retinol causes retinization — dryness and
     # flaking — not purging. Different thing, different advice.
@@ -275,6 +276,26 @@ PLAIN_TEXT_KEYWORDS = {
     # for pitted/textured scars; not a scored concern.
     "pitted_scars":   ["pitted", "pit", "pits", "ice pick", "boxcar", "hole", "holes", "dent", "dents", "dented", "crater", "craters", "gorto"],
 }
+
+# I18N-2 (migration 0014): Bangla and Banglish words, PROVISIONAL until a clinician and
+# a native reader confirm them. Same matching as above (whole words, longest phrase).
+BANGLA_KEYWORDS = {
+    "acne": ["ব্রণ", "ব্রন", "পিম্পল", "ফুসকুড়ি", "bron er somossa", "পিম্পলস"],
+    "pigmentation": ["কালো দাগ", "দাগ", "ছোপ", "মেছতা", "ব্রণের দাগ", "daag", "kalo daag", "mechta", "মেসতা", "mesta"],
+    "dullness": ["নিস্তেজ", "ফ্যাকাশে", "ম্লান", "উজ্জ্বলতা", "fakashe", "ujjolota"],
+    "dryness": ["শুষ্ক", "শুকনো", "খসখসে", "রুক্ষ", "চামড়া ওঠা", "shushko", "khoskhose", "ruksho"],
+    "oiliness": ["তৈলাক্ত", "তেলতেলে", "তেলচিটে", "toilakto", "teltele"],
+    "sensitivity": ["জ্বালা", "জ্বালাপোড়া", "চুলকানি", "চুলকায়", "লালচে", "সংবেদনশীল", "jalapora", "chulkani", "lalche"],
+    "dark_circles": ["চোখের নিচে কালি", "চোখের নিচে কালো", "চোখের নিচে কালো দাগ", "chokher niche kali", "chokher niche kalo", "চোখের নীচে কালি", "চোখের কালি", "ডার্ক সার্কেল"],
+    "comedones": ["ব্ল্যাকহেড", "হোয়াইটহেড", "বন্ধ লোমকূপ", "লোমকূপ বন্ধ", "ব্ল্যাকহেডস", "হোয়াইটহেডস"],
+    "aging": ["বলিরেখা", "চামড়া ঝুলে", "চামড়া কুঁচকে", "bolirekha"],
+    "dehydration": ["পানির ঘাটতি", "ত্বকে পানির অভাব", "panir ghatti"],
+    "red_flag": ["পুঁজ", "রক্ত পড়ে", "রক্ত বের", "মুখ ফুলে", "একজিমা", "সোরিয়াসিস", "রোসেশিয়া", "ছত্রাক", "দাদ", "স্টেরয়েড ক্রিম", "puj", "steroid krim", "পুজ", "রস বের", "রস পড়ে", "ঘা", "ঠোঁট ফুলে", "মুখ ফোলা", "শ্বাসকষ্ট", "ফোড়া", "ফোঁড়া", "সিস্টিক", "সিস্ট", "fora", "দাউদ", "ফাঙ্গাস", "ফাঙ্গাল", "ছুলি", "chuli", "অ্যাকুটেন", "আইসোট্রেটিনোইন", "ট্রেটিনোইন", "প্রেসক্রিপশন", "স্টেরয়েড মলম", "রোজেশিয়া", "এগজিমা", "একজেমা", "সোরিওসিস"],
+    "pregnancy": ["গর্ভবতী", "গর্ভাবস্থা", "অন্তঃসত্ত্বা", "বুকের দুধ", "gorbhoboti", "pregnent", "breast feeding", "breastfeed", "trying to conceive", "conceive", "প্রেগন্যান্ট", "প্রেগনেন্ট", "অন্তসত্ত্বা", "gorvoboti", "gorbhobati", "buker dudh", "পোয়াতি", "সন্তানসম্ভবা", "গর্ভধারণ", "বাচ্চা নেওয়ার চেষ্টা", "সন্তান নেওয়ার চেষ্টা", "দুধ খাওয়াই", "দুধ খাওয়াচ্ছি", "ব্রেস্টফিডিং", "গর্ভকালীন", "গর্ভাবস্থায়"],
+    "pitted_scars": ["গর্ত", "ব্রণের গর্ত", "খাঁজ"],
+}
+for _concern, _words in BANGLA_KEYWORDS.items():
+    PLAIN_TEXT_KEYWORDS[_concern] = PLAIN_TEXT_KEYWORDS[_concern] + [word for word in _words if word not in PLAIN_TEXT_KEYWORDS[_concern]]
 
 NEXT_GOALS = {
     "acne":               "Once breakouts are controlled (week 4-6), your next goal is fading post-acne dark marks with Alpha Arbutin or Azelaic Acid.",
@@ -709,6 +730,8 @@ class Command(BaseCommand):
         self._load_next_goals()
         self._load_masks()
         self._load_goals()
+        # I18N-2: Bangla next to each English text; an admin's Bangla edit is kept.
+        fill_bangla(lambda name: getattr(skin_models, name), BANGLA_CONTENT)
 
         clear_all_caches()
         self.stdout.write(self.style.SUCCESS("Done. Verify at /admin/."))
@@ -716,6 +739,9 @@ class Command(BaseCommand):
     def _update(self, dry_run):
         with transaction.atomic():
             changes = sync_content(lambda name: getattr(skin_models, name), CONTENT, RETIRED)
+            # Bangla already there (a reviewer's edit) is kept; changed English blanks its
+            # Bangla first (skin/apps.py), so new English gets the new Bangla here.
+            changes += fill_bangla(lambda name: getattr(skin_models, name), BANGLA_CONTENT)
             if dry_run:
                 transaction.set_rollback(True)
         for line in changes:

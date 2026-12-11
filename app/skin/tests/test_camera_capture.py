@@ -8,16 +8,16 @@ from django.contrib.staticfiles import finders
 from django.test import Client
 from django.urls import reverse
 
-from skin.tests.helpers import SeededTestCase, with_consent
+from skin.tests.helpers import SeededTestCase, skin_form_source, with_consent
 
 
 class CapturePageTests(SeededTestCase):
     def setUp(self):
-        self.html = Client().get(reverse("skin_form")).content.decode()
+        self.html = skin_form_source()
 
     def test_retake_back_to_start_and_keyboard_upload(self):
         self.assertIn('id="camRetake"', self.html)
-        self.assertIn('onclick="backToStart()"', self.html)
+        self.assertIn("getElementById('changeStart').addEventListener('click', backToStart)", self.html)
         self.assertIn("Object.prototype.hasOwnProperty.call(MODE_STEPS, mode)", self.html)
         self.assertNotIn(".cam-upload input{display:none}", self.html)
         js = (Path(settings.BASE_DIR) / "static" / "skin" / "camera" / "capture.js").read_text(encoding="utf-8")

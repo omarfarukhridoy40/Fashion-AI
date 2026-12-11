@@ -14,7 +14,7 @@ from django.urls import reverse
 from skin.db_access import get_ingredient_db
 from skin.views import _run_full_analysis
 
-from .helpers import SeededTestCase, qd, with_consent
+from .helpers import SeededTestCase, qd, skin_form_source, with_consent
 
 # Oily, sunny, advanced, 35+: the standard routine reaches for the salicylic
 # cleanser, BHA toner, tranexamic acid and (via the aging route) retinol.
@@ -95,7 +95,7 @@ class CautionTextTest(SeededTestCase):
         self.assertContains(response, 'data-testid="ingredient-caution"')
 
     def test_form_step_metadata_covers_every_step(self):
-        html = Client().get(reverse("skin_form")).content.decode()
+        html = skin_form_source()
         total = int(re.search(r"const TOTAL = (\d+);", html).group(1))
         meta = re.search(r"const stepMeta = \[(.*?)\];", html, re.S).group(1)
         self.assertEqual(meta.count("label:"), total)

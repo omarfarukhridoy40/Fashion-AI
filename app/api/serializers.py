@@ -13,17 +13,19 @@ from django.db.models import Model
 from rest_framework import serializers
 
 from skin.goals import get_goal_choices
-from skin.logic import CAMERA_BANDS, PLAIN_TEXT_MAX_CHARS
+from skin.logic import CAMERA_BANDS, CAMERA_STAND_IN_BANDS, PLAIN_TEXT_MAX_CHARS
+from django.utils.translation import gettext as _
 
+# CAM-1: every question accepts "unsure" ("Not sure"), counted as skipped.
 QUIZ_CHOICES = {
-    "after_wash": ("tight", "normal", "oily"),
-    "after_hours": ("dry", "normal", "oily_tzone", "very_oily"),
-    "pores": ("not_visible", "visible", "very_visible"),
-    "flaky": ("no", "seasonal", "sometimes", "yes_often"),
-    "reaction": ("fine", "slight", "redness", "burning"),
-    "experience": ("none", "basic", "intermediate", "advanced"),
+    "after_wash": ("tight", "normal", "oily", "unsure"),
+    "after_hours": ("dry", "normal", "oily_tzone", "very_oily", "unsure"),
+    "pores": ("not_visible", "visible", "very_visible", "unsure"),
+    "flaky": ("no", "seasonal", "sometimes", "yes_often", "unsure"),
+    "reaction": ("fine", "slight", "redness", "burning", "unsure"),
+    "experience": ("none", "basic", "intermediate", "advanced", "unsure"),
     "age_group": ("teen", "adult_20_27", "adult_28_35", "adult_35_plus", "unknown"),
-    "sun_exposure": ("low_sun", "medium_sun", "high_sun"),
+    "sun_exposure": ("low_sun", "medium_sun", "high_sun", "unsure"),
     "mark_tendency": ("none", "fades", "lingers", "unsure"),
     "pregnancy": ("yes", "no", "prefer_not"),
 }
@@ -36,7 +38,7 @@ MAX_LIST_ITEMS = 12
 
 class AnalyzeRequestSerializer(serializers.Serializer):
     after_wash = serializers.ChoiceField(QUIZ_CHOICES["after_wash"])
-    # Required unless camera_oiliness is sent (camera + 3 questions mode, FC-4).
+    # Required unless camera_oiliness is mild or marked (camera + 3 questions mode, FC-4, CAM-1).
     after_hours = serializers.ChoiceField(QUIZ_CHOICES["after_hours"], required=False)
     pores = serializers.ChoiceField(QUIZ_CHOICES["pores"], required=False)
     flaky = serializers.ChoiceField(QUIZ_CHOICES["flaky"], required=False)
@@ -67,13 +69,16 @@ class AnalyzeRequestSerializer(serializers.Serializer):
     )
 
     def validate(self, attrs):
-        if not attrs.get("after_hours") and not attrs.get("camera_oiliness"):
-            raise serializers.ValidationError({"after_hours": ["This field is required unless camera_oiliness is sent."]})
+        # CAM-1 (decision 2): only photo shine (mild or marked) stands in for the
+        # after-hours answer; with no shine the question must be answered.
+        if not attrs.get("after_hours") and attrs.get("camera_oiliness") not in CAMERA_STAND_IN_BANDS:
+            raise serializers.ValidationError(
+                {"after_hours": [_("This field is required unless camera_oiliness is mild or marked.")]})
         return attrs
 
     def validate_consent(self, value):
         if value is not True:
-            raise serializers.ValidationError("Consent is required before we can analyse your skin.")
+            raise serializers.ValidationError(_("Consent is required before we can analyse your skin."))
         return value
 
     def validate_concerns(self, value):
@@ -85,7 +90,7 @@ class AnalyzeRequestSerializer(serializers.Serializer):
         known = {choice["key"] for choice in get_goal_choices()}
         unknown = [goal for goal in value if goal not in known]
         if unknown:
-            raise serializers.ValidationError(f"Unknown goal(s): {', '.join(unknown[:5])}.")
+            raise serializers.ValidationError(_("Unknown goal(s): %(goals)s.") % {"goals": ", ".join(unknown[:5])})
         return value
 
 

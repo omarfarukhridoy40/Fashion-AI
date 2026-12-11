@@ -1,4 +1,4 @@
-"""FC-3: the optional AI read. Built but OFF; every test uses a fake client (no real API is ever called)."""
+"""FC-3: the optional AI read, on the AI-0 layer. Built but OFF; every test uses the fake provider (no real API is ever called)."""
 
 import os
 import tempfile
@@ -6,10 +6,14 @@ import tempfile
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
+from unittest import mock
+
 from django.test import Client, SimpleTestCase, override_settings
 from django.urls import reverse
 from rest_framework.test import APIClient
 
+from ai.models import AICallLog, AITask
+from ai.providers import FakeProvider
 from skin import face_ai
 from skin.models import UserSkinProfile
 from skin.tests.helpers import SeededTestCase
@@ -27,20 +31,26 @@ URL = "/api/v1/skin/face-ai/"
 
 
 class FakeClient:
-    """Stands in for a provider. Records what it was given; never touches the network."""
+    """The fake provider's face_read answer for these tests. Records what it was given."""
 
     reply = GOOD_REPLY
     error = None
     calls = []
 
-    def read(self, image_bytes, content_type, prompt):
-        FakeClient.calls.append((len(image_bytes), content_type, prompt))
+    @staticmethod
+    def handle(inputs):
+        FakeClient.calls.append((len(inputs["image"]), inputs["content_type"], inputs["prompt"]))
         if FakeClient.error:
             raise FakeClient.error
         return FakeClient.reply
 
 
-ON = {"FACE_AI_ENABLED": True, "FACE_AI_CLIENT": "skin.tests.test_face_ai.FakeClient"}
+ON = {"AI_ENABLED": True}
+
+
+def enable_face_read(**fields):
+    AITask.objects.filter(key="face_read").update(enabled=True, **fields)
+    cache.clear()
 
 
 class SchemaTests(SimpleTestCase):
@@ -70,11 +80,7 @@ class SchemaTests(SimpleTestCase):
     def test_off_by_default(self):
         self.assertFalse(face_ai.is_enabled())
         with self.assertRaises(face_ai.FaceAIUnavailable):
-            face_ai.get_client()
-
-    @override_settings(FACE_AI_ENABLED=True, FACE_AI_CLIENT="")
-    def test_flag_alone_does_not_turn_it_on(self):
-        self.assertFalse(face_ai.is_enabled())
+            face_ai.read_face(FAKE_JPEG, "image/jpeg")
 
 
 class EndpointTests(SeededTestCase):
@@ -83,6 +89,10 @@ class EndpointTests(SeededTestCase):
         FakeClient.calls = []
         FakeClient.reply = GOOD_REPLY
         FakeClient.error = None
+        enable_face_read()
+        patcher = mock.patch.dict(FakeProvider.handlers, {"face_read": FakeClient.handle})
+        patcher.start()
+        self.addCleanup(patcher.stop)
         self.user = get_user_model().objects.create_user(
             first_name="F", last_name="A", email="fa@example.com", username="fa", phone_number="01700000011", password="x-Pass-12345")
 
@@ -165,10 +175,36 @@ class EndpointTests(SeededTestCase):
         self.assertNotIn("secret", response.content.decode())
         self.assertNotIn("secret", "".join(logs.output))
 
-    @override_settings(FACE_AI_ENABLED=True, FACE_AI_CLIENT="skin.tests.nope.Missing")
-    def test_misconfigured_client_is_a_503(self):
+    @override_settings(**ON)
+    def test_provider_not_built_is_a_503(self):
+        enable_face_read(provider="anthropic")
         with self.assertLogs("api.views", level="ERROR"):
             self.assertEqual(self._post().status_code, 503)
+        self.assertEqual(FakeClient.calls, [])
+
+    @override_settings(**ON)
+    def test_task_switch_alone_or_global_switch_alone_is_off(self):
+        AITask.objects.filter(key="face_read").update(enabled=False)
+        cache.clear()
+        self.assertEqual(self._post().status_code, 404)
+        enable_face_read()
+        with override_settings(AI_ENABLED=False):
+            self.assertEqual(self._post().status_code, 404)
+        self.assertEqual(FakeClient.calls, [])
+
+    @override_settings(**ON)
+    def test_daily_limit_per_user(self):
+        enable_face_read(daily_limit_per_user=2)
+        self.assertEqual([self._post().status_code for _ in range(3)], [200, 200, 429])
+        self.assertEqual(len(FakeClient.calls), 2)
+
+    @override_settings(**ON)
+    def test_every_call_is_logged_without_personal_content(self):
+        self._post()
+        log = AICallLog.objects.get()
+        self.assertEqual((log.outcome, log.provider, log.schema_ok), ("ok", "fake", True))
+        self.assertNotIn(str(self.user.pk), log.subject)
+        self.assertNotIn(self.user.email, log.subject)
 
     @override_settings(**ON)
     def test_photo_is_held_in_memory(self):
@@ -215,6 +251,9 @@ class EndpointTests(SeededTestCase):
 
 
 class ConsentBoxTests(SeededTestCase):
+    def setUp(self):
+        enable_face_read()
+
     def test_hidden_when_off(self):
         self.assertNotContains(Client().get(reverse("skin_form")), 'data-testid="face-ai-consent"')
 

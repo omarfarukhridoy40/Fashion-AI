@@ -53,6 +53,8 @@ cover/
 
 # Translations
 *.mo
+# I18N-1: the compiled Bangla catalogues are committed (CI and Render have no gettext).
+!app/locale/*/LC_MESSAGES/*.mo
 *.pot
 
 # Django stuff:
@@ -208,3 +210,10 @@ __marimo__/
 
 # OPS-0: collectstatic output
 app/staticfiles/
+
+# C-1 (Sprint 3, decision 14): old upload folders, deleted; never commit photos here.
+app/face_photos/
+app/body_photos/
+
+# ARC-3: MediaPipe files are fetched at build time (manage.py fetch_mediapipe), not committed
+app/static/vendor/

@@ -10,6 +10,9 @@ urlpatterns = [
     path("skin/camera/", views.CameraView.as_view(), name="api_skin_camera"),
     path("skin/face-ai/", views.FaceAIView.as_view(), name="api_skin_face_ai"),
     path("me/profile/", views.ProfileView.as_view(), name="api_me_profile"),
+    path("me/profile/consent/", views.ProfileConsentView.as_view(), name="api_me_profile_consent"),
+    # CAM-1: aggregate questionnaire drop-off counts (no personal data).
+    path("metrics/quiz-step/", views.QuizStepView.as_view(), name="api_quiz_step"),
 ]
 
 # Security review M1: schema and Swagger page only where the owner turned docs on

@@ -8,6 +8,7 @@ from django.utils import timezone
 
 from .forms import UserLoginForm, UserRegistrationForm
 from skin.models import UserSkinProfile
+from django.utils.translation import gettext as _
 
 
 def _claim_anonymous_skin_profile(request, user):
@@ -62,13 +63,14 @@ def register(request):
             _claim_anonymous_skin_profile(request, user)
 
             messages.success(
-                request, "Account created successfully! Please log in."
+                request, _("Account created successfully! Please log in.")
             )
             return redirect("login")
         else:
             for field, errors in form.errors.items():
                 for error in errors:
-                    messages.error(request, f"{field}: {error}")
+                    label = form.fields[field].label or field.replace("_", " ").capitalize() if field in form.fields else ""
+                    messages.error(request, f"{label}: {error}" if label else error)
     else:
         form = UserRegistrationForm()
     return render(request, "accounts/register.html", {"form": form})
@@ -88,10 +90,10 @@ def login_view(request):
             # anonymous row is then purged after 90 days.
             _claim_anonymous_skin_profile(request, user)
             login(request, user)
-            messages.success(request, "You have successfully logged in.")
+            messages.success(request, _("You have successfully logged in."))
             return redirect("dashboard")
         else:
-            messages.error(request, "Invalid username or password.")
+            messages.error(request, _("Invalid username or password."))
     else:
         form = UserLoginForm()
     return render(request, "accounts/login.html", {"form": form})
@@ -119,6 +121,10 @@ def dashboard(request):
     skin_profile = None
     has_routine_started = False
     routine_day = None
+    # S-11 (decision 5): a profile without consent is not used until the user agrees.
+    consent_needed = profile is not None and not profile.has_consent
+    if consent_needed:
+        profile = None
     if profile is not None:
         # skin_states was persisted as json.dumps([{state, reason, ...}, ...]).
         # Wrap the load so a malformed or legacy blob degrades to [] instead of
@@ -158,5 +164,6 @@ def dashboard(request):
             "skin_profile":        skin_profile,
             "has_routine_started": has_routine_started,
             "routine_day":         routine_day,
+            "consent_needed":      consent_needed,
         },
     )

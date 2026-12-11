@@ -62,3 +62,17 @@ class SeededTestCase(TestCase):
     def setUp(self):
         # A test may change content rows; start every test from the DB.
         clear_all_caches()
+
+
+def skin_form_source(client=None):
+    """ARC-3: the questionnaire page plus its static JS and CSS (moved out of the template)."""
+    from pathlib import Path
+
+    from django.conf import settings
+    from django.test import Client
+    from django.urls import reverse
+
+    html = (client or Client()).get(reverse("skin_form")).content.decode()
+    static = Path(settings.BASE_DIR) / "static"
+    return chr(10).join([html, (static / "skin" / "quiz.js").read_text(encoding="utf-8"),
+                         (static / "css" / "skin-form.css").read_text(encoding="utf-8")])

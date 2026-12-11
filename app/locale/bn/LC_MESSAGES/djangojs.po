@@ -1,0 +1,184 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-09 17:22+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: bn\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Shine"
+msgstr "তেলতেলে ভাব"
+
+msgid "Redness"
+msgstr "লালচে ভাব"
+
+msgid "Under-eye darkness"
+msgstr "চোখের নিচে কালচে ভাব"
+
+msgid "Uneven tone"
+msgstr "অসমান রং"
+
+msgid "not seen"
+msgstr "দেখা যায়নি"
+
+msgid "a little"
+msgstr "একটু"
+
+msgid "clearly"
+msgstr "স্পষ্টভাবে"
+
+msgid "Move so your whole face is inside the oval."
+msgstr "এমনভাবে সরুন যাতে পুরো মুখ ডিম্বাকার ঘরের ভেতরে থাকে।"
+
+msgid "The photo is too dark. Face a window or a bright light and try again."
+msgstr ""
+"ছবিটি খুব অন্ধকার। জানালা বা উজ্জ্বল আলোর দিকে মুখ করে আবার চেষ্টা করুন।"
+
+msgid ""
+"The photo is too bright. Move out of direct sunlight or away from the lamp."
+msgstr "ছবিটি খুব উজ্জ্বল। সরাসরি রোদ বা বাতি থেকে একটু সরে দাঁড়ান।"
+
+msgid ""
+"The photo is blurry. Hold the phone still, or rest it on something, and try "
+"again."
+msgstr "ছবিটি ঝাপসা। ফোন স্থির রাখুন বা কিছুর উপর রেখে আবার চেষ্টা করুন।"
+
+msgid "Your face is turned or tilted. Look straight at the camera."
+msgstr "আপনার মুখ ঘোরানো বা কাত হয়ে আছে। সোজা ক্যামেরার দিকে তাকান।"
+
+msgid "Move the phone a little closer so your face fills the oval."
+msgstr "ফোনটি একটু কাছে আনুন, যাতে মুখ ডিম্বাকার ঘরটি ভরে যায়।"
+
+msgid ""
+"Move the phone a little further away so your whole face fits in the oval."
+msgstr "ফোনটি একটু দূরে নিন, যাতে পুরো মুখ ডিম্বাকার ঘরের ভেতরে আসে।"
+
+msgid "Put your whole face inside the oval."
+msgstr "পুরো মুখ ডিম্বাকার ঘরের ভেতরে আনুন।"
+
+msgid "Looks good. Hold still and tap “Take photo”."
+msgstr "ঠিক আছে। স্থির থাকুন আর “ছবি তুলুন” চাপুন।"
+
+msgid "Checking the numbers…"
+msgstr "সংখ্যাগুলো দেখা হচ্ছে…"
+
+msgid "Please try again."
+msgstr "আবার চেষ্টা করুন।"
+
+msgid ""
+"We couldn't check that photo. Please try again, or answer the questions "
+"instead."
+msgstr "ছবিটি দেখা যায়নি। আবার চেষ্টা করুন, বা এর বদলে প্রশ্নের উত্তর দিন।"
+
+msgid "%(signal)s: %(band)s"
+msgstr "%(signal)s: %(band)s"
+
+msgid "Done. Your photo was not sent or saved, only these readings."
+msgstr "হয়ে গেছে। আপনার ছবি পাঠানো বা সেভ করা হয়নি, শুধু এই হিসাবগুলো।"
+
+msgid "We couldn't find your face. Try again."
+msgstr "আপনার মুখ খুঁজে পাওয়া যায়নি। আবার চেষ্টা করুন।"
+
+msgid "Something went wrong. Please try again."
+msgstr "কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।"
+
+msgid "That photo is too large. Please pick a smaller one."
+msgstr "ছবিটি অনেক বড়। ছোট একটি ছবি বেছে নিন।"
+
+msgid "Reading the photo on your phone…"
+msgstr "আপনার ফোনেই ছবিটি দেখা হচ্ছে…"
+
+msgid ""
+"We couldn't find a face in that photo. Try one taken straight on, in good "
+"light."
+msgstr "ছবিতে কোনো মুখ পাওয়া যায়নি। ভালো আলোয়, সোজা তোলা একটি ছবি দিন।"
+
+msgid "That photo couldn't be read. Try another one."
+msgstr "ছবিটি পড়া যায়নি। অন্য একটি দিন।"
+
+msgid ""
+"The camera check isn't available right now. Please answer the questions "
+"instead."
+msgstr "ক্যামেরা চেক এখন পাওয়া যাচ্ছে না। এর বদলে প্রশ্নের উত্তর দিন।"
+
+msgid "Loading the face check…"
+msgstr "মুখ-চেক লোড হচ্ছে…"
+
+msgid "Live camera isn't available here. Upload a photo instead."
+msgstr "এখানে লাইভ ক্যামেরা পাওয়া যাচ্ছে না। এর বদলে একটি ছবি আপলোড করুন।"
+
+msgid "Camera permission was refused. You can upload a photo instead."
+msgstr "ক্যামেরার অনুমতি দেওয়া হয়নি। এর বদলে একটি ছবি আপলোড করতে পারেন।"
+
+msgid "The camera couldn't start. You can upload a photo instead."
+msgstr "ক্যামেরা চালু হয়নি। এর বদলে একটি ছবি আপলোড করতে পারেন।"
+
+msgid "Camera check"
+msgstr "ক্যামেরা চেক"
+
+msgid "After wash"
+msgstr "ধোয়ার পর"
+
+msgid "After hours"
+msgstr "কয়েক ঘণ্টা পর"
+
+msgid "Texture"
+msgstr "ত্বকের গঠন"
+
+msgid "Concerns"
+msgstr "সমস্যা"
+
+msgid "Your words"
+msgstr "আপনার কথা"
+
+msgid "Sensitivity"
+msgstr "সংবেদনশীলতা"
+
+msgid "Age group"
+msgstr "বয়স"
+
+msgid "Routine"
+msgstr "রুটিন"
+
+msgid "Dark marks"
+msgstr "কালো দাগ"
+
+msgid "Sun exposure"
+msgstr "রোদে থাকা"
+
+msgid "Your goals"
+msgstr "আপনার লক্ষ্য"
+
+msgid "Pregnancy & breastfeeding"
+msgstr "গর্ভাবস্থা ও বুকের দুধ খাওয়ানো"
+
+msgid "Step %(n)s of %(total)s"
+msgstr "%(total)sটির মধ্যে ধাপ %(n)s"
+
+msgid "Take a photo first, or tap “Answer questions instead”."
+msgstr "আগে একটি ছবি তুলুন, বা “এর বদলে প্রশ্নের উত্তর দিন” চাপুন।"
+
+msgid "Please make a selection to continue."
+msgstr "এগোতে একটি উত্তর বেছে নিন।"
+
+msgid "Please tick the consent box to see your result."
+msgstr "ফলাফল দেখতে সম্মতির বক্সে টিক দিন।"
+
+msgid "Great — we'll build a prevention routine based on your skin type."
+msgstr ""
+"চমৎকার — আপনার ত্বকের ধরন অনুযায়ী আমরা সমস্যা প্রতিরোধের রুটিন বানাব।"
+
+msgid "Maximum 3 selected."
+msgstr "সর্বোচ্চ ৩টি বেছে নেওয়া হয়েছে।"

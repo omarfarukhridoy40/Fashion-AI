@@ -14,17 +14,26 @@
   "use strict";
 
   var M = window.FaceMeasure;
+  // ARC-3: the page says where MediaPipe comes from (self-hosted under /static/vendor/
+  // once fetched at build time, else the CDN); these are the CDN defaults.
   var MP_VERSION = "0.10.14";
-  var MP_BUNDLE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@" + MP_VERSION + "/vision_bundle.mjs";
-  var MP_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@" + MP_VERSION + "/wasm";
-  var MODEL = "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
+  var CDN_BUNDLE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@" + MP_VERSION + "/vision_bundle.mjs";
+  var CDN_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@" + MP_VERSION + "/wasm";
+  var CDN_MODEL = "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
+
+  function assets() {
+    var d = (root() && root().dataset) || {};
+    return { bundle: d.mpBundle || CDN_BUNDLE, wasm: d.mpWasm || CDN_WASM, model: d.mpModel || CDN_MODEL };
+  }
   // One frame width for the live check and the shot, so the sharpness limit means the same in both.
   var FRAME_WIDTH = 480;
   var MAX_UPLOAD_BYTES = 15 * 1024 * 1024;
 
-  var SIGNAL_LABELS = { oiliness: "Shine", redness: "Redness", dark_circles: "Under-eye darkness", uneven_tone: "Uneven tone" };
-  var BAND_LABELS = { none: "not seen", mild: "a little", marked: "clearly" };
-  var OUT_OF_FRAME = "Move so your whole face is inside the oval.";
+  // I18N-1: text through Django's JavaScript catalogue (/jsi18n/), English when it isn't loaded.
+  var _ = window.gettext || function (text) { return text; };
+  var SIGNAL_LABELS = { oiliness: _("Shine"), redness: _("Redness"), dark_circles: _("Under-eye darkness"), uneven_tone: _("Uneven tone") };
+  var BAND_LABELS = { none: _("not seen"), mild: _("a little"), marked: _("clearly") };
+  var OUT_OF_FRAME = _("Move so your whole face is inside the oval.");
 
   var landmarkerPromise = null, landmarker = null, mode = null;
   var stream = null, timer = null, busy = false, done = false;
@@ -66,10 +75,11 @@
 
   function loadLandmarker() {
     if (!landmarkerPromise) {
-      landmarkerPromise = import(MP_BUNDLE).then(function (vision) {
-        return vision.FilesetResolver.forVisionTasks(MP_WASM).then(function (fileset) {
+      var urls = assets();
+      landmarkerPromise = import(urls.bundle).then(function (vision) {
+        return vision.FilesetResolver.forVisionTasks(urls.wasm).then(function (fileset) {
           return vision.FaceLandmarker.createFromOptions(fileset, {
-            baseOptions: { modelAssetPath: MODEL },
+            baseOptions: { modelAssetPath: urls.model },
             runningMode: "VIDEO",
             numFaces: 1,
             outputFacialTransformationMatrixes: true
@@ -115,11 +125,24 @@
     ctx.stroke();
   }
 
+  /** I18N-1 review: the quality hints in the user's language (same msgids as skin/camera.py), English if unknown. */
+  function qualityText(code) {
+    var text = {
+      too_dark: _("The photo is too dark. Face a window or a bright light and try again."),
+      too_bright: _("The photo is too bright. Move out of direct sunlight or away from the lamp."),
+      blurry: _("The photo is blurry. Hold the phone still, or rest it on something, and try again."),
+      angled: _("Your face is turned or tilted. Look straight at the camera."),
+      too_far: _("Move the phone a little closer so your face fills the oval."),
+      too_close: _("Move the phone a little further away so your whole face fits in the oval.")
+    }[code];
+    return text || M.QUALITY_MESSAGES[code];
+  }
+
   /** {quality, problems, message} for one frame; message is null when the shot is usable. */
   function check(image, face) {
     var quality = M.measureQuality(image, face.landmarks, face.matrix);
     var problems = M.qualityProblems(quality);
-    var message = problems.length ? M.QUALITY_MESSAGES[problems[0]] : (M.faceInFrame(face.landmarks) ? null : OUT_OF_FRAME);
+    var message = problems.length ? qualityText(problems[0]) : (M.faceInFrame(face.landmarks) ? null : OUT_OF_FRAME);
     return { quality: quality, problems: problems, message: message };
   }
 
@@ -134,7 +157,7 @@
     }
     if (!face) {
       drawOverlay(false);
-      hint("Put your whole face inside the oval.", "warn");
+      hint(_("Put your whole face inside the oval."), "warn");
       setShootEnabled(false);
       return;
     }
@@ -143,7 +166,7 @@
     var result = check(image, face);
     wipe();
     drawOverlay(!result.message);
-    hint(result.message || "Looks good. Hold still and tap “Take photo”.", result.message ? "warn" : "ok");
+    hint(result.message || _("Looks good. Hold still and tap “Take photo”."), result.message ? "warn" : "ok");
     setShootEnabled(!result.message);
   }
 
@@ -153,7 +176,7 @@
   }
 
   function send(payload) {
-    hint("Checking the numbers…", "");
+    hint(_("Checking the numbers…"), "");
     return fetch(root().dataset.endpoint, {
       method: "POST",
       credentials: "same-origin",
@@ -164,12 +187,12 @@
     }).then(function (reply) {
       if (!reply.ok) throw new Error("rejected");
       if (!reply.body.quality_ok) {
-        hint(reply.body.messages[0] || "Please try again.", "warn");
+        hint(reply.body.messages[0] || _("Please try again."), "warn");
         return;
       }
       showResult(reply.body);
     }).catch(function () {
-      hint("We couldn't check that photo. Please try again, or answer the questions instead.", "warn");
+      hint(_("We couldn't check that photo. Please try again, or answer the questions instead."), "warn");
     });
   }
 
@@ -200,13 +223,14 @@
     Object.keys(SIGNAL_LABELS).forEach(function (key) {
       if (!body.signals[key]) return;
       var li = document.createElement("li");
-      li.textContent = SIGNAL_LABELS[key] + ": " + BAND_LABELS[body.signals[key].band];
+      var band = body.signals[key].band;
+      li.textContent = _("%(signal)s: %(band)s").replace("%(signal)s", SIGNAL_LABELS[key]).replace("%(band)s", BAND_LABELS[band] || band);
       list.appendChild(li);
     });
     $("camDone").style.display = "";
     done = true;
     stop();
-    hint("Done. Your photo was not sent or saved, only these readings.", "ok");
+    hint(_("Done. Your photo was not sent or saved, only these readings."), "ok");
     $("camDone").focus();
   }
 
@@ -222,11 +246,11 @@
       if (face && image) {
         pending = measureAndSend(image, face);
       } else {
-        hint("We couldn't find your face. Try again.", "warn");
+        hint(_("We couldn't find your face. Try again."), "warn");
         pending = Promise.resolve();
       }
     } catch (e) {
-      hint("Something went wrong. Please try again.", "warn");
+      hint(_("Something went wrong. Please try again."), "warn");
       pending = Promise.resolve();
     }
     pending.then(function () { busy = false; }, function () { busy = false; });
@@ -237,11 +261,11 @@
     event.target.value = "";  // forget the file; it is never submitted
     if (!file || busy) return;
     if (file.size > MAX_UPLOAD_BYTES) {
-      hint("That photo is too large. Please pick a smaller one.", "warn");
+      hint(_("That photo is too large. Please pick a smaller one."), "warn");
       return;
     }
     busy = true;
-    hint("Reading the photo on your phone…", "");
+    hint(_("Reading the photo on your phone…"), "");
     var bitmap = null;
     loadLandmarker().then(null, function () {
       throw new Error("unavailable");
@@ -256,13 +280,13 @@
       wipe();
       if (bitmap.close) bitmap.close();
       if (!face) {
-        hint("We couldn't find a face in that photo. Try one taken straight on, in good light.", "warn");
+        hint(_("We couldn't find a face in that photo. Try one taken straight on, in good light."), "warn");
         return null;
       }
       return measureAndSend(image, face);
     }).catch(function (error) {
       if (error && error.message === "unavailable") unavailable();
-      else hint("That photo couldn't be read. Try another one.", "warn");
+      else hint(_("That photo couldn't be read. Try another one."), "warn");
     }).then(function () {
       return landmarker ? setMode("VIDEO") : null;
     }).catch(function () {
@@ -273,7 +297,7 @@
   }
 
   function unavailable() {
-    hint("The camera check isn't available right now. Please answer the questions instead.", "warn");
+    hint(_("The camera check isn't available right now. Please answer the questions instead."), "warn");
   }
 
   function stopTracks(s) {
@@ -284,7 +308,7 @@
     if (done || stream || !root()) return;
     if (!M) { unavailable(); return; }
     var mine = ++generation;
-    hint("Loading the face check…", "");
+    hint(_("Loading the face check…"), "");
     setShootEnabled(false);
 
     var canStream = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.isSecureContext);
@@ -292,7 +316,7 @@
 
     if (!canStream) {
       modelReady.then(function () {
-        if (mine === generation) hint("Live camera isn't available here. Upload a photo instead.", "warn");
+        if (mine === generation) hint(_("Live camera isn't available here. Upload a photo instead."), "warn");
       }, function () {
         if (mine === generation) unavailable();
       });
@@ -321,8 +345,8 @@
       }, function (error) {
         if (mine !== generation) return;
         hint(error && error.name === "NotAllowedError"
-          ? "Camera permission was refused. You can upload a photo instead."
-          : "The camera couldn't start. You can upload a photo instead.", "warn");
+          ? _("Camera permission was refused. You can upload a photo instead.")
+          : _("The camera couldn't start. You can upload a photo instead."), "warn");
       });
   }
 

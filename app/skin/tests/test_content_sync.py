@@ -13,14 +13,13 @@ import os
 from io import StringIO
 
 from django.apps import apps
-from django.core.cache import cache
 from django.core.management import call_command
 from django.db import connection
 from django.db.migrations.executor import MigrationExecutor
 from django.test import TestCase
 
 from skin import models as skin_models
-from skin.content_sync import CACHE_KEYS, sync_content
+from skin.content_sync import sync_content
 from skin.db_access import clear_all_caches
 from skin.views import _run_full_analysis
 
@@ -34,6 +33,8 @@ CONTENT_MIGRATIONS = [
     "skin.migrations.0006_flag_fallback_mask",
     "skin.migrations.0007_whole_word_keywords",
     "skin.migrations.0009_pregnancy_keywords",
+    "skin.migrations.0014_bangla_content",
+    "skin.migrations.0015_bangla_review_fixes",
 ]
 
 CONTENT_MODELS = [
@@ -141,15 +142,25 @@ class PreSeptemberDatabaseTest(TestCase):
         call_command("load_initial_data", "--update", stdout=out)
         self.assertIn("0 change(s)", out.getvalue())
 
-    def test_cache_keys_match_db_access(self):
-        for key in CACHE_KEYS:
-            cache.set(key, "stale")
+    def test_clear_content_cache_makes_db_access_reread(self):
+        # ARC-1: the fixed key list is gone; clearing bumps the shared content version.
+        from skin.content_cache import content_version
+        from skin.content_sync import clear_content_cache
+        before = content_version()
+        clear_content_cache()
+        self.assertGreater(content_version(), before)
+        before = content_version()
         clear_all_caches()
-        self.assertEqual([k for k in CACHE_KEYS if cache.get(k) is not None], [])
+        self.assertGreater(content_version(), before)
 
     def test_migration_runs_on_historical_models(self):
         """Migrate back to 0003, seed old content through the HISTORICAL models,
         migrate forward again: the content must equal a fresh seed."""
+        # `migrate` gives each migration its own transaction; this test runs them all in
+        # one, so check foreign keys at once: Postgres refuses to ALTER a table (0013's
+        # Bangla columns) while deferred checks from the data migrations are pending.
+        with connection.cursor() as cursor:
+            cursor.execute("SET CONSTRAINTS ALL IMMEDIATE")
         executor = MigrationExecutor(connection)
         leaves = executor.loader.graph.leaf_nodes()
         target = [("skin", "0003_ingredient_caution_ingredient_pregnancy_safe")]

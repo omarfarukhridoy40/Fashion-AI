@@ -31,14 +31,18 @@ class CameraSignalTests(SeededTestCase):
         self.assertEqual(tuple(CAMERA_BANDS), tuple(camera.BANDS))
         self.assertEqual(set(CAMERA_FIELDS.values()), {f"camera_{name}" for name in camera.THRESHOLDS})
 
-    def test_each_camera_signal_adds_its_own_weight(self):
+    def test_only_redness_adds_weight(self):
+        # CAM-1 (Sprint 3 decision 1): cautious-only. Redness (which makes a
+        # routine gentler) adds its weight; shine, under-eye darkness and uneven
+        # tone are display-only and add nothing.
         base = self._scores()
-        for signal, score_key in (("oiliness", "oiliness"), ("redness", "sensitivity"),
-                                  ("dark_circles", "dark_circles"), ("uneven_tone", "pigmentation")):
-            mild = self._scores(**{f"camera_{signal}": "mild"})
-            marked = self._scores(**{f"camera_{signal}": "marked"})
-            self.assertEqual(mild[score_key] - base[score_key], 1, signal)
-            self.assertEqual(marked[score_key] - base[score_key], 2, signal)
+        mild = self._scores(camera_redness="mild")
+        marked = self._scores(camera_redness="marked")
+        self.assertEqual(mild["sensitivity"] - base["sensitivity"], 1)
+        self.assertEqual(marked["sensitivity"] - base["sensitivity"], 2)
+        for signal in ("oiliness", "dark_circles", "uneven_tone"):
+            for band in ("mild", "marked"):
+                self.assertEqual(self._scores(**{f"camera_{signal}": band}), base, (signal, band))
 
     def test_camera_weighs_less_than_the_users_own_choice(self):
         from skin.logic import CAMERA_WEIGHTS, SIGNAL_WEIGHTS
@@ -115,11 +119,14 @@ class ConfirmScreenTests(SeededTestCase):
         self.assertEqual(spoofed["confidence"], honest["confidence"])
         self.assertFalse(spoofed["camera"]["after_hours_from_camera"])
 
-    def test_less_shine_suggests_normal(self):
+    def test_less_shine_offers_no_swap(self):
+        # CAM-1 healthcare review L6: less shine in one photo is not evidence of
+        # normal skin, so nothing is suggested; the user is asked to check the answer.
         data = dict(DRY_ANSWERS, after_wash="oily", after_hours="very_oily", camera_oiliness="none")
         [d] = camera_disagreements(data)
-        self.assertEqual((d["signal"], d["suggested"]), ("oiliness", "normal"))
+        self.assertEqual((d["signal"], d["field"], d["suggested"]), ("oiliness", "", ""))
         self.assertIn("less shine", d["message"])
+        self.assertIn("after-hours answer", d["message"])
 
     def test_two_disagreements_cost_thirty(self):
         base = run_skin_engine(qd(**DRY_ANSWERS))["confidence"]["score"]

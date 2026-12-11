@@ -1,8 +1,24 @@
+from functools import lru_cache
+
+from django.conf import settings
 from django.db import connection
-from django.http import JsonResponse
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
+
+
+@lru_cache(maxsize=1)
+def _service_worker_source():
+    return (settings.BASE_DIR / "static" / "pwa" / "sw.js").read_text(encoding="utf-8")
+
+
+@require_GET
+def service_worker(request):
+    """ARC-3: the service worker, at the site root so its scope is the whole site. Always revalidated."""
+    response = HttpResponse(_service_worker_source(), content_type="application/javascript; charset=utf-8")
+    response["Cache-Control"] = "no-cache"
+    return response
 
 
 def home(request):

@@ -1,12 +1,11 @@
 from django.contrib import admin
-from django.core.cache import cache
 
 from .models import (
     Ingredient, ConcernTimeline, ConflictPair, AvoidIngredient,
     PlainTextKeyword, NextGoal,
     FaceMask, FaceMaskIngredient, FaceMaskStep,
     SkinGoal, SkinGoalIngredient,
-    Product, UserSkinProfile,
+    Product, QuizStepCount, UserSkinProfile,
 )
 
 
@@ -19,21 +18,21 @@ class FaceMaskIngredientInline(admin.TabularInline):
     model = FaceMaskIngredient
     extra = 1
     ordering = ["order"]
-    fields = ["order", "text"]
+    fields = ["order", "text", "text_bn"]
 
 
 class FaceMaskStepInline(admin.TabularInline):
     model = FaceMaskStep
     extra = 1
     ordering = ["order"]
-    fields = ["order", "text"]
+    fields = ["order", "text", "text_bn"]
 
 
 class SkinGoalIngredientInline(admin.TabularInline):
     model = SkinGoalIngredient
     extra = 1
     ordering = ["order"]
-    fields = ["order", "text"]
+    fields = ["order", "text", "text_bn"]
 
 
 # =============================================================================
@@ -47,14 +46,10 @@ class IngredientAdmin(admin.ModelAdmin):
     search_fields = ["key", "label", "targets"]
     list_editable = ["is_active"]
     fieldsets = [
-        ("Identity",           {"fields": ["key", "label", "is_active"]}),
-        ("Clinical Info",      {"fields": ["why", "targets", "product_type", "time"]}),
-        ("Safety and Phase",   {"fields": ["sensitivity_safe", "dehydrated_safe", "phase_min"]}),
+        ("Identity",           {"fields": ["key", "label", "label_bn", "is_active"]}),
+        ("Clinical Info",      {"fields": ["why", "why_bn", "targets", "product_type", "time"]}),
+        ("Safety and Phase",   {"fields": ["sensitivity_safe", "dehydrated_safe", "phase_min", "caution", "caution_bn"]}),
     ]
-
-    def save_model(self, request, obj, form, change):
-        super().save_model(request, obj, form, change)
-        cache.delete("ingredient_db_v2")
 
 
 # =============================================================================
@@ -68,10 +63,6 @@ class ConcernTimelineAdmin(admin.ModelAdmin):
     list_editable = ["is_active"]
     search_fields = ["concern_key", "popup_text"]
 
-    def save_model(self, request, obj, form, change):
-        super().save_model(request, obj, form, change)
-        cache.delete("concern_timelines")
-
 
 # =============================================================================
 # CONFLICT PAIR
@@ -82,10 +73,6 @@ class ConflictPairAdmin(admin.ModelAdmin):
     list_display = ["concern_a", "concern_b", "is_active"]
     list_editable = ["is_active"]
     search_fields = ["concern_a", "concern_b"]
-
-    def save_model(self, request, obj, form, change):
-        super().save_model(request, obj, form, change)
-        cache.delete("conflict_pairs")
 
 
 # =============================================================================
@@ -99,10 +86,6 @@ class AvoidIngredientAdmin(admin.ModelAdmin):
     list_editable = ["is_active"]
     search_fields = ["concern_key", "ingredient_name"]
 
-    def save_model(self, request, obj, form, change):
-        super().save_model(request, obj, form, change)
-        cache.delete("avoid_map")
-
 
 # =============================================================================
 # PLAIN TEXT KEYWORD
@@ -115,10 +98,6 @@ class PlainTextKeywordAdmin(admin.ModelAdmin):
     list_editable = ["is_active"]
     search_fields = ["keyword", "concern_key"]
 
-    def save_model(self, request, obj, form, change):
-        super().save_model(request, obj, form, change)
-        cache.delete("plain_text_keywords")
-
 
 # =============================================================================
 # NEXT GOAL
@@ -129,10 +108,6 @@ class NextGoalAdmin(admin.ModelAdmin):
     list_display = ["concern_key", "is_active"]
     list_editable = ["is_active"]
     search_fields = ["concern_key", "goal_text"]
-
-    def save_model(self, request, obj, form, change):
-        super().save_model(request, obj, form, change)
-        cache.delete("next_goals")
 
 
 # =============================================================================
@@ -147,14 +122,10 @@ class FaceMaskAdmin(admin.ModelAdmin):
     search_fields = ["name", "benefit"]
     inlines = [FaceMaskIngredientInline, FaceMaskStepInline]
     fieldsets = [
-        ("Identity",  {"fields": ["name", "benefit", "frequency", "warning", "is_active"]}),
+        ("Identity",  {"fields": ["name", "name_bn", "benefit", "benefit_bn", "frequency", "frequency_bn", "warning", "warning_bn", "is_active"]}),
         ("Targeting", {"fields": ["for_types", "for_concerns", "avoid_if", "safe_level"],
                        "description": "Controls which users receive this mask."}),
     ]
-
-    def save_model(self, request, obj, form, change):
-        super().save_model(request, obj, form, change)
-        cache.delete("mask_db")
 
 
 # =============================================================================
@@ -168,15 +139,11 @@ class SkinGoalAdmin(admin.ModelAdmin):
     search_fields = ["key", "label", "roadmap_text"]
     inlines = [SkinGoalIngredientInline]
     fieldsets = [
-        ("Identity", {"fields": ["key", "label", "is_active"]}),
-        ("Content",  {"fields": ["roadmap_text"]}),
+        ("Identity", {"fields": ["key", "label", "label_bn", "is_active"]}),
+        ("Content",  {"fields": ["roadmap_text", "roadmap_text_bn"]}),
         ("Logic",    {"fields": ["requires_stable", "naturally_supported_by"],
                       "description": "requires_stable: comma-separated concerns that block this goal. naturally_supported_by: concerns whose treatment also moves toward this goal."}),
     ]
-
-    def save_model(self, request, obj, form, change):
-        super().save_model(request, obj, form, change)
-        cache.delete("goals_db")
 
 
 # =============================================================================
@@ -190,14 +157,10 @@ class ProductAdmin(admin.ModelAdmin):
     list_editable = ["is_active"]
     search_fields = ["name", "ingredient_key", "note"]
     fieldsets = [
-        ("Product",  {"fields": ["ingredient_key", "name", "note", "buy_link", "is_active"]}),
+        ("Product",  {"fields": ["ingredient_key", "name", "note", "note_bn", "buy_link", "is_active"]}),
         ("Matching", {"fields": ["compatible_skin_types", "sensitivity_safe", "budget_tier"],
                       "description": "Controls which users receive this product card."}),
     ]
-
-    def save_model(self, request, obj, form, change):
-        super().save_model(request, obj, form, change)
-        cache.delete("product_db")
 
 
 # =============================================================================
@@ -207,7 +170,7 @@ class ProductAdmin(admin.ModelAdmin):
 @admin.register(UserSkinProfile)
 class UserSkinProfileAdmin(admin.ModelAdmin):
     list_display = ["__str__", "skin_type", "is_phased", "phased_reason", "conflict_detected", "primary_concern", "created_at"]
-    list_filter = ["skin_type", "is_phased", "phased_reason", "conflict_detected", "questionnaire_version"]
+    list_filter = ["skin_type", "is_phased", "phased_reason", "conflict_detected", "questionnaire_version", "consent_version"]
     search_fields = ["skin_type", "primary_concern", "session_key"]
     readonly_fields = ["created_at", "updated_at", "consent_version", "consent_given_at"]
     fieldsets = [
@@ -216,3 +179,18 @@ class UserSkinProfileAdmin(admin.ModelAdmin):
         ("Analysis Result",   {"fields": ["is_phased", "phased_reason", "conflict_detected", "primary_concern", "questionnaire_version", "routine_start_date"]}),
         ("Timestamps",        {"fields": ["created_at", "updated_at"]}),
     ]
+
+
+@admin.register(QuizStepCount)
+class QuizStepCountAdmin(admin.ModelAdmin):
+    """CAM-1: questionnaire drop-off counts, read-only (aggregate, no personal data)."""
+
+    list_display = ["day", "step", "count"]
+    list_filter = ["step"]
+    date_hierarchy = "day"
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False

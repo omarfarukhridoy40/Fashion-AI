@@ -7672,7 +7672,7 @@
   {
     "id": "FC4-002",
     "category": "T. CAMERA SIGNAL (FC-4)",
-    "intent": "Camera + 3 questions: no shine stands in for 'normal after hours'",
+    "intent": "CAM-1: camera + 3 questions with no shine asks the after-hours question (no stand-in)",
     "input": {
       "after_wash": "normal",
       "reaction": "fine",
@@ -7680,10 +7680,10 @@
       "camera_oiliness": "none"
     },
     "expected": {
-      "error": false,
-      "camera_after_hours": true,
-      "camera_used": true,
-      "camera_disagreements": []
+      "error": true,
+      "missing_fields_include": [
+        "after_hours"
+      ]
     },
     "notes": "FC-4, Sprint 2. Camera thresholds are provisional (FC-5)."
   },
@@ -7858,7 +7858,7 @@
   {
     "id": "FC4-010",
     "category": "T. CAMERA SIGNAL (FC-4)",
-    "intent": "Marked under-eye darkness from the photo surfaces dark circles",
+    "intent": "CAM-1: marked under-eye darkness from the photo is display-only (adds no score)",
     "input": {
       "pores": "visible",
       "flaky": "no",
@@ -7875,7 +7875,8 @@
     },
     "expected": {
       "error": false,
-      "top_concerns_include": [
+      "camera_used": true,
+      "top_concerns_exclude": [
         "dark_circles"
       ]
     },
@@ -7884,7 +7885,7 @@
   {
     "id": "FC4-011",
     "category": "T. CAMERA SIGNAL (FC-4)",
-    "intent": "Marked uneven tone from the photo surfaces pigmentation",
+    "intent": "CAM-1: marked uneven tone from the photo is display-only (adds no score)",
     "input": {
       "pores": "visible",
       "flaky": "no",
@@ -7901,7 +7902,8 @@
     },
     "expected": {
       "error": false,
-      "top_concerns_include": [
+      "camera_used": true,
+      "top_concerns_exclude": [
         "pigmentation"
       ]
     },
@@ -8027,7 +8029,7 @@
   {
     "id": "FC4-017",
     "category": "T. CAMERA SIGNAL (FC-4)",
-    "intent": "A disagreeing red photo still counts a little (cautious direction)",
+    "intent": "A disagreeing red photo is shown, but on its own it never brings in an active (CAM-1 guard)",
     "input": {
       "pores": "visible",
       "flaky": "no",
@@ -8047,10 +8049,459 @@
       "camera_disagreements": [
         "redness"
       ],
-      "top_concerns_include": [
-        "sensitivity"
+      "routine_keys_exclude": [
+        "azelaic_acid"
+      ],
+      "notes_include": [
+        "on their own they don't add active ingredients",
+        "Patch-test each new product"
       ]
     },
     "notes": "FC-4 healthcare review, 9 Dec 2026."
+  },
+  {
+    "id": "E16-001",
+    "category": "U. REACTIVE SKIN CLEANSER (E-16)",
+    "intent": "E-16: oily skin, reaction 'Often, with redness' gets the gentle non-active cleanser",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "very_oily",
+      "pores": "not_visible",
+      "flaky": "sometimes",
+      "concerns": [
+        "comedones"
+      ],
+      "reaction": "redness",
+      "age_group": "adult_35_plus",
+      "experience": "advanced",
+      "sun_exposure": "medium_sun"
+    },
+    "expected": {
+      "error": false,
+      "skin_type": "Oily",
+      "recommendation_mode": "standard",
+      "routine_keys_exclude": [
+        "salicylic_acid"
+      ],
+      "notes_include": [
+        "your cleanser has no exfoliating acid"
+      ],
+      "next_goal_exclude": [
+        "bha",
+        "salicylic",
+        "toner"
+      ]
+    },
+    "notes": "Sprint 3 decision 3, 9 Dec 2026 (same answers as F-117)."
+  },
+  {
+    "id": "E16-002",
+    "category": "U. REACTIVE SKIN CLEANSER (E-16)",
+    "intent": "E-16: reaction 'Sometimes, mildly' keeps the salicylic acid cleanser",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "very_oily",
+      "pores": "not_visible",
+      "flaky": "sometimes",
+      "concerns": [
+        "comedones"
+      ],
+      "reaction": "slight",
+      "age_group": "adult_35_plus",
+      "experience": "advanced",
+      "sun_exposure": "medium_sun"
+    },
+    "expected": {
+      "error": false,
+      "skin_type": "Oily",
+      "recommendation_mode": "standard",
+      "routine_keys_include": [
+        "salicylic_acid"
+      ],
+      "notes_exclude": [
+        "your cleanser has no exfoliating acid"
+      ],
+      "morning_keys_include": [
+        "salicylic_acid"
+      ]
+    },
+    "notes": "Sprint 3 decision 3: it stays allowed for 'Sometimes, mildly'."
+  },
+  {
+    "id": "E16-003",
+    "category": "U. REACTIVE SKIN CLEANSER (E-16)",
+    "intent": "E-16: redness with no concerns selected (F-138 answers) has no acid cleanser",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "very_oily",
+      "pores": "very_visible",
+      "flaky": "no",
+      "concerns": [
+        "none"
+      ],
+      "reaction": "redness",
+      "age_group": "adult_35_plus",
+      "experience": "intermediate",
+      "sun_exposure": "high_sun"
+    },
+    "expected": {
+      "error": false,
+      "skin_type": "Oily",
+      "recommendation_mode": "standard",
+      "routine_keys_exclude": [
+        "salicylic_acid"
+      ],
+      "notes_include": [
+        "your cleanser has no exfoliating acid"
+      ],
+      "next_goal_exclude": [
+        "bha",
+        "salicylic"
+      ]
+    },
+    "notes": "Sprint 3 decision 3 (same answers as F-138, goals dropped)."
+  },
+  {
+    "id": "E16-004",
+    "category": "U. REACTIVE SKIN CLEANSER (E-16)",
+    "intent": "E-16: burning goes to barrier repair; no salicylic acid anywhere",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "very_oily",
+      "pores": "not_visible",
+      "flaky": "sometimes",
+      "concerns": [
+        "comedones"
+      ],
+      "reaction": "burning",
+      "age_group": "adult_35_plus",
+      "experience": "advanced",
+      "sun_exposure": "medium_sun"
+    },
+    "expected": {
+      "error": false,
+      "routine_keys_exclude": [
+        "salicylic_acid"
+      ]
+    },
+    "notes": "Sprint 3 decision 3."
+  },
+  {
+    "id": "E16-005",
+    "category": "U. REACTIVE SKIN CLEANSER (E-16)",
+    "intent": "E-16 with pregnancy: no salicylic acid, awareness line shown",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "very_oily",
+      "pores": "not_visible",
+      "flaky": "sometimes",
+      "concerns": [
+        "comedones"
+      ],
+      "reaction": "redness",
+      "age_group": "adult_28_35",
+      "experience": "advanced",
+      "sun_exposure": "medium_sun",
+      "pregnancy": "yes"
+    },
+    "expected": {
+      "error": false,
+      "routine_keys_exclude": [
+        "salicylic_acid"
+      ],
+      "pregnancy_safe": true,
+      "pregnancy_awareness": true
+    },
+    "notes": "Sprint 3 decision 3 combined with E-3."
+  },
+  {
+    "id": "E16-006",
+    "category": "U. REACTIVE SKIN CLEANSER (E-16)",
+    "intent": "E-16: dehydrated oily skin with redness already had a gentle cleanser; no extra note",
+    "input": {
+      "pores": "not_visible",
+      "flaky": "no",
+      "concerns": [
+        "comedones"
+      ],
+      "reaction": "redness",
+      "age_group": "adult_20_27",
+      "experience": "advanced",
+      "sun_exposure": "medium_sun",
+      "after_wash": "tight",
+      "after_hours": "very_oily"
+    },
+    "expected": {
+      "error": false,
+      "routine_keys_exclude": [
+        "salicylic_acid"
+      ],
+      "notes_exclude": [
+        "your cleanser has no exfoliating acid"
+      ]
+    },
+    "notes": "E-16 healthcare follow-up, 9 Dec 2026."
+  },
+  {
+    "id": "E16-007",
+    "category": "U. REACTIVE SKIN CLEANSER (E-16)",
+    "intent": "E-16: dry skin with redness has a cream cleanser; no extra note",
+    "input": {
+      "pores": "not_visible",
+      "flaky": "yes_often",
+      "concerns": [
+        "dryness"
+      ],
+      "reaction": "redness",
+      "age_group": "adult_20_27",
+      "experience": "advanced",
+      "sun_exposure": "medium_sun",
+      "after_wash": "tight",
+      "after_hours": "dry"
+    },
+    "expected": {
+      "error": false,
+      "routine_keys_exclude": [
+        "salicylic_acid"
+      ],
+      "notes_exclude": [
+        "your cleanser has no exfoliating acid"
+      ]
+    },
+    "notes": "E-16 healthcare follow-up, 9 Dec 2026."
+  },
+  {
+    "id": "CAM1-001",
+    "category": "V. CAMERA CAUTIOUS-ONLY AND NOT SURE (CAM-1)",
+    "intent": "CAM-1: No shine in the photo and no after-hours answer: the question must be asked",
+    "input": {
+      "after_wash": "normal",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "concerns": [
+        "acne"
+      ],
+      "camera_oiliness": "none"
+    },
+    "expected": {
+      "error": true,
+      "missing_fields_include": [
+        "after_hours"
+      ]
+    },
+    "notes": "Sprint 3 decisions 1 and 2, 9 Dec 2026."
+  },
+  {
+    "id": "CAM1-002",
+    "category": "V. CAMERA CAUTIOUS-ONLY AND NOT SURE (CAM-1)",
+    "intent": "CAM-1: No shine plus the user's own after-hours answer: no stand-in",
+    "input": {
+      "after_wash": "normal",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "concerns": [
+        "acne"
+      ],
+      "camera_oiliness": "none",
+      "after_hours": "dry"
+    },
+    "expected": {
+      "error": false,
+      "camera_used": true,
+      "camera_after_hours": false
+    },
+    "notes": "Sprint 3 decisions 1 and 2, 9 Dec 2026."
+  },
+  {
+    "id": "CAM1-003",
+    "category": "V. CAMERA CAUTIOUS-ONLY AND NOT SURE (CAM-1)",
+    "intent": "CAM-1: Marked shine, under-eye darkness and uneven tone add no score on their own",
+    "input": {
+      "after_wash": "normal",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "concerns": [
+        "acne"
+      ],
+      "camera_oiliness": "marked",
+      "camera_dark_circles": "marked",
+      "camera_uneven_tone": "marked"
+    },
+    "expected": {
+      "error": false,
+      "camera_after_hours": true,
+      "top_concerns_exclude": [
+        "dark_circles",
+        "pigmentation",
+        "oiliness"
+      ]
+    },
+    "notes": "Sprint 3 decisions 1 and 2, 9 Dec 2026."
+  },
+  {
+    "id": "CAM1-004",
+    "category": "V. CAMERA CAUTIOUS-ONLY AND NOT SURE (CAM-1)",
+    "intent": "CAM-1: 'Not sure' on pores counts as skipped and suggests the camera",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "oily_tzone",
+      "pores": "unsure",
+      "flaky": "no",
+      "reaction": "fine",
+      "experience": "basic",
+      "age_group": "adult_20_27",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "acne"
+      ]
+    },
+    "expected": {
+      "error": false,
+      "suggest_face_scan": true,
+      "confidence_score": 90
+    },
+    "notes": "Sprint 3 decisions 1 and 2, 9 Dec 2026."
+  },
+  {
+    "id": "CAM1-005",
+    "category": "V. CAMERA CAUTIOUS-ONLY AND NOT SURE (CAM-1)",
+    "intent": "CAM-1: 'Not sure' on both required questions is accepted",
+    "input": {
+      "after_wash": "unsure",
+      "after_hours": "unsure",
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "experience": "basic",
+      "age_group": "adult_20_27",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "acne"
+      ]
+    },
+    "expected": {
+      "error": false,
+      "suggest_face_scan": true
+    },
+    "notes": "Sprint 3 decisions 1 and 2, 9 Dec 2026."
+  },
+  {
+    "id": "CAM1-006",
+    "category": "V. CAMERA CAUTIOUS-ONLY AND NOT SURE (CAM-1)",
+    "intent": "CAM-1: Control: all answers sure, no face-scan suggestion",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "oily_tzone",
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "experience": "basic",
+      "age_group": "adult_20_27",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "acne"
+      ]
+    },
+    "expected": {
+      "error": false,
+      "suggest_face_scan": false,
+      "confidence_score": 100
+    },
+    "notes": "Sprint 3 decisions 1 and 2, 9 Dec 2026."
+  },
+  {
+    "id": "CAM1-007",
+    "category": "V. CAMERA CAUTIOUS-ONLY AND NOT SURE (CAM-1)",
+    "intent": "CAM-1: Photo redness alone never brings a phased plan's later actives (azelaic acid)",
+    "input": {
+      "after_wash": "normal",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "concerns": [
+        "acne"
+      ],
+      "camera_oiliness": "mild",
+      "camera_redness": "marked"
+    },
+    "expected": {
+      "error": false,
+      "routine_keys_exclude": [
+        "azelaic_acid"
+      ],
+      "notes_include": [
+        "on their own they don't add active ingredients",
+        "Patch-test each new product"
+      ]
+    },
+    "notes": "Sprint 3 decisions 1 and 2, 9 Dec 2026."
+  },
+  {
+    "id": "CAM1-008",
+    "category": "V. CAMERA CAUTIOUS-ONLY AND NOT SURE (CAM-1)",
+    "intent": "CAM-1 healthcare review H1: photo redness alone must not bring a phased plan's later actives (azelaic acid)",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "oily_tzone",
+      "reaction": "slight",
+      "age_group": "adult_20_27",
+      "concerns": [
+        "acne"
+      ],
+      "camera_redness": "mild"
+    },
+    "expected": {
+      "routine_keys_exclude": [
+        "azelaic_acid"
+      ],
+      "notes_include": [
+        "on their own they don't add active ingredients",
+        "Patch-test each new product"
+      ]
+    },
+    "notes": "Healthcare review of CAM-1, 9 Dec 2026."
+  },
+  {
+    "id": "CAM1-009",
+    "category": "V. CAMERA CAUTIOUS-ONLY AND NOT SURE (CAM-1)",
+    "intent": "CAM-1 healthcare review M2: Not sure on both skin-type questions is never high confidence",
+    "input": {
+      "after_wash": "unsure",
+      "after_hours": "unsure",
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "experience": "basic",
+      "age_group": "adult_20_27",
+      "concerns": [
+        "acne"
+      ]
+    },
+    "expected": {
+      "confidence_level": "moderate",
+      "suggest_face_scan": true
+    },
+    "notes": "Healthcare review of CAM-1, 9 Dec 2026."
+  },
+  {
+    "id": "CAM1-010",
+    "category": "V. CAMERA CAUTIOUS-ONLY AND NOT SURE (CAM-1)",
+    "intent": "CAM-1 healthcare review L4: Not sure on sun exposure costs confidence like a skipped answer",
+    "input": {
+      "after_wash": "normal",
+      "after_hours": "oily_tzone",
+      "pores": "visible",
+      "flaky": "no",
+      "reaction": "fine",
+      "experience": "basic",
+      "age_group": "adult_20_27",
+      "sun_exposure": "unsure",
+      "concerns": [
+        "acne"
+      ]
+    },
+    "expected": {
+      "confidence_score": 90
+    },
+    "notes": "Healthcare review of CAM-1, 9 Dec 2026."
   }
 ]

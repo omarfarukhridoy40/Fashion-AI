@@ -2,11 +2,12 @@ from django import forms
 from django.contrib.auth import authenticate
 
 from .models import User
+from django.utils.translation import gettext_lazy as _
 
 
 class UserRegistrationForm(forms.ModelForm):
     password = forms.CharField(widget=forms.PasswordInput)
-    password_confirm = forms.CharField(label="Confirm Password", widget=forms.PasswordInput)
+    password_confirm = forms.CharField(label=_("Confirm Password"), widget=forms.PasswordInput)
 
     class Meta:
         model = User
@@ -19,7 +20,7 @@ class UserRegistrationForm(forms.ModelForm):
 
         if password and password_confirm:
             if password != password_confirm:
-                raise forms.ValidationError("Passwords do not match.")
+                raise forms.ValidationError(_("Passwords do not match."))
 
         return cleaned_data
 
@@ -33,7 +34,7 @@ class UserRegistrationForm(forms.ModelForm):
 
 
 class UserLoginForm(forms.Form):
-    email = forms.EmailField(label="Email", widget=forms.EmailInput(attrs={"class": "form-control"}))
+    email = forms.EmailField(label=_("Email"), widget=forms.EmailInput(attrs={"class": "form-control"}))
     password = forms.CharField(widget=forms.PasswordInput(attrs={"class": "form-control"}))
 
     def clean(self):
@@ -43,9 +44,9 @@ class UserLoginForm(forms.Form):
         if email and password:
             self.user = authenticate(username=email, password=password)
             if self.user is None:
-                raise forms.ValidationError("Invalid email or password.")
+                raise forms.ValidationError(_("Invalid email or password."))
             if not self.user.is_active:
-                raise forms.ValidationError("This account is inactive.")
+                raise forms.ValidationError(_("This account is inactive."))
 
         return self.cleaned_data
 

@@ -9,7 +9,7 @@ from pathlib import Path
 from unittest import mock
 
 from django.db import connection
-from django.test import SimpleTestCase, TestCase
+from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 
 from core.env import env_bool, env_int, env_list
@@ -70,8 +70,9 @@ class ProductionSettingsTest(SimpleTestCase):
         expr = "(s.DEBUG, s.ALLOWED_HOSTS, s.CSRF_TRUSTED_ORIGINS, s.SESSION_COOKIE_SECURE, s.CSRF_COOKIE_SECURE, s.SECURE_HSTS_SECONDS, s.SECURE_SSL_REDIRECT)"
         result = _settings_probe(env, expr)
         self.assertEqual(result.returncode, 0, result.stderr)
+        # OPS-1: the Render host is also a trusted CSRF origin.
         self.assertEqual(result.stdout.strip(), "(False, ['staging.fashionai.bond', 'fashion-ai.onrender.com'], "
-                                                "['https://staging.fashionai.bond'], True, True, 3600, False)")
+                                                "['https://staging.fashionai.bond', 'https://fashion-ai.onrender.com'], True, True, 3600, False)")
 
     def test_debug_uses_a_local_key_and_localhost(self):
         result = _settings_probe({"DJANGO_DEBUG": "1"}, "(s.DEBUG, s.ALLOWED_HOSTS, s.SESSION_COOKIE_SECURE)")
@@ -90,6 +91,79 @@ class ProductionSettingsTest(SimpleTestCase):
         output = result.stdout + result.stderr
         found = set(re.findall(r"\((security\.[EW]\d+)\)", output))
         self.assertLessEqual(found, {"security.W005", "security.W021"}, output)
+
+
+class Ops1SettingsTest(SimpleTestCase):
+    """OPS-1 (decision 9): Render host, SSL redirect, the HSTS flag and API docs per environment."""
+
+    KEY = {"DJANGO_SECRET_KEY": "x" * 50}
+
+    def _probe(self, env, expr):
+        result = _settings_probe(dict(self.KEY, **env), expr)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return result.stdout.strip()
+
+    def test_render_host_is_allowed_and_trusted_once(self):
+        env = {"RENDER_EXTERNAL_HOSTNAME": "x.onrender.com", "DJANGO_ALLOWED_HOSTS": "x.onrender.com",
+               "DJANGO_CSRF_TRUSTED_ORIGINS": "https://x.onrender.com"}
+        self.assertEqual(self._probe(env, "(s.ALLOWED_HOSTS, s.CSRF_TRUSTED_ORIGINS)"),
+                         "(['x.onrender.com'], ['https://x.onrender.com'])")
+
+    def test_ssl_redirect_on_by_default_on_render(self):
+        self.assertEqual(self._probe({}, "s.SECURE_SSL_REDIRECT"), "False")
+        self.assertEqual(self._probe({"RENDER": "true"}, "s.SECURE_SSL_REDIRECT"), "True")
+        self.assertEqual(self._probe({"RENDER": "true", "DJANGO_SECURE_SSL_REDIRECT": "0"}, "s.SECURE_SSL_REDIRECT"), "False")
+
+    def test_hsts_flag(self):
+        for flag, seconds in (("off", "0"), ("short", "3600"), ("full", "31536000"), ("SHORT", "3600")):
+            with self.subTest(flag=flag):
+                self.assertEqual(self._probe({"DJANGO_HSTS": flag}, "s.SECURE_HSTS_SECONDS"), seconds)
+        self.assertEqual(self._probe({}, "s.SECURE_HSTS_SECONDS"), "0")
+        self.assertEqual(self._probe({"DJANGO_HSTS": "short", "DJANGO_SECURE_HSTS_SECONDS": "60"}, "s.SECURE_HSTS_SECONDS"), "60")
+        self.assertNotEqual(_settings_probe(dict(self.KEY, DJANGO_HSTS="max"), "1").returncode, 0)
+
+    def test_api_docs_on_staging_only(self):
+        self.assertEqual(self._probe({}, "(s.ENVIRONMENT, s.API_DOCS_ENABLED)"), "('production', False)")
+        self.assertEqual(self._probe({"DJANGO_ENVIRONMENT": "staging"}, "s.API_DOCS_ENABLED"), "True")
+        self.assertEqual(self._probe({"DJANGO_DEBUG": "1"}, "(s.ENVIRONMENT, s.API_DOCS_ENABLED)"), "('development', True)")
+        self.assertEqual(self._probe({"DJANGO_ENVIRONMENT": "staging", "DJANGO_API_DOCS": "0"}, "s.API_DOCS_ENABLED"), "False")
+        self.assertNotEqual(_settings_probe(dict(self.KEY, DJANGO_ENVIRONMENT="prod"), "1").returncode, 0)
+        # Review M1: "development" copied into a DEBUG-off service doesn't serve the docs.
+        self.assertEqual(self._probe({"DJANGO_ENVIRONMENT": "development"}, "s.API_DOCS_ENABLED"), "False")
+
+    def test_hsts_seconds_blank_or_negative(self):
+        self.assertEqual(self._probe({"DJANGO_HSTS": "short", "DJANGO_SECURE_HSTS_SECONDS": ""}, "s.SECURE_HSTS_SECONDS"), "3600")
+        self.assertNotEqual(_settings_probe(dict(self.KEY, DJANGO_SECURE_HSTS_SECONDS="-1"), "1").returncode, 0)
+
+    def test_docs_urls_are_404_when_docs_are_off(self):
+        code = ("import django, os; os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'core.settings'); django.setup(); "
+                "from django.urls import Resolver404, resolve\n"
+                "for path in ('/api/v1/docs/', '/api/v1/schema/'):\n"
+                "    try:\n        resolve(path); print('found')\n"
+                "    except Resolver404:\n        print('404')")
+        base = {k: v for k, v in os.environ.items() if not k.startswith("DJANGO_") and not k.startswith("RENDER")}
+        for env, expected in (({}, "404\n404"), ({"DJANGO_ENVIRONMENT": "staging"}, "found\nfound")):
+            with self.subTest(env=env):
+                result = subprocess.run([sys.executable, "-c", code], cwd=APP_DIR, env=dict(base, **self.KEY, **env),
+                                        capture_output=True, text=True)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(result.stdout.strip(), expected)
+
+
+@override_settings(SECURE_SSL_REDIRECT=True, SECURE_PROXY_SSL_HEADER=("HTTP_X_FORWARDED_PROTO", "https"))
+class SslRedirectBehaviourTest(TestCase):
+    """OPS-1 review M2: with the redirect on, /healthz still answers over HTTP and HTTPS via the proxy isn't redirected."""
+
+    def test_healthz_is_exempt(self):
+        self.assertEqual(self.client.get("/healthz").status_code, 200)
+
+    def test_plain_http_redirects(self):
+        response = self.client.get("/")
+        self.assertEqual(response.status_code, 301)
+        self.assertTrue(response["Location"].startswith("https://"))
+
+    def test_https_via_the_proxy_is_not_redirected(self):
+        self.assertNotEqual(self.client.get("/", HTTP_X_FORWARDED_PROTO="https").status_code, 301)
 
 
 class HealthzTest(TestCase):

@@ -10,12 +10,14 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
+import mimetypes
 import os
 from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
 
 from .env import env_bool, env_int, env_list
+from .observability import init_sentry
 
 try:
     from dotenv import load_dotenv
@@ -36,6 +38,11 @@ if load_dotenv:
 
 DEBUG = env_bool('DJANGO_DEBUG', False)
 
+# OPS-1: which deployment this is. Staging gets the API docs; production doesn't.
+ENVIRONMENT = os.environ.get('DJANGO_ENVIRONMENT', 'development' if DEBUG else 'production').strip().lower()
+if ENVIRONMENT not in ('development', 'staging', 'production'):
+    raise ImproperlyConfigured('DJANGO_ENVIRONMENT must be development, staging or production.')
+
 SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', '')
 _WEAK_KEY = len(SECRET_KEY) < 32 or SECRET_KEY.startswith(('change-me', 'django-insecure'))
 if not DEBUG and _WEAK_KEY:
@@ -48,24 +55,39 @@ if not SECRET_KEY:
     SECRET_KEY = 'django-insecure-local-development-only-not-a-secret'
 
 ALLOWED_HOSTS = env_list('DJANGO_ALLOWED_HOSTS', ['localhost', '127.0.0.1', '[::1]'] if DEBUG else [])
-# Render sets RENDER_EXTERNAL_HOSTNAME (the *.onrender.com name) on web services.
-if os.environ.get('RENDER_EXTERNAL_HOSTNAME'):
-    ALLOWED_HOSTS.append(os.environ['RENDER_EXTERNAL_HOSTNAME'])
-
 CSRF_TRUSTED_ORIGINS = env_list('DJANGO_CSRF_TRUSTED_ORIGINS')
+# OPS-1: Render sets RENDER_EXTERNAL_HOSTNAME (the *.onrender.com name) on web
+# services; it is allowed and trusted for CSRF automatically.
+_RENDER_HOST = os.environ.get('RENDER_EXTERNAL_HOSTNAME', '').strip()
+if _RENDER_HOST:
+    if _RENDER_HOST not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(_RENDER_HOST)
+    if f'https://{_RENDER_HOST}' not in CSRF_TRUSTED_ORIGINS:
+        CSRF_TRUSTED_ORIGINS.append(f'https://{_RENDER_HOST}')
 
 # HTTPS: cookies are secure whenever DEBUG is off. Render terminates TLS and
 # forwards X-Forwarded-Proto. HSTS and the HTTP->HTTPS redirect are off until
 # the owner turns them on (they are hard to undo once browsers have seen them).
 SESSION_COOKIE_SECURE = env_bool('DJANGO_SECURE_COOKIES', not DEBUG)
 CSRF_COOKIE_SECURE = SESSION_COOKIE_SECURE
+LANGUAGE_COOKIE_SECURE = SESSION_COOKIE_SECURE
 # Trust X-Forwarded-Proto only behind Render's proxy (Render sets RENDER=true)
 # or when told to; a directly reachable server would let clients spoof HTTPS.
 if env_bool('RENDER', False) or env_bool('DJANGO_BEHIND_HTTPS_PROXY', False):
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
-SECURE_SSL_REDIRECT = env_bool('DJANGO_SECURE_SSL_REDIRECT', False)
+# OPS-1 (decision 9): the HTTP->HTTPS redirect is on by default on Render.
+SECURE_SSL_REDIRECT = env_bool('DJANGO_SECURE_SSL_REDIRECT', env_bool('RENDER', False))
 SECURE_REDIRECT_EXEMPT = [r'^healthz$']
-SECURE_HSTS_SECONDS = env_int('DJANGO_SECURE_HSTS_SECONDS', 0)
+# OPS-1: DJANGO_HSTS=off (default), short (1 hour, to try it on staging once
+# HTTPS is confirmed) or full (1 year). DJANGO_SECURE_HSTS_SECONDS, when set,
+# wins over the flag.
+HSTS_PRESETS = {'off': 0, 'short': 3600, 'full': 31536000}
+_HSTS = os.environ.get('DJANGO_HSTS', 'off').strip().lower()
+if _HSTS not in HSTS_PRESETS:
+    raise ImproperlyConfigured('DJANGO_HSTS must be off, short or full.')
+SECURE_HSTS_SECONDS = env_int('DJANGO_SECURE_HSTS_SECONDS', HSTS_PRESETS[_HSTS])
+if SECURE_HSTS_SECONDS < 0:
+    raise ImproperlyConfigured('DJANGO_SECURE_HSTS_SECONDS must be 0 or more.')
 SECURE_HSTS_INCLUDE_SUBDOMAINS = env_bool('DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS', False)
 SECURE_HSTS_PRELOAD = env_bool('DJANGO_SECURE_HSTS_PRELOAD', False)
 SECURE_CONTENT_TYPE_NOSNIFF = True
@@ -96,15 +118,24 @@ LOCAL_APPS = [
     'user',
     'skin',
     'api',
+    'ai',
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    # ARC-3: Content-Security-Policy (DJANGO_CSP=enforce|report|off).
+    'core.csp.ContentSecurityPolicyMiddleware',
+    # ARC-2: method, route, status, duration and query count per request (no personal data).
+    'core.middleware.RequestTimingMiddleware',
+    # ARC-1: the content version is read once per request.
+    'skin.content_cache.ContentVersionMiddleware',
     # OPS-0: WhiteNoise serves collected static files in production.
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
+    # I18N-1: the language from the cookie or Accept-Language.
+    'django.middleware.locale.LocaleMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
@@ -122,9 +153,11 @@ TEMPLATES = [
         'OPTIONS': {
             'context_processors': [
                 'django.template.context_processors.request',
+                'django.template.context_processors.i18n',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'skin.face_ai.template_context',
+                'skin.camera_assets.template_context',
             ],
         },
     },
@@ -183,6 +216,10 @@ REST_FRAMEWORK = {
         'analyze': '60/hour',
         'camera': '60/hour',
         'face_ai': '20/hour',
+        'quiz_step': '200/hour',
+        # S-12: anonymous web results saved per IP (the rest are shown, not kept).
+        # S-12: PROVISIONAL 60/hour, not 20: mobile carriers in Bangladesh put many users behind one address (CGNAT).
+        'anon_web_save': '60/hour',
         'login_email': '5/15m',
     },
     # Throttles key on the client address. Behind Render's proxy the address is
@@ -191,16 +228,45 @@ REST_FRAMEWORK = {
     'NUM_PROXIES': env_int('DJANGO_NUM_PROXIES', 1 if env_bool('RENDER', False) else 0),
 }
 
-# FC-3: optional AI read of a face photo. Built but OFF (owner decision needed
-# before it is turned on: provider, cost, data-processing terms). FACE_AI_CLIENT is
-# a dotted path to a client class; none exists yet, so the feature stays off even
-# if the flag is flipped.
-FACE_AI_ENABLED = env_bool('FACE_AI_ENABLED', False)
-FACE_AI_CLIENT = os.environ.get('FACE_AI_CLIENT', '')
+# AI-0 (ARCHITECTURE.md §5): the global AI kill switch. Each task (admin: AI tasks)
+# has its own switch, data rules, limits and budget. Only the fake provider exists;
+# no real provider is built or called (owner decision: provider, cost, terms).
+# FC-3's face read is the face_read task, off by default.
+AI_ENABLED = env_bool('AI_ENABLED', False)
 
-# API-1: the OpenAPI schema and Swagger page are served in development, or in
-# production only when DJANGO_API_DOCS=1 (owner decision; off by default).
-API_DOCS_ENABLED = env_bool('DJANGO_API_DOCS', DEBUG)
+# ARC-3: the self-hosted MediaPipe bundle is a JavaScript module (import() needs a
+# JavaScript type) and the PWA manifest has its own type; some Python builds know neither.
+mimetypes.add_type('text/javascript', '.mjs')
+mimetypes.add_type('application/manifest+json', '.webmanifest')
+
+# ARC-3: Content-Security-Policy mode (core/csp.py).
+CSP_MODE = os.environ.get('DJANGO_CSP', 'enforce').strip().lower() or 'enforce'
+if CSP_MODE not in ('enforce', 'report', 'off'):
+    raise ImproperlyConfigured("DJANGO_CSP must be 'enforce', 'report' or 'off'.")
+
+# ARC-2 (ARCHITECTURE.md §9): observability. Requests slower than this go to
+# the "core.slow" log. Sentry only when SENTRY_DSN is set (bodies, cookies,
+# headers and user details are stripped before sending).
+SLOW_REQUEST_MS = env_int('DJANGO_SLOW_REQUEST_MS', 500)
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {'plain': {'format': '%(asctime)s %(levelname)s %(name)s %(message)s'}},
+    'handlers': {'console': {'class': 'logging.StreamHandler', 'formatter': 'plain'}},
+    'root': {'handlers': ['console'], 'level': 'WARNING'},
+    'loggers': {
+        # One line per request; INFO only when asked for (DJANGO_REQUEST_LOG=1), else slow requests only.
+        'core.timing': {'level': 'INFO' if env_bool('DJANGO_REQUEST_LOG', False) else 'WARNING'},
+        'core.slow': {'level': 'WARNING'},
+    },
+}
+init_sentry(os.environ.get('SENTRY_DSN', '').strip(), ENVIRONMENT, os.environ.get('RENDER_GIT_COMMIT', ''),
+            float(os.environ.get('SENTRY_TRACES_SAMPLE_RATE', '0') or 0))
+
+# API-1 / OPS-1: the OpenAPI schema and Swagger page are served when DEBUG is on
+# and on staging, never in production by default. "development" without DEBUG
+# (a copied .env) doesn't count (OPS-1 review M1). DJANGO_API_DOCS overrides.
+API_DOCS_ENABLED = env_bool('DJANGO_API_DOCS', DEBUG or ENVIRONMENT == 'staging')
 
 SPECTACULAR_SETTINGS = {
     'TITLE': 'Fashion AI API',
@@ -211,12 +277,25 @@ SPECTACULAR_SETTINGS = {
     # Swagger UI from the CDN; it only exists where API_DOCS_ENABLED is on.
 }
 
-CACHES = {
-    'default': {
-        'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
-        'LOCATION': 'skin-advisor-cache',
-    }
-}
+# ARC-1 (ARCHITECTURE.md §3): one cache shared by every worker, so a content
+# edit and the throttle counts reach all of them. Redis when REDIS_URL is set
+# (Render Key Value), otherwise the database cache (run `createcachetable`);
+# LocMem only in development and tests. DJANGO_CACHE=redis|database|locmem forces one.
+REDIS_URL = os.environ.get('REDIS_URL', '').strip()
+_CACHE = os.environ.get('DJANGO_CACHE', '').strip().lower() or ('redis' if REDIS_URL else 'locmem' if DEBUG else 'database')
+if _CACHE == 'redis':
+    if not REDIS_URL:
+        raise ImproperlyConfigured('DJANGO_CACHE=redis needs REDIS_URL.')
+    CACHES = {'default': {'BACKEND': 'django.core.cache.backends.redis.RedisCache', 'LOCATION': REDIS_URL}}
+elif _CACHE == 'database':
+    # MAX_ENTRIES well above the default 300, so culling (which ignores expiry)
+    # rarely drops the content version key and flushes all content at once.
+    CACHES = {'default': {'BACKEND': 'django.core.cache.backends.db.DatabaseCache', 'LOCATION': 'django_cache',
+                          'OPTIONS': {'MAX_ENTRIES': 10000}}}
+elif _CACHE == 'locmem':
+    CACHES = {'default': {'BACKEND': 'django.core.cache.backends.locmem.LocMemCache', 'LOCATION': 'skin-advisor-cache'}}
+else:
+    raise ImproperlyConfigured('DJANGO_CACHE must be redis, database or locmem.')
 
 
 # Password validation
@@ -241,7 +320,15 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # https://docs.djangoproject.com/en/5.2/topics/i18n/
 
-LANGUAGE_CODE = 'en-us'
+# I18N-1 (ARCHITECTURE.md §7): English and বাংলা. LocaleMiddleware picks the
+# language from the cookie set by the switch (set_language), else the browser's
+# Accept-Language (the API too). Missing Bangla falls back to English.
+LANGUAGE_CODE = 'en'
+LANGUAGES = [('en', 'English'), ('bn', 'বাংলা')]
+LOCALE_PATHS = [BASE_DIR / 'locale']
+LANGUAGE_COOKIE_SAMESITE = 'Lax'
+LANGUAGE_COOKIE_AGE = 365 * 24 * 60 * 60
+LANGUAGE_COOKIE_HTTPONLY = True
 
 TIME_ZONE = 'UTC'
 
@@ -279,3 +366,5 @@ MEDIA_ROOT = BASE_DIR.parent / "media"
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 AUTH_USER_MODEL = "user.User"
+# @login_required sends signed-out users here (Django's default, /accounts/login/, does not exist).
+LOGIN_URL = 'login'

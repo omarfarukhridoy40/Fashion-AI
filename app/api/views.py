@@ -16,19 +16,23 @@ import logging
 from django.contrib.auth import authenticate
 from django.core.files.uploadhandler import MemoryFileUploadHandler
 from django.http import Http404, QueryDict
-from drf_spectacular.utils import OpenApiResponse, extend_schema, inline_serializer
+from django.utils.translation import gettext as _
+from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema, inline_serializer
 from rest_framework import serializers, status
 from rest_framework.exceptions import ValidationError
 from rest_framework.authtoken.models import Token
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.parsers import MultiPartParser
 from rest_framework.views import APIView
 
+from core.idempotency import idempotent
 from skin import face_ai
 from skin.camera import CameraDataError, analyse_camera_payload
-from skin.models import UserSkinProfile
-from skin.views import _persist_skin_profile, _regenerate_result, _run_full_analysis
+from skin.models import QuizStepCount, UserSkinProfile
+from skin.localize import localize, localize_text
+from skin.views import _persist_skin_profile, _regenerate_result, _run_full_analysis, stamp_consent
 
 from .throttles import LoginEmailThrottle
 from .serializers import (
@@ -69,8 +73,8 @@ class TokenView(APIView):
         )
         if user is None or not user.is_active:
             # One message for every failure: no hint whether the email exists.
-            return Response({"detail": "Email or password is wrong."}, status=status.HTTP_400_BAD_REQUEST)
-        token, _ = Token.objects.get_or_create(user=user)
+            return Response({"detail": _("Email or password is wrong.")}, status=status.HTTP_400_BAD_REQUEST)
+        token, _created = Token.objects.get_or_create(user=user)
         return Response({"token": token.key})
 
     @extend_schema(request=None, responses={204: None})
@@ -103,11 +107,15 @@ class AnalyzeView(APIView):
 
     @extend_schema(
         request=AnalyzeRequestSerializer,
+        parameters=[OpenApiParameter(
+            "Idempotency-Key", str, OpenApiParameter.HEADER, required=False,
+            description="ARC-2: send the same key when retrying; the first answer is returned again (1 h).")],
         responses={
             200: inline_serializer("AnalyzeResponse", {"result": serializers.DictField(), "saved": serializers.BooleanField()}),
             400: OpenApiResponse(description="Invalid answers or no consent."),
         },
     )
+    @idempotent
     def post(self, request):
         serializer = AnalyzeRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -115,13 +123,13 @@ class AnalyzeView(APIView):
 
         result = _run_full_analysis(post)
         if result.get("error"):
-            return Response({"detail": result["message"], "missing_fields": result.get("missing_fields", [])},
+            return Response({"detail": localize_text(result["message"]), "missing_fields": result.get("missing_fields", [])},
                             status=status.HTTP_400_BAD_REQUEST)
 
         saved = False
         if serializer.validated_data["save"] and request.user.is_authenticated:
             saved = _persist_skin_profile(request, result, post=post)
-        return Response({"result": jsonable(result), "saved": saved})
+        return Response({"result": jsonable(localize(result)), "saved": saved})
 
 
 class CameraView(APIView):
@@ -160,8 +168,8 @@ class CameraView(APIView):
 
 class FaceAIView(APIView):
     """
-    FC-3: optional AI read of one face photo. OFF (404) unless FACE_AI_ENABLED
-    and a FACE_AI_CLIENT are configured. Needs its own consent
+    FC-3: optional AI read of one face photo. OFF (404) unless AI_ENABLED and
+    the face_read AI task are on (AI-0). Needs its own consent
     (face_ai_consent=true). The photo is read into memory, passed to the
     client once and dropped: never written to disk, the database or logs.
     """
@@ -182,7 +190,7 @@ class FaceAIView(APIView):
         except ValueError:
             length = -1
         if not 0 < length <= face_ai.MAX_IMAGE_BYTES + 64 * 1024:
-            raise ValidationError({"photo": ["No photo, or the photo is larger than 2 MB."]})
+            raise ValidationError({"photo": [_("No photo, or the photo is larger than 2 MB.")]})
         # Memory only: an upload too big for memory is dropped, never spooled to a temp file.
         request._request.upload_handlers = [MemoryFileUploadHandler(request._request)]
         super().initial(request, *args, **kwargs)
@@ -196,25 +204,28 @@ class FaceAIView(APIView):
             200: inline_serializer("FaceAIResponse", {"version": serializers.CharField(), "read": serializers.DictField()}),
             400: OpenApiResponse(description="No consent, or a missing, unsupported or too large photo."),
             404: OpenApiResponse(description="The AI read is turned off."),
+            429: OpenApiResponse(description="The caller used up today's AI reads (face_read daily limit)."),
             502: OpenApiResponse(description="The AI reply did not match the schema; nothing was used."),
         },
     )
     def post(self, request):
         if str(request.data.get("face_ai_consent", "")).lower() not in ("true", "yes", "1", "on"):
-            raise ValidationError({"face_ai_consent": ["Please agree to send this one photo for the AI read."]})
+            raise ValidationError({"face_ai_consent": [_("Please agree to send this one photo for the AI read.")]})
         photo = request.FILES.get("photo")
         if photo is None:
-            raise ValidationError({"photo": ["No photo, or the photo is larger than 2 MB."]})
+            raise ValidationError({"photo": [_("No photo, or the photo is larger than 2 MB.")]})
         try:
-            result = face_ai.read_face(photo.read(face_ai.MAX_IMAGE_BYTES + 1), photo.content_type)
+            result = face_ai.read_face(photo.read(face_ai.MAX_IMAGE_BYTES + 1), photo.content_type, user=request.user)
         except face_ai.FaceAIInputError as exc:
             raise ValidationError({"photo": [str(exc)]})
+        except face_ai.FaceAILimitReached:
+            return Response({"detail": _("You've used today's AI reads. Please try again tomorrow.")}, status=status.HTTP_429_TOO_MANY_REQUESTS)
         except face_ai.FaceAIUnavailable:
-            logger.error("FC-3 AI read unavailable: client misconfigured")
-            return Response({"detail": "The AI read is not available right now."}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+            logger.error("FC-3 AI read unavailable: task off, budget used up or provider not built")
+            return Response({"detail": _("The AI read is not available right now.")}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
         except Exception as exc:  # noqa: BLE001 - never echo provider text; log only the class name
             logger.warning("FC-3 AI read failed: %s", type(exc).__name__)
-            return Response({"detail": "The AI read could not be used. Nothing was saved."}, status=status.HTTP_502_BAD_GATEWAY)
+            return Response({"detail": _("The AI read could not be used. Nothing was saved.")}, status=status.HTTP_502_BAD_GATEWAY)
         finally:
             photo.close()
         return Response(result)
@@ -232,9 +243,14 @@ class ProfileView(APIView):
     def get(self, request):
         profile = UserSkinProfile.objects.filter(linked_user=request.user).first()
         if profile is None:
-            return Response({"detail": "No skin profile yet. Take the skin quiz first."}, status=status.HTTP_404_NOT_FOUND)
+            return Response({"detail": _("No skin profile yet. Take the skin quiz first.")}, status=status.HTTP_404_NOT_FOUND)
+        if not profile.has_consent:
+            # S-11 (decision 5): answers saved before consent are not used until the user agrees.
+            return Response({"consent_required": True, "profile": None, "routine": None,
+                             "detail": _("Agree to the use of your saved answers first: POST me/profile/consent/.")})
         result = _regenerate_result(profile)
-        return Response({"profile": profile_payload(profile), "routine": jsonable(result) if result else None})
+        return Response({"consent_required": False, "profile": profile_payload(profile),
+                         "routine": jsonable(localize(result)) if result else None})
 
     @extend_schema(request=None, responses={200: inline_serializer("DeleteResponse", {"deleted": serializers.IntegerField()})})
     def delete(self, request):
@@ -243,3 +259,45 @@ class ProfileView(APIView):
         count = profiles.count()
         profiles.delete()
         return Response({"deleted": count})
+
+
+class QuizStepView(APIView):
+    """
+    CAM-1: count that a questionnaire step was shown (privacy-safe drop-off).
+
+    Anonymous and cookie-free: no authentication, so no session and no CSRF.
+    Only the step name is read and it must be a known step; nothing about the
+    caller is stored. Throttled per IP like every anonymous endpoint.
+    """
+
+    authentication_classes = []
+    permission_classes = [AllowAny]
+    # Only the scoped limit: the global anon limit would cut a normal quiz short.
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "quiz_step"
+
+    @extend_schema(
+        request=inline_serializer("QuizStep", {"step": serializers.ChoiceField(QuizStepCount.CLIENT_STEPS)}),
+        responses={204: None, 400: _DETAIL},
+    )
+    def post(self, request):
+        step = request.data.get("step") if isinstance(request.data, dict) else None
+        if not isinstance(step, str) or step not in QuizStepCount.CLIENT_STEPS:
+            return Response({"detail": _("Unknown step.")}, status=status.HTTP_400_BAD_REQUEST)
+        QuizStepCount.bump(step)  # never raises; a lost count still answers 204
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class ProfileConsentView(APIView):
+    """S-11: agree that answers saved before consent existed may be used (body: {"consent": true})."""
+
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(
+        request=inline_serializer("ProfileConsent", {"consent": serializers.BooleanField()}),
+        responses={200: inline_serializer("ProfileConsentResponse", {"updated": serializers.IntegerField()}), 400: _DETAIL},
+    )
+    def post(self, request):
+        if not isinstance(request.data, dict) or request.data.get("consent") is not True:
+            return Response({"detail": _("consent must be true.")}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({"updated": stamp_consent(request.user)})

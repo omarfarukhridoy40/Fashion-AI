@@ -1,5 +1,11 @@
+import logging
+
 from django.conf import settings
-from django.db import models
+from django.db import DatabaseError, IntegrityError, models, transaction
+from django.db.models import F
+from django.utils import timezone
+
+logger = logging.getLogger(__name__)
 
 
 # =============================================================================
@@ -22,11 +28,15 @@ class Ingredient(models.Model):
         max_length=200,
         help_text="Display name shown in the routine — e.g. Niacinamide 5%",
     )
+    # I18N-2: Bangla text for `label`; blank falls back to English.
+    label_bn = models.CharField(max_length=300, blank=True, default="")
 
     # One sentence shown in the ingredient intelligence section
     why = models.TextField(
         help_text="Why this ingredient is used — shown to the user on the result page",
     )
+    # I18N-2: Bangla text for `why`; blank falls back to English.
+    why_bn = models.TextField(blank=True, default="")
 
     # Which concerns this helps — stored as comma-separated string
     # Helper method get_targets_list() converts back to Python list
@@ -71,6 +81,8 @@ class Ingredient(models.Model):
 
     pregnancy_safe = models.BooleanField(default=True)
     caution = models.TextField(blank=True, default="")
+    # I18N-2: Bangla text for `caution`; blank falls back to English.
+    caution_bn = models.TextField(blank=True, default="")
 
     # Django fills these automatically
     created_at = models.DateTimeField(auto_now_add=True)
@@ -120,6 +132,8 @@ class ConcernTimeline(models.Model):
     popup_text = models.TextField(
         help_text="Message shown in the timeline popup card on the result page",
     )
+    # I18N-2: Bangla text for `popup_text`; blank falls back to English.
+    popup_text_bn = models.TextField(blank=True, default="")
 
     # True for acne (purging) and aging (retinoid adjustment period)
     purge_warning = models.BooleanField(
@@ -193,6 +207,8 @@ class AvoidIngredient(models.Model):
         max_length=200,
         help_text="Ingredient to avoid — shown as red tag on result page",
     )
+    # I18N-2: Bangla text for `ingredient_name`; blank falls back to English.
+    ingredient_name_bn = models.CharField(max_length=300, blank=True, default="")
 
     is_active = models.BooleanField(default=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -252,6 +268,8 @@ class NextGoal(models.Model):
     goal_text = models.TextField(
         help_text="Text shown at the bottom of the result page after the timeline",
     )
+    # I18N-2: Bangla text for `goal_text`; blank falls back to English.
+    goal_text_bn = models.TextField(blank=True, default="")
 
     is_active = models.BooleanField(default=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -277,17 +295,25 @@ class FaceMask(models.Model):
         max_length=200,
         help_text="Mask name — e.g. Multani Mitti Cooling Mask",
     )
+    # I18N-2: Bangla text for `name`; blank falls back to English.
+    name_bn = models.CharField(max_length=300, blank=True, default="")
     benefit = models.TextField(
         help_text="One sentence about what this mask does",
     )
+    # I18N-2: Bangla text for `benefit`; blank falls back to English.
+    benefit_bn = models.TextField(blank=True, default="")
     frequency = models.CharField(
         max_length=100,
         help_text="How often to use — e.g. Once per week",
     )
+    # I18N-2: Bangla text for `frequency`; blank falls back to English.
+    frequency_bn = models.CharField(max_length=200, blank=True, default="")
     warning = models.TextField(
         blank=True,
         help_text="Safety warning shown at bottom of card — leave blank if none",
     )
+    # I18N-2: Bangla text for `warning`; blank falls back to English.
+    warning_bn = models.TextField(blank=True, default="")
 
     # Comma-separated skin types this mask suits
     for_types = models.TextField(
@@ -382,6 +408,8 @@ class FaceMaskIngredient(models.Model):
         max_length=300,
         help_text="Full ingredient line — e.g. 2 tablespoons Multani Mitti",
     )
+    # I18N-2: Bangla text for `text`; blank falls back to English.
+    text_bn = models.CharField(max_length=500, blank=True, default="")
     order = models.IntegerField(
         default=0,
         help_text="Display order — lower number shows first",
@@ -414,6 +442,8 @@ class FaceMaskStep(models.Model):
         max_length=500,
         help_text="Full instruction for this step",
     )
+    # I18N-2: Bangla text for `text`; blank falls back to English.
+    text_bn = models.CharField(max_length=1000, blank=True, default="")
     order = models.IntegerField(
         default=0,
         help_text="Display order — lower number shows first",
@@ -445,9 +475,13 @@ class SkinGoal(models.Model):
         max_length=200,
         help_text="Checkbox label shown on the form — e.g. Natural Glow",
     )
+    # I18N-2: Bangla text for `label`; blank falls back to English.
+    label_bn = models.CharField(max_length=300, blank=True, default="")
     roadmap_text = models.TextField(
         help_text="Explanation shown in Phase 3 goal card on the result page",
     )
+    # I18N-2: Bangla text for `roadmap_text`; blank falls back to English.
+    roadmap_text_bn = models.TextField(blank=True, default="")
 
     # Concerns that must be resolved before this goal activates
     # Empty = no prerequisites (goal is always active)
@@ -512,6 +546,8 @@ class SkinGoalIngredient(models.Model):
         max_length=300,
         help_text="Phase 3 ingredient shown in the goal card — e.g. Vitamin C 10%",
     )
+    # I18N-2: Bangla text for `text`; blank falls back to English.
+    text_bn = models.CharField(max_length=500, blank=True, default="")
     order = models.IntegerField(
         default=0,
         help_text="Display order — lower number shows first",
@@ -553,6 +589,8 @@ class Product(models.Model):
         max_length=300,
         help_text="Short reason this product was chosen — e.g. Affordable and widely available in BD",
     )
+    # I18N-2: Bangla text for `note`; blank falls back to English.
+    note_bn = models.CharField(max_length=500, blank=True, default="")
 
     # Optional affiliate or purchase link
     buy_link = models.URLField(
@@ -671,6 +709,11 @@ class UserSkinProfile(models.Model):
     consent_version = models.CharField(max_length=20, blank=True, help_text="Consent text version the user agreed to; blank for rows saved before S-10")
     consent_given_at = models.DateTimeField(null=True, blank=True, help_text="When the user ticked the consent box")
 
+    @property
+    def has_consent(self):
+        """S-11 (decision 5): rows saved before S-10 have no consent; their answers are not used until the user agrees."""
+        return bool(self.consent_version and self.consent_given_at)
+
     # Set when the user taps the Start Routine button
     routine_start_date = models.DateTimeField(
         null=True,
@@ -688,5 +731,61 @@ class UserSkinProfile(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
+        # ARC-2: an index for every per-request lookup. linked_user already has
+        # one (ForeignKey); anonymous rows are found by session key, listed by
+        # date, and purged by age (linked_user IS NULL AND updated_at < cutoff).
+        indexes = [
+            models.Index(fields=["session_key"], name="profile_session_key_idx"),
+            models.Index(fields=["-created_at"], name="profile_created_idx"),
+            models.Index(fields=["updated_at"], name="profile_anon_updated_idx", condition=models.Q(linked_user__isnull=True)),
+        ]
         verbose_name = "User Skin Profile"
         verbose_name_plural = "User Skin Profiles"
+
+
+class QuizStepCount(models.Model):
+    """
+    CAM-1: privacy-safe questionnaire drop-off counts. One row per step per day
+    with a running total. No user, session, IP or answer is stored: only how
+    many times each step was shown.
+    """
+
+    step = models.CharField(max_length=20)
+    day = models.DateField()
+    count = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["step", "day"], name="uniq_quiz_step_day")]
+        ordering = ["-day", "step"]
+
+    def __str__(self):
+        return f"{self.day} {self.step}: {self.count}"
+
+    # Steps the questionnaire can report ("camera" and 1-12), plus the two the
+    # server counts itself: the confirm screen and a saved result.
+    # The counts are indicative only: anyone can post a step, within the throttle.
+    CLIENT_STEPS = ("camera",) + tuple(str(n) for n in range(1, 13))
+    STEPS = CLIENT_STEPS + ("confirm", "result")
+
+    @classmethod
+    def bump(cls, step):
+        """
+        Add one to today's count for `step` (ignored unless it is a known step).
+
+        Never raises: a count is never worth failing a user's request over, so a
+        database error is logged and False returned.
+        """
+        if step not in cls.STEPS:
+            return False
+        today = timezone.localdate()
+        try:
+            if not cls.objects.filter(step=step, day=today).update(count=F("count") + 1):
+                try:
+                    with transaction.atomic():
+                        cls.objects.create(step=step, day=today, count=1)
+                except IntegrityError:  # another request created today's row first
+                    cls.objects.filter(step=step, day=today).update(count=F("count") + 1)
+        except DatabaseError:
+            logger.exception("QuizStepCount.bump(%s) failed", step)
+            return False
+        return True

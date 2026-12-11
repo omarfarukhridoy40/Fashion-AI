@@ -9,6 +9,7 @@
 # =============================================================================
 
 import re
+import unicodedata
 
 from .db_access import (
     get_ingredient_db,
@@ -66,6 +67,38 @@ CAMERA_SCORE_KEYS = {
 # shine from moisturiser, sunscreen, sweat or a lamp must not stand in for the
 # strongest oil answer.
 CAMERA_AFTER_HOURS = {"none": "normal", "mild": "oily_tzone", "marked": "oily_tzone"}
+# CAM-1 (Sprint 3 decision 2): no shine in the photo is not evidence of normal
+# skin (a camera can't see dryness), so only shine stands in; with no shine the
+# after-hours question is asked. "none" above is only the confirm-screen
+# suggestion when the user described very oily skin.
+CAMERA_STAND_IN_BANDS = ("mild", "marked")
+# CAM-1 (Sprint 3 decision 1): the camera is cautious-only until FC-5 validates
+# it. Only redness (which makes a routine gentler through the sensitivity
+# score) adds to a score; shine, under-eye darkness and uneven tone are shown
+# and drive the "Keep or change?" prompts, but never raise a score that adds an
+# active ingredient.
+CAMERA_SCORING_SIGNALS = ("redness",)
+# Ingredients that never count as "an active" for the cautious-only guarantee:
+# hydrators, barrier repair and sunscreen.
+CAMERA_GENTLE_KEYS = frozenset({"hyaluronic_acid", "glycerin", "ceramides", "centella", "panthenol", "spf"})
+CAMERA_CAUTIOUS_NOTE = (
+    "Your photo's readings are shown, but on their own they don't add active ingredients "
+    "until the camera check has been tested on more skin tones."
+)
+# CAM-1 healthcare re-review (issue 1): when the photo shows redness and the
+# guard falls back to the camera-free routine, say how to start it gently. The
+# choice between this and a barrier-first plan is open for the owner and the
+# dermatologist.
+CAMERA_REDNESS_FALLBACK_NOTE = (
+    "Your photo shows some redness. Patch-test each new product on a small area for a few days, "
+    "start any active ingredient two or three nights a week, and stop it if your skin stings or turns red."
+)
+
+# CAM-1 (owner's note on decision 1): every quiz question offers "Not sure".
+# It counts as skipped: lower confidence and a face-scan suggestion. For the two
+# required questions the answer is kept and scored as neutral (PROVISIONAL).
+UNSURE = "unsure"
+UNSURE_FIELDS = ("after_wash", "after_hours", "pores", "flaky", "reaction", "experience", "sun_exposure")
 _AFTER_HOURS_OIL_LEVEL = {"dry": 0, "normal": 0, "oily_tzone": 1, "very_oily": 2}
 
 
@@ -261,7 +294,7 @@ def validate_minimum_data(data):
 
     # FC-4: in camera mode the photo's shine stands in for the after-hours answer.
     camera_after_hours = None
-    if not data.get("after_hours") and data.get("camera_oiliness") in CAMERA_BANDS:
+    if not data.get("after_hours") and data.get("camera_oiliness") in CAMERA_STAND_IN_BANDS:
         camera_after_hours = CAMERA_AFTER_HOURS[data.get("camera_oiliness")]
     # SA-3 (RS-11): sleep left the quiz, so it is no longer recommended (no
     # confidence penalty); the engine still reads it when present (legacy rows).
@@ -278,10 +311,16 @@ def validate_minimum_data(data):
     if missing_required:
         return False, missing_required, None, 0
 
+    # CAM-1: "Not sure" counts as skipped. A required question answered "Not
+    # sure" stays answered (neutral in scoring) but costs the same confidence.
+    unsure = [field for field in UNSURE_FIELDS if data.get(field) == UNSURE]
+
     # Check which recommended fields are missing
-    missing_recommended = []
+    # sun_exposure is optional (no penalty when skipped), but "Not sure" is said
+    # to cost confidence, so it does (CAM-1 healthcare review L4).
+    missing_recommended = [field for field in required_fields + ["sun_exposure"] if data.get(field) == UNSURE]
     for field in recommended_fields:
-        if not data.get(field):
+        if not data.get(field) or data.get(field) == UNSURE:
             missing_recommended.append(field)
 
     # Safe defaults for missing recommended fields
@@ -303,6 +342,11 @@ def validate_minimum_data(data):
     filled = _normalize_input(data)
     # after_hours_source is internal: a posted value is never trusted.
     filled.pop("after_hours_source", None)
+    filled.pop("unsure_fields", None)
+    filled["unsure_fields"] = unsure
+    for field in ("pores", "flaky", "reaction", "experience", "sun_exposure"):
+        if filled.get(field) == UNSURE:
+            filled[field] = ""
     if camera_after_hours:
         filled["after_hours"] = camera_after_hours
         filled["after_hours_source"] = "camera"
@@ -366,8 +410,28 @@ def _fold_plural(word):
     return word
 
 
+def _nfc(text):
+    return unicodedata.normalize("NFC", text)
+
+
+# I18N-2 (healthcare review M2): Bangla adds case endings straight onto the word
+# ("গর্ভাবস্থায়" = in pregnancy, "ব্রণের" = of acne). Like English plurals, they are
+# folded on both sides of the match. Longest ending first; at least 2 letters stay.
+_BANGLA_ENDINGS = tuple(sorted({_nfc(e) for e in ("গুলো", "গুলি", "দের", "এর", "ের", "য়", "র", "তে", "কে", "টা", "টি")}, key=len, reverse=True))
+_BANGLA_WORD = re.compile(r"^[ঀ-৿]+$")
+
+
+def _fold_bangla(word):
+    if _BANGLA_WORD.match(word):
+        for ending in _BANGLA_ENDINGS:
+            if word.endswith(ending) and len(word) - len(ending) >= 2:
+                return word[: -len(ending)]
+    return word
+
+
 def _words(text):
-    return [_fold_plural(word) for word in _WORD_RE.findall(text.lower())]
+    # I18N-2: NFC so Bangla typed with decomposed vowel signs or nukta matches.
+    return [_fold_bangla(_fold_plural(word)) for word in _WORD_RE.findall(_nfc(text).lower())]
 
 
 def match_keywords(text, keywords_by_concern):
@@ -725,6 +789,8 @@ def calculate_concerns(data, skin_type, skin_states, oil_score, dry_score, plain
     # not counted a second time.
     disagreeing = {d["signal"] for d in camera_disagreements(data)}
     for signal, band in camera_bands(data).items():
+        if signal not in CAMERA_SCORING_SIGNALS:
+            continue  # CAM-1: display and "Keep or change?" only
         if signal == "oiliness" and data.get("after_hours_source") == "camera":
             continue
         weight = CAMERA_WEIGHTS[band]
@@ -818,7 +884,8 @@ def _camera_shine_gap(data):
 
 
 CAMERA_MORE_SHINE = "Your photo shows more shine than you described."
-CAMERA_LESS_SHINE = "Your photo shows less shine than you described."
+CAMERA_LESS_SHINE = ("Your photo shows less shine than you described. A photo can't show oil that builds up over a few hours, "
+                     "so check your after-hours answer.")
 CAMERA_MORE_REDNESS = "Your photo shows more redness than you described."
 
 
@@ -835,11 +902,13 @@ def camera_disagreements(data):
     gap = _camera_shine_gap(data)
     if data.get("after_hours_source") != "camera" and gap is not None:
         if abs(gap) >= 2:
+            # CAM-1 healthcare review L6: less shine in a photo is not evidence of
+            # normal skin (oil builds up over hours), so nothing is offered to swap.
             out.append({
                 "signal": "oiliness",
                 "message": CAMERA_MORE_SHINE if gap > 0 else CAMERA_LESS_SHINE,
-                "field": "after_hours",
-                "suggested": CAMERA_AFTER_HOURS[oil],
+                "field": "after_hours" if gap > 0 else "",
+                "suggested": CAMERA_AFTER_HOURS[oil] if gap > 0 else "",
             })
     selected = _get_list(data, "concerns")
     if bands.get("redness") == "marked" and data.get("reaction") == "fine" and "sensitivity" not in selected:
@@ -852,9 +921,12 @@ def camera_disagreements(data):
 CONFIDENCE_MISSING_PENALTY = 10        # per recommended answer left blank
 CONFIDENCE_CONTRADICTION_PENALTY = 15  # per pair of answers that disagree
 CONFIDENCE_HIGH, CONFIDENCE_LOW = 80, 60
+# The two questions that decide the skin type (CAM-1 healthcare review M2).
+SKIN_TYPE_FIELDS = ("after_wash", "after_hours")
+SKIN_TYPE_UNSURE_REASON = "Your skin type is a best guess, because you weren't sure how your skin feels after washing or later in the day."
 
 
-def compute_confidence(missing_recommended, issues, camera_disagreements=()):
+def compute_confidence(missing_recommended, issues, camera_disagreements=(), unsure=()):
     """
     SA-2: how far the answers can be trusted, 0-100.
 
@@ -874,10 +946,19 @@ def compute_confidence(missing_recommended, issues, camera_disagreements=()):
              - CONFIDENCE_CONTRADICTION_PENALTY * (len(contradictions) + len(camera_messages)))
     score = max(0, min(100, score))
     level = "high" if score >= CONFIDENCE_HIGH else "moderate" if score >= CONFIDENCE_LOW else "low"
-    reasons = [f"You skipped: {', '.join(field.replace('_', ' ') for field in missing_recommended)}."] if missing_recommended else []
+    # CAM-1 healthcare review M2: "Not sure" on either skin-type question means
+    # the skin type itself is a guess, so the level is never "high".
+    type_unsure = [field for field in SKIN_TYPE_FIELDS if field in unsure]
+    if type_unsure and level == "high":
+        level = "moderate"
+    skipped = [field for field in missing_recommended if field not in unsure]
+    reasons = [f"You skipped: {', '.join(field.replace('_', ' ') for field in skipped)}."] if skipped else []
+    reasons += [f"You weren't sure about: {', '.join(field.replace('_', ' ') for field in unsure)}."] if unsure else []
+    reasons += [SKIN_TYPE_UNSURE_REASON] if type_unsure else []
     reasons += [f"Some answers disagree: {'; '.join(contradictions)}."] if contradictions else []
     reasons += camera_messages  # FC-4: the photo and the answers disagree
-    return {"score": score, "level": level, "reasons": reasons, "suggest_face_scan": level == "low"}
+    # CAM-1: "Not sure" suggests the camera, whatever the score.
+    return {"score": score, "level": level, "reasons": reasons, "suggest_face_scan": level == "low" or bool(unsure)}
 
 
 def validate_concerns(data, scores, skin_type, oil_score, dry_score):
@@ -930,13 +1011,19 @@ def validate_concerns(data, scores, skin_type, oil_score, dry_score):
 
 # E-2 (D-2, decided 9 Dec 2026): red-flag keyword families, in display order.
 # A keyword the content adds later without a family here reports as "other".
+# I18N-2 (healthcare review M1): the Bangla and Banglish words are in the same
+# families, so a Bangla user gets the same family advice (PROVISIONAL wording).
 RED_FLAG_FAMILIES = {
-    "severe_acne":    ("cystic", "nodule", "nodular", "boil"),
-    "infection":      ("bleeding", "pus", "oozing", "swollen face"),
-    "prescription":   ("accutane", "isotretinoin", "tretinoin", "prescribed by doctor", "steroid cream"),
-    "skin_condition": ("eczema", "psoriasis", "rosacea"),
-    "fungal":         ("fungal", "ringworm", "antifungal"),
+    "severe_acne":    ("cystic", "nodule", "nodular", "boil", "ফোড়া", "ফোঁড়া", "সিস্টিক", "সিস্ট", "fora"),
+    "infection":      ("bleeding", "pus", "oozing", "swollen face", "পুঁজ", "পুজ", "রক্ত পড়ে", "রক্ত বের", "রস বের", "রস পড়ে", "ঘা",
+                       "মুখ ফুলে", "মুখ ফোলা", "ঠোঁট ফুলে", "শ্বাসকষ্ট", "puj"),
+    "prescription":   ("accutane", "isotretinoin", "tretinoin", "prescribed by doctor", "steroid cream", "স্টেরয়েড ক্রিম",
+                       "স্টেরয়েড মলম", "অ্যাকুটেন", "আইসোট্রেটিনোইন", "ট্রেটিনোইন", "প্রেসক্রিপশন", "steroid krim"),
+    "skin_condition": ("eczema", "psoriasis", "rosacea", "একজিমা", "এগজিমা", "একজেমা", "সোরিয়াসিস", "সোরিওসিস", "রোসেশিয়া", "রোজেশিয়া"),
+    "fungal":         ("fungal", "ringworm", "antifungal", "ছত্রাক", "দাদ", "দাউদ", "ফাঙ্গাস", "ফাঙ্গাল", "ছুলি", "chuli"),
 }
+# Words that get the emergency line about swelling (lips, throat, breathing).
+SWOLLEN_FACE_KEYWORDS = ("swollen face", "মুখ ফুলে", "মুখ ফোলা", "ঠোঁট ফুলে", "শ্বাসকষ্ট")
 
 RED_FLAG_INTRO = (
     "Something you described should be checked by a dermatologist. Until then, keep to the gentle basics "
@@ -973,11 +1060,14 @@ def get_red_flag(matched_keywords):
     keywords = _unique([m["keyword"] for m in matched_keywords if m["maps_to"] == "red_flag"])
     if not keywords:
         return None
-    families = [family for family, words in RED_FLAG_FAMILIES.items() if any(k in words for k in keywords)]
-    if any(not any(k in words for words in RED_FLAG_FAMILIES.values()) for k in keywords):
+    # Compared in NFC, so a Bangla keyword saved in another Unicode form still finds its family.
+    found = {_nfc(k) for k in keywords}
+    families = [family for family, words in RED_FLAG_FAMILIES.items() if found & {_nfc(w) for w in words}]
+    known = {_nfc(w) for words in RED_FLAG_FAMILIES.values() for w in words}
+    if found - known:
         families.append("other")
     advice = [RED_FLAG_ADVICE[family] for family in families]
-    if "swollen face" in keywords:
+    if found & {_nfc(w) for w in SWOLLEN_FACE_KEYWORDS}:
         advice.insert(0, SWOLLEN_FACE_ADVICE)
     return {"families": families, "keywords": keywords, "intro": RED_FLAG_INTRO, "advice": advice}
 
@@ -1625,6 +1715,25 @@ def _build_phased_routine(top_concerns, has_sensitivity, has_dehydration, phased
     }
 
 
+# E-16 (Sprint 3 decision 3, 9 Dec 2026): the salicylic acid cleanser is left
+# out when the user reports "Often, with redness" or "Very easily; many products
+# burn". "Sometimes, mildly" keeps it. A doctor can add it back (DR-6).
+REACTIVE_REACTIONS = ("redness", "burning")
+REACTIVE_CLEANSER = "Gentle gel cleanser — no actives, no SLS"
+REACTIVE_CLEANSER_NOTE = (
+    "Because your skin reacts easily, your cleanser has no exfoliating acid. "
+    "Acid cleansers can sting and redden reactive skin. A doctor can add one back later if it suits you."
+)
+# E-16 healthcare follow-up: the next goal and the goal roadmap must not send a
+# reactive user to an exfoliating acid either.
+REACTIVE_ACID_PATTERN = re.compile(
+    r"\b(salicylic|bha|aha|glycolic|lactic|mandelic|exfoliating acids?)\b", re.IGNORECASE)
+REACTIVE_NEXT_GOAL = (
+    "Keep your routine gentle and consistent. Because your skin reacts easily, skip exfoliating acids; "
+    "if you want stronger treatment later, ask a dermatologist what suits your skin."
+)
+
+
 def _build_standard_routine(data, skin_type, skin_states, top_concerns, is_beginner,
                             has_sensitivity, has_dehydration, has_barrier_dmg,
                             dullness_causes, age_group):
@@ -1639,8 +1748,13 @@ def _build_standard_routine(data, skin_type, skin_states, top_concerns, is_begin
     # salicylic acid cleanser used to be plain text outside used_keys, so
     # pregnancy routing and product matching could not see it.
     cleanser_key = None
+    reactive_cleanser_swap = False
     if skin_is_sensitive:
         cleanser = "Fragrance-free gentle milk cleanser — no actives, no foaming agents"
+    elif skin_type == "Oily" and not has_dehydration and data.get("reaction") in REACTIVE_REACTIONS:
+        # E-16 (Sprint 3 decision 3): exfoliating acids irritate reactive skin.
+        cleanser = REACTIVE_CLEANSER
+        reactive_cleanser_swap = True
     elif skin_type == "Oily" and not has_dehydration:
         cleanser = "Gel cleanser with Salicylic Acid 0.5-1% — controls oil and clears pores"
         cleanser_key = "salicylic_acid"
@@ -1679,6 +1793,8 @@ def _build_standard_routine(data, skin_type, skin_states, top_concerns, is_begin
     if cleanser_key:
         used_keys.append(cleanser_key)
     routine_notes = []
+    if reactive_cleanser_swap:
+        routine_notes.append(REACTIVE_CLEANSER_NOTE)
 
     # --- Dehydration — always the first serum if present ---
     if has_dehydration:
@@ -2094,7 +2210,51 @@ def _build_reasoning_trace(data, skin_type, skin_states, scores, top_concerns, m
 # MAIN ENTRY POINT
 # =============================================================================
 
+def _all_keys(recommendation):
+    """
+    CAM-1: every ingredient a routine will ever use, in every phase. Healthcare
+    review H1: comparing only Phase 1 let photo redness bring in a phased plan's
+    later actives (niacinamide, azelaic acid), so all phases count.
+    """
+    keys = set(recommendation.get("ingredient_keys", []))
+    for phase in recommendation.get("phases") or []:
+        keys |= set(phase.get("ingredient_keys", []))
+    return keys
+
+
 def run_skin_engine(data):
+    """
+    Run the engine, then enforce CAM-1's cautious-only guarantee.
+
+    When the camera was used, the same answers are also run without it (and, if
+    the photo's shine stood in for the after-hours answer, with a neutral
+    "normal" in its place). If the camera run has any active ingredient the
+    camera-free run doesn't, the camera-free routine is used and the photo's
+    readings stay on show. So the camera alone never adds an active.
+    """
+    result = _run_skin_engine_core(data)
+    if result.get("error") or not result.get("camera", {}).get("used"):
+        return result
+    plain = {key: value for key, value in _normalize_input(data).items() if not key.startswith("camera_")}
+    if result["camera"]["after_hours_from_camera"]:
+        plain["after_hours"] = "normal"
+    baseline = _run_skin_engine_core(plain)
+    if baseline.get("error"):
+        # Fail closed (healthcare review L5): never fall back to the unchecked camera routine.
+        return baseline
+    added = _all_keys(result["recommendation"]) - _all_keys(baseline["recommendation"]) - CAMERA_GENTLE_KEYS
+    if not added:
+        return result
+    baseline["camera"] = dict(result["camera"], cautious_fallback=True)
+    baseline["confidence"] = result["confidence"]
+    notes = [CAMERA_CAUTIOUS_NOTE]
+    if result["camera"].get("bands", {}).get("redness") in ("mild", "marked"):
+        notes.append(CAMERA_REDNESS_FALLBACK_NOTE)
+    baseline["recommendation"]["notes"] = list(baseline["recommendation"].get("notes", [])) + notes
+    return baseline
+
+
+def _run_skin_engine_core(data):
     """
     Run the complete skin analysis engine.
 
@@ -2205,11 +2365,14 @@ def run_skin_engine(data):
     next_goal = RED_FLAG_NEXT_GOAL if red_flag else get_next_goal(top_concerns, use_phased)
     if pregnant and not red_flag and next_goal and unsafe_word_pattern().search(next_goal):
         next_goal = PREGNANCY_NEXT_GOAL
+    reactive = data.get("reaction") in REACTIVE_REACTIONS
+    if reactive and not red_flag and next_goal and REACTIVE_ACID_PATTERN.search(next_goal):
+        next_goal = REACTIVE_NEXT_GOAL
 
     # --- Step 13: Consistency check and reasoning trace ---
     issues = check_consistency(data, skin_type, scores, skin_states, validation_notes)
     disagreements = camera_disagreements(data)
-    confidence = compute_confidence(missing, issues, disagreements)
+    confidence = compute_confidence(missing, issues, disagreements, data.get("unsure_fields") or ())
     reasoning = _build_reasoning_trace(data, skin_type, skin_states, scores, top_concerns, matched_keywords)
 
     return {
@@ -2220,6 +2383,8 @@ def run_skin_engine(data):
         "top_concerns":       top_concerns,
         "scores":             scores,
         "conflict_detected":  conflict_detected,
+        # E-16: the user reports redness or burning; no exfoliating acids anywhere.
+        "reactive_filter":    reactive,
         "conflict_pair":      conflict_pair,
         "phased_reason":      phased_reason,
         "red_flag":           red_flag,
