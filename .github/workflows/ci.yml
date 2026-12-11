@@ -141,6 +141,23 @@ jobs:
           path: /tmp/e2e
           if-no-files-found: ignore
 
+  # HD-4: known vulnerabilities in the pinned Python packages fail the build.
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+
+      - name: pip-audit
+        run: |
+          pip install pip-audit
+          pip-audit -r requirements.txt -r requirements.e2e.txt --progress-spinner off
+
   docker:
     runs-on: ubuntu-latest
 

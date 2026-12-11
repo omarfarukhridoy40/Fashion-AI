@@ -1142,6 +1142,7 @@ inside sentences. Missing or empty Bangla always falls back to English.
 | 1125 |  | Approximate: quiz_started is the first question shown (sent by the page or app); quiz_finished is every analysis run, including repeats; result_saved counts every save. Days are Bangladesh days. | আনুমানিক: quiz_started হলো প্রথম প্রশ্ন দেখানো (পেজ বা অ্যাপ পাঠায়); quiz_finished হলো প্রতিটি বিশ্লেষণ, পুনরাবৃত্তিসহ; result_saved প্রতিটি সংরক্ষণ গোনে। দিনগুলো বাংলাদেশ সময় অনুযায়ী। | |
 | 1126 |  | Skip to content | মূল অংশে যান | |
 | 1127 |  | Main | প্রধান | |
+| 1128 |  | Too many attempts. Please wait a while and try again. | অনেকবার চেষ্টা করা হয়েছে। একটু অপেক্ষা করে আবার চেষ্টা করুন। | |
 
 ## Skin result text: engine sentences and database content (I18N-2)
 

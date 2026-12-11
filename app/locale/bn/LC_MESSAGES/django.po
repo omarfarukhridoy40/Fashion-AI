@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 07:56+0000\n"
+"POT-Creation-Date: 2026-12-11 07:39+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -345,6 +345,9 @@ msgstr "সময়টি সরানো হয়েছে।"
 
 msgid "That slot can't be removed."
 msgstr "এই সময়টি সরানো যাবে না।"
+
+msgid "Too many attempts. Please wait a while and try again."
+msgstr "অনেকবার চেষ্টা করা হয়েছে। একটু অপেক্ষা করে আবার চেষ্টা করুন।"
 
 msgid "Booked. Next: pay the fee so we can confirm it."
 msgstr "বুক হয়েছে। এবার ফি পরিশোধ করুন, যেন আমরা নিশ্চিত করতে পারি।"

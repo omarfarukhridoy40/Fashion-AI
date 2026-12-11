@@ -69,6 +69,19 @@ def doctor_slot_delete(request, slot_id):
 
 # ── DR-2 booking ──────────────────────────────────────────────────────────
 
+def _web_limit(request, name, default):
+    """HD-4 (Sprint 7, M5): per-user limits on the web booking and payment forms, as the API has (booking 20/day, payment 10/hour)."""
+    from django.conf import settings
+
+    from skin.throttles import rate_allowed
+
+    limit, window = getattr(settings, name, default)
+    if rate_allowed(f"{name}:{request.user.pk}", limit, window):
+        return True
+    messages.error(request, _("Too many attempts. Please wait a while and try again."))
+    return False
+
+
 @login_required
 def book(request, pk, slot_id):
     doctor = db_access.listed_doctor(pk)
@@ -79,7 +92,7 @@ def book(request, pk, slot_id):
         messages.error(request, services.booking_error_text("taken"))
         return redirect("doctor_detail", pk=pk)
     form = BookingForm(request.POST or None, request.FILES or None)
-    if request.method == "POST" and form.is_valid():
+    if request.method == "POST" and _web_limit(request, "WEB_BOOKING_LIMIT", (20, 86400)) and form.is_valid():
         data = form.cleaned_data
         booking, errors = services.create_booking(request.user, doctor, slot.pk, reason=data["reason"], share_result=data["share_result"],
                                                   consent=data["consent"], photos=request.FILES.getlist("photos"))
@@ -116,7 +129,7 @@ def _own_booking(request, pk):
 def booking_detail(request, pk):
     booking = _own_booking(request, pk)
     form = PaymentForm(request.POST or None)
-    if request.method == "POST" and form.is_valid():
+    if request.method == "POST" and _web_limit(request, "WEB_PAYMENT_LIMIT", (10, 3600)) and form.is_valid():
         errors = services.submit_payment(booking, form.cleaned_data["txid"])
         if not errors:
             messages.success(request, _("Thank you. We will check the payment and confirm your booking."))

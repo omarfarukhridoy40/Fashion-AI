@@ -149,6 +149,7 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'core.middleware.SignedInNoStoreMiddleware',
     'allauth.account.middleware.AccountMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
@@ -224,6 +225,8 @@ REST_FRAMEWORK = {
     'DEFAULT_RENDERER_CLASSES': ['rest_framework.renderers.JSONRenderer'],
     # Size-capped JSON (DRF's own parser bypasses DATA_UPLOAD_MAX_MEMORY_SIZE).
     'DEFAULT_PARSER_CLASSES': ['api.parsers.LimitedJSONParser'],
+    # HD-4: JSON 413 for a body over Django's own size cap (DRF 3.18 hits that cap before our parser).
+    'EXCEPTION_HANDLER': 'api.exceptions.api_exception_handler',
     'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
     'DEFAULT_THROTTLE_CLASSES': [
         'rest_framework.throttling.AnonRateThrottle',
@@ -275,6 +278,9 @@ if CSP_MODE not in ('enforce', 'report', 'off'):
 # the "core.slow" log. Sentry only when SENTRY_DSN is set (bodies, cookies,
 # headers and user details are stripped before sending).
 SLOW_REQUEST_MS = env_int('DJANGO_SLOW_REQUEST_MS', 500)
+# HD-4 (Sprint 7, M4): error emails and logs carry no POST values, cookies or local variables (health data).
+DEFAULT_EXCEPTION_REPORTER_FILTER = 'core.error_reports.HealthDataReporterFilter'
+
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,

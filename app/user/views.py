@@ -5,11 +5,13 @@ from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
+from django.utils.crypto import salted_hmac
 from django.utils import timezone
 
 from .forms import UserLoginForm, UserRegistrationForm
 from doctor.db_access import doctor_for
 from skin.models import UserSkinProfile
+from skin.throttles import client_ident, rate_allowed, rate_count, rate_used
 from django.utils.translation import gettext as _
 
 
@@ -52,7 +54,28 @@ def _claim_anonymous_skin_profile(request, user):
     anon.save(update_fields=["linked_user", "updated_at"])
 
 
+# HD-4 (Sprint 7, H1 and M1): the web login and sign-up had no limits. Failed logins are counted per email (5 in 15
+# minutes, like the API's token endpoint) and per address (30 an hour); a locked attempt never reaches the password
+# check. Successful logins are not counted. Sign-ups: 10 an hour per address.
+LOGIN_FAILURES_PER_EMAIL = (5, 15 * 60)
+LOGIN_FAILURES_PER_ADDRESS = (30, 60 * 60)
+REGISTRATIONS_PER_ADDRESS = (10, 60 * 60)
+
+
+def _too_many(request):
+    messages.error(request, _("Too many attempts. Please wait a while and try again."))
+
+
+def _login_keys(request):
+    email = (request.POST.get("email") or "").strip().lower()
+    hashed = salted_hmac("web-login", email).hexdigest()[:32]       # no email addresses in cache keys
+    return f"web-login:email:{hashed}", f"web-login:ip:{client_ident(request)}"
+
+
 def register(request):
+    if request.method == "POST" and not rate_allowed(f"web-register:{client_ident(request)}", *REGISTRATIONS_PER_ADDRESS):
+        _too_many(request)
+        return render(request, "accounts/register.html", {"form": UserRegistrationForm(request.POST)})
     if request.method == "POST":
         form = UserRegistrationForm(request.POST)
         if form.is_valid():
@@ -83,7 +106,14 @@ def login_view(request):
         return redirect("dashboard")
 
     if request.method == "POST":
+        email_key, ip_key = _login_keys(request)
+        if rate_used(email_key) >= LOGIN_FAILURES_PER_EMAIL[0] or rate_used(ip_key) >= LOGIN_FAILURES_PER_ADDRESS[0]:
+            _too_many(request)
+            return render(request, "accounts/login.html", {"form": UserLoginForm(), "google_login_enabled": settings.GOOGLE_LOGIN_ENABLED})
         form = UserLoginForm(request.POST)
+        if not form.is_valid():
+            rate_count(email_key, LOGIN_FAILURES_PER_EMAIL[1])
+            rate_count(ip_key, LOGIN_FAILURES_PER_ADDRESS[1])
         if form.is_valid():
             user = form.get_user()
             # S-10 review: claim a logged-out analysis BEFORE login() cycles the
