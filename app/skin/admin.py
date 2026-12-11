@@ -2,6 +2,7 @@ from django.contrib import admin, messages
 from django.utils import timezone
 
 from .models import (
+    AnonymisedSkinResult,
     Ingredient, ConcernTimeline, ConflictPair, AvoidIngredient,
     PlainTextKeyword, NextGoal,
     FaceMask, FaceMaskIngredient, FaceMaskStep,
@@ -250,3 +251,20 @@ class QuizStepCountAdmin(admin.ModelAdmin):
 
     def has_change_permission(self, request, obj=None):
         return False
+
+
+@admin.register(AnonymisedSkinResult)
+class AnonymisedSkinResultAdmin(admin.ModelAdmin):
+    """S8-7: read-only. The rows hold no identity, so there is nothing to look up a person by."""
+
+    list_display = ("day", "skin_type", "primary_concern", "red_flag", "questionnaire_version")
+    list_filter = ("skin_type", "red_flag", "questionnaire_version")
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False     # security review L5: kept for research; the consent says so

@@ -210,7 +210,10 @@ QUESTIONNAIRE_VERSION = "2026-12"
 # S-10 (D-6, decision 3): the consent text on the questionnaire. Bump the
 # version whenever the wording in skin_form.html changes.
 # S-12 (decision 8): "kept for 90 days" wording, 9 Dec 2026.
-CONSENT_VERSION = "2026-12-2"
+# S8-7 (owner decision 8): answers kept without identity, personal data deleted on request, the booked doctor, 11 Dec 2026.
+# skin.anonymise.KEEP_CONSENT_VERSIONS must list every version whose text names the anonymised keeping.
+CONSENT_VERSION = "2026-12-3"
+DASHBOARD_CONSENT_VERSION = "2026-12-3d"     # healthcare review L8: the dashboard box has its own wording
 CONSENT_REQUIRED_MESSAGE = gettext_lazy(
     "Please tick the box to agree that we may use your answers to suggest a routine. "
     "We need it before we can analyse your skin."
@@ -542,7 +545,7 @@ def stamp_consent(user):
     """S-11: record consent (current version, now) on the user's profiles that lack it. Returns how many."""
     return UserSkinProfile.objects.filter(linked_user=user).filter(
         Q(consent_version="") | Q(consent_given_at__isnull=True),
-    ).update(consent_version=CONSENT_VERSION, consent_given_at=timezone.now())
+    ).update(consent_version=DASHBOARD_CONSENT_VERSION, consent_given_at=timezone.now())
 
 
 @login_required

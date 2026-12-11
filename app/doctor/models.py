@@ -226,9 +226,10 @@ class UsedTxid(models.Model):
     txid_hash = models.CharField(max_length=64, unique=True)
     fee_bdt = models.PositiveIntegerField()
     status = models.CharField(max_length=20)
-    submitted_at = models.DateTimeField(null=True, blank=True)
-    confirmed_at = models.DateTimeField(null=True, blank=True)
-    recorded_at = models.DateTimeField(auto_now_add=True)
+    # S8-7 (owner decision 7): an anonymised payment record keeps the amount, the dates (no times) and the TxID hash.
+    submitted_at = models.DateField(null=True, blank=True)
+    confirmed_at = models.DateField(null=True, blank=True)
+    recorded_at = models.DateField(auto_now_add=True)
 
     def __str__(self):
         return f"Used TxID ({self.status}, BDT {self.fee_bdt})"

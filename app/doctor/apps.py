@@ -41,11 +41,16 @@ class DoctorConfig(AppConfig):
         from . import rules
         from .models import Booking, UsedTxid
 
+        from django.utils import timezone
+
+        def _day(moment):
+            return timezone.localdate(moment) if moment else None     # S8-7: the date only
+
         def keep_payment_record(sender, instance, **kwargs):
             # Security review H1: however a booking is deleted (delete-my-data, account CASCADE), its TxID stays used.
             if instance.bkash_txid:
                 UsedTxid.objects.get_or_create(txid_hash=rules.txid_hash(instance.bkash_txid), defaults={
-                    "fee_bdt": instance.fee_bdt, "status": instance.status, "submitted_at": instance.payment_submitted_at,
-                    "confirmed_at": instance.payment_confirmed_at})
+                    "fee_bdt": instance.fee_bdt, "status": instance.status, "submitted_at": _day(instance.payment_submitted_at),
+                    "confirmed_at": _day(instance.payment_confirmed_at)})
 
         pre_delete.connect(keep_payment_record, sender=Booking, dispatch_uid="s5-security-txid-ledger", weak=False)

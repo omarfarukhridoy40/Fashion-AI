@@ -1,4 +1,5 @@
 import logging
+import uuid
 
 from django.conf import settings
 from django.db import DatabaseError, IntegrityError, models, transaction
@@ -847,6 +848,36 @@ class UserSkinProfile(models.Model):
         ]
         verbose_name = "User Skin Profile"
         verbose_name_plural = "User Skin Profiles"
+
+
+class AnonymisedSkinResult(models.Model):
+    """
+    S8-7 (owner decision 7): the structured answers and results of a deleted skin profile, kept without identity
+    for research and improving the app. No user or session link, no name, email or phone, no free text, no photo,
+    the date only, and a random id (no running number to line up with deletions). Written by skin.anonymise.
+    """
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    day = models.DateField(null=True, help_text="The date the answers were given (no time).")
+    questionnaire_version = models.CharField(max_length=20, blank=True)
+    answers = models.JSONField(default=dict, blank=True, help_text="Structured answers only: no free text.")
+    skin_type = models.CharField(max_length=50, blank=True)
+    skin_states = models.TextField(blank=True)
+    top_concerns = models.TextField(blank=True)
+    primary_concern = models.CharField(max_length=100, blank=True)
+    conflict_detected = models.BooleanField(default=False)
+    is_phased = models.BooleanField(default=False)
+    phased_reason = models.CharField(max_length=30, blank=True)
+    red_flag = models.BooleanField(default=False)
+    consent_version = models.CharField(max_length=20, blank=True)
+
+    class Meta:
+        ordering = ["day", "id"]     # security review L3: never in deletion order
+        verbose_name = "Anonymised skin result"
+        verbose_name_plural = "Anonymised skin results"
+
+    def __str__(self):
+        return f"Anonymised result ({self.skin_type}, {self.day})"
 
 
 class QuizStepCount(models.Model):
