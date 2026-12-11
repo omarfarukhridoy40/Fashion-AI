@@ -20,7 +20,8 @@ def seed(*args):
     return out.getvalue()
 
 
-@override_settings(DEBUG=True)
+# CI runs with DEBUG off, where ENVIRONMENT defaults to production: pin a development site here.
+@override_settings(DEBUG=True, ENVIRONMENT="development")
 class SeedDemoTest(TestCase):
     def test_makes_the_whole_demo(self):
         output = seed()
