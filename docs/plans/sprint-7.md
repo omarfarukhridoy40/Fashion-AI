@@ -1,5 +1,7 @@
 # Sprint 7 plan: launch hardening
 
+**Status (11 December 2026):** done. All eight items are committed on `sprint-7/hardening` (PR #8, not merged). Report: `docs/reports/sprint-7.md`.
+
 **Run file:** `docs/plans/run-sprint-7.md` (owner-approved 10 December 2026). **Branch:** `sprint-7/hardening`, cut from `sprint-6/growth`. PR against `main`, never merged.
 **Goal:** no new features. Make Sprints 0–6 solid enough to show to real people. Every bug gets a failing test first; a fix to earlier code names the sprint and item in its commit.
 
