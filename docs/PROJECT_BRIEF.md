@@ -158,9 +158,13 @@ The Docker gate is green: 1103 tests, skin corpus 302/302, fashion corpus 88/88,
 
 **Step 0 (11 December 2026):** PRs #4–#8 (Sprints 3–7) were merged into `main` in order, with merge commits, as the owner approved.
 
-**Sprint 8 (11 December 2026, unattended run):** branch `sprint-8/prelaunch` is cut from `main` and pushed with PR #9, **not merged**. It holds the owner's 13 decisions (§13): S8-1 camera pre-load (first start 7.2 s → 2.1 s); S8-2 account only at booking; S8-3 secret admin path and no registration enumeration; S8-4 `DJANGO_ALLOW_DEMO`; S8-5 Google Meet only; S8-6 prescriptions for verified doctors; S8-7 anonymise instead of delete; S8-8 the check-up prompt; S8-9 mole and sore red flags; S8-10 Bangla digits and Apex; S8-11 clinical decisions (`docs/review/clinical-decisions.md`, `docs/review/dermatologist-package.md`); S8-12 proxies and the MediaPipe hash.
+**Sprint 8 (11 December 2026, unattended run):** branch `sprint-8/prelaunch`, PR #9, **merged into `main` on 11 December 2026** (Sprint 9 Step 0, as the owner approved). It holds the owner's 13 decisions (§13): S8-1 camera pre-load (first start 7.2 s → 2.1 s); S8-2 account only at booking; S8-3 secret admin path and no registration enumeration; S8-4 `DJANGO_ALLOW_DEMO`; S8-5 Google Meet only; S8-6 prescriptions for verified doctors; S8-7 anonymise instead of delete; S8-8 the check-up prompt; S8-9 mole and sore red flags; S8-10 Bangla digits and Apex; S8-11 clinical decisions (`docs/review/clinical-decisions.md`, `docs/review/dermatologist-package.md`); S8-12 proxies and the MediaPipe hash.
 
 The Docker gate is green: 1228 tests (skin 492, doctor 218, other apps 518), skin corpus 306/306, fashion corpus 88/88, 36 JS tests, 21 e2e tests. New migrations: skin 0020–0023, doctor 0011–0013, fashion 0013. No known CRITICAL; the one open HIGH (booking sign-up enumeration and email squatting without verification) follows owner decision 2 and is the owner's call. PROVISIONAL decisions, the dermatologist's list and owner questions: `docs/reports/sprint-8.md`.
+
+**Sprint 9 (11–12 December 2026, unattended run):** branch `sprint-9/ingredient-checker`, cut from `main` after PR #9 was merged, pushed with its PR, **not merged**. The ingredient checker by product name: IC-0a research and design, IC-0b month-only anonymised dates, IC-1 … IC-4 knowledge (902 ingredients), safety lists with sources, parser and one verdict engine (TR-1 uses it), IC-5 product import, the addendum (371 real products imported from `docs/data/skincare-products-2026-12-11.csv`, 85 % of listed names recognised, 21 with a banned finding), IC-6 trigram search and the suggestion queue, IC-7 pages and `/api/v1/` in English and Bangla. Report: `docs/reports/sprint-9.md` (open questions for the owner and the dermatologist are listed there).
+
+The Docker gate is green: 1331 tests (skin 595, other apps 736), checker corpus 130 cases, skin corpus 306/306, 36 JS tests, 22 e2e tests. New migrations: skin 0024–0034 (needs the `pg_trgm` extension). No known CRITICAL or open HIGH: the security review's regex DoS and the Django review's import overwrite were fixed in `6ce8d95`.
 
 **After Sprint 0 (branch `sprint-0/green-build`, `f82a8e9`):**
 
@@ -542,6 +546,7 @@ Every item lists **what**, **where**, **done when**. Items marked 🟨 need an o
 - **BZ-***: business streams. **RS-***: research tasks. ECC writes each to `docs/research/`, and the owner has Claude review it.
 
 ### Sprint 9 items (owner-approved 11 December 2026; run file `docs/plans/run-sprint-9.md`, decisions in §13)
+- ✅ **Done (Sprint 9, `sprint-9/ingredient-checker`; see `docs/reports/sprint-9.md`).** IC-0a `decbd77`, IC-0b `14e9e29`, IC-1 … IC-4 `b5b2adf` (one commit) + review `8417bf1`, IC-5 `8d79cb1`, addendum `0ec665b` + healthcare review 2 `3727b6c`, IC-6 `a42594b`, IC-7 `ffbdffd`, review follow-up `6ce8d95`. Open for the owner and the dermatologist: fragrance salicylates in the pregnancy family; crude Peru balsam; BSTI generic names; a CosIng check of Annex numbers and dates; 515 unknown names; Bangla drafts to review.
 Branch `sprint-9/ingredient-checker`, cut from `main` after PR #9 was merged. The ingredient checker by product name (no barcodes).
 - **IC-0a:** research `docs/research/RS-20-ingredient-checkers.md` (global apps, their criticism, the Bangladesh context, fair wording) and the design note `docs/design/ingredient-checker.md` (data model, matching, verdict rules, < 50 ms per product).
 - **IC-0b:** anonymised results keep the **month**, not the day (data migration for existing rows).
