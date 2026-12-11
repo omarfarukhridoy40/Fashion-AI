@@ -23,11 +23,14 @@
   outline-offset: 2px;
 }
 
-/* Inputs that drop the browser outline still get a visible ring from the keyboard. */
-input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible {
-  outline: 3px solid #1E5FA0 !important;
+/* Form fields whose page CSS sets outline:none (login, register, the quiz text box) still show a ring from the keyboard. */
+input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 3px solid #1E5FA0;
   outline-offset: 2px;
 }
+
+/* The phone nav row scrolls sideways, which clips anything outside it: draw the ring inside the link. */
+.nav-links a:focus-visible { outline-offset: -3px; }
 
 /* 2.4.1: the skip link, visible only when focused. */
 .skip-link {

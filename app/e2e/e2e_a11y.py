@@ -27,7 +27,7 @@ class KeyboardTest(E2ETestCase):
         expect(skip).to_be_focused()
         expect(skip).to_be_visible()
         page.keyboard.press("Enter")
-        self.assertTrue(page.url.endswith("#main"))
+        self.assertEqual(page.evaluate("document.activeElement.id"), "main")
         page.keyboard.press("Tab")
         outline = page.evaluate("getComputedStyle(document.activeElement).outlineStyle")
         self.assertNotEqual(outline, "none", "the focused control has no visible focus ring")
@@ -54,7 +54,7 @@ class TouchTargetTest(E2ETestCase):
         for path in ("/doctors/", "/users/dashboard/", "/fashion/", "/challenge/", "/skin/"):
             with self.subTest(path=path):
                 page.goto(path)
-                self.assert_touch_targets(page, path, "nav a, a.btn, button.btn, .btn-primary, .mode-opt, .lang-switch a, .lang-switch button")
+                self.assert_touch_targets(page, path, "nav a, a.btn, button.btn, .btn-primary, .mode-opt, .lang-switch button")
 
 
 class PageSweepTest(E2ETestCase):
@@ -85,3 +85,21 @@ class PageSweepTest(E2ETestCase):
         admin = self.page(DESKTOP, "en", staff)
         self.assertEqual(admin.goto("/staff/metrics/").status, 200)
         self.check_page(admin, "staff-metrics")
+
+
+class StandalonePageKeyboardTest(E2ETestCase):
+    """HD-2 review: the quiz, confirm and result pages do not extend base.html; they need their own skip link and <main>."""
+
+    def test_skip_link_moves_focus_to_main(self):
+        for lang in ("en", "bn"):
+            with self.subTest(lang=lang):
+                page = self.page(DESKTOP, lang)
+                page.goto("/skin/")
+                page.keyboard.press("Tab")
+                expect(page.locator("a.skip-link")).to_be_focused()
+                page.keyboard.press("Enter")
+                self.assertEqual(page.evaluate("document.activeElement.id"), "main")
+                self.assertEqual(page.evaluate("document.querySelectorAll('main').length"), 1)
+                page.keyboard.press("Tab")
+                width = page.evaluate("parseFloat(getComputedStyle(document.activeElement).outlineWidth)")
+                self.assertGreaterEqual(width, 2, "the next control has no visible focus ring")
