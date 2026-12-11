@@ -140,3 +140,6 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
   .card{padding:20px}
 }
 .pdf-btn:hover{transform:translateY(-1px)}
+
+/* HD-2/HD-3: links styled as buttons are 44px tall touch targets (Lighthouse found 23px on the result page). */
+a.btn{display:inline-flex;align-items:center;min-height:44px}

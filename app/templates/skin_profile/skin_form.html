@@ -8,6 +8,9 @@
 {% include 'partials/pwa_head.html' %}
 <link rel="stylesheet" href="{% static 'css/lang-switch.css' %}">
 <title>{% translate "Skin Analysis" %}</title>
+{# HD-3: start the font connections early (the font CSS blocks the first paint). #}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{% static 'css/skin-form.css' %}">
 <link rel="stylesheet" href="{% static 'css/a11y.css' %}">
@@ -22,7 +25,9 @@
     <h1>{% translate "Your Personal<br><em>Skin Analysis</em>" %}</h1>
   </div>
 
-  <div class="prog-wrap" id="progWrap" style="display:none">
+  {# HD-3: with ?mode= (links from the dashboard) the server draws the first question, so nothing jumps when quiz.js starts. #}
+  {% if request.GET.mode == "quiz" or request.GET.mode == "camera" or request.GET.mode == "both" %}{% firstof "1" as preset %}{% endif %}
+  <div class="prog-wrap" id="progWrap"{% if not preset %} style="display:none"{% endif %}>
     <div class="prog-top">
       <span class="prog-label" id="progLabel">{% translate "Step 1 of 12" %}</span>
       <span class="prog-count" id="progCount">{% translate "After wash" %}</span>
@@ -36,7 +41,7 @@
     {% endif %}
 
     <!-- FC-1: how the user wants to start. "Both" is recommended. -->
-    <div class="mode-screen" id="modeScreen" data-testid="mode-screen">
+    <div class="mode-screen" id="modeScreen" data-testid="mode-screen"{% if preset %} style="display:none"{% endif %}>
       <div class="step-q">{% translate "How would you like to start?" %}</div>
       <button type="button" class="mode-opt recommended" data-mode="both">{% translate "Camera check + questions" %}<span class="mode-badge">{% translate "Recommended" %}</span>
         {% translate "<small>Most accurate: a quick photo check of shine, redness, under-eyes and tone, then the full set of questions.</small>" %}</button>
@@ -45,7 +50,7 @@
       <p class="cam-privacy">{% translate "With the camera check, your photo stays on your phone. Only a few numbers are sent." %}</p>
     </div>
 
-    <form method="POST" id="form" style="display:none" data-step-count-url="{% url 'api_quiz_step' %}">
+    <form method="POST" id="form"{% if not preset %} style="display:none"{% endif %} data-step-count-url="{% url 'api_quiz_step' %}">
       {% csrf_token %}
       <input type="hidden" name="capture_mode" id="captureMode" value="">
       <!-- FC-2 bands from the camera check (filled by capture.js; empty without it) -->
@@ -56,7 +61,7 @@
       <input type="hidden" name="camera_skin_depth" value="">
 
       <!-- ═══ CAMERA CHECK (FC-1) ═══ -->
-      <div class="step" data-step="camera" data-required="camera" id="cameraStep" data-endpoint="{% url 'api_skin_camera' %}"
+      <div class="step{% if request.GET.mode == "camera" or request.GET.mode == "both" %} active{% endif %}" data-step="camera" data-required="camera" id="cameraStep" data-endpoint="{% url 'api_skin_camera' %}"
            data-mp-bundle="{{ mediapipe.bundle }}" data-mp-wasm="{{ mediapipe.wasm }}" data-mp-model="{{ mediapipe.model }}">
         <div class="step-tag">{% translate "Camera check" %}</div>
         <div class="step-q">{% translate "Let's look at your skin" %}</div>
@@ -96,7 +101,7 @@
       </div>
 
       <!-- ═══ STEP 1 — After Wash ═══ -->
-      <div class="step active" data-step="1" data-required="radio" data-name="after_wash">
+      <div class="step{% if request.GET.mode != "camera" and request.GET.mode != "both" %} active{% endif %}" data-step="1" data-required="radio" data-name="after_wash">
         <div class="step-tag">{% translate "Step 1 — Skin Behavior" %}</div>
         <div class="step-q">{% translate "Wash your face with your usual face wash and pat dry. Before putting anything on, how does it feel?" %}</div>
         <div class="step-hint">{% translate "If your face wash is a bar soap, tightness may come from the soap." %}</div>
@@ -292,10 +297,11 @@
   </div>
 </main>
 
-<script src="{% url 'javascript-catalog' %}"></script>
-<script src="{% static 'skin/camera/measure.js' %}"></script>
-<script src="{% static 'skin/camera/capture.js' %}"></script>
-<script src="{% static 'skin/quiz.js' %}"></script>
+{# HD-3: deferred (same order, after parsing), so they never hold up the first paint. #}
+<script src="{% url 'javascript-catalog' %}" defer></script>
+<script src="{% static 'skin/camera/measure.js' %}" defer></script>
+<script src="{% static 'skin/camera/capture.js' %}" defer></script>
+<script src="{% static 'skin/quiz.js' %}" defer></script>
 <script src="{% static 'js/site.js' %}" defer></script>
 </body>
 </html>

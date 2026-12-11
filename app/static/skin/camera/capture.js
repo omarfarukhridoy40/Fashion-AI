@@ -76,10 +76,16 @@
   function loadLandmarker() {
     if (!landmarkerPromise) {
       var urls = assets();
-      landmarkerPromise = import(urls.bundle).then(function (vision) {
+      // HD-3: the model (about 3 MB) downloads at the same time as the bundle and the wasm, not after them.
+      var modelBytes = fetch(urls.model).then(function (response) {
+        if (!response.ok) throw new Error("model " + response.status);
+        return response.arrayBuffer();
+      }).then(function (buffer) { return new Uint8Array(buffer); });
+      landmarkerPromise = Promise.all([import(urls.bundle), modelBytes]).then(function (loaded) {
+        var vision = loaded[0], model = loaded[1];
         return vision.FilesetResolver.forVisionTasks(urls.wasm).then(function (fileset) {
           return vision.FaceLandmarker.createFromOptions(fileset, {
-            baseOptions: { modelAssetPath: urls.model },
+            baseOptions: { modelAssetBuffer: model },
             runningMode: "VIDEO",
             numFaces: 1,
             outputFacialTransformationMatrixes: true

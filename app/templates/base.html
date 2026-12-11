@@ -10,6 +10,9 @@
   {% block head_meta %}{% endblock %}
 
   <!-- Google Fonts -->
+  {# HD-3: start the font connections early (the font CSS blocks the first paint). #}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="{% static 'css/base.css' %}">

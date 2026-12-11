@@ -61,8 +61,10 @@ class CapturePageTests(SeededTestCase):
     def test_capture_never_uploads_the_picture(self):
         with open(finders.find("skin/camera/capture.js"), encoding="utf-8") as fh:
             capture = fh.read()
-        # The only network call is the JSON POST of the numbers.
-        self.assertEqual(capture.count("fetch("), 1)
+        # Two network calls: the JSON POST of the numbers, and (HD-3, Sprint 7) a GET of the face model, which now
+        # downloads in parallel with the wasm instead of inside MediaPipe. The model GET sends nothing.
+        self.assertEqual(capture.count("fetch("), 2)
+        self.assertEqual(capture.count("fetch(urls.model)"), 1)
         self.assertIn("JSON.stringify(payload)", capture)
         self.assertNotIn("FormData", capture)
         self.assertNotIn("toDataURL", capture)

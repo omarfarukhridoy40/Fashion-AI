@@ -1,0 +1,10 @@
+# HD-3: load and front-end measurement tools (Playwright's Chromium, Node for Lighthouse). Not part of the app image.
+FROM node:22-bookworm-slim AS node
+FROM mcr.microsoft.com/playwright/python:v1.65.3-noble
+ENV PYTHONUNBUFFERED=1 PIP_DISABLE_PIP_VERSION_CHECK=1
+COPY --from=node /usr/local/bin/node /usr/local/bin/node
+COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
+RUN ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
+    && npm install -g lighthouse@13.8.0 \
+    && pip install --break-system-packages playwright==1.65.3
+WORKDIR /perf

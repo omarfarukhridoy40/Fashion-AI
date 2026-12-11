@@ -8,6 +8,9 @@
 {% include 'partials/pwa_head.html' %}
 <link rel="stylesheet" href="{% static 'css/lang-switch.css' %}">
 <title>{% translate "Your Skin Results" %}</title>
+{# HD-3: start the font connections early (the font CSS blocks the first paint). #}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{% static 'css/skin-result.css' %}">
 <link rel="stylesheet" href="{% static 'css/a11y.css' %}">
