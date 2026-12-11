@@ -55,9 +55,10 @@ Last updated: Sprint 6 (10 December 2026).
   - the minimum age and parental consent;
   - telemedicine rules for paid doctor consultations;
   - **the lawyer confirms telemedicine prescribing before the market launch** (Sprint 8 lets BMDC-verified doctors mark a routine step as a prescription; each one is labelled with the doctor's name and BMDC number and logged);
-  - **the anonymised research copy (Sprint 8, S8-7):** everyone's structured answers are kept without identity, with the exact date, under the main consent; the reviewers suggest the month only and a separate optional research consent;
-  - **sign-up at booking without email verification** (owner decision 2): it shows whether an email has an account and lets someone register another person's email; decide whether a verification email comes before the market launch;
+  - **the anonymised research copy (Sprint 8, S8-7):** everyone's structured answers are kept without identity, with the **month only** since Sprint 9 (IC-0b), under the main consent; the reviewers suggest the month only and a separate optional research consent;
+  - **sign-up at booking without email verification** (owner decision 2): it shows whether an email has an account and lets someone register another person's email. **Owner decision 1A (11 December 2026): fixed before the market launch** with a "confirm your email" button in the booking confirmation email (see below);
   - the privacy policy and terms pages (the footer links are placeholders today).
+- [ ] **Before the market launch (not the soft launch):** a "confirm your email" button in the booking confirmation email (owner decision 1A, 11 December 2026).
 - [ ] Verified doctors only: each doctor's BMDC registration checked in the admin before their profile is shown.
 
 ## 9. Language

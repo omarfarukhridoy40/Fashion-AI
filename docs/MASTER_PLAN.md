@@ -189,10 +189,13 @@ Done when: an end-to-end booking works on staging with a test doctor account.
 
 > **Sprint 8 (`docs/plans/run-sprint-8.md`, 11 December 2026):** pre-launch fixes S8-1 … S8-12 from the owner's answers to `docs/reports/runs-3-7-summary.md` (brief §13).
 
+> **Sprint 9 (`docs/plans/run-sprint-9.md`, 11 December 2026):** the ingredient checker by product name (IC-0a … IC-7, brief §10); no barcodes.
+
 **Waiting list (owner decisions, 11 December 2026; not for the soft launch):**
 - booking reminders (the `doctor_reminders` cron); the booking and confirmation emails still go out immediately;
 - admin two-factor sign-in (on the launch checklist, before the market launch);
 - email verification for accounts;
+- **before the market launch (owner decision 1A, 11 December 2026):** a "confirm your email" button in the booking confirmation email, closing the Sprint 8 booking sign-up HIGH;
 - a "trying to conceive" option in the pregnancy question;
 - women's suits in Fashion.
 
