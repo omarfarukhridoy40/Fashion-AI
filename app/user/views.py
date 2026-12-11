@@ -68,10 +68,14 @@ def _too_many(request, window):
     return too_many_requests(request, retry_after=window)
 
 
+def login_rate_keys(email, ident):
+    """The failure counters for one email and one address (shared by the web and admin logins: one budget)."""
+    hashed = salted_hmac("web-login", (email or "").strip().lower()).hexdigest()[:32]       # no email addresses in cache keys
+    return f"web-login:email:{hashed}", f"web-login:ip:{ident}"
+
+
 def _login_keys(request):
-    email = (request.POST.get("email") or "").strip().lower()
-    hashed = salted_hmac("web-login", email).hexdigest()[:32]       # no email addresses in cache keys
-    return f"web-login:email:{hashed}", f"web-login:ip:{client_ident(request)}"
+    return login_rate_keys(request.POST.get("email"), client_ident(request))
 
 
 def register(request):
@@ -137,9 +141,14 @@ def login_view(request):
 
 
 def logout_view(request):
-    # Implement logout logic here
-    logout(request)
-    return redirect("home")
+    # HD-8 (security pass L1): only a POST logs out, so another site (an image tag) can't sign a user out.
+    # A GET (an old bookmark) shows a one-button page instead.
+    if request.method == "POST":
+        logout(request)
+        return redirect("home")
+    if not request.user.is_authenticated:
+        return redirect("home")
+    return render(request, "accounts/logout.html")
 
 
 @login_required

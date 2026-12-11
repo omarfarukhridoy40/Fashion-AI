@@ -10,7 +10,7 @@ class PhoneNavigationTest(E2ETestCase):
         page = self.page(PHONE, "en", make_user(850))
         page.goto("/doctors/")
         expect(page.locator('nav a[href="/users/dashboard/"]')).to_be_visible()
-        expect(page.locator('nav a[href="/users/logout/"]')).to_be_visible()
+        expect(page.locator('nav form[action="/users/logout/"] button')).to_be_visible()     # HD-8: logout is a POST form
 
     def test_signed_out_phone_user_can_log_in(self):
         page = self.page(PHONE, "bn")

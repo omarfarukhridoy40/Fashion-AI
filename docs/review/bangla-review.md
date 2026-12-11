@@ -1163,6 +1163,9 @@ inside sentences. Missing or empty Bangla always falls back to English.
 | 1146 |  | Try again | আবার চেষ্টা করুন | |
 | 1147 |  | Still loading. This takes longer on a slow connection, please keep this page open. | এখনো লোড হচ্ছে। ধীর সংযোগে বেশি সময় লাগে, পাতাটি খোলা রাখুন। | |
 | 1148 |  | The face check couldn't load. Check your internet connection and try again, or answer the questions instead. | ফেস চেক লোড হয়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন, অথবা প্রশ্নগুলোর উত্তর দিন। | |
+| 1149 |  | Log out | লগ আউট | |
+| 1150 |  | Log out? | লগ আউট করবেন? | |
+| 1151 |  | On a shared phone, always log out when you're done. | অন্যের সাথে ভাগ করা ফোনে কাজ শেষে সবসময় লগ আউট করুন। | |
 
 ## Skin result text: engine sentences and database content (I18N-2)
 

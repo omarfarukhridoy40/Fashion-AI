@@ -42,7 +42,8 @@
         {% block lang_switch %}{% include 'partials/language_switch.html' %}{% endblock %}
         {% if user.is_authenticated %}
           <span class="nav-hello" style="font-size:0.85rem; color:var(--muted); font-weight:400;">{% blocktranslate with name=user.first_name %}Hi, {{ name }}{% endblocktranslate %}</span>
-          <a href="{% url 'logout' %}" class="btn btn-ghost">{% translate "Logout" %}</a>
+          {# HD-8: logging out is a POST (security pass L1) #}
+          <form action="{% url 'logout' %}" method="post" class="nav-logout">{% csrf_token %}<button type="submit" class="btn btn-ghost">{% translate "Logout" %}</button></form>
         {% else %}
           <a href="{% url 'login' %}" class="btn btn-ghost">{% translate "Login" %}</a>
           <a href="{% url 'register' %}" class="btn btn-primary">{% translate "Create Account" %}</a>

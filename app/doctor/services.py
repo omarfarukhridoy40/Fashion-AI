@@ -276,6 +276,11 @@ def doctor_sees_details(booking, now=None):
             and now <= ends + rules.DOCTOR_ACCESS_AFTER)
 
 
+def doctor_in_good_standing(doctor):
+    """HD-8 (security pass L2): only a verified doctor with an active account may write to a booking."""
+    return doctor.verified and doctor.user.is_active
+
+
 def _host(url):
     from urllib.parse import urlsplit
 
@@ -309,7 +314,8 @@ def booking_card(booking, for_doctor=False):
         "video_link": booking.video_link if booking.status in (rules.CONFIRMED, rules.COMPLETED) else "",
         "video_host": _host(booking.video_link) if booking.status in (rules.CONFIRMED, rules.COMPLETED) else "",     # review M3
         "consultation": consultation_card(booking) if show else None,
-        "can_write_notes": for_doctor and rules.can_write_notes(booking.status, booking.slot.starts_at, now, booking.slot.minutes),
+        "can_write_notes": for_doctor and rules.can_write_notes(booking.status, booking.slot.starts_at, now, booking.slot.minutes)
+        and doctor_in_good_standing(booking.doctor),
     }
     if for_doctor:
         card["patient"] = {"first_name": booking.patient.first_name if show else ""}     # security review L1
@@ -512,8 +518,10 @@ def set_video_link(booking, url):
     if url and not rules.video_link_ok(url):
         return ["video_link"]
     with transaction.atomic():
-        booking = Booking.objects.select_for_update().select_related("doctor", "slot").get(pk=booking.pk)
+        booking = Booking.objects.select_for_update().select_related("doctor__user", "slot").get(pk=booking.pk)
         if booking.status not in rules.ACTIVE or booking.slot.starts_at + timedelta(minutes=booking.slot.minutes) <= timezone.now():
+            return ["not_allowed"]
+        if not doctor_in_good_standing(booking.doctor):
             return ["not_allowed"]
         before = booking.video_link
         if url:
@@ -541,9 +549,11 @@ def save_consultation(booking, notes, recommendations, follow_up_on=None):
     if not notes and not recommendations:
         return ["empty"]
     with transaction.atomic():
-        booking = Booking.objects.select_for_update().select_related("slot").get(pk=booking.pk)
+        booking = Booking.objects.select_for_update().select_related("slot", "doctor__user").get(pk=booking.pk)
         now = timezone.now()
         if not rules.can_write_notes(booking.status, booking.slot.starts_at, now, booking.slot.minutes):
+            return ["not_allowed"]
+        if not doctor_in_good_standing(booking.doctor):
             return ["not_allowed"]
         note, _created = ConsultationNote.objects.get_or_create(booking=booking)
         if note.follow_up_on != follow_up_on:

@@ -117,6 +117,8 @@ nav {
 .nav-links a.active { color: var(--ink); }
 
 .nav-actions { display: flex; gap: 10px; align-items: center; }
+.nav-logout { margin: 0; display: flex; }   /* HD-8: logout is a form now */
+.nav-logout .btn { font: inherit; cursor: pointer; }
 
 /* ── Django Messages (flash notifications) ── */
 .messages-container {

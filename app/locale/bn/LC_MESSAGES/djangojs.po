@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 08:00+0000\n"
+"POT-Creation-Date: 2026-12-11 09:11+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -131,11 +131,11 @@ msgstr "মুখ-চেক লোড হচ্ছে…"
 msgid "Live camera isn't available here. Upload a photo instead."
 msgstr "এখানে লাইভ ক্যামেরা পাওয়া যাচ্ছে না। এর বদলে একটি ছবি আপলোড করুন।"
 
-msgid "Camera permission was refused. You can upload a photo instead."
-msgstr "ক্যামেরার অনুমতি দেওয়া হয়নি। এর বদলে একটি ছবি আপলোড করতে পারেন।"
-
 msgid "The camera couldn't start. You can upload a photo instead."
 msgstr "ক্যামেরা চালু হয়নি। এর বদলে একটি ছবি আপলোড করতে পারেন।"
+
+msgid "Camera permission was refused. You can upload a photo instead."
+msgstr "ক্যামেরার অনুমতি দেওয়া হয়নি। এর বদলে একটি ছবি আপলোড করতে পারেন।"
 
 msgid "Camera check"
 msgstr "ক্যামেরা চেক"

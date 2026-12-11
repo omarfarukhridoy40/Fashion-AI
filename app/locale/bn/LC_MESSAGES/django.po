@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 08:00+0000\n"
+"POT-Creation-Date: 2026-12-11 09:11+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3340,6 +3340,15 @@ msgstr "অ্যাকাউন্ট নেই?"
 
 msgid "Create a free account"
 msgstr "ফ্রি অ্যাকাউন্ট খুলুন"
+
+msgid "Log out"
+msgstr "লগ আউট"
+
+msgid "Log out?"
+msgstr "লগ আউট করবেন?"
+
+msgid "On a shared phone, always log out when you're done."
+msgstr "অন্যের সাথে ভাগ করা ফোনে কাজ শেষে সবসময় লগ আউট করুন।"
 
 msgid "Create Account – Fashion AI"
 msgstr "অ্যাকাউন্ট খুলুন – Fashion AI"
