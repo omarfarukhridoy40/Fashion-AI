@@ -1,0 +1,21 @@
+/* IC-7: the ingredient checker (mobile first). */
+.ic-search { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.ic-search input { flex: 1 1 14rem; min-width: 0; padding: .6rem .8rem; font-size: 1rem; }
+.ic-results { list-style: none; padding: 0; display: grid; gap: .5rem; }
+.ic-results .card-desc { display: block; }
+.ic-findings { padding-left: 1.1rem; }
+.ic-finding { margin: .4rem 0; }
+.ic-source { display: block; font-size: .8rem; color: var(--muted); }
+.ic-safety--banned { border-left: 4px solid #b42318; }
+.ic-safety--restricted { border-left: 4px solid #c4320a; }
+.ic-safety--good_to_know { border-left: 4px solid #b54708; }
+.ic-safety--no_list, .ic-safety--partial { border-left: 4px solid #667085; }
+.ic-safety--none { border-left: 4px solid #027a48; }
+.ic-label-note { margin-top: .5rem; }
+.ic-ingredients { padding-left: 1.2rem; }
+.ic-ingredients li { margin: .45rem 0; }
+.ic-explain { display: block; font-size: .9rem; color: var(--muted); }
+.ic-read-as { font-size: .8rem; color: var(--muted); margin-left: .3rem; }
+.ic-unknown strong { font-weight: 500; }
+.ic-footer { margin-top: 1rem; }
+#ic-inci { width: 100%; font-size: 1rem; }

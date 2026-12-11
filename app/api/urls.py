@@ -2,7 +2,7 @@ from django.conf import settings
 from django.urls import path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
-from . import doctor_views, fashion_views, growth_views, metrics_views, views
+from . import doctor_views, fashion_views, growth_views, ingredient_views, metrics_views, views
 
 urlpatterns = [
     path("auth/token/", views.TokenView.as_view(), name="api_token"),
@@ -14,6 +14,12 @@ urlpatterns = [
     path("me/profile/goals/", views.ProfileGoalsView.as_view(), name="api_me_profile_goals"),
     path("trends/", views.TrendPicksView.as_view(), name="api_trends"),
     path("trends/check/", views.TrendCheckView.as_view(), name="api_trend_check"),
+    # IC-7: the ingredient checker
+    path("products/search/", ingredient_views.ProductSearchView.as_view(), name="api_product_search"),
+    path("products/<int:pk>/check/", ingredient_views.ProductCheckView.as_view(), name="api_product_check"),
+    path("products/suggest/", ingredient_views.ProductSuggestView.as_view(), name="api_product_suggest"),
+    path("ingredients/check/", ingredient_views.IngredientCheckView.as_view(), name="api_ingredient_check"),
+    path("ingredients/<slug:key>/", ingredient_views.IngredientDetailView.as_view(), name="api_ingredient_detail"),
     path("share/", growth_views.ShareOptionsView.as_view(), name="api_share"),
     path("share/card/", growth_views.ShareCardView.as_view(), name="api_share_card"),
     path("challenge/", growth_views.ChallengeView.as_view(), name="api_challenge"),

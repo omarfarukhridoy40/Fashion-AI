@@ -1,0 +1,151 @@
+"""
+IC-7: the ingredient checker's web pages (docs/design/ingredient-checker.md §6). Search, product, paste and ingredient
+pages are open to everyone; the personal verdict appears only for a signed-in user with a saved skin profile. The API
+(api/ingredient_views.py) calls the same functions. We judge only what's printed on the label.
+"""
+
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.http import Http404
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils.translation import gettext
+
+from metrics.models import record
+
+from .ingredient_data.functions import FUNCTIONS
+from .ingredients import service as checker
+from .ingredients.parse import MAX_INCI_CHARS
+from .ingredients.suggest import SuggestionForm, save_suggestion, suggestion_allowed
+from .models import Ingredient, IngredientFlag, Product
+from .throttles import client_ident, rate_allowed
+
+SEARCHES_PER_HOUR = 120
+CHECKS_PER_HOUR = 60
+COSING_URL = "https://ec.europa.eu/growth/tools-databases/cosing/"
+
+
+def visitor_key(request, scope):
+    who = f"u{request.user.pk}" if request.user.is_authenticated else f"ip{client_ident(request)}"
+    return f"{scope}:{who}"
+
+
+def user_facts(user):
+    """The user's own facts for the personal verdict, or None (signed out, or no saved skin profile)."""
+    if not user.is_authenticated:
+        return None
+    from .trend_views import trend_user
+    return trend_user(user)
+
+
+def visible_products():
+    return Product.objects.filter(is_active=True, is_demo=False)
+
+
+def product_info(product):
+    """What the product page and the API show about a product besides the verdict. Facts only, as collected."""
+    return {
+        "pk": product.pk, "brand": product.brand, "name": product.name, "variant": product.variant,
+        "category": product.category, "category_label": product.get_category_display() if product.category else "",
+        "has_inci": product.has_inci, "inci_raw": product.inci_raw, "made_in": product.made_in,
+        "sold_at": list(product.sold_at or []), "price_min_bdt": product.price_min_bdt, "price_max_bdt": product.price_max_bdt,
+        "source_url": product.source_url, "source_kind": product.source_kind,
+        "source_kind_label": product.get_source_kind_display() if product.source_kind else "",
+        "bd_version": product.bd_version, "checked_on": product.checked_on.isoformat() if product.checked_on else "",
+        "confidence": product.confidence,
+    }
+
+
+def product_result(product, user):
+    found = checker.check(checker.profile_for_product(product), user)
+    record("ic_check")                  # a count only: never the list or the verdict
+    return found
+
+
+def text_result(text, user):
+    found = checker.check(checker.profile_for_text(text[:MAX_INCI_CHARS]), user)
+    record("ic_check")
+    return found
+
+
+def ingredient_info(key):
+    """One ingredient: its names, what it does, its functions and its flags with sources. None when unknown."""
+    ingredient = Ingredient.objects.filter(key=key, is_active=True).first()
+    if ingredient is None:
+        return None
+    rows = checker.tables()["rows"]
+    flags = IngredientFlag.objects.filter(ingredient=ingredient, is_active=True).order_by("flag")
+    return {
+        "key": ingredient.key, "label": checker.label_for(ingredient.key, rows), "inci_name": ingredient.inci_name or ingredient.label,
+        "explain": checker.explain(ingredient.key, rows),
+        "functions": [FUNCTIONS[f][1 if checker._bangla() else 0] for f in (ingredient.functions or []) if f in FUNCTIONS],
+        "aliases": sorted(ingredient.aliases.filter(is_active=True).values_list("alias", flat=True))[:30],
+        "flags": [{"flag": f.flag, "label": gettext(f.get_flag_display()), "note": f.note, "source_name": f.source_name,
+                   "source_url": f.source_url, "checked_on": f.checked_on.isoformat() if f.checked_on else ""} for f in flags],
+    }
+
+
+def _cache_header(response, personal):
+    response["Cache-Control"] = "no-store" if personal else "private, max-age=300"
+    return response
+
+
+def ingredient_search(request):
+    q = request.GET.get("q", "")[:200]
+    context = {"q": q, "results": None}
+    if q.strip():
+        if not rate_allowed(visitor_key(request, "ic-search"), SEARCHES_PER_HOUR, 3600):
+            context["error"] = gettext("You have searched a lot this hour. Please try again later.")
+            return render(request, "skin_profile/checker_search.html", context, status=429)
+        context["results"] = checker.search_products(q)
+    return render(request, "skin_profile/checker_search.html", context)
+
+
+def product_check(request, pk):
+    product = get_object_or_404(visible_products(), pk=pk)
+    user = user_facts(request.user)
+    context = {"product": product_info(product), "result": product_result(product, user), "signed_in": request.user.is_authenticated,
+               "has_profile": user is not None, "cosing_url": COSING_URL}
+    return _cache_header(render(request, "skin_profile/checker_product.html", context), user is not None)
+
+
+def ingredient_paste(request):
+    user = user_facts(request.user)
+    context = {"max_chars": MAX_INCI_CHARS, "inci": "", "signed_in": request.user.is_authenticated, "has_profile": user is not None,
+               "cosing_url": COSING_URL}
+    if request.method == "POST":
+        inci = request.POST.get("inci", "")[:MAX_INCI_CHARS]
+        context["inci"] = inci
+        if not rate_allowed(visitor_key(request, "ic-check"), CHECKS_PER_HOUR, 3600):
+            context["error"] = gettext("You have checked a lot of products this hour. Please try again later.")
+            return render(request, "skin_profile/checker_paste.html", context, status=429)
+        if inci.strip():
+            context["result"] = text_result(inci, user)
+        else:
+            context["error"] = gettext("Paste the ingredient list from the pack.")
+    response = render(request, "skin_profile/checker_paste.html", context)
+    response["Cache-Control"] = "no-store"
+    return response
+
+
+def ingredient_detail(request, key):
+    info = ingredient_info(key)
+    if info is None:
+        raise Http404
+    return render(request, "skin_profile/checker_ingredient.html", {"ingredient": info, "cosing_url": COSING_URL})
+
+
+@login_required
+def product_suggest(request):
+    product_pk = request.GET.get("product") or request.POST.get("product") or ""
+    product = visible_products().filter(pk=int(product_pk)).first() if str(product_pk).isdigit() else None
+    initial = {"brand": product.brand, "name": product.name} if product else {}
+    form = SuggestionForm(request.POST or None, initial=initial)
+    if request.method == "POST" and form.is_valid():
+        if not suggestion_allowed(request.user):
+            form.add_error(None, gettext("You have sent a lot of suggestions today. Please try again tomorrow."))
+        else:
+            save_suggestion(request.user, form.cleaned_data, product.pk if product else None)
+            messages.success(request, gettext("Thank you. We will check the label and add it."))
+            return redirect(reverse("product_check", args=[product.pk]) if product else reverse("ingredient_search"))
+    return render(request, "skin_profile/checker_suggest.html", {"form": form, "product": product})

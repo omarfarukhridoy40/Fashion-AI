@@ -254,3 +254,35 @@ class GrowthFlowTest(E2ETestCase):
         with page.expect_navigation():
             checkin.locator('button[type="submit"]').click()
         self.assertTrue(GlowChallenge.objects.get(user=user).checkins.exists())
+
+
+class CheckerFlowTest(E2ETestCase):
+    """IC-7: search, product page and paste on a phone, English and Bangla (fictional products on example.com)."""
+
+    def test_search_product_and_paste(self):
+        from skin.models import Product
+
+        product = Product.objects.create(
+            brand="Testbrand", name="Testbrand Calming Gel", variant="50ml", note="", ingredient_key="", is_recommendable=False,
+            category="moisturiser", inci_raw="Aqua, Glycerin, Niacinamide, Phenoxyethanol", source_url="https://example.com/gel",
+            source_kind="retailer", sold_at=["Shopone"], price_min_bdt=500, price_max_bdt=650)
+        for n, lang in enumerate(["en", "bn"]):
+            with self.subTest(lang=lang):
+                user = make_user(850 + n)
+                page = self.page(PHONE, lang, user)
+                answer_quiz(page, NORMAL)
+                to_result(page)
+                page.goto("/skin/check/")
+                self.check_page(page, f"checker-search-{lang}")
+                page.locator('[data-testid="ic-q"]').fill("testbrand calming")
+                page.locator('[data-testid="ic-search"]').click()
+                page.locator('[data-testid="ic-results"] a').first.click()
+                expect(page.locator('[data-testid="ic-product-name"]')).to_have_text(product.name)
+                expect(page.locator('[data-testid="ic-label-note"]')).to_be_visible()
+                expect(page.locator('[data-testid="ic-verdict"]')).to_be_visible()
+                self.check_page(page, f"checker-product-{lang}")
+                page.goto("/skin/check/paste/")
+                page.locator('[data-testid="ic-inci"]').fill("Aqua, Mercury, Glycerin")
+                page.locator('[data-testid="ic-check"]').click()
+                expect(page.locator('[data-testid="ic-safety"]')).to_have_attribute("data-level", "banned")
+                self.check_page(page, f"checker-paste-{lang}")

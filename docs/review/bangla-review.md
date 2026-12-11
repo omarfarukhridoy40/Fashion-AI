@@ -2227,3 +2227,102 @@ Rows marked **CHECK** had no settled Bangla word; the note says why.
 | 490 |  | capsule_items | Folding umbrella | ফোল্ডিং ছাতা |  | |
 | 491 |  | capsule_items | Raincoat (two-piece or long) | রেইনকোট (টু-পিস বা লং) |  | |
 | 492 |  | capsule_items | Backpack rain cover | ব্যাকপ্যাক রেইন কভার |  | |
+
+## Sprint 9: ingredient checker (IC-4 … IC-7, 11 Dec 2026)
+
+Bangla drafts written by Claude for the checker's texts (verdict, safety findings, pages, API). Not yet checked by a native
+speaker. The safety substance reasons (`app/skin/ingredient_data/safety.py`) and the 42 function texts
+(`app/skin/ingredient_data/functions.py`) are drafts too.
+
+| English | Bangla draft |
+|---|---|
+| No such product. | এমন কোনো পণ্য নেই। |
+| Send an ingredient list of up to 5000 characters. | ৫০০০ অক্ষরের মধ্যে একটি উপাদান তালিকা পাঠান। |
+| No such ingredient. | এমন কোনো উপাদান নেই। |
+| You have searched a lot this hour. Please try again later. | এই ঘণ্টায় আপনি অনেকবার খুঁজেছেন। একটু পরে আবার চেষ্টা করুন। |
+| Paste the ingredient list from the pack. | প্যাকেটের উপাদান তালিকাটি পেস্ট করুন। |
+| You have sent a lot of suggestions today. Please try again tomorrow. | আজ আপনি অনেক প্রস্তাব পাঠিয়েছেন। আগামীকাল আবার চেষ্টা করুন। |
+| Thank you. We will check the label and add it. | ধন্যবাদ। আমরা লেবেল যাচাই করে এটি যোগ করব। |
+| Not needed | দরকার নেই |
+| We don't know this name yet. | এই নামটি আমরা এখনো চিনি না। |
+| Brand | ব্র্যান্ড |
+| Product name | পণ্যের নাম |
+| Ingredient list (as printed, if you have it) | উপাদান তালিকা (যেমন ছাপা আছে, যদি থাকে) |
+| Anything else? (where you bought it, what is wrong) | আর কিছু? (কোথা থেকে কিনেছেন, কী ভুল আছে) |
+| We judge only what's printed on the label. | আমরা শুধু লেবেলে যা ছাপা আছে তা-ই বিচার করি। |
+| No banned or restricted ingredients found. | কোনো নিষিদ্ধ বা সীমিত উপাদান পাওয়া যায়নি। |
+| No banned or restricted ingredients found in the names we recognised. We could not read %(count)s. | যে নামগুলো আমরা চিনেছি তাতে কোনো নিষিদ্ধ বা সীমিত উপাদান পাওয়া যায়নি। %(count)sটি নাম আমরা পড়তে পারিনি। |
+| We have no ingredient list for this product, so we can't check it. Look for the list on the pack. | এই পণ্যের উপাদান তালিকা আমাদের কাছে নেই, তাই যাচাই করতে পারছি না। প্যাকেটে তালিকাটি দেখুন। |
+| This looks like a whitening or beauty cream with no ingredient list. BSTI has found mercury in creams like this, and mercury is usually not printed on the label. Don't use a cream whose ingredients you can't see. | এটি উপাদান তালিকা ছাড়া একটি ফর্সাকারী বা বিউটি ক্রিম বলে মনে হচ্ছে। বিএসটিআই এ ধরনের ক্রিমে পারদ পেয়েছে, আর পারদের নাম সাধারণত লেবেলে ছাপা থাকে না। যে ক্রিমের উপাদান দেখা যায় না, তা ব্যবহার করবেন না। |
+| Bangladesh | বাংলাদেশ |
+| the EU and under the Minamata Convention | ইউরোপীয় ইউনিয়ন ও মিনামাটা কনভেনশন |
+| the EU | ইউরোপীয় ইউনিয়ন |
+| %(names)s: not allowed in EU leave-on products (creams, serums, sunscreens); allowed in rinse-off products such as face wash. | %(names)s: ইউরোপীয় ইউনিয়নে ত্বকে রেখে দেওয়া পণ্যে (ক্রিম, সিরাম, সানস্ক্রিন) অনুমোদিত নয়; ফেসওয়াশের মতো ধুয়ে ফেলার পণ্যে অনুমোদিত। |
+| It contains %(name)s, not allowed in leave-on products in %(where)s since %(since)s. %(reason)s | এতে %(name)s আছে, যা %(since)s সাল থেকে %(where)s-এ ত্বকে রেখে দেওয়া পণ্যে অনুমোদিত নয়। %(reason)s |
+| The list on %(source)s (checked %(checked)s) includes %(name)s, not allowed in leave-on products in %(where)s since %(since)s. Check the label on your pack: newer packs may differ. %(reason)s | %(source)s-এর তালিকায় (%(checked)s তারিখে দেখা) %(name)s আছে, যা %(since)s সাল থেকে %(where)s-এ ত্বকে রেখে দেওয়া পণ্যে অনুমোদিত নয়। আপনার প্যাকেটের লেবেল দেখুন: নতুন প্যাকেটে তালিকা আলাদা হতে পারে। %(reason)s |
+| %(regulator)s named this product on %(date)s: %(reason)s | %(regulator)s %(date)s তারিখে এই পণ্যের নাম প্রকাশ করেছে: %(reason)s |
+| The product name mentions %(name)s. %(reason)s | পণ্যের নামে %(name)s-এর উল্লেখ আছে। %(reason)s |
+| The list on %(source)s (checked %(checked)s) includes %(name)s, banned in cosmetics in %(where)s since %(since)s. Check the label on your pack: newer packs may differ. %(reason)s | %(source)s-এর তালিকায় (%(checked)s তারিখে দেখা) %(name)s আছে, যা %(since)s সাল থেকে %(where)s-এ প্রসাধনীতে নিষিদ্ধ। আপনার প্যাকেটের লেবেল দেখুন: নতুন প্যাকেটে তালিকা আলাদা হতে পারে। %(reason)s |
+| It contains %(name)s, banned in cosmetics in %(where)s since %(since)s. %(reason)s | এতে %(name)s আছে, যা %(since)s সাল থেকে %(where)s-এ প্রসাধনীতে নিষিদ্ধ। %(reason)s |
+| It contains %(name)s, which is on a list of substances banned in cosmetics. %(reason)s | এতে %(name)s আছে, যা প্রসাধনীতে নিষিদ্ধ উপাদানের তালিকায় আছে। %(reason)s |
+| It contains %(name)s, a medicine in Bangladesh. %(reason)s | এতে %(name)s আছে, যা বাংলাদেশে একটি ওষুধ। %(reason)s |
+| It contains %(name)s, which is restricted in cosmetics. %(reason)s | এতে %(name)s আছে, যা প্রসাধনীতে সীমিতভাবে অনুমোদিত। %(reason)s |
+| We think this says %(name)s ("%(raw)s"). Check the label. | আমাদের মনে হচ্ছে এখানে %(name)s লেখা আছে ("%(raw)s")। লেবেলটি দেখে নিন। |
+| %(names)s: this app never suggests it during pregnancy or breastfeeding. Matters if you are pregnant. | %(names)s: গর্ভাবস্থা বা বুকের দুধ খাওয়ানোর সময় এই অ্যাপ এটি কখনো পরামর্শ দেয় না। আপনি গর্ভবতী হলে এটি জরুরি। |
+| %(names)s can sting or redden skin that reacts easily. | যে ত্বক সহজে প্রতিক্রিয়া করে, %(names)s সেখানে জ্বালা বা লালচে ভাব করতে পারে। |
+| %(names)s can cause allergy in some people; the EU requires it to be named on the label. | %(names)s কিছু মানুষের অ্যালার্জি করতে পারে; ইউরোপীয় ইউনিয়নে লেবেলে এর নাম লেখা বাধ্যতামূলক। |
+| It has added fragrance or essential oils (%(names)s). | এতে সুগন্ধি বা এসেনশিয়াল অয়েল যোগ করা আছে (%(names)s)। |
+| %(names)s exfoliates (removes dead skin). Use sunscreen by day. | %(names)s এক্সফোলিয়েট করে (মৃত কোষ সরায়)। দিনে সানস্ক্রিন ব্যবহার করুন। |
+| We'd choose another product: its list includes something banned in the EU (see the safety check above). If your pack's label lists it too, don't use it. | আমরা অন্য একটি পণ্য বেছে নিতাম: এর তালিকায় ইউরোপীয় ইউনিয়নে নিষিদ্ধ একটি উপাদান আছে (উপরের নিরাপত্তা যাচাই দেখুন)। আপনার প্যাকেটের লেবেলেও যদি এটি থাকে, ব্যবহার করবেন না। |
+| We'd choose another product: it contains something banned in the EU (see the safety check above). | আমরা অন্য একটি পণ্য বেছে নিতাম: এতে ইউরোপীয় ইউনিয়নে নিষিদ্ধ একটি উপাদান আছে (উপরের নিরাপত্তা যাচাই দেখুন)। |
+| It is on a banned list (see the safety check above). Don't use it. | এটি একটি নিষিদ্ধ তালিকায় আছে (উপরের নিরাপত্তা যাচাই দেখুন)। এটি ব্যবহার করবেন না। |
+| It contains a medicine. Use it only with a doctor's advice. | এতে ওষুধ আছে। শুধু ডাক্তারের পরামর্শে ব্যবহার করুন। |
+| It has %(names)s. Some are best avoided in pregnancy; ask your doctor. | এতে %(names)s আছে। গর্ভাবস্থায় এর কিছু এড়িয়ে চলাই ভালো; আপনার ডাক্তারকে জিজ্ঞেস করুন। |
+| It has %(names)s, which often bother sensitive skin. Patch test first. | এতে %(names)s আছে, যা প্রায়ই সংবেদনশীল ত্বকে সমস্যা করে। আগে প্যাচ টেস্ট করুন। |
+| It has drying alcohol high in the list, which can leave dry or sensitive skin tight. | তালিকার উপরের দিকে শুষ্ককারী অ্যালকোহল আছে, যা শুষ্ক বা সংবেদনশীল ত্বককে টানটান করে দিতে পারে। |
+| Your routine has %(other)s in the %(slot)s. Use this one in the %(other_slot)s, or on different days. | আপনার রুটিনে %(slot)s-এ %(other)s আছে। এটি %(other_slot)s-এ ব্যবহার করুন, বা আলাদা দিনে। |
+| A whitening cream with no ingredient list can hide mercury or steroids. Don't use one whose ingredients you can't see. | উপাদান তালিকা ছাড়া ফর্সাকারী ক্রিমে পারদ বা স্টেরয়েড লুকিয়ে থাকতে পারে। যে ক্রিমের উপাদান দেখা যায় না, তা ব্যবহার করবেন না। |
+| It has no ingredient list we can check, so we can't say whether it suits you. | এর এমন কোনো উপাদান তালিকা নেই যা আমরা যাচাই করতে পারি, তাই এটি আপনার জন্য উপযুক্ত কিনা বলতে পারছি না। |
+| (low in the list) | (তালিকার নিচের দিকে) |
+| You already have %(names)s in your routine. You don't need another. | আপনার রুটিনে আগে থেকেই %(names)s আছে। আরেকটির দরকার নেই। |
+| It doesn't have an ingredient aimed at your top concerns. | আপনার প্রধান সমস্যাগুলোর জন্য এতে কোনো উপাদান নেই। |
+| Safety check | নিরাপত্তা যাচাই |
+| Source: | সূত্র: |
+| Is it right for me? | এটি কি আমার জন্য ঠিক? |
+| Take the skin quiz to see whether this suits your skin. | এটি আপনার ত্বকের সাথে মানায় কিনা দেখতে স্কিন কুইজটি দিন। |
+| Take the skin quiz | স্কিন কুইজ দিন |
+| Sign in and take the skin quiz to see whether this suits your skin. | এটি আপনার ত্বকের সাথে মানায় কিনা দেখতে সাইন ইন করে স্কিন কুইজটি দিন। |
+| %(counter)s ingredient | %(counter)sটি উপাদান |
+| The list was too long to read in full; only the first names were checked. | তালিকাটি পুরো পড়ার জন্য অনেক লম্বা; শুধু প্রথম দিকের নামগুলো যাচাই করা হয়েছে। |
+| (we read “%(raw)s” as this) | (“%(raw)s”-কে আমরা এটি হিসেবে পড়েছি) |
+| (may contain) | (থাকতে পারে) |
+| Ingredient names and functions: <a href="%(url)s" rel="noopener nofollow" target="_blank">EU CosIng</a>. Flags and lists show their own source. | উপাদানের নাম ও কাজ: <a href="%(url)s" rel="noopener nofollow" target="_blank">EU CosIng</a>। প্রতিটি সতর্কতা ও তালিকার নিজস্ব সূত্র দেখানো আছে। |
+| What it does in a product | পণ্যে এটি কী কাজ করে |
+| Good to know | জেনে রাখা ভালো |
+| Also printed as: | আরও যে নামে ছাপা হয়: |
+| Search for a product | একটি পণ্য খুঁজুন |
+| Paste an ingredient list | একটি উপাদান তালিকা পেস্ট করুন |
+| ✦ Ingredient checker | ✦ উপাদান যাচাই |
+| Copy the list from the pack (English or Bangla). We judge only what's printed on the label. | প্যাকেট থেকে তালিকাটি কপি করুন (ইংরেজি বা বাংলা)। আমরা শুধু লেবেলে যা ছাপা আছে তা-ই বিচার করি। |
+| Ingredient list | উপাদান তালিকা |
+| Aqua, Glycerin, Niacinamide, … | Aqua, Glycerin, Niacinamide, … |
+| Check | যাচাই করুন |
+| ৳%(low)s–%(high)s | ৳%(low)s–%(high)s |
+| Seen at %(shops)s | যেখানে দেখা গেছে: %(shops)s |
+| Made in %(country)s | তৈরি: %(country)s |
+| Ingredient list from: %(kind)s, checked %(date)s. | উপাদান তালিকার উৎস: %(kind)s, %(date)s তারিখে দেখা। |
+| Source | সূত্র |
+| The list may be from a version sold outside Bangladesh; check the label on your pack. | তালিকাটি বাংলাদেশের বাইরে বিক্রি হওয়া সংস্করণের হতে পারে; আপনার প্যাকেটের লেবেল দেখুন। |
+| Search again | আবার খুঁজুন |
+| Something wrong? Tell us | কিছু ভুল আছে? আমাদের জানান |
+| Check a skincare product | একটি স্কিনকেয়ার পণ্য যাচাই করুন |
+| Search by brand or name, in English or Bangla. We judge only what's printed on the label. | ব্র্যান্ড বা নাম দিয়ে খুঁজুন, ইংরেজি বা বাংলায়। আমরা শুধু লেবেলে যা ছাপা আছে তা-ই বিচার করি। |
+| e.g. Simple face wash | যেমন: Simple face wash |
+| Search | খুঁজুন |
+| %(regulator)s named this product on %(date)s. | %(regulator)s %(date)s তারিখে এই পণ্যের নাম প্রকাশ করেছে। |
+| no ingredient list yet | এখনো উপাদান তালিকা নেই |
+| We don't have this product yet. Paste its ingredient list, or suggest it. | এই পণ্যটি এখনো আমাদের কাছে নেই। এর উপাদান তালিকা পেস্ট করুন, অথবা পণ্যটির প্রস্তাব দিন। |
+| Suggest a product | একটি পণ্যের প্রস্তাব দিন |
+| Tell us what is wrong | কী ভুল আছে জানান |
+| We check every suggestion against the label before adding it. Nothing you send is shown as it is. | যোগ করার আগে আমরা প্রতিটি প্রস্তাব লেবেলের সাথে মিলিয়ে দেখি। আপনার পাঠানো কিছুই সরাসরি দেখানো হয় না। |
+| Send | পাঠান |

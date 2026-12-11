@@ -264,6 +264,10 @@ REST_FRAMEWORK = {
         'photo': '10/hour',
         'doctor_write': '60/hour',
         'trend_check': '60/hour',      # TR-1 (PROVISIONAL)
+        # IC-7 ingredient checker (PROVISIONAL)
+        'ic_search': '120/hour',
+        'ic_check': '60/hour',
+        'ic_suggest': '10/day',
     },
     # Throttles key on the client address. Behind Render's proxy the address is
     # the right-most X-Forwarded-For entry; without this, a client could send a

@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% load i18n static %}
+{% block title %}{% translate "Paste an ingredient list" %}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}"><link rel="stylesheet" href="{% static 'css/fashion.css' %}"><link rel="stylesheet" href="{% static 'css/checker.css' %}">{% endblock %}
+{% block content %}
+<section class="dash fashion">
+  <div class="container">
+    <div class="dash-header">
+      <span class="dash-eyebrow">{% translate "✦ Ingredient checker" %}</span>
+      <h1>{% translate "Paste an ingredient list" %}</h1>
+      <p class="card-desc">{% translate "Copy the list from the pack (English or Bangla). We judge only what's printed on the label." %}</p>
+    </div>
+    {% if result %}{% include "skin_profile/_checker_result.html" %}{% endif %}
+    <form method="post" action="{% url 'ingredient_paste' %}" class="dash-card">
+      {% csrf_token %}
+      <label for="ic-inci" class="card-title">{% translate "Ingredient list" %}</label>
+      {% if error %}<p class="card-desc" role="alert">{{ error }}</p>{% endif %}
+      <textarea id="ic-inci" name="inci" rows="6" maxlength="{{ max_chars }}" data-testid="ic-inci" placeholder="{% translate 'Aqua, Glycerin, Niacinamide, …' %}">{{ inci }}</textarea>
+      <button type="submit" class="btn btn-primary" data-testid="ic-check">{% translate "Check" %}</button>
+    </form>
+    <p class="fashion-actions"><a href="{% url 'ingredient_search' %}" class="btn btn-secondary">{% translate "Search for a product" %}</a></p>
+  </div>
+</section>
+{% endblock %}

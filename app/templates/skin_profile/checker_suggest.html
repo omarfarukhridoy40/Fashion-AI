@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% load i18n static %}
+{% block title %}{% translate "Suggest a product" %}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}"><link rel="stylesheet" href="{% static 'css/fashion.css' %}"><link rel="stylesheet" href="{% static 'css/checker.css' %}">{% endblock %}
+{% block content %}
+<section class="dash fashion">
+  <div class="container">
+    <div class="dash-header">
+      <span class="dash-eyebrow">{% translate "✦ Ingredient checker" %}</span>
+      <h1>{% if product %}{% translate "Tell us what is wrong" %}{% else %}{% translate "Suggest a product" %}{% endif %}</h1>
+      <p class="card-desc">{% translate "We check every suggestion against the label before adding it. Nothing you send is shown as it is." %}</p>
+    </div>
+    <form method="post" action="{% url 'product_suggest' %}" class="dash-card" data-testid="ic-suggest-form">
+      {% csrf_token %}
+      {% if product %}<input type="hidden" name="product" value="{{ product.pk }}">{% endif %}
+      {{ form.as_p }}
+      <button type="submit" class="btn btn-primary">{% translate "Send" %}</button>
+    </form>
+  </div>
+</section>
+{% endblock %}
