@@ -79,6 +79,37 @@ def _login_keys(request):
     return login_rate_keys(request.POST.get("email"), client_ident(request))
 
 
+def _save_new_account(form):
+    """S8-3: save the account; a phone number already in use is left off rather than refused (it would reveal it)."""
+    from django.db import IntegrityError, transaction
+
+    user = form.save(commit=False)
+    user.email = user.email.strip().lower()
+    if form.phone_taken:
+        user.phone_number = None
+    try:
+        with transaction.atomic():
+            user.save()
+    except IntegrityError:           # the same email or number a moment ago
+        return None
+    return user
+
+
+def _tell_owner_of_signup_attempt(email):
+    """S8-3: someone tried to sign up with an email that has an account; its owner hears it, the visitor learns nothing."""
+    from django.core.mail import send_mail
+    from django.urls import reverse
+
+    body = _("Someone tried to create a Fashion AI account with this email address. You already have an account, so "
+             "nothing was changed. If it was you, log in here: %(url)s\n\nIf it wasn't you, you can ignore this email.") % {
+        "url": settings.SITE_URL + reverse("login")}
+    try:
+        send_mail(_("Your Fashion AI account"), body, settings.DEFAULT_FROM_EMAIL, [email])
+    except Exception:                # noqa: BLE001 - a mail failure must never change the answer
+        import logging
+        logging.getLogger(__name__).warning("sign-up notice email failed")
+
+
 def register(request):
     # HD-4 review M2: only accounts actually made count, so typos on a shared mobile address (CGNAT) lock nobody out.
     register_key = f"web-register:{client_ident(request)}"
@@ -90,11 +121,14 @@ def register(request):
             # Capture the created user so we can claim any anonymous skin profile
             # left by this session before signup. form.save() on a ModelForm
             # returns the instance.
-            user = form.save()
             rate_count(register_key, REGISTRATIONS_PER_ADDRESS[1])
-
-            # Migrate a pre-signup anonymous analysis onto the new account.
-            _claim_anonymous_skin_profile(request, user)
+            user = None if form.email_taken else _save_new_account(form)
+            if user is None:
+                # S8-3: the same answer as a new account; the address's owner is told by email instead.
+                _tell_owner_of_signup_attempt(form.cleaned_data["email"])
+            else:
+                # Migrate a pre-signup anonymous analysis onto the new account.
+                _claim_anonymous_skin_profile(request, user)
 
             messages.success(
                 request, _("Account created successfully! Please log in.")

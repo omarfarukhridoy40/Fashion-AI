@@ -37,7 +37,7 @@ def _catalogue_version():
 
 
 urlpatterns = [
-    path("admin/", admin.site.urls),
+    path(settings.ADMIN_URL, admin.site.urls),          # S8-3: a secret path from DJANGO_ADMIN_URL
     # I18N-1: the language switch (POST, sets the cookie) and the JS catalogue for quiz.js/capture.js.
     path("i18n/", include("django.conf.urls.i18n")),
     path("jsi18n/", cache_page(3600, key_prefix=f"jsi18n-{_catalogue_version()}")(JavaScriptCatalog.as_view()), name="javascript-catalog"),

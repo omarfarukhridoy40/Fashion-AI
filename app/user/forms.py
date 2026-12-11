@@ -37,6 +37,21 @@ class UserRegistrationForm(forms.ModelForm):
 
         return cleaned_data
 
+    def validate_unique(self):
+        """
+        S8-3 (owner decision 2): no registration enumeration. A taken email or phone number is not reported as an
+        error; the view answers the same as for a new account (see register). The username stays a checked public handle.
+        """
+        exclude = set(self._get_validation_exclusions()) | {"email", "phone_number"}
+        try:
+            self.instance.validate_unique(exclude=exclude)
+        except forms.ValidationError as error:
+            self._update_errors(error)
+        email = self.cleaned_data.get("email")
+        phone = self.cleaned_data.get("phone_number")
+        self.email_taken = bool(email) and User.objects.filter(email__iexact=email).exists()
+        self.phone_taken = bool(phone) and User.objects.filter(phone_number=phone).exists()
+
     def save(self, commit=True):
         user = super().save(commit=False)
         password = self.cleaned_data.get("password")

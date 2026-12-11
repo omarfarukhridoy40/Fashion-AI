@@ -1173,6 +1173,8 @@ inside sentences. Missing or empty Bangla always falls back to English.
 | 1156 |  | Phone (for the doctor to reach you) | ফোন (ডাক্তার যেন আপনার সাথে যোগাযোগ করতে পারেন) | |
 | 1157 |  | Choose a password | একটি পাসওয়ার্ড দিন | |
 | 1158 |  | If you already have an account, use its email and password. | আগে থেকে অ্যাকাউন্ট থাকলে সেটির ইমেইল ও পাসওয়ার্ড দিন। | |
+| 1159 |  | Someone tried to create a Fashion AI account with this email address. You already have an account, so nothing was changed. If it was you, log in here: %(url)s  If it wasn't you, you can ignore this email. | কেউ এই ইমেইল ঠিকানা দিয়ে একটি Fashion AI অ্যাকাউন্ট খোলার চেষ্টা করেছেন। আপনার আগে থেকেই অ্যাকাউন্ট আছে, তাই কিছুই বদলানো হয়নি। এটি আপনি হলে এখানে লগ ইন করুন: %(url)s  এটি আপনি না হলে ইমেইলটি উপেক্ষা করতে পারেন। | |
+| 1160 |  | Your Fashion AI account | আপনার Fashion AI অ্যাকাউন্ট | |
 
 ## Skin result text: engine sentences and database content (I18N-2)
 

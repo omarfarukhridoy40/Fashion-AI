@@ -52,6 +52,9 @@ services:
       # A production service copied from this block must set "production" here.
       - key: DJANGO_ENVIRONMENT
         value: staging
+      # S8-3: the admin's secret path. Set it in the dashboard (never in this file); the owner keeps it private.
+      - key: DJANGO_ADMIN_URL
+        sync: false
       - key: DJANGO_ALLOWED_HOSTS
         value: staging.fashionai.bond
       - key: DJANGO_CSRF_TRUSTED_ORIGINS

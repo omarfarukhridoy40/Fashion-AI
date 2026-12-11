@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 12:44+0000\n"
+"POT-Creation-Date: 2026-12-11 12:54+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -5746,6 +5746,19 @@ msgstr "একটি পাসওয়ার্ড দিন"
 
 msgid "If you already have an account, use its email and password."
 msgstr "আগে থেকে অ্যাকাউন্ট থাকলে সেটির ইমেইল ও পাসওয়ার্ড দিন।"
+
+#, python-format
+msgid ""
+"Someone tried to create a Fashion AI account with this email address. You already have an account, so nothing was changed. If it was you, log in here: %(url)s\n"
+"\n"
+"If it wasn't you, you can ignore this email."
+msgstr ""
+"কেউ এই ইমেইল ঠিকানা দিয়ে একটি Fashion AI অ্যাকাউন্ট খোলার চেষ্টা করেছেন। আপনার আগে থেকেই অ্যাকাউন্ট আছে, তাই কিছুই বদলানো হয়নি। এটি আপনি হলে এখানে লগ ইন করুন: %(url)s\n"
+"\n"
+"এটি আপনি না হলে ইমেইলটি উপেক্ষা করতে পারেন।"
+
+msgid "Your Fashion AI account"
+msgstr "আপনার Fashion AI অ্যাকাউন্ট"
 
 msgid "Account created successfully! Please log in."
 msgstr "অ্যাকাউন্ট তৈরি হয়েছে! এবার লগইন করুন।"

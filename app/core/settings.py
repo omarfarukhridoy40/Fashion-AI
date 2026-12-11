@@ -13,6 +13,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 import mimetypes
 import json
 import os
+import re
 from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
@@ -43,6 +44,13 @@ DEBUG = env_bool('DJANGO_DEBUG', False)
 ENVIRONMENT = os.environ.get('DJANGO_ENVIRONMENT', 'development' if DEBUG else 'production').strip().lower()
 if ENVIRONMENT not in ('development', 'staging', 'production'):
     raise ImproperlyConfigured('DJANGO_ENVIRONMENT must be development, staging or production.')
+
+# S8-3 (owner decision 2): the admin lives on a secret path from the environment ("admin/" only when unset, as in
+# development and tests). Letters, digits, "-" and "_" in up to three segments; a deploy check warns about "admin/".
+ADMIN_URL = os.environ.get('DJANGO_ADMIN_URL', '').strip().strip('/') or 'admin'
+if not re.fullmatch(r'[A-Za-z0-9_-]{3,64}(/[A-Za-z0-9_-]{1,64}){0,2}', ADMIN_URL):
+    raise ImproperlyConfigured('DJANGO_ADMIN_URL must be a path like "office-7f3k2q" (letters, digits, - and _).')
+ADMIN_URL += '/'
 
 SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', '')
 _WEAK_KEY = len(SECRET_KEY) < 32 or SECRET_KEY.startswith(('change-me', 'django-insecure'))

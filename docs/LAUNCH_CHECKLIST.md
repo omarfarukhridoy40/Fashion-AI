@@ -12,6 +12,8 @@ Last updated: Sprint 6 (10 December 2026).
 - [ ] `DJANGO_NUM_PROXIES` equal to the real number of proxies in front of the app (1 on Render). Too low and every user shares one rate-limit bucket; too high and an attacker can forge `X-Forwarded-For` and is never throttled.
 - [ ] A shared cache in production: `REDIS_URL` or the database cache, never locmem with more than one worker (rate limits would be per worker).
 - [ ] A request body limit at the proxy or CDN (about 20 MB). The app also stops file uploads past 16 MB as they stream.
+- [ ] **Secret admin address (S8-3):** set `DJANGO_ADMIN_URL` in Render to a hard-to-guess path (for example `office-` plus 6 random letters and digits). Bookmark `https://<domain>/<that path>/`. `check --deploy` warns (doctor.W005) while it is still `/admin/`.
+- [ ] **Before the market launch (not the soft launch):** two-factor sign-in for the admin (owner decision 2, 11 December 2026).
 - [ ] `pip-audit` (or GitHub Dependabot) on `requirements.txt` before launch, especially Pillow, django-allauth and django-storages.
 - [ ] Optional: `REDIS_URL` (Render Key Value) for the shared cache and rate limits. Without it, the database cache is used.
 
@@ -32,7 +34,7 @@ Last updated: Sprint 6 (10 December 2026).
 - [ ] A Google Cloud OAuth client (web application). Authorised redirect URI: `<SITE_URL>/accounts/google/login/callback/`.
 - [ ] `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` set. Without both, the button is hidden and the routes return 404.
 - [ ] OAuth consent screen published (app name, privacy policy URL, support email).
-- [ ] Decide: verify email addresses at password registration? Today they are not verified, so someone could register another person's address first and block that person's Google sign-in (security review, Sprint 6).
+- [x] Decided (owner, 11 December 2026): no email verification. Today addresses are not verified, so someone could register another person's address first and block that person's Google sign-in (security review, Sprint 6).
 - [ ] Decide: should a Google sign-in with the email of an existing password account join that account? Today it does not, and the user is asked to sign in with their password (PROVISIONAL).
 
 ## 6. Photos (doctor bookings, Glow Challenge)
