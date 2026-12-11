@@ -10,7 +10,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils import timezone
 
 from .forms import UserLoginForm, UserRegistrationForm
-from doctor.db_access import doctor_for
+from doctor.db_access import doctor_for, has_completed_consultation
 from skin.models import UserSkinProfile
 from skin.throttles import client_ident, rate_count, rate_used
 from django.utils.translation import gettext as _
@@ -251,6 +251,8 @@ def dashboard(request):
             "has_routine_started": has_routine_started,
             "routine_day":         routine_day,
             "consent_needed":      consent_needed,
+            # S8-11 C13: a red-flag badge after a completed consultation says so.
+            "seen_doctor":         bool(skin_profile and skin_profile["red_flag"] and has_completed_consultation(request.user, profile.updated_at)),
             "is_doctor":           doctor_for(request.user) is not None,
         },
     )

@@ -31,7 +31,7 @@ INGREDIENT_DB = {
     "niacinamide": {
         "label": "Niacinamide 5%",
         "targets": ["acne", "oiliness", "dullness", "pigmentation", "comedones", "sensitivity"],
-        "why": "Regulates sebum and controls oiliness, reduces pore appearance, calms redness and inflammation, brightens dull skin, and fades pigmentation — safe across all skin states including sensitive and reactive skin",
+        "why": "Regulates sebum and controls oiliness, reduces pore appearance, calms redness and inflammation, brightens dull skin, and fades pigmentation — well tolerated by most skin, including sensitive skin",
         "sensitivity_safe": True, "dehydrated_safe": True, "pregnancy_safe": True,
         "phase_min": 2, "product_type": "serum", "time": "AM/PM",
         # [REVIEW] A small number of people flush or tingle on first use at 5%.
@@ -100,7 +100,7 @@ INGREDIENT_DB = {
     "azelaic_acid": {
         "label": "Azelaic Acid 10%",
         "targets": ["acne", "pigmentation", "redness", "barrier_damage_acne"],
-        "why": "Unique dual-action: treats acne AND fades marks while being gentle for sensitive and dry skin — the hero conflict ingredient, and one of the few actives usually considered acceptable during pregnancy",
+        "why": "Dual action: treats acne and fades marks; it may sting a little at first. One of the few actives usually considered acceptable during pregnancy",
         "sensitivity_safe": True, "dehydrated_safe": True, "pregnancy_safe": True,
         "phase_min": 3, "product_type": "serum/gel", "time": "PM",
         "caution": "A mild tingle for the first few minutes is normal and settles within a week or two.",
@@ -108,7 +108,7 @@ INGREDIENT_DB = {
     "tranexamic_acid": {
         "label": "Tranexamic Acid 3-5%",
         "targets": ["pigmentation", "melasma", "dark_spots"],
-        "why": "Highly effective for melanin overproduction from sun damage — particularly relevant for Bangladesh skin tones",
+        "why": "Can help fade stubborn pigmentation; the evidence for creams is smaller than for tablets",
         "sensitivity_safe": True, "dehydrated_safe": True, "pregnancy_safe": False,
         # [REVIEW] Topical data is thin and the oral form is contraindicated. Flagged.
         "phase_min": 2, "product_type": "serum", "time": "AM/PM",
@@ -170,10 +170,10 @@ INGREDIENT_DB = {
     "lactic_acid": {
         "label": "Lactic Acid 5%",
         "targets": ["dullness", "dryness", "pigmentation", "comedones"],
-        "why": "Gentler AHA exfoliant — larger molecule than glycolic acid, so less irritating. Safe for dry skin types that cannot tolerate salicylic acid.",
+        "why": "Gentler AHA exfoliant — larger molecule than glycolic acid, so less irritating. Often better tolerated by dry skin than salicylic acid.",
         "sensitivity_safe": False, "dehydrated_safe": False, "pregnancy_safe": True,
         "phase_min": 3, "product_type": "toner/serum", "time": "PM",
-        "caution": "Twice a week is enough to start. Exfoliating acids make skin more sun-sensitive, so daily sunscreen is not optional while using this.",
+        "caution": "Use it once a week at first, after a patch test. Exfoliating acids make skin more sun-sensitive, so use sunscreen every day while using this, and for a week after you stop.",
     },
     # [REVIEW] NEW — SPF was missing entirely.
     # Every routine this engine builds ends with an SPF step, and it is the single
@@ -186,12 +186,12 @@ INGREDIENT_DB = {
         "why": "The single most effective product for pigmentation and aging. Bangladesh runs a UV index of 9 to 11 from March through October — without daily sunscreen, every brightening ingredient in your routine is working against the sun and losing",
         "sensitivity_safe": True, "dehydrated_safe": True, "pregnancy_safe": True,
         "phase_min": 1, "product_type": "sunscreen", "time": "AM",
-        "caution": "Reapply every two to three hours if you are outdoors. A mineral sunscreen with zinc oxide is usually the better choice for reactive or acne-prone skin. UV reaches your skin through cloud cover and car windows, so wear sunscreen on cloudy days and when travelling too.",
+        "caution": "Reapply every two hours outdoors and after heavy sweating. UV reaches your skin through cloud cover and car windows, so wear sunscreen on cloudy days and when travelling too.",
     },
 }
 
 CONCERN_TIMELINES = {
-    "acne":               {"weeks": "4-6",   "popup": "Acne usually starts improving in 4-6 weeks. Your skin may look slightly worse in weeks 1-2 — this is normal purging. The active is accelerating cell turnover and pushing congestion to the surface. Don't stop because of a few extra small pimples, but stop and see a doctor if your skin burns, swells, gets a rash, or is still getting worse after 4 weeks. If breakouts are deep, painful lumps rather than surface spots, see a doctor — that type does not respond to over-the-counter routines.", "purge_warning": True},
+    "acne":               {"weeks": "6-8",   "popup": "Acne usually starts improving in 6-8 weeks. If you use an exfoliating acid, a few extra small spots in weeks 1 to 2 can happen. If spots appear in new places, or your skin burns, stays red, swells or gets a rash, stop the new product and let your skin settle. See a doctor if your skin is still getting worse after 4 weeks. If breakouts are deep, painful lumps rather than surface spots, see a doctor — that type does not respond to over-the-counter routines.", "purge_warning": True},
     "barrier_damage_acne": {"weeks": "6-8",   "popup": "Barrier-damage driven acne responds slower. Focus on barrier repair first — breakouts reduce as the barrier heals. Expect 6-8 weeks.", "purge_warning": False},
     "pigmentation":       {"weeks": "8-12",  "popup": "Dark spots are the slowest concern — 8-12 weeks minimum. Daily SPF is non-negotiable. Without SPF, brightening actives cannot work.", "purge_warning": False},
     "dullness":           {"weeks": "2-3",   "popup": "Dullness is the fastest win — most users notice visible glow within 2-3 weeks of consistent routine use.", "purge_warning": False},
@@ -228,10 +228,12 @@ CONFLICT_PAIRS = [
 
 AVOID_MAP = {
     "acne":               ["Coconut oil", "Heavy cream moisturizers", "Isopropyl myristate", "Lanolin", "Cocoa butter"],
-    "sensitivity":        ["Alcohol denat", "Synthetic fragrance", "Essential oils (lemon, peppermint, tea tree at full strength)", "Physical scrubs", "Walnut shell or apricot kernel scrubs"],
+    "sensitivity":        ["Alcohol denat", "Synthetic fragrance", "Essential oils (lemon, peppermint, tea tree at full strength)", "Physical scrubs", "Walnut shell or apricot kernel scrubs",
+                           "Acid (BHA/AHA) cleansers"],     # S8-11 C11 (migration 0023)
     "dryness":            ["SLS foaming cleansers", "Alcohol denat", "Daily clay masks", "Over-exfoliation", "Hot water on the face"],
     "oiliness":           ["Heavy facial oils", "Thick occlusive creams (shea-heavy)", "Alcohol-based mattifying toners"],
-    "pigmentation":       ["Lemon juice or any citrus on skin (phototoxic — can burn in sunlight)", "Citrus essential oils", "Photosensitizing actives without SPF", "Unregulated skin-lightening creams containing mercury or high-dose hydroquinone"],
+    "pigmentation":       ["Lemon juice or any citrus on skin (phototoxic — can burn in sunlight)", "Citrus essential oils", "Photosensitizing actives without SPF", "Unregulated skin-lightening creams containing mercury or high-dose hydroquinone",
+                           "Mixed or 'fairness' creams that contain a steroid"],     # S8-11 C10 (migration 0023)
     "dehydration":        ["Alcohol-based toners", "Skipping moisturizer to control oil", "Very hot showers on the face"],
     "barrier_damage_acne": ["Benzoyl peroxide (high%)", "Strong exfoliating acids", "SLS cleansers", "Physical scrubs"],
     "aging":              ["High-fragrance products", "Physical scrubs on mature skin", "Harsh foaming cleansers"],
@@ -314,9 +316,9 @@ for _concern, _words in BANGLA_KEYWORDS.items():
     PLAIN_TEXT_KEYWORDS[_concern] = PLAIN_TEXT_KEYWORDS[_concern] + [word for word in _words if word not in PLAIN_TEXT_KEYWORDS[_concern]]
 
 NEXT_GOALS = {
-    "acne":               "Once breakouts are controlled (week 4-6), your next goal is fading post-acne dark marks with Alpha Arbutin or Azelaic Acid.",
+    "acne":               "Once breakouts are controlled (week 6-8), your next goal is fading post-acne dark marks with Alpha Arbutin or Azelaic Acid.",
     "barrier_damage_acne": "After barrier repair (week 6-8), reassess whether acne persists. Many barrier-damage breakouts resolve on their own.",
-    "pigmentation":       "After 8 weeks of brightening, you could add gentle exfoliation (Lactic Acid 5%, twice a week) to speed up cell turnover — only if your skin has stayed calm throughout.",
+    "pigmentation":       "After 8 weeks of brightening, you could add gentle exfoliation (Lactic Acid 5%) to speed up cell turnover — only if your skin has stayed calm throughout. Use it once a week at first, after a patch test; keep using sunscreen every day, and for a week after you stop.",
     "dullness":           "After glow is established (week 3), add antioxidant protection and consider an SPF upgrade.",
     "dryness":            "After barrier is repaired (week 4), gradually introduce Niacinamide — the safest first active.",
     # [REVIEW] Promised a 2% product that does not exist in the ingredient table and
@@ -651,7 +653,7 @@ GOALS_DB = {
         "roadmap_text": (
             "Plump hydrated skin starts in Phase 1 — the entire barrier repair phase is building this foundation. "
             "This goal has no blocking concerns. "
-            "Phase 3 adds a sealing facial oil at night to lock hydration in and amplify the plump effect."
+            "Phase 3 can add squalane at night if your skin is dry; skip it if your skin is oily."
         ),
         "naturally_supported_by": ["dryness", "dehydration"],
     },

@@ -192,3 +192,9 @@ New cases F-077 to F-088, 88 in all:
 - `modest` as opposed to `hijab`.
 
 The harness now clears both content caches for each run, fails when `FASHION_CORPUS_ONLY_ID` matches no case, and asserts every case ran.
+
+## S8-11 clinical decisions (owner decision 13, 11 December 2026)
+
+**Changed expectation: E16-002.** `morning_keys_include ["salicylic_acid"]` was removed. Reason: owner decision 13 (RS-2 #1, the seed's own "PM" time for salicylic acid) makes the salicylic acid cleanser a night-only product; the morning now gets an active-free gel cleanser. The case still checks what E-16 decided: "Sometimes, mildly" keeps salicylic acid in the routine (`routine_keys_include`) and gets no reactive-cleanser note (`notes_exclude`). Engine right, expectation stale.
+
+**New case: S8-11-001** (C14): camera bands plus "pus" in the free text give the `infection` red flag and the basics-only routine. No other expectation changed: the rest of the S8-11 changes (unsure reaction treated as reactive for acids and actives, no BHA toner on dehydrated skin, tranexamic acid at night next to morning vitamin C, phased textures by skin type) pass every existing case.

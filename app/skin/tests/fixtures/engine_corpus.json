@@ -8097,7 +8097,7 @@
   {
     "id": "E16-002",
     "category": "U. REACTIVE SKIN CLEANSER (E-16)",
-    "intent": "E-16: reaction 'Sometimes, mildly' keeps the salicylic acid cleanser",
+    "intent": "E-16: reaction 'Sometimes, mildly' keeps salicylic acid (at night only since S8-11 C4)",
     "input": {
       "after_wash": "normal",
       "after_hours": "very_oily",
@@ -8120,12 +8120,9 @@
       ],
       "notes_exclude": [
         "your cleanser has no exfoliating acid"
-      ],
-      "morning_keys_include": [
-        "salicylic_acid"
       ]
     },
-    "notes": "Sprint 3 decision 3: it stays allowed for 'Sometimes, mildly'."
+    "notes": "Sprint 3 decision 3: it stays allowed for 'Sometimes, mildly'. S8-11 (owner decision 13, RS-2 #1): salicylic acid is night-only, so morning_keys_include ['salicylic_acid'] was removed (see corpus-triage.md)."
   },
   {
     "id": "E16-003",
@@ -8697,5 +8694,34 @@
       "recommendation_mode": "standard"
     },
     "notes": "S8-9 decided 11 Dec 2026 (NICE NG12). New case; no existing expectation changed."
+  },
+  {
+    "id": "S8-11-001",
+    "category": "O. RED FLAGS (E-2)",
+    "intent": "S8-11 C14: camera bands plus 'pus' in the free text -> 'infection' red flag and the basics-only routine (the camera never unlocks actives on a red flag)",
+    "input": {
+      "after_wash": "oily",
+      "reaction": "fine",
+      "age_group": "adult_20_27",
+      "experience": "advanced",
+      "sun_exposure": "medium_sun",
+      "concerns": [
+        "acne"
+      ],
+      "camera_oiliness": "marked",
+      "camera_redness": "mild",
+      "camera_uneven_tone": "mild",
+      "plain_text_input": "there is pus in some of my spots"
+    },
+    "expected": {
+      "error": false,
+      "camera_used": true,
+      "red_flag_families": [
+        "infection"
+      ],
+      "basics_only": true,
+      "recommendation_mode": "standard"
+    },
+    "notes": "S8-11 decided 11 Dec 2026 (owner decision 13). New case; no existing expectation changed by it."
   }
 ]

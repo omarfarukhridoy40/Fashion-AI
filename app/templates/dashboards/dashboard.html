@@ -65,8 +65,13 @@
           {% if skin_profile.red_flag %}
           <!-- DR-5: the saved result had a red flag -->
           <div class="dash-card dash-card--active" data-testid="red-flag-badge" role="status">
+            {% if seen_doctor %}
+            {# S8-11 C13: after a completed consultation the badge no longer asks them to see one. #}
+            <p class="card-desc">{% translate "You've seen a doctor about this. Follow their advice, and book again if it changes or gets worse." %}</p>
+            {% else %}
             <div class="card-label">{% translate "Please see a dermatologist" %}</div>
             <p class="card-desc">{% translate "Something in your skin answers needs a doctor's eye. Your routine is kept to the gentle basics until then." %}</p>
+            {% endif %}
             <a href="{% url 'book_dermatologist' %}" class="btn btn-primary">{% translate "Book a dermatologist" %}</a>
           </div>
           {% endif %}

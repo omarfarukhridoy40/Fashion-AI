@@ -37,6 +37,7 @@ CONTENT_MIGRATIONS = [
     "skin.migrations.0015_bangla_review_fixes",
     "skin.migrations.0021_s8_9_mole_sore_red_flags",
     "skin.migrations.0022_s8_9_review_red_flags",
+    "skin.migrations.0023_s8_11_clinical_decisions",
 ]
 
 CONTENT_MODELS = [
