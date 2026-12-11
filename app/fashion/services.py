@@ -149,8 +149,13 @@ def current_season():
     return logic.season_for_month(timezone.localdate().month)
 
 
+_BANGLA_DIGITS = str.maketrans("0123456789", "০১২৩৪৫৬৭৮৯")
+
+
 def _taka(value):
-    return f"{value:,}"
+    """A taka amount with thousands commas; S8-10 (owner decision 12): Bangla digits when the language is Bangla."""
+    text = f"{value:,}"
+    return text.translate(_BANGLA_DIGITS) if _bangla() else text
 
 
 def planner(profile, season):
@@ -174,7 +179,7 @@ def planner(profile, season):
             "price_text": gettext("৳%(low)s to ৳%(high)s") % {"low": _taka(low), "high": _taka(high)},
             "cost_per_wear": entry["cost_per_wear"],
             "cost_per_wear_text": gettext("About ৳%(price)s ÷ %(wears)s wears ≈ ৳%(cpw)s per wear") % {
-                "price": _taka((low + high) // 2), "wears": entry["lifetime_wears"], "cpw": _taka(entry["cost_per_wear"])},
+                "price": _taka((low + high) // 2), "wears": _taka(entry["lifetime_wears"]), "cpw": _taka(entry["cost_per_wear"])},
         }
         if suggestion:
             data["why"] = gettext("You have %(owned)s of the %(qty)s you need.") % {"owned": entry["owned"], "qty": entry["qty"]}
