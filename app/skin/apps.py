@@ -1,3 +1,5 @@
+import logging
+
 from django.apps import AppConfig
 
 # ARC-1: the models db_access caches. Any save or delete of one of them makes
@@ -70,15 +72,24 @@ def _keep_anonymised(sender, instance, **kwargs):
     from .anonymise import allowed_choices, anonymised_fields, keeps
     from .models import AnonymisedSkinResult
 
-    if keeps(instance.consent_version, instance.consent_given_at):
-        from api.serializers import CONCERN_CHOICES, QUIZ_CHOICES      # the questionnaire's choice lists, listed once there
+    if not keeps(instance.consent_version, instance.consent_given_at):
+        return
+    from django.db import transaction
 
-        from .camera import SKIN_DEPTH_BANDS
-        from .db_access import get_goals_db
-        from .logic import CAMERA_BANDS
+    from api.serializers import CONCERN_CHOICES, QUIZ_CHOICES      # the questionnaire's choice lists, listed once there
 
-        allowed = allowed_choices(QUIZ_CHOICES, CONCERN_CHOICES, get_goals_db().keys(), CAMERA_BANDS, SKIN_DEPTH_BANDS)
-        AnonymisedSkinResult.objects.create(**anonymised_fields(instance, allowed))
+    from .camera import SKIN_DEPTH_BANDS
+    from .db_access import get_goals_db
+    from .logic import CAMERA_BANDS
+
+    # Django review M2: erasure must never fail because of the copy. A failed copy is logged and the delete goes on
+    # (the savepoint keeps a database error from aborting the delete's transaction).
+    try:
+        with transaction.atomic():
+            allowed = allowed_choices(QUIZ_CHOICES, CONCERN_CHOICES, get_goals_db().keys(), CAMERA_BANDS, SKIN_DEPTH_BANDS)
+            AnonymisedSkinResult.objects.create(**anonymised_fields(instance, allowed))
+    except Exception:
+        logging.getLogger("skin.anonymise").exception("anonymised copy failed; the profile is deleted without one")
 
 
 class SkinConfig(AppConfig):
