@@ -244,6 +244,37 @@
   </div>
   {% endif %}
 
+  {% if goal_form %}
+  <!-- SG-1 (decision 5): goals are set here, after the result, not in the quiz -->
+  <div class="card" data-testid="set-goals">
+    <div class="card-label">{% translate "Set your goals" %}</div>
+    <p class="conflict-text">{% translate "What do you want your skin to look and feel like? Goals come after your concerns are treated: the plan shows when, and whether, each one is suitable for you. Goals never override skin problems." %}</p>
+    {% if goal_form.low_confidence %}<p class="conflict-text" data-testid="goals-low-confidence">{% translate "Your result is uncertain. Consider talking to a dermatologist before adding goals." %}</p>{% endif %}
+    <form method="post" action="{% url 'confirm_result' %}">{% csrf_token %}
+      {% for key, value in goal_form.answers %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
+      <input type="hidden" name="consent" value="yes">
+      <input type="hidden" name="goals_update" value="1">
+      <input type="hidden" name="confirmed" value="true">
+      <div class="grid-2">
+        {% for goal in goal_form.choices %}
+        <label class="goal-opt"><input type="checkbox" name="skin_goals" value="{{ goal.key }}"{% if goal.key in goal_form.selected %} checked{% endif %}> {{ goal.label }}</label>
+        {% endfor %}
+      </div>
+      <button type="submit" class="btn btn-primary" style="margin-top:12px">{% translate "Update my plan" %}</button>
+    </form>
+  </div>
+  {% endif %}
+
+  {% if user.is_authenticated and goal_form %}
+  <div class="card" data-testid="trend-link">
+    <div class="card-label">{% translate "Trend Picks" %}</div>
+    <p class="conflict-text">{% translate "Saw a viral product? Check whether it suits your skin before you buy." %}</p>
+    <a class="btn btn-secondary" href="{% url 'trend_picks' %}">{% translate "Open Trend Picks" %}</a>
+    <a class="btn btn-secondary" href="{% url 'challenge' %}">{% translate "28-Day Glow Challenge" %}</a>
+    <a class="btn btn-secondary" href="{% url 'share' %}?kind=skin">{% translate "Share my skin type" %}</a>
+  </div>
+  {% endif %}
+
   {% if recommendation.doctor_paused %}
   <!-- Clinical review 1/4: doctor changes held back because the patient's answers changed or the change is old -->
   <div class="card" data-testid="doctor-paused">
@@ -315,9 +346,11 @@
           <div class="product-name">{{ product.name }}</div>
           <span class="budget-badge budget-{{ product.budget_tier }}">{{ product.budget_tier|skin_label }}</span>
         </div>
+        {% if product.is_demo %}<div class="product-note" data-testid="demo-product">{% translate "Demo product (test data, not a real listing)" %}</div>{% endif %}
+        {% if product.shop or product.price_bdt %}<div class="product-note">{% if product.shop %}{{ product.get_shop_display }}{% endif %}{% if product.shop and product.price_bdt %} · {% endif %}{% if product.price_bdt %}{% blocktranslate with price=product.price_bdt %}৳{{ price }}{% endblocktranslate %}{% endif %}</div>{% endif %}
         {% if product.note %}<div class="product-note">{{ product.note }}</div>{% endif %}
         {% if product.buy_link %}
-        <a class="product-link" href="{{ product.buy_link }}" target="_blank" rel="noopener noreferrer sponsored">{% translate "View Product →" %}</a>
+        <a class="product-link" href="{% url 'product_go' product.pk %}" target="_blank" rel="noopener noreferrer sponsored nofollow">{% translate "View Product →" %}</a>
         {% endif %}
       </div>
       {% endfor %}

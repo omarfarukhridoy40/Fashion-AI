@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% load static %}
+
+{% block title %}{% translate "Share a card" %}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+<link rel="stylesheet" href="{% static 'css/fashion.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="dash fashion">
+  <div class="container">
+    <div class="dash-header">
+      <span class="dash-eyebrow">{% translate "✦ Share" %}</span>
+      <h1>{% translate "Make a card, <em>share your style</em>" %}</h1>
+      <p>{% translate "A picture card for social media. It shows only what you tick below: never health answers, pregnancy, doctor visits or measurements." %}</p>
+    </div>
+
+    {% if kind %}
+    <form method="get" class="dash-card dash-card--active" data-testid="share-form">
+      <fieldset>
+        <legend>{% translate "Card" %}</legend>
+        {% for item in kinds %}{% if item.available %}
+        <label><input type="radio" name="kind" value="{{ item.key }}"{% if item.key == kind %} checked{% endif %}> {{ item.label }}</label>
+        {% endif %}{% endfor %}
+      </fieldset>
+      <fieldset>
+        <legend>{% translate "Show on the card" %}</legend>
+        {% for field in fields %}
+        <label><input type="checkbox" name="f" value="{{ field.key }}"{% if field.ticked %} checked{% endif %}> {{ field.label }}: {{ field.value }}</label>
+        {% endfor %}
+      </fieldset>
+      <fieldset>
+        <legend>{% translate "Size" %}</legend>
+        <label><input type="radio" name="size" value="wide"{% if size == "wide" %} checked{% endif %}> {% translate "Wide (1200 × 630)" %}</label>
+        <label><input type="radio" name="size" value="square"{% if size == "square" %} checked{% endif %}> {% translate "Square (1080 × 1080)" %}</label>
+      </fieldset>
+      <fieldset>
+        <legend>{% translate "Language" %}</legend>
+        <label><input type="radio" name="lang" value="en"{% if lang == "en" %} checked{% endif %}> English</label>
+        <label><input type="radio" name="lang" value="bn"{% if lang == "bn" %} checked{% endif %}{% if not bangla_supported %} disabled{% endif %}> বাংলা</label>
+      </fieldset>
+      <button type="submit" class="btn btn-primary">{% translate "Update the preview" %}</button>
+    </form>
+
+    <div class="dash-card dash-card--active" data-testid="share-preview">
+      <img src="{% url 'share_card' %}?{{ query }}" alt="{% translate 'Preview of your share card' %}" style="max-width:100%;height:auto" loading="lazy">
+      <p><a class="btn btn-primary" href="{% url 'share_card' %}?{{ query }}&amp;download=1">{% translate "Download the card" %}</a></p>
+    </div>
+    {% else %}
+    <div class="dash-card dash-card--active" data-testid="share-nothing"><p class="card-desc">{% translate "Nothing to share yet. Save a skin result, a style profile or a suit design first." %}</p></div>
+    {% endif %}
+
+    <div class="dash-card dash-card--active" data-testid="referral">
+      <div class="card-title">{% translate "Your invite link" %}</div>
+      <p class="card-desc">{% translate "Every card carries this link. We only count visits; we never see who visited." %}</p>
+      <p><code>{{ referral_url }}</code></p>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -5,7 +5,7 @@ from .models import (
     PlainTextKeyword, NextGoal,
     FaceMask, FaceMaskIngredient, FaceMaskStep,
     SkinGoal, SkinGoalIngredient,
-    Product, QuizStepCount, UserSkinProfile,
+    Product, ProductClick, QuizStepCount, ShopAffiliate, TrendItem, UserSkinProfile,
 )
 
 
@@ -152,15 +152,53 @@ class SkinGoalAdmin(admin.ModelAdmin):
 
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
-    list_display = ["name", "ingredient_key", "budget_tier", "sensitivity_safe", "is_active"]
-    list_filter = ["budget_tier", "sensitivity_safe", "is_active"]
+    list_display = ["name", "shop", "price_bdt", "ingredient_key", "budget_tier", "pregnancy_safe", "sensitivity_safe", "is_demo", "is_active"]
+    list_filter = ["shop", "budget_tier", "pregnancy_safe", "sensitivity_safe", "is_demo", "is_active"]
     list_editable = ["is_active"]
     search_fields = ["name", "ingredient_key", "note"]
     fieldsets = [
-        ("Product",  {"fields": ["ingredient_key", "name", "note", "note_bn", "buy_link", "is_active"]}),
-        ("Matching", {"fields": ["compatible_skin_types", "sensitivity_safe", "budget_tier"],
-                      "description": "Controls which users receive this product card."}),
+        ("Product",  {"fields": ["name", "shop", "buy_link", "price_bdt", "note", "note_bn", "is_active", "is_demo"]}),
+        ("Matching", {"fields": ["ingredient_key", "ingredient_keys", "compatible_skin_types", "pregnancy_safe", "sensitivity_safe",
+                                 "budget_tier"],
+                      "description": "Controls which users receive this product card. Bulk upload: manage.py import_products file.csv"}),
     ]
+
+
+@admin.register(TrendItem)
+class TrendItemAdmin(admin.ModelAdmin):
+    list_display = ["title", "week_of", "active"]
+    list_filter = ["active", "week_of"]
+    list_editable = ["active"]
+    search_fields = ["title"]
+    autocomplete_fields = ["product"]
+    fieldsets = [
+        ("Trend", {"fields": ["title", "title_bn", "why_trending", "why_trending_bn", "week_of", "active", "product"]}),
+        ("Ingredients", {"fields": ["ingredient_keys", "inci_text"]}),
+        ("Shown only to users who fit", {"fields": ["fit_concerns", "fit_skin_types", "fit_personas", "fit_seasons", "fit_budgets"],
+                                         "description": "Leave a list empty ([]) to match everyone. Users the check finds it is "
+                                                        "not for (pregnancy, reactive skin, barrier repair) never see it."}),
+    ]
+
+
+@admin.register(ShopAffiliate)
+class ShopAffiliateAdmin(admin.ModelAdmin):
+    list_display = ["shop", "param", "active"]
+
+
+@admin.register(ProductClick)
+class ProductClickAdmin(admin.ModelAdmin):
+    list_display = ["product", "clicked_at"]
+    list_filter = ["clicked_at"]
+    readonly_fields = ["product", "user", "clicked_at"]
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return request.user.is_superuser
 
 
 # =============================================================================

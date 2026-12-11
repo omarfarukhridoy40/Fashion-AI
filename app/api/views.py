@@ -16,7 +16,9 @@ import logging
 from django.contrib.auth import authenticate
 from django.core.files.uploadhandler import MemoryFileUploadHandler
 from django.http import Http404, QueryDict
+from django.urls import reverse
 from django.utils.translation import gettext as _
+from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema, inline_serializer
 from rest_framework import serializers, status
 from rest_framework.exceptions import ValidationError
@@ -32,11 +34,12 @@ from doctor.services import delete_patient_data
 from fashion.services import delete_fashion_data
 from skin import face_ai
 from skin.camera import CameraDataError, analyse_camera_payload
-from skin.models import QuizStepCount, UserSkinProfile
+from skin.models import ProductClick, QuizStepCount, UserSkinProfile
 from skin.localize import localize, localize_text
-from skin.views import _persist_skin_profile, _regenerate_result, _run_full_analysis, stamp_consent
+from metrics.models import record
+from skin.views import _persist_skin_profile, _regenerate_result, _run_full_analysis, record_quiz_finished, stamp_consent
 
-from .throttles import LoginEmailThrottle
+from .throttles import LoginEmailThrottle, WriteScopedThrottle
 from .serializers import (
     AnalyzeRequestSerializer,
     CameraMeasurementsSerializer,
@@ -127,6 +130,7 @@ class AnalyzeView(APIView):
         if result.get("error"):
             return Response({"detail": localize_text(result["message"]), "missing_fields": result.get("missing_fields", [])},
                             status=status.HTTP_400_BAD_REQUEST)
+        record_quiz_finished(post)
 
         saved = False
         if serializer.validated_data["save"] and request.user.is_authenticated:
@@ -165,6 +169,7 @@ class CameraView(APIView):
         except CameraDataError as exc:
             # Same shape as every other validation error: {field: [message]}.
             raise ValidationError({field: [message] for field, message in exc.errors.items()})
+        record("camera_used")
         return Response(analysis)
 
 
@@ -256,14 +261,16 @@ class ProfileView(APIView):
 
     @extend_schema(request=None, responses={200: inline_serializer(
         "DeleteResponse", {"deleted": serializers.IntegerField(), "fashion_deleted": serializers.IntegerField(),
-                           "doctor_deleted": serializers.IntegerField()})})
+                           "doctor_deleted": serializers.IntegerField(), "growth_deleted": serializers.IntegerField()})})
     def delete(self, request):
         """S-10 delete-my-data: every skin profile of this user, and (Sprint 4 security H1) the fashion profile and suit. The account stays."""
         profiles = UserSkinProfile.objects.filter(linked_user=request.user)
         count = profiles.count()
         profiles.delete()
+        ProductClick.objects.filter(user=request.user).update(user=None)   # P-1: clicks stay as counts, unlinked
+        from growth.challenge_services import delete_growth_data   # local: growth imports skin views
         return Response({"deleted": count, "fashion_deleted": delete_fashion_data(request.user),
-                         "doctor_deleted": delete_patient_data(request.user)})
+                         "doctor_deleted": delete_patient_data(request.user), "growth_deleted": delete_growth_data(request.user)})
 
 
 class QuizStepView(APIView):
@@ -290,7 +297,93 @@ class QuizStepView(APIView):
         if not isinstance(step, str) or step not in QuizStepCount.CLIENT_STEPS:
             return Response({"detail": _("Unknown step.")}, status=status.HTTP_400_BAD_REQUEST)
         QuizStepCount.bump(step)  # never raises; a lost count still answers 204
+        if step == "1":
+            record("quiz_started")      # L-2
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class ProfileGoalsView(APIView):
+    """SG-1 (decision 5): set the skin goals of the saved profile after the result (body: {"skin_goals": ["even_tone", ...]})."""
+
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(
+        request=inline_serializer("ProfileGoals", {"skin_goals": serializers.ListField(child=serializers.CharField())}),
+        responses={200: inline_serializer("ProfileGoalsResponse", {"profile": serializers.DictField(), "routine": serializers.DictField()}),
+                   400: _DETAIL, 404: _DETAIL})
+    def post(self, request):
+        from skin.goals import get_goal_choices
+
+        goals = request.data.get("skin_goals") if isinstance(request.data, dict) else None
+        known = {g["key"] for g in get_goal_choices()}
+        if not isinstance(goals, list) or len(goals) > len(known) or not all(isinstance(g, str) and g in known for g in goals):
+            return Response({"detail": _("skin_goals must be a list of known goal keys.")}, status=status.HTTP_400_BAD_REQUEST)
+        from django.db import transaction
+
+        with transaction.atomic():         # review L5: no lost update against a concurrent re-analysis
+            profile = UserSkinProfile.objects.select_for_update().filter(linked_user=request.user).first()
+            if profile is None or not profile.has_consent or not isinstance(profile.raw_input, dict) or not profile.raw_input:
+                return Response({"detail": _("No skin profile yet. Take the skin quiz first.")}, status=status.HTTP_404_NOT_FOUND)
+            if profile.red_flag:           # review M2: as on the web, goals wait until a dermatologist has seen a red-flag result
+                return Response({"detail": _("Goals are held back until a dermatologist has seen this result.")},
+                                status=status.HTTP_409_CONFLICT)
+            raw = dict(profile.raw_input)
+            raw["skin_goals"] = list(dict.fromkeys(goals))
+            profile.raw_input = raw
+            profile.save(update_fields=["raw_input", "updated_at"])
+        result = _regenerate_result(profile)
+        return Response({"profile": profile_payload(profile), "routine": jsonable(localize(result)) if result else None})
+
+
+class TrendPicksView(APIView):
+    """TR-1: this week's trend items that fit the signed-in user's saved skin profile, with the reason and the check."""
+
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(responses={200: inline_serializer("TrendPicks", {"picks": serializers.ListField(child=serializers.DictField())}),
+                              404: _DETAIL})
+    def get(self, request):
+        from skin.trend_views import picks_for, trend_user
+
+        user = trend_user(request.user)
+        if user is None:
+            return Response({"detail": _("No skin profile yet. Take the skin quiz first.")}, status=status.HTTP_404_NOT_FOUND)
+        picks = [{"id": p["item"].pk, "title": p["title"], "why": p["why"], "reason": p["reason"], "verdict": p["verdict"],
+                  "verdict_label": p["verdict_label"], "reasons": p["reasons"], "good": p["good"],
+                  "go_url": reverse("product_go", args=[p["item"].product_id]) if p["item"].product_id else ""}
+                 for p in picks_for(user)]
+        return Response({"picks": picks})
+
+
+class TrendCheckView(APIView):
+    """TR-1 "Is this viral product right for me?": body {"item": <trend id>} or {"inci": "<ingredient list>"}."""
+
+    permission_classes = [IsAuthenticated]
+    throttle_classes = [WriteScopedThrottle]
+    throttle_scope = "trend_check"
+
+    @extend_schema(request=inline_serializer("TrendCheck", {"item": serializers.IntegerField(required=False),
+                                                            "inci": serializers.CharField(required=False)}),
+                   responses={200: OpenApiTypes.OBJECT, 400: _DETAIL, 404: _DETAIL})
+    def post(self, request):
+        from skin.models import TrendItem
+        from skin.trend_views import check, item_parsed, trend_user
+        from skin.trends import MAX_INCI_CHARS, parse_inci
+
+        user = trend_user(request.user)
+        if user is None:
+            return Response({"detail": _("No skin profile yet. Take the skin quiz first.")}, status=status.HTTP_404_NOT_FOUND)
+        data = request.data if isinstance(request.data, dict) else {}
+        item_id, inci = data.get("item"), data.get("inci")
+        if isinstance(item_id, int) and not isinstance(item_id, bool):
+            item = TrendItem.objects.filter(pk=item_id, active=True).first()
+            if item is None:
+                return Response({"detail": _("No such trend item.")}, status=status.HTTP_404_NOT_FOUND)
+            return Response(check(item_parsed(item), user))
+        if isinstance(inci, str) and inci.strip() and len(inci) <= MAX_INCI_CHARS:
+            return Response(check(parse_inci(inci), user))
+        return Response({"detail": _("Send a trend item id or an ingredient list of up to 5000 characters.")},
+                        status=status.HTTP_400_BAD_REQUEST)
 
 
 class ProfileConsentView(APIView):

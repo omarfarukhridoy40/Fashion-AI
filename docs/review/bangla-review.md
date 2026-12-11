@@ -593,7 +593,7 @@ inside sentences. Missing or empty Bangla always falls back to English.
 | 576 |  | Skin tone: %(depth)s, %(undertone)s undertone. | গায়ের রং: %(depth)s, আন্ডারটোন %(undertone)s। | |
 | 577 |  | Colours that suit you | যে রংগুলো আপনাকে মানায় | |
 | 578 |  | Easy neutrals | সহজ নিউট্রাল রং | |
-| 579 |  | Use with care | সাবধানে ব্যবহার করুন | |
+| 579 |  | Use with care | সতর্কভাবে ব্যবহার করুন | |
 | 580 |  | These can still work: wear them away from your face, as trousers or a skirt, or add a contrasting dupatta or collar. | এগুলোও চলতে পারে: মুখ থেকে দূরে পরুন, যেমন প্যান্ট বা স্কার্টে, অথবা সাথে বিপরীত রঙের দোপাট্টা বা কলার যোগ করুন। | |
 | 581 |  | Edit my profile | প্রোফাইল বদলান | |
 | 582 |  | Back to Fashion | ফ্যাশনে ফিরে যান | |
@@ -975,6 +975,171 @@ inside sentences. Missing or empty Bangla always falls back to English.
 | 958 |  | Paused: check with your doctor | স্থগিত: আপনার ডাক্তারের সাথে কথা বলুন | |
 | 959 |  | Your answers have changed since your doctor changed your routine (or the change is more than 6 months old), so we show the app's step for now. Please check with your doctor before going back to their advice. | ডাক্তার রুটিন বদলানোর পর আপনার উত্তর বদলেছে (অথবা পরিবর্তনটি ৬ মাসের বেশি পুরোনো), তাই আপাতত অ্যাপের ধাপ দেখানো হচ্ছে। ডাক্তারের পরামর্শে ফেরার আগে তাঁর সাথে কথা বলুন। | |
 | 960 |  | Your doctor changed this routine. Some of the general advice on this page may not apply; follow your doctor's steps. | আপনার ডাক্তার এই রুটিন বদলেছেন। এই পাতার কিছু সাধারণ পরামর্শ প্রযোজ্য না-ও হতে পারে; ডাক্তারের ধাপগুলো মেনে চলুন। | |
+| 961 |  | skin_goals must be a list of known goal keys. | skin_goals অবশ্যই পরিচিত লক্ষ্যের কী-গুলোর একটি তালিকা হতে হবে। | |
+| 962 |  | Set your goals | আপনার লক্ষ্য ঠিক করুন | |
+| 963 |  | What do you want your skin to look and feel like? Goals come after your concerns are treated: the plan shows when and how each one becomes possible. Goals never override skin problems. | আপনার ত্বক দেখতে ও অনুভবে কেমন হোক চান? সমস্যাগুলোর চিকিৎসার পরে লক্ষ্য আসে: কোন লক্ষ্য কখন ও কীভাবে সম্ভব হবে, পরিকল্পনা তা দেখায়। লক্ষ্য কখনো ত্বকের সমস্যাকে উপেক্ষা করে না। | |
+| 964 |  | Update my plan | আমার পরিকল্পনা আপডেট করুন | |
+| 965 |  | Step 11 — Pregnancy & breastfeeding | ধাপ ১১ — গর্ভাবস্থা ও বুকের দুধ খাওয়ানো | |
+| 966 |  | Goals are held back until a dermatologist has seen this result. | একজন চর্মরোগ বিশেষজ্ঞ এই ফলাফল না দেখা পর্যন্ত লক্ষ্যগুলো স্থগিত থাকবে। | |
+| 967 |  | What do you want your skin to look and feel like? Goals come after your concerns are treated: the plan shows when, and whether, each one is suitable for you. Goals never override skin problems. | আপনার ত্বক দেখতে ও অনুভবে কেমন হোক চান? সমস্যাগুলোর চিকিৎসার পরে লক্ষ্য আসে: কোন লক্ষ্য কখন এবং আদৌ আপনার জন্য উপযুক্ত কিনা, পরিকল্পনা তা দেখায়। লক্ষ্য কখনো ত্বকের সমস্যাকে উপেক্ষা করে না। | |
+| 968 |  | Your result is uncertain. Consider talking to a dermatologist before adding goals. | আপনার ফলাফল নিশ্চিত নয়। লক্ষ্য যোগ করার আগে একজন চর্মরোগ বিশেষজ্ঞের সাথে কথা বলার কথা ভাবুন। | |
+| 969 |  | Demo product (test data, not a real listing) | ডেমো পণ্য (পরীক্ষার তথ্য, আসল তালিকা নয়) | |
+| 970 |  | ৳%(price)s | ৳%(price)s | |
+| 971 |  | No such trend item. | এমন কোনো ট্রেন্ড আইটেম নেই। | |
+| 972 |  | Send a trend item id or an ingredient list of up to 5000 characters. | একটি ট্রেন্ড আইটেমের আইডি অথবা ৫০০০ অক্ষরের মধ্যে একটি উপাদান তালিকা পাঠান। | |
+| 973 |  | your concerns: %(list)s | আপনার সমস্যা: %(list)s | |
+| 974 |  | your %(type)s skin | আপনার %(type)s ত্বক | |
+| 975 |  | this season | এই ঋতু | |
+| 976 |  | your style profile | আপনার স্টাইল প্রোফাইল | |
+| 977 |  | your budget | আপনার বাজেট | |
+| 978 |  | Picked for %(what)s. | বাছাই করা হয়েছে %(what)s অনুযায়ী। | |
+| 979 |  | Picked for everyone this week. | এই সপ্তাহে সবার জন্য বাছাই করা। | |
+| 980 |  | The ingredient list you pasted | আপনার দেওয়া উপাদান তালিকা | |
+| 981 |  | Pick a trend item or paste an ingredient list. | একটি ট্রেন্ড আইটেম বেছে নিন অথবা একটি উপাদান তালিকা পেস্ট করুন। | |
+| 982 |  | Your result needs a dermatologist first. Hold off new products until one has seen your skin. | আপনার ফলাফল আগে একজন চর্মরোগ বিশেষজ্ঞকে দেখানো দরকার। তিনি আপনার ত্বক না দেখা পর্যন্ত নতুন পণ্য ব্যবহার করবেন না। | |
+| 983 |  | It has %(names)s, which this app never suggests during pregnancy or breastfeeding. | এতে %(names)s আছে, যা এই অ্যাপ গর্ভাবস্থা বা বুকের দুধ খাওয়ানোর সময় কখনো পরামর্শ দেয় না। | |
+| 984 |  | It has an exfoliating acid. Your skin reacts easily, and these acids can sting and redden it. | এতে এক্সফোলিয়েটিং অ্যাসিড আছে। আপনার ত্বক সহজে প্রতিক্রিয়া দেখায়, আর এই অ্যাসিড জ্বালা ও লালভাব তৈরি করতে পারে। | |
+| 985 |  | exfoliating acids | এক্সফোলিয়েটিং অ্যাসিড | |
+| 986 |  | Not yet: your plan repairs your skin barrier first. Strong actives like %(names)s come later, when your plan says so. | এখন নয়: আপনার পরিকল্পনা আগে ত্বকের সুরক্ষা স্তর মেরামত করে। %(names)s-এর মতো শক্তিশালী উপাদান পরে আসবে, যখন পরিকল্পনা বলবে। | |
+| 987 |  | Not yet: your plan adds strong actives like %(names)s one phase at a time, when your plan says so. | এখন নয়: আপনার পরিকল্পনা %(names)s-এর মতো শক্তিশালী উপাদান ধাপে ধাপে যোগ করে, যখন পরিকল্পনা বলবে। | |
+| 988 |  | It has fragrance or essential oils, which often bother sensitive skin. Patch test first. | এতে সুগন্ধি বা এসেনশিয়াল অয়েল আছে, যা প্রায়ই সংবেদনশীল ত্বকে সমস্যা করে। আগে প্যাচ টেস্ট করুন। | |
+| 989 |  | %(names)s can be strong for sensitive skin. Start slowly, every other day. | %(names)s সংবেদনশীল ত্বকের জন্য কড়া হতে পারে। ধীরে শুরু করুন, একদিন পরপর। | |
+| 990 |  | It has drying alcohol, which can leave dry or sensitive skin tight. | এতে শুষ্ককারী অ্যালকোহল আছে, যা শুষ্ক বা সংবেদনশীল ত্বককে টানটান করে দিতে পারে। | |
+| 991 |  | It has an oil or butter that can clog pores, which matters for acne-prone or oily skin. | এতে এমন তেল বা বাটার আছে যা লোমকূপ বন্ধ করতে পারে, যা ব্রণপ্রবণ বা তৈলাক্ত ত্বকের জন্য গুরুত্বপূর্ণ। | |
+| 992 |  | %(first)s and %(second)s should not go on in the same routine. Use them at different times of day. | %(first)s আর %(second)s একই রুটিনে ব্যবহার করবেন না। দিনের ভিন্ন সময়ে ব্যবহার করুন। | |
+| 993 |  | Your routine already has %(names)s. Don't double up; use one or the other. | আপনার রুটিনে আগে থেকেই %(names)s আছে। দুটো একসাথে নয়; যেকোনো একটি ব্যবহার করুন। | |
+| 994 |  | We did not recognise its main ingredients, so we cannot say whether it suits you. | আমরা এর মূল উপাদানগুলো চিনতে পারিনি, তাই এটি আপনার জন্য উপযুক্ত কিনা বলতে পারছি না। | |
+| 995 |  | It has %(name)s, an ingredient often used for %(concerns)s. | এতে %(name)s আছে, যা প্রায়ই %(concerns)s-এর জন্য ব্যবহৃত একটি উপাদান। | |
+| 996 |  | It gives sun protection, which every routine needs in the morning. | এটি সূর্য থেকে সুরক্ষা দেয়, যা প্রতিটি রুটিনে সকালে দরকার। | |
+| 997 |  | Is this viral product right for me? | এই ভাইরাল পণ্যটি কি আমার জন্য ঠিক? | |
+| 998 |  | Pick a trend item | একটি ট্রেন্ড আইটেম বেছে নিন | |
+| 999 |  | — or paste an ingredient list below — | — অথবা নিচে একটি উপাদান তালিকা পেস্ট করুন — | |
+| 1000 |  | Ingredient list from the pack (INCI) | প্যাকেটের উপাদান তালিকা (INCI) | |
+| 1001 |  | Aqua, Niacinamide, Glycerin, Zinc PCA, ... | Aqua, Niacinamide, Glycerin, Zinc PCA, ... | |
+| 1002 |  | Check it for my skin | আমার ত্বকের জন্য যাচাই করুন | |
+| 1003 |  | We compare the ingredients with your own skin answers. This is not medical advice, and it never means a product treats anything. Patch test anything new. | আমরা উপাদানগুলো আপনার নিজের ত্বকের উত্তরের সাথে মিলিয়ে দেখি। এটি চিকিৎসা পরামর্শ নয়, আর এর মানে কখনো এই নয় যে কোনো পণ্য কিছু সারিয়ে তোলে। নতুন কিছু ব্যবহারের আগে প্যাচ টেস্ট করুন। | |
+| 1004 |  | Trend Picks | ট্রেন্ড পিকস | |
+| 1005 |  | Saw a viral product? Check whether it suits your skin before you buy. | কোনো ভাইরাল পণ্য দেখেছেন? কেনার আগে যাচাই করুন এটি আপনার ত্বকের উপযুক্ত কিনা। | |
+| 1006 |  | Open Trend Picks | ট্রেন্ড পিকস খুলুন | |
+| 1007 |  | ✦ Trend Picks | ✦ ট্রেন্ড পিকস | |
+| 1008 |  | Is this viral product <em>right for me?</em> | এই ভাইরাল পণ্যটি কি <em>আমার জন্য ঠিক?</em> | |
+| 1009 |  | Names we did not recognise (they were not checked): | যে নামগুলো আমরা চিনতে পারিনি (এগুলো যাচাই করা হয়নি): | |
+| 1010 |  | Back to Trend Picks | ট্রেন্ড পিকস-এ ফিরে যান | |
+| 1011 |  | What's trending, <em>checked for you</em> | যা ট্রেন্ডিং, <em>আপনার জন্য যাচাই করা</em> | |
+| 1012 |  | This week's talked-about products, shown only when they fit your own skin answers, with the reason. | এই সপ্তাহের আলোচিত পণ্য, শুধু তখনই দেখানো হয় যখন সেগুলো আপনার ত্বকের উত্তরের সাথে মেলে, কারণসহ। | |
+| 1013 |  | Nothing trending this week fits your skin answers. You can still check any product below. | এই সপ্তাহের কোনো ট্রেন্ড আপনার ত্বকের উত্তরের সাথে মেলে না। তবুও নিচে যেকোনো পণ্য যাচাই করতে পারেন। | |
+| 1014 |  | Check a product | একটি পণ্য যাচাই করুন | |
+| 1015 |  | My routine | আমার রুটিন | |
+| 1016 |  | Good fit | ভালো মিল | |
+| 1017 |  | Not for you | আপনার জন্য নয় | |
+| 1018 |  | You have checked a lot of products this hour. Please try again later. | এই ঘণ্টায় আপনি অনেক পণ্য যাচাই করেছেন। একটু পরে আবার চেষ্টা করুন। | |
+| 1019 |  | It has %(names)s, which should never be in skincare you buy yourself (mercury, or a steroid that needs a doctor's prescription). | এতে %(names)s আছে, যা নিজে কেনা ত্বকের পণ্যে কখনো থাকা উচিত নয় (পারদ, অথবা এমন স্টেরয়েড যার জন্য ডাক্তারের প্রেসক্রিপশন লাগে)। | |
+| 1020 |  | It has %(names)s, which this app never suggests during pregnancy or breastfeeding. Ask your doctor before using it. | এতে %(names)s আছে, যা এই অ্যাপ গর্ভাবস্থা বা বুকের দুধ খাওয়ানোর সময় কখনো পরামর্শ দেয় না। ব্যবহারের আগে আপনার ডাক্তারকে জিজ্ঞেস করুন। | |
+| 1021 |  | It has %(names)s, which should only be used with a doctor's guidance. | এতে %(names)s আছে, যা শুধু ডাক্তারের পরামর্শে ব্যবহার করা উচিত। | |
+| 1022 |  | It has an exfoliating acid or another strong active. Your skin reacts easily, and these can sting and redden it. | এতে এক্সফোলিয়েটিং অ্যাসিড বা অন্য কোনো শক্তিশালী উপাদান আছে। আপনার ত্বক সহজে প্রতিক্রিয়া দেখায়, আর এগুলো জ্বালা ও লালভাব তৈরি করতে পারে। | |
+| 1023 |  | It has essential oils. Some are best avoided in pregnancy; ask your doctor. | এতে এসেনশিয়াল অয়েল আছে। গর্ভাবস্থায় কিছু এড়িয়ে চলাই ভালো; আপনার ডাক্তারকে জিজ্ঞেস করুন। | |
+| 1024 |  | We could not check every ingredient (%(count)s not recognised), so we cannot call it a good fit. | আমরা সব উপাদান যাচাই করতে পারিনি (%(count)sটি চেনা যায়নি), তাই এটিকে ভালো মিল বলতে পারছি না। | |
+| 1025 |  | The list was too long to read in full; only the first %(count)s names were checked. | তালিকাটি পুরো পড়ার জন্য অনেক লম্বা; শুধু প্রথম %(count)sটি নাম যাচাই করা হয়েছে। | |
+| 1026 |  | You are pregnant or breastfeeding: ask your doctor about the ingredients we could not check. | আপনি গর্ভবতী বা বুকের দুধ খাওয়াচ্ছেন: যে উপাদানগুলো আমরা যাচাই করতে পারিনি সেগুলো নিয়ে আপনার ডাক্তারকে জিজ্ঞেস করুন। | |
+| 1027 |  | It contains a UV filter. Check the pack for SPF 30 or more and PA+++. | এতে ইউভি ফিল্টার আছে। প্যাকেটে SPF ৩০ বা বেশি এবং PA+++ আছে কিনা দেখে নিন। | |
+| 1028 |  | Based on the ingredients we recognised and your own answers. Not medical advice. | আমাদের চেনা উপাদান ও আপনার নিজের উত্তরের ভিত্তিতে। এটি চিকিৎসা পরামর্শ নয়। | |
+| 1029 |  | My skin type | আমার ত্বকের ধরন | |
+| 1030 |  | My suit design | আমার স্যুটের ডিজাইন | |
+| 1031 |  | My season capsule | আমার ঋতুর ক্যাপসুল | |
+| 1032 |  | Skin type | ত্বকের ধরন | |
+| 1033 |  | Main concerns | প্রধান সমস্যা | |
+| 1034 |  | My goals | আমার লক্ষ্য | |
+| 1035 |  | Colour | রং | |
+| 1036 |  | Fabric | কাপড় | |
+| 1037 |  | Occasion | অনুষ্ঠান | |
+| 1038 |  | Capsule pieces | ক্যাপসুলের পোশাক | |
+| 1039 |  | Made with Fashion AI · %(link)s | Fashion AI দিয়ে তৈরি · %(link)s | |
+| 1040 |  | Share a card | একটি কার্ড শেয়ার করুন | |
+| 1041 |  | ✦ Share | ✦ শেয়ার | |
+| 1042 |  | Make a card, <em>share your style</em> | কার্ড বানান, <em>আপনার স্টাইল শেয়ার করুন</em> | |
+| 1043 |  | A picture card for social media. It shows only what you tick below: never health answers, pregnancy, doctor visits or measurements. | সোশ্যাল মিডিয়ার জন্য একটি ছবির কার্ড। নিচে আপনি যা টিক দেবেন শুধু তা-ই দেখাবে: কখনো স্বাস্থ্যের উত্তর, গর্ভাবস্থা, ডাক্তার দেখানো বা মাপ নয়। | |
+| 1044 |  | Card | কার্ড | |
+| 1045 |  | Show on the card | কার্ডে দেখান | |
+| 1046 |  | Size | আকার | |
+| 1047 |  | Wide (1200 × 630) | চওড়া (১২০০ × ৬৩০) | |
+| 1048 |  | Square (1080 × 1080) | বর্গাকার (১০৮০ × ১০৮০) | |
+| 1049 |  | Language | ভাষা | |
+| 1050 |  | Update the preview | প্রিভিউ আপডেট করুন | |
+| 1051 |  | Preview of your share card | আপনার শেয়ার কার্ডের প্রিভিউ | |
+| 1052 |  | Download the card | কার্ড ডাউনলোড করুন | |
+| 1053 |  | Nothing to share yet. Save a skin result, a style profile or a suit design first. | এখনো শেয়ার করার কিছু নেই। আগে একটি ত্বকের ফলাফল, স্টাইল প্রোফাইল বা স্যুট ডিজাইন সংরক্ষণ করুন। | |
+| 1054 |  | Your invite link | আপনার আমন্ত্রণ লিংক | |
+| 1055 |  | Every card carries this link. We only count visits; we never see who visited. | প্রতিটি কার্ডে এই লিংক থাকে। আমরা শুধু ভিজিট গুনি; কে ভিজিট করেছে তা কখনো দেখি না। | |
+| 1056 |  | Share my capsule | আমার ক্যাপসুল শেয়ার করুন | |
+| 1057 |  | Share my suit | আমার স্যুট শেয়ার করুন | |
+| 1058 |  | Share my skin type | আমার ত্বকের ধরন শেয়ার করুন | |
+| 1059 |  | 28-Day Glow Challenge | ২৮ দিনের গ্লো চ্যালেঞ্জ | |
+| 1060 |  | ✦ Glow Challenge | ✦ গ্লো চ্যালেঞ্জ | |
+| 1061 |  | 28 days of your routine, <em>one tick a day</em> | আপনার রুটিনের ২৮ দিন, <em>দিনে একটি টিক</em> | |
+| 1062 |  | Do your routine every day and tick it here. On days 7, 14 and 28 tell us how your skin feels. Results take time: most routines need 4 to 12 weeks. | প্রতিদিন আপনার রুটিন করুন এবং এখানে টিক দিন। ৭, ১৪ ও ২৮তম দিনে জানান আপনার ত্বক কেমন লাগছে। ফল পেতে সময় লাগে: বেশিরভাগ রুটিনে ৪ থেকে ১২ সপ্তাহ লাগে। | |
+| 1063 |  | Start the challenge | চ্যালেঞ্জ শুরু করুন | |
+| 1064 |  | Day %(day)s of 28 | দিন %(day)s / ২৮ | |
+| 1065 |  | Streak: %(streak)s day in a row / Streak: %(streak)s days in a row | টানা %(streak)s দিন / টানা %(streak)s দিন | |
+| 1066 |  | %(done)s days done | %(done)s দিন সম্পন্ন | |
+| 1067 |  | This challenge is over. Well done for sticking with it. | এই চ্যালেঞ্জ শেষ। লেগে থাকার জন্য অভিনন্দন। | |
+| 1068 |  | Start a new challenge | নতুন চ্যালেঞ্জ শুরু করুন | |
+| 1069 |  | Today is ticked. See you tomorrow. | আজকের টিক দেওয়া হয়েছে। কাল দেখা হবে। | |
+| 1070 |  | I did my routine today | আমি আজ আমার রুটিন করেছি | |
+| 1071 |  | Day %(day)s check-in | দিন %(day)s-এর চেক-ইন | |
+| 1072 |  | Compared with day 1, my skin is: | প্রথম দিনের তুলনায় আমার ত্বক: | |
+| 1073 |  | Better | ভালো হয়েছে | |
+| 1074 |  | About the same | প্রায় একই রকম | |
+| 1075 |  | Worse | খারাপ হয়েছে | |
+| 1076 |  | Save | সংরক্ষণ করুন | |
+| 1077 |  | Not improving after 28 days? | ২৮ দিন পরেও উন্নতি হচ্ছে না? | |
+| 1078 |  | That happens, and it is a good time to ask a dermatologist. A doctor can look at your skin and change the plan. | এমন হতেই পারে, আর এখনই একজন চর্মরোগ বিশেষজ্ঞকে জিজ্ঞেস করার ভালো সময়। ডাক্তার আপনার ত্বক দেখে পরিকল্পনা বদলাতে পারেন। | |
+| 1079 |  | Before and after photos (optional) | আগে ও পরের ছবি (ঐচ্ছিক) | |
+| 1080 |  | Photo upload is not available yet. | ছবি আপলোড এখনো চালু হয়নি। | |
+| 1081 |  | I agree to store my photos privately for this challenge. Only I can see them. I can delete them any time, and withdrawing this consent deletes them. | এই চ্যালেঞ্জের জন্য আমার ছবি গোপনে সংরক্ষণে আমি সম্মত। শুধু আমি এগুলো দেখতে পারব। আমি যেকোনো সময় মুছতে পারব, আর এই সম্মতি তুলে নিলে ছবিগুলো মুছে যাবে। | |
+| 1082 |  | Allow photos | ছবির অনুমতি দিন | |
+| 1083 |  | Before photo | আগের ছবি | |
+| 1084 |  | After photo | পরের ছবি | |
+| 1085 |  | Delete this photo | এই ছবি মুছুন | |
+| 1086 |  | Before | আগে | |
+| 1087 |  | After | পরে | |
+| 1088 |  | Add the photo | ছবি যোগ করুন | |
+| 1089 |  | Withdraw photo consent and delete my photos | ছবির সম্মতি তুলে নিন ও আমার ছবি মুছুন | |
+| 1090 |  | Tick the photo consent first. | আগে ছবির সম্মতিতে টিক দিন। | |
+| 1091 |  | Choose before or after. | আগে বা পরে বেছে নিন। | |
+| 1092 |  | You can keep up to 4 photos. Delete one first. | আপনি সর্বোচ্চ ৪টি ছবি রাখতে পারেন। আগে একটি মুছুন। | |
+| 1093 |  | Each photo must be under 5 MB. | প্রতিটি ছবি ৫ MB-এর কম হতে হবে। | |
+| 1094 |  | Use a JPEG, PNG or WEBP photo. | JPEG, PNG বা WEBP ছবি দিন। | |
+| 1095 |  | Choose how your skin has changed. | আপনার ত্বক কেমন বদলেছে তা বেছে নিন। | |
+| 1096 |  | This check-in is not open now. | এই চেক-ইন এখন খোলা নেই। | |
+| 1097 |  | Your 28-Day Glow Challenge has started. Do your routine and tick today. | আপনার ২৮ দিনের গ্লো চ্যালেঞ্জ শুরু হয়েছে। রুটিন করুন এবং আজ টিক দিন। | |
+| 1098 |  | This challenge is over. Start a new one any time. | এই চ্যালেঞ্জ শেষ। যেকোনো সময় নতুন একটি শুরু করুন। | |
+| 1099 |  | Too many new cards in an hour. Try again later. | এক ঘণ্টায় অনেক বেশি নতুন কার্ড। পরে আবার চেষ্টা করুন। | |
+| 1100 |  | A 28-day consistency challenge, not a promise of results. Follow your routine as planned and tick each day you do it. On days 7, 14 and 28 tell us how your skin feels. Results take time: most routines need 4 to 12 weeks. | এটি ২৮ দিন নিয়মিত থাকার চ্যালেঞ্জ, ফলের প্রতিশ্রুতি নয়। পরিকল্পনা অনুযায়ী রুটিন মেনে চলুন এবং যেদিন করবেন সেদিন টিক দিন। ৭, ১৪ ও ২৮ নম্বর দিনে জানান আপনার ত্বক কেমন লাগছে। ফল পেতে সময় লাগে: বেশিরভাগ রুটিনে ৪ থেকে ১২ সপ্তাহ লাগে। | |
+| 1101 |  | Skipping a day because your skin is irritated is the right call: your skin matters more than your streak. If a product burns, stings for more than a few minutes, swells or gives you a rash, stop it and wash it off. | ত্বকে জ্বালা হলে একদিন বাদ দেওয়াই ঠিক সিদ্ধান্ত: আপনার টানা দিনের চেয়ে ত্বক বেশি গুরুত্বপূর্ণ। কোনো প্রোডাক্টে জ্বালাপোড়া হলে, কয়েক মিনিটের বেশি চিনচিন করলে, ফুলে গেলে বা র‍্যাশ হলে সেটি বন্ধ করুন এবং ধুয়ে ফেলুন। | |
+| 1102 |  | Your last skin result needs a doctor's attention. Please see a doctor before starting a new routine challenge. | আপনার শেষ ত্বকের ফলাফলে ডাক্তারের মনোযোগ দরকার। নতুন রুটিন চ্যালেঞ্জ শুরুর আগে অনুগ্রহ করে একজন ডাক্তার দেখান। | |
+| 1103 |  | Pregnant or breastfeeding? Check any new product with your doctor first. | গর্ভবতী বা বুকের দুধ খাওয়াচ্ছেন? যেকোনো নতুন প্রোডাক্ট আগে আপনার ডাক্তারকে দেখিয়ে নিন। | |
+| 1104 |  | Starting again deletes this challenge's ticks, check-ins and photos. | আবার শুরু করলে এই চ্যালেঞ্জের টিক, চেক-ইন ও ছবি মুছে যাবে। | |
+| 1105 |  | You cannot change this answer later. | এই উত্তর পরে বদলানো যাবে না। | |
+| 1106 |  | Your skin got worse | আপনার ত্বক খারাপ হয়েছে | |
+| 1107 |  | If your skin burns, stings for more than a few minutes, swells, peels badly or gets a rash, stop the new product and wash it off. If it does not settle in 2 to 3 days, or your lips, eyes or face swell, see a doctor. | ত্বকে জ্বালাপোড়া হলে, কয়েক মিনিটের বেশি চিনচিন করলে, ফুলে গেলে, খুব খোসা উঠলে বা র‍্যাশ হলে নতুন প্রোডাক্টটি বন্ধ করুন এবং ধুয়ে ফেলুন। ২ থেকে ৩ দিনে না কমলে, বা ঠোঁট, চোখ বা মুখ ফুলে গেলে ডাক্তার দেখান। | |
+| 1108 |  | No change yet is common at 4 weeks. If you are worried, a dermatologist can look at your skin and change the plan. | ৪ সপ্তাহে কোনো পরিবর্তন না দেখা স্বাভাবিক। চিন্তা হলে একজন চর্মরোগ বিশেষজ্ঞ আপনার ত্বক দেখে পরিকল্পনা বদলাতে পারেন। | |
+| 1109 |  | Your last skin result needs a doctor's attention. Please see a doctor before going on with a new routine. | আপনার শেষ ত্বকের ফলাফলে ডাক্তারের মনোযোগ দরকার। নতুন রুটিন চালিয়ে যাওয়ার আগে অনুগ্রহ করে একজন ডাক্তার দেখান। | |
+| 1110 |  | I agree to store my face photos privately for this challenge. Only I can see them: not staff and not doctors, and they are never analysed or shared. I can delete them any time. Withdrawing this consent, starting a new challenge or deleting my data deletes them, and they are deleted 90 days after the challenge ends. | এই চ্যালেঞ্জের জন্য আমার মুখের ছবি নিরাপদে ও ব্যক্তিগতভাবে সংরক্ষণে আমি সম্মত। শুধু আমি এগুলো দেখতে পারব: স্টাফ বা ডাক্তার নয়, এবং এগুলো কখনো বিশ্লেষণ বা শেয়ার করা হয় না। আমি যেকোনো সময় মুছতে পারব। এই সম্মতি তুলে নিলে, নতুন চ্যালেঞ্জ শুরু করলে বা আমার ডেটা মুছলে ছবিগুলো মুছে যাবে, আর চ্যালেঞ্জ শেষ হওয়ার ৯০ দিন পরে এগুলো মুছে ফেলা হয়। | |
+| 1111 |  | Too many photos in an hour. Try again later. | এক ঘণ্টায় অনেক বেশি ছবি। পরে আবার চেষ্টা করুন। | |
+| 1112 |  | Tick the box to confirm: starting again deletes this challenge's ticks, check-ins and photos. | নিশ্চিত করতে বাক্সে টিক দিন: আবার শুরু করলে এই চ্যালেঞ্জের টিক, চেক-ইন ও ছবি মুছে যাবে। | |
+| 1113 |  | Please see a doctor before starting a new routine challenge. | নতুন রুটিন চ্যালেঞ্জ শুরুর আগে অনুগ্রহ করে একজন ডাক্তার দেখান। | |
+| 1114 |  | Your 28-Day Glow Challenge has started. Follow your routine and tick today. | আপনার ২৮ দিনের গ্লো চ্যালেঞ্জ শুরু হয়েছে। রুটিন মেনে চলুন এবং আজ টিক দিন। | |
+| 1115 |  | Sign in with Google | Google দিয়ে সাইন ইন করুন | |
+| 1116 |  | Usage counts | ব্যবহারের হিসাব | |
+| 1117 |  | ✦ Staff | ✦ স্টাফ | |
+| 1118 |  | From %(since)s to %(until)s. Counts only: no user, answer or text is stored with an event. | %(since)s থেকে %(until)s। শুধু সংখ্যা: কোনো ইভেন্টের সাথে ব্যবহারকারী, উত্তর বা লেখা সংরক্ষণ করা হয় না। | |
+| 1119 |  | Show 90 days | ৯০ দিন দেখান | |
+| 1120 |  | Show 30 days | ৩০ দিন দেখান | |
+| 1121 |  | Main funnel | প্রধান ফানেল | |
+| 1122 |  | Daily counts | দৈনিক হিসাব | |
+| 1123 |  | Too many sign-in attempts. Try again later. | অনেকবার সাইন ইনের চেষ্টা হয়েছে। পরে আবার চেষ্টা করুন। | |
+| 1124 |  | An account with this email already exists. Sign in with your email and password. | এই ইমেইলে আগে থেকেই একটি অ্যাকাউন্ট আছে। আপনার ইমেইল ও পাসওয়ার্ড দিয়ে সাইন ইন করুন। | |
+| 1125 |  | Approximate: quiz_started is the first question shown (sent by the page or app); quiz_finished is every analysis run, including repeats; result_saved counts every save. Days are Bangladesh days. | আনুমানিক: quiz_started হলো প্রথম প্রশ্ন দেখানো (পেজ বা অ্যাপ পাঠায়); quiz_finished হলো প্রতিটি বিশ্লেষণ, পুনরাবৃত্তিসহ; result_saved প্রতিটি সংরক্ষণ গোনে। দিনগুলো বাংলাদেশ সময় অনুযায়ী। | |
 
 ## Skin result text: engine sentences and database content (I18N-2)
 

@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% load static %}
+
+{% block title %}{% translate "Trend Picks" %}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+<link rel="stylesheet" href="{% static 'css/fashion.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="dash fashion">
+  <div class="container">
+    <div class="dash-header">
+      <span class="dash-eyebrow">{% translate "✦ Trend Picks" %}</span>
+      <h1>{% translate "What's trending, <em>checked for you</em>" %}</h1>
+      <p>{% translate "This week's talked-about products, shown only when they fit your own skin answers, with the reason." %}</p>
+    </div>
+
+    {% if picks %}
+    <div class="fashion-grid fashion-grid--three" data-testid="trend-picks">
+      {% for pick in picks %}
+      <div class="dash-card dash-card--active" data-trend="{{ pick.item.pk }}">
+        <div class="card-title">{{ pick.title }}</div>
+        <p class="card-desc">{{ pick.why }}</p>
+        <p class="card-desc"><strong>{{ pick.reason }}</strong></p>
+        {% include "skin_profile/_trend_verdict.html" with result=pick %}
+        {% if pick.item.product and pick.item.product.buy_link and pick.item.product.is_active %}
+        <a class="btn btn-secondary" href="{% url 'product_go' pick.item.product.pk %}" target="_blank" rel="noopener noreferrer sponsored nofollow">{% translate "View Product →" %}</a>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="dash-card dash-card--active" data-testid="no-trend-picks"><p class="card-desc">{% translate "Nothing trending this week fits your skin answers. You can still check any product below." %}</p></div>
+    {% endif %}
+
+    <h2 class="fashion-section-title">{% translate "Check a product" %}</h2>
+    {% include "skin_profile/_trend_form.html" %}
+
+    <p class="fashion-actions"><a href="{% url 'my_routine' %}" class="btn btn-secondary">{% translate "My routine" %}</a></p>
+  </div>
+</section>
+{% endblock %}

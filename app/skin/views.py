@@ -1,9 +1,12 @@
 import json
+import logging
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db import DatabaseError
 from django.db.models import Q
-from django.http import QueryDict
+from django.conf import settings
+from django.http import Http404, HttpResponseRedirect, QueryDict
 from django.shortcuts import redirect, render
 from django.urls import NoReverseMatch, reverse
 from django.utils import timezone
@@ -15,16 +18,20 @@ from .goals import build_goal_roadmap, get_goal_choices
 from .routine import build_three_phase_plan
 from .db_access import get_ingredient_db
 from .localize import localize, localize_text
-from .models import Product, QuizStepCount, UserSkinProfile
+from .catalogue import host_fits_shop, match_products, safe_shop_url, with_affiliate
+from metrics.models import record
+
+from .models import Product, ProductClick, QuizStepCount, ShopAffiliate, UserSkinProfile
 from doctor.services import delete_patient_data
 from fashion.services import delete_fashion_data
-from .throttles import anonymous_save_allowed
+from .throttles import anonymous_save_allowed, click_counted
 from django.utils.translation import gettext, gettext_lazy
+
+logger = logging.getLogger(__name__)
 
 
 # Budget tiers ordered cheapest-first — the BD audience is budget-conscious, so we
 # surface the lowest tier first. Anything unexpected sorts last (via .get default).
-_BUDGET_ORDER = {"low": 0, "medium": 1, "high": 2}
 
 # Skin states that mark a user as sensitivity-restricted. Mirrors masks.py exactly
 # so product filtering and mask filtering use the SAME authoritative signal.
@@ -45,71 +52,57 @@ def _user_is_sensitivity_restricted(result):
 
 def _attach_product_matches(result):
     """
-    Attach curated Product recommendations to the result, grouped by ingredient.
+    Attach curated Product recommendations to the result, grouped by ingredient (L-4: skin/catalogue.py rules).
 
-    Read-only. For each recommended ingredient key, find active Products for that
-    key, then filter by skin-type fit and (if the user is sensitivity-restricted)
-    sensitivity-safety. Ingredients with no surviving product are omitted entirely,
-    so the template renders nothing for them — we never fabricate a product.
+    Read-only. A product matches on ANY of its ingredient keys, the user's skin type, sensitivity and (decision 8)
+    its own pregnancy_safe flag. Demo rows are shown only with DEBUG on. Ingredients with no surviving product are
+    omitted, so the template renders nothing for them: we never fabricate a product.
 
-    Builds result["product_matches"] = [
-        {"ingredient_key": k, "ingredient_label": <label or key>,
-         "products": [<Product>, ...]}, ...
-    ]
+    Builds result["product_matches"] = [{"ingredient_key", "ingredient_label", "products": [<Product>, ...]}, ...]
     """
-    # E-4: the engine exposes ingredient KEYS (every routine and phase, SPF as
-    # "spf"), in routine order. Product.ingredient_key matches Ingredient.key, so
-    # no label-to-key guessing is needed.
     keys = (result.get("recommendation") or {}).get("ingredient_keys") or []
     if not keys:
         result["product_matches"] = []
         return result
 
-    skin_type = result.get("skin_type", "")
-    restrict_to_safe = _user_is_sensitivity_restricted(result)
-
-    # ONE query for every relevant ingredient_key, grouped in Python — avoids an
-    # N+1 loop. Ordered so the in-Python grouping yields cheapest-first, then name.
-    products = list(
-        Product.objects.filter(is_active=True, ingredient_key__in=keys)
-    )
-
-    # Group surviving products by ingredient_key after applying the two filters.
-    by_key = {}
-    for product in products:
-        # SENSITIVITY: when restricted, keep only sensitivity-safe products.
-        if restrict_to_safe and not product.sensitivity_safe:
-            continue
-
-        # SKIN TYPE: empty compatible list = all types; otherwise must contain the
-        # user's skin type.
-        compatible = product.get_compatible_types_list()
-        if compatible and skin_type not in compatible:
-            continue
-
-        by_key.setdefault(product.ingredient_key, []).append(product)
-
-    # Label lookup for the heading (fall back to the key if no DB label exists).
+    # ONE query: the main key, or any of the extra keys (a JSON array of strings; Postgres ?|).
+    products = list(Product.objects.filter(is_active=True).filter(Q(ingredient_key__in=keys) | Q(ingredient_keys__has_any_keys=keys)))
+    groups = match_products(keys, products, result.get("skin_type", ""), sensitive=_user_is_sensitivity_restricted(result),
+                            pregnant=bool(result.get("pregnancy_filter")), show_demo=settings.DEBUG)
     ingredient_db = get_ingredient_db()
-
-    matches = []
-    for key in keys:  # preserve recommendation order
-        group = by_key.get(key)
-        if not group:
-            continue  # no surviving product for this ingredient -> render nothing
-
-        # Cheapest-first, then name. Unknown tiers sort last via the .get default.
-        group.sort(key=lambda p: (_BUDGET_ORDER.get(p.budget_tier, 99), p.name))
-
-        label = (ingredient_db.get(key) or {}).get("label") or key
-        matches.append({
-            "ingredient_key":   key,
-            "ingredient_label": label,
-            "products":         group,
-        })
-
-    result["product_matches"] = matches
+    result["product_matches"] = [
+        {"ingredient_key": key, "ingredient_label": (ingredient_db.get(key) or {}).get("label") or key, "products": groups[key]}
+        for key in keys if groups.get(key)
+    ]
     return result
+
+
+def product_go(request, pk):
+    """
+    P-1: /go/<id>/ records one click (the product, the time and the user id if signed in; nothing else), then
+    redirects to the shop with the affiliate tag added when one is set (admin first, then AFFILIATE_TAGS).
+    """
+    product = Product.objects.filter(pk=pk, is_active=True).first()
+    if product is None or (product.is_demo and not settings.DEBUG) or not safe_shop_url(product.buy_link):
+        raise Http404
+    # Review M3/M4: count a GET once per client and product in 10 minutes; a failed log never blocks the shop.
+    if request.method == "GET" and click_counted(request, product.pk):
+        record("product_click")
+        try:
+            ProductClick.objects.create(product=product, user=request.user if request.user.is_authenticated else None)
+        except DatabaseError:
+            logger.exception("P-1: product click not logged")
+    tag = ("", "")
+    if host_fits_shop(product.buy_link, product.shop):        # review M1: a shop's tag only on its own hosts
+        tag = ShopAffiliate.objects.filter(shop=product.shop, active=True).values_list("param", "value").first()
+        if tag is None:
+            env_tag = (getattr(settings, "AFFILIATE_TAGS", {}) or {}).get(product.shop)
+            env_tag = env_tag if isinstance(env_tag, dict) else {}
+            tag = (str(env_tag.get("param", "")), str(env_tag.get("value", "")))
+    response = HttpResponseRedirect(with_affiliate(product.buy_link, *tag))
+    response["Cache-Control"] = "no-store"
+    response["X-Robots-Tag"] = "noindex, nofollow"
+    return response
 
 
 def _optional_url(name):
@@ -256,6 +249,32 @@ RAW_INPUT_MAX_VALUES = 12
 RAW_INPUT_MAX_VALUE_CHARS = 1000
 
 
+# SG-1 (decision 5): fields the result page re-posts with "Set your goals" (the answers, without the old goals).
+GOAL_FORM_FIELDS = tuple(f for f in RAW_INPUT_FIELDS if f != "skin_goals")
+
+
+def _goal_form(answers, red_flag=False, low_confidence=False):
+    """
+    SG-1: the "Set your goals" card on the result page. It re-posts the user's own answers (one hidden input per
+    value, getlist) with the chosen goals through confirm_result, so the analysis, the save and the anonymous rate
+    limit are exactly the quiz's. None for a red-flag result: goals are held back until a dermatologist has seen it.
+    """
+    if red_flag:
+        return None
+    capped = _capped_raw_input(answers)        # review L4: the same caps as the saved answers
+    hidden = [(key, value) for key in GOAL_FORM_FIELDS for value in capped.get(key, [])]
+    return {"answers": hidden, "selected": answers.getlist("skin_goals"), "choices": get_goal_choices(),
+            "low_confidence": low_confidence}
+
+
+def _result_response(request, result, answers):
+    """The result page, with the goals card; never cached (it carries the user's answers: SG-1 healthcare review 4)."""
+    form = _goal_form(answers, bool(result.get("red_flag")), result.get("confidence_level") == "low")
+    response = render(request, "skin_profile/result.html", dict(localize(result), goal_form=form))
+    response["Cache-Control"] = "no-store"
+    return response
+
+
 def _capped_raw_input(post):
     """The questionnaire fields of a POST as a dict-of-lists (getlist), within the caps above."""
     return {
@@ -263,6 +282,12 @@ def _capped_raw_input(post):
         for key in RAW_INPUT_FIELDS
         if key in post
     }
+
+
+def record_quiz_finished(post):
+    """L-2: a finished questionnaire, and how many questions were answered "Not sure" (counts only)."""
+    record("quiz_finished")
+    record("not_sure_answer", sum(1 for _key, values in post.lists() for value in values if value == "unsure"))
 
 
 def _persist_skin_profile(request, result, post=None):
@@ -332,6 +357,12 @@ def _persist_skin_profile(request, result, post=None):
         # existing value when a returning user re-analyses.
     }
 
+    # SG-1 review M1: a "Set your goals" update keeps the consent record of the row it updates (the version the
+    # user actually agreed to, and when); only a new row takes this submission's consent.
+    create_defaults = dict(defaults)
+    if post.get("goals_update") == "1":
+        defaults = {k: v for k, v in defaults.items() if k not in ("consent_version", "consent_given_at")}
+
     if request.user.is_authenticated:
         # Authenticated users key on the account so re-analysis updates the same
         # row instead of stacking new ones. Preferring linked_user means we never
@@ -339,6 +370,7 @@ def _persist_skin_profile(request, result, post=None):
         UserSkinProfile.objects.update_or_create(
             linked_user=request.user,
             defaults=defaults,
+            create_defaults=create_defaults,
         )
     else:
         # session_key can be None until the session is saved — force a save so we
@@ -350,7 +382,9 @@ def _persist_skin_profile(request, result, post=None):
             linked_user=None,
             session_key=request.session.session_key,
             defaults=defaults,
+            create_defaults=create_defaults,
         )
+    record("result_saved")
     return True
 
 
@@ -383,6 +417,7 @@ def skin_form(request):
 
         # CAM-1: aggregate drop-off count (no personal data).
         QuizStepCount.bump("confirm")
+        record_quiz_finished(request.POST)
         # Success always goes to the confirmation screen first.
         return render(request, "skin_profile/confirm.html", localize(result))
 
@@ -420,7 +455,7 @@ def confirm_result(request):
             result = dict(result, not_saved_note=ANON_NOT_SAVED_NOTE)
         QuizStepCount.bump("result")
 
-        return render(request, "skin_profile/result.html", localize(result))
+        return _result_response(request, result, request.POST)
 
     return render(request, "skin_profile/skin_form.html", {
         "goal_choices": get_goal_choices(),
@@ -449,7 +484,18 @@ def my_routine(request):
     if result is None:
         return redirect("skin_form")
 
-    return render(request, "skin_profile/result.html", localize(result))
+    return _result_response(request, result, profile_answers(profile))
+
+
+def profile_answers(profile):
+    """
+    The exact QueryDict the engine originally consumed, rebuilt from raw_input. setlist preserves multi-value
+    fields, so .getlist("skin_goals"/"concerns") returns every value and a regenerated routine matches the original.
+    """
+    qd = QueryDict("", mutable=True)
+    for key, values in (profile.raw_input or {}).items():
+        qd.setlist(key, values if isinstance(values, list) else [values])
+    return qd
 
 
 def _regenerate_result(profile):
@@ -464,14 +510,7 @@ def _regenerate_result(profile):
     if not profile.has_consent:
         return None
 
-    # Rebuild the exact QueryDict the engine originally consumed. setlist
-    # preserves multi-value fields, so .getlist("skin_goals"/"concerns") returns
-    # every value and the regenerated routine matches the original analysis.
-    qd = QueryDict("", mutable=True)
-    for key, values in profile.raw_input.items():
-        qd.setlist(key, values if isinstance(values, list) else [values])
-
-    result = _run_full_analysis(qd, user=profile.linked_user)
+    result = _run_full_analysis(profile_answers(profile), user=profile.linked_user)
     return None if result.get("error") else result
 
 
@@ -515,6 +554,11 @@ def give_consent(request):
     return redirect("dashboard")
 
 
+def _delete_growth_data(user):
+    from growth.challenge_services import delete_growth_data   # local: growth imports skin views
+    return delete_growth_data(user)
+
+
 @login_required
 @require_POST
 def delete_my_data(request):
@@ -526,6 +570,8 @@ def delete_my_data(request):
     deleted, _ = UserSkinProfile.objects.filter(linked_user=request.user).delete()
     deleted += delete_fashion_data(request.user)   # Sprint 4 security review H1: body measurements go too
     deleted += delete_patient_data(request.user)   # DR-2: consultation bookings, shared results and photos
+    deleted += _delete_growth_data(request.user)   # GR-2: the Glow Challenge, its check-ins and photos
+    ProductClick.objects.filter(user=request.user).update(user=None)   # P-1: clicks stay as counts, unlinked
     if deleted:
         messages.success(request, gettext("Your saved data has been deleted."))
     else:

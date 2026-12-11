@@ -3,7 +3,10 @@ import logging
 from django.conf import settings
 from django.db import DatabaseError, IntegrityError, models, transaction
 from django.db.models import F
+from django.core.validators import RegexValidator
 from django.utils import timezone
+
+from .catalogue import SHOPS, host_fits_shop, safe_shop_url
 
 logger = logging.getLogger(__name__)
 
@@ -620,12 +623,34 @@ class Product(models.Model):
         default="medium",
     )
 
+    # L-4 + P-1 (Sprint 6): the catalogue structure. No real rows yet (RS-1); demo rows are flagged.
+    shop = models.CharField(max_length=30, blank=True, default="", choices=SHOPS)
+    price_bdt = models.PositiveIntegerField(null=True, blank=True, help_text="Price in BDT when checked")
+    ingredient_keys = models.JSONField(default=list, blank=True,
+                                       help_text="Every ingredient key the product carries (the main one is ingredient_key); matching uses all")
+    pregnancy_safe = models.BooleanField(default=False, help_text="Decision 8: the product's own flag. Pregnant users only see products marked safe.")
+    is_demo = models.BooleanField(default=False, help_text="Demo rows are never shown when DEBUG is off")
+
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
         return f"{self.name}  ({self.ingredient_key})"
+
+    def clean(self):
+        """L-4 review M2: admin saves get the same checks as the CSV import."""
+        from django.core.exceptions import ValidationError
+
+        errors = {}
+        if self.buy_link and not safe_shop_url(self.buy_link):
+            errors["buy_link"] = "Use an https link with a host."
+        elif self.buy_link and self.shop and not host_fits_shop(self.buy_link, self.shop):
+            errors["buy_link"] = f"This link is not on a {self.get_shop_display()} address."
+        if not isinstance(self.ingredient_keys, list) or not all(isinstance(k, str) and k for k in self.ingredient_keys):
+            errors["ingredient_keys"] = 'A list of ingredient keys, e.g. ["niacinamide", "zinc_pca"].'
+        if errors:
+            raise ValidationError(errors)
 
     def get_compatible_types_list(self):
         """Return compatible_skin_types as a list. Empty list = all types allowed."""
@@ -642,6 +667,85 @@ class Product(models.Model):
         ordering = ["ingredient_key", "name"]
         verbose_name = "Product"
         verbose_name_plural = "Products"
+
+
+class ShopAffiliate(models.Model):
+    """P-1: the affiliate tag added to a shop's product links (overrides AFFILIATE_TAGS from the environment)."""
+
+    shop = models.CharField(max_length=30, unique=True, choices=SHOPS)
+    param = models.CharField(max_length=40, help_text="Query parameter name, e.g. aff_id",
+                             validators=[RegexValidator(r"^[A-Za-z0-9_.-]{1,40}$", "Letters, digits, _ . - only")])
+    value = models.CharField(max_length=200)
+    active = models.BooleanField(default=True)
+
+    def __str__(self):
+        return f"{self.get_shop_display()} affiliate tag"
+
+
+class ProductClick(models.Model):
+    """P-1: one click through /go/<id>/. Only the product, the time and (if signed in) the user id; nothing else."""
+
+    product = models.ForeignKey(Product, on_delete=models.SET_NULL, null=True, related_name="clicks")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+    clicked_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ["-clicked_at"]
+
+
+class TrendItem(models.Model):
+    """
+    TR-1: a trending product the owner adds each week. It is shown only to users it fits (every condition set here
+    must match), with the reason, and never when the "right for me?" check says it is not for them.
+    """
+
+    title = models.CharField(max_length=200)
+    title_bn = models.CharField(max_length=300, blank=True, default="")
+    why_trending = models.CharField(max_length=300, help_text="One line: why people are talking about it. No claims that it treats anything.")
+    why_trending_bn = models.CharField(max_length=500, blank=True, default="")
+    ingredient_keys = models.JSONField(default=list, blank=True, help_text='Its main ingredient keys, e.g. ["niacinamide"]')
+    inci_text = models.TextField(blank=True, default="", max_length=5000,
+                                 help_text="Optional: the full ingredient list from the pack; it is read for fragrance, acids and pregnancy")
+    fit_concerns = models.JSONField(default=list, blank=True, help_text='Shown to users with any of these concerns, e.g. ["acne"]; [] = any')
+    fit_skin_types = models.JSONField(default=list, blank=True, help_text='e.g. ["Oily", "Combination"]; [] = any')
+    fit_personas = models.JSONField(default=list, blank=True, help_text='Fashion personas, e.g. ["student"]; [] = any')
+    fit_seasons = models.JSONField(default=list, blank=True, help_text='e.g. ["summer", "monsoon"]; [] = any')
+    fit_budgets = models.JSONField(default=list, blank=True, help_text='Fashion budgets: budget, mid, premium; [] = any')
+    product = models.ForeignKey(Product, on_delete=models.SET_NULL, null=True, blank=True, related_name="trend_items",
+                                help_text="Optional catalogue row, for the shop link")
+    week_of = models.DateField(default=timezone.localdate)
+    active = models.BooleanField(default=True)
+
+    LIST_FIELDS = ("ingredient_keys", "fit_concerns", "fit_skin_types", "fit_personas", "fit_seasons", "fit_budgets")
+
+    class Meta:
+        ordering = ["-week_of", "title"]
+
+    def __str__(self):
+        return self.title
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+
+        errors = {name: "A list of words, e.g. [\"acne\"]" for name in self.LIST_FIELDS
+                  if not isinstance(getattr(self, name), list) or not all(isinstance(v, str) and v for v in getattr(self, name))}
+        # TR-1 review M4: a typo ("oily", "Acne") would silently never match.
+        known = {"fit_skin_types": ("Oily", "Dry", "Combination", "Normal"), "fit_seasons": ("winter", "summer", "monsoon"),
+                 "fit_budgets": ("budget", "mid", "premium"),
+                 "fit_personas": ("student", "office_men", "office_women", "creative", "modest", "homemaker", "traveller")}
+        for name, allowed in known.items():
+            if name not in errors and any(v not in allowed for v in getattr(self, name)):
+                errors[name] = "Use only: " + ", ".join(allowed)
+        if errors:
+            raise ValidationError(errors)
+
+    def as_dict(self):
+        """The plain form skin/trends.py reads (bad JSON saved around clean() reads as empty)."""
+        def words(name):
+            value = getattr(self, name)
+            return [v for v in value if isinstance(v, str)] if isinstance(value, list) else []
+        return {"concerns": words("fit_concerns"), "skin_types": words("fit_skin_types"), "personas": words("fit_personas"),
+                "seasons": words("fit_seasons"), "budgets": words("fit_budgets"), "keys": words("ingredient_keys")}
 
 
 # =============================================================================

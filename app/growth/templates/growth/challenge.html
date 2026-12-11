@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% load static %}
+
+{% block title %}{% translate "28-Day Glow Challenge" %}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+<link rel="stylesheet" href="{% static 'css/fashion.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="dash fashion">
+  <div class="container">
+    <div class="dash-header">
+      <span class="dash-eyebrow">{% translate "✦ Glow Challenge" %}</span>
+      <h1>{% translate "28 days of your routine, <em>one tick a day</em>" %}</h1>
+      <p>{% translate "A 28-day consistency challenge, not a promise of results. Follow your routine as planned and tick each day you do it. On days 7, 14 and 28 tell us how your skin feels. Results take time: most routines need 4 to 12 weeks." %}</p>
+      <p data-testid="challenge-irritation">{% translate "Skipping a day because your skin is irritated is the right call: your skin matters more than your streak. If a product burns, stings for more than a few minutes, swells or gives you a rash, stop it and wash it off." %}</p>
+    </div>
+
+    {% if not challenge %}
+    {% if start_refused %}
+    <div class="dash-card dash-card--active" data-testid="challenge-refused">
+      <p class="card-desc">{% translate "Your last skin result needs a doctor's attention. Please see a doctor before starting a new routine challenge." %}</p>
+      <a class="btn btn-primary" href="{% url 'doctor_list' %}">{% translate "Talk to a dermatologist" %}</a>
+    </div>
+    {% else %}
+    <div class="dash-card dash-card--active" data-testid="challenge-start">
+      {% if start_pregnant %}<p class="card-desc">{% translate "Pregnant or breastfeeding? Check any new product with your doctor first." %}</p>{% endif %}
+      <form method="post" action="{% url 'challenge_action' 'start' %}">{% csrf_token %}
+        <button type="submit" class="btn btn-primary">{% translate "Start the challenge" %}</button>
+      </form>
+    </div>
+    {% endif %}
+    {% else %}
+    <div class="dash-card dash-card--active" data-testid="challenge-progress">
+      <div class="card-title">{% blocktranslate with day=challenge.day %}Day {{ day }} of 28{% endblocktranslate %}</div>
+      <p class="card-desc">{% blocktranslate count streak=challenge.streak %}Streak: {{ streak }} day in a row{% plural %}Streak: {{ streak }} days in a row{% endblocktranslate %} ·
+        {% blocktranslate with done=challenge.days_done %}{{ done }} days done{% endblocktranslate %}</p>
+      {% if challenge.over %}
+      <p>{% translate "This challenge is over. Well done for sticking with it." %}</p>
+      <form method="post" action="{% url 'challenge_action' 'start' %}">{% csrf_token %}
+        <label><input type="checkbox" name="confirm" value="yes" required> {% translate "Starting again deletes this challenge's ticks, check-ins and photos." %}</label>
+        <button type="submit" class="btn btn-secondary">{% translate "Start a new challenge" %}</button>
+      </form>
+      {% elif challenge.done_today %}
+      <p data-testid="done-today">{% translate "Today is ticked. See you tomorrow." %}</p>
+      {% else %}
+      <form method="post" action="{% url 'challenge_action' 'done' %}">{% csrf_token %}
+        <button type="submit" class="btn btn-primary">{% translate "I did my routine today" %}</button>
+      </form>
+      {% endif %}
+    </div>
+
+    {% if challenge.due_checkpoint %}
+    <div class="dash-card dash-card--active" data-testid="challenge-checkin">
+      <div class="card-title">{% blocktranslate with day=challenge.due_checkpoint %}Day {{ day }} check-in{% endblocktranslate %}</div>
+      <form method="post" action="{% url 'challenge_action' 'checkin' %}">{% csrf_token %}
+        <input type="hidden" name="checkpoint" value="{{ challenge.due_checkpoint }}">
+        <p>{% translate "Compared with day 1, my skin is:" %}</p>
+        <p class="card-desc">{% translate "You cannot change this answer later." %}</p>
+        <label><input type="radio" name="change" value="better" required> {% translate "Better" %}</label>
+        <label><input type="radio" name="change" value="same"> {% translate "About the same" %}</label>
+        <label><input type="radio" name="change" value="worse"> {% translate "Worse" %}</label>
+        <button type="submit" class="btn btn-primary">{% translate "Save" %}</button>
+      </form>
+    </div>
+    {% endif %}
+
+    {% if challenge.worsening %}
+    <div class="dash-card dash-card--active" data-testid="challenge-worse">
+      <div class="card-title">{% translate "Your skin got worse" %}</div>
+      <p class="card-desc">{% translate "If your skin burns, stings for more than a few minutes, swells, peels badly or gets a rash, stop the new product and wash it off. If it does not settle in 2 to 3 days, or your lips, eyes or face swell, see a doctor." %}</p>
+      <a class="btn btn-primary" href="{{ challenge.doctor_url }}">{% translate "Talk to a dermatologist" %}</a>
+    </div>
+    {% elif challenge.not_improving %}
+    <div class="dash-card dash-card--active" data-testid="challenge-doctor">
+      <div class="card-title">{% translate "Not improving after 28 days?" %}</div>
+      <p class="card-desc">{% translate "No change yet is common at 4 weeks. If you are worried, a dermatologist can look at your skin and change the plan." %}</p>
+      <a class="btn btn-primary" href="{{ challenge.doctor_url }}">{% translate "Talk to a dermatologist" %}</a>
+    </div>
+    {% endif %}
+    {% if challenge.red_flag %}
+    <div class="dash-card dash-card--active" data-testid="challenge-red-flag">
+      <p class="card-desc">{% translate "Your last skin result needs a doctor's attention. Please see a doctor before going on with a new routine." %}</p>
+      <a class="btn btn-primary" href="{{ challenge.doctor_url }}">{% translate "Talk to a dermatologist" %}</a>
+    </div>
+    {% endif %}
+
+    <div class="dash-card dash-card--active" data-testid="challenge-photos">
+      <div class="card-title">{% translate "Before and after photos (optional)" %}</div>
+      {% if not challenge.photos_enabled %}
+      <p class="card-desc">{% translate "Photo upload is not available yet." %}</p>
+      {% elif not challenge.photo_consent %}
+      <form method="post" action="{% url 'challenge_action' 'photo-consent' %}">{% csrf_token %}
+        <label><input type="checkbox" name="agree" value="yes" required>
+          {% translate "I agree to store my face photos privately for this challenge. Only I can see them: not staff and not doctors, and they are never analysed or shared. I can delete them any time. Withdrawing this consent, starting a new challenge or deleting my data deletes them, and they are deleted 90 days after the challenge ends." %}</label>
+        <button type="submit" class="btn btn-secondary">{% translate "Allow photos" %}</button>
+      </form>
+      {% else %}
+      {% for photo in challenge.photos %}
+      <figure>
+        <img src="{{ photo.url }}" alt="{% if photo.kind == 'before' %}{% translate 'Before photo' %}{% else %}{% translate 'After photo' %}{% endif %}" style="max-width:240px;height:auto" loading="lazy">
+        <form method="post" action="{% url 'challenge_photo_delete' photo.id %}">{% csrf_token %}
+          <button type="submit" class="btn btn-secondary">{% translate "Delete this photo" %}</button>
+        </form>
+      </figure>
+      {% endfor %}
+      {% if challenge.photos|length < max_photos %}
+      <form method="post" action="{% url 'challenge_action' 'photo' %}" enctype="multipart/form-data">{% csrf_token %}
+        <label><input type="radio" name="kind" value="before" checked> {% translate "Before" %}</label>
+        <label><input type="radio" name="kind" value="after"> {% translate "After" %}</label>
+        <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required>
+        <button type="submit" class="btn btn-secondary">{% translate "Add the photo" %}</button>
+      </form>
+      {% endif %}
+      <form method="post" action="{% url 'challenge_action' 'photo-consent' %}">{% csrf_token %}
+        <input type="hidden" name="agree" value="no">
+        <button type="submit" class="btn btn-secondary">{% translate "Withdraw photo consent and delete my photos" %}</button>
+      </form>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

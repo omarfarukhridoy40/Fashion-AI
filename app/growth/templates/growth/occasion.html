@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ page.title }}{% endblock %}
+
+{% block head_meta %}
+  <meta name="description" content="{{ page.description }}">
+  <link rel="canonical" href="{{ page.url }}">
+  <link rel="alternate" hreflang="en" href="{{ page.alternates.en }}">
+  <link rel="alternate" hreflang="bn" href="{{ page.alternates.bn }}">
+  <link rel="alternate" hreflang="x-default" href="{{ page.alternates.en }}">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="{{ page.title }}">
+  <meta property="og:description" content="{{ page.description }}">
+  <meta property="og:url" content="{{ page.url }}">
+  <meta property="og:locale" content="{{ og_locale }}">
+  <meta property="og:locale:alternate" content="{{ og_locale_alt }}">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{{ schema }}</script>
+{% endblock %}
+
+{% block lang_switch %}
+{# GR-3 review L2: on these pages the URL sets the language, so the switch links to the other URL. #}
+<div class="lang-switch" data-testid="language-switch">
+  {% if page.lang == "en" %}<span aria-current="true">English</span> <a href="{{ page.alternates.bn }}" lang="bn" hreflang="bn">বাংলা</a>
+  {% else %}<a href="{{ page.alternates.en }}" lang="en" hreflang="en">English</a> <span aria-current="true">বাংলা</span>{% endif %}
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+<link rel="stylesheet" href="{% static 'css/fashion.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="dash fashion">
+  <div class="container">
+    <div class="dash-header" data-testid="occasion">
+      <h1>{{ page.h1 }}</h1>
+      <p>{{ page.intro }}</p>
+      <p>{% if page.lang == "en" %}<a href="{{ page.alternates.bn }}" hreflang="bn" lang="bn">বাংলায় পড়ুন</a>{% else %}<a href="{{ page.alternates.en }}" hreflang="en" lang="en">Read in English</a>{% endif %}</p>
+    </div>
+    {% for section in page.sections %}
+    <div class="dash-card dash-card--active">
+      <h2 class="card-title">{{ section.heading }}</h2>
+      <ul>{% for point in section.points %}<li>{{ point }}</li>{% endfor %}</ul>
+    </div>
+    {% endfor %}
+    <div class="dash-card dash-card--active" data-testid="occasion-tools">
+      {% for tool in page.tools %}<a class="btn {% if forloop.first %}btn-primary{% else %}btn-secondary{% endif %}" href="{{ tool.url }}">{{ tool.label }}</a> {% endfor %}
+    </div>
+    <nav class="dash-card" aria-label="occasions">
+      {% for other in others %}<a href="{{ other.url }}">{{ other.title }}</a>{% if not forloop.last %} · {% endif %}{% endfor %}
+    </nav>
+  </div>
+</section>
+{% endblock %}

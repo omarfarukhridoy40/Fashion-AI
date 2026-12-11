@@ -100,10 +100,12 @@ class ReviewFollowUpTest(SeededTestCase):
         from django.db import models as dj_models
 
         from skin import db_access
-        from skin.apps import CONTENT_MODELS
+        from skin.apps import CONTENT_MODELS, NOT_CONTENT
         read = {name for name, obj in vars(db_access).items() if isinstance(obj, type) and issubclass(obj, dj_models.Model)}
+        # Sprint 6 P-1: event rows that point at content (ProductClick) are listed in NOT_CONTENT on purpose.
         children = {model.__name__ for model in django_apps.get_app_config("skin").get_models()
-                    if any(isinstance(f, dj_models.ForeignKey) and f.related_model.__name__ in read for f in model._meta.fields)}
+                    if any(isinstance(f, dj_models.ForeignKey) and f.related_model.__name__ in read for f in model._meta.fields)
+                    and model.__name__ not in NOT_CONTENT}
         self.assertLessEqual(read | children, set(CONTENT_MODELS))
 
     def test_version_is_read_once_per_request(self):

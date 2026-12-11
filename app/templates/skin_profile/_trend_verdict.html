@@ -1,0 +1,7 @@
+{% load i18n %}
+<div class="trend-verdict trend-verdict--{{ result.verdict }}" data-testid="trend-verdict" data-verdict="{{ result.verdict }}">
+  <span class="chip">{{ result.verdict_label }}</span>
+  {% if result.reasons %}<ul class="card-desc">{% for reason in result.reasons %}<li>{{ reason.text }}</li>{% endfor %}</ul>{% endif %}
+  {% if result.good %}<ul class="card-desc">{% for line in result.good %}<li>{{ line }}</li>{% endfor %}</ul>{% endif %}
+  <p class="card-desc fashion-note">{% translate "Based on the ingredients we recognised and your own answers. Not medical advice." %}</p>
+</div>

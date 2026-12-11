@@ -7,6 +7,7 @@
   {% include 'partials/pwa_head.html' %}
   <link rel="stylesheet" href="{% static 'css/lang-switch.css' %}">
 <title>{% block title %}{% translate "Fashion AI – Your Personal Style Assistant" %}{% endblock %}</title>
+  {% block head_meta %}{% endblock %}
 
   <!-- Google Fonts -->
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
@@ -33,7 +34,7 @@
       </ul>
 
       <div class="nav-actions">
-        {% include 'partials/language_switch.html' %}
+        {% block lang_switch %}{% include 'partials/language_switch.html' %}{% endblock %}
         {% if user.is_authenticated %}
           <span style="font-size:0.85rem; color:var(--muted); font-weight:400;">{% blocktranslate with name=user.first_name %}Hi, {{ name }}{% endblocktranslate %}</span>
           <a href="{% url 'logout' %}" class="btn btn-ghost">{% translate "Logout" %}</a>

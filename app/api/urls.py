@@ -2,7 +2,7 @@ from django.conf import settings
 from django.urls import path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
-from . import doctor_views, fashion_views, views
+from . import doctor_views, fashion_views, growth_views, metrics_views, views
 
 urlpatterns = [
     path("auth/token/", views.TokenView.as_view(), name="api_token"),
@@ -11,6 +11,17 @@ urlpatterns = [
     path("skin/face-ai/", views.FaceAIView.as_view(), name="api_skin_face_ai"),
     path("me/profile/", views.ProfileView.as_view(), name="api_me_profile"),
     path("me/profile/consent/", views.ProfileConsentView.as_view(), name="api_me_profile_consent"),
+    path("me/profile/goals/", views.ProfileGoalsView.as_view(), name="api_me_profile_goals"),
+    path("trends/", views.TrendPicksView.as_view(), name="api_trends"),
+    path("trends/check/", views.TrendCheckView.as_view(), name="api_trend_check"),
+    path("share/", growth_views.ShareOptionsView.as_view(), name="api_share"),
+    path("share/card/", growth_views.ShareCardView.as_view(), name="api_share_card"),
+    path("challenge/", growth_views.ChallengeView.as_view(), name="api_challenge"),
+    path("challenge/photos/", growth_views.ChallengePhotosView.as_view(), name="api_challenge_photos"),
+    path("challenge/photos/<int:pk>/", growth_views.ChallengePhotoView.as_view(), name="api_challenge_photo"),
+    path("occasions/", growth_views.OccasionListView.as_view(), name="api_occasions"),
+    path("occasions/<slug:slug>/", growth_views.OccasionDetailView.as_view(), name="api_occasion"),
+    path("staff/metrics/", metrics_views.StaffMetricsView.as_view(), name="api_staff_metrics"),
     # CAM-1: aggregate questionnaire drop-off counts (no personal data).
     path("metrics/quiz-step/", views.QuizStepView.as_view(), name="api_quiz_step"),
     # FA-1: the Fashion pillar.
