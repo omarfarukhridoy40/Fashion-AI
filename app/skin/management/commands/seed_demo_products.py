@@ -43,7 +43,7 @@ class Command(BaseCommand):
         # exist — a product whose ingredient_key has no Ingredient can never
         # match anything in a routine. Ordered by key (model default) for
         # deterministic output.
-        ingredients = list(Ingredient.objects.filter(is_active=True))
+        ingredients = list(Ingredient.objects.filter(is_active=True, is_routine=True))
 
         # Empty-ingredients guard: do not crash, tell the user what to run first.
         if not ingredients:

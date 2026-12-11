@@ -1,8 +1,17 @@
-"""TR-1: Trend Picks and "Is this viral product right for me?" (pure parser and verdict, pages, API)."""
+"""
+TR-1: Trend Picks and "Is this viral product right for me?" (parser and verdict, pages, API).
+
+IC-4 (Sprint 9): the verdict is the one checker engine (skin/ingredients/), read against the loaded ingredient
+knowledge, so these classes are seeded. Expectations that changed carry their reason inline ("IC-4:").
+"""
 
 import re
 
 from django.test import SimpleTestCase
+
+from skin.ingredient_data import ROUTINE_KEYS
+from skin.ingredients import service
+from skin.ingredients import verdict as engine
 from django.urls import reverse
 
 from doctor.tests.helpers import make_user
@@ -10,7 +19,21 @@ from skin import trends
 from skin.models import TrendItem
 from skin.tests.helpers import SeededTestCase, with_consent
 from skin.tests.test_red_flag import BASE
-from skin.trends import CARE, GOOD, NOT_FOR_YOU, item_fits, parse_inci, verdict
+from skin.trends import CARE, GOOD, NOT_FOR_YOU, NOT_NEEDED, item_fits
+
+
+def parse_inci(text):
+    return service.profile_for_text(text)
+
+
+def verdict(profile, user, db=None, unsafe=None):
+    """The personal verdict of the one engine (db and unsafe are the loaded tables now)."""
+    return engine.check(profile, user, service.tables())["personal"]
+
+
+def routine_keys(profile):
+    return [k for k in profile["keys"] if k in ROUTINE_KEYS]
+
 
 DB = {
     "niacinamide": {"label": "Niacinamide 5%", "targets": ["acne", "pigmentation"], "sensitivity_safe": True, "phase_min": 1},
@@ -23,35 +46,37 @@ UNSAFE = {"retinol", "salicylic_acid", "alpha_arbutin", "tranexamic_acid"}
 PLAIN = {"skin_type": "Combination", "concerns": ["acne"], "routine_keys": []}
 
 
-class ParseInciTest(SimpleTestCase):
+class ParseInciTest(SeededTestCase):
     def test_maps_names_brackets_and_strengths(self):
         parsed = parse_inci("Aqua (Water), Niacinamide 10%, Sodium Hyaluronate, Ceramide NP, Palmitoyl Tripeptide-1, "
                             "Cocos Nucifera (Coconut) Oil, Glycerin.")
-        self.assertEqual(parsed["keys"], ["niacinamide", "hyaluronic_acid", "ceramides", "peptides", "glycerin"])
-        self.assertEqual(parsed["flags"], ["pore_clogging"])
+        self.assertEqual(routine_keys(parsed), ["niacinamide", "hyaluronic_acid", "ceramides", "peptides", "glycerin"])
+        self.assertNotIn("pore_clogging", parsed["flags"])      # IC-1: no comedogenic ratings (owner's Sprint 9 spec)
         self.assertEqual(parsed["unknown"], [])
 
     def test_lists_names_it_does_not_know(self):
         parsed = parse_inci("Water, Snail Secretion Filtrate, Niacinamide\nMystery Complex X")
-        self.assertEqual(parsed["unknown"], ["Snail Secretion Filtrate", "Mystery Complex X"])
+        self.assertEqual(parsed["unknown"], ["Mystery Complex X"])      # IC-1: snail secretion filtrate is now known
 
     def test_safety_mappings(self):
         parsed = parse_inci("Hydroxypinacolone Retinoate, Betaine Salicylate, Ethylhexyl Salicylate, Hydroquinone, Glycolic Acid")
-        self.assertEqual(parsed["keys"], ["retinol", "salicylic_acid", "spf"])        # a UV filter salicylate is not BHA
-        self.assertEqual(parsed["pregnancy_names"], ["Hydroquinone"])
+        self.assertEqual(routine_keys(parsed), ["retinol", "salicylic_acid", "spf"])        # a UV filter salicylate is not BHA
+        # IC-2: hydroquinone is on the restricted (medicine-only) list, pregnancy-unsafe
+        self.assertEqual([(h["term"], h["pregnancy_unsafe"]) for h in parsed["safety"]], [("hydroquinone", True)])
         self.assertIn("exfoliant", parsed["flags"])
 
     def test_fragrance_oils_and_alcohols(self):
         parsed = parse_inci("Alcohol Denat., Cetearyl Alcohol, Parfum, Lavandula Angustifolia (Lavender) Oil, Linalool")
-        self.assertEqual(parsed["flags"], ["drying_alcohol", "essential_oil", "fragrance"])
-        self.assertEqual(parse_inci("Cetearyl Alcohol, Cetyl Alcohol")["flags"], [])      # fatty alcohols are not drying
+        self.assertLessEqual({"drying_alcohol", "essential_oil", "fragrance", "eu_fragrance_allergen"}, set(parsed["flags"]))
+        self.assertNotIn("drying_alcohol", parse_inci("Cetearyl Alcohol, Cetyl Alcohol")["flags"])      # fatty alcohols are not drying
 
     def test_long_input_is_capped(self):
         self.assertLessEqual(parse_inci(", ".join(["Water"] * 500))["count"], trends.MAX_TOKENS)
+        self.assertTrue(parse_inci(", ".join(["Water"] * 500))["truncated"])
         self.assertEqual(parse_inci("")["keys"], [])
 
 
-class VerdictTest(SimpleTestCase):
+class VerdictTest(SeededTestCase):
     def run_verdict(self, text, **user):
         return verdict(parse_inci(text), dict(PLAIN, **user), DB, UNSAFE)
 
@@ -69,16 +94,23 @@ class VerdictTest(SimpleTestCase):
         found = self.run_verdict("Water, Ascorbic Acid", phased="barrier_state")
         self.assertEqual(found["verdict"], NOT_FOR_YOU)
         self.assertIn("barrier", found["reasons"][0]["text"])
-        self.assertEqual(self.run_verdict("Water, Niacinamide", phased="barrier_state")["verdict"], GOOD)
+        # IC-4: read against the real ingredient table, where niacinamide is phase 2 (the old fake table said 1), so a
+        # gentle hydrator is the example of what a barrier-repair plan may use now.
+        self.assertEqual(self.run_verdict("Water, Sodium Hyaluronate", phased="barrier_state")["verdict"], GOOD)
 
     def test_care_reasons(self):
         self.assertEqual(self.run_verdict("Water, Parfum, Niacinamide", sensitive=True)["verdict"], CARE)
-        clash = self.run_verdict("Water, Retinol", routine_keys=["vitamin_c"])
+        # IC-4: clashes are morning/night aware (design §3.5): the message names the other slot.
+        clash = self.run_verdict("Water, Retinol", am=["vitamin_c"], routine_keys=["vitamin_c"])
         self.assertEqual(clash["verdict"], CARE)
-        self.assertIn("same routine", clash["reasons"][0]["text"])
-        self.assertIn("double up", self.run_verdict("Water, Niacinamide", routine_keys=["niacinamide"])["reasons"][0]["text"])
-        self.assertEqual(self.run_verdict("Snail Secretion Filtrate")["verdict"], CARE)
-        self.assertEqual(self.run_verdict("Coconut Oil, Water", skin_type="Oily")["verdict"], CARE)
+        self.assertIn("different days", clash["reasons"][0]["text"])
+        # IC-4 owner spec "do I need it": a gentle duplicate of the routine is Not needed (was Use with care).
+        double = self.run_verdict("Water, Niacinamide", routine_keys=["niacinamide"])
+        self.assertEqual((double["verdict"], double["reasons"][0]["code"]), (NOT_NEEDED, "duplicate"))
+        self.assertIn("double up", self.run_verdict("Water, Retinol", pm=["retinol"], routine_keys=["retinol"])["reasons"][0]["text"])
+        self.assertEqual(self.run_verdict("Mystery Complex X")["verdict"], CARE)
+        # IC-1: no comedogenic ratings (owner's Sprint 9 spec), so coconut oil no longer gives Use with care.
+        self.assertEqual(self.run_verdict("Coconut Oil, Water", skin_type="Oily")["verdict"], GOOD)
 
     def test_good_fit_gives_reasons_without_treatment_claims(self):
         found = self.run_verdict("Water, Niacinamide, Zinc Oxide")
@@ -86,7 +118,7 @@ class VerdictTest(SimpleTestCase):
         self.assertEqual(found["good"][0]["args"], {"name": "Niacinamide 5%", "concerns": ["acne"]})
 
     def test_no_message_claims_a_product_treats_or_cures(self):
-        source = open(trends.__file__, encoding="utf-8").read()
+        source = open(engine.__file__, encoding="utf-8").read()
         messages = re.findall(r'gettext_noop\(("(?:[^"\\]|\\.)*"(?:\s*"(?:[^"\\]|\\.)*")*)\)', source)
         self.assertGreater(len(messages), 10)
         for message in messages:
@@ -111,8 +143,10 @@ class TrendPagesTest(SeededTestCase):
         self.client.post(reverse("confirm_result"), with_consent(dict(BASE, plain_text_input="", **answers)))
 
     def item(self, **kw):
+        # IC-4: a centella item, because the test user's routine already has niacinamide and a duplicate of the
+        # routine is "Not needed" and no longer a pick (owner spec "do I need it").
         return TrendItem.objects.create(**dict(dict(title="Viral Niacinamide Serum", why_trending="Everywhere on TikTok",
-                                                    ingredient_keys=["niacinamide"], fit_concerns=["acne"]), **kw))
+                                                    ingredient_keys=["centella"], fit_concerns=["acne"]), **kw))
 
     def test_fitting_items_show_with_the_reason(self):
         self.save_profile()
@@ -133,9 +167,10 @@ class TrendPagesTest(SeededTestCase):
 
     def test_check_a_trend_item_by_id(self):
         self.save_profile()
-        item = self.item()
+        item = self.item(ingredient_keys=["niacinamide"])
         page = self.client.post(reverse("trend_check"), {"item": str(item.pk)})
-        self.assertEqual(page.context["result"]["verdict"], CARE)           # the routine already has niacinamide
+        # IC-4 owner spec "do I need it": the routine already has niacinamide, so Not needed (was Use with care).
+        self.assertEqual(page.context["result"]["verdict"], NOT_NEEDED)
         self.assertEqual(self.client.post(reverse("trend_check"), {}).context["error"], "Pick a trend item or paste an ingredient list.")
 
     def test_without_a_profile_or_signed_out(self):
@@ -156,7 +191,7 @@ class TrendPagesTest(SeededTestCase):
         self.assertEqual(self.client.post("/api/v1/trends/check/", {"item": 999999}, content_type="application/json").status_code, 404)
 
 
-class ReviewFollowUpTest(SimpleTestCase):
+class ReviewFollowUpTest(SeededTestCase):
     """TR-1 healthcare review 1-7, 10 and django review H1-H2, M3."""
 
     def run_verdict(self, text, **user):
@@ -164,8 +199,8 @@ class ReviewFollowUpTest(SimpleTestCase):
 
     def test_every_spelling_of_a_floor_family_is_caught(self):
         parsed = parse_inci("Retinyl Propionate, Isotretinoin, Trifarotene, Capryloyl Salicylic Acid, Beta-Arbutin, Cetyl Tranexamate")
-        self.assertEqual(parsed["keys"], ["retinol", "salicylic_acid", "alpha_arbutin", "tranexamic_acid"])
-        self.assertEqual(parse_inci("Benzyl Salicylate")["keys"], [])                    # a fragrance, not BHA
+        self.assertEqual(routine_keys(parsed), ["retinol", "salicylic_acid", "alpha_arbutin", "tranexamic_acid"])
+        self.assertEqual(routine_keys(parse_inci("Benzyl Salicylate")), [])                    # a fragrance, not BHA
         self.assertEqual(self.run_verdict("Water, Niacinamide, Retinyl Linoleate", pregnant=True)["verdict"], NOT_FOR_YOU)
 
     def test_a_partly_read_list_is_never_good_fit(self):
@@ -182,10 +217,12 @@ class ReviewFollowUpTest(SimpleTestCase):
     def test_never_ingredients_for_anyone(self):
         for name in ("Mercurous Chloride", "Clobetasol Propionate", "Betamethasone Valerate"):
             self.assertEqual(self.run_verdict(f"Water, {name}, Niacinamide")["verdict"], NOT_FOR_YOU, name)
-        self.assertEqual(self.run_verdict("Water, Hydroquinone")["verdict"], CARE)        # doctor's guidance outside pregnancy
+        # IC-4 owner spec: restricted / medicine-only is "use only with a doctor's advice" -> Not for you (was Use with care).
+        found = self.run_verdict("Water, Hydroquinone")
+        self.assertEqual((found["verdict"], found["reasons"][0]["code"]), (NOT_FOR_YOU, "medicine_only"))
 
     def test_phased_strong_actives_without_a_table_row(self):
-        found = verdict(parse_inci("Water, Tranexamic Acid"), dict(PLAIN, phased="barrier_state"), {}, UNSAFE)
+        found = verdict(parse_inci("Water, Tranexamic Acid"), dict(PLAIN, phased="barrier_state"))
         self.assertEqual(found["verdict"], NOT_FOR_YOU)
 
     def test_benzoyl_peroxide_and_reactive_skin(self):
@@ -194,7 +231,7 @@ class ReviewFollowUpTest(SimpleTestCase):
     def test_uv_filter_wording_and_hexanediol(self):
         found = self.run_verdict("Water, Titanium Dioxide, 1,2-Hexanediol")
         self.assertEqual(found["verdict"], GOOD)
-        self.assertIn("SPF 30", found["good"][0]["text"])
+        self.assertTrue(any("SPF 30" in g["text"] for g in found["good"]))
 
     def test_essential_oils_without_oil_at_the_end(self):
         self.assertIn("essential_oil", parse_inci("Rosa Damascena Flower Oil, Jasminum Officinale (Jasmine) Oil Extract")["flags"])

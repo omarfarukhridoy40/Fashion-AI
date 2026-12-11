@@ -198,3 +198,16 @@ The harness now clears both content caches for each run, fails when `FASHION_COR
 **Changed expectation: E16-002.** `morning_keys_include ["salicylic_acid"]` was removed. Reason: owner decision 13 (RS-2 #1, the seed's own "PM" time for salicylic acid) makes the salicylic acid cleanser a night-only product; the morning now gets an active-free gel cleanser. The case still checks what E-16 decided: "Sometimes, mildly" keeps salicylic acid in the routine (`routine_keys_include`) and gets no reactive-cleanser note (`notes_exclude`). Engine right, expectation stale.
 
 **New case: S8-11-001** (C14): camera bands plus "pus" in the free text give the `infection` red flag and the basics-only routine. No other expectation changed: the rest of the S8-11 changes (unsure reaction treated as reactive for acids and actives, no BHA toner on dehydrated skin, tranexamic acid at night next to morning vitamin C, phased textures by skin type) pass every existing case.
+
+## IC-4 one verdict engine (Sprint 9, 11 December 2026)
+
+The Sprint 6 TR-1 verdict (`skin/trends.py`) is replaced by the checker engine (`skin/ingredients/`). The skin engine corpus is untouched (`get_ingredient_db()` still returns only the routine rows; `test_content_sync` proves identical engine output). The TR-1 tests in `skin/tests/test_tr1.py` now run against the loaded ingredient knowledge; these expectations changed, each with its reason inline:
+
+- **Hydroquinone for a non-pregnant user: Use with care → Not for you** (`medicine_only`). Owner spec: restricted / medicine-only means "use only with a doctor's advice". Hydroquinone is on the S8-6 prescription list.
+- **A gentle duplicate of the routine (niacinamide twice): Use with care → Not needed** (`duplicate`). Owner spec "do I need it". A strong active twice (retinoid, acids, vitamin C) stays Use with care (`double_strong`). Duplicates are no longer Trend Picks.
+- **Coconut oil on oily skin: Use with care → Good fit.** Owner spec: no comedogenic ratings (RS-20 §1.1: the ratings come from rabbit-ear tests and don't predict acne).
+- **Clashes** are morning/night aware: the reason now names the other slot ("Use this one in the morning, or on different days").
+- **Snail secretion filtrate** is now a known ingredient, so it is no longer listed as unrecognised.
+- **Barrier-repair plan and niacinamide:** the old test used a fake table with niacinamide at phase 1; the real table has it at phase 2 (the plan adds it later), so the "may use now" example is sodium hyaluronate. The page always used the real table.
+
+New corpus: `skin/tests/fixtures/checker_corpus.json`, 107 cases (`skin/tests/test_ic4_corpus.py`). First-run calibration: IC4-007 (niacinamide is phase 2, so a barrier-repair plan says Not yet) and the five vitamin C cases (ascorbic acid carries the reactive-irritant flag, so the safety level is good to know). Each has its reason in the case's `note`.

@@ -1,0 +1,182 @@
+"""
+IC-3 / IC-4: the ingredient checker's only link to the database and the cache (docs/design/ingredient-checker.md §2.3).
+
+knowledge()                 the matcher's knowledge base, with the safety regex compiled once per content version
+profile_for_text(text)      a pasted list -> its profile (cached by the text's hash)
+profile_for_product(p)      a catalogue product -> its profile (cached per product and content version)
+checker_user(result, raw)   the user's own facts from their engine result (no new questions)
+check(profile, user)        the verdict, translated into the active language
+"""
+
+import hashlib
+import re
+
+from django.core.cache import cache
+from django.utils import translation
+from django.utils.translation import gettext, gettext_noop
+
+from ..content_cache import content_get, content_set, content_version, versioned_key
+from ..db_access import get_ingredient_kb
+from ..ingredient_data.functions import FUNCTIONS
+from ..logic import REACTIVE_REACTIONS, pregnancy_unsafe_keys
+from .match import match_label
+from .parse import norm
+from .verdict import GOOD, NOT_FOR_YOU, NOT_NEEDED, CARE, check as run_check
+
+PASTE_CACHE_SECONDS = 3600
+VERDICT_LABELS = {GOOD: gettext_noop("Good fit"), NOT_NEEDED: gettext_noop("Not needed"), CARE: gettext_noop("Use with care"),
+                  NOT_FOR_YOU: gettext_noop("Not for you")}
+_memo = {"version": None, "kb": None}
+
+
+def knowledge():
+    """The kb plus a compiled whole-word regex of the safety terms; rebuilt only when the content version changes."""
+    version = content_version()
+    if _memo["version"] != version or _memo["kb"] is None:
+        kb = dict(get_ingredient_kb())
+        terms = sorted(kb["safety"], key=len, reverse=True)
+        kb["safety_pattern"] = re.compile(
+            r"(?<![\w])(" + "|".join(re.escape(t).replace("\\ ", "[\\s-]+") for t in terms) + r")(?![\w])") if terms else None
+        _memo.update(version=version, kb=kb)
+    return _memo["kb"]
+
+
+def tables():
+    kb = knowledge()
+    return {"rows": kb["rows"], "unsafe_keys": set(pregnancy_unsafe_keys())}
+
+
+def profile_for_text(text, product=None, extra_keys=()):
+    """The profile of a pasted list (or a curated trend item's list plus its keys). Nothing personal is cached."""
+    text = str(text or "")
+    key = None
+    if product is None and not extra_keys:
+        key = versioned_key("ic_paste:" + hashlib.sha256(norm(text).encode("utf-8")).hexdigest()[:32])
+        cached = cache.get(key)
+        if cached is not None:
+            return cached
+    profile = match_label(text, knowledge(), product)
+    for extra in extra_keys:            # a curated trend item's main ingredients count as top of its list
+        if extra and extra not in profile["keys"]:
+            profile["keys"].append(extra)
+            profile["has_list"] = True
+            profile["items"].insert(0, {"raw": extra, "key": extra, "family": extra, "position": 0, "weight": 1.0,
+                                        "how": "curated", "may_contain": False, "strength": ""})
+    if key:
+        cache.set(key, profile, PASTE_CACHE_SECONDS)
+    return profile
+
+
+def product_facts(product):
+    return {"name_norm": norm(f"{product.brand} {product.name} {product.variant}"), "category": product.category,
+            "aliases": [norm(a) for a in (product.aliases or [])] + [norm(product.name)]}
+
+
+def profile_for_product(product):
+    key = versioned_key(f"ic_profile:{product.pk}")
+    cached = content_get(key)
+    if cached is not None:
+        return cached
+    profile = match_label(product.inci_raw or "", knowledge(), product_facts(product))
+    content_set(key, profile)
+    return profile
+
+
+def checker_user(result, raw_input, sensitive):
+    """The user's own facts for the checker, from their saved engine result. None without a usable result."""
+    if not result or result.get("error"):
+        return None
+    answers = raw_input if isinstance(raw_input, dict) else {}
+    reaction = answers.get("reaction")
+    reaction = (reaction or [""])[0] if isinstance(reaction, list) else reaction
+    rec = result.get("recommendation") or {}
+    phases = rec.get("phases") or []
+    am = list(rec.get("morning_keys") or []) + [k for p in phases for k in p.get("morning_keys", [])]
+    pm = list(rec.get("night_keys") or []) + [k for p in phases for k in p.get("night_keys", [])]
+    return {
+        "skin_type": result.get("skin_type", ""), "concerns": list(result.get("top_concerns") or []),
+        # S8-11 review H1: the result's flag, so an unsure reaction answer counts as reactive here too.
+        "pregnant": bool(result.get("pregnancy_filter")), "reactive": bool(result.get("reactive_filter")) or reaction in REACTIVE_REACTIONS,
+        "sensitive": bool(sensitive), "red_flag": bool(result.get("red_flag")), "phased": result.get("phased_reason"),
+        "routine_keys": list(rec.get("ingredient_keys") or []), "am": list(dict.fromkeys(am)), "pm": list(dict.fromkeys(pm)),
+    }
+
+
+def _bangla():
+    return translation.get_language() == "bn"
+
+
+def label_for(key, rows):
+    row = rows.get(key) or {}
+    if not row:
+        return key
+    return (_bangla() and row.get("label_bn")) or row.get("label") or row.get("inci") or key
+
+
+def explain(key, rows):
+    """A plain explanation of one ingredient: its own text, else its functions."""
+    row = rows.get(key) or {}
+    bangla = _bangla()
+    text = (bangla and row.get("what_bn")) or row.get("what")
+    if text:
+        return text
+    parts = [FUNCTIONS[f][1 if bangla else 0] for f in row.get("functions", []) if f in FUNCTIONS]
+    return " ".join(parts[:2])
+
+
+def _arg(value, rows):
+    from ..templatetags.skin_labels import skin_label
+    if isinstance(value, list):
+        return ", ".join(str(skin_label(v)) if v in _CONCERNS else label_for(v, rows) for v in value)
+    if value == "exfoliating acids":
+        return gettext(value)
+    return label_for(value, rows) if value in rows else value
+
+
+_CONCERNS = {"acne", "pigmentation", "dullness", "dryness", "excess_oil", "sensitivity", "aging", "comedones", "dark_circles"}
+
+
+def _text(message, args, rows, extra=None):
+    message = " ".join(gettext(part) for part in _split_msg(message))
+    values = {k: _arg(v, rows) for k, v in (args or {}).items()}
+    if extra and _bangla() and extra.get("reason_bn"):
+        values["reason"] = extra["reason_bn"]
+    if "slot" in values:
+        values["slot"], values["other_slot"] = gettext(values["slot"]), gettext(values["other_slot"])
+    return message % values if values else message
+
+
+def _split_msg(message):
+    """A msgid joined from two (e.g. 'We think ...' + reason text) is translated part by part."""
+    if message.startswith("We think this says") and "Check the label. " in message:
+        first, rest = message.split("Check the label. ", 1)
+        return [first + "Check the label.", rest]
+    if message.endswith(" (low in the list)"):
+        return [message[:-len(" (low in the list)")], "(low in the list)"]
+    return [message]
+
+
+def check(profile, user):
+    """The verdict with every text in the active language, and each ingredient explained."""
+    t = tables()
+    found = run_check(profile, user, t)
+    rows = t["rows"]
+    safety = found["safety"]
+    out_safety = {
+        "level": safety["level"], "label_note": gettext(safety["label_note"]),
+        "headline": _text(safety["headline"], safety["headline_args"], rows) if safety["headline"] else "",
+        "findings": [{"level": f["level"], "code": f["code"], "text": _text(f["text"], f["args"], rows, f),
+                      "source_name": f["source_name"], "source_url": f["source_url"], "source_date": f["source_date"],
+                      "possible": f["possible"]} for f in safety["findings"]],
+    }
+    personal = found["personal"]
+    if personal:
+        personal = {"verdict": personal["verdict"], "verdict_label": gettext(VERDICT_LABELS[personal["verdict"]]),
+                    "reasons": [{"level": r["level"], "code": r["code"], "text": _text(r["text"], r["args"], rows)}
+                                for r in personal["reasons"]],
+                    "good": [_text(g["text"], g["args"], rows) for g in personal["good"]]}
+    ingredients = [{**i, "label": label_for(i["key"], rows) if i["key"] else i["raw"],
+                    "explain": explain(i["key"], rows) if i["key"] else gettext("We don't know this name yet."),
+                    "read_as": i["how"] == "fuzzy"} for i in found["ingredients"]]
+    return {"safety": out_safety, "personal": personal, "ingredients": ingredients, "unknown": found["unknown"],
+            "truncated": found["truncated"], "count": found["count"]}

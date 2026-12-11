@@ -236,7 +236,10 @@ def fill_bangla(get_model, bangla, overwrite=False, fields_by_model=BANGLA_FIELD
         columns = [name for field in fields for name in (field, f"{field}_bn")]
         updated = set()
         rows = []
-        for row in model.objects.only("pk", *columns).iterator(chunk_size=500):
+        queryset = model.objects.all()
+        if model_name == "Ingredient" and any(f.name == "is_routine" for f in model._meta.fields):
+            queryset = queryset.filter(is_routine=True)     # IC-1: the checker's rows keep their own Bangla
+        for row in queryset.only("pk", *columns).iterator(chunk_size=500):
             changed = []
             for field in fields:
                 target = bangla.get((getattr(row, field) or "").strip(), "")

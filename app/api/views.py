@@ -368,7 +368,8 @@ class TrendCheckView(APIView):
     def post(self, request):
         from skin.models import TrendItem
         from skin.trend_views import check, item_parsed, trend_user
-        from skin.trends import MAX_INCI_CHARS, parse_inci
+        from skin.ingredients.service import profile_for_text
+        from skin.trends import MAX_INCI_CHARS
 
         user = trend_user(request.user)
         if user is None:
@@ -381,7 +382,7 @@ class TrendCheckView(APIView):
                 return Response({"detail": _("No such trend item.")}, status=status.HTTP_404_NOT_FOUND)
             return Response(check(item_parsed(item), user))
         if isinstance(inci, str) and inci.strip() and len(inci) <= MAX_INCI_CHARS:
-            return Response(check(parse_inci(inci), user))
+            return Response(check(profile_for_text(inci), user))
         return Response({"detail": _("Send a trend item id or an ingredient list of up to 5000 characters.")},
                         status=status.HTTP_400_BAD_REQUEST)
 

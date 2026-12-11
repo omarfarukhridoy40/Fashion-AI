@@ -1,0 +1,144 @@
+"""
+IC-3: map a split label to known ingredients, in order (docs/design/ingredient-checker.md §2.2, §3.2). Pure.
+
+kb (built by skin.ingredients.service from db_access.get_ingredient_kb()):
+    {"names": {norm: key}, "rows": {key: {...}}, "buckets": {(first letter, len // 4): [names]},
+     "safety_pattern": compiled regex or None, "safety": {term: row}, "banned_products": {norm: row}}
+"""
+
+import difflib
+
+from ..rx_only import rx_terms_in, term_key
+from .parse import norm, split_label
+
+FUZZY_CUTOFF = 0.88         # PROVISIONAL (design §2.2): tuned on the corpus
+SAFETY_FUZZY_CUTOFF = 0.92  # a "looks like" hit on a banned or restricted name
+MAX_FUZZY = 40
+MIN_FUZZY_LEN = 6
+# The TR-1 substring families (healthcare review 1): any spelling of a pregnancy-floor family counts as that family.
+FAMILIES = (("retin", "retinol"), ("trifarotene", "retinol"), ("tazarotene", "retinol"), ("adapalene", "retinol"),
+            ("salicyl", "salicylic_acid"), ("arbutin", "alpha_arbutin"), ("tranexam", "tranexamic_acid"))
+NOT_A_FAMILY = {"benzyl salicylate", "ethylhexyl salicylate", "homosalate", "octisalate", "trolamine salicylate"}
+PREFIXES = (("ceramide", "ceramides"),)
+CONTAINS = (("peptide", "peptides"),)
+# The "1 % line" (design §3.2, PROVISIONAL): after the first of these, names are usually below 1 %.
+ONE_PERCENT_NAMES = {"phenoxyethanol", "parfum", "fragrance", "ethylhexylglycerin"}
+
+
+def position_weight(position, after_line, may_contain):
+    if may_contain:
+        return 0.1
+    if after_line:
+        return 0.2
+    return 1.0 if position <= 5 else 0.7 if position <= 10 else 0.4
+
+
+def _family(form):
+    if form in NOT_A_FAMILY:
+        return None
+    for prefix, key in PREFIXES:
+        if form.startswith(prefix):
+            return key
+    for part, key in CONTAINS + FAMILIES:
+        if part in form:
+            return key
+    return None
+
+
+def _fuzzy(form, kb):
+    bucket = kb.get("buckets", {})
+    candidates = []
+    for size in (len(form) // 4 - 1, len(form) // 4, len(form) // 4 + 1):
+        candidates += bucket.get((form[:1], size), [])
+    hit = difflib.get_close_matches(form, candidates, n=1, cutoff=FUZZY_CUTOFF)
+    return hit[0] if hit else None
+
+
+def _safety_hits(text, kb, unknown_forms):
+    """Banned or restricted names anywhere in the text (whole words), plus "looks like" hits on unknown names."""
+    hits, seen = [], set()
+    rows = kb.get("safety", {})
+    lowered = norm(text)
+    pattern = kb.get("safety_pattern")
+    terms = [term_key(m.group(0)) for m in pattern.finditer(lowered)] if pattern else []
+    terms += rx_terms_in(lowered)
+    for term in terms:
+        row = rows.get(term) or rows.get(norm(term))
+        if row and row["term"] not in seen:
+            seen.add(row["term"])
+            hits.append({**row, "raw": term, "possible": False})
+    names = list(rows)
+    for form in unknown_forms:
+        if len(form) < MIN_FUZZY_LEN:
+            continue
+        close = difflib.get_close_matches(form, names, n=1, cutoff=SAFETY_FUZZY_CUTOFF)
+        if close and rows[close[0]]["term"] not in seen:
+            seen.add(rows[close[0]]["term"])
+            hits.append({**rows[close[0]], "raw": form, "possible": True})
+    order = {"banned": 0, "restricted": 1}
+    return sorted(hits, key=lambda h: order.get(h["level"], 2))
+
+
+def match_label(text, kb, product=None):
+    """
+    A label text -> the product profile: {"items": [{raw, key, family, position, weight, how, may_contain, strength}],
+    "keys": family keys in order, "flags": {flag: [keys]}, "safety": [hits], "unknown": [raw], "count", "truncated",
+    "has_list", "product", "banned_product"}.
+    """
+    split = split_label(text)
+    names, rows = kb.get("names", {}), kb.get("rows", {})
+    items, keys, flags, unknown, unknown_forms = [], [], {}, [], []
+    fuzzy_left, after_line, seen = MAX_FUZZY, False, set()
+    for item in split["items"]:
+        key = family = how = None
+        for form in item["forms"]:
+            if form in names:
+                key, how = names[form], "exact"
+                break
+        if key is None:
+            for form in item["forms"]:
+                family = _family(form)
+                if family:
+                    key, how = (family if family in rows else None), "family"
+                    break
+        if key is None and family is None:
+            for form in item["forms"]:
+                if fuzzy_left and len(form) >= MIN_FUZZY_LEN:
+                    fuzzy_left -= 1
+                    close = _fuzzy(form, kb)
+                    if close:
+                        key, how = names[close], "fuzzy"
+                        break
+        row = rows.get(key) or {}
+        family = family or row.get("family") or None
+        if key is None and family is None:
+            unknown.append(item["raw"][:80])
+            unknown_forms.extend(item["forms"])
+        weight = position_weight(item["position"], after_line, item["may_contain"])
+        items.append({"raw": item["raw"], "key": key, "family": family, "position": item["position"], "weight": weight,
+                      "how": how, "may_contain": item["may_contain"], "strength": item["strength"]})
+        if key and not after_line and (norm(row.get("inci", "")) in ONE_PERCENT_NAMES or key in ONE_PERCENT_NAMES):
+            after_line = True
+        for k in (family, key):
+            if k and k not in seen and (k == family or not family):
+                seen.add(k)
+                keys.append(k)
+        for flag in row.get("flags", ()):
+            flags.setdefault(flag, [])
+            if key not in flags[flag]:
+                flags[flag].append(key)
+        if family and family != key:
+            for flag in (rows.get(family) or {}).get("flags", ()):
+                flags.setdefault(flag, [])
+                if family not in flags[flag]:
+                    flags[flag].append(family)
+    banned_product = None
+    if product:
+        products = kb.get("banned_products", {})
+        for name in [product.get("name_norm", "")] + list(product.get("aliases", ())):
+            if norm(name) in products:
+                banned_product = products[norm(name)]
+                break
+    return {"items": items, "keys": keys, "flags": flags, "safety": _safety_hits(text, kb, unknown_forms), "unknown": unknown,
+            "count": split["count"], "truncated": split["truncated"], "has_list": bool(split["items"]),
+            "product": product, "banned_product": banned_product}

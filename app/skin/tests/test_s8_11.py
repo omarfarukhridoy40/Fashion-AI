@@ -19,7 +19,9 @@ from django.utils import timezone
 
 from skin.logic import RED_FLAG_ADVICE, run_skin_engine
 from skin.management.commands.load_initial_data import AVOID_MAP, CONCERN_TIMELINES, GOALS_DB, INGREDIENT_DB, NEXT_GOALS
-from skin.trends import NOT_FOR_YOU, parse_inci, verdict
+from skin.trends import NOT_FOR_YOU
+
+from .test_tr1 import parse_inci, verdict
 
 from .helpers import SeededTestCase, qd
 
@@ -246,10 +248,10 @@ class ChallengeWorseAdviceTest(SimpleTestCase):
         self.assertIn("get emergency care if your lips or throat swell or breathing is hard", source)
 
 
-class TrendRetinoidTest(SimpleTestCase):
-    """C15."""
+class TrendRetinoidTest(SeededTestCase):
+    """C15 (IC-4: checked by the one checker engine against the loaded tables)."""
 
-    DB = {"retinol": {"label": "Retinol", "targets": ["aging"], "sensitivity_safe": False, "phase_min": 3}}
+    DB = None
 
     def test_reactive_skin_and_a_retinoid_is_not_for_you(self):
         user = {"skin_type": "Combination", "concerns": ["aging"], "routine_keys": [], "reactive": True}

@@ -23,9 +23,11 @@ from .content_cache import bump_content_version, clear_local_content, content_ge
 
 from . import models as skin_models
 from .content_sync import BANGLA_FIELDS
+from .ingredients.parse import norm
 from .models import (
     Ingredient, ConcernTimeline, ConflictPair, AvoidIngredient,
     PlainTextKeyword, NextGoal, FaceMask, SkinGoal, Product,
+    BannedProduct, IngredientAlias, IngredientFlag, SafetySubstance,
 )
 
 
@@ -58,7 +60,7 @@ def get_ingredient_db():
 
     result = {}
 
-    for ingredient in Ingredient.objects.filter(is_active=True):
+    for ingredient in Ingredient.objects.filter(is_active=True, is_routine=True):     # IC-1: never the checker rows
         result[ingredient.key] = {
             "label":            ingredient.label,
             "why":              ingredient.why,
@@ -328,7 +330,7 @@ def get_product_db():
 
     result = {}
 
-    for product in Product.objects.filter(is_active=True):
+    for product in Product.objects.filter(is_active=True, is_recommendable=True):     # IC-5: imported products are never suggested
         key = product.ingredient_key
         if key not in result:
             result[key] = []
@@ -341,6 +343,58 @@ def get_product_db():
             "budget_tier":           product.budget_tier,
         })
 
+    content_set(cache_key, result)
+    return result
+
+
+INGREDIENT_KB_CACHE_KEY = "ingredient_kb_v1"
+
+
+def get_ingredient_kb():
+    """
+    IC-3: the ingredient checker's knowledge, plain data (no compiled regex; skin.ingredients.service adds that).
+    {"names": {norm: key}, "rows": {key: {...}}, "buckets": {(first letter, len // 4): [names]},
+     "safety": {term: row}, "banned_products": {norm: row}}
+    """
+    cache_key = versioned_key(INGREDIENT_KB_CACHE_KEY)
+    cached = content_get(cache_key)
+    if cached is not None:
+        return cached
+    flags = {}
+    for ingredient_id, flag in IngredientFlag.objects.filter(is_active=True).values_list("ingredient_id", "flag"):
+        flags.setdefault(ingredient_id, []).append(flag)
+    rows, ids = {}, {}
+    fields = ("id", "key", "label", "label_bn", "inci_name", "family_key", "functions", "what_it_does", "what_it_does_bn",
+              "targets", "is_base", "is_routine", "sensitivity_safe", "phase_min", "time", "pregnancy_safe")
+    for row in Ingredient.objects.filter(is_active=True).values(*fields):
+        ids[row["id"]] = row["key"]
+        rows[row["key"]] = {
+            "label": row["label"], "label_bn": row["label_bn"], "inci": row["inci_name"] or row["label"],
+            "family": row["family_key"], "functions": list(row["functions"] or []), "what": row["what_it_does"],
+            "what_bn": row["what_it_does_bn"], "targets": [t.strip() for t in (row["targets"] or "").split(",") if t.strip()],
+            "is_base": row["is_base"], "is_routine": row["is_routine"], "sensitivity_safe": row["sensitivity_safe"],
+            "phase_min": row["phase_min"], "time": row["time"], "flags": sorted(flags.get(row["id"], [])),
+        }
+    names = {}
+    for ingredient_id, alias_norm in IngredientAlias.objects.filter(is_active=True).values_list("ingredient_id", "norm"):
+        if ingredient_id in ids:
+            names[alias_norm] = ids[ingredient_id]
+    buckets = {}
+    for name in names:
+        buckets.setdefault((name[:1], len(name) // 4), []).append(name)
+    safety = {}
+    for row in SafetySubstance.objects.filter(is_active=True).order_by("level").values(
+            "level", "term", "term_bn", "rx_only", "pregnancy_unsafe", "reason", "reason_bn", "source_name", "source_url",
+            "source_date"):
+        row["source_date"] = row["source_date"].isoformat()
+        safety.setdefault(row["term"], row)      # banned sorts first, so it wins over restricted
+    banned = {}
+    for row in BannedProduct.objects.filter(is_active=True).order_by("-source_date").values(
+            "name", "norm", "aliases", "regulator", "reason", "reason_bn", "source_url", "source_date"):
+        row["source_date"] = row["source_date"].isoformat()
+        for name in [row["norm"], *(row["aliases"] or [])]:
+            banned.setdefault(norm(name), row)
+    result = {"names": names, "rows": rows, "buckets": buckets, "safety": safety, "banned_products": banned}
     content_set(cache_key, result)
     return result
 

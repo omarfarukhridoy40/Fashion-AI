@@ -9,6 +9,7 @@ from django.apps import AppConfig
 CONTENT_MODELS = (
     "Ingredient", "ConcernTimeline", "ConflictPair", "AvoidIngredient", "PlainTextKeyword", "NextGoal",
     "FaceMask", "FaceMaskIngredient", "FaceMaskStep", "SkinGoal", "SkinGoalIngredient", "Product",
+    "IngredientAlias", "IngredientFlag", "SafetySubstance", "BannedProduct",     # IC-1, IC-2
 )
 # Rows that point at content but are not content: saving one must not bump the content version (a click per
 # visit would empty the cache). P-1 ProductClick is an event log; TR-1 TrendItem is read directly, never through

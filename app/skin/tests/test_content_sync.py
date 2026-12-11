@@ -38,11 +38,14 @@ CONTENT_MIGRATIONS = [
     "skin.migrations.0021_s8_9_mole_sore_red_flags",
     "skin.migrations.0022_s8_9_review_red_flags",
     "skin.migrations.0023_s8_11_clinical_decisions",
+    "skin.migrations.0026_ic1_ingredient_content",
+    "skin.migrations.0028_ic2_safety_content",
 ]
 
 CONTENT_MODELS = [
     "Ingredient", "ConcernTimeline", "ConflictPair", "AvoidIngredient",
-    "PlainTextKeyword", "NextGoal", "FaceMask", "SkinGoal",
+    "PlainTextKeyword", "NextGoal", "FaceMask", "SkinGoal", "IngredientAlias", "IngredientFlag",
+    "SafetySubstance", "BannedProduct",
 ]
 
 

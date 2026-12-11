@@ -68,7 +68,7 @@ def _attach_product_matches(result):
         return result
 
     # ONE query: the main key, or any of the extra keys (a JSON array of strings; Postgres ?|).
-    products = list(Product.objects.filter(is_active=True).filter(Q(ingredient_key__in=keys) | Q(ingredient_keys__has_any_keys=keys)))
+    products = list(Product.objects.filter(is_active=True, is_recommendable=True).filter(Q(ingredient_key__in=keys) | Q(ingredient_keys__has_any_keys=keys)))
     groups = match_products(keys, products, result.get("skin_type", ""), sensitive=_user_is_sensitivity_restricted(result),
                             pregnant=bool(result.get("pregnancy_filter")), show_demo=show_demo_products())
     ingredient_db = get_ingredient_db()

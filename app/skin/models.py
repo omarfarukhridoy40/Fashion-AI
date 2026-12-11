@@ -37,6 +37,7 @@ class Ingredient(models.Model):
 
     # One sentence shown in the ingredient intelligence section
     why = models.TextField(
+        blank=True,
         help_text="Why this ingredient is used — shown to the user on the result page",
     )
     # I18N-2: Bangla text for `why`; blank falls back to English.
@@ -45,6 +46,7 @@ class Ingredient(models.Model):
     # Which concerns this helps — stored as comma-separated string
     # Helper method get_targets_list() converts back to Python list
     targets = models.TextField(
+        blank=True,
         help_text="Comma-separated concern keys — e.g. acne,oiliness,dullness",
     )
 
@@ -67,12 +69,14 @@ class Ingredient(models.Model):
 
     # What kind of product this ingredient appears in
     product_type = models.CharField(
+        blank=True,
         max_length=100,
         help_text="e.g. serum, moisturizer, toner/cleanser, eye cream",
     )
 
     # When to apply
     time = models.CharField(
+        blank=True,
         max_length=20,
         help_text="AM, PM, or AM/PM",
     )
@@ -87,6 +91,20 @@ class Ingredient(models.Model):
     caution = models.TextField(blank=True, default="")
     # I18N-2: Bangla text for `caution`; blank falls back to English.
     caution_bn = models.TextField(blank=True, default="")
+
+    # IC-1 ingredient checker (docs/design/ingredient-checker.md §1.1). The engine reads only routine rows
+    # (is_routine=True); the ~800 checker rows explain what is printed on a label and never enter a routine.
+    is_routine = models.BooleanField(default=True, db_index=True,
+                                     help_text="A routine ingredient the engine can suggest. Checker-only rows are False.")
+    inci_name = models.CharField(max_length=200, blank=True, default="", db_index=True,
+                                 help_text="Canonical INCI name, e.g. Sodium Hyaluronate (EU CosIng).")
+    family_key = models.CharField(max_length=100, blank=True, default="",
+                                  help_text="The routine key this belongs to (Retinyl Palmitate -> retinol). Blank = none.")
+    functions = models.JSONField(default=list, blank=True, help_text='CosIng functions, e.g. ["humectant", "skin_conditioning"]')
+    what_it_does = models.TextField(blank=True, default="", help_text="One or two plain sentences. No claims, never 'safe'.")
+    what_it_does_bn = models.TextField(blank=True, default="")
+    cosing_ref = models.CharField(max_length=40, blank=True, default="")
+    is_base = models.BooleanField(default=False, help_text="Recognised, with nothing to say (water, thickeners ...).")
 
     # Django fills these automatically
     created_at = models.DateTimeField(auto_now_add=True)
@@ -111,6 +129,139 @@ class Ingredient(models.Model):
         ordering = ["key"]
         verbose_name = "Ingredient"
         verbose_name_plural = "Ingredients"
+
+
+# =============================================================================
+# IC-1 — names and flags of the checker's ingredients
+# =============================================================================
+
+ALIAS_LANGS = [("en", "English"), ("bn", "Bangla"), ("banglish", "Banglish")]
+ALIAS_KINDS = [("inci", "INCI"), ("common", "Common name"), ("ci", "Colour index"), ("marketing", "Marketing name"),
+               ("misspelling", "Misspelling")]
+
+
+class IngredientAlias(models.Model):
+    """IC-1: another name for an ingredient as printed on labels. One normalised name maps to one ingredient."""
+
+    ingredient = models.ForeignKey(Ingredient, on_delete=models.CASCADE, related_name="aliases")
+    alias = models.CharField(max_length=200)
+    norm = models.CharField(max_length=200, unique=True, help_text="Normalised form (skin.ingredients.parse.norm).")
+    lang = models.CharField(max_length=10, choices=ALIAS_LANGS, default="en")
+    kind = models.CharField(max_length=12, choices=ALIAS_KINDS, default="common")
+    is_active = models.BooleanField(default=True)
+
+    def save(self, *args, **kwargs):
+        from .ingredients.parse import norm
+        self.norm = norm(self.alias)[:200]
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return self.alias
+
+    class Meta:
+        ordering = ["norm"]
+        verbose_name_plural = "Ingredient aliases"
+
+
+INGREDIENT_FLAGS = [
+    ("pregnancy_avoid", "Never suggested in pregnancy or breastfeeding"),
+    ("pregnancy_ask_doctor", "Ask a doctor in pregnancy"),
+    ("reactive_irritant", "Often bothers reactive skin"),
+    ("eu_fragrance_allergen", "EU-labelled fragrance allergen"),
+    ("fragrance", "Fragrance (undisclosed parfum)"),
+    ("essential_oil", "Essential oil"),
+    ("exfoliant", "Exfoliant"),
+    ("strong_active", "Strong active"),
+    ("drying_alcohol", "Drying alcohol"),
+    ("uv_filter", "UV filter"),
+    ("eu_strength_limit", "EU strength limit (Annex III)"),
+]
+
+
+class IngredientFlag(models.Model):
+    """IC-1: one flag on an ingredient, each with its source. No comedogenic ratings (RS-20 §1.1)."""
+
+    ingredient = models.ForeignKey(Ingredient, on_delete=models.CASCADE, related_name="flags")
+    flag = models.CharField(max_length=30, choices=INGREDIENT_FLAGS)
+    source_name = models.CharField(max_length=200)
+    source_url = models.URLField(max_length=300)
+    checked_on = models.DateField()
+    note = models.CharField(max_length=300, blank=True, default="")
+    note_bn = models.CharField(max_length=500, blank=True, default="")
+    is_active = models.BooleanField(default=True)
+
+    def __str__(self):
+        return f"{self.ingredient.key}: {self.flag}"
+
+    class Meta:
+        ordering = ["ingredient__key", "flag"]
+        unique_together = ("ingredient", "flag")
+
+
+# =============================================================================
+# IC-2 — safety lists (banned, restricted / medicine-only, BSTI-named products)
+# =============================================================================
+
+SAFETY_LEVELS = [("banned", "Banned (red)"), ("restricted", "Restricted or medicine-only (orange)")]
+
+
+class SafetySubstance(models.Model):
+    """
+    IC-2: a substance on a published list. Banned (EU Annex II, mercury under the Minamata Convention) shows red;
+    restricted or medicine-only (one list with skin/rx_only.py, the code floor the database can add to) shows orange.
+    """
+
+    level = models.CharField(max_length=12, choices=SAFETY_LEVELS)
+    term = models.CharField(max_length=120, help_text="Matched as a whole word on the normalised label.")
+    term_bn = models.CharField(max_length=200, blank=True, default="")
+    ingredient = models.ForeignKey(Ingredient, on_delete=models.SET_NULL, null=True, blank=True, related_name="safety_entries")
+    rx_only = models.BooleanField(default=False, help_text="A prescription medicine in Bangladesh (S8-6 list).")
+    pregnancy_unsafe = models.BooleanField(default=False)
+    reason = models.CharField(max_length=300)
+    reason_bn = models.CharField(max_length=500, blank=True, default="")
+    source_name = models.CharField(max_length=200)
+    source_url = models.URLField(max_length=300)
+    source_date = models.DateField()
+    annex_ref = models.CharField(max_length=40, blank=True, default="", help_text="PROVISIONAL until checked against CosIng.")
+    is_active = models.BooleanField(default=True)
+
+    def save(self, *args, **kwargs):
+        from .ingredients.parse import norm
+        self.term = norm(self.term)[:120]
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"{self.get_level_display()}: {self.term}"
+
+    class Meta:
+        ordering = ["level", "term"]
+        unique_together = ("level", "term")
+
+
+class BannedProduct(models.Model):
+    """IC-2: a product a regulator (BSTI) named. Never add a name without the regulator's notice as the source."""
+
+    brand = models.CharField(max_length=120, blank=True, default="")
+    name = models.CharField(max_length=200)
+    aliases = models.JSONField(default=list, blank=True, help_text='Other spellings, e.g. ["chandni cream"]')
+    norm = models.CharField(max_length=300, db_index=True, editable=False)
+    regulator = models.CharField(max_length=60, default="BSTI")
+    reason = models.CharField(max_length=300)
+    reason_bn = models.CharField(max_length=500, blank=True, default="")
+    source_url = models.URLField(max_length=300)
+    source_date = models.DateField()
+    is_active = models.BooleanField(default=True)
+
+    def save(self, *args, **kwargs):
+        from .ingredients.parse import norm
+        self.norm = norm(f"{self.brand} {self.name}")[:300]
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"{self.name} ({self.regulator}, {self.source_date})"
+
+    class Meta:
+        ordering = ["name", "source_date"]
 
 
 # =============================================================================
@@ -575,11 +726,27 @@ class SkinGoalIngredient(models.Model):
 # If no match exists, the routine step shows ingredient only — no fabrication.
 # =============================================================================
 
+PRODUCT_CATEGORIES = [("cleanser", "Cleanser"), ("toner", "Toner"), ("serum", "Serum"), ("moisturiser", "Moisturiser"),
+                      ("sunscreen", "Sunscreen"), ("whitening_cream", "Whitening cream"), ("beauty_cream", "Beauty cream"),
+                      ("soap", "Soap"), ("mask", "Mask"), ("other", "Other")]
+SOURCE_KINDS = [("brand_site", "Brand website"), ("retailer", "Retailer"), ("label_photo", "Label photo"),
+                ("user_suggestion", "User suggestion")]
+CONFIDENCE_LEVELS = [("high", "High"), ("medium", "Medium"), ("low", "Low")]
+BD_VERSIONS = [("bd", "Made or sold in Bangladesh"), ("import", "Imported version"), ("unknown", "Unknown")]
+
+
+def product_dedupe_key(brand, name, variant):
+    """IC-5: products are the same when brand + name + variant match after normalising."""
+    from .ingredients.parse import norm
+    return "|".join(norm(part) for part in (brand, name, variant))[:400]
+
+
 class Product(models.Model):
 
     # Must match a key in Ingredient table
     ingredient_key = models.CharField(
         max_length=100,
+        blank=True,
         help_text="Ingredient key this product is recommended for — must match Ingredient.key",
     )
 
@@ -632,6 +799,23 @@ class Product(models.Model):
     pregnancy_safe = models.BooleanField(default=False, help_text="Decision 8: the product's own flag. Pregnant users only see products marked safe.")
     is_demo = models.BooleanField(default=False, help_text="Demo rows are never shown when DEBUG is off")
 
+    # IC-5 ingredient checker (docs/design/ingredient-checker.md §1.3). Imported products are checked, never suggested.
+    brand = models.CharField(max_length=120, blank=True, default="")
+    variant = models.CharField(max_length=120, blank=True, default="")
+    aliases = models.JSONField(default=list, blank=True, help_text='Other names incl. Banglish/Bangla, e.g. ["ponds white beauty"]')
+    category = models.CharField(max_length=20, choices=PRODUCT_CATEGORIES, blank=True, default="")
+    inci_raw = models.TextField(blank=True, default="", max_length=5000, help_text="The ingredient list as printed.")
+    inci_list = models.JSONField(default=list, blank=True, help_text="The listed names in order (filled on save).")
+    has_inci = models.BooleanField(default=False, editable=False)
+    source_url = models.URLField(max_length=500, blank=True, default="")
+    source_kind = models.CharField(max_length=20, choices=SOURCE_KINDS, blank=True, default="")
+    confidence = models.CharField(max_length=6, choices=CONFIDENCE_LEVELS, blank=True, default="")
+    bd_version = models.CharField(max_length=8, choices=BD_VERSIONS, default="unknown")
+    checked_on = models.DateField(null=True, blank=True)
+    dedupe_key = models.CharField(max_length=400, unique=True, null=True, blank=True, editable=False)
+    search_text = models.TextField(blank=True, default="", editable=False)
+    is_recommendable = models.BooleanField(default=True, help_text="Shown as a routine suggestion. Imported products are False.")
+
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -652,6 +836,15 @@ class Product(models.Model):
             errors["ingredient_keys"] = 'A list of ingredient keys, e.g. ["niacinamide", "zinc_pca"].'
         if errors:
             raise ValidationError(errors)
+
+    def save(self, *args, **kwargs):
+        from .ingredients.parse import norm, split_label
+        self.inci_list = [item["raw"] for item in split_label(self.inci_raw)["items"]] if self.inci_raw else []
+        self.has_inci = bool(self.inci_list)
+        self.search_text = norm(" ".join([self.brand, self.name, self.variant, *[str(a) for a in (self.aliases or [])]]))
+        if self.brand or self.dedupe_key:
+            self.dedupe_key = product_dedupe_key(self.brand, self.name, self.variant)
+        super().save(*args, **kwargs)
 
     def get_compatible_types_list(self):
         """Return compatible_skin_types as a list. Empty list = all types allowed."""
