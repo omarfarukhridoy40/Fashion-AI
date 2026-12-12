@@ -376,3 +376,31 @@ class SunscreenCoachFlowTest(E2ETestCase):
                 expect(page.locator('[data-testid="ss-cost"]')).to_be_visible()
                 expect(page.locator('[data-testid="ss-tips"]')).to_be_visible()
                 self.check_page(page, f"sunscreen-product-{lang}")
+
+
+class ProgressFlowTest(E2ETestCase):
+    """DF-2: "My skin progress" with two scans of the same measurement version (phone, EN and BN, axe, keyboard)."""
+
+    def test_progress_page_with_two_scans(self):
+        from skin.views import CONSENT_VERSION
+
+        user = make_user(815)
+        bands = [{"oiliness": "marked", "redness": "mild", "dark_circles": "none", "uneven_tone": "mild"},
+                 {"oiliness": "mild", "redness": "mild", "dark_circles": "none", "uneven_tone": "mild"}]
+        for days_ago, band in zip((30, 2), bands):
+            scan = CameraScan.objects.create(user=user, measurement_version=MEASUREMENT_VERSION, numbers=CAMERA_PAYLOAD["measurements"],
+                                             bands=band, quality=CAMERA_PAYLOAD["quality"], consent_version=CONSENT_VERSION)
+            CameraScan.objects.filter(pk=scan.pk).update(created_at=timezone.now() - timedelta(days=days_ago))
+        for lang in ("en", "bn"):
+            with self.subTest(lang=lang):
+                page = self.page(PHONE, lang, user)
+                page.goto("/skin/progress/")
+                expect(page.locator('[data-testid="progress-trend"]')).to_be_visible()
+                expect(page.locator('[data-testid="progress-chart"]')).to_have_count(4)
+                if lang == "en":
+                    expect(page.locator('[data-testid="progress-lines"]')).to_contain_text("T-zone shine: marked → mild since")
+                expect(page.locator('[data-testid="progress-light"]')).to_be_visible()
+                region = page.locator(".progress-table")
+                region.focus()                                 # the table scrolls sideways: reachable by keyboard
+                expect(region).to_be_focused()
+                self.check_page(page, f"progress-{lang}")

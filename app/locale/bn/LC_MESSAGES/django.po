@@ -6356,3 +6356,86 @@ msgstr "এখনো উপাদানের তালিকা নেই"
 
 msgid "List partly checked"
 msgstr "তালিকা আংশিক যাচাই করা"
+
+# DF-2 "My skin progress" (skin/progress.py, progress.html, dashboard link). PROVISIONAL drafts.
+msgid "T-zone shine"
+msgstr "টি-জোনের তেলতেলে ভাব"
+
+msgid "not seen"
+msgstr "দেখা যায়নি"
+
+msgid "mild"
+msgstr "হালকা"
+
+msgid "marked"
+msgstr "স্পষ্ট"
+
+msgid "My skin progress"
+msgstr "আমার ত্বকের অগ্রগতি"
+
+msgid "What the camera check measured each time you scanned, in plain words. These are camera measurements, not a medical assessment."
+msgstr "প্রতিবার স্ক্যান করার সময় ক্যামেরা চেক যা মেপেছে, সহজ কথায়। এগুলো ক্যামেরার মাপ, চিকিৎসাগত মূল্যায়ন নয়।"
+
+msgid "Light and the camera change the numbers. For a fair comparison, scan in the same place and the same light, with the same phone."
+msgstr "আলো আর ক্যামেরা বদলালে সংখ্যাও বদলায়। ঠিকভাবে তুলনা করতে একই জায়গায়, একই আলোয়, একই ফোনে স্ক্যান করুন।"
+
+msgid "No camera scans yet. When you use the camera check and tick the agreement at the end, its numbers (not the photo) are kept here, so you can see changes over time."
+msgstr "এখনো কোনো ক্যামেরা স্ক্যান নেই। ক্যামেরা চেক ব্যবহার করে শেষে সম্মতির ঘরে টিক দিলে এর সংখ্যাগুলো (ছবি নয়) এখানে রাখা হয়, যাতে সময়ের সঙ্গে পরিবর্তন দেখতে পান।"
+
+msgid "One scan so far. After your next camera scan, you can see how each sign compares."
+msgstr "এখন পর্যন্ত একটি স্ক্যান। পরের ক্যামেরা স্ক্যানের পরে প্রতিটি লক্ষণের তুলনা দেখতে পাবেন।"
+
+msgid "We changed how we measure; scan again to compare."
+msgstr "আমরা মাপার পদ্ধতি বদলেছি; তুলনা করতে আবার স্ক্যান করুন।"
+
+msgid "Scans from before we changed how we measure are not part of this comparison."
+msgstr "মাপার পদ্ধতি বদলানোর আগের স্ক্যানগুলো এই তুলনায় নেই।"
+
+msgid "Do a camera scan"
+msgstr "ক্যামেরা স্ক্যান করুন"
+
+#, python-format
+msgid "Your latest scan, %(date)s"
+msgstr "আপনার সর্বশেষ স্ক্যান, %(date)s"
+
+msgid "Since your first comparable scan"
+msgstr "তুলনা করা যায় এমন প্রথম স্ক্যান থেকে"
+
+msgid "Each scan, by sign"
+msgstr "প্রতিটি স্ক্যান, লক্ষণ অনুযায়ী"
+
+#, python-format
+msgid "%(signal)s over %(count)s scans"
+msgstr "%(count)sটি স্ক্যানে %(signal)s"
+
+#, python-format
+msgid "Each point is one scan, from %(first)s to %(last)s. Bottom line: not seen; middle: mild; top: marked. The table below has the same scans."
+msgstr "প্রতিটি বিন্দু একটি স্ক্যান, %(first)s থেকে %(last)s পর্যন্ত। নিচের রেখা: দেখা যায়নি; মাঝের: হালকা; ওপরের: স্পষ্ট। নিচের টেবিলে একই স্ক্যানগুলো আছে।"
+
+msgid "Each scan, by date"
+msgstr "প্রতিটি স্ক্যান, তারিখ অনুযায়ী"
+
+msgid "Scans table"
+msgstr "স্ক্যানের টেবিল"
+
+#, python-format
+msgid "%(signal)s: %(first)s → %(last)s since %(date)s, a lower band."
+msgstr "%(signal)s: %(date)s থেকে %(first)s → %(last)s, আগের চেয়ে নিচের মাত্রা।"
+
+#, python-format
+msgid "%(signal)s: %(first)s → %(last)s since %(date)s, a higher band."
+msgstr "%(signal)s: %(date)s থেকে %(first)s → %(last)s, আগের চেয়ে ওপরের মাত্রা।"
+
+#, python-format
+msgid "%(signal)s: %(band)s, the same band as on %(date)s."
+msgstr "%(signal)s: %(band)s, %(date)s-এর মতো একই মাত্রা।"
+
+#, python-format
+msgid "%(signal)s: %(band)s"
+msgstr "%(signal)s: %(band)s"
+
+msgid "Back to your dashboard"
+msgstr "আপনার ড্যাশবোর্ডে ফিরে যান"
+
+msgid "My skin progress (camera scans)"
+msgstr "আমার ত্বকের অগ্রগতি (ক্যামেরা স্ক্যান)"

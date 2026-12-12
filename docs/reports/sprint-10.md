@@ -11,6 +11,7 @@ later items append their sections.
 | IC-8 | `b2189f6` | Product data refresh (1,005 products), categories as data (D1), children's rules, B6/B7/W1. |
 | IC-8c | this commit | Awareness, not alarm (N-15, N-16): labels, texts, the calm look; engine levels, verdict keys and corpus expectations unchanged. Migration `skin 0039`. |
 | IC-10 | this commit | Sunscreen coach: amount with sources, cost per day on each sunscreen's page, `/skin/check/sunscreens/` list (+ API). See "IC-10" below. |
+| DF-2 | this commit | "My skin progress" (`/skin/progress/`): the signed-in user's camera scans per signal in plain words and an SVG chart; a trend only within one measurement version. No migration. See "DF-2" below. |
 | DF-1 | this commit | Each camera scan's numbers kept (never a photo) under consent `2026-12-4`; anonymised or deleted like results. Migration `skin 0043`. See "DF-1" below. |
 
 ## IC-8c: what changed besides the words
@@ -123,6 +124,16 @@ Every text IC-8c changed, then (rows 26-48) the IC-8 / IC-8c review follow-up (h
 | 80 | (new) List rows | — | at least Tk %(per_day)s a day · Tk %(price)s, %(size)s %(unit)s ≈ %(days)s days; the safety label (Caution / Good to know / Nothing flagged, or the list-only "No ingredient list yet" / "List partly checked"); signed in with a profile, the personal verdict label |
 | 81 | Questionnaire consent box (`skin_form.html`, consent version `2026-12-3` → `2026-12-4`) — DF-1 | I agree that Fashion AI may use my answers, including anything I wrote about my skin or health, to suggest a skincare routine. My answers (including pregnancy and age group) and results are also kept without my name, contact details, anything I wrote or the time, to research and improve the app; that copy can't be traced back to me, so it stays. I can delete everything personal from my dashboard at any time; answers given while logged out lose any link to me after 90 days. If I book a doctor, they see the result I attach and can change my routine. | I agree that Fashion AI may use my answers, including anything I wrote about my skin or health, to suggest a skincare routine. If I use the camera, the numbers it measures (not the photo) are kept so I can see my progress. My answers (including pregnancy and age group), results and camera numbers are also kept without my name, contact details, anything I wrote or the time, to research and improve the app, even if I delete my data or my account; that copy can't be traced back to me, so it stays. I can delete everything personal from my dashboard at any time; answers and camera numbers given while logged out lose any link to me after 90 days. If I book a doctor, they see the result I attach and can change my routine. |
 | 82 | Camera step privacy note (`skin_form.html`) — DF-1 (the old "Nothing is saved from the photo" would no longer be true) | Your photo stays on your phone. We only send a few numbers, like how shiny your forehead is. Nothing is saved from the photo. | Your photo stays on your phone. We only send a few numbers, like how shiny your forehead is, and we don't save the photo. If you tick the agreement at the end, we keep those numbers to show your progress. |
+| 83 | (new) `/skin/progress/` title and intro (`skin/progress.py`, `progress.html`) — DF-2 | — | My skin progress / What the camera check measured each time you scanned, in plain words. These are camera measurements, not a medical assessment. |
+| 84 | (new) Light note, always shown — DF-2 | — | Light and the camera change the numbers. For a fair comparison, scan in the same place and the same light, with the same phone. |
+| 85 | (new) No scan yet, with the camera link (`/skin/?mode=camera`) | — | No camera scans yet. When you use the camera check and tick the agreement at the end, its numbers (not the photo) are kept here, so you can see changes over time. / Do a camera scan |
+| 86 | (new) One scan | — | One scan so far. After your next camera scan, you can see how each sign compares. / Your latest scan, %(date)s / %(signal)s: %(band)s |
+| 87 | (new) Fewer than two scans of the latest measurement version — DF-2 run file | — | We changed how we measure; scan again to compare. |
+| 88 | (new) Older-version scans left out of a comparison | — | Scans from before we changed how we measure are not part of this comparison. |
+| 89 | (new) Trend lines (neutral, no better/worse) | — | Since your first comparable scan / %(signal)s: %(first)s → %(last)s since %(date)s, a lower band. / … a higher band. / %(signal)s: %(band)s, the same band as on %(date)s. |
+| 90 | (new) Signals and bands | — | T-zone shine / Redness / Dark circles / Uneven tone; not seen / mild / marked |
+| 91 | (new) Chart and table text alternative | — | Each scan, by sign / %(signal)s over %(count)s scans / Each point is one scan, from %(first)s to %(last)s. Bottom line: not seen; middle: mild; top: marked. The table below has the same scans. / Each scan, by date / Date / Scans table (region label) |
+| 92 | (new) Links | — | Back to your dashboard (progress page) / My skin progress (camera scans) (dashboard, "Your Progress" card) |
 
 ## IC-8c gate
 
@@ -211,3 +222,35 @@ and are not moved to an account on sign-in (results are not either); the dashboa
 answers saved before consent existed) is unchanged and does not cover scans; no admin page for scans; `FaceCapture.send` is
 exposed so the e2e flow can feed fixed numbers (the fake camera shows no face). The consent text is a privacy text, not a
 clinical one, so it is not in `docs/review/dermatologist-package.md`; the healthcare-reviewer reads it here.
+
+## DF-2: "My skin progress" (12 Dec 2026)
+
+**What it is:** `GET /skin/progress/` (`skin.progress_views.skin_progress`, login required; linked from the dashboard's
+"Your Progress" card). One query: the user's own `CameraScan` rows (`user=request.user` only, never a session's or another
+user's), newest first, at most 60 (`skin.progress.MAX_SCANS`), only `measurement_version`, `bands`, `created_at`.
+`Cache-Control: no-store`. The words and chart data come from the pure module `skin/progress.py` (no models). No migration,
+no API endpoint, no JS.
+
+**States:** no scan: a calm line and "Do a camera scan" (`/skin/?mode=camera`); one scan: its bands and the same link;
+two or more scans but fewer than two of the latest `measurement_version`: "We changed how we measure; scan again to
+compare." plus the latest scan's bands; two or more of the latest version: per signal "T-zone shine: marked → mild since
+12 January 2026, a lower band." (or "a higher band", or "…, the same band as on …"), comparing the oldest and the newest
+scan of that version; older-version scans are left out and say so. The light note shows in every state.
+
+**Chart choice:** a server-rendered SVG per signal plotting each scan's **band level** (not seen / mild / marked), scans
+evenly spaced in date order with the first and last dates under it. Not `derive_signals` values: their scales differ per
+signal and the band thresholds are PROVISIONAL, so a numeric line would suggest a precision we do not have; the band is
+also what the user was shown at the scan. Each SVG has `role="img"` with `<title>` and `<desc>`, and a table (caption,
+row and column headers) has the same data; the table sits in a focusable, labelled scroll region for 360 px phones.
+
+**Decisions where the spec was silent:** dates in Bangladesh time (Asia/Dhaka), "12 January 2026" (Django's month names;
+Bangla digits in Bangla); band words "not seen / mild / marked" (the spec's own words; the camera step says "clearly / a
+little / not seen"); "Dark circles" reuses the dashboard's label; a signal missing from some scans is plotted only where
+present; scans are not shown to logged-out visitors (their scans stay session-owned and are purged after 90 days, DF-1);
+no delete-one-scan control (Delete my data covers it). No clinical text: nothing here is a claim about the skin, so it is
+not in the dermatologist package.
+
+**Tests:** `skin.tests.test_df2` (16: login, 0/1/2+ scans, mixed versions, latest-version-only comparison, trend words,
+other users and session scans hidden, one query, the 60 cap, SVG with title/desc/table, Bangla digits, no-store, dashboard
+link, the pure summary, calm words); `test_ic8c` scans `skin/progress.py` and `progress.html`; e2e `ProgressFlowTest`
+(phone, EN and BN, axe, the table region takes keyboard focus).

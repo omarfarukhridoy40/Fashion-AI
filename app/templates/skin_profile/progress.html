@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ texts.title }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}"><link rel="stylesheet" href="{% static 'css/fashion.css' %}">{% endblock %}
+{% block content %}
+{# DF-2: the signed-in user's own camera scans over time, in plain words (skin/progress.py). No photos, no verdicts. #}
+<section class="dash fashion" data-testid="progress-page">
+  <div class="container">
+    <div class="dash-header">
+      <h1>{{ texts.title }}</h1>
+      <p class="card-desc">{{ texts.intro }}</p>
+      <p class="card-desc fashion-note" data-testid="progress-light">{{ texts.light }}</p>
+    </div>
+
+    {% if summary.state == "none" %}
+    <div class="dash-card dash-card--active" data-testid="progress-none">
+      <p class="card-desc">{{ texts.none }}</p>
+      <a href="{% url 'skin_form' %}?mode=camera" class="btn btn-primary">{{ texts.scan_link }}</a>
+    </div>
+    {% elif summary.state == "one" or summary.state == "changed" %}
+    <div class="dash-card dash-card--active" data-testid="progress-{{ summary.state }}">
+      <p class="card-desc"><strong>{% if summary.state == "one" %}{{ texts.one }}{% else %}{{ texts.changed }}{% endif %}</strong></p>
+      <h2 class="card-title">{{ summary.latest.heading }}</h2>
+      <ul class="progress-lines">{% for line in summary.latest.lines %}<li>{{ line }}</li>{% endfor %}</ul>
+      <a href="{% url 'skin_form' %}?mode=camera" class="btn btn-primary">{{ texts.scan_link }}</a>
+    </div>
+    {% else %}
+    <div class="dash-card dash-card--active" data-testid="progress-trend">
+      <h2 class="card-title">{{ texts.trend_heading }}</h2>
+      <ul class="progress-lines" data-testid="progress-lines">{% for line in summary.lines %}<li>{{ line }}</li>{% endfor %}</ul>
+      {% if summary.older_left_out %}<p class="card-desc fashion-note">{{ texts.older_left_out }}</p>{% endif %}
+    </div>
+
+    <h2 class="progress-heading">{{ texts.chart_heading }}</h2>
+    <div class="progress-charts">
+      {% for c in summary.charts %}
+      <figure class="dash-card progress-chart" data-testid="progress-chart">
+        <figcaption class="card-title">{{ c.label }}</figcaption>
+        <svg viewBox="0 0 {{ chart.width }} {{ chart.height }}" role="img" aria-labelledby="pc-t-{{ c.key }} pc-d-{{ c.key }}" focusable="false">
+          <title id="pc-t-{{ c.key }}">{{ c.title }}</title>
+          <desc id="pc-d-{{ c.key }}">{{ c.desc }}</desc>
+          {% for y, label in chart.levels %}
+          <line x1="{{ chart.left }}" x2="{{ chart.right }}" y1="{{ y }}" y2="{{ y }}" class="pc-grid"/>
+          <text x="{{ chart.left|add:'-6' }}" y="{{ y|add:'4' }}" text-anchor="end" class="pc-label">{{ label }}</text>
+          {% endfor %}
+          {% if c.dots|length > 1 %}<polyline points="{{ c.points }}" class="pc-line"/>{% endif %}
+          {% for d in c.dots %}<circle cx="{{ d.x }}" cy="{{ d.y }}" r="4.5" class="pc-dot"/>{% endfor %}
+          <text x="{{ chart.left }}" y="{{ chart.height|add:'-6' }}" class="pc-label">{{ c.first }}</text>
+          <text x="{{ chart.right }}" y="{{ chart.height|add:'-6' }}" text-anchor="end" class="pc-label">{{ c.last }}</text>
+        </svg>
+      </figure>
+      {% endfor %}
+    </div>
+
+    <div class="progress-table" role="region" aria-label="{{ texts.table_label }}" tabindex="0">
+      <table data-testid="progress-table">
+        <caption>{{ texts.table_caption }}</caption>
+        <tr><th scope="col">{{ texts.date }}</th>{% for name in signal_names %}<th scope="col">{{ name }}</th>{% endfor %}</tr>
+        {% for row in summary.table %}<tr><th scope="row">{{ row.date }}</th>{% for band in row.bands %}<td>{{ band }}</td>{% endfor %}</tr>
+        {% endfor %}
+      </table>
+    </div>
+    <p class="fashion-actions"><a href="{% url 'skin_form' %}?mode=camera" class="btn btn-primary">{{ texts.scan_link }}</a></p>
+    {% endif %}
+
+    <p class="fashion-actions"><a href="{% url 'dashboard' %}" class="btn btn-secondary">{{ texts.back }}</a></p>
+  </div>
+</section>
+{% endblock %}

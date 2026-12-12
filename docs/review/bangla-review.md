@@ -2505,3 +2505,39 @@ day) show in Bangla digits in Bangla; the units g and ml stay in Latin letters; 
 |---|---|---|
 |  | I agree that Fashion AI may use my answers, including anything I wrote about my skin or health, to suggest a skincare routine. If I use the camera, the numbers it measures (not the photo) are kept so I can see my progress. My answers (including pregnancy and age group), results and camera numbers are also kept without my name, contact details, anything I wrote or the time, to research and improve the app, even if I delete my data or my account; that copy can't be traced back to me, so it stays. I can delete everything personal from my dashboard at any time; answers and camera numbers given while logged out lose any link to me after 90 days. If I book a doctor, they see the result I attach and can change my routine. | আমি রাজি যে Fashion AI আমার উত্তর, ত্বক বা স্বাস্থ্য নিয়ে আমি যা লিখেছি তা-সহ, ব্যবহার করে আমাকে স্কিনকেয়ার রুটিন সাজেস্ট করবে। আমি ক্যামেরা ব্যবহার করলে, এটি যে সংখ্যাগুলো মাপে (ছবি নয়) সেগুলো রাখা হবে, যাতে আমি আমার অগ্রগতি দেখতে পারি। অ্যাপ নিয়ে গবেষণা ও উন্নতির জন্য আমার উত্তর (গর্ভাবস্থা ও বয়সসীমা-সহ), ফলাফল ও ক্যামেরার সংখ্যা আমার নাম, যোগাযোগের তথ্য, আমার লেখা কিছু বা সময় ছাড়া রাখা হবে, আমি আমার ডেটা বা অ্যাকাউন্ট মুছে দিলেও; সেই কপি থেকে আমাকে খুঁজে বের করা যায় না, তাই সেটি থেকে যায়। আমি যেকোনো সময় ড্যাশবোর্ড থেকে আমার সব ব্যক্তিগত তথ্য মুছে দিতে পারি; লগ-ইন না করে দেওয়া উত্তর ও ক্যামেরার সংখ্যার সাথে আমার যোগসূত্র ৯০ দিন পর মুছে যায়। আমি ডাক্তার বুক করলে তিনি আমার সংযুক্ত ফলাফল দেখবেন এবং আমার রুটিন বদলাতে পারবেন। |
 |  | Your photo stays on your phone. We only send a few numbers, like how shiny your forehead is, and we don't save the photo. If you tick the agreement at the end, we keep those numbers to show your progress. | আপনার ছবি ফোনেই থাকে। আমরা শুধু কয়েকটি সংখ্যা পাঠাই, যেমন কপাল কতটা তেলতেলে, আর ছবিটি সেভ করি না। শেষে সম্মতিতে টিক দিলে, আপনার অগ্রগতি দেখাতে আমরা সেই সংখ্যাগুলো রাখি। |
+
+## Sprint 10: DF-2 "My skin progress" (12 Dec 2026)
+
+**PROVISIONAL drafts** written by Claude, not yet checked by a native speaker. In `app/locale/bn/LC_MESSAGES/django.po`
+(block "DF-2"). "Redness", "Dark circles", "Uneven tone" and "Date" reuse existing lines. Dates use Django's Bangla month
+names with Bangla digits. Points for the reviewer: "মাত্রা" for "band"; "স্পষ্ট" / "হালকা" / "দেখা যায়নি" for marked / mild /
+not seen (the camera step itself says "clearly / a little / not seen"); the title "অগ্রগতি" should not read as a promise
+of improvement.
+
+| Flag | English | Bangla draft |
+|---|---|---|
+|  | T-zone shine | টি-জোনের তেলতেলে ভাব |
+|  | not seen | দেখা যায়নি |
+|  | mild | হালকা |
+|  | marked | স্পষ্ট |
+|  | My skin progress | আমার ত্বকের অগ্রগতি |
+|  | What the camera check measured each time you scanned, in plain words. These are camera measurements, not a medical assessment. | প্রতিবার স্ক্যান করার সময় ক্যামেরা চেক যা মেপেছে, সহজ কথায়। এগুলো ক্যামেরার মাপ, চিকিৎসাগত মূল্যায়ন নয়। |
+|  | Light and the camera change the numbers. For a fair comparison, scan in the same place and the same light, with the same phone. | আলো আর ক্যামেরা বদলালে সংখ্যাও বদলায়। ঠিকভাবে তুলনা করতে একই জায়গায়, একই আলোয়, একই ফোনে স্ক্যান করুন। |
+|  | No camera scans yet. When you use the camera check and tick the agreement at the end, its numbers (not the photo) are kept here, so you can see changes over time. | এখনো কোনো ক্যামেরা স্ক্যান নেই। ক্যামেরা চেক ব্যবহার করে শেষে সম্মতির ঘরে টিক দিলে এর সংখ্যাগুলো (ছবি নয়) এখানে রাখা হয়, যাতে সময়ের সঙ্গে পরিবর্তন দেখতে পান। |
+|  | One scan so far. After your next camera scan, you can see how each sign compares. | এখন পর্যন্ত একটি স্ক্যান। পরের ক্যামেরা স্ক্যানের পরে প্রতিটি লক্ষণের তুলনা দেখতে পাবেন। |
+|  | We changed how we measure; scan again to compare. | আমরা মাপার পদ্ধতি বদলেছি; তুলনা করতে আবার স্ক্যান করুন। |
+|  | Scans from before we changed how we measure are not part of this comparison. | মাপার পদ্ধতি বদলানোর আগের স্ক্যানগুলো এই তুলনায় নেই। |
+|  | Do a camera scan | ক্যামেরা স্ক্যান করুন |
+|  | Your latest scan, %(date)s | আপনার সর্বশেষ স্ক্যান, %(date)s |
+|  | Since your first comparable scan | তুলনা করা যায় এমন প্রথম স্ক্যান থেকে |
+|  | Each scan, by sign | প্রতিটি স্ক্যান, লক্ষণ অনুযায়ী |
+|  | %(signal)s over %(count)s scans | %(count)sটি স্ক্যানে %(signal)s |
+|  | Each point is one scan, from %(first)s to %(last)s. Bottom line: not seen; middle: mild; top: marked. The table below has the same scans. | প্রতিটি বিন্দু একটি স্ক্যান, %(first)s থেকে %(last)s পর্যন্ত। নিচের রেখা: দেখা যায়নি; মাঝের: হালকা; ওপরের: স্পষ্ট। নিচের টেবিলে একই স্ক্যানগুলো আছে। |
+|  | Each scan, by date | প্রতিটি স্ক্যান, তারিখ অনুযায়ী |
+|  | Scans table | স্ক্যানের টেবিল |
+|  | %(signal)s: %(first)s → %(last)s since %(date)s, a lower band. | %(signal)s: %(date)s থেকে %(first)s → %(last)s, আগের চেয়ে নিচের মাত্রা। |
+|  | %(signal)s: %(first)s → %(last)s since %(date)s, a higher band. | %(signal)s: %(date)s থেকে %(first)s → %(last)s, আগের চেয়ে ওপরের মাত্রা। |
+|  | %(signal)s: %(band)s, the same band as on %(date)s. | %(signal)s: %(band)s, %(date)s-এর মতো একই মাত্রা। |
+|  | %(signal)s: %(band)s | %(signal)s: %(band)s |
+|  | Back to your dashboard | আপনার ড্যাশবোর্ডে ফিরে যান |
+|  | My skin progress (camera scans) | আমার ত্বকের অগ্রগতি (ক্যামেরা স্ক্যান) |

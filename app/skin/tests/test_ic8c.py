@@ -69,6 +69,9 @@ class CalmWordsInCodeTest(SimpleTestCase):
         sunscreen = noop_msgids(APP / "skin/ingredients/sunscreen.py")       # IC-10: the sunscreen coach
         self.assertGreater(len(sunscreen), 25)
         msgids += sunscreen
+        progress = noop_msgids(APP / "skin/progress.py")                    # DF-2: "My skin progress"
+        self.assertGreater(len(progress), 20)
+        msgids += progress
         for text in msgids:
             self.assertEqual(problems(text), [], text)
 
@@ -89,7 +92,7 @@ class CalmWordsInCodeTest(SimpleTestCase):
 
     def test_the_checker_templates(self):
         for name in ("_checker_result.html", "checker_product.html", "checker_search.html", "checker_paste.html",
-                     "checker_ingredient.html", "checker_medicine.html", "_sunscreen_coach.html", "checker_sunscreens.html", "_trend_verdict.html", "trend_check.html", "trends.html"):
+                     "checker_ingredient.html", "checker_medicine.html", "_sunscreen_coach.html", "checker_sunscreens.html", "_trend_verdict.html", "trend_check.html", "trends.html", "progress.html"):
             source = (APP / "templates/skin_profile" / name).read_text(encoding="utf-8")
             text = re.sub(r"\{[{%#].*?[}%#]\}", " ", source.replace("!=", " "))       # template tags are not shown
             text = re.sub(r"<[^>]+>", " ", text)
