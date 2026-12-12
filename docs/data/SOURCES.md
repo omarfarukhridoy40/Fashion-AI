@@ -73,3 +73,59 @@ Kids and tinted sunscreens are filed under `sunscreen` (the notes say so).
 - `fashion/fashion-shops.csv`: 26 shops, brands, tailors and markets.
 - `fashion/fashion-item-prices.csv`: 64 rows of budget / mid / premium BDT ranges (collected 11 Dec 2026).
 - FA-13 imports both with `load_fashion_prices` from dated copies in `app/fashion/data/` (the container sees only `./app`). These files stay the source of truth: update them first, then add a new dated copy.
+
+## personalcare-products-2026-12-12.csv
+
+Bangladesh personal-care products and ingredients, batch 2. Collected on 12 Dec 2026 by the same research chat, in the same 15-column format as the skincare file. Facts only (names, sizes, prices, ratings, ingredient lists); no descriptions, reviews or photos copied.
+
+- **Contents:** 574 product variants in 10 groups. 168 have an ingredient list (105 from retailer pages, 63 from Square Toiletries' own product pages). 406 have none, 18 are flagged, and 105 note a medicated claim. 156 brands.
+- **No overlap with the skincare file**, except one row: Kodomo Baby Lotion Powder 180ml appears in both (as "baby skincare" there and as "talc/prickly heat powder" here).
+
+| Research group | Rows | With a list |
+|---|---|---|
+| soap | 97 | 30 |
+| shampoo | 92 | 18 |
+| deodorant | 68 | 14 |
+| talc/prickly heat powder | 62 | 15 |
+| baby wash/shampoo (baby bar soaps included) | 58 | 23 |
+| body wash | 48 | 26 |
+| hand wash | 48 | 8 |
+| conditioner | 45 | 16 |
+| shaving | 42 | 16 |
+| nappy cream | 14 | 2 |
+
+### How products were chosen
+1. **Shajgoj first:** category pages ranked by Shajgoj's sales data (weekly sales, "Top Selling" tag, category rank). The top 34–65 products per group were opened one by one.
+2. **Daraz:** bestsellers that Shajgoj doesn't sell (77 product pages). Unbranded handmade soaps were left out because they have no brand.
+3. **Arogga:** medicated products ordered by sales: nappy-rash creams, medicated soaps, prickly-heat powders, anti-dandruff shampoos (31 rows).
+4. **Square Toiletries brand pages:** full lists for Meril, Meril Baby, Revive, Kool, Sepnil and Select Plus (40 pages). These lists were attached to 26 existing retailer rows and added as 37 new rows, which have `sold_at` = "brand site only (retail availability not checked)" and no price.
+5. **Nappy creams sold on Shajgoj** are already in the skincare file, so this group comes from Arogga and Daraz.
+
+### Column notes (differences from the skincare file)
+- **brand:** spelled as the brand writes it. For Arogga medicines the trade name is the brand and the maker is in `notes`. One row (Arogga's "Prickly Heat Soap") has no brand on its page, so the field is empty.
+- **ingredients_exact:**
+  - checksum-verified as before;
+  - lists that start with "Active Ingredient(s):" keep that line with the strength as printed;
+  - one Sepnil list and two Ramy lists are in Bangla script, as printed;
+  - lists cut where non-ingredient text starts say so in `notes`.
+- **notes:**
+  - "medicated claim: …" marks anti-dandruff, antifungal, anti-scabies, anti-lice, coal tar, antiseptic, antibacterial, prickly-heat and nappy-rash products;
+  - where a page names only the active ingredient (e.g. "2% Ketoconazole"), that text is in `notes` and `ingredients_exact` is empty;
+  - `FLAG:` marks whitening, fairness, brightening, glow or beauty claims with no list.
+- **Doubtful lists**, kept with lowered confidence and a note:
+  - Revive Cooling Prickly Heat Powder (ICE Crystal) on Arogga shows the same list as a fairness powder;
+  - two conditioners carry shampoo-like lists;
+  - one men's Rexona roll-on carries the women's list.
+
+### Sites and rules
+- **Square Toiletries:** robots.txt allows all and asks for a 5-second crawl delay, which was kept.
+- **Shwapno:** product pages show no full lists; sorting needs query strings, so it wasn't used.
+- **Chaldal:** category pages still fail to load.
+- **Unilever and Marico Bangladesh:** their sites have no lists.
+- **Unilever's UK ingredient site:** not used (UK formulas).
+- **Lazz Pharma** was not used, and Daraz `/catalog/` was not used.
+- One page at a time in a normal browser session. No bulk crawling.
+
+### Known gaps
+- **Mass brands** (Lux, Lifebuoy, Dove, Sunsilk, Clear, Tresemme, Pond's, Parachute, Savlon, Dettol, Keya, Kohinoor, Yes, Minister) rarely show a list online. 26 Shajgoj pages show the list only as a label photo, which was not transcribed; a pack-photo pass would fill most of these.
+- **Nappy cream:** only 14 rows. **Hand wash:** only 8 lists.

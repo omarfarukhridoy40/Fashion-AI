@@ -111,7 +111,8 @@ def product_facts(product):
     return {"name_norm": norm(f"{product.brand} {product.name} {product.variant}"), "category": product.category_id or "",
             "aliases": [norm(a) for a in (product.aliases or [])] + [norm(product.name)],
             "source_kind": product.source_kind, "source_url": web_url(product.source_url),
-            "checked_on": product.checked_on.isoformat() if product.checked_on else ""}
+            "checked_on": product.checked_on.isoformat() if product.checked_on else "",
+            "medicated_claim": product.medicated_claim}
 
 
 def profile_for_product(product):

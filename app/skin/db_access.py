@@ -434,12 +434,13 @@ def get_product_categories():
     categories = {}
     for row in ProductCategory.objects.order_by("key").values(
             "key", "name_en", "name_bn", "application", "personal_verdict", "under_3", "whitening", "research_groups",
-            "rinse_off_words"):
+            "rinse_off_words", "name_words"):
         row["rinse_off_words"] = [norm(w) for w in (row["rinse_off_words"] or []) if isinstance(w, str) and norm(w)]
         categories[row["key"]] = row
     rules = []
     for row in ChildSafetyRule.objects.filter(is_active=True).order_by("code").values(
-            "code", "terms", "reason", "reason_bn", "source_name", "source_url", "source_date", "caution_leave_on", "leave_on_only"):
+            "code", "terms", "reason", "reason_bn", "source_name", "source_url", "source_date", "caution_leave_on", "leave_on_only",
+            "categories"):
         row["source_date"] = row["source_date"].isoformat()
         row["terms"] = [norm(t) for t in (row["terms"] or []) if isinstance(t, str) and norm(t)]
         rules.append(row)

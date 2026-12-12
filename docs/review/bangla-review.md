@@ -2634,3 +2634,16 @@ dashboard texts only the "not linked" part changed, using the DF-1 wording ("আ
 |  | older research estimate: ৳%(low)s to ৳%(high)s | পুরোনো গবেষণার আনুমানিক দাম: ৳%(low)s থেকে ৳%(high)s |
 |  | (dashboard consent box) … that copy is not linked to me, so it stays. … | … সেই কপি আমার সঙ্গে যুক্ত থাকে না, তাই সেটি থেকে যায়। … |
 |  | (Your Data card) … it isn't linked to you, so it can't be found and removed later. … | … সেটি আপনার সঙ্গে যুক্ত নয়, তাই পরে খুঁজে মোছা যায় না। … |
+
+## Sprint 11: IC-12 personal-care batch 2 (12 Dec 2026)
+
+**PROVISIONAL drafts** (Claude; not yet checked by a native speaker). The category names are seed data (`skin/ingredient_data/categories.py`, migration 0047), the medicated note is in `django.po`, the talc note is the rule's `reason_bn`.
+
+| Flag | English | Bangla draft |
+|---|---|---|
+|  | Sold as a medicated product (%(claim)s). Medicines follow different rules from cosmetics; the pack, or the doctor who prescribed it, gives the directions. | ওষুধ হিসেবে বিক্রি হয় (%(claim)s)। ওষুধের নিয়ম প্রসাধনীর নিয়ম থেকে আলাদা; প্যাকেট, বা যে ডাক্তার এটি দিয়েছেন, তিনিই ব্যবহারের নির্দেশনা দেন। |
+|  | In the EU, talc powders for children under 3 carry the label 'Keep powder away from children's nose and mouth'. | ইউরোপে, তিন বছরের কম বয়সী শিশুদের ট্যালক পাউডারের গায়ে লেখা থাকে: 'পাউডার শিশুর নাক ও মুখ থেকে দূরে রাখুন'। |
+|  | Shampoo / Conditioner / Body wash / Hand wash / Deodorant / Powder | শ্যাম্পু / কন্ডিশনার / বডি ওয়াশ / হ্যান্ড ওয়াশ / ডিওডোরেন্ট / পাউডার |
+|  | Baby powder / Baby wash and shampoo / Nappy cream / Shaving | শিশুর পাউডার / শিশুর ওয়াশ ও শ্যাম্পু / ন্যাপি ক্রিম / শেভিং |
+
+The claim inside the medicated note stays as the listing prints it (usually English, e.g. "anti-dandruff").

@@ -808,6 +808,10 @@ class ProductCategory(models.Model):
                                        help_text='Group names in a research CSV that mean this category, e.g. ["face wash", '
                                                  '"cleanser"]. End a name with * to match every group that starts with it, '
                                                  'e.g. "makeup base:*".')
+    # IC-12: in a group shared with another category (talc powders), a product whose name has one of these words comes here.
+    name_words = models.JSONField(default=list, blank=True,
+                                  help_text='Words in a product\'s name that send it to this category when its research group also '
+                                            'names another one, e.g. ["baby", "kids", "infant"] for baby powders. Whole words.')
     rinse_off_words = models.JSONField(default=list, blank=True,
                                        help_text='Words in a product\'s name that make it rinse-off whatever the application says, '
                                                  'e.g. ["shampoo", "wash"] for baby products. The leave-on rules and the '
@@ -873,6 +877,9 @@ class ChildSafetyRule(models.Model):
                                                                     '(otherwise "Good to know").')
     leave_on_only = models.BooleanField(default=False, help_text="The rule is about leave-on products only (not shown for a "
                                                                  "rinse-off one, such as a baby shampoo).")
+    # IC-12: the rule applies only to products of these categories (empty: every children's product and pasted list).
+    categories = models.JSONField(default=list, blank=True,
+                                  help_text='Category keys it applies to, e.g. ["baby_powder"]; empty: all children\'s products.')
     is_active = models.BooleanField(default=True)
 
     def save(self, *args, **kwargs):
@@ -983,6 +990,9 @@ class Product(models.Model):
     popularity_signal = models.CharField(max_length=300, blank=True, default="")
     weekly_sales = models.PositiveIntegerField(null=True, blank=True, help_text="Shajgoj weekly sales when collected (search tie-break).")
     import_notes = models.TextField(blank=True, default="", help_text="Research notes (admin only).")
+    # IC-12: "medicated claim: anti-dandruff" in the research notes; the checker adds a good-to-know note.
+    medicated_claim = models.CharField(max_length=120, blank=True, default="",
+                                       help_text="Sold as a medicated product, as the listing says (e.g. anti-dandruff).")
 
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)

@@ -259,6 +259,17 @@ IC-8 review follow-up (12 Dec 2026). The first-aid specifics stay; the commands 
   step that names a brand is still treated as a prescription. Is any other brand-only name used on Bangladeshi labels without
   its generic?
 
+## 6. Sprint 11 (12 December 2026): personal-care products (IC-12)
+
+574 shampoos, soaps, washes, deodorants, powders, baby products and shaving products were added. They get the safety check only (no personal verdict). Please look at:
+
+1. **Medicated products** (105, e.g. anti-dandruff, lice, nappy rash). Each gets a "Good to know" note: "Sold as a medicated product (anti-dandruff). Medicines follow different rules from cosmetics; the pack, or the doctor who prescribed it, gives the directions." Is that enough?
+2. **Zelso and Platina shampoos** (ketoconazole 2% + zinc pyrithione 1%, named on the pack): they show the EU-cosmetics line for zinc pyrithione ("Caution") plus the medicated note. Is ketoconazole 2% shampoo, or a permethrin soap, prescription-only in Bangladesh? Today neither is on the restricted list.
+3. **Talc in baby powders:** "In the EU, talc powders for children under 3 carry the label 'Keep powder away from children's nose and mouth'." (EU Regulation 1223/2009, Annex III entry 59.) Shown for baby powders only (1 of 12 has a list: Meril).
+4. **Not shown on a baby wash or shampoo:** the IPBC under-3 rule (the EU exception for bath products, shower gels and shampoo) and the nappy-area paraben rule (leave-on only). The general salicylic-acid note still appears on rinse-off products: should it?
+5. **Not yet decided, not seeded:** coal tar in 2 medicated products (coal tars are banned in EU cosmetics), boric acid in 3 shaving products, DMDM hydantoin in one baby shampoo.
+6. **A brand name alone** in a pasted list (for example "Accutane 20 mg") no longer gives a prescription finding (owner decision N-18c); for a pregnant user it now reads as an unchecked list. The generic name ("Isotretinoin 20 mg") still gives "Caution: medicine". Is that acceptable?
+
 ## How to send feedback
 
 Write in the two files directly, or send notes by email with the row id (matrix) or the decision number (for example "C-4"). Nothing you change needs a programmer to understand the medicine: we turn each note into a content update and a test, and send you the new matrix.
