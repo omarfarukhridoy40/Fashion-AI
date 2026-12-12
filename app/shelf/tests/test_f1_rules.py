@@ -87,8 +87,10 @@ class OrderTest(SimpleTestCase):
                  item(7, "both", step="oil"), item(8, "none", step="serum"), item(9, "both", step="other"),
                  item(10, "both", step="sunscreen")]
         order = rules.suggested_order(shelf)
-        self.assertEqual(order["morning"], [3, 6, 5, 7, 1, 9, 2, 10])
-        self.assertEqual(order["night"], [3, 6, 5, 4, 7, 1, 9])      # no sunscreen at night
+        # Written reason (healthcare review M7): "other" has no sourced place, so item 9 is listed apart, never placed.
+        self.assertEqual(order["morning"], [3, 6, 5, 7, 1, 2, 10])
+        self.assertEqual(order["night"], [3, 6, 5, 4, 7, 1])         # no sunscreen at night
+        self.assertEqual(order["unplaced"], [9])
         self.assertTrue(rules.ORDER_SOURCE["url"].startswith("https://"))
 
     def test_same_step_keeps_the_shelf_order(self):

@@ -5,6 +5,7 @@ import re
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db import transaction
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone, translation
@@ -17,9 +18,11 @@ from skin.ingredients.parse import MAX_INCI_CHARS
 from skin.throttles import client_ident, rate_allowed
 
 from . import services
-from .models import ROUTINES, STEPS, MyAvoidListEntry, PatchTest, ShelfItem
+from .models import ROUTINES, STEPS, MyAvoidListEntry, PatchTest, Shelf, ShelfItem
 
 TOKEN = re.compile(r"[A-Za-z0-9_-]{16,64}")
+# Security L1: Postgres refuses NUL in text; control characters (not tab or newline) never reach the database.
+CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 SHARED_VIEWS_PER_HOUR = 120
 CARDS_PER_HOUR = 60
 
@@ -67,7 +70,13 @@ def shelf_consent(request):
     return redirect("shelf")
 
 
+def _lock_shelf(request):
+    """Security L2, Django review L2: hold the user's shelf row so two posts at once can't both pass a limit (inside atomic)."""
+    Shelf.objects.select_for_update().filter(user=request.user).first()
+
+
 def _room_left(request):
+    _lock_shelf(request)
     if ShelfItem.objects.filter(user=request.user).count() < services.MAX_ITEMS:
         return True
     messages.error(request, gettext("Your shelf is full (%(count)s products). Remove one to add another.") % {"count": services.MAX_ITEMS})
@@ -85,10 +94,12 @@ def shelf_add_product(request):
     except ValueError:
         raise Http404
     product = get_object_or_404(visible_products(), pk=pk)
-    if _room_left(request):
-        ShelfItem.objects.create(user=request.user, product=product, name=services.product_name(product),
-                                 step=services.CATEGORY_STEPS.get(product.category_id, "other"),
-                                 routine=_choice(request.POST.get("routine"), services.ROUTINE_KEYS, "both"))
+    with transaction.atomic():
+        added = _room_left(request) and ShelfItem.objects.create(
+            user=request.user, product=product, name=services.product_name(product),
+            step=services.CATEGORY_STEPS.get(product.category_id, "other"),
+            routine=_choice(request.POST.get("routine"), services.ROUTINE_KEYS, "both"))
+    if added:
         messages.success(request, gettext("Added to My Shelf."))
     return redirect("shelf")
 
@@ -98,15 +109,16 @@ def shelf_add_product(request):
 def shelf_add_list(request):
     if (blocked := _consent_first(request)) is not None:
         return blocked
-    name, inci = request.POST.get("name", "").strip(), request.POST.get("inci", "").strip()
+    name, inci = (CONTROL.sub("", request.POST.get(field, "")).strip() for field in ("name", "inci"))
     if not (0 < len(name) <= services.NAME_MAX_CHARS and 0 < len(inci) <= MAX_INCI_CHARS):
         messages.error(request, gettext("Give the product a name (up to %(name)s characters) and paste its ingredient list "
                                         "(up to %(inci)s characters).") % {"name": services.NAME_MAX_CHARS, "inci": MAX_INCI_CHARS})
         return redirect("shelf")
-    if _room_left(request):
-        ShelfItem.objects.create(user=request.user, name=name, inci_text=inci,
-                                 step=_choice(request.POST.get("step"), services.STEP_KEYS, "other"),
-                                 routine=_choice(request.POST.get("routine"), services.ROUTINE_KEYS, "both"))
+    with transaction.atomic():
+        added = _room_left(request) and ShelfItem.objects.create(
+            user=request.user, name=name, inci_text=inci, step=_choice(request.POST.get("step"), services.STEP_KEYS, "other"),
+            routine=_choice(request.POST.get("routine"), services.ROUTINE_KEYS, "both"))
+    if added:
         messages.success(request, gettext("Added to My Shelf."))
     return redirect("shelf")
 
@@ -172,11 +184,16 @@ def shelf_avoid_add(request):
     key = request.POST.get("key", "").strip()
     if not services.known_ingredient(key):
         messages.error(request, gettext("We don't know that ingredient."))
-    elif MyAvoidListEntry.objects.filter(user=request.user).count() >= services.MAX_AVOID:
+        return _back(request)
+    with transaction.atomic():
+        _lock_shelf(request)
+        full = MyAvoidListEntry.objects.filter(user=request.user).count() >= services.MAX_AVOID
+        if not full:
+            MyAvoidListEntry.objects.get_or_create(user=request.user, ingredient_key=key)
+    if full:
         messages.error(request, gettext("Your avoid list is full (%(count)s ingredients). Remove one to add another.")
                        % {"count": services.MAX_AVOID})
     else:
-        MyAvoidListEntry.objects.get_or_create(user=request.user, ingredient_key=key)
         messages.success(request, gettext("Added to your avoid list. The checker will show it as “Use with care”."))
     return _back(request)
 
@@ -197,13 +214,21 @@ def shelf_patch(request, pk):
     if (blocked := _consent_first(request)) is not None:
         return blocked
     action = request.POST.get("action")
+    test = PatchTest.objects.filter(user=request.user, item=item).first()
     if action == "start":
-        PatchTest.objects.get_or_create(user=request.user, item=item, defaults={"started_on": timezone.localdate()})
-    elif action in ("fine", "reacted"):
-        PatchTest.objects.filter(user=request.user, item=item).update(outcome=action)
-        if action == "reacted":
-            item.reacted = True
-            item.save(update_fields=["reacted", "updated_at"])
+        if services.has_safety_warning(item):
+            # Healthcare review H1: never a patch test of a banned or medicine-level product.
+            messages.error(request, gettext("This product has a safety warning, so we don't offer a patch test for it."))
+        elif test is None:
+            PatchTest.objects.create(user=request.user, item=item, started_on=timezone.localdate())
+    elif action == "fine" and test is not None and services.patch_day(test) >= services.PATCH_DAYS:
+        # Healthcare review L2: "No reaction" only once the days are done.
+        PatchTest.objects.filter(pk=test.pk).update(outcome="fine")
+    elif action == "reacted" and test is not None:
+        # Security I1: only a patch test that exists marks the product.
+        PatchTest.objects.filter(pk=test.pk).update(outcome="reacted")
+        item.reacted = True
+        item.save(update_fields=["reacted", "updated_at"])
     elif action == "clear":
         PatchTest.objects.filter(user=request.user, item=item).delete()
     return redirect("shelf")
@@ -258,8 +283,7 @@ def shelf_shared(request, token):
     shelf, limited = _shared_or_404(request, token, "shelf-shared", SHARED_VIEWS_PER_HOUR)
     if limited:
         return limited
-    analysis = services.analyse(shelf.user, with_points=False)
-    context = {"order": analysis["order"], "notes": analysis["notes"], "order_source": analysis["order_source"], "token": token}
+    context = {**services.shared_analysis(shelf), "token": token}
     return _private_headers(render(request, "shelf/shared.html", context))
 
 
@@ -272,11 +296,12 @@ def shelf_shared_card(request, token):
     if lang == "bn" and not cards.bangla_supported():
         lang = "en"                        # no shaping engine: an English card, never broken Bangla
     with translation.override(lang):
-        analysis = services.analyse(shelf.user, with_points=False)
+        analysis = services.shared_analysis(shelf)
         lines = [(gettext("Morning"), " → ".join(analysis["order"]["morning"]) or "—"),
                  (gettext("Night"), " → ".join(analysis["order"]["night"]) or "—"),
                  (gettext("Clash notes"), "; ".join(n["title"] for n in analysis["notes"]) or gettext("none found"))]
-        png = cards.render("skin", "wide", gettext("My routine"), lines, "Fashion AI")
+        # Healthcare review L4: the card keeps "provisional, not medical advice" with it.
+        png = cards.render("skin", "wide", gettext("My routine"), lines, "Fashion AI · " + gettext("Provisional notes, not medical advice"))
     response = HttpResponse(png, content_type="image/png")
     response["Content-Language"] = lang
     return _private_headers(response)

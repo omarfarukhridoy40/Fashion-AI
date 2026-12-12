@@ -56,6 +56,7 @@ CONTENT_MIGRATIONS = [
     "skin.migrations.0052_od3_banned_product_substance",      # OD-3: BSTI notices linked to mercury (N-19b)
     "skin.migrations.0053_od3_bsti_2022_reasons",             # OD-3 follow-up: 2022 reasons name hydroquinone for two only
     "skin.migrations.0054_f1_clash_rules",                    # F1: the My Shelf clash rules (PROVISIONAL)
+    "skin.migrations.0055_f1_review_clash_rules",             # F1 healthcare review: both routines, sourced wording only
 ]
 
 CONTENT_MODELS = [

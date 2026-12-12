@@ -27,7 +27,7 @@ class SeedTest(SeededTestCase):
             self.assertTrue(rule.source_name and rule.source_url.startswith("https://"), rule.code)
             self.assertTrue(rule.title_bn and rule.text_bn, rule.code)
         self.assertEqual((rows["retinoid_acid_evening"].group_a, rows["retinoid_acid_evening"].group_b,
-                          rows["retinoid_acid_evening"].when), ("retinoid", "exfoliating_acid", "same_evening"))
+                          rows["retinoid_acid_evening"].when), ("retinoid", "exfoliating_acid", "same_routine"))   # healthcare review M1
         self.assertEqual((rows["bp_retinoid_routine"].when, rows["acids_routine"].group_b, rows["acids_routine"].min_products,
                           rows["strong_actives_routine"].min_products), ("same_routine", "", 2, 3))
 
@@ -55,15 +55,30 @@ class SeedTest(SeededTestCase):
 
 
 class MigrationTest(SeededTestCase):
-    def test_the_migration_seeds_what_the_seed_holds(self):
-        migration = importlib.import_module("skin.migrations.0054_f1_clash_rules")
-        self.assertEqual(migration.FIELDS, FIELDS)
-        self.assertEqual(migration.RULES, CLASH_RULES)
+    def test_the_migrations_seed_what_the_seed_holds(self):
+        # Written reason (healthcare review, 13 Dec 2026): 0054 is frozen, so it no longer equals the seed by itself; 0054 then
+        # 0055 (the review's wording and slot) must give exactly the seed, and both are reversible.
+        first = importlib.import_module("skin.migrations.0054_f1_clash_rules")
+        review = importlib.import_module("skin.migrations.0055_f1_review_clash_rules")
+        self.assertEqual(first.FIELDS, FIELDS)
         ClashRule.objects.all().delete()
-        migration.forwards(apps, None)
+        first.forwards(apps, None)
         self.assertEqual(ClashRule.objects.count(), 4)
-        migration.backwards(apps, None)
+        review.forwards(apps, None)
+        stored = {r.code: tuple(getattr(r, f) for f in FIELDS) for r in ClashRule.objects.all()}
+        self.assertEqual(stored, {rule[0]: rule for rule in CLASH_RULES})
+        review.backwards(apps, None)
+        stored = {r.code: tuple(getattr(r, f) for f in FIELDS) for r in ClashRule.objects.all()}
+        self.assertEqual(stored, {rule[0]: rule for rule in first.RULES})
+        first.backwards(apps, None)
         self.assertEqual(ClashRule.objects.count(), 0)
+
+    def test_the_review_migration_keeps_an_admin_edit(self):
+        review = importlib.import_module("skin.migrations.0055_f1_review_clash_rules")
+        ClashRule.objects.filter(code="acids_routine").update(text="An admin's own wording.")
+        review.backwards(apps, None)
+        review.forwards(apps, None)
+        self.assertEqual(ClashRule.objects.get(code="acids_routine").text, "An admin's own wording.")
 
 
 class GroupsTest(SeededTestCase):

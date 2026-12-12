@@ -147,7 +147,8 @@ class AnalysisTest(ShelfTestCase):
     def test_the_clash_note_with_its_source_and_provisional_mark(self):
         page = self.client.get(reverse("shelf"))
         self.assertContains(page, 'data-testid="clash-note"', count=1)
-        self.assertContains(page, "A retinoid and an exfoliating acid on the same evening")
+        # Written reason (F1 healthcare review M1, 13 Dec 2026): the rule now checks both routines and is titled "in the same routine".
+        self.assertContains(page, "A retinoid and an exfoliating acid in the same routine")
         self.assertContains(page, "goodrx.com")
         self.assertContains(page, 'data-testid="provisional"')
         note = re.search(r'data-testid="clash-note".*?</li>', page.content.decode(), re.S).group(0)
@@ -180,7 +181,8 @@ class AnalysisTest(ShelfTestCase):
     def test_bangla_titles(self):
         self.client.cookies["django_language"] = "bn"
         page = self.client.get(reverse("shelf"))
-        self.assertContains(page, "একই সন্ধ্যায় একটি রেটিনয়েড ও একটি এক্সফোলিয়েটিং অ্যাসিড")
+        # Written reason (F1 healthcare review M1, 13 Dec 2026): the rule now checks both routines and is titled "in the same routine".
+        self.assertContains(page, "একই রুটিনে একটি রেটিনয়েড ও একটি এক্সফোলিয়েটিং অ্যাসিড")
 
     def test_points_need_a_skin_profile(self):
         self.assertContains(self.client.get(reverse("shelf")), 'data-testid="shelf-points-quiz"')
@@ -217,7 +219,7 @@ class ShareTest(ShelfTestCase):
         page = self.client.get(reverse("shelf_shared", args=[token]))
         self.assertEqual(page.status_code, 200)
         html = page.content.decode()
-        for shown in ("Night Retinal", "Glow Toner", "A retinoid and an exfoliating acid on the same evening",
+        for shown in ("Night Retinal", "Glow Toner", "A retinoid and an exfoliating acid in the same routine",
                       'data-testid="shelf-order-night"'):
             self.assertIn(shown, html)
         for hidden in ("pregnan", "breastfeeding", "2026-11-02", "2 Nov", self.user.email, "U9101", "acne", "Oily",

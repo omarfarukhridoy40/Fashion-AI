@@ -304,6 +304,38 @@ alpha-arbutin. The Bangla texts are drafts (`bangla-review.md`, consent first).
 - **Tests** written first and red first: `shelf.tests.test_f2` (22; failed first on the import: no models). One fix after the
   first run: the avoid list was shown only when the shelf had products.
 
+## F1 + F2 reviews (13 Dec 2026)
+
+Security (no critical/high/medium), Django (no critical/high) and healthcare ("needs fixes": one HIGH) reviews, applied with
+tests first in `shelf.tests.test_review_f1f2` (20 tests; 15 failed first, 5 pin gaps the reviews named and passed at once:
+429 with Retry-After, an escaped hostile name, an off-site `next`, the pure same-routine rule).
+
+Applied:
+- **H1 (healthcare): safety on the shelf.** A banned or medicine-level product shows its safety label (and a link to its check
+  for a catalogue product); no patch test is offered for it, on the page or by a crafted post.
+- **M1**: the retinoid + acid rule checks morning and night, as the checker does (migration 0055). **M5, M6**: rule texts say
+  only what the AAD says; "many dermatologists suggest" is gone (GoodRx still not re-opened: in the dermatologist package).
+- **M7**: soap is a cleanser; "other" is listed as "not placed", never guessed into the order. **M8**: a retinoid is left out of
+  the morning order with a note. **M9**: the fewer-actives line asks to check with the prescribing doctor. **L6**: it counts
+  rules, not slots. **M10**: products we could not check are named; "No clashes found among the products we could check."
+  (owner and shared page). **M11**: a shelf product with an avoided ingredient is marked.
+- **L2**: "No reaction" only from day 7; how-to shown before a test starts; "the AAD advises not using the product again"
+  (no command). **L4**: the card says "Provisional notes, not medical advice". **L5**: the consent text names typed names,
+  pasted lists, step, time of use and the avoid list's use in the checker: `SHELF_CONSENT_VERSION` 2026-12-13s.
+- **Security L3 / Django M2, L7**: a share link works only under the current consent and for an active account.
+  **L1**: control characters stripped from names and lists (a NUL was a 500). **L2**: the shelf row is locked while a limit is
+  checked. **I1**: "I reacted" on a patch test needs a patch test. **Django M1**: the shared page and card cache their analysis
+  for a minute per shelf, language and item state.
+- **Bangla**: সংঘাত (alarming) became "একসাথে ব্যবহারের সতর্কতা"; অস্থায়ী became "প্রাথমিক (খসড়া)"; স্থির became স্থিতিশীল;
+  "হাতের নিচের দিকে" (could read as the hand) became "বাহুর ভেতরের দিকে (কবজি ও কনুইয়ের মাঝে)".
+- Test changes with written reasons: four F1/F2 expectations (rule title and slot, "No reaction" timing, "other" placement)
+  and the clash-rule migration test (0054 then 0055 equals the seed).
+
+Open, for the owner or the dermatologist (package section 9): M2 (benzoyl peroxide rule for adapalene and retinol), M3 (trace
+amounts), M4 (group membership), L3 (allergen ranking), GoodRx source; Django M3 (a catalogue product deleted later leaves
+the item unchecked; it is now named as "could not check"), L4 (the product choice lost when consent comes first), L5 (avoid
+list on a children's catalogue product), long pasted lists past the 1500-character paste cache on the owner's page.
+
 ## Still to write (next session)
 
 F1+F2 (and DF-3 if built); security notes; the batched healthcare, security and django review findings and fixes

@@ -177,6 +177,9 @@ class PatchTestTest(F2TestCase):
 
     def test_outcomes(self):
         self.patch("start")
+        # Written reason (F1/F2 healthcare review L2): "No reaction" counts only once the 7 days are done, so the test starts 6
+        # days back; before that "fine" is refused (test_review_f1f2.PatchStateTest).
+        PatchTest.objects.filter(item=self.item).update(started_on=timezone.localdate() - datetime.timedelta(days=6))
         self.patch("fine")
         self.assertEqual(PatchTest.objects.get(item=self.item).outcome, "fine")
         self.patch("reacted")

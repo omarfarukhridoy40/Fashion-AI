@@ -291,6 +291,44 @@ Retinal, adapalene, ketoconazole, permethrin and coal tar now have their own ent
 3. **Permethrin soap:** the texts are for the 5% cream. Batch 2 has permethrin soaps; does a soap need its own note?
 4. **Arbutin pregnancy flag:** plain arbutin carries the same "avoid in pregnancy" flag as alpha-arbutin (the app's pregnancy floor covers every arbutin); as in section 7, item 2, no source we opened states this.
 
+## 9. Sprint 12 (13 December 2026): My Shelf clash rules, order and patch test (F1, F2)
+
+All PROVISIONAL; every note on the page says "our dermatologist has not checked this rule yet". The healthcare reviewer's
+points are already applied where marked; the rest wait for you.
+
+**The four clash rules** (`skin/ingredient_data/clash_rules.py`, migrations 0054 and 0055, admin-editable):
+
+| Rule | When | Text (English) | Source | Questions |
+|---|---|---|---|---|
+| Retinoid + exfoliating acid | same routine, morning or night (was evening only; changed to match the checker) | "Used at the same time of day, the two can irritate the skin. People often use them at different times of day or on different days." | GoodRx, "Can you use salicylic acid with retinol?" **not re-opened** (the site refuses automated reading) | Is the rule right? Across slots (acid in the morning, retinoid at night) we say nothing. Please confirm or give a source we can cite. |
+| Benzoyl peroxide + retinoid | same routine | "Together with light, benzoyl peroxide can break down tretinoin; adapalene stays stable. When the retinoid is tretinoin, people often use one in the morning and the other at night." | Martin et al. 1998 (in vitro, adapalene maker's group) | It fires for every retinoid (adapalene, retinol, retinal too). Leave adapalene out? Reframe as irritation for all retinoids? The morning/night sentence is not in the paper. |
+| Two exfoliating acids | same routine | "Using too many products may irritate the skin. If your skin stings or reddens, you could use fewer exfoliating acids at a time." | AAD, product order page | Should rinse-off cleansers count? |
+| Three strong actives | same routine | "Using too many products may irritate the skin, especially more than one anti-ageing product. If your skin stings or reddens, you could use fewer at a time." | AAD, product order page | Is three the right threshold? |
+
+**Groups** (`skin/ingredients/verdict.py` `active_groups`):
+- "Exfoliating acid" uses the exfoliant flag, which includes enzymes (papain, bromelain) and PHAs (gluconolactone). Keep them?
+- "Strong active" includes tranexamic acid, alpha-arbutin and vitamin C derivatives, which rarely irritate. Hydroquinone is in no group. Which belong?
+- Trace and "may contain" amounts count (lactic acid as a pH buffer makes a moisturiser an "exfoliating acid"). Leave out "may contain", or lactic acid after the 1% line?
+
+**Suggested order** (Cleveland Clinic, 5 Sep 2025): thinnest to thickest; treatment after serum; face oil before moisturiser;
+sunscreen last in the morning, never at night. Applied after review: a retinoid is left out of the morning order ("usually used
+at night"); a product with step "other" is listed apart, never placed. Confirm the face-oil position and treatment placement.
+Should a shelf with an AHA or retinoid and no sunscreen get a note (needs a source)?
+
+**"If you want fewer actives"** names the product in the most rules and now adds "If a doctor prescribed a product, ask them
+before you change how you use it." Enough?
+
+**Patch test** (AAD, "How to test skin care products", last updated 10 Aug 2021): 7-day tracker; "No reaction" only from day 7;
+not offered for a banned or medicine-level product. Should we add "strong actives can redden skin even without an allergy"?
+
+**Reactions**: with two or more reacted products we list every shared recognised ingredient except water, with "This may or
+may not be the cause; a dermatologist can patch-test to find out." Glycerin and similar basics appear too. Rank known contact
+allergens first?
+
+**Avoid list**: a hit shows "On your avoid list: X" and lowers "Good fit"/"Not needed" to "Use with care"; it never raises a
+verdict and is not applied to a "for a baby" paste. It still applies to a catalogue children's product (open question for the
+owner).
+
 ## How to send feedback
 
 Write in the two files directly, or send notes by email with the row id (matrix) or the decision number (for example "C-4"). Nothing you change needs a programmer to understand the medicine: we turn each note into a content update and a test, and send you the new matrix.

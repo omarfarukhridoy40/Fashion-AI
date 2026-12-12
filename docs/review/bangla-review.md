@@ -2750,6 +2750,15 @@ No consent text changed (no new consent version). One new API message, shown whe
 
 The other 66 strings (page titles, buttons, the step and routine names, messages) are plain interface text; see the file. Words to check: "সংঘাত" for "clash" (a softer "মিল নেই" may read better), "শেলফ" for "shelf" (kept in English sound, as "My Shelf" is a feature name), "ছাপ (ফিঙ্গারপ্রিন্ট)" for the link's fingerprint, "অ্যাক্টিভ" for "actives".
 
+### F1 + F2 healthcare review changes (13 Dec 2026)
+
+Replaced on the reviewer's advice: সংঘাত (clash; reads as conflict) is now "একসাথে ব্যবহারের সতর্কতা"; অস্থায়ী (temporary)
+for "Provisional" is now "প্রাথমিক (খসড়া)"; in the benzoyl peroxide rule স্থির (motionless) is now স্থিতিশীল (stable); the
+patch-test place is "বাহুর ভেতরের দিকে (কবজি ও কনুইয়ের মাঝে)" (হাত can mean the hand). Ten new PROVISIONAL drafts: the new
+consent text (version 2026-12-13s, check first), the "could not check" line, the safety and patch-test lines, the order notes,
+the fewer-actives line with the doctor sentence, and the card footer. The retinoid + acid and AAD rule texts in Bangla changed
+with the English (migration 0055).
+
 ### F2: reactions, my avoid list, the patch-test tracker
 
 25 more PROVISIONAL drafts (same file). The ones to check first:

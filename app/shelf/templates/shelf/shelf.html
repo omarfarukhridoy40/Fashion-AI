@@ -19,13 +19,13 @@
     </div>
 
     {% if consent_needed %}
-    {# F1 (D1): the My Shelf consent, its own box and version (shelf.services.SHELF_CONSENT_VERSION 2026-12-6s). Bump the version when this text changes. #}
+    {# F1 (D1): the My Shelf consent, its own box and version (shelf.services.SHELF_CONSENT_VERSION 2026-12-13s). Bump the version when this text changes. #}
     <form method="post" action="{% url 'shelf_consent' %}" class="dash-card dash-card--active" data-testid="shelf-consent">
       {% csrf_token %}
       <input type="hidden" name="consent_version" value="{{ consent_version }}">
       <label style="display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.5">
         <input type="checkbox" name="consent" value="yes" required style="margin-top:3px">
-        <span>{% translate "I agree that Fashion AI may keep what I add to My Shelf: the products I own and the dates I opened them, the products I say I reacted to, my avoid list and my patch tests. These can be health details. They are used only to check my shelf and show my notes. They are never shared unless I turn on sharing, which shows only product names, the order and the clash notes. No copy is kept without my name: deleting them here or with “Delete my data” removes them for good." %}</span>
+        <span>{% translate "I agree that Fashion AI may keep what I add to My Shelf: the products I own (their names as I type them, any ingredient lists I paste, the step, when I use them and the date I opened them), the products I say I reacted to, my avoid list and my patch tests. These can be health details. They are used only to check my shelf, show my notes and mark products with an ingredient on my avoid list in the ingredient checker. They are never shared unless I turn on sharing, which shows only the product names as I typed them, the order and the clash notes. No copy is kept without my name: deleting them here or with “Delete my data” removes them for good." %}</span>
       </label>
       <p><button type="submit" class="btn btn-primary">{% translate "Agree and open My Shelf" %}</button></p>
     </form>
@@ -47,6 +47,11 @@
         {% for item in analysis.items %}
         <li data-testid="shelf-item" style="border-top:1px solid var(--border, #eee);padding:10px 0">
           <strong>{{ item.name }}</strong>
+          {% if item.safety %}
+          <p class="card-desc" data-testid="item-safety" role="note"><strong>{{ item.safety.label }}</strong>{% if item.safety.text %}: {{ item.safety.text }}{% endif %}
+            {% if item.product_id %}<a href="{% url 'product_check' item.product_id %}">{% translate "See the full check" %}</a>{% endif %}</p>
+          {% endif %}
+          {% if item.avoid_note %}<p class="card-desc" data-testid="item-avoid">{{ item.avoid_note }}</p>{% endif %}
           <form method="post" action="{% url 'shelf_item' item.pk %}" style="display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-top:6px">
             {% csrf_token %}
             <label>{% translate "Step" %}
@@ -77,7 +82,9 @@
           </div>
           {% with test=item.patch %}
           <div class="card-desc" data-testid="patch-test" style="margin-top:6px">
-            {% if not test %}
+            {% if not test and item.safety %}
+            {% translate "This product has a safety warning, so we don't offer a patch test for it." %}
+            {% elif not test %}
             <form method="post" action="{% url 'shelf_patch' item.pk %}">{% csrf_token %}
               <button type="submit" name="action" value="start" class="btn btn-ghost">{% translate "Start a patch test" %}</button>
             </form>
@@ -93,7 +100,7 @@
             <strong data-testid="patch-done">{% blocktranslate trimmed with days=patch_days %}Patch test: {{ days }} days have passed. How did it go?{% endblocktranslate %}</strong>
             {% endif %}
             <form method="post" action="{% url 'shelf_patch' item.pk %}" style="display:inline-flex;gap:6px;flex-wrap:wrap">{% csrf_token %}
-              <button type="submit" name="action" value="fine" class="btn btn-ghost">{% translate "No reaction" %}</button>
+              {% if test.finished %}<button type="submit" name="action" value="fine" class="btn btn-ghost">{% translate "No reaction" %}</button>{% endif %}
               <button type="submit" name="action" value="reacted" class="btn btn-ghost">{% translate "I reacted" %}</button>
               <button type="submit" name="action" value="clear" class="btn btn-ghost">{% translate "Clear" %}</button>
             </form>
@@ -163,10 +170,13 @@
         {% endfor %}
       </ul>
       {% if analysis.fewer %}
-      <p data-testid="fewer-actives">{% blocktranslate trimmed with names=analysis.fewer.names|join:", " count=analysis.fewer.count %}If you want fewer actives: {{ names }} is in {{ count }} of these notes.{% endblocktranslate %}</p>
+      <p data-testid="fewer-actives">{% blocktranslate trimmed with names=analysis.fewer.names|join:", " count=analysis.fewer.count %}If you want fewer actives: these notes name {{ names }} most often ({{ count }} rules). If a doctor prescribed a product, ask them before you change how you use it.{% endblocktranslate %}</p>
       {% endif %}
       {% else %}
-      <p class="card-desc">{% translate "No clashes found between the products you use." %}</p>
+      <p class="card-desc">{% translate "No clashes found among the products we could check." %}</p>
+      {% endif %}
+      {% if analysis.unchecked %}
+      <p class="card-desc" data-testid="unchecked">{% blocktranslate trimmed with names=analysis.unchecked|join:", " %}We could not check these, because we have no ingredient list for them or don't recognise the names in it: {{ names }}.{% endblocktranslate %}</p>
       {% endif %}
     </section>
 
@@ -177,11 +187,17 @@
       <ol data-testid="shelf-order-morning">{% for name in analysis.order.morning %}<li>{{ name }}</li>{% empty %}<li>{% translate "Nothing set for the morning." %}</li>{% endfor %}</ol>
       <h3>{% translate "Night" %}</h3>
       <ol data-testid="shelf-order-night">{% for name in analysis.order.night %}<li>{{ name }}</li>{% empty %}<li>{% translate "Nothing set for the night." %}</li>{% endfor %}</ol>
+      {% if analysis.order.retinoid_moved %}
+      <p class="card-desc" data-testid="order-retinoid">{% blocktranslate trimmed with names=analysis.order.retinoid_moved|join:", " %}Retinoids are usually used at night, so the morning order leaves out: {{ names }}.{% endblocktranslate %}</p>
+      {% endif %}
+      {% if analysis.order.unplaced %}
+      <p class="card-desc" data-testid="order-unplaced">{% blocktranslate trimmed with names=analysis.order.unplaced|join:", " %}Not placed (choose a step for these): {{ names }}.{% endblocktranslate %}</p>
+      {% endif %}
       <p class="card-desc">{% translate "Source:" %} <a href="{{ analysis.order_source.url }}" rel="noopener noreferrer" target="_blank">{{ analysis.order_source.name }}</a>.</p>
     </section>
 
-    {% if analysis.patch %}
-    <p class="card-desc" data-testid="patch-howto">{% blocktranslate trimmed %}How to patch-test: put a little of the product on a small spot on the underside of your arm or the bend of your elbow, twice a day, for 7 to 10 days. If your skin reacts, wash it off and don't use the product again.{% endblocktranslate %}
+    {% if analysis.items %}
+    <p class="card-desc" data-testid="patch-howto">{% blocktranslate trimmed %}How to patch-test: put a little of the product on a small spot on the inner side of your arm or the bend of your elbow, twice a day, for 7 to 10 days. If your skin reacts, wash it off; the AAD advises not using the product again.{% endblocktranslate %}
       {% translate "Source:" %} <a href="{{ patch_source.url }}" rel="noopener noreferrer" target="_blank">{{ patch_source.name }}</a>. {% translate "We don't send reminders." %}</p>
     {% endif %}
 

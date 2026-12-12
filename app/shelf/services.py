@@ -6,19 +6,23 @@ skin.db_access (the clash rules) and the ingredient checker (each product's prof
 import hashlib
 import secrets
 
+from django.core.cache import cache
+from django.db.models import Max
 from django.utils import timezone, translation
 from django.utils.translation import gettext
 
 from skin.db_access import get_clash_rules
 from skin.ingredients import service as checker
-from skin.ingredients.verdict import active_groups
+from skin.ingredients.verdict import BANNED, RESTRICTED, active_groups
 
 from . import rules
 from .models import ROUTINES, STEPS, MyAvoidListEntry, PatchTest, Shelf, ShelfItem
 
 # The My Shelf consent (D1, 13 Dec 2026): its own box on the shelf page, its own version. Bump the version whenever the wording
-# in shelf/templates/shelf/shelf.html changes; the page then asks again and nothing new is stored until the user agrees.
-SHELF_CONSENT_VERSION = "2026-12-6s"
+# in shelf/templates/shelf/shelf.html changes; the page then asks again and nothing new is stored until the user agrees, and a
+# share link made under an older text stops working. 2026-12-13s: the healthcare review (L5) asked the text to name the typed
+# names, pasted lists, step and time of use, and the avoid list's use in the ingredient checker.
+SHELF_CONSENT_VERSION = "2026-12-13s"
 MAX_ITEMS = 40
 MAX_AVOID = 50
 # F2: a reaction's shared ingredients leave out water (every list has it, so it says nothing).
@@ -32,7 +36,11 @@ PATCH_SOURCE = {"name": 'American Academy of Dermatology, "How to test skin care
 NAME_MAX_CHARS = 120
 STEP_KEYS = {key for key, _label in STEPS}
 ROUTINE_KEYS = {key for key, _label in ROUTINES}
-CATEGORY_STEPS = {"cleanser": "cleanser", "toner": "toner", "serum": "serum", "moisturiser": "moisturiser", "sunscreen": "sunscreen"}
+CATEGORY_STEPS = {"cleanser": "cleanser", "soap": "cleanser", "toner": "toner", "serum": "serum", "moisturiser": "moisturiser",
+                  "sunscreen": "sunscreen"}
+# Healthcare review H1: the safety levels the shelf shows on a product (banned or "Not suggested", and medicine-level).
+SAFETY_LEVELS = (BANNED, RESTRICTED)
+SHARED_CACHE_SECONDS = 60
 # The personal-verdict reasons that are "points" for the whole shelf: pregnancy and reactive or sensitive skin.
 POINT_CODES = ("pregnancy", "pregnancy_ask", "reactive_strong", "fragrance_sensitive", "strong_for_sensitive")
 
@@ -76,9 +84,12 @@ def _slot_label(slot):
 def analyse(user, with_points=True):
     """
     Everything the shelf page shows, in the active language:
-    {"items": [ShelfItem], "notes": [...], "fewer": {"names", "count"} | None, "order": {"morning": [names], "night": [names]},
-     "order_source": {...}, "points": [{"name", "texts"}] | None (None: no saved skin profile)}.
-    The shared page calls it with with_points=False: points come from the user's skin profile and are never shared.
+    {"items": [ShelfItem], "notes": [...], "fewer": {"names", "count"} | None,
+     "order": {"morning", "night", "unplaced", "retinoid_moved": [names]}, "order_source": {...}, "unchecked": [names],
+     "points": [{"name", "texts"}] | None (None: no saved skin profile)}.
+    "unchecked" (healthcare review M10): products with no recognised ingredient, so no note can name them.
+    The shared page calls it with with_points=False: the owner-only parts (points, safety lines, reactions, the avoid list,
+    patch tests) are left out.
     """
     items = list(ShelfItem.objects.filter(user=user).select_related("product"))
     rows = checker.tables()["rows"]
@@ -96,10 +107,10 @@ def analyse(user, with_points=True):
     result = {"items": items, "notes": notes,
               "fewer": {"names": [names[pk] for pk in fewer["item_ids"]], "count": fewer["count"]} if fewer else None,
               "order": {slot: [names[pk] for pk in ids] for slot, ids in order.items()}, "order_source": rules.ORDER_SOURCE,
-              "points": None}
+              "unchecked": [item.name for item in items if not _item_keys(profiles[item.pk])], "points": None}
     if with_points:
-        # The owner's page only: points, reactions, the avoid list and patch tests are never on the shared page.
-        result["points"] = _points(user, items, profiles)
+        # The owner's page only: points, safety lines, reactions, the avoid list and patch tests are never on the shared page.
+        result["points"] = _per_item(user, items, profiles)
         result["reactions"] = _reactions(items, profiles, rows)
         result["avoid"] = avoid_entries(user, rows)
         result["patch"] = _patch_tests(user)
@@ -145,28 +156,51 @@ def known_ingredient(key):
     return bool(key) and len(key) <= 120 and key in checker.tables()["rows"]
 
 
+def patch_day(test):
+    """The day of a patch test, counted from 1 on the day it started."""
+    return (timezone.localdate() - test.started_on).days + 1
+
+
 def _patch_tests(user):
-    """{item pk: {"day": 1..PATCH_DAYS, or None once the days are over, "outcome", "started_on"}}."""
-    today = timezone.localdate()
+    """
+    {item pk: {"day": 1..PATCH_DAYS, or None once the days are over, "finished": the last day has come (healthcare review L2:
+    only then "No reaction"), "outcome", "started_on"}}.
+    """
     out = {}
     for test in PatchTest.objects.filter(user=user):
-        day = (today - test.started_on).days + 1
-        out[test.item_id] = {"day": day if day <= PATCH_DAYS else None, "outcome": test.outcome, "started_on": test.started_on}
+        day = patch_day(test)
+        out[test.item_id] = {"day": day if day <= PATCH_DAYS else None, "finished": day >= PATCH_DAYS, "outcome": test.outcome,
+                             "started_on": test.started_on}
     return out
 
 
-def _points(user, items, profiles):
+def _per_item(user, items, profiles):
+    """
+    One checker run per product, for the owner's page: sets item.safety (healthcare review H1: the safety label of a banned or
+    medicine-level product, {"label", "text"}, or None) and item.avoid_note (M11: "On your avoid list: X", or ""), and returns
+    the profile points (None without a saved skin profile).
+    """
     from skin.checker_views import user_facts        # local: the checker views import the skin views
     facts = user_facts(user)
-    if facts is None:
-        return None
+    avoid = avoid_keys(user)
     points = []
     for item in items:
-        personal = checker.check(profiles[item.pk], facts)["personal"] or {}
+        found = checker.check(profiles[item.pk], facts, my_avoid=avoid)
+        safety = found["safety"]
+        item.safety = ({"label": safety["level_label"], "text": safety["headline"] or next(
+            (f["text"] for f in safety["findings"] if f["level"] in SAFETY_LEVELS), "")}
+            if safety["level"] in SAFETY_LEVELS else None)
+        item.avoid_note = (found["my_avoid"] or {}).get("text", "")
+        personal = found["personal"] or {}
         texts = [r["text"] for r in personal.get("reasons", []) if r["code"] in POINT_CODES]
         if texts:
             points.append({"name": item.name, "texts": list(dict.fromkeys(texts))})
-    return points
+    return None if facts is None else points
+
+
+def has_safety_warning(item):
+    """Healthcare review H1: no patch test is offered for a banned or medicine-level product."""
+    return checker.check(item_profile(item), None)["safety"]["level"] in SAFETY_LEVELS
 
 
 def _hash(token):
@@ -190,7 +224,26 @@ def shared_shelf(token):
     """The shelf a share link points to, or None (sharing off, a revoked link or a guess)."""
     if not token:
         return None
-    return Shelf.objects.filter(share_on=True, share_token_hash=_hash(token)).select_related("user").first()
+    # Security L3, Django review M2 and L7: only under the current My Shelf consent, and only for an active account.
+    return Shelf.objects.filter(share_on=True, share_token_hash=_hash(token), consent_version=SHELF_CONSENT_VERSION,
+                                user__is_active=True).select_related("user").first()
+
+
+def shared_analysis(shelf):
+    """
+    What the shared page and card show: {"order", "notes", "unchecked", "order_source"} in the active language. Cached for a
+    minute per shelf, language and state of the items (Django review M1: a public link must not re-check up to 40 lists on
+    every view); any change to the items makes a new key, a content edit shows within the minute.
+    """
+    stamp = ShelfItem.objects.filter(user_id=shelf.user_id).aggregate(n=Max("pk"), at=Max("updated_at"))
+    count = ShelfItem.objects.filter(user_id=shelf.user_id).count()
+    key = f"shelf_shared_v1:{shelf.pk}:{translation.get_language()}:{count}:{stamp['n']}:{stamp['at'] and stamp['at'].timestamp()}"
+    found = cache.get(key)
+    if found is None:
+        analysis = analyse(shelf.user, with_points=False)
+        found = {k: analysis[k] for k in ("order", "notes", "unchecked", "order_source")}
+        cache.set(key, found, SHARED_CACHE_SECONDS)
+    return found
 
 
 def delete_shelf_data(user):

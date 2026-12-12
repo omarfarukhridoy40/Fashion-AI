@@ -6607,7 +6607,7 @@ msgstr "একটি স্কিনকেয়ার রুটিন, <em>আ�
 msgid ""
 "Someone shared the order of their products and the clash notes Fashion AI "
 "found. It is not medical advice."
-msgstr "কেউ তাদের পণ্যগুলোর ক্রম এবং Fashion AI-এর পাওয়া সংঘাত-নোট শেয়ার করেছেন। এটি চিকিৎসা পরামর্শ নয়।"
+msgstr "কেউ তাদের পণ্যগুলোর ক্রম এবং Fashion AI-এর পাওয়া একসাথে ব্যবহারের সতর্কতা শেয়ার করেছেন। এটি চিকিৎসা পরামর্শ নয়।"
 
 msgid "Suggested order"
 msgstr "প্রস্তাবিত ক্রম"
@@ -6619,13 +6619,10 @@ msgid "Nothing set for the night."
 msgstr "রাতের জন্য কিছু ঠিক করা নেই।"
 
 msgid "Clash check"
-msgstr "সংঘাত যাচাই"
+msgstr "একসাথে ব্যবহারের সতর্কতা যাচাই"
 
 msgid "Provisional: our dermatologist has not checked this rule yet."
-msgstr "অস্থায়ী: আমাদের চর্মরোগ বিশেষজ্ঞ এখনো এই নিয়মটি যাচাই করেননি।"
-
-msgid "No clashes found between the products used."
-msgstr "ব্যবহৃত পণ্যগুলোর মধ্যে কোনো সংঘাত পাওয়া যায়নি।"
+msgstr "প্রাথমিক (খসড়া): আমাদের চর্মরোগ বিশেষজ্ঞ এখনো এই নিয়মটি যাচাই করেননি।"
 
 msgid "See the card (PNG)"
 msgstr "কার্ডটি দেখুন (PNG)"
@@ -6642,17 +6639,7 @@ msgstr "আপনার পণ্যগুলো, <em>একসাথে যা�
 msgid ""
 "Add what you use. We check the products together for clashes and suggest an "
 "order for morning and night."
-msgstr "আপনি যা ব্যবহার করেন তা যোগ করুন। আমরা পণ্যগুলোর মধ্যে সংঘাত আছে কিনা একসাথে যাচাই করি এবং সকাল ও রাতের জন্য একটি ক্রম প্রস্তাব করি।"
-
-msgid ""
-"I agree that Fashion AI may keep what I add to My Shelf: the products I own "
-"and the dates I opened them, the products I say I reacted to, my avoid list "
-"and my patch tests. These can be health details. They are used only to check "
-"my shelf and show my notes. They are never shared unless I turn on sharing, "
-"which shows only product names, the order and the clash notes. No copy is "
-"kept without my name: deleting them here or with “Delete my data” removes "
-"them for good."
-msgstr "আমি রাজি যে Fashion AI আমার শেলফে আমি যা যোগ করি তা রাখতে পারবে: আমার পণ্যগুলো ও সেগুলো খোলার তারিখ, যে পণ্যে আমার প্রতিক্রিয়া হয়েছে বলে জানাই, আমার এড়িয়ে চলার তালিকা এবং আমার প্যাচ টেস্ট। এগুলো স্বাস্থ্য-সংক্রান্ত তথ্য হতে পারে। এগুলো শুধু আমার শেলফ যাচাই করতে ও আমার নোট দেখাতে ব্যবহার হয়। আমি শেয়ারিং চালু না করলে এগুলো কখনো শেয়ার হয় না, আর শেয়ারিং শুধু পণ্যের নাম, ক্রম ও সংঘাত-নোট দেখায়। আমার নাম ছাড়া কোনো কপি রাখা হয় না: এখানে বা “আমার তথ্য মুছুন” দিয়ে মুছলে এগুলো চিরতরে মুছে যায়।"
+msgstr "আপনি যা ব্যবহার করেন তা যোগ করুন। আমরা পণ্যগুলোর মধ্যে একসাথে ব্যবহারে সতর্কতা আছে কিনা একসাথে যাচাই করি এবং সকাল ও রাতের জন্য একটি ক্রম প্রস্তাব করি।"
 
 msgid "Agree and open My Shelf"
 msgstr "রাজি হয়ে আমার শেলফ খুলুন"
@@ -6704,13 +6691,6 @@ msgstr "উপাদান তালিকা দিয়ে একটি প�
 msgid "Add to My Shelf"
 msgstr "আমার শেলফে যোগ করুন"
 
-#, python-format
-msgid "If you want fewer actives: %(names)s is in %(count)s of these notes."
-msgstr "আপনি যদি কম অ্যাক্টিভ ব্যবহার করতে চান: %(names)s এই নোটগুলোর %(count)sটিতে আছে।"
-
-msgid "No clashes found between the products you use."
-msgstr "আপনার ব্যবহৃত পণ্যগুলোর মধ্যে কোনো সংঘাত পাওয়া যায়নি।"
-
 msgid ""
 "The usual order is thinnest to thickest, with sunscreen last in the morning."
 msgstr "সাধারণ ক্রম হলো পাতলা থেকে ঘন, আর সকালে সবশেষে সানস্ক্রিন।"
@@ -6732,7 +6712,7 @@ msgid ""
 "A private link shows only product names, the order and the clash notes: "
 "never your skin answers, pregnancy, dates or reactions. Anyone with the link "
 "can see it, so share it only with people you choose."
-msgstr "একটি ব্যক্তিগত লিংক শুধু পণ্যের নাম, ক্রম ও সংঘাত-নোট দেখায়: কখনো আপনার ত্বকের উত্তর, গর্ভাবস্থা, তারিখ বা প্রতিক্রিয়া নয়। লিংকটি যার কাছে থাকবে সে-ই এটি দেখতে পারবে, তাই শুধু আপনার বেছে নেওয়া মানুষদের সাথে শেয়ার করুন।"
+msgstr "একটি ব্যক্তিগত লিংক শুধু পণ্যের নাম, ক্রম ও একসাথে ব্যবহারের সতর্কতা দেখায়: কখনো আপনার ত্বকের উত্তর, গর্ভাবস্থা, তারিখ বা প্রতিক্রিয়া নয়। লিংকটি যার কাছে থাকবে সে-ই এটি দেখতে পারবে, তাই শুধু আপনার বেছে নেওয়া মানুষদের সাথে শেয়ার করুন।"
 
 msgid "Make a new link (the old one stops working)"
 msgstr "নতুন লিংক বানান (পুরোনোটি আর কাজ করবে না)"
@@ -6797,7 +6777,7 @@ msgid "Too many requests. Try again later."
 msgstr "অনেক বেশি অনুরোধ। পরে আবার চেষ্টা করুন।"
 
 msgid "Clash notes"
-msgstr "সংঘাত-নোট"
+msgstr "একসাথে ব্যবহারের সতর্কতা"
 
 msgid "none found"
 msgstr "কিছু পাওয়া যায়নি"
@@ -6820,7 +6800,7 @@ msgstr "আপনার সব ব্যক্তিগত তথ্য মু�
 msgid ""
 "Add the products you own: we check them together for clashes and suggest an "
 "order for morning and night."
-msgstr "আপনার পণ্যগুলো যোগ করুন: আমরা সেগুলোর মধ্যে সংঘাত আছে কিনা একসাথে যাচাই করি এবং সকাল ও রাতের জন্য একটি ক্রম প্রস্তাব করি।"
+msgstr "আপনার পণ্যগুলো যোগ করুন: আমরা সেগুলোর মধ্যে একসাথে ব্যবহারে সতর্কতা আছে কিনা একসাথে যাচাই করি এবং সকাল ও রাতের জন্য একটি ক্রম প্রস্তাব করি।"
 
 msgid "Open My Shelf"
 msgstr "আমার শেলফ খুলুন"
@@ -6856,12 +6836,6 @@ msgstr "কোনো প্রতিক্রিয়া হয়নি"
 
 msgid "I reacted"
 msgstr "আমার প্রতিক্রিয়া হয়েছে"
-
-msgid ""
-"How to patch-test: put a little of the product on a small spot on the "
-"underside of your arm or the bend of your elbow, twice a day, for 7 to 10 "
-"days. If your skin reacts, wash it off and don't use the product again."
-msgstr "কীভাবে প্যাচ টেস্ট করবেন: পণ্যটির অল্প একটু হাতের নিচের দিকে বা কনুইয়ের ভাঁজে ছোট একটি জায়গায় দিনে দুবার, ৭ থেকে ১০ দিন লাগান। ত্বকে প্রতিক্রিয়া হলে ধুয়ে ফেলুন এবং পণ্যটি আর ব্যবহার করবেন না।"
 
 msgid "We don't send reminders."
 msgstr "আমরা কোনো রিমাইন্ডার পাঠাই না।"
@@ -6914,3 +6888,38 @@ msgstr "আপনার এড়িয়ে চলার তালিকা �
 #, python-format
 msgid "On your avoid list: %(names)s"
 msgstr "আপনার এড়িয়ে চলার তালিকায় আছে: %(names)s"
+
+
+msgid "No clashes found among the products we could check."
+msgstr "আমরা যে পণ্যগুলো যাচাই করতে পেরেছি, সেগুলোর মধ্যে একসাথে ব্যবহারের কোনো সতর্কতা পাওয়া যায়নি।"
+
+#, python-format
+msgid "We could not check these, because we have no ingredient list for them or don't recognise the names in it: %(names)s."
+msgstr "এগুলো আমরা যাচাই করতে পারিনি, কারণ এগুলোর উপাদান তালিকা আমাদের কাছে নেই বা তালিকার নামগুলো আমরা চিনি না: %(names)s।"
+
+msgid "I agree that Fashion AI may keep what I add to My Shelf: the products I own (their names as I type them, any ingredient lists I paste, the step, when I use them and the date I opened them), the products I say I reacted to, my avoid list and my patch tests. These can be health details. They are used only to check my shelf, show my notes and mark products with an ingredient on my avoid list in the ingredient checker. They are never shared unless I turn on sharing, which shows only the product names as I typed them, the order and the clash notes. No copy is kept without my name: deleting them here or with “Delete my data” removes them for good."
+msgstr "আমি রাজি যে Fashion AI আমার শেলফে আমি যা যোগ করি তা রাখতে পারবে: আমার পণ্যগুলো (আমি যেভাবে লিখি সেভাবে সেগুলোর নাম, আমি যে উপাদান তালিকা পেস্ট করি, ধাপ, কখন ব্যবহার করি এবং কবে খুলেছি), যে পণ্যে আমার প্রতিক্রিয়া হয়েছে বলে জানাই, আমার এড়িয়ে চলার তালিকা এবং আমার প্যাচ টেস্ট। এগুলো স্বাস্থ্য-সংক্রান্ত তথ্য হতে পারে। এগুলো শুধু আমার শেলফ যাচাই করতে, আমার নোট দেখাতে এবং উপাদান চেকারে আমার এড়িয়ে চলার তালিকার কোনো উপাদান থাকা পণ্য চিহ্নিত করতে ব্যবহার হয়। আমি শেয়ারিং চালু না করলে এগুলো কখনো শেয়ার হয় না, আর শেয়ারিং শুধু আমার লেখা পণ্যের নাম, ক্রম ও একসাথে ব্যবহারের সতর্কতা দেখায়। আমার নাম ছাড়া কোনো কপি রাখা হয় না: এখানে বা “আমার তথ্য মুছুন” দিয়ে মুছলে এগুলো চিরতরে মুছে যায়।"
+
+msgid "See the full check"
+msgstr "পুরো যাচাই দেখুন"
+
+msgid "This product has a safety warning, so we don't offer a patch test for it."
+msgstr "এই পণ্যটিতে নিরাপত্তা-সতর্কতা আছে, তাই এর জন্য আমরা প্যাচ টেস্টের ব্যবস্থা রাখি না।"
+
+#, python-format
+msgid "If you want fewer actives: these notes name %(names)s most often (%(count)s rules). If a doctor prescribed a product, ask them before you change how you use it."
+msgstr "আপনি যদি কম অ্যাক্টিভ ব্যবহার করতে চান: এই নোটগুলোতে সবচেয়ে বেশি এসেছে %(names)s (%(count)sটি নিয়মে)। কোনো পণ্য ডাক্তার দিয়ে থাকলে, ব্যবহারের ধরন বদলানোর আগে তাঁকে জিজ্ঞেস করুন।"
+
+#, python-format
+msgid "Retinoids are usually used at night, so the morning order leaves out: %(names)s."
+msgstr "রেটিনয়েড সাধারণত রাতে ব্যবহার করা হয়, তাই সকালের ক্রমে এগুলো রাখা হয়নি: %(names)s।"
+
+#, python-format
+msgid "Not placed (choose a step for these): %(names)s."
+msgstr "ক্রমে রাখা হয়নি (এগুলোর জন্য একটি ধাপ বেছে নিন): %(names)s।"
+
+msgid "How to patch-test: put a little of the product on a small spot on the inner side of your arm or the bend of your elbow, twice a day, for 7 to 10 days. If your skin reacts, wash it off; the AAD advises not using the product again."
+msgstr "কীভাবে প্যাচ টেস্ট করবেন: পণ্যটির অল্প একটু বাহুর ভেতরের দিকে (কবজি ও কনুইয়ের মাঝে) বা কনুইয়ের ভাঁজে ছোট একটি জায়গায় দিনে দুবার, ৭ থেকে ১০ দিন লাগান। ত্বকে প্রতিক্রিয়া হলে ধুয়ে ফেলুন; এএডি পণ্যটি আর ব্যবহার না করার পরামর্শ দেয়।"
+
+msgid "Provisional notes, not medical advice"
+msgstr "প্রাথমিক নোট, চিকিৎসা পরামর্শ নয়"
