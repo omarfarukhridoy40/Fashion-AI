@@ -14,7 +14,7 @@ last section. Features that fixed no defect are left out, except the E-items and
 
 | Class | Meaning | Rows |
 |---|---|---|
-| text-normalisation | case, spaces, hyphens, zero-width or look-alike characters, separators, parsing of printed lists | 16 |
+| text-normalisation | case, spaces, hyphens, zero-width or look-alike characters, separators, parsing of printed lists | 17 |
 | multi-value form handling | a field with several values loses all but one on some hop | 3 |
 | regex/performance | slow or unbounded work on input (regex backtracking, huge input, decompression bombs) | 4 |
 | import idempotency | a CSV import overwrites, duplicates or half-applies | 1 |
@@ -29,9 +29,9 @@ last section. Features that fixed no defect are left out, except the E-items and
 | auth/privacy | access, limits, consent, deletion, enumeration, data in logs | 27 |
 | other | config, wiring, layout, dependency | 20 |
 
-**Totals: 146 bugs; 118 generalisable to a property; 28 not generalisable** (pure wording or content, browser or
+**Totals: 147 bugs; 119 generalisable to a property; 28 not generalisable** (pure wording or content, browser or
 runner timing, one-off config or wiring, finite permission matrices). Priority rows: 11.
-Regression test: 142 rows name one. 4 have none: R-4 (E-3 review HIGH, cache fail-open), R-56 (HD-1 e2e submit race),
+Regression test: 143 rows name one. 4 have none: R-4 (E-3 review HIGH, cache fail-open), R-56 (HD-1 e2e submit race),
 R-92 (the `core.test_i18n` language leak: fixed in the test classes, no test of its own) and T2 (shared test folder
 under `--parallel`). 3 more are only partly covered: R-1 (no web confirm round trip), R-23 (service-worker runtime) and
 R-47 (concurrent challenge starts).
@@ -242,6 +242,7 @@ R-47 (concurrent challenge starts).
 | T1 (12 Dec 2026) | `PhotoTest` asserted the patient pk was not a substring of a random uuid file name; it failed about 1 run in 8 when the pk had two digits. Fixed by asserting the name is a bare uuid. | test flakiness | `app/doctor/tests/test_dr2.py` `PhotoTest.test_photos_are_reencoded_without_exif` | For any patient pk and any upload, the stored file name is exactly `<uuid4 hex>.<ext>` (equality, never "not a substring"). |
 | T2 (SP-1, `aaa6c36`) | Under `--parallel`, all workers shared one file folder, so one worker's orphan sweep deleted files another worker's test had just written (`doctor.tests.test_dr2` failed only in parallel). | test flakiness | none found (the fix is the runner itself, `app/core/test_runner.py`, per-worker folders) | Not generalisable with Hypothesis: test-runner isolation. |
 | Q1 (QA-1, found by a property test) | `term_key("-")` gave `" "` and `term_key(" ")` gave `""`: a leading or trailing hyphen left a stray space, so a term's key was not stable. Fixed by stripping after joining separators. | text-normalisation | `app/skin/tests/test_properties.py` `RxTermsTest.test_term_key_is_idempotent` (failed first at the `ci` profile) | For any text, `term_key(term_key(t)) == term_key(t)`. |
+| Q3 (QA-2, found by CrossHair) | `norm` case-folded after NFKC, and case-folding can leave a sequence that is not NFKC (`"ῢ".upper()`), so `norm` was not idempotent and `dedupe_key` gave a Greek brand name two keys. Fixed: NFKC again after case-folding (Latin and Bangla text unchanged). | text-normalisation | `app/skin/tests/test_properties.py` `NormTest.test_norm_is_idempotent_on_crosshairs_counterexample` (failed first) | For any text, `norm(norm(t)) == norm(t)`; for any brand, `dedupe_key` is the same for its upper and case-folded forms. |
 | Q2 (IC-12, found by the real import) | The talc under-3 rule matched only "talc"; Meril Baby Powder prints "Sterilized Talc", so the spec's one talc note was missing. Fixed in the data (the rule lists the printed names). | data/content error | `app/skin/tests/test_ic12.py` `CheckerTest.test_the_talc_note_on_a_baby_powder` (Meril's real list) | Not generalisable: a content list. |
 
 ## Property tests written (Sprint 11)
@@ -262,6 +263,7 @@ derandomized, 1.5 s deadline per example; tests that use the database run a fift
 | bad input | `ImporterTest.test_any_row_validates_without_crashing` |
 | N-18c, IC-12 | `RxTermsTest.test_generic_names_only_never_reports_a_brand`; `ImporterTest.test_medicated_claim_is_short_and_one_sentence` |
 | Q1 | `RxTermsTest.test_term_key_is_idempotent` |
+| Q3 | `NormTest.test_norm_is_idempotent_on_crosshairs_counterexample`; CrossHair `norm_is_idempotent`, `dedupe_key_ignores_case_and_outer_spaces` (`crosshair_contracts.py`, QA-2) |
 
 **Not yet a property test (left for Sprint 12):** B5 and B7 (generators for blends and the drug-facts layout), R-76,
 R-93 and R-100 (seed reloads with arbitrary admin edits; they need a database per example). Their example tests stand.

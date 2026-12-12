@@ -38,6 +38,13 @@ class NormTest(SimpleTestCase):
     def test_norm_is_idempotent(self, text):                  # B1, B3: one comparable form for stored and looked-up names
         self.assertEqual(norm(norm(text)), norm(text))
 
+    def test_norm_is_idempotent_on_crosshairs_counterexample(self):
+        # QA-2 (CrossHair): "ῢ".upper() case-folds to a sequence that is not in NFKC form, so norm(norm(x)) != norm(x)
+        # and dedupe_key("ῼῢ".upper(), ...) != dedupe_key("ῼῢ", ...). Ledger Q3.
+        for text in ("ῢ".upper(), "ῼῢ".upper(), "ΐ".upper()):
+            self.assertEqual(norm(norm(text)), norm(text), repr(text))
+        self.assertEqual(dedupe_key("ῼῢ".upper(), "x", ""), dedupe_key("ῼῢ".casefold(), "x", ""))
+
     @given(TEXT)
     def test_norm_has_no_format_characters_or_edge_spaces(self, text):     # B3
         out = norm(text)
