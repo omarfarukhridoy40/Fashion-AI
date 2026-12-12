@@ -53,7 +53,12 @@ class OfflinePageTest(E2ETestCase):
                                " !!(await caches.match('/offline/')); }", timeout=30000)
         page.context.set_offline(True)
         page.goto("/fashion/")
-        expect(page.get_by_role("heading", name="You're offline")).to_be_visible()
+        try:
+            expect(page.get_by_role("heading", name="You're offline")).to_be_visible()
+        except AssertionError as error:
+            state = page.evaluate("async () => ({controller: !!navigator.serviceWorker.controller, online: navigator.onLine,"
+                                  " h1: (document.querySelector('h1') || {}).textContent || null})")
+            raise AssertionError(f"{error}\nurl={page.url} title={page.title()!r} state={state}") from None
         expect(page.locator("section[lang=bn] h2")).to_have_text("আপনি অফলাইনে আছেন")
         page.context.set_offline(False)
         page.get_by_test_id("offline-retry").click()
