@@ -267,8 +267,15 @@ derandomized, 1.5 s deadline per example; tests that use the database run a fift
 | Q1 | `RxTermsTest.test_term_key_is_idempotent` |
 | Q3 | `NormTest.test_norm_is_idempotent_on_crosshairs_counterexample`; CrossHair `norm_is_idempotent`, `dedupe_key_ignores_case_and_outer_spaces` (`crosshair_contracts.py`, QA-2) |
 
-**Not yet a property test (left for Sprint 12):** B5 and B7 (generators for blends and the drug-facts layout), R-76,
-R-93 and R-100 (seed reloads with arbitrary admin edits; they need a database per example). Their example tests stand.
+**Sprint 12 (QA-3): the last five priority rows have property tests, each beside its example tests.** B5
+`skin/tests/test_ic_addendum.py` `B5PropertyTest` (any two known names, any joiner); B7 `skin/tests/test_ic8.py`
+`B7DrugFactsTest.test_b7_any_drug_facts_text_reads_each_active_with_its_strength`; R-76 `skin/tests/test_ic_review.py`
+`R76PropertyTest`; R-93 `skin/tests/test_ic9.py` `R93PropertyTest`; R-100 `core/test_s10_review.py` `FashionReloadPropertyTest`.
+Database examples run in their own transaction (`skin.tests.helpers.SeededPropertyTestCase`, Hypothesis's Django TestCase).
+Two found new bugs, fixed with failing tests first: **B5b** a blend with a CI number or a family word kept only that name
+(`test_b5_a_blend_with_a_colour_or_a_family_active_keeps_every_name`); **R-100b** a renamed shop came back as a second shop
+and an admin's website was overwritten (`test_a_renamed_shop_is_not_added_again`, `test_an_admin_website_is_kept`). B7, R-76
+and R-93 passed at once; each failed with its old bug put back (checked once, not kept as a test).
 
 ---
 

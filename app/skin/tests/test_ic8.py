@@ -8,6 +8,8 @@ from django.core.cache import cache
 from django.test import SimpleTestCase
 from django.urls import reverse
 from django.utils import translation
+from hypothesis import given
+from hypothesis import strategies as st
 
 from doctor.tests.helpers import make_user
 from skin.checker_views import for_baby_value
@@ -16,7 +18,7 @@ from skin.ingredients import service
 from skin.ingredients import verdict as engine
 from skin.ingredients.importer import category_for, category_lookup, validate_checker_row
 from skin.ingredients.match import match_label
-from skin.ingredients.parse import split_label
+from skin.ingredients.parse import norm, split_label
 from skin.models import ChildSafetyRule, ProductCategory
 
 from .helpers import SeededTestCase, with_consent
@@ -43,6 +45,15 @@ NEUTROGENA_SPF45 = ("Active Ingredients:Avobenzone 3% (sunscreen)Homosalate 10% 
                     "ethylparaben, fragrance, glyceryl stearate, iodopropynyl butylcarbamate, methylparaben, PEG-100 stearate, "
                     "phenoxyethanol, propylparaben, silica, sodium polyacrylate, styrene/acrylates copolymer, trideceth-6, "
                     "trimethylsiloxysilicate, VP/hexadecene copolymer, water, xanthan gum.")
+
+
+# QA-3 (B7 property): drug-facts actives (no digits, no purpose words), purposes as printed, and plain inactive names.
+DRUG_ACTIVES = ["Hydroquinone", "Avobenzone", "Homosalate", "Octisalate", "Octocrylene", "Oxybenzone", "Zinc Oxide",
+                "Titanium Dioxide", "Octinoxate", "Octyl Methoxycinnamate", "Ensulizole", "Benzoyl Peroxide", "Salicylic Acid",
+                "Colloidal Oatmeal", "Dimethicone", "Allantoin"]
+DRUG_PURPOSES = ["(sunscreen)", "(Sun Screen)", "Sunscreen", "Sun Screen", "Skin Lightener", "Skin Protectant", "Purpose"]
+DRUG_INACTIVES = ["Water", "Mineral Oil", "Glyceryl Stearate", "Cetyl Alcohol", "Propylene Glycol", "Stearic Acid", "Disodium EDTA",
+                  "Fragrance", "Methylparaben", "Propylparaben", "BHT", "Citric Acid", "Xanthan Gum", "Phenoxyethanol"]
 
 
 def raws(text):
@@ -79,6 +90,26 @@ class B7DrugFactsTest(SimpleTestCase):
 
     def test_b7_a_plain_list_is_unchanged(self):
         self.assertEqual(raws("Aqua, Niacinamide 5%, Glycerin"), ["Aqua", "Niacinamide 5%", "Glycerin"])
+
+    @given(st.lists(st.tuples(st.sampled_from(DRUG_ACTIVES), st.sampled_from(["", " USP", " U.S.P."]),
+                              st.from_regex(r"\d{1,3}(\.\d{1,3})?%", fullmatch=True), st.sampled_from([" ... ", " ", ""]),
+                              st.sampled_from(DRUG_PURPOSES), st.sampled_from([".", " ", ""])),
+                    min_size=1, max_size=5, unique_by=lambda active: active[0]),
+           st.sampled_from(["Active Ingredients ... Purpose.", "Active Ingredients:", "Active ingredients Purpose ", "ACTIVE INGREDIENTS: "]),
+           st.sampled_from(["Inactive Ingredients:", "Inactive ingredients: ", "INACTIVE INGREDIENTS "]),
+           st.lists(st.sampled_from(DRUG_INACTIVES), min_size=1, max_size=8, unique=True))
+    def test_b7_any_drug_facts_text_reads_each_active_with_its_strength(self, actives, heading, inactive_heading, inactives):
+        # QA-3, ledger B7 (priority): every active with its strength, in order, then the inactive list.
+        text = heading
+        for name, usp, strength, gap, purpose, end in actives:
+            # A purpose word needs a break before the next name ("Sunscreen.Octisalate"); "(sunscreen)" needs none.
+            end = end or ("" if purpose.startswith("(") else ".")
+            text += f"{name}{usp} {strength}{gap}{purpose}{end}"
+        text += f"{inactive_heading}{', '.join(inactives)}."
+        items = split_label(text)["items"]
+        self.assertEqual([(i["forms"][0], i["strength"]) for i in items[:len(actives)]],
+                         [(norm(name), strength) for name, _, strength, *_ in actives], text)
+        self.assertEqual([i["raw"] for i in items[len(actives):]], inactives, text)
 
 
 class B7MatchTest(SeededTestCase):
