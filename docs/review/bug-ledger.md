@@ -20,18 +20,18 @@ last section. Features that fixed no defect are left out, except the E-items and
 | import idempotency | a CSV import overwrites, duplicates or half-applies | 1 |
 | seed reload | a seed or content reload loses admin edits, duplicates rows, or leaves old databases behind | 6 |
 | cache/state leak | stale cache, shared mutable objects, or state left behind for the next request or test | 9 |
-| test flakiness | a test passes or fails by chance or by environment | 4 |
+| test flakiness | a test passes or fails by chance or by environment | 5 |
 | i18n/locale | wrong or missing language, digits or translation | 3 |
 | bad input / Unicode digits | an odd input value (Unicode digits, NUL, bools, huge numbers, impossible dates) gives a 500 or is accepted | 13 |
 | race/timing | two requests or a browser event in an unlucky order | 6 |
 | engine/clinical rule | the skin engine or checker applied a rule wrongly or not at all | 28 |
-| data/content error | wrong or missing wording or clinical content | 6 |
+| data/content error | wrong or missing wording or clinical content | 7 |
 | auth/privacy | access, limits, consent, deletion, enumeration, data in logs | 27 |
 | other | config, wiring, layout, dependency | 20 |
 
-**Totals: 147 bugs; 119 generalisable to a property; 28 not generalisable** (pure wording or content, browser or
+**Totals: 149 bugs; 120 generalisable to a property; 29 not generalisable** (pure wording or content, browser or
 runner timing, one-off config or wiring, finite permission matrices). Priority rows: 11.
-Regression test: 143 rows name one. 4 have none: R-4 (E-3 review HIGH, cache fail-open), R-56 (HD-1 e2e submit race),
+Regression test: 145 rows name one. 4 have none: R-4 (E-3 review HIGH, cache fail-open), R-56 (HD-1 e2e submit race),
 R-92 (the `core.test_i18n` language leak: fixed in the test classes, no test of its own) and T2 (shared test folder
 under `--parallel`). 3 more are only partly covered: R-1 (no web confirm round trip), R-23 (service-worker runtime) and
 R-47 (concurrent challenge starts).
@@ -241,6 +241,8 @@ R-47 (concurrent challenge starts).
 |---|---|---|---|---|
 | T1 (12 Dec 2026) | `PhotoTest` asserted the patient pk was not a substring of a random uuid file name; it failed about 1 run in 8 when the pk had two digits. Fixed by asserting the name is a bare uuid. | test flakiness | `app/doctor/tests/test_dr2.py` `PhotoTest.test_photos_are_reencoded_without_exif` | For any patient pk and any upload, the stored file name is exactly `<uuid4 hex>.<ext>` (equality, never "not a substring"). |
 | T2 (SP-1, `aaa6c36`) | Under `--parallel`, all workers shared one file folder, so one worker's orphan sweep deleted files another worker's test had just written (`doctor.tests.test_dr2` failed only in parallel). | test flakiness | none found (the fix is the runner itself, `app/core/test_runner.py`, per-worker folders) | Not generalisable with Hypothesis: test-runner isolation. |
+| T3 (Sprint 11 gate) | T2 again, deeper: `test_dr2` overrides STORAGES with a folder made once at import (in the parent process), so every worker still shared it, and each `BookingTestCase` class deleted it in `tearDownClass` while another worker's `PhotoTest` read its photos (404). Fixed: each class makes and deletes its own folder; the shared one is removed at exit. | test flakiness | `app/doctor/tests/test_dr2.py` `PhotoTest.test_this_class_has_its_own_photo_folder` | Not generalisable with Hypothesis: test-runner isolation. |
+| Q4 (Sprint 11 gate) | `ProductCategory.clean()` refused two categories sharing a research group, so IC-12's "powder" and "baby_powder" (one group, told apart by name words) failed full_clean and could not be saved in the admin. Fixed: a shared group is allowed when one of the two categories has name words. | data/content error | `app/skin/tests/test_ic8_review.py` `DjangoReviewTest.test_d4_d5_every_seed_row_is_valid` (failed first) | Every seed row passes `full_clean()` (already a test over all rows). |
 | Q1 (QA-1, found by a property test) | `term_key("-")` gave `" "` and `term_key(" ")` gave `""`: a leading or trailing hyphen left a stray space, so a term's key was not stable. Fixed by stripping after joining separators. | text-normalisation | `app/skin/tests/test_properties.py` `RxTermsTest.test_term_key_is_idempotent` (failed first at the `ci` profile) | For any text, `term_key(term_key(t)) == term_key(t)`. |
 | Q3 (QA-2, found by CrossHair) | `norm` case-folded after NFKC, and case-folding can leave a sequence that is not NFKC (`"ῢ".upper()`), so `norm` was not idempotent and `dedupe_key` gave a Greek brand name two keys. Fixed: NFKC again after case-folding (Latin and Bangla text unchanged). | text-normalisation | `app/skin/tests/test_properties.py` `NormTest.test_norm_is_idempotent_on_crosshairs_counterexample` (failed first) | For any text, `norm(norm(t)) == norm(t)`; for any brand, `dedupe_key` is the same for its upper and case-folded forms. |
 | Q2 (IC-12, found by the real import) | The talc under-3 rule matched only "talc"; Meril Baby Powder prints "Sterilized Talc", so the spec's one talc note was missing. Fixed in the data (the rule lists the printed names). | data/content error | `app/skin/tests/test_ic12.py` `CheckerTest.test_the_talc_note_on_a_baby_powder` (Meril's real list) | Not generalisable: a content list. |

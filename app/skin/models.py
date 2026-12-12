@@ -845,9 +845,11 @@ class ProductCategory(models.Model):
             raise ValidationError({"rinse_off_words": 'A list of words, e.g. ["shampoo", "wash"].'})
         errors = []
         others = ProductCategory.objects.exclude(pk=self.pk) if self.pk else ProductCategory.objects.all()
-        other_keys, other_groups = set(), {}
-        for key, groups in others.values_list("key", "research_groups"):
+        other_keys, other_groups, worded = set(), {}, set()
+        for key, groups, words in others.values_list("key", "research_groups", "name_words"):
             other_keys.add(norm(key))
+            if words:
+                worded.add(key)
             for group in groups or ():
                 other_groups[self.group_form(group)] = key
         for group in self.research_groups:
@@ -858,7 +860,9 @@ class ProductCategory(models.Model):
             # Review D4: a group that another row's key or group already means would make the import ambiguous.
             elif kind == "name" and text in other_keys:
                 errors.append(f'"{group}" is already the key of another category.')
-            elif (kind, text) in other_groups:
+            # IC-12 (Sprint 11 gate): two categories may share a group when one of them has name words, which decide between
+            # them (a talc powder whose name says "baby" is a baby powder); the import is not ambiguous then.
+            elif (kind, text) in other_groups and not (self.name_words or other_groups[(kind, text)] in worded):
                 errors.append(f'"{group}" is already a research group of the "{other_groups[(kind, text)]}" category.')
         if errors:
             raise ValidationError({"research_groups": errors})
