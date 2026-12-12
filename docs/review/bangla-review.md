@@ -2703,3 +2703,7 @@ The claim inside the medicated note stays as the listing prints it (usually Engl
 | CLINICAL | This looks like a medicine name. %(brand)s contains %(generics)s. | এটি একটি ওষুধের নাম বলে মনে হচ্ছে। %(brand)s-এ আছে %(generics)s। |
 | CLINICAL | This looks like a medicine name: %(brand)s. It is a prescription medicine in Bangladesh: if a doctor prescribed it, use it the way they advised. | এটি একটি ওষুধের নাম বলে মনে হচ্ছে: %(brand)s। বাংলাদেশে এটি প্রেসক্রিপশনের ওষুধ: ডাক্তার দিয়ে থাকলে তাঁর পরামর্শমতো ব্যবহার করুন। |
 |  | A medicine name: what it contains is in the note above. | একটি ওষুধের নাম: এতে কী আছে, তা ওপরের নোটে আছে। |
+
+## Sprint 12: OD-3 BSTI-named mercury products (12 Dec 2026)
+
+No new text. A product a BSTI notice names for mercury now shows the existing label "Not suggested" (Bangla in the Sprint 11 OD-1 section); the notice's own reason text (`reason_bn`) is unchanged.

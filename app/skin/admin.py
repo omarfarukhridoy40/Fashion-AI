@@ -303,9 +303,10 @@ class SafetySubstanceAdmin(admin.ModelAdmin):
 
 @admin.register(BannedProduct)
 class BannedProductAdmin(admin.ModelAdmin):
-    list_display = ["name", "brand", "regulator", "source_date", "is_active"]
-    list_filter = ["regulator", "source_date", "is_active"]
+    list_display = ["name", "brand", "regulator", "source_date", "substance", "is_active"]
+    list_filter = ["regulator", "source_date", ("substance", admin.RelatedOnlyFieldListFilter), "is_active"]
     search_fields = ["name", "brand", "norm"]
+    autocomplete_fields = ["substance"]     # OD-3: the substance the notice names
 
 
 @admin.register(MedicineProduct)

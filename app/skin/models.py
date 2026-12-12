@@ -290,6 +290,10 @@ class BannedProduct(models.Model):
     reason_bn = models.CharField(max_length=500, blank=True, default="")
     source_url = models.URLField(max_length=300)
     source_date = models.DateField()
+    # OD-3 (owner decision N-19b): the substance the notice names. A product named for a not_suggested substance (mercury)
+    # reads "Not suggested"; with no substance, or another one, it reads "Caution".
+    substance = models.ForeignKey(SafetySubstance, on_delete=models.SET_NULL, null=True, blank=True, related_name="named_products",
+                                  help_text="The substance the regulator's notice names (check the notice's own text).")
     is_active = models.BooleanField(default=True)
 
     def save(self, *args, **kwargs):

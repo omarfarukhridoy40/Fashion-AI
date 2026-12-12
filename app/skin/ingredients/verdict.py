@@ -211,7 +211,8 @@ def safety_check(profile, tables, under_3=False):
                          "text": gettext_noop("%(regulator)s named this product on %(date)s: %(reason)s"),
                          "args": {"regulator": banned["regulator"], "date": banned["source_date"], "reason": banned["reason"]},
                          "reason_bn": banned.get("reason_bn", ""), "source_name": banned["regulator"],
-                         "source_url": banned["source_url"], "source_date": banned["source_date"], "possible": False})
+                         "source_url": banned["source_url"], "source_date": banned["source_date"], "possible": False,
+                         "not_suggested": bool(banned.get("not_suggested"))})     # OD-3 (N-19b): named for mercury
     brand = profile.get("medicine_brand")
     if brand:
         # OD-2 (owner decision N-19a; N-15 wording, no commands). The generics' own findings follow (prescription and

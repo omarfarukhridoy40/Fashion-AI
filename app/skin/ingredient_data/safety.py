@@ -147,6 +147,9 @@ _BSTI_2026 = ("Named by BSTI on 4 August 2026 for mercury above the BDS 1382 lim
               "বিএসটিআই ৪ আগস্ট ২০২৬ তারিখে বিডিএস ১৩৮২ সীমার বেশি পারদ পাওয়ায় সতর্ক করেছে।",
               "https://unb.com.bd/category/Bangladesh/bsti-finds-dangerously-high-mercury-levels-in-eight-skin-whitening-creams-warns-consumers/192341",
               D(2026, 8, 4))
+# OD-3 (owner decision N-19b): the substance each notice names, from the notice's own text (checked 12 Dec 2026). 13 July
+# 2022: all 17 products for mercury (two also for hydroquinone). 4 August 2026: all 8 creams for mercury.
+BSTI_SUBSTANCE = {_BSTI_2022[3]: "mercury", _BSTI_2026[3]: "mercury"}
 # Names exactly as the notices were reported (RS-20 §3.1).
 BSTI_PRODUCTS = (
     *[(name, _BSTI_2022) for name in (
@@ -199,8 +202,14 @@ def load_safety(SafetySubstance, BannedProduct, Ingredient=None):
             row.ingredient_id = ids[keys[row.term]]
     SafetySubstance.objects.bulk_create(new)
     have_products = set(BannedProduct.objects.values_list("norm", "source_date"))
+    # OD-3: older migrations call this with historical models that have no substance column yet (0052 adds it). Only a new
+    # row gets its substance here, so an admin's change to an existing row is kept.
+    linked = {}
+    if "substance" in {f.name for f in BannedProduct._meta.get_fields()}:
+        linked = dict(SafetySubstance.objects.filter(level="banned", term__in=set(BSTI_SUBSTANCE.values())).values_list("term", "pk"))
     products = [BannedProduct(name=name, norm=norm(f" {name}"), regulator="BSTI", reason=reason, reason_bn=reason_bn,
-                              source_url=url, source_date=day)
+                              source_url=url, source_date=day,
+                              **({"substance_id": linked.get(BSTI_SUBSTANCE.get(day))} if linked else {}))
                 for name, (reason, reason_bn, url, day) in BSTI_PRODUCTS if (norm(f" {name}"), day) not in have_products]
     BannedProduct.objects.bulk_create(products)
     return len(new) + len(products)

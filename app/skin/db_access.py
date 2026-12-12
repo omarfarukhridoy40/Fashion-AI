@@ -414,8 +414,12 @@ def get_ingredient_kb():
             safety.setdefault(name, row)
     banned = {}
     for row in BannedProduct.objects.filter(is_active=True).order_by("-source_date").values(
-            "name", "norm", "aliases", "regulator", "reason", "reason_bn", "source_url", "source_date"):
+            "name", "norm", "aliases", "regulator", "reason", "reason_bn", "source_url", "source_date",
+            "substance__not_suggested", "substance__is_active"):
         row["source_date"] = row["source_date"].isoformat()
+        # OD-3 (N-19b): named for a not_suggested substance (mercury) -> the finding reads "Not suggested".
+        flagged, active = row.pop("substance__not_suggested"), row.pop("substance__is_active")
+        row["not_suggested"] = bool(flagged and active)
         for name in [row["norm"], *(row["aliases"] or [])]:
             banned.setdefault(norm(name), row)
     result = {"names": names, "rows": rows, "buckets": buckets, "safety": safety, "banned_products": banned}
