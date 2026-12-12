@@ -6549,3 +6549,8 @@ msgid ""
 msgstr ""
 "ওষুধ হিসেবে বিক্রি হয় (%(claim)s)। ওষুধের নিয়ম প্রসাধনীর নিয়ম থেকে আলাদা; প্যাকেট, বা "
 "যে ডাক্তার এটি দিয়েছেন, তিনিই ব্যবহারের নির্দেশনা দেন।"
+
+#. IC-11 (Sprint 11): PROVISIONAL Bangla draft, docs/review/bangla-review.md
+#: templates/skin_profile/_checker_result.html
+msgid "What it may do, and what to know"
+msgstr "এটি যা করতে পারে, আর যা জেনে রাখা ভালো"

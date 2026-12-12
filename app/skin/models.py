@@ -105,6 +105,17 @@ class Ingredient(models.Model):
     functions = models.JSONField(default=list, blank=True, help_text='CosIng functions, e.g. ["humectant", "skin_conditioning"]')
     what_it_does = models.TextField(blank=True, default="", help_text="One or two plain sentences. No claims, never 'safe'.")
     what_it_does_bn = models.TextField(blank=True, default="")
+    # IC-11 (owner decision N-16): both sides for a common active, with the sources they rest on. PROVISIONAL until the
+    # dermatologist review; Bangla PROVISIONAL. Seeded from skin/ingredient_data/both_sides.py (empty fields only).
+    may_do = models.TextField(blank=True, default="", help_text="What it may do (both sides, N-16). Calm words, no commands (N-15).")
+    may_do_bn = models.TextField(blank=True, default="")
+    to_know = models.TextField(blank=True, default="", help_text="What to know: side effects, how long, who should be careful.")
+    to_know_bn = models.TextField(blank=True, default="")
+    pregnancy_note = models.TextField(blank=True, default="", help_text="Only where a checked source states a pregnancy point.")
+    pregnancy_note_bn = models.TextField(blank=True, default="")
+    both_sides_sources = models.JSONField(default=list, blank=True, help_text='[{"name", "url", "checked"}] for the texts above.')
+    rinse_off_both_sides = models.JSONField(default=dict, blank=True,
+                                            help_text="The same texts for a rinse-off product (salicylic acid in a dandruff shampoo).")
     cosing_ref = models.CharField(max_length=40, blank=True, default="")
     is_base = models.BooleanField(default=False, help_text="Recognised, with nothing to say (water, thickeners ...).")
 

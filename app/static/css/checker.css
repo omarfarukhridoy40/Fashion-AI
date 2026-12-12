@@ -17,6 +17,12 @@
 .ic-ingredients { padding-left: 1.2rem; }
 .ic-ingredients li { margin: .45rem 0; }
 .ic-explain { display: block; font-size: .9rem; color: var(--muted); }
+/* IC-11: both sides. In the result list it starts closed, so a long list stays short on a phone. */
+.ic-both-sides summary { cursor: pointer; font-size: .9rem; margin-top: .25rem; }
+.ic-both-sides-body { margin: .4rem 0 0; font-size: .9rem; }
+.ic-both-sides-body dt { font-weight: 600; margin-top: .4rem; }
+.ic-both-sides-body dd { margin: .1rem 0 0; }
+.ic-sources { font-size: .8rem; color: var(--muted); margin: .4rem 0 0; overflow-wrap: anywhere; }
 .ic-read-as { font-size: .8rem; color: var(--muted); margin-left: .3rem; }
 .ic-unknown strong { font-weight: 500; }
 .ic-footer { margin-top: 1rem; }

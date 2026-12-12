@@ -270,6 +270,16 @@ IC-8 review follow-up (12 Dec 2026). The first-aid specifics stay; the commands 
 5. **Not yet decided, not seeded:** coal tar in 2 medicated products (coal tars are banned in EU cosmetics), boric acid in 3 shaving products, DMDM hydantoin in one baby shampoo.
 6. **A brand name alone** in a pasted list (for example "Accutane 20 mg") no longer gives a prescription finding (owner decision N-18c); for a pregnant user it now reads as an unchecked list. The generic name ("Isotretinoin 20 mg") still gives "Caution: medicine". Is that acceptable?
 
+## 7. Sprint 11 (12 December 2026): both sides for 25 actives (IC-11)
+
+The ingredient page and each line of a checked list now show, for 25 common actives, "What it may do" and "What to know", and a pregnancy line only where a checked source states one (11 of 25). Each text names its sources (61 citations, 51 pages, opened on 12 December 2026). The full texts with what each source says: `docs/research/ic11-actives-part-a.md` (niacinamide, kojic acid, alpha-arbutin, vitamin C, tranexamic acid, glutathione, azelaic acid, ceramides, panthenol, centella, bakuchiol, liquorice root, hyaluronic acid, zinc oxide, titanium dioxide) and `-part-b.md` (salicylic, glycolic, lactic and mandelic acids, retinol, benzoyl peroxide, sulfur, tea tree oil, zinc pyrithione, triclosan). Please look at:
+
+1. **Every text** (PROVISIONAL until you have read it). Where the evidence is weak (mandelic acid, sulfur, glutathione, alpha-arbutin, bakuchiol), the text says so.
+2. **Pregnancy flags without a checked source:** alpha-arbutin and tranexamic acid are flagged "avoid in pregnancy", kojic acid and bakuchiol "ask a doctor". No source we opened states this. Do the flags stay?
+3. **Zinc pyrithione:** our safety list says "it can harm fertility". SCCS/1614/19 says it is unlikely to be of concern for fertility; its EU hazard classification is about harm to the unborn child. Should the line read so?
+4. **Salicylic acid in a shampoo** reads a separate text (flakes and scalp), not the face text.
+5. **Not added yet (no ingredient row; owner decision):** retinal, adapalene, ketoconazole, permethrin and coal tar have drafted texts; beta-arbutin is today read as alpha-arbutin (the EU limits differ: 7% vs 2%).
+
 ## How to send feedback
 
 Write in the two files directly, or send notes by email with the row id (matrix) or the decision number (for example "C-4"). Nothing you change needs a programmer to understand the medicine: we turn each note into a content update and a test, and send you the new matrix.

@@ -2647,3 +2647,11 @@ dashboard texts only the "not linked" part changed, using the DF-1 wording ("আ
 |  | Baby powder / Baby wash and shampoo / Nappy cream / Shaving | শিশুর পাউডার / শিশুর ওয়াশ ও শ্যাম্পু / ন্যাপি ক্রিম / শেভিং |
 
 The claim inside the medicated note stays as the listing prints it (usually English, e.g. "anti-dandruff").
+
+## Sprint 11: IC-11 both sides (12 Dec 2026)
+
+**PROVISIONAL drafts** (Claude; not yet checked by a native speaker). The 25 actives' Bangla texts (`may_do_bn`, `to_know_bn`, `pregnancy_bn`) are seed data in `app/skin/ingredient_data/both_sides_a.py` and `both_sides_b.py` (frozen for migration 0048); please read them there, next to the English. One new label is in `django.po`:
+
+| English | Bangla draft |
+|---|---|
+| What it may do, and what to know | এটি যা করতে পারে, আর যা জেনে রাখা ভালো |

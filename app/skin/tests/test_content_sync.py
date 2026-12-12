@@ -50,6 +50,7 @@ CONTENT_MIGRATIONS = [
     "skin.migrations.0045_ic9_healthcare_review",    # IC-9 healthcare review: the steroid reason (H4, L8), eight more steroids (H7)
     "skin.migrations.0046_od1_not_suggested_generic_names",   # OD-1: mercury "Not suggested" (N-18b), brand rows out (N-18c)
     "skin.migrations.0047_ic12_personal_care_batch_2",        # IC-12: ten categories, talc under-3 rule, IPBC leave-on only
+    "skin.migrations.0048_ic11_both_sides",                   # IC-11: both sides for the common actives (N-16)
 ]
 
 CONTENT_MODELS = [

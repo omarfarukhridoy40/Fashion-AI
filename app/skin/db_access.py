@@ -369,7 +369,9 @@ def get_ingredient_kb():
         flags.setdefault(ingredient_id, []).append(flag)
     rows, ids = {}, {}
     fields = ("id", "key", "label", "label_bn", "inci_name", "family_key", "functions", "what_it_does", "what_it_does_bn",
-              "targets", "is_base", "is_routine", "sensitivity_safe", "phase_min", "time", "pregnancy_safe")
+              "targets", "is_base", "is_routine", "sensitivity_safe", "phase_min", "time", "pregnancy_safe",
+              "may_do", "may_do_bn", "to_know", "to_know_bn", "pregnancy_note", "pregnancy_note_bn", "both_sides_sources",
+              "rinse_off_both_sides")
     for row in Ingredient.objects.filter(is_active=True).values(*fields):
         ids[row["id"]] = row["key"]
         rows[row["key"]] = {
@@ -379,6 +381,11 @@ def get_ingredient_kb():
             "is_base": row["is_base"], "is_routine": row["is_routine"], "sensitivity_safe": row["sensitivity_safe"],
             "phase_min": row["phase_min"], "time": row["time"], "flags": sorted(flags.get(row["id"], [])),
         }
+        if row["may_do"] or row["to_know"]:        # IC-11: both sides, only on the rows that have them
+            rows[row["key"]]["both_sides"] = {
+                "may_do": row["may_do"], "may_do_bn": row["may_do_bn"], "to_know": row["to_know"], "to_know_bn": row["to_know_bn"],
+                "pregnancy": row["pregnancy_note"], "pregnancy_bn": row["pregnancy_note_bn"],
+                "sources": list(row["both_sides_sources"] or []), "rinse_off": dict(row["rinse_off_both_sides"] or {})}
     names = {}
     for ingredient_id, alias_norm in IngredientAlias.objects.filter(is_active=True).values_list("ingredient_id", "norm"):
         if ingredient_id in ids:
