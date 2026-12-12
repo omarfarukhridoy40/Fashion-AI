@@ -1251,14 +1251,18 @@
  {
   "id": "IC4-113",
   "label": "preg_accutane",
-  "inci": "Isotretinoin 20 mg",
+  "inci": "Accutane 20 mg",
   "user": "pregnant",
   "safety": "restricted",
   "verdict": "not_for_you",
   "codes": [
    "medicine_only"
   ],
-  "note": "Healthcare review 13. Changed in Sprint 11 (OD-1, owner decision N-18c): pasted lists are read for generic names only, so the brand \"Accutane 20 mg\" no longer gives a finding; the case keeps its point with the generic name packs print."
+  "note": "Healthcare review 13. Changed in Sprint 11 (OD-1, N-18c) to the generic \"Isotretinoin 20 mg\"; back to the brand in Sprint 12 (OD-2, owner decision N-19a): a paste that is exactly one medicine brand, without its strength, shows the medicine it contains (\"This looks like a medicine name. Accutane contains isotretinoin.\"), so a pregnant user sees the isotretinoin finding again. Same expectation; the brand finding is listed in safety_codes.",
+  "safety_codes": [
+   "brand_medicine",
+   "restricted_rx"
+  ]
  },
  {
   "id": "IC4-114",

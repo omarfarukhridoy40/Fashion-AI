@@ -456,13 +456,13 @@ def get_product_categories():
     return result
 
 
-MEDICINE_INDEX_CACHE_KEY = "medicine_index_v1"
+MEDICINE_INDEX_CACHE_KEY = "medicine_index_v2"     # OD-2: rows carry their source
 
 
 def get_medicine_index():
     """
     IC-9: the active medicine entries for search, plain data (about 380 rows), cached per content version.
-    [{"pk", "brand", "brand_key", "generics", "form", "strength", "company"}]
+    [{"pk", "brand", "brand_key", "generics", "form", "strength", "company", "source_url", "checked_on"}]
     """
     cache_key = versioned_key(MEDICINE_INDEX_CACHE_KEY)
     cached = content_get(cache_key)
@@ -470,8 +470,9 @@ def get_medicine_index():
         return cached
     result = []
     for row in MedicineProduct.objects.filter(is_active=True).order_by("brand_key", "form").values(
-            "pk", "brand", "brand_key", "generics", "form", "strength", "company"):
+            "pk", "brand", "brand_key", "generics", "form", "strength", "company", "source_url", "checked_on"):
         row["generics"] = [norm(g) for g in (row["generics"] or []) if isinstance(g, str) and norm(g)]
+        row["checked_on"] = row["checked_on"].isoformat() if row["checked_on"] else ""
         result.append(row)
     content_set(cache_key, result)
     return result

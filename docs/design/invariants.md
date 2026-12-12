@@ -45,7 +45,7 @@ docker run --rm -v "<repo>/app:/app:ro" -w /app python:3.11 sh -c "pip install -
 | S4 | No command words and no unqualified "banned" (N-15). | Same texts | Proved (exhaustive over the texts that exist; `test_ic8c`). A new text is covered when it is added to the scanned lists. |
 | S5 | A recognised active with content shows both sides (N-16): "what it may do" and "what to know", each with a source. | Every seeded entry (25 actives and the shampoo variant), plus the checker output | Proved (exhaustive over the seed data, `test_ic11.DataTest`); the display is tested (examples). |
 | S6 | The under-3 rules fire only for under-3 categories and respect their exceptions (leave-on only; IC-12 categories). | Every category x every rule | Proved (exhaustive). |
-| S7 | A pasted list never matches a medicine by brand name (N-18c). | Hypothesis (any list plus any brand) | Tested. |
+| S7 | A pasted list never matches a medicine by brand name (N-18c). Sprint 12 (OD-2, N-19a): a paste that is exactly one brand, with or without a strength or form word, always shows that medicine; two or more names, or a brand plus other words, never do. | Hypothesis (any list plus any brand; test_properties, test_od2 BrandAloneRuleTest) | Tested. |
 
 ## Personal verdict
 

@@ -46,6 +46,11 @@ NO_LIST_WHITENING = gettext_noop("We found no ingredient list for this whitening
                                  "printed on labels. Mercury can damage the kidneys and nerves. If you use it, buy from a trusted "
                                  "seller and look for the list on the pack.")
 LEAVE_ON_APP, RINSE_OFF_APP, EITHER_APP = "leave_on", "rinse_off", "either"
+# OD-2 (owner decision N-19a): a medicine brand pasted alone.
+BRAND_CONTAINS = gettext_noop("This looks like a medicine name. %(brand)s contains %(generics)s.")
+BRAND_NO_MAPPING = gettext_noop("This looks like a medicine name: %(brand)s. It is a prescription medicine in Bangladesh: if a "
+                                "doctor prescribed it, use it the way they advised.")
+BRAND_ITEM = gettext_noop("A medicine name: what it contains is in the note above.")
 
 
 def _pregnancy_unsafe_keys(profile, unsafe_keys):
@@ -207,6 +212,15 @@ def safety_check(profile, tables, under_3=False):
                          "args": {"regulator": banned["regulator"], "date": banned["source_date"], "reason": banned["reason"]},
                          "reason_bn": banned.get("reason_bn", ""), "source_name": banned["regulator"],
                          "source_url": banned["source_url"], "source_date": banned["source_date"], "possible": False})
+    brand = profile.get("medicine_brand")
+    if brand:
+        # OD-2 (owner decision N-19a; N-15 wording, no commands). The generics' own findings follow (prescription and
+        # pregnancy notes); a brand with no sourced mapping gets the general prescription-medicine note only.
+        text = BRAND_CONTAINS if brand["generics"] else BRAND_NO_MAPPING
+        findings.append({"level": RESTRICTED, "code": "brand_medicine", "text": text,
+                         "args": {"brand": brand["brand"], "generics": ", ".join(brand["generics"])}, "reason_bn": "",
+                         "source_name": brand["source_name"], "source_url": brand["source_url"],
+                         "source_date": brand["source_date"], "possible": False})
     product = profile.get("product") or {}
     retailer = product.get("source_kind") == "retailer"
     for hit in profile.get("safety", []):

@@ -24,9 +24,9 @@ from ..logic import REACTIVE_REACTIONS, pregnancy_unsafe_keys
 from ..rx_only import term_key
 from . import sunscreen as ss
 from .match import match_label
-from .medicine import STEROID_MEDICINE, MEDICINE, digits, is_steroid_name, match_medicines
+from .medicine import STEROID_MEDICINE, MEDICINE, brand_index, digits, is_steroid_name, match_medicines
 from .parse import norm
-from .verdict import BANNED, CARE, GOOD, GOOD_TO_KNOW, NONE, NOT_FOR_YOU, NOT_NEEDED, RESTRICTED, check as run_check
+from .verdict import BANNED, BRAND_ITEM, CARE, GOOD, GOOD_TO_KNOW, NONE, NOT_FOR_YOU, NOT_NEEDED, RESTRICTED, check as run_check
 
 PASTE_CACHE_SECONDS = 3600
 # IC-8c (owner decision N-15, 12 Dec 2026): the engine keys are unchanged; only the label shown for them changes.
@@ -52,6 +52,7 @@ def knowledge():
         kb = dict(get_ingredient_kb())
         terms = sorted(kb["safety"], key=len, reverse=True)
         kb["safety_by_key"] = {term_key(t): row for t, row in kb["safety"].items()}
+        kb["medicine_brands"] = brand_index(get_medicine_index())      # OD-2 (N-19a)
         kb["safety_pattern"] = re.compile(
             r"(?<![\w])(" + "|".join(re.escape(t).replace("\\ ", "[\\s-]+") for t in terms) + r")(?![\w])") if terms else None
         _memo.update(version=version, kb=kb)
@@ -248,7 +249,7 @@ def safety_label(level, findings):
     """IC-8c: the label shown for a safety level ("" for partial and no_list). A medicine alone reads "Caution: medicine"."""
     if _not_suggested(findings):
         return NOT_SUGGESTED
-    if level == RESTRICTED and any(f["code"] == "restricted_rx" for f in findings):
+    if level == RESTRICTED and any(f["code"] in ("restricted_rx", "brand_medicine") for f in findings):
         return MEDICINE_LABEL
     return SAFETY_LABELS.get(level, "")
 
@@ -282,7 +283,8 @@ def check(profile, user, for_baby=False):
     product = profile.get("product") or {}
     shampoo = product.get("category") == "shampoo" or " shampoo" in f" {product.get('name_norm') or ''} "
     ingredients = [{**i, "label": label_for(i["key"], rows) if i["key"] else i["raw"],
-                    "explain": explain(i["key"], rows) if i["key"] else gettext("We don't know this name yet."),
+                    "explain": (explain(i["key"], rows) if i["key"] else gettext(BRAND_ITEM) if i["how"] == "medicine_brand"
+                                else gettext("We don't know this name yet.")),
                     "both_sides": both_sides(i["key"], rows, shampoo) if i["key"] else None,
                     "read_as": i["how"] == "fuzzy"} for i in found["ingredients"]]
     return {"safety": out_safety, "personal": personal, "ingredients": ingredients, "unknown": found["unknown"],

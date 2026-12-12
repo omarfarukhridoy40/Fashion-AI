@@ -134,9 +134,12 @@ class GenericNamesDataTest(SeededTestCase):
         self.assertFalse(SafetySubstance.objects.filter(term__in=BRANDS).exists())
 
     def test_a_pasted_brand_name_finds_no_medicine(self):
+        # Expectation changed in Sprint 12 (OD-2, owner decision N-19a): a brand pasted alone ("Accutane", "Melacare cream",
+        # "Tri-Luma") now shows the medicine it contains (skin.tests.test_od2). Inside a list or with other words, a brand
+        # still finds nothing (N-18c), which is what this test keeps.
         cache.clear()
         with translation.override("en"):
-            for text in ("Aqua, Retin-A, Glycerin", "Accutane", "Melacare cream", "Tri-Luma"):
+            for text in ("Aqua, Retin-A, Glycerin", "Accutane, Glycerin", "Melacare cream with aloe vera", "Water Tri-Luma"):
                 result = service.check(service.profile_for_text(text), None)
                 self.assertFalse([f for f in result["safety"]["findings"] if f["code"] == "restricted_rx"], text)
             result = service.check(service.profile_for_text("Aqua, Tretinoin, Glycerin"), None)

@@ -2693,3 +2693,13 @@ The claim inside the medicated note stays as the listing prints it (usually Engl
 |  | coal_tar | description | A long-used treatment for scaly, itchy skin and dandruff, in some medicated shampoos and creams. | খসখসে, চুলকানো ত্বক ও খুশকির পুরোনো চিকিৎসা, কিছু ওষুধযুক্ত শ্যাম্পু ও ক্রিমে থাকে। |
 | CLINICAL | coal_tar | may do | A long-used treatment for scaly, itchy skin such as psoriasis and eczema, and an active in some dandruff shampoos. It may ease scaling, itching and inflammation. | সোরিয়াসিস ও একজিমার মতো খসখসে, চুলকানো ত্বকের পুরোনো চিকিৎসা, আর কিছু খুশকির শ্যাম্পুর উপাদান। এটি খসখসে ভাব, চুলকানি ও প্রদাহ কমাতে পারে। |
 | CLINICAL | coal_tar | to know | It smells and can stain skin and clothes. It can make skin and scalp more sun-sensitive, and tar shampoos can discolour light, bleached or tinted hair. Some get stinging at first. If a doctor prescribed it, use it as they advised. | এর গন্ধ আছে, ত্বক ও কাপড়ে দাগ ফেলতে পারে। ত্বক ও মাথার ত্বক রোদে বেশি সংবেদনশীল হতে পারে, আর টার শ্যাম্পু হালকা, ব্লিচ বা রং করা চুলের রং বদলাতে পারে। শুরুতে জ্বালা হতে পারে। ডাক্তার দিয়ে থাকলে তাঁর বলা নিয়মে ব্যবহার করুন। |
+
+## Sprint 12: OD-2 a medicine brand pasted alone (12 Dec 2026)
+
+**PROVISIONAL drafts** (Claude; not yet checked by a native speaker), in `app/locale/bn/LC_MESSAGES/django.po`. The brand and the generic names stay as printed (English).
+
+| Flag | English | Bangla draft |
+|---|---|---|
+| CLINICAL | This looks like a medicine name. %(brand)s contains %(generics)s. | এটি একটি ওষুধের নাম বলে মনে হচ্ছে। %(brand)s-এ আছে %(generics)s। |
+| CLINICAL | This looks like a medicine name: %(brand)s. It is a prescription medicine in Bangladesh: if a doctor prescribed it, use it the way they advised. | এটি একটি ওষুধের নাম বলে মনে হচ্ছে: %(brand)s। বাংলাদেশে এটি প্রেসক্রিপশনের ওষুধ: ডাক্তার দিয়ে থাকলে তাঁর পরামর্শমতো ব্যবহার করুন। |
+|  | A medicine name: what it contains is in the note above. | একটি ওষুধের নাম: এতে কী আছে, তা ওপরের নোটে আছে। |

@@ -6555,3 +6555,24 @@ msgstr ""
 #: templates/skin_profile/_checker_result.html
 msgid "What it may do, and what to know"
 msgstr "এটি যা করতে পারে, আর যা জেনে রাখা ভালো"
+
+#. OD-2 (Sprint 12, N-19a): PROVISIONAL Bangla draft, docs/review/bangla-review.md
+#: skin/ingredients/verdict.py
+#, python-format
+msgid "This looks like a medicine name. %(brand)s contains %(generics)s."
+msgstr "এটি একটি ওষুধের নাম বলে মনে হচ্ছে। %(brand)s-এ আছে %(generics)s।"
+
+#. OD-2 (Sprint 12, N-19a): PROVISIONAL Bangla draft
+#: skin/ingredients/verdict.py
+#, python-format
+msgid ""
+"This looks like a medicine name: %(brand)s. It is a prescription medicine in "
+"Bangladesh: if a doctor prescribed it, use it the way they advised."
+msgstr ""
+"এটি একটি ওষুধের নাম বলে মনে হচ্ছে: %(brand)s। বাংলাদেশে এটি প্রেসক্রিপশনের "
+"ওষুধ: ডাক্তার দিয়ে থাকলে তাঁর পরামর্শমতো ব্যবহার করুন।"
+
+#. OD-2 (Sprint 12, N-19a): PROVISIONAL Bangla draft
+#: skin/ingredients/verdict.py
+msgid "A medicine name: what it contains is in the note above."
+msgstr "একটি ওষুধের নাম: এতে কী আছে, তা ওপরের নোটে আছে।"

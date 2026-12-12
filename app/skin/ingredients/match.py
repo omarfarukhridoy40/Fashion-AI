@@ -10,6 +10,7 @@ import difflib
 import re
 
 from ..rx_only import rx_terms_in, term_key
+from .medicine import brand_alone
 from .parse import MAX_INCI_CHARS, blend_part, norm, split_label
 
 FUZZY_CUTOFF = 0.88         # PROVISIONAL (design §2.2): tuned on the corpus
@@ -81,7 +82,7 @@ def _safety_row(term, kb):
     return rows.get(term) or rows.get(norm(term)) or by_key.get(term_key(term))
 
 
-def _safety_hits(text, kb, unknown_forms, matched=(), product=None):
+def _safety_hits(text, kb, unknown_forms, matched=(), product=None, brand=None):
     """
     Banned or restricted names anywhere in the text (whole words); names the matcher resolved to a banned or restricted
     ingredient (addendum B2; "possible" when the match was fuzzy); "looks like" hits on unknown names; and terms in the
@@ -114,6 +115,13 @@ def _safety_hits(text, kb, unknown_forms, matched=(), product=None):
             if row and row["term"] not in seen:
                 seen.add(row["term"])
                 hits.append({**row, "raw": term, "possible": False, "in_name": True})
+    if brand:
+        # OD-2 (N-19a): the medicine a brand pasted alone contains reads as if its generic names had been pasted.
+        for term in _terms_in(", ".join(brand["generics"]), kb):
+            row = _safety_row(term, kb)
+            if row and row["term"] not in seen:
+                seen.add(row["term"])
+                hits.append({**row, "raw": brand["brand"], "possible": False, "via_brand": brand["brand"]})
     order = {"banned": 0, "restricted": 1}
     return sorted(hits, key=lambda h: order.get(h["level"], 2))
 
@@ -194,6 +202,14 @@ def match_label(text, kb, product=None):
         # LOW (PR #10 review): a paste that is exactly a BSTI-named product's name gets that product's finding. The whole
         # text, normalised, must equal the name: part of a name, or a name inside a list, is never a match.
         banned_product = products[norm(text)]
-    return {"items": items, "keys": keys, "flags": flags, "safety": _safety_hits(text, kb, unknown_forms, matched, product), "unknown": unknown,
+    # OD-2 (owner decision N-19a): a paste that is exactly one medicine brand (no list, no other words) shows that medicine.
+    # Inside a list a brand never matches (N-18c): brand_alone needs the whole paste to be the brand.
+    medicine_brand = brand_alone(text, kb.get("medicine_brands") or {}) if product is None and not banned_product else None
+    if medicine_brand:
+        unknown, unknown_forms = [], []
+        for item in items:
+            item["how"] = "medicine_brand"
+    safety = _safety_hits(text, kb, unknown_forms, matched, product, medicine_brand)
+    return {"items": items, "keys": keys, "flags": flags, "safety": safety, "unknown": unknown,
             "count": split["count"], "truncated": split["truncated"] or cut, "has_list": bool(split["items"]),
-            "product": product, "banned_product": banned_product}
+            "product": product, "banned_product": banned_product, "medicine_brand": medicine_brand}
