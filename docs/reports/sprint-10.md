@@ -377,3 +377,15 @@ flake8 clean; `check` no issues; `makemigrations --check --dry-run` no changes. 
 (206, incl. the new `fashion.tests.test_fa13`, 31), `core.test_hd5.EmptyStatesTest`, `skin.tests.test_ic8c`. e2e
 `FashionFlowTest` OK (the e2e service, the only container with Playwright).
 
+
+## Fix pass (12 Dec 2026, architect)
+
+- **Language leak in `core.test_i18n`.** LocaleMiddleware activates the request's language (cookie or Accept-Language)
+  on the test thread and never deactivates it, so a Bangla request in `core.test_i18n` left "bn" active for later tests.
+  `skin.tests.test_camera.JsParityTests.test_quality_messages` compares `camera.QUALITY_MESSAGES` (lazy strings) with
+  measure.js and then saw Bangla. Proof, one process each: before, `test core.test_i18n skin.tests.test_camera --keepdb`
+  FAILED (1 failure, test_quality_messages: English vs Bangla); with `skin.tests.test_df1` in the same run it passed only
+  because DF-1's own English requests reset the language in between (order-dependent). Fixed at the source: the three
+  test classes in `core.test_i18n` share `ResetLanguageMixin` (`addCleanup(translation.deactivate)`). After: both
+  `core.test_i18n skin.tests.test_camera` (26) and `core.test_i18n skin.tests.test_camera skin.tests.test_df1` (45) OK.
+  No camera or DF-1 test changed.

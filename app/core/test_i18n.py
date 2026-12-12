@@ -66,7 +66,20 @@ def read_po(path):
     return [e for e in entries if e["msgid"]]
 
 
-class CatalogueTest(TestCase):
+class ResetLanguageMixin:
+    """Leave no language active after a test.
+
+    LocaleMiddleware activates the request's language (cookie or Accept-Language) on the
+    test thread and never deactivates it, so a request in Bangla here leaked "bn" into
+    later tests (e.g. skin.tests.test_camera.JsParityTests compares lazy strings).
+    """
+
+    def setUp(self):
+        super().setUp()
+        self.addCleanup(translation.deactivate)
+
+
+class CatalogueTest(ResetLanguageMixin, TestCase):
     def test_every_entry_has_a_bangla_draft_with_the_same_placeholders_and_tags(self):
         for domain in ("django", "djangojs"):
             entries = read_po(LOCALE_DIR / f"{domain}.po")
@@ -94,7 +107,7 @@ class CatalogueTest(TestCase):
 
 
 @override_settings(SECURE_SSL_REDIRECT=False)
-class LanguageSwitchTest(TestCase):
+class LanguageSwitchTest(ResetLanguageMixin, TestCase):
     def test_english_is_the_default(self):
         page = self.client.get(reverse("home"))
         self.assertContains(page, '<html lang="en"')
@@ -154,7 +167,7 @@ class LanguageSwitchTest(TestCase):
         self.assertEqual(english.json()["detail"], "Unknown step.")
 
 
-class ReviewFollowUpTest(TestCase):
+class ReviewFollowUpTest(ResetLanguageMixin, TestCase):
     """I18N-1 reviews: camera hints, placeholder, purge warning, switch only on GET pages."""
 
     def test_live_camera_hints_go_through_the_catalogue(self):
