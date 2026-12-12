@@ -555,3 +555,110 @@ safety counts come from running the checker on every product.
 The new banned and restricted cases, the two Porcelana creams and the B6/B7 lists are in the IC corpus (IC4-131 to
 IC4-138). Imported products are still never routine suggestions, and a CSV row still never overwrites a curated or demo
 product (Sprint 9 review H1).
+
+## Batch 2, 12 Dec 2026 (IC-12: 574 personal-care products in 10 groups)
+
+Written 12 Dec 2026 by the review chat. Planned for **Sprint 11**, after Sprint 10's `ProductCategory` table (IC-8), the under-3 rules (IC-8) and N-15/N-16 (IC-8c) are merged. Until then this folder (`docs/data/incoming/`) is excluded from git on the owner's PC. The Sprint 11 run file points here.
+
+### 0. What arrived (checked by the review chat)
+- `personalcare-products-2026-12-12.csv`: 574 rows, the same 15 columns as the skincare file, header exact.
+  - 0 bad rows, 0 duplicate brand + name + variant keys.
+  - 0 bad prices or dates; 0 lists without a URL; 0 rows with neither a list nor `sold_at`.
+- 168 with a list, 406 without, 18 `FLAG:`, 105 "medicated claim".
+- 37 Square Toiletries brand-page rows have no price (allowed).
+- 5 lists use the "Active Ingredient(s):" layout (B7 from Sprint 10 must read them). 3 lists are in Bangla script.
+- One brand appears in two spellings (CeraVe/Cerave); leave it as printed.
+- **Overlap with the skincare file:** one key, Kodomo Baby Lotion Powder 180ml. The import dedupes on brand + name + variant (later row wins); check which category it ends up with and say so in the report.
+- `SOURCES-personalcare-section.md`: append it to `docs/data/SOURCES.md`.
+
+**Today's importer would reject the whole file** (all or nothing):
+- 478 rows have a group name with no category;
+- one row (Arogga's "Prickly Heat Soap", 75gm) has an empty brand.
+
+### 1. Move the files
+1. Move the CSV to `docs/data/personalcare-products-2026-12-12.csv`. It is a separate file, not merged into the skincare one; `import_products docs/data/*.csv` reads both.
+2. Append the SOURCES section.
+3. Fold this spec into `docs/design/ingredient-checker.md` and remove `docs/data/incoming/`. The `.git/info/exclude` line can stay for future batches.
+
+### 2. New `ProductCategory` rows (data, no code)
+
+| Research group | Category | Application | Personal verdict | Under 3 |
+|---|---|---|---|---|
+| shampoo | `shampoo` | rinse-off | no | no |
+| conditioner | `conditioner` | rinse-off | no | no |
+| soap | `soap` | rinse-off | no | no |
+| body wash | `body_wash` | rinse-off | no | no |
+| hand wash | `hand_wash` | rinse-off | no | no |
+| deodorant | `deodorant` | leave-on | no | no |
+| talc/prickly heat powder | `powder` | leave-on | no | no |
+| (same group, name says baby or kids) | `baby_powder` | leave-on | no | **yes** |
+| baby wash/shampoo | `baby_wash` | rinse-off | no | **yes** |
+| nappy cream | `nappy_cream` | leave-on, nappy area | no | **yes** |
+| shaving | `shaving` | either (foam rinses off, aftershave stays on) | no | no |
+
+**Name rule for baby powders.** In a group with a baby counterpart, a product whose name contains "baby", "kids" or "infant" goes to the baby category. This is the only name-based mapping. Keep the word list in the `ProductCategory` row, not in code. Today it matches 12 baby powders.
+
+**Under-3 rules must respect their exceptions** (Sprint 10 IC-8):
+- the salicylic-acid rule excludes shampoos;
+- the IPBC rule excludes bath products, shower gels and shampoos;
+- so neither fires on `baby_wash` (rinse-off);
+- the nappy-area paraben rule applies to `nappy_cream`.
+
+### 3. Importer changes (tests first)
+- **Empty brand → "Unbranded"**, with a warning in the import report. Never guess a brand (the skincare file already uses "Unbranded" for such rows).
+- **Medicated claim:** `notes` containing "medicated claim: …" → a new `Product.medicated_claim` (the text after the colon, up to the first "." or ";", max 120 characters).
+
+### 4. Checker changes (N-15 / N-16 wording)
+- **A medicated product** gets a good-to-know note: "Sold as a medicated product (%(claim)s). Medicines follow different rules from cosmetics: follow the pack, or a doctor's advice if one prescribed it." English + Bangla, healthcare-reviewer.
+- **When a medicated product also has a cosmetic finding,** keep the factual EU-cosmetics line and add the medicated note. Real cases: Zelso and Platina shampoos (ketoconazole 2% + zinc pyrithione 1%, named on the pack). They must not read as "a banned product".
+- **New under-3 rule, talc** (EU Annex III entry 59): talc in a powdery product for children under 3 → good-to-know "In the EU, talc powders for children under 3 must say 'Keep powder away from children's nose and mouth'." Source: EU Regulation 1223/2009 Annex III entry 59 (as amended), with its date. Real case: Meril Baby Powder 100 gm (the other 11 baby powders have no list).
+- **Questions for the healthcare-reviewer** (don't seed until answered):
+  - Are ketoconazole 2% shampoos/soaps and permethrin soaps prescription-only in Bangladesh? Today they are not on the restricted list, so they get only the medicated note.
+  - Coal tar in 2 products (the EU bans coal tars in cosmetics; these are sold as medicated).
+  - Boric acid in 3 shaving products.
+  - DMDM hydantoin in Woman's World No Tear Baby Shampoo (formaldehyde releaser; the EU requires a label warning above a threshold, no ban).
+- **Already right, no change:**
+  - triclosan in 5 hand washes (the EU allows it in hand soaps);
+  - MI/MCI in 20 rinse-off products (allowed rinse-off);
+  - aluminium salts in 10 deodorants.
+
+### 5. Expected numbers
+Offline run by the review chat with the Sprint 9 checker, using the category application above:
+
+| Check | Expected |
+|---|---|
+| Products from this file / rejected | 574 / 0 |
+| Catalogue total with the skincare file | 1,578 (1,005 + 574 − 1 overlap) |
+| With a list / without | 168 / 406 |
+| Flagged | 18 |
+| Medicated notes | 105 |
+| "Not allowed in EU cosmetics" findings | **9** products (below) |
+| Restricted (prescription) | **0** |
+| Talc under-3 note | 1 |
+| Unknown names | about 250 distinct (249 offline, before Sprint 10's knowledge additions) |
+
+If a number differs, explain it in the report. Don't change code to hit it.
+
+The 9 findings:
+- **Lilial**, all from Shajgoj pages, so the retailer wording "The list on shop.shajgoj.com (checked 2026-12-12) … check the label on your pack" matters:
+  - Dove Deeply Nourishing Body Wash 500ml;
+  - Dove Go Fresh Pomegranate & Lemon Verbena Deodorant 150ml;
+  - Nivea Body Spray Protect & Care 150ml;
+  - Dove Invisible Dry Deodorant 150ml (also Lyral);
+  - Dove Go Fresh Grapefruit & Lemongrass Anti-Perspirant 150ml.
+- **Zinc pyrithione:**
+  - Hair Got Right Scalp-Clarifying Anti-Dandruff Shampoo 85ml (list);
+  - Zelso Shampoo 75ml and Platina Anti-Dandruff Shampoo 100ml (named on the pack; medicated).
+- **Quaternium-15:** Earth Beauty & You Argan Oil + Keratin Hydrasilk Conditioner 350ML (Daraz seller page).
+
+### 6. Corpus and IC-11
+- Add the 9 findings, the medicated note (Zelso), the talc note (Meril Baby Powder) and the empty-brand import case to the IC corpus. Existing expectations stay.
+- **IC-11** (both-sides content) adds the medicated actives seen here: ketoconazole, permethrin, coal tar, zinc pyrithione, triclosan and salicylic acid in shampoo. Each gets what it does, how fast, side effects and the pregnancy point, with sources.
+
+### As built (Sprint 11)
+- **Categories:** the ten rows are seed data (`skin/ingredient_data/categories.py`) and migration skin 0047 adds them to seeded databases. The batch's `soap` group maps to the **existing** IC-8 `soap` row, which keeps its personal verdict (the table above says "no"); changing it would change Sprint 10 results, so it is left for the owner (report, owner list).
+- **Name rule:** `ProductCategory.name_words` (`baby_powder`: baby, kids, infant; whole words). `category_lookup` lets a row with name words take a product of a shared group only when the name has one of them.
+- **Under-3 rules:** `ChildSafetyRule.categories` limits a rule to categories (talc: `baby_powder` only). The IPBC rule is now leave-on only, so a rinse-off baby wash or shampoo (the EU exception) doesn't get it; 0047 changes the seeded row where it was unchanged. The salicylic-acid rule already skips rinse-off products in its under-3 form; its general good-to-know note on rinse-off products is unchanged and is a question for the healthcare reviewer.
+- **Wording (N-15):** the medicated note reads "Sold as a medicated product (%(claim)s). Medicines follow different rules from cosmetics; the pack, or the doctor who prescribed it, gives the directions." The talc note reads "In the EU, talc powders for children under 3 carry the label 'Keep powder away from children's nose and mouth'." (no "must" and no "warning", both N-15 words).
+- **Importer:** an empty brand imports as "Unbranded" with a warning; `Product.medicated_claim` holds the claim. The healthcare questions above are not seeded.
+- **Numbers:** in `docs/reports/sprint-11.md` (IC-12).

@@ -86,6 +86,7 @@ def ingredient_info(key):
     return {
         "key": ingredient.key, "label": checker.label_for(ingredient.key, rows), "inci_name": ingredient.inci_name or ingredient.label,
         "explain": checker.explain(ingredient.key, rows),
+        "both_sides": checker.both_sides(ingredient.key, rows),        # IC-11
         "functions": [FUNCTIONS[f][1 if checker._bangla() else 0] for f in (ingredient.functions or []) if f in FUNCTIONS],
         "aliases": list(ingredient.aliases.filter(is_active=True).order_by("alias").values_list("alias", flat=True)[:30]),
         "flags": [{"flag": f.flag, "label": gettext(f.get_flag_display()), "note": f.note, "source_name": f.source_name,

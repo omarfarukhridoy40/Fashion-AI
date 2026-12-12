@@ -43,6 +43,8 @@ jobs:
       DJANGO_SECRET_KEY: ci-only-not-a-real-secret-0123456789abcdef
       # ARC-1: LocMem in tests (production uses Redis or the database cache).
       DJANGO_CACHE: locmem
+      # QA-1: 500 examples per property test in CI (dev: 50), derandomized.
+      HYPOTHESIS_PROFILE: ci
 
     steps:
       - name: Checkout code
@@ -73,7 +75,8 @@ jobs:
         run: flake8 .
 
       - name: Run tests
-        run: python manage.py test
+        # SP-1: one worker per CPU; each worker has its own cloned database and file folders (core/test_runner.py).
+        run: python manage.py test --parallel
 
   # FC-2: the on-device measurement maths (static/skin/camera/measure.js), tested
   # with synthetic images. The runner's preinstalled Node is enough.
@@ -131,7 +134,8 @@ jobs:
         run: pip install --break-system-packages -r ../requirements.txt -r ../requirements.e2e.txt
 
       - name: Run end-to-end tests
-        run: python manage.py test e2e --pattern "e2e_*.py" --noinput -v 2
+        # SP-1: seed loaded once per worker and restored before each test (e2e/seed_snapshot.py); classes run in parallel.
+        run: python manage.py test e2e --pattern "e2e_*.py" --parallel --noinput -v 2
 
       - name: Keep the axe report and failure screenshots
         if: always()

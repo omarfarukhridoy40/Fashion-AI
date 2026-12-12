@@ -1251,14 +1251,14 @@
  {
   "id": "IC4-113",
   "label": "preg_accutane",
-  "inci": "Accutane 20 mg",
+  "inci": "Isotretinoin 20 mg",
   "user": "pregnant",
   "safety": "restricted",
   "verdict": "not_for_you",
   "codes": [
    "medicine_only"
   ],
-  "note": "Healthcare review 13."
+  "note": "Healthcare review 13. Changed in Sprint 11 (OD-1, owner decision N-18c): pasted lists are read for generic names only, so the brand \"Accutane 20 mg\" no longer gives a finding; the case keeps its point with the generic name packs print."
  },
  {
   "id": "IC4-114",
@@ -1628,5 +1628,185 @@
    "medicine_only"
   ],
   "note": "IC-9: a steroid combination cream pasted by its generic names."
+ },
+ {
+  "id": "IC4-142",
+  "label": "hair_got_right_zinc_pyrithione",
+  "inci": "Aqua,Sodium Laureth Sulfate,Cocamidopropyl Betaine,Zinc Pyrithione,Ketoconazole,Salicylic Acid,Polyquaternium-10,Amodimethicone,Glycerin,Aloe Vera,Tocopherol (Vitamin E),Parfum (Fragrance)",
+  "user": "plain",
+  "safety": "banned",
+  "verdict": null,
+  "codes": [],
+  "safety_codes": [
+   "banned_substance",
+   "medicated"
+  ],
+  "note": "IC-12: zinc pyrithione in the list (retailer page); also sold as medicated.",
+  "product": {
+   "name": "Hair Got Right Scalp-Clarifying Anti-Dandruff Shampoo 85ml",
+   "category": "shampoo",
+   "medicated_claim": "anti-dandruff"
+  }
+ },
+ {
+  "id": "IC4-143",
+  "label": "dove_body_wash_lilial",
+  "inci": "Aqua, Cocamidopropyl Betaine, Sodium Hydroxypropyl Starch Phosphate, Lauric Acid, Sodium Lauroyl Glycinate, Sodium Lauroyl Isethionate, Hydrogenated Soybean Oil, Sodium Chloride, Helianthus Annuus Hybrid Oil, Glycerin, Parfum, Guar Hydroxypropyltrimonium Chloride, Stearic Acid, Palmitic Acid, Sodium Isethionate, Citric Acid, Sodium Hydroxide, BHT, Tetrasodium EDTA, Butylene Glycol, DMDM Hydantoin, Sodium Benzoate, Iodopropynyl Butylcarbamate, Zinc Oxide, Benzyl Alcohol, Butylphenyl Methylpropional, Citronellol, Hexyl Cinnamal, Limonene, Linalool.",
+  "user": "plain",
+  "safety": "banned",
+  "verdict": null,
+  "codes": [],
+  "safety_codes": [
+   "banned_substance"
+  ],
+  "note": "IC-12: Lilial (butylphenyl methylpropional), Shajgoj page.",
+  "product": {
+   "name": "DOVE DEEPLY NOURISHING BODY WASH 500ml",
+   "category": "body_wash"
+  }
+ },
+ {
+  "id": "IC4-144",
+  "label": "dove_go_fresh_pomegranate_lilial",
+  "inci": "Butane, Isobutane, Propane, Aluminum Chlorohydrate, Cyclopentasiloxane, PPG-14 Butyl Ether, Parfum, Helianthus Annuus Seed Oil, C12-15 Alkyl Benzoate, Disteardimonium Hectorite, Octyldodecanol, BHT, Dimethiconol, Propylene Carbonate, PEG-4, Aqua, Propylene Glycol, Punica Granatum, Phenoxyethanol, Benzyl Alcohol, Butylphenyl Methylpropional, Citronellol, Coumarin, Limonene, Linalool",
+  "user": "plain",
+  "safety": "banned",
+  "verdict": null,
+  "codes": [],
+  "safety_codes": [
+   "banned_substance"
+  ],
+  "note": "IC-12: Lilial, Shajgoj page.",
+  "product": {
+   "name": "Dove Go Fresh Pomegranate & Lemon Verbena Deodorant",
+   "category": "deodorant"
+  }
+ },
+ {
+  "id": "IC4-145",
+  "label": "nivea_body_spray_lilial",
+  "inci": "Butane, Isobutane, Propane, Cyclomethicone, Aluminum Chlorohydrate, Isopropyl Palmitate, Parfum, Glycerin, Panthenol, Octyldodecanol, Persea Gratissima Oil, Glycyrrhiza Glabra Root Extract, Sodium Ascorbyl Phosphate, Disteardimonium Hectorite, Dimethicone, Propylene Carbonate, Dimethiconol, Aqua, Limonene, Geraniol, Benzyl Alcohol, Citronellol, Linalool, Butylphenyl Methylpropional, Alpha-Isomethyl Ionone, Citral",
+  "user": "plain",
+  "safety": "banned",
+  "verdict": null,
+  "codes": [],
+  "safety_codes": [
+   "banned_substance"
+  ],
+  "note": "IC-12: Lilial, Shajgoj page.",
+  "product": {
+   "name": "Nivea Body Spray Protect & Care",
+   "category": "deodorant"
+  }
+ },
+ {
+  "id": "IC4-146",
+  "label": "dove_invisible_dry_lilial_lyral",
+  "inci": "Butane, Isobutane, Propane, Aluminium Chlorohydrate, PPG-14 Butyl Ether, Cyclomethicone, Parfum, Quaternium-18 Hectorite, Helianthus Annuus (Sunflower) Seed Oil,C12-15 Alkyl Benzoate, Octyldodecanol, BHT, Dimethiconol, Alpha-Isomethyl Ionone, Benzyl Alcohol, Benzyl Salicylate, Butylphenyl Methylpropional, Cinnamyl Alcohol, Citronellol, Coumarin, Geraniol, Hexyl Cinnamal, Hydroxycitronellal, Hydroxyisohexyl 3-Cyclohexene Carboxaldehyde, Limonene,Linalool.",
+  "user": "plain",
+  "safety": "banned",
+  "verdict": null,
+  "codes": [],
+  "safety_codes": [
+   "banned_substance"
+  ],
+  "note": "IC-12: Lilial and Lyral, Shajgoj page.",
+  "product": {
+   "name": "Dove Invisible Dry Deodorant",
+   "category": "deodorant"
+  }
+ },
+ {
+  "id": "IC4-147",
+  "label": "dove_go_fresh_grapefruit_lilial",
+  "inci": "Butane, Isobutane, Propane, Aluminium Chlorohydrate, PPG-14 Butyl Ether, Cyclomethicone, Parfum, Quaternium-18 Hectorite Helianthus Annuus (Sunflower) Seed Oil,C12-15 Alkyl Benzoate, Octyldodecanol, BHT, Dimethiconol, Butylphenyl Methylpropional, Citronellol, Eugenol, Hexyl Cinnamal, Limonene, Linalool.",
+  "user": "plain",
+  "safety": "banned",
+  "verdict": null,
+  "codes": [],
+  "safety_codes": [
+   "banned_substance"
+  ],
+  "note": "IC-12: Lilial, Shajgoj page.",
+  "product": {
+   "name": "Dove Go Fresh Grapefruit & Lemongrass Anti-Perspirant Deodorant 150ml",
+   "category": "deodorant"
+  }
+ },
+ {
+  "id": "IC4-148",
+  "label": "zelso_named_zinc_pyrithione_medicated",
+  "inci": "",
+  "user": "plain",
+  "safety": "banned",
+  "verdict": null,
+  "codes": [],
+  "safety_codes": [
+   "name_mentions",
+   "medicated",
+   "no_list"
+  ],
+  "note": "IC-12: no list; zinc pyrithione named on the pack; medicated (anti-dandruff, antifungal). The medicated note sits beside the EU line.",
+  "product": {
+   "name": "Zelso Shampoo 75ml – Ketoconazole 2% & Zinc Pyrithione 1% (ZPTO)",
+   "category": "shampoo",
+   "medicated_claim": "anti-dandruff, antifungal"
+  }
+ },
+ {
+  "id": "IC4-149",
+  "label": "platina_named_zinc_pyrithione_medicated",
+  "inci": "",
+  "user": "plain",
+  "safety": "banned",
+  "verdict": null,
+  "codes": [],
+  "safety_codes": [
+   "name_mentions",
+   "medicated",
+   "no_list"
+  ],
+  "note": "IC-12: as Zelso.",
+  "product": {
+   "name": "Platina Anti-Dandruff Shampoo (Ketoconazole 2% + Zinc Pyrithione 1% + Aloe Vera Extract 10% + Biotin) – 100ml",
+   "category": "shampoo",
+   "medicated_claim": "anti-dandruff, antifungal"
+  }
+ },
+ {
+  "id": "IC4-150",
+  "label": "earth_beauty_conditioner_quaternium_15",
+  "inci": "Aqua, Glycerine, Hydroxypropylmethyl Cellulose, Coconut Oil, Cetyl Stearyl Alcohol, Quaternium-91, Cetrimonium Methosulfate, Dimethicone, Amodimethicone, Polyquaternium-10, Polydimethylsiloxane, Cetrimonium Chloride, Keratin, Argan Oil, DMDM Hydantoin, Parfum.",
+  "user": "plain",
+  "safety": "banned",
+  "verdict": null,
+  "codes": [],
+  "safety_codes": [
+   "banned_substance"
+  ],
+  "note": "IC-12: quaternium-15, Daraz seller page.",
+  "product": {
+   "name": "Earth Beauty & You ARGAN OIL+ KERATIN HYDRASILK CONDITIONER 350ML",
+   "category": "conditioner"
+  }
+ },
+ {
+  "id": "IC4-151",
+  "label": "meril_baby_powder_talc",
+  "inci": "Sterilized Talc, Allantoin, Zinc Stearate: Zinc Oxide, Perfume",
+  "user": "plain",
+  "safety": "good_to_know",
+  "verdict": null,
+  "codes": [],
+  "safety_codes": [
+   "under3_talc",
+   "medicated"
+  ],
+  "note": "IC-12: the talc under-3 note (EU Annex III 59) on a baby powder; claim 'nappy rash'.",
+  "product": {
+   "name": "Meril Baby Powder - 100 gm",
+   "category": "baby_powder",
+   "medicated_claim": "nappy rash"
+  }
  }
 ]

@@ -1,5 +1,6 @@
 """DR-2: booking (consent, skin-result snapshot, photos), cancel and reschedule, emails, reminders, privacy (IDOR, delete-my-data)."""
 
+import atexit
 import io
 import shutil
 import tempfile
@@ -21,6 +22,7 @@ from doctor.tests.helpers import make_doctor, make_slot, make_user
 from skin.models import UserSkinProfile
 
 TMP = tempfile.mkdtemp(prefix="dr2-photos-")
+atexit.register(shutil.rmtree, TMP, True)        # other modules' classes use STORAGES too; removed once, when the run ends
 STORAGES = {"default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
             "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
             "private": {"BACKEND": "django.core.files.storage.FileSystemStorage", "OPTIONS": {"location": TMP}}}
@@ -53,10 +55,17 @@ def upload(name="a.jpg", data=None, content_type="image/jpeg"):
 # booking tests state the development setup they exercise (local private storage) instead of inheriting it.
 @override_settings(STORAGES=STORAGES, ENVIRONMENT="development")
 class BookingTestCase(TestCase):
+    # Sprint 11 gate (bug ledger T2): TMP is made once, when the parent process imports this module, so under --parallel
+    # every worker shared it, and each class's tearDownClass deleted it while another worker's PhotoTest was reading its
+    # photos (404). Each class now gets its own folder and deletes only that.
     @classmethod
-    def tearDownClass(cls):
-        super().tearDownClass()
-        shutil.rmtree(TMP, ignore_errors=True)
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.photo_dir = tempfile.mkdtemp(prefix="dr2-photos-")
+        cls.addClassCleanup(shutil.rmtree, cls.photo_dir, ignore_errors=True)
+        own = override_settings(STORAGES=dict(STORAGES, private={**STORAGES["private"], "OPTIONS": {"location": cls.photo_dir}}))
+        own.enable()
+        cls.addClassCleanup(own.disable)
 
     def setUp(self):
         self.doctor = make_doctor(40, fee=700)
@@ -150,6 +159,11 @@ class CreateBookingTest(BookingTestCase):
 
 
 class PhotoTest(BookingTestCase):
+    def test_this_class_has_its_own_photo_folder(self):         # ledger T2
+        from django.conf import settings
+        self.assertEqual(settings.STORAGES["private"]["OPTIONS"]["location"], self.photo_dir)
+        self.assertNotEqual(self.photo_dir, TMP)
+
     def test_photos_are_reencoded_without_exif(self):
         booking, errors = self.book(photos=[upload()])
         self.assertEqual(errors, [])
@@ -158,7 +172,9 @@ class PhotoTest(BookingTestCase):
             stored = Image.open(handle)
             self.assertEqual(stored.format, "JPEG")
             self.assertEqual(len(stored.getexif()), 0)
-        self.assertNotIn(str(self.patient.pk), photo.image.name.split("/")[-1])
+        # Sprint 11 (QA-1 ledger T1): the name is a random uuid, nothing about the patient. The old check (the patient's pk not
+        # a substring of the name) failed about 1 run in 8 when the pk was two digits ("19" inside a random hex name).
+        self.assertRegex(photo.image.name.split("/")[-1], r"^[0-9a-f]{32}\.jpg$")
 
     def test_photo_limits(self):
         self.assertEqual(self.book(photos=[upload() for _ in range(4)])[1], ["photo_count"])

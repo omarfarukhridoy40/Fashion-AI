@@ -178,7 +178,8 @@ def planner(profile, season):
             "owned": entry["owned"],
             "gap": entry["gap"],
             "price": {"tier": profile.budget, "low": low, "high": high, "currency": "BDT"},
-            "price_text": gettext("৳%(low)s to ৳%(high)s") % {"low": _taka(low), "high": _taka(high)},
+            # OD-1: the RS-4d research range is labelled, so it doesn't contradict "price not checked yet" beside it.
+            "price_text": gettext("older research estimate: ৳%(low)s to ৳%(high)s") % {"low": _taka(low), "high": _taka(high)},
             "cost_per_wear": entry["cost_per_wear"],
             "cost_per_wear_text": gettext("About ৳%(price)s ÷ %(wears)s wears ≈ ৳%(cpw)s per wear") % {
                 "price": _taka((low + high) // 2), "wears": _taka(entry["lifetime_wears"]), "cpw": _taka(entry["cost_per_wear"])},

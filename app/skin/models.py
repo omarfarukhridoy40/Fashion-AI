@@ -105,6 +105,17 @@ class Ingredient(models.Model):
     functions = models.JSONField(default=list, blank=True, help_text='CosIng functions, e.g. ["humectant", "skin_conditioning"]')
     what_it_does = models.TextField(blank=True, default="", help_text="One or two plain sentences. No claims, never 'safe'.")
     what_it_does_bn = models.TextField(blank=True, default="")
+    # IC-11 (owner decision N-16): both sides for a common active, with the sources they rest on. PROVISIONAL until the
+    # dermatologist review; Bangla PROVISIONAL. Seeded from skin/ingredient_data/both_sides.py (empty fields only).
+    may_do = models.TextField(blank=True, default="", help_text="What it may do (both sides, N-16). Calm words, no commands (N-15).")
+    may_do_bn = models.TextField(blank=True, default="")
+    to_know = models.TextField(blank=True, default="", help_text="What to know: side effects, how long, who should be careful.")
+    to_know_bn = models.TextField(blank=True, default="")
+    pregnancy_note = models.TextField(blank=True, default="", help_text="Only where a checked source states a pregnancy point.")
+    pregnancy_note_bn = models.TextField(blank=True, default="")
+    both_sides_sources = models.JSONField(default=list, blank=True, help_text='[{"name", "url", "checked"}] for the texts above.')
+    rinse_off_both_sides = models.JSONField(default=dict, blank=True,
+                                            help_text="The same texts for a rinse-off product (salicylic acid in a dandruff shampoo).")
     cosing_ref = models.CharField(max_length=40, blank=True, default="")
     is_base = models.BooleanField(default=False, help_text="Recognised, with nothing to say (water, thickeners ...).")
 
@@ -174,7 +185,8 @@ class IngredientAlias(models.Model):
     class Meta:
         ordering = ["norm"]
         verbose_name_plural = "Ingredient aliases"
-        indexes = [GinIndex(fields=["norm"], name="alias_norm_trgm", opclasses=["gin_trgm_ops"])]     # IC-6
+        # LOW (PR #10 review): the IC-6 trigram index on norm is gone; nothing read it (fuzzy matching runs in Python on
+        # the cached names, an exact name uses the unique index, the admin's search is ILIKE on UPPER(norm)).
 
 
 INGREDIENT_FLAGS = [
@@ -230,6 +242,8 @@ class SafetySubstance(models.Model):
     term_bn = models.CharField(max_length=200, blank=True, default="")
     ingredient = models.ForeignKey(Ingredient, on_delete=models.SET_NULL, null=True, blank=True, related_name="safety_entries")
     rx_only = models.BooleanField(default=False, help_text="A prescription medicine in Bangladesh (S8-6 list).")
+    # OD-1 (owner decision N-18b): a finding on this substance reads "Not suggested" instead of "Caution" / "Use with care".
+    not_suggested = models.BooleanField(default=False, help_text='A finding reads "Not suggested" (mercury; the dermatologist may add more).')
     pregnancy_unsafe = models.BooleanField(default=False)
     # review follow-up: the specific texts (N-16) need more than 300; IC-9 healthcare review (0045): the steroid reason ~590
     reason = models.CharField(max_length=1000)
@@ -806,6 +820,10 @@ class ProductCategory(models.Model):
                                        help_text='Group names in a research CSV that mean this category, e.g. ["face wash", '
                                                  '"cleanser"]. End a name with * to match every group that starts with it, '
                                                  'e.g. "makeup base:*".')
+    # IC-12: in a group shared with another category (talc powders), a product whose name has one of these words comes here.
+    name_words = models.JSONField(default=list, blank=True,
+                                  help_text='Words in a product\'s name that send it to this category when its research group also '
+                                            'names another one, e.g. ["baby", "kids", "infant"] for baby powders. Whole words.')
     rinse_off_words = models.JSONField(default=list, blank=True,
                                        help_text='Words in a product\'s name that make it rinse-off whatever the application says, '
                                                  'e.g. ["shampoo", "wash"] for baby products. The leave-on rules and the '
@@ -827,9 +845,11 @@ class ProductCategory(models.Model):
             raise ValidationError({"rinse_off_words": 'A list of words, e.g. ["shampoo", "wash"].'})
         errors = []
         others = ProductCategory.objects.exclude(pk=self.pk) if self.pk else ProductCategory.objects.all()
-        other_keys, other_groups = set(), {}
-        for key, groups in others.values_list("key", "research_groups"):
+        other_keys, other_groups, worded = set(), {}, set()
+        for key, groups, words in others.values_list("key", "research_groups", "name_words"):
             other_keys.add(norm(key))
+            if words:
+                worded.add(key)
             for group in groups or ():
                 other_groups[self.group_form(group)] = key
         for group in self.research_groups:
@@ -840,7 +860,9 @@ class ProductCategory(models.Model):
             # Review D4: a group that another row's key or group already means would make the import ambiguous.
             elif kind == "name" and text in other_keys:
                 errors.append(f'"{group}" is already the key of another category.')
-            elif (kind, text) in other_groups:
+            # IC-12 (Sprint 11 gate): two categories may share a group when one of them has name words, which decide between
+            # them (a talc powder whose name says "baby" is a baby powder); the import is not ambiguous then.
+            elif (kind, text) in other_groups and not (self.name_words or other_groups[(kind, text)] in worded):
                 errors.append(f'"{group}" is already a research group of the "{other_groups[(kind, text)]}" category.')
         if errors:
             raise ValidationError({"research_groups": errors})
@@ -871,6 +893,9 @@ class ChildSafetyRule(models.Model):
                                                                     '(otherwise "Good to know").')
     leave_on_only = models.BooleanField(default=False, help_text="The rule is about leave-on products only (not shown for a "
                                                                  "rinse-off one, such as a baby shampoo).")
+    # IC-12: the rule applies only to products of these categories (empty: every children's product and pasted list).
+    categories = models.JSONField(default=list, blank=True,
+                                  help_text='Category keys it applies to, e.g. ["baby_powder"]; empty: all children\'s products.')
     is_active = models.BooleanField(default=True)
 
     def save(self, *args, **kwargs):
@@ -981,6 +1006,9 @@ class Product(models.Model):
     popularity_signal = models.CharField(max_length=300, blank=True, default="")
     weekly_sales = models.PositiveIntegerField(null=True, blank=True, help_text="Shajgoj weekly sales when collected (search tie-break).")
     import_notes = models.TextField(blank=True, default="", help_text="Research notes (admin only).")
+    # IC-12: "medicated claim: anti-dandruff" in the research notes; the checker adds a good-to-know note.
+    medicated_claim = models.CharField(max_length=120, blank=True, default="",
+                                       help_text="Sold as a medicated product, as the listing says (e.g. anti-dandruff).")
 
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)

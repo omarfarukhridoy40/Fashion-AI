@@ -6,6 +6,7 @@ from skin.content_bangla import BANGLA_CONTENT
 from skin.content_sync import fill_bangla, merge_retired, sync_content
 from skin.db_access import clear_all_caches
 from skin.ingredient_data import load_knowledge
+from skin.ingredient_data.both_sides import load_both_sides
 from skin.ingredient_data.categories import load_categories, load_child_rules
 from skin.ingredient_data.medicines import load_medicines
 from skin.ingredient_data.safety import load_safety
@@ -762,6 +763,8 @@ class Command(BaseCommand):
         load_child_rules(skin_models.ChildSafetyRule)
         # IC-9: the medicine entries (topical steroids sold in Bangladesh, from MedEx); missing rows only.
         load_medicines(skin_models.MedicineProduct)
+        # IC-11: both sides for the common actives; empty fields only, so an admin's edit is kept.
+        load_both_sides(skin_models.Ingredient)
 
         clear_all_caches()
         self.stdout.write(self.style.SUCCESS("Done. Verify at /admin/."))
@@ -783,7 +786,8 @@ class Command(BaseCommand):
                 changes.append(f"safety lists: {added} row(s) added")
             for label, count in (("product categories", load_categories(skin_models.ProductCategory)),
                                  ("children's rules", load_child_rules(skin_models.ChildSafetyRule)),
-                                 ("medicine entries", load_medicines(skin_models.MedicineProduct))):
+                                 ("medicine entries", load_medicines(skin_models.MedicineProduct)),
+                                 ("both-sides texts (ingredients)", load_both_sides(skin_models.Ingredient))):
                 if count:
                     changes.append(f"{label}: {count} row(s) added")
             if loaded and loaded[0]:

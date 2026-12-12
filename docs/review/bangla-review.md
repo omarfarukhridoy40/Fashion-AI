@@ -2622,3 +2622,45 @@ tested amount"; in the consent box only "সেই কপি আমার সঙ
 |  | The sun's UV is strongest from two hours before to two hours after solar noon: roughly 10 am to 2 pm in Bangladesh. | সূর্যের UV সবচেয়ে বেশি থাকে সৌর দুপুরের দুই ঘণ্টা আগে থেকে দুই ঘণ্টা পর পর্যন্ত: বাংলাদেশে মোটামুটি সকাল ১০টা থেকে দুপুর ২টা। |
 |  | Tk %(price)s, %(size)s %(unit)s ≈ %(days)s days at the tested amount ≈ at least Tk %(per_day)s a day | ৳%(price)s, %(size)s %(unit)s ≈ পরীক্ষার পরিমাণে %(days)s দিন ≈ দিনে অন্তত ৳%(per_day)s |
 |  | I agree that Fashion AI may use my answers, including anything I wrote about my skin or health, to suggest a skincare routine. If I use the camera, the numbers it measures (not the photo) are kept so I can see my progress. My answers (including pregnancy and age group), results and camera numbers are also kept without my name, contact details, anything I wrote or the time, to research and improve the app, even if I delete my data or my account; that copy is not linked to me, so it stays. I can delete everything personal from my dashboard at any time; answers and camera numbers given while logged out lose any link to me after 90 days. If I book a doctor, they see the result I attach and can change my routine. | আমি রাজি যে Fashion AI আমার উত্তর, ত্বক বা স্বাস্থ্য নিয়ে আমি যা লিখেছি তা-সহ, ব্যবহার করে আমাকে স্কিনকেয়ার রুটিন সাজেস্ট করবে। আমি ক্যামেরা ব্যবহার করলে, এটি যে সংখ্যাগুলো মাপে (ছবি নয়) সেগুলো রাখা হবে, যাতে আমি আমার অগ্রগতি দেখতে পারি। অ্যাপ নিয়ে গবেষণা ও উন্নতির জন্য আমার উত্তর (গর্ভাবস্থা ও বয়সসীমা-সহ), ফলাফল ও ক্যামেরার সংখ্যা আমার নাম, যোগাযোগের তথ্য, আমার লেখা কিছু বা সময় ছাড়া রাখা হবে, আমি আমার ডেটা বা অ্যাকাউন্ট মুছে দিলেও; সেই কপি আমার সঙ্গে যুক্ত থাকে না, তাই সেটি থেকে যায়। আমি যেকোনো সময় ড্যাশবোর্ড থেকে আমার সব ব্যক্তিগত তথ্য মুছে দিতে পারি; লগ-ইন না করে দেওয়া উত্তর ও ক্যামেরার সংখ্যার সাথে আমার যোগসূত্র ৯০ দিন পর মুছে যায়। আমি ডাক্তার বুক করলে তিনি আমার সংযুক্ত ফলাফল দেখবেন এবং আমার রুটিন বদলাতে পারবেন। |
+
+## Sprint 11: OD-1 (12 Dec 2026)
+
+**PROVISIONAL drafts** written by Claude, not yet checked by a native speaker (`app/locale/bn/LC_MESSAGES/django.po`). In both
+dashboard texts only the "not linked" part changed, using the DF-1 wording ("আমার সঙ্গে যুক্ত থাকে না").
+
+| Flag | English | Bangla draft |
+|---|---|---|
+|  | Not suggested | পরামর্শ দেওয়া হয় না |
+|  | older research estimate: ৳%(low)s to ৳%(high)s | পুরোনো গবেষণার আনুমানিক দাম: ৳%(low)s থেকে ৳%(high)s |
+|  | (dashboard consent box) … that copy is not linked to me, so it stays. … | … সেই কপি আমার সঙ্গে যুক্ত থাকে না, তাই সেটি থেকে যায়। … |
+|  | (Your Data card) … it isn't linked to you, so it can't be found and removed later. … | … সেটি আপনার সঙ্গে যুক্ত নয়, তাই পরে খুঁজে মোছা যায় না। … |
+
+## Sprint 11: IC-12 personal-care batch 2 (12 Dec 2026)
+
+**PROVISIONAL drafts** (Claude; not yet checked by a native speaker). The category names are seed data (`skin/ingredient_data/categories.py`, migration 0047), the medicated note is in `django.po`, the talc note is the rule's `reason_bn`.
+
+| Flag | English | Bangla draft |
+|---|---|---|
+|  | The listing sells this as medicated (%(claim)s). Medicines follow different rules from cosmetics; the pack, or a doctor if one prescribed it, gives the directions. (Healthcare review, Sprint 11.) | দোকানের তালিকায় এটি ওষুধযুক্ত হিসেবে বিক্রি হয় (%(claim)s)। ওষুধের নিয়ম প্রসাধনীর নিয়ম থেকে আলাদা; প্যাকেট, বা কোনো ডাক্তার দিয়ে থাকলে তিনি, ব্যবহারের নির্দেশনা দেন। |
+|  | In the EU, talc powders for children under 3 carry the label 'Keep powder away from children's nose and mouth'. | ইউরোপে, তিন বছরের কম বয়সী শিশুদের ট্যালক পাউডারের গায়ে লেখা থাকে: 'পাউডার শিশুর নাক ও মুখ থেকে দূরে রাখুন'। |
+|  | Shampoo / Conditioner / Body wash / Hand wash / Deodorant / Powder | শ্যাম্পু / কন্ডিশনার / বডি ওয়াশ / হ্যান্ড ওয়াশ / ডিওডোরেন্ট / পাউডার |
+|  | Baby powder / Baby wash and shampoo / Nappy cream / Shaving | শিশুর পাউডার / শিশুর ওয়াশ ও শ্যাম্পু / ন্যাপি ক্রিম / শেভিং |
+
+The claim inside the medicated note stays as the listing prints it (usually English, e.g. "anti-dandruff").
+
+## Sprint 11: IC-11 both sides (12 Dec 2026)
+
+**PROVISIONAL drafts** (Claude; not yet checked by a native speaker). The 25 actives' Bangla texts (`may_do_bn`, `to_know_bn`, `pregnancy_bn`) are seed data in `app/skin/ingredient_data/both_sides_a.py` and `both_sides_b.py` (frozen for migration 0048); please read them there, next to the English. One new label is in `django.po`:
+
+| English | Bangla draft |
+|---|---|
+| What it may do, and what to know | এটি যা করতে পারে, আর যা জেনে রাখা ভালো |
+
+## Sprint 11: healthcare review texts (12 Dec 2026)
+
+**PROVISIONAL drafts.** Seed data (`safety.py`, `both_sides_a.py`), migration 0050.
+
+| English | Bangla draft |
+|---|---|
+| An anti-dandruff ingredient: the EU classes it as a substance that may harm an unborn baby, based on animal studies. | খুশকি-রোধী একটি উপাদান: প্রাণীর ওপর গবেষণার ভিত্তিতে ইউরোপ একে গর্ভের শিশুর ক্ষতি করতে পারে এমন উপাদান হিসেবে ধরে। |
+| A tranexamic acid serum may help fade melasma patches, but the evidence is mixed: a 2024 meta-analysis found the serum no better than usual care at 8 and 12 weeks. Tablets did better; they are a medicine taken on a doctor's advice. | ট্রানেক্সামিক অ্যাসিড (tranexamic acid) সিরাম মেছতার ছোপ হালকা করতে সাহায্য করতে পারে, তবে প্রমাণ মিশ্র: ২০২৪ সালের একটি বিশ্লেষণে সিরামটি ৮ ও ১২ সপ্তাহে সাধারণ চিকিৎসার চেয়ে ভালো ছিল না। ট্যাবলেট ভালো ছিল; সেটি ডাক্তারের পরামর্শে খাওয়ার ওষুধ। |

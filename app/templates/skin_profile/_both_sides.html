@@ -1,0 +1,8 @@
+{% load i18n %}
+{# IC-11 (owner decision N-16): what an active may do and what to know, with its sources. Calm words (N-15). #}
+<dl class="ic-both-sides-body">
+  <dt>{% translate "What it may do" %}</dt><dd>{{ both.may_do }}</dd>
+  <dt>{% translate "What to know" %}</dt><dd>{{ both.to_know }}</dd>
+  {% if both.pregnancy %}<dt>{% translate "Pregnancy" %}</dt><dd>{{ both.pregnancy }}</dd>{% endif %}
+</dl>
+{% if both.sources %}<p class="ic-sources">{% translate "Sources:" %}{% for source in both.sources %} <a href="{{ source.url }}" rel="noopener nofollow" target="_blank">{{ source.name }}</a>{% if source.checked %} ({% blocktranslate with date=source.checked %}checked {{ date }}{% endblocktranslate %}){% endif %}{% if not forloop.last %};{% endif %}{% endfor %}</p>{% endif %}

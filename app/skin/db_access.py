@@ -20,7 +20,7 @@
 
 import re
 
-from django.db import connection
+from django.db import connection, transaction
 from django.db.models import F, Q
 
 from .content_cache import bump_content_version, clear_local_content, content_get, content_set, versioned_key
@@ -369,7 +369,9 @@ def get_ingredient_kb():
         flags.setdefault(ingredient_id, []).append(flag)
     rows, ids = {}, {}
     fields = ("id", "key", "label", "label_bn", "inci_name", "family_key", "functions", "what_it_does", "what_it_does_bn",
-              "targets", "is_base", "is_routine", "sensitivity_safe", "phase_min", "time", "pregnancy_safe")
+              "targets", "is_base", "is_routine", "sensitivity_safe", "phase_min", "time", "pregnancy_safe",
+              "may_do", "may_do_bn", "to_know", "to_know_bn", "pregnancy_note", "pregnancy_note_bn", "both_sides_sources",
+              "rinse_off_both_sides")
     for row in Ingredient.objects.filter(is_active=True).values(*fields):
         ids[row["id"]] = row["key"]
         rows[row["key"]] = {
@@ -379,6 +381,11 @@ def get_ingredient_kb():
             "is_base": row["is_base"], "is_routine": row["is_routine"], "sensitivity_safe": row["sensitivity_safe"],
             "phase_min": row["phase_min"], "time": row["time"], "flags": sorted(flags.get(row["id"], [])),
         }
+        if row["may_do"] or row["to_know"]:        # IC-11: both sides, only on the rows that have them
+            rows[row["key"]]["both_sides"] = {
+                "may_do": row["may_do"], "may_do_bn": row["may_do_bn"], "to_know": row["to_know"], "to_know_bn": row["to_know_bn"],
+                "pregnancy": row["pregnancy_note"], "pregnancy_bn": row["pregnancy_note_bn"],
+                "sources": list(row["both_sides_sources"] or []), "rinse_off": dict(row["rinse_off_both_sides"] or {})}
     names = {}
     for ingredient_id, alias_norm in IngredientAlias.objects.filter(is_active=True).values_list("ingredient_id", "norm"):
         if ingredient_id in ids:
@@ -389,7 +396,7 @@ def get_ingredient_kb():
     safety = {}
     other_names = []
     for row in SafetySubstance.objects.filter(is_active=True).order_by("level").values(
-            "level", "term", "term_bn", "rx_only", "pregnancy_unsafe", "reason", "reason_bn", "source_name", "source_url",
+            "level", "term", "term_bn", "rx_only", "pregnancy_unsafe", "not_suggested", "reason", "reason_bn", "source_name", "source_url",
             "source_date", "ingredient_id"):
         row["source_date"] = row["source_date"].isoformat()
         ingredient_id = row.pop("ingredient_id")
@@ -434,12 +441,13 @@ def get_product_categories():
     categories = {}
     for row in ProductCategory.objects.order_by("key").values(
             "key", "name_en", "name_bn", "application", "personal_verdict", "under_3", "whitening", "research_groups",
-            "rinse_off_words"):
+            "rinse_off_words", "name_words"):
         row["rinse_off_words"] = [norm(w) for w in (row["rinse_off_words"] or []) if isinstance(w, str) and norm(w)]
         categories[row["key"]] = row
     rules = []
     for row in ChildSafetyRule.objects.filter(is_active=True).order_by("code").values(
-            "code", "terms", "reason", "reason_bn", "source_name", "source_url", "source_date", "caution_leave_on", "leave_on_only"):
+            "code", "terms", "reason", "reason_bn", "source_name", "source_url", "source_date", "caution_leave_on", "leave_on_only",
+            "categories"):
         row["source_date"] = row["source_date"].isoformat()
         row["terms"] = [norm(t) for t in (row["terms"] or []) if isinstance(t, str) and norm(t)]
         rules.append(row)
@@ -520,6 +528,27 @@ def _product_row(product):
             "price_max_bdt": product.price_max_bdt}
 
 
+SEARCH_WORD_SIMILARITY = 0.3
+
+
+def product_search_queryset(q):
+    """
+    LOW (PR #10 review): the filter is the word-similarity operator (search_text %> q, i.e. word_similarity(q, search_text)
+    >= pg_trgm.word_similarity_threshold) or LIKE, both served by the product_search_trgm GIN index; the old filter on the
+    similarity annotation, and ILIKE on UPPER(search_text), could not use it. search_text and q are both normalised
+    (case-folded), so LIKE finds what ILIKE did. The caller sets the threshold to SEARCH_WORD_SIMILARITY. PostgreSQL only.
+    """
+    assert connection.vendor == "postgresql", "product_search_queryset uses pg_trgm operators"
+    from django.contrib.postgres.search import TrigramWordSimilarity
+    from django.db.models.functions import Round
+
+    return (Product.objects.filter(is_active=True, is_demo=False)
+            .filter(Q(search_text__trigram_word_similar=q) | Q(search_text__contains=q))
+            .annotate(sim=TrigramWordSimilarity(q, "search_text"))
+            .annotate(band=Round("sim", precision=1))
+            .order_by("-band", F("weekly_sales").desc(nulls_last=True), "-sim", "brand", "name"))
+
+
 def search_product_rows(q):
     """
     IC-6 (design §5): catalogue products and BSTI-named products for an already normalised query. Trigram word
@@ -529,13 +558,20 @@ def search_product_rows(q):
     products = Product.objects.filter(is_active=True, is_demo=False)
     bangla = bool(_BENGALI.search(q))
     if connection.vendor == "postgresql" and not bangla:
-        from django.contrib.postgres.search import TrigramSimilarity, TrigramWordSimilarity
-        from django.db.models.functions import Round
+        from django.contrib.postgres.search import TrigramSimilarity
 
-        found = (products.annotate(sim=TrigramWordSimilarity(q, "search_text"))
-                 .filter(Q(sim__gte=0.3) | Q(search_text__icontains=q))
-                 .annotate(band=Round("sim", precision=1))
-                 .order_by("-band", F("weekly_sales").desc(nulls_last=True), "-sim", "brand", "name")[:SEARCH_LIMIT])
+        with transaction.atomic(), connection.cursor() as cursor:
+            # The %> operator reads this threshold (default 0.6); 0.3 is the cut the search has always used. Review: set
+            # with set_config (works with server-side binding too) and put back afterwards, because inside an outer
+            # transaction this atomic() is only a savepoint and a local setting would last to the end of that transaction.
+            cursor.execute("SELECT word_similarity('', '')")       # loads pg_trgm, so its setting exists in this session
+            cursor.execute("SELECT current_setting('pg_trgm.word_similarity_threshold')")
+            before = cursor.fetchone()[0]
+            cursor.execute("SELECT set_config('pg_trgm.word_similarity_threshold', %s, true)", [str(SEARCH_WORD_SIMILARITY)])
+            try:
+                found = list(product_search_queryset(q)[:SEARCH_LIMIT])
+            finally:
+                cursor.execute("SELECT set_config('pg_trgm.word_similarity_threshold', %s, true)", [before])
         banned = (BannedProduct.objects.filter(is_active=True).annotate(sim=TrigramSimilarity("norm", q))
                   .filter(Q(sim__gte=0.5) | Q(norm__icontains=q)).order_by("-sim", "name")[:5])
     else:

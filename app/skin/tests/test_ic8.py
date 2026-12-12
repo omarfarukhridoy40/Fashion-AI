@@ -132,12 +132,15 @@ class CategoryTableTest(SeededTestCase):
         self.assertEqual({group: category_for(group, table) for group in groups}, groups)
 
     def test_the_seed_rows(self):
+        # Expectation changed by IC-12 (Sprint 11, batch 2 spec section 2): ten personal-care categories added; the IC-8
+        # rows are unchanged (each set below is the IC-8 set plus the new rows that belong in it).
         rows = get_product_categories()["categories"]
-        self.assertEqual({k for k, r in rows.items() if not r["personal_verdict"]}, {"lip_care", "baby", "hair", "makeup"})
-        self.assertEqual({k for k, r in rows.items() if r["under_3"]}, {"baby"})
+        self.assertEqual({k for k, r in rows.items() if not r["personal_verdict"]}, {"lip_care", "baby", "hair", "makeup", "shampoo", "conditioner", "body_wash", "hand_wash", "deodorant", "powder", "baby_powder", "baby_wash", "nappy_cream", "shaving"})
+        self.assertEqual({k for k, r in rows.items() if r["under_3"]}, {"baby", "baby_powder", "baby_wash", "nappy_cream"})
         self.assertEqual({k for k, r in rows.items() if r["whitening"]}, {"whitening_cream", "beauty_cream"})
-        self.assertEqual({k for k, r in rows.items() if r["application"] == "rinse_off"}, {"cleanser", "soap"})
-        self.assertEqual({k for k, r in rows.items() if r["application"] == "either"}, {"mask", "other"})
+        self.assertEqual({k for k, r in rows.items() if r["application"] == "rinse_off"},
+                         {"cleanser", "soap", "shampoo", "conditioner", "body_wash", "hand_wash", "baby_wash"})
+        self.assertEqual({k for k, r in rows.items() if r["application"] == "either"}, {"mask", "other", "shaving"})
 
     def test_a_new_research_group_is_a_row_not_a_code_change(self):
         row = {"brand": "Fakeco", "product_name": "Fakeco Nail Shine", "category": "nail polish", "sold_at": "Shopone"}
@@ -190,7 +193,8 @@ class PersonalScopeTest(SeededTestCase):
 class ChildRulesTest(SeededTestCase):
     def test_the_rules_have_a_source_and_a_date_and_no_triclosan(self):
         rules = ChildSafetyRule.objects.all()
-        self.assertEqual({r.code for r in rules}, {"under3_parabens", "under3_salicylic_acid", "under3_ipbc"})
+        # IC-12 (Sprint 11): the talc rule (EU Annex III 59) is added; the IC-8 rules are unchanged.
+        self.assertEqual({r.code for r in rules}, {"under3_parabens", "under3_salicylic_acid", "under3_ipbc", "under3_talc"})
         for rule in rules:
             self.assertTrue(rule.source_url.startswith("https://eur-lex.europa.eu/") and rule.source_date and rule.source_name, rule.code)
         self.assertFalse(any("triclosan" in t for r in rules for t in r.terms))

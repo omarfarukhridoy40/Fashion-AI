@@ -1,0 +1,40 @@
+{
+ "ingredients": {
+  "tranexamic_acid": {
+   "may_do": [
+    "A tranexamic acid serum may help fade melasma patches; in studies, differences from placebo showed from about week 8. Results are mixed: a 2024 meta-analysis found topical use no better than usual care at 8 and 12 weeks, while tablets did better.",
+    "A tranexamic acid serum may help fade melasma patches, but the evidence is mixed: a 2024 meta-analysis found the serum no better than usual care at 8 and 12 weeks. Tablets did better; they are a medicine taken on a doctor's advice."
+   ],
+   "may_do_bn": [
+    "ট্রানেক্সামিক অ্যাসিড (tranexamic acid) সিরাম মেছতার ছোপ হালকা করতে সাহায্য করতে পারে; গবেষণায় প্রায় ৮ সপ্তাহ থেকে প্লাসেবোর সঙ্গে পার্থক্য দেখা গেছে। তবে ফল মিশ্র: ২০২৪ সালের একটি বিশ্লেষণে ত্বকে লাগানোটি ৮ ও ১২ সপ্তাহে সাধারণ চিকিৎসার চেয়ে ভালো ছিল না, ট্যাবলেট ভালো ছিল।",
+    "ট্রানেক্সামিক অ্যাসিড (tranexamic acid) সিরাম মেছতার ছোপ হালকা করতে সাহায্য করতে পারে, তবে প্রমাণ মিশ্র: ২০২৪ সালের একটি বিশ্লেষণে সিরামটি ৮ ও ১২ সপ্তাহে সাধারণ চিকিৎসার চেয়ে ভালো ছিল না। ট্যাবলেট ভালো ছিল; সেটি ডাক্তারের পরামর্শে খাওয়ার ওষুধ।"
+   ]
+  },
+  "zinc_pyrithione": {
+   "to_know": [
+    "It can mildly irritate the skin, and rarely causes a skin allergy. Dandruff shampoo actives can dry the hair; the AAD suggests putting it on the scalp only for curly or coily hair.",
+    "It can mildly irritate the skin, and rarely causes a skin allergy. Dandruff shampoo actives can dry the hair; for curly or coily hair, the AAD suggests putting it on the scalp only."
+   ]
+  }
+ },
+ "rinse_off": {
+  "salicylic_acid": {
+   "to_know": [
+    "It can sting or irritate the scalp, more so where the skin is broken. Dandruff shampoo actives can dry the hair; the AAD suggests putting it on the scalp only for curly or coily hair.",
+    "It can sting or irritate the scalp, more so where the skin is broken. Dandruff shampoo actives can dry the hair; for curly or coily hair, the AAD suggests putting it on the scalp only."
+   ]
+  }
+ },
+ "safety": {
+  "zinc pyrithione": {
+   "reason": [
+    "An anti-dandruff ingredient: it can harm fertility.",
+    "An anti-dandruff ingredient: the EU classes it as a substance that may harm an unborn baby, based on animal studies."
+   ],
+   "reason_bn": [
+    "খুশকি-রোধী একটি উপাদান: এটি প্রজনন-ক্ষমতার ক্ষতি করতে পারে।",
+    "খুশকি-রোধী একটি উপাদান: প্রাণীর ওপর গবেষণার ভিত্তিতে ইউরোপ একে গর্ভের শিশুর ক্ষতি করতে পারে এমন উপাদান হিসেবে ধরে।"
+   ]
+  }
+ }
+}

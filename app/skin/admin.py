@@ -295,8 +295,8 @@ class AnonymisedSkinResultAdmin(admin.ModelAdmin):
 
 @admin.register(SafetySubstance)
 class SafetySubstanceAdmin(admin.ModelAdmin):
-    list_display = ["term", "level", "rx_only", "pregnancy_unsafe", "source_name", "source_date", "is_active"]
-    list_filter = ["level", "rx_only", "pregnancy_unsafe", "source_date", "is_active"]
+    list_display = ["term", "level", "rx_only", "pregnancy_unsafe", "not_suggested", "source_name", "source_date", "is_active"]
+    list_filter = ["level", "rx_only", "pregnancy_unsafe", "not_suggested", "source_date", "is_active"]
     search_fields = ["term", "term_bn", "reason", "source_name"]
     autocomplete_fields = ["ingredient"]
 

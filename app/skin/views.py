@@ -221,7 +221,9 @@ QUESTIONNAIRE_VERSION = "2026-12"
 # skin.anonymise.KEEP_CONSENT_VERSIONS must list every version whose text names the anonymised keeping
 # (and SCAN_KEEP_CONSENT_VERSIONS every version that names it for the camera numbers).
 CONSENT_VERSION = "2026-12-5"
-DASHBOARD_CONSENT_VERSION = "2026-12-3d"     # healthcare review L8: the dashboard box has its own wording
+# OD-1 (owner decision N-18d, 12 Dec 2026): the dashboard box says "that copy is not linked to me" (was "can't be traced back
+# to me"); the same keeping, new wording, so a new version that is in KEEP_CONSENT_VERSIONS (as DF-1's L13 change).
+DASHBOARD_CONSENT_VERSION = "2026-12-5d"     # healthcare review L8: the dashboard box has its own wording
 CONSENT_REQUIRED_MESSAGE = gettext_lazy(
     "Please tick the box to agree that we may use your answers to suggest a routine. "
     "We need it before we can analyse your skin."

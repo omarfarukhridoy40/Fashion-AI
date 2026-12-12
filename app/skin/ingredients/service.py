@@ -38,6 +38,10 @@ ASK_DOCTOR_REASONS = {"pregnancy", "medicine_only", "red_flag"}
 SAFETY_LABELS = {BANNED: gettext_noop("Caution"), RESTRICTED: gettext_noop("Caution"), GOOD_TO_KNOW: gettext_noop("Good to know"),
                  NONE: gettext_noop("Nothing flagged")}
 MEDICINE_LABEL = gettext_noop("Caution: medicine")
+# OD-1 (owner decision N-18b): a finding on a SafetySubstance with not_suggested (mercury) reads "Not suggested", as the safety
+# label and as the personal label, signed in or out. Amber, as "Caution". Precedence of personal labels:
+# "Not suggested" > "Ask a doctor first" > "Use with care".
+NOT_SUGGESTED = gettext_noop("Not suggested")
 _memo = {"version": None, "kb": None}
 
 
@@ -107,7 +111,8 @@ def product_facts(product):
     return {"name_norm": norm(f"{product.brand} {product.name} {product.variant}"), "category": product.category_id or "",
             "aliases": [norm(a) for a in (product.aliases or [])] + [norm(product.name)],
             "source_kind": product.source_kind, "source_url": web_url(product.source_url),
-            "checked_on": product.checked_on.isoformat() if product.checked_on else ""}
+            "checked_on": product.checked_on.isoformat() if product.checked_on else "",
+            "medicated_claim": product.medicated_claim}
 
 
 def profile_for_product(product):
@@ -162,6 +167,31 @@ def explain(key, rows):
     return " ".join(parts[:2])
 
 
+def both_sides(key, rows, shampoo=False):
+    """
+    IC-11 (N-16): what an active may do and what to know, in the active language, with its sources; None for an
+    ingredient without these texts. A shampoo reads the rinse-off (dandruff shampoo) texts where there are some; other
+    rinse-off products (a face or body wash) read the main texts (Sprint 11 healthcare review #3).
+    """
+    entry = (rows.get(key) or {}).get("both_sides")
+    if not entry:
+        return None
+    rinse = entry.get("rinse_off")
+    if shampoo and isinstance(rinse, dict) and rinse:
+        entry = dict(rinse, sources=rinse.get("sources") or entry.get("sources"))
+    bangla = _bangla()
+
+    def text(name):
+        value = (bangla and entry.get(f"{name}_bn")) or entry.get(name) or ""
+        return value if isinstance(value, str) else ""
+    # Security review: the sources are admin-editable JSON; a malformed entry, or a URL that isn't http(s), is left out.
+    sources = entry.get("sources") if isinstance(entry.get("sources"), list) else []
+    sources = [{"name": str(s.get("name") or s["url"]), "url": web_url(s["url"]), "checked": str(s.get("checked") or "")}
+               for s in sources if isinstance(s, dict) and isinstance(s.get("url"), str)]
+    return {"may_do": text("may_do"), "to_know": text("to_know"), "pregnancy": text("pregnancy"),
+            "sources": [s for s in sources if s["url"]]}
+
+
 def _arg(value, rows):
     from ..templatetags.skin_labels import skin_label
     if isinstance(value, list):
@@ -200,8 +230,14 @@ FACE_ONLY = gettext_noop("Personal fit is worked out for face skincare only.")
 UNDER_3 = gettext_noop("Checked against the EU rules for children under 3.")
 
 
-def verdict_label(verdict, reasons):
-    """IC-8c: the label shown for a personal verdict key (msgid; translate it with gettext)."""
+def _not_suggested(findings):
+    return any(f.get("not_suggested") for f in findings or ())
+
+
+def verdict_label(verdict, reasons, findings=()):
+    """IC-8c: the label shown for a personal verdict key (msgid; translate it with gettext). `findings`: the safety findings."""
+    if verdict == NOT_FOR_YOU and _not_suggested(findings):
+        return NOT_SUGGESTED
     if verdict == NOT_FOR_YOU:
         strong = {r["code"] for r in reasons if r["level"] == NOT_FOR_YOU}
         return ASK_DOCTOR if strong & ASK_DOCTOR_REASONS else VERDICT_LABELS[CARE]
@@ -210,6 +246,8 @@ def verdict_label(verdict, reasons):
 
 def safety_label(level, findings):
     """IC-8c: the label shown for a safety level ("" for partial and no_list). A medicine alone reads "Caution: medicine"."""
+    if _not_suggested(findings):
+        return NOT_SUGGESTED
     if level == RESTRICTED and any(f["code"] == "restricted_rx" for f in findings):
         return MEDICINE_LABEL
     return SAFETY_LABELS.get(level, "")
@@ -236,12 +274,16 @@ def check(profile, user, for_baby=False):
     }
     personal = found["personal"]
     if personal:
-        personal = {"verdict": personal["verdict"], "verdict_label": gettext(verdict_label(personal["verdict"], personal["reasons"])),
+        label = verdict_label(personal["verdict"], personal["reasons"], safety["findings"])
+        personal = {"verdict": personal["verdict"], "verdict_label": gettext(label),
                     "reasons": [{"level": r["level"], "code": r["code"], "text": _text(r["text"], r["args"], rows)}
                                 for r in personal["reasons"]],
                     "good": [_text(g["text"], g["args"], rows) for g in personal["good"]]}
+    product = profile.get("product") or {}
+    shampoo = product.get("category") == "shampoo" or " shampoo" in f" {product.get('name_norm') or ''} "
     ingredients = [{**i, "label": label_for(i["key"], rows) if i["key"] else i["raw"],
                     "explain": explain(i["key"], rows) if i["key"] else gettext("We don't know this name yet."),
+                    "both_sides": both_sides(i["key"], rows, shampoo) if i["key"] else None,
                     "read_as": i["how"] == "fuzzy"} for i in found["ingredients"]]
     return {"safety": out_safety, "personal": personal, "ingredients": ingredients, "unknown": found["unknown"],
             "truncated": found["truncated"], "count": found["count"],
@@ -371,7 +413,8 @@ def sunscreen_list(user):
             personal = found["personal"]
             if personal and not found["face_only"]:
                 item["personal"] = {"verdict": personal["verdict"],
-                                    "verdict_label": gettext(verdict_label(personal["verdict"], personal["reasons"]))}
+                                    "verdict_label": gettext(verdict_label(personal["verdict"], personal["reasons"],
+                                                                           found["safety"]["findings"]))}
         out.append(item)
     return out
 

@@ -48,6 +48,7 @@
       {% if item.read_as %}<span class="ic-read-as">{% blocktranslate with raw=item.raw %}(we read “{{ raw }}” as this){% endblocktranslate %}</span>{% endif %}
       {% if item.may_contain %}<span class="ic-read-as">{% translate "(may contain)" %}</span>{% endif %}
       <span class="ic-explain">{{ item.explain }}</span>
+      {% if item.both_sides %}<details class="ic-both-sides" data-testid="ic-both-sides"><summary>{% translate "What it may do, and what to know" %}</summary>{% include "skin_profile/_both_sides.html" with both=item.both_sides %}</details>{% endif %}
     </li>
     {% endfor %}
   </ol>

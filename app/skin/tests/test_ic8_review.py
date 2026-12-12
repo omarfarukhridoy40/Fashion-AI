@@ -65,8 +65,9 @@ class HealthcareTextsTest(SeededTestCase):
         found = rendered("Aqua, Mercury, Glycerin", user={"concerns": []})
         reason = [r for r in found["personal"]["reasons"] if r["code"] == "banned"][0]
         self.assertEqual(reason["text"], "It contains mercury (see the safety notes). You may prefer another product.")
-        self.assertEqual(found["personal"]["verdict"], "not_for_you")         # key unchanged; label "Use with care"
-        self.assertEqual(found["personal"]["verdict_label"], "Use with care")
+        self.assertEqual(found["personal"]["verdict"], "not_for_you")         # key unchanged
+        # Expectation changed with a reason: owner decision N-18b (OD-1, Sprint 11): a mercury finding reads "Not suggested".
+        self.assertEqual(found["personal"]["verdict_label"], "Not suggested")
 
     def test_h1_a_bsti_named_product_with_no_substance_keeps_the_regulator_list_text(self):
         found = rendered("", name="Chandni Whitening Cream", category="whitening_cream", user={"concerns": []})
@@ -175,7 +176,9 @@ class ChildRulesReviewTest(SeededTestCase):
     def test_m7_children_rule_exceptions_in_a_rinse_off_baby_product(self):
         shampoo = check("Aqua, Propylparaben, Iodopropynyl Butylcarbamate", name="Fakeco Baby Shampoo", category="baby")
         self.assertFalse(findings(shampoo, "under3_parabens"))              # the paraben rule is about leave-on products
-        self.assertEqual([f["level"] for f in findings(shampoo, "under3_ipbc")], ["good_to_know"])
+        # Expectation changed with a reason: IC-12 (Sprint 11) makes the IPBC rule leave-on only. EU Regulation 1223/2009 Annex V
+        # entry 56 excepts bath products, shower gels and shampoo, so a rinse-off baby shampoo no longer gets the note.
+        self.assertFalse(findings(shampoo, "under3_ipbc"))
 
     def test_m8_salicylic_acid_and_ipbc_in_a_leave_on_baby_product_are_a_caution(self):
         found = check("Aqua, Propylparaben, Salicylic Acid, Iodopropynyl Butylcarbamate", name="Fakeco Baby Lotion", category="baby")

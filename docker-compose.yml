@@ -33,7 +33,7 @@ services:
     volumes:
       - ./app:/app
     working_dir: /app
-    command: python manage.py test e2e --pattern "e2e_*.py" --noinput -v 2
+    command: python manage.py test e2e --pattern "e2e_*.py" --parallel --noinput -v 2     # SP-1
     ipc: host                 # Chromium needs more than Docker's default 64 MB /dev/shm
     environment:
       - DJANGO_DEBUG=0

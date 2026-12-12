@@ -55,6 +55,10 @@ services:
       # S8-3: the admin's secret path. Set it in the dashboard (never in this file); the owner keeps it private.
       - key: DJANGO_ADMIN_URL
         sync: false
+      # S3 (Sprint 10) / OD-1: old secret keys that still verify signatures (sessions, opt-out links) during a rotation.
+      # Empty by default; set it in the dashboard only while rotating. Steps: docs/LAUNCH_CHECKLIST.md ("Rotating the secret key").
+      - key: DJANGO_SECRET_KEY_FALLBACKS
+        sync: false
       - key: DJANGO_ALLOWED_HOSTS
         value: staging.fashionai.bond
       - key: DJANGO_CSRF_TRUSTED_ORIGINS
