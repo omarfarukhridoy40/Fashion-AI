@@ -20,7 +20,7 @@
 
 import re
 
-from django.db import connection
+from django.db import connection, transaction
 from django.db.models import F, Q
 
 from .content_cache import bump_content_version, clear_local_content, content_get, content_set, versioned_key
@@ -528,6 +528,26 @@ def _product_row(product):
             "price_max_bdt": product.price_max_bdt}
 
 
+SEARCH_WORD_SIMILARITY = 0.3
+
+
+def product_search_queryset(q):
+    """
+    LOW (PR #10 review): the filter is the word-similarity operator (search_text %> q, i.e. word_similarity(q, search_text)
+    >= pg_trgm.word_similarity_threshold) or LIKE, both served by the product_search_trgm GIN index; the old filter on the
+    similarity annotation, and ILIKE on UPPER(search_text), could not use it. search_text and q are both normalised
+    (case-folded), so LIKE finds what ILIKE did. The caller sets the threshold to SEARCH_WORD_SIMILARITY.
+    """
+    from django.contrib.postgres.search import TrigramWordSimilarity
+    from django.db.models.functions import Round
+
+    return (Product.objects.filter(is_active=True, is_demo=False)
+            .filter(Q(search_text__trigram_word_similar=q) | Q(search_text__contains=q))
+            .annotate(sim=TrigramWordSimilarity(q, "search_text"))
+            .annotate(band=Round("sim", precision=1))
+            .order_by("-band", F("weekly_sales").desc(nulls_last=True), "-sim", "brand", "name"))
+
+
 def search_product_rows(q):
     """
     IC-6 (design §5): catalogue products and BSTI-named products for an already normalised query. Trigram word
@@ -537,13 +557,12 @@ def search_product_rows(q):
     products = Product.objects.filter(is_active=True, is_demo=False)
     bangla = bool(_BENGALI.search(q))
     if connection.vendor == "postgresql" and not bangla:
-        from django.contrib.postgres.search import TrigramSimilarity, TrigramWordSimilarity
-        from django.db.models.functions import Round
+        from django.contrib.postgres.search import TrigramSimilarity
 
-        found = (products.annotate(sim=TrigramWordSimilarity(q, "search_text"))
-                 .filter(Q(sim__gte=0.3) | Q(search_text__icontains=q))
-                 .annotate(band=Round("sim", precision=1))
-                 .order_by("-band", F("weekly_sales").desc(nulls_last=True), "-sim", "brand", "name")[:SEARCH_LIMIT])
+        with transaction.atomic(), connection.cursor() as cursor:
+            # The %> operator reads this threshold (default 0.6); 0.3 is the cut the search has always used.
+            cursor.execute("SET LOCAL pg_trgm.word_similarity_threshold = %s", [SEARCH_WORD_SIMILARITY])
+            found = list(product_search_queryset(q)[:SEARCH_LIMIT])
         banned = (BannedProduct.objects.filter(is_active=True).annotate(sim=TrigramSimilarity("norm", q))
                   .filter(Q(sim__gte=0.5) | Q(norm__icontains=q)).order_by("-sim", "name")[:5])
     else:

@@ -185,7 +185,8 @@ class IngredientAlias(models.Model):
     class Meta:
         ordering = ["norm"]
         verbose_name_plural = "Ingredient aliases"
-        indexes = [GinIndex(fields=["norm"], name="alias_norm_trgm", opclasses=["gin_trgm_ops"])]     # IC-6
+        # LOW (PR #10 review): the IC-6 trigram index on norm is gone; nothing read it (fuzzy matching runs in Python on
+        # the cached names, an exact name uses the unique index, the admin's search is ILIKE on UPPER(norm)).
 
 
 INGREDIENT_FLAGS = [
