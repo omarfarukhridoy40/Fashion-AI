@@ -90,7 +90,8 @@ class ProductPageTest(SeededTestCase):
     def test_a_sunscreen_with_size_and_price_shows_its_cost_per_day(self):
         page = self.page(sunscreen())
         self.assertContains(page, 'data-testid="ss-coach"')
-        self.assertContains(page, "Tk 550, 50 ml ≈ 28 days at the right amount ≈ at least Tk 20 a day")
+        # IC-10 healthcare review L10 (12 Dec 2026): "at the right amount" -> "at the tested amount", text changed by review.
+        self.assertContains(page, "Tk 550, 50 ml ≈ 28 days at the tested amount ≈ at least Tk 20 a day")
         self.assertContains(page, "Seen at Tk 550 to 700; the cost per day uses the lowest price.")
         self.assertContains(page, "about 1.8 g")
         self.assertContains(page, reverse("sunscreen_list"))

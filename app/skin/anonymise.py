@@ -12,12 +12,12 @@ import re
 
 # Consent texts that tell the user their answers are kept without identity. Add each new version here.
 # 2026-12-3: the questionnaire box; 2026-12-3d: the dashboard box for answers saved before consent existed;
-# 2026-12-4 (DF-1): the questionnaire box that also names the camera numbers.
-KEEP_CONSENT_VERSIONS = frozenset({"2026-12-3", "2026-12-3d", "2026-12-4"})
+# 2026-12-4 (DF-1): the questionnaire box that also names the camera numbers; 2026-12-5: the same box, "not linked to me" (L13).
+KEEP_CONSENT_VERSIONS = frozenset({"2026-12-3", "2026-12-3d", "2026-12-4", "2026-12-5"})
 
 # DF-1: consent texts that tell the user their camera scan numbers are kept, and kept without identity after a
 # deletion. A scan saved under any other version is deleted, not copied. Add a version only if its text names this.
-SCAN_KEEP_CONSENT_VERSIONS = frozenset({"2026-12-4"})
+SCAN_KEEP_CONSENT_VERSIONS = frozenset({"2026-12-4", "2026-12-5"})
 
 # The questionnaire's structured answers: each value is one key from a fixed list of choices.
 # Free text (plain_text_input) and anything not listed here is never kept.

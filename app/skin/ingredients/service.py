@@ -307,7 +307,7 @@ def sunscreen_coach():
 
 def sunscreen_cost(price_min, price_max, variant):
     """
-    The cost per day of a sunscreen at the right amount, in the active language, or None when its size or price isn't
+    The cost per day of a sunscreen at the tested amount, in the active language, or None when its size or price isn't
     known (never estimated). {"days", "per_day", "line", "range", "basis"}
     """
     size = ss.parse_size(variant)

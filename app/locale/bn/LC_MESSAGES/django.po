@@ -5995,29 +5995,8 @@ msgstr "হ্যাঁ"
 msgid "No or not applicable"
 msgstr "না বা প্রযোজ্য নয়"
 
-msgid ""
-"I agree that Fashion AI may use my answers, including anything I wrote "
-"about my skin or health, to suggest a skincare routine. If I use the "
-"camera, the numbers it measures (not the photo) are kept so I can see my "
-"progress. My answers (including pregnancy and age group), results and "
-"camera numbers are also kept without my name, contact details, anything I "
-"wrote or the time, to research and improve the app, even if I delete my "
-"data or my account; that copy can't be traced back to me, so it stays. I "
-"can delete everything personal from my dashboard at any time; answers and "
-"camera numbers given while logged out lose any link to me after 90 days. If "
-"I book a doctor, they see the result I attach and can change my routine."
-msgstr ""
-"আমি রাজি যে Fashion AI আমার উত্তর, ত্বক বা স্বাস্থ্য নিয়ে আমি যা লিখেছি "
-"তা-সহ, ব্যবহার করে আমাকে স্কিনকেয়ার রুটিন সাজেস্ট করবে। আমি ক্যামেরা "
-"ব্যবহার করলে, এটি যে সংখ্যাগুলো মাপে (ছবি নয়) সেগুলো রাখা হবে, যাতে আমি "
-"আমার অগ্রগতি দেখতে পারি। অ্যাপ নিয়ে গবেষণা ও উন্নতির জন্য আমার উত্তর "
-"(গর্ভাবস্থা ও বয়সসীমা-সহ), ফলাফল ও ক্যামেরার সংখ্যা আমার নাম, যোগাযোগের "
-"তথ্য, আমার লেখা কিছু বা সময় ছাড়া রাখা হবে, আমি আমার ডেটা বা অ্যাকাউন্ট "
-"মুছে দিলেও; সেই কপি থেকে আমাকে খুঁজে বের করা যায় না, তাই সেটি থেকে যায়। "
-"আমি যেকোনো সময় ড্যাশবোর্ড থেকে আমার সব ব্যক্তিগত তথ্য মুছে দিতে পারি; "
-"লগ-ইন না করে দেওয়া উত্তর ও ক্যামেরার সংখ্যার সাথে আমার যোগসূত্র ৯০ দিন পর "
-"মুছে যায়। আমি ডাক্তার বুক করলে তিনি আমার সংযুক্ত ফলাফল দেখবেন এবং আমার "
-"রুটিন বদলাতে পারবেন।"
+msgid "I agree that Fashion AI may use my answers, including anything I wrote about my skin or health, to suggest a skincare routine. If I use the camera, the numbers it measures (not the photo) are kept so I can see my progress. My answers (including pregnancy and age group), results and camera numbers are also kept without my name, contact details, anything I wrote or the time, to research and improve the app, even if I delete my data or my account; that copy is not linked to me, so it stays. I can delete everything personal from my dashboard at any time; answers and camera numbers given while logged out lose any link to me after 90 days. If I book a doctor, they see the result I attach and can change my routine."
+msgstr "আমি রাজি যে Fashion AI আমার উত্তর, ত্বক বা স্বাস্থ্য নিয়ে আমি যা লিখেছি তা-সহ, ব্যবহার করে আমাকে স্কিনকেয়ার রুটিন সাজেস্ট করবে। আমি ক্যামেরা ব্যবহার করলে, এটি যে সংখ্যাগুলো মাপে (ছবি নয়) সেগুলো রাখা হবে, যাতে আমি আমার অগ্রগতি দেখতে পারি। অ্যাপ নিয়ে গবেষণা ও উন্নতির জন্য আমার উত্তর (গর্ভাবস্থা ও বয়সসীমা-সহ), ফলাফল ও ক্যামেরার সংখ্যা আমার নাম, যোগাযোগের তথ্য, আমার লেখা কিছু বা সময় ছাড়া রাখা হবে, আমি আমার ডেটা বা অ্যাকাউন্ট মুছে দিলেও; সেই কপি আমার সঙ্গে যুক্ত থাকে না, তাই সেটি থেকে যায়। আমি যেকোনো সময় ড্যাশবোর্ড থেকে আমার সব ব্যক্তিগত তথ্য মুছে দিতে পারি; লগ-ইন না করে দেওয়া উত্তর ও ক্যামেরার সংখ্যার সাথে আমার যোগসূত্র ৯০ দিন পর মুছে যায়। আমি ডাক্তার বুক করলে তিনি আমার সংযুক্ত ফলাফল দেখবেন এবং আমার রুটিন বদলাতে পারবেন।"
 
 msgid "Please make a selection to continue."
 msgstr "এগোতে একটি উত্তর বেছে নিন।"
@@ -6169,14 +6148,14 @@ msgstr "এটি চুলকানি ও লালচে ভাব কমা�
 msgid "What to know"
 msgstr "যা জেনে রাখা ভালো"
 
-msgid "Used for a long time on the face, or to lighten skin, it can thin the skin (with stretch marks and visible blood vessels) and cause acne and marks."
-msgstr "মুখে অনেক দিন, বা ত্বক ফর্সা করতে ব্যবহার করলে ত্বক পাতলা হতে পারে (ফাটা দাগ ও চোখে পড়ার মতো রক্তনালিসহ), ব্রণ ও দাগ হতে পারে।"
+msgid "Used for a long time on the face, or to lighten skin, it can thin the skin (with stretch marks and visible blood vessels) and cause acne, a red bumpy rash on the cheeks or around the mouth, and lighter or darker patches. Near the eyes, long use can raise eye pressure."
+msgstr "মুখে অনেক দিন, বা ত্বক ফর্সা করতে ব্যবহার করলে ত্বক পাতলা হতে পারে (ফাটা দাগ ও চোখে পড়ার মতো রক্তনালিসহ), আর ব্রণ, গালে বা মুখের চারপাশে লাল দানাদার ফুসকুড়ি, এবং ত্বকে হালকা বা গাঢ় ছোপ হতে পারে। চোখের কাছে অনেক দিন ব্যবহারে চোখের চাপ বাড়তে পারে।"
 
 msgid "On an itchy ring-shaped rash it can hide a fungal infection and let it spread. A doctor can check what the rash is."
 msgstr "চুলকানিওয়ালা গোল ফুসকুড়িতে এটি ছত্রাকের সংক্রমণ ঢেকে রাখতে ও ছড়িয়ে দিতে পারে। ফুসকুড়িটি কী, ডাক্তার তা দেখে বলতে পারেন।"
 
-msgid "Stopping suddenly after long use can cause a flare."
-msgstr "অনেক দিন ব্যবহারের পর হঠাৎ বন্ধ করলে সমস্যা বেড়ে যেতে পারে।"
+msgid "Stopping suddenly after long use can cause a flare; a doctor can advise how to stop slowly."
+msgstr "অনেক দিন ব্যবহারের পর হঠাৎ বন্ধ করলে সমস্যা বেড়ে যেতে পারে; কীভাবে ধীরে ধীরে বন্ধ করবেন, ডাক্তার তা বলে দিতে পারেন।"
 
 msgid "Not suggested in pregnancy or breastfeeding"
 msgstr "গর্ভাবস্থায় বা বুকের দুধ খাওয়ানোর সময় এটি পরামর্শ দেওয়া হয় না"
@@ -6205,8 +6184,8 @@ msgstr "রেটিনয়েড (ভিটামিন এ জাতীয�
 msgid "Skin-lightening medicine"
 msgstr "ত্বক ফর্সা করার ওষুধ"
 
-msgid "Vitamin D medicine"
-msgstr "ভিটামিন ডি জাতীয় ওষুধ"
+msgid "Vitamin D-like medicine"
+msgstr "ভিটামিন ডি-সদৃশ ওষুধ"
 
 msgid "Another medicine"
 msgstr "আরেকটি ওষুধ"
@@ -6214,8 +6193,8 @@ msgstr "আরেকটি ওষুধ"
 msgid "Using it on a rash?"
 msgstr "ফুসকুড়িতে ব্যবহার করছেন?"
 
-msgid "Three quick questions about the rash. Your answers are not saved."
-msgstr "ফুসকুড়ি নিয়ে তিনটি ছোট প্রশ্ন। আপনার উত্তর সংরক্ষণ করা হয় না।"
+msgid "Four quick questions about the rash. Your answers are not saved."
+msgstr "ফুসকুড়ি নিয়ে চারটি ছোট প্রশ্ন। আপনার উত্তর সংরক্ষণ করা হয় না।"
 
 msgid "Is it an itchy patch shaped like a ring or a circle?"
 msgstr "এটি কি আংটির মতো বা গোল আকারের চুলকানিওয়ালা দাগ?"
@@ -6238,11 +6217,11 @@ msgstr "এটি একজন ডাক্তারকে দেখানো �
 msgid "A doctor can check what the rash is."
 msgstr "ফুসকুড়িটি কী, ডাক্তার তা দেখে বলতে পারেন।"
 
-msgid "Thank you. None of these signs came up. If the rash changes or you are unsure, a doctor can check it."
-msgstr "ধন্যবাদ। এই লক্ষণগুলোর কোনোটিই পাওয়া যায়নি। ফুসকুড়ি বদলে গেলে বা নিশ্চিত না হলে ডাক্তার দেখে বলতে পারেন।"
+msgid "None of these four signs came up. That doesn't show what the rash is or whether this cream suits it. If the rash spreads, changes, or hasn't settled within a week or two, a doctor can check it."
+msgstr "এই চারটি লক্ষণের কোনোটিই পাওয়া যায়নি। এতে বোঝা যায় না ফুসকুড়িটি কী, বা এই ক্রিম এতে মানাবে কি না। ফুসকুড়ি ছড়িয়ে পড়লে, বদলে গেলে বা এক-দুই সপ্তাহের মধ্যে না কমলে ডাক্তার দেখে বলতে পারেন।"
 
-msgid "Answer all three questions to see what it means."
-msgstr "এর মানে দেখতে তিনটি প্রশ্নেরই উত্তর দিন।"
+msgid "Answer all four questions to see what it means."
+msgstr "এর মানে দেখতে চারটি প্রশ্নেরই উত্তর দিন।"
 
 msgid "Generic name"
 msgstr "জেনেরিক নাম"
@@ -6270,21 +6249,21 @@ msgstr "%(total)sটি ওষুধের মধ্যে %(shown)sটি দ�
 msgid "No such medicine."
 msgstr "এমন কোনো ওষুধ নেই।"
 
-msgid "Answer all three questions with true or false."
-msgstr "তিনটি প্রশ্নেরই উত্তর true বা false দিয়ে দিন।"
+msgid "Answer all four questions with true or false."
+msgstr "চারটি প্রশ্নেরই উত্তর true বা false দিয়ে দিন।"
 
 msgid "Sunscreen: how much, and the cost"
 msgstr "সানস্ক্রিন: কতটা লাগে, আর খরচ কত"
 
 #, python-format
-msgid "For the face and neck, about %(grams)s g each time. That is the amount the SPF is tested with (2 mg on each square centimetre of skin) over an adult's face and neck (about %(area)s square centimetres)."
-msgstr "মুখ আর গলার জন্য প্রতিবার প্রায় %(grams)s গ্রাম। SPF যে পরিমাণে পরীক্ষা করা হয় (ত্বকের প্রতি বর্গসেন্টিমিটারে ২ মিলিগ্রাম), একজন প্রাপ্তবয়স্কের মুখ আর গলায় (প্রায় %(area)s বর্গসেন্টিমিটার) সেটাই এই পরিমাণ।"
+msgid "For the face and neck, about %(grams)s g each time. That is the amount the SPF is tested with (2 mg on each square centimetre of skin) over an average adult's face and neck (about %(area)s square centimetres)."
+msgstr "মুখ আর গলার জন্য প্রতিবার প্রায় %(grams)s গ্রাম। SPF যে পরিমাণে পরীক্ষা করা হয় (ত্বকের প্রতি বর্গসেন্টিমিটারে ২ মিলিগ্রাম), একজন গড়পড়তা প্রাপ্তবয়স্কের মুখ আর গলায় (প্রায় %(area)s বর্গসেন্টিমিটার) সেটাই এই পরিমাণ।"
 
-msgid "A generous everyday guide: about 1 teaspoon (5 ml) for the face, including the neck and ears."
-msgstr "রোজকার একটি উদার হিসাব: মুখের জন্য, গলা আর কান সহ, প্রায় ১ চা-চামচ (৫ মিলি)।"
+msgid "Cancer Council Australia's everyday guide: about 1 teaspoon (5 ml) for the face, including the neck and ears."
+msgstr "ক্যানসার কাউন্সিল অস্ট্রেলিয়ার রোজকার হিসাব: মুখের জন্য, গলা আর কান সহ, প্রায় ১ চা-চামচ (৫ মিলি)।"
 
-msgid "Two finger-lengths: a line of sunscreen along the index and middle fingers. The American Academy of Dermatology says this is about a teaspoon, for the face. The doctors who made the guide used it for the whole head, face and neck."
-msgstr "দুই আঙুল: তর্জনী আর মধ্যমা বরাবর সানস্ক্রিনের একটি করে লাইন। আমেরিকান একাডেমি অব ডার্মাটোলজি বলে, এটি প্রায় এক চা-চামচ, মুখের জন্য। যে চিকিৎসকেরা এই হিসাবটি তৈরি করেছিলেন, তাঁরা এটি পুরো মাথা, মুখ আর গলার জন্য ধরেছিলেন।"
+msgid "Two finger-lengths: a line of sunscreen along the index and middle fingers. The American Academy of Dermatology suggests at least 1 teaspoon for the face, about this amount. The doctors who first described the guide used it for the head, face and neck together."
+msgstr "দুই আঙুল: তর্জনী আর মধ্যমা বরাবর সানস্ক্রিনের একটি করে লাইন। আমেরিকান একাডেমি অব ডার্মাটোলজি মুখের জন্য অন্তত ১ চা-চামচ দিতে বলে, মোটামুটি এই পরিমাণ। যে চিকিৎসকেরা প্রথম এই হিসাবটি দিয়েছিলেন, তাঁরা এটি মাথা, মুখ আর গলা মিলিয়ে ধরেছিলেন।"
 
 msgid "A drawing of two fingers, each with a line of sunscreen along its length."
 msgstr "দুটি আঙুলের ছবি, প্রতিটির দৈর্ঘ্য বরাবর সানস্ক্রিনের একটি লাইন।"
@@ -6292,8 +6271,8 @@ msgstr "দুটি আঙুলের ছবি, প্রতিটির দ�
 msgid "Sunscreen helps protect the skin against sunburn, skin cancer and early skin ageing."
 msgstr "সানস্ক্রিন রোদে পোড়া, ত্বকের ক্যানসার আর ত্বক আগেভাগে বুড়িয়ে যাওয়া থেকে ত্বককে রক্ষা করতে সাহায্য করে।"
 
-msgid "A tinted sunscreen with iron oxide also helps protect against dark spots."
-msgstr "আয়রন অক্সাইডযুক্ত রঙিন (টিন্টেড) সানস্ক্রিন কালো দাগ থেকেও রক্ষা করতে সাহায্য করে।"
+msgid "A tinted sunscreen with iron oxides also blocks some visible light, which can help keep dark patches such as melasma from darkening."
+msgstr "আয়রন অক্সাইডযুক্ত রঙিন (টিন্টেড) সানস্ক্রিন কিছু দৃশ্যমান আলোও আটকায়, যা মেছতার (মেলাজমা) মতো কালচে ছোপ আরও গাঢ় হওয়া ঠেকাতে সাহায্য করতে পারে।"
 
 msgid "With less than the tested amount, the protection is much lower than the SPF on the label: if the amount is halved, protection may fall by as much as two-thirds."
 msgstr "পরীক্ষার পরিমাণের চেয়ে কম দিলে সুরক্ষা লেবেলের SPF-এর চেয়ে অনেক কম হয়: পরিমাণ অর্ধেক হলে সুরক্ষা তিন ভাগের দুই ভাগ পর্যন্ত কমে যেতে পারে।"
@@ -6307,8 +6286,8 @@ msgstr "কিছু পরামর্শ"
 msgid "Outdoors, put it on again about every 2 hours, and after sweating or swimming."
 msgstr "বাইরে থাকলে প্রায় প্রতি ২ ঘণ্টায় এবং ঘাম বা সাঁতারের পরে আবার লাগানো যায়।"
 
-msgid "On hot days the sun's UV is strongest from two hours before to two hours after solar noon: roughly 10 am to 2 pm in Bangladesh."
-msgstr "গরমের দিনে সূর্যের UV সবচেয়ে বেশি থাকে সৌর দুপুরের দুই ঘণ্টা আগে থেকে দুই ঘণ্টা পর পর্যন্ত: বাংলাদেশে মোটামুটি সকাল ১০টা থেকে দুপুর ২টা।"
+msgid "The sun's UV is strongest from two hours before to two hours after solar noon: roughly 10 am to 2 pm in Bangladesh."
+msgstr "সূর্যের UV সবচেয়ে বেশি থাকে সৌর দুপুরের দুই ঘণ্টা আগে থেকে দুই ঘণ্টা পর পর্যন্ত: বাংলাদেশে মোটামুটি সকাল ১০টা থেকে দুপুর ২টা।"
 
 msgid "Sources:"
 msgstr "সূত্র:"
@@ -6317,8 +6296,8 @@ msgid "Cost per day"
 msgstr "দিনে খরচ"
 
 #, python-format
-msgid "Tk %(price)s, %(size)s %(unit)s ≈ %(days)s days at the right amount ≈ at least Tk %(per_day)s a day"
-msgstr "৳%(price)s, %(size)s %(unit)s ≈ ঠিক পরিমাণে %(days)s দিন ≈ দিনে অন্তত ৳%(per_day)s"
+msgid "Tk %(price)s, %(size)s %(unit)s ≈ %(days)s days at the tested amount ≈ at least Tk %(per_day)s a day"
+msgstr "৳%(price)s, %(size)s %(unit)s ≈ পরীক্ষার পরিমাণে %(days)s দিন ≈ দিনে অন্তত ৳%(per_day)s"
 
 #, python-format
 msgid "Seen at Tk %(low)s to %(high)s; the cost per day uses the lowest price."
@@ -6544,3 +6523,10 @@ msgstr "কাপড় ও সেলাই একসাথে"
 
 msgid "Ready-made suit, to compare"
 msgstr "তুলনার জন্য রেডিমেড স্যুট"
+
+# IC-9 / IC-10 healthcare review follow-up (12 Dec 2026). PROVISIONAL drafts.
+msgid "Not suggested in pregnancy. If you are pregnant, could become pregnant or are breastfeeding, the doctor who prescribed it can advise."
+msgstr "গর্ভাবস্থায় এটি পরামর্শ দেওয়া হয় না। আপনি গর্ভবতী হলে, গর্ভধারণ করতে পারেন এমন হলে বা বুকের দুধ খাওয়ালে, যে ডাক্তার এটি দিয়েছেন তিনি পরামর্শ দিতে পারেন।"
+
+msgid "Is it on the face or near the eyes, or on a baby or young child?"
+msgstr "এটি কি মুখে বা চোখের কাছে, নাকি কোনো শিশু বা ছোট বাচ্চার গায়ে?"

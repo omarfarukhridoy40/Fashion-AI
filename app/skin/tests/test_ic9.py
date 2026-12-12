@@ -253,10 +253,12 @@ class MedicinePageTest(SeededTestCase):
         self.assertIn('ic-safety--restricted', html)
         for text in ("This is a steroid medicine. If a doctor prescribed it, use it the way, and for as long as, they advised.",
                      "It calms itch and redness, usually within days.",
+                     # IC-9 healthcare review H4 and L8 (12 Dec 2026): texts changed by review.
                      "Used for a long time on the face, or to lighten skin, it can thin the skin (with stretch marks and visible blood "
-                     "vessels) and cause acne and marks.",
+                     "vessels) and cause acne, a red bumpy rash on the cheeks or around the mouth, and lighter or darker patches. Near "
+                     "the eyes, long use can raise eye pressure.",
                      "On an itchy ring-shaped rash it can hide a fungal infection and let it spread. A doctor can check what the rash is.",
-                     "Stopping suddenly after long use can cause a flare.",
+                     "Stopping suddenly after long use can cause a flare; a doctor can advise how to stop slowly.",
                      "Antifungal (against fungal infections): econazole nitrate",
                      "econazole nitrate + triamcinolone acetonide", "Amico Laboratories Ltd.", "1%+0.1%", "checked 2026-12-12",
                      "https://medex.com.bd/generics/403/econazole-nitrate-triamcinolone-acetonide/brand-names"):
@@ -270,7 +272,9 @@ class MedicinePageTest(SeededTestCase):
         html = self.client.get(reverse("medicine_check", args=[brand.pk])).content.decode()
         self.assertIn("Skin-lightening medicine: hydroquinone", html)
         self.assertIn("Retinoid (a vitamin A medicine): tretinoin", html)
-        self.assertIn("Not suggested in pregnancy or breastfeeding.", html)
+        # IC-9 healthcare review H5 (12 Dec 2026): text changed by review.
+        self.assertIn("Not suggested in pregnancy. If you are pregnant, could become pregnant or are breastfeeding, the doctor who "
+                      "prescribed it can advise.", html)
 
     def test_bangla(self):
         with translation.override("bn"):
@@ -305,7 +309,8 @@ class MedicinePageTest(SeededTestCase):
         self.assertEqual(body["safety"]["level"], "restricted")
         self.assertEqual(body["safety"]["level_label"], "Caution: medicine")
         self.assertEqual(body["safety"]["others"], [{"kind": "antibiotic", "label": "Antibiotic (against bacteria)", "name": "fusidic acid"}])
-        self.assertEqual([q["key"] for q in body["red_flag_check"]["questions"]], ["ring", "spreading", "came_back"])
+        # IC-9 healthcare review H1 (12 Dec 2026): a fourth question.
+        self.assertEqual([q["key"] for q in body["red_flag_check"]["questions"]], ["ring", "spreading", "came_back", "face_or_child"])
         for text in [body["safety"]["headline"], body["safety"]["may_do"], *body["safety"]["to_know"]]:
             self.assertEqual(problems(text), [], text)
         self.assertEqual(self.client.get(reverse("api_medicine_check", args=[999999])).status_code, 404)
@@ -324,7 +329,7 @@ class RedFlagTest(SeededTestCase):
         self.api = reverse("api_medicine_red_flags", args=[entry("Elocon").pk])
 
     def test_any_yes_reads_worth_showing_a_doctor_with_the_booking_link(self):
-        page = self.client.post(self.url, {"ring": "no", "spreading": "yes", "came_back": "no"})
+        page = self.client.post(self.url, {"ring": "no", "spreading": "yes", "came_back": "no", "face_or_child": "no"})
         html = page.content.decode()
         self.assertIn('data-outcome="see_doctor"', html)
         self.assertIn("It&#x27;s worth showing this to a doctor.", html)
@@ -336,14 +341,15 @@ class RedFlagTest(SeededTestCase):
         self.assertEqual(booking.status_code, 200)
 
     def test_all_no_reads_a_calm_neutral_line(self):
-        html = self.client.post(self.url, {"ring": "no", "spreading": "no", "came_back": "no"}).content.decode()
+        # IC-9 healthcare review H1 (12 Dec 2026): four questions, and the all-no text changed by review.
+        html = self.client.post(self.url, {"ring": "no", "spreading": "no", "came_back": "no", "face_or_child": "no"}).content.decode()
         self.assertIn('data-outcome="clear"', html)
-        self.assertIn("None of these signs came up.", html)
+        self.assertIn("None of these four signs came up.", html)
         self.assertNotIn('data-testid="rf-book"', html)
 
-    def test_unanswered_asks_for_all_three(self):
+    def test_unanswered_asks_for_all_four(self):
         html = self.client.post(self.url, {"ring": "no"}).content.decode()
-        self.assertIn("Answer all three questions to see what it means.", html)
+        self.assertIn("Answer all four questions to see what it means.", html)       # H1: text changed by review
         self.assertNotIn('data-testid="rf-book"', html)
 
     def test_the_api(self):
@@ -351,14 +357,18 @@ class RedFlagTest(SeededTestCase):
         self.assertEqual(yes.json()["outcome"], "see_doctor")
         self.assertTrue(yes.json()["booking_url"].endswith(reverse("book_dermatologist")))
         self.assertEqual(yes["Cache-Control"], "no-store")
-        no = self.client.post(self.api, {"ring": False, "spreading": False, "came_back": False}, content_type="application/json")
+        no = self.client.post(self.api, {"ring": False, "spreading": False, "came_back": False, "face_or_child": False},
+                              content_type="application/json")
         self.assertEqual((no.json()["outcome"], no.json()["booking_url"]), ("clear", None))
+        three = self.client.post(self.api, {"ring": False, "spreading": False, "came_back": False}, content_type="application/json")
+        self.assertEqual(three.status_code, 400)                    # H1: the fourth question must be answered too
         bad = self.client.post(self.api, {"ring": "maybe", "spreading": False}, content_type="application/json")
         self.assertEqual(bad.status_code, 400)
         self.assertEqual(self.client.post(reverse("api_medicine_red_flags", args=[999999]), {}, content_type="application/json").status_code, 404)
 
     def test_only_a_count_is_kept(self):
         self.client.post(self.url, {"ring": "yes", "spreading": "yes", "came_back": "yes"})
-        self.client.post(self.api, {"ring": False, "spreading": False, "came_back": False}, content_type="application/json")
+        self.client.post(self.api, {"ring": False, "spreading": False, "came_back": False, "face_or_child": False},
+                         content_type="application/json")
         self.client.post(self.url, {"ring": "no"})                  # not answered: not counted
         self.assertEqual(sum(DailyEventCount.objects.filter(name="ic_red_flag").values_list("count", flat=True)), 2)

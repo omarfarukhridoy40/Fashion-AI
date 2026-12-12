@@ -141,7 +141,7 @@ class MedicineCheckView(APIView):
 
 class MedicineRedFlagView(APIView):
     """
-    IC-9: the red-flag check for a rash. Send "ring", "spreading" and "came_back" as true or false. Any true: "see_doctor"
+    IC-9: the red-flag check for a rash. Send "ring", "spreading", "came_back" and "face_or_child" as true or false. Any true: "see_doctor"
     with the booking link; all false: "clear". The answers are never stored.
     """
 
@@ -157,7 +157,7 @@ class MedicineRedFlagView(APIView):
         data = request.data if isinstance(request.data, dict) else {}
         answers = {key: checker_views.red_flag_answer(data.get(key)) for key, _text in medicines.RF_QUESTIONS}
         if medicines.red_flag_outcome(answers) is None:
-            return Response({"detail": _("Answer all three questions with true or false.")}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({"detail": _("Answer all four questions with true or false.")}, status=status.HTTP_400_BAD_REQUEST)
         found = checker_views.red_flag_result(answers)
         if found["booking_url"]:
             found["booking_url"] = request.build_absolute_uri(found["booking_url"])

@@ -14,8 +14,11 @@ Thank you for reviewing Fashion AI's skin advice. This page takes about five min
 ## First: the steroid-cream check (IC-9, 12 December 2026)
 
 Please review this first. Steroid creams bought at a pharmacy and used on fungal rashes or on the face to lighten skin are the
-biggest local skin harm we know of, and these texts speak to it directly. Every text is PROVISIONAL (owner decisions N-15
-"awareness, not alarm" and N-16 "both sides"); mark each **keep**, **stronger**, **softer** or **remove**.
+biggest local skin harm we know of, and these texts speak to it directly. Every text is yours to judge (owner decisions N-15
+"awareness, not alarm" and N-16 "both sides"); mark each **keep**, **stronger**, **softer** or **remove**. Our healthcare
+review (12 Dec 2026) checked the benefit line, the ring-shaped-rash line, "not part of the routines", the combination labels,
+the red-flag questions and the see-a-doctor lines; **still PROVISIONAL** and worth your closest look: the long-use line (3),
+stopping (5), the pregnancy line (7) and the all-no red-flag answer.
 
 - **The list:** 379 topical steroid and steroid-combination products sold in Bangladesh (creams, ointments, lotions, scalp
   lotions and solutions, a gel, a shampoo, sprays, a suspension), with brand, generic names, form, strength and company, each
@@ -28,31 +31,41 @@ biggest local skin harm we know of, and these texts speak to it directly. Every 
   1. This is a steroid medicine. If a doctor prescribed it, use it the way, and for as long as, they advised.
   2. What it may do: It calms itch and redness, usually within days.
   3. What to know: Used for a long time on the face, or to lighten skin, it can thin the skin (with stretch marks and visible
-     blood vessels) and cause acne and marks.
+     blood vessels) and cause acne, a red bumpy rash on the cheeks or around the mouth, and lighter or darker patches. Near the
+     eyes, long use can raise eye pressure. (PROVISIONAL)
   4. On an itchy ring-shaped rash it can hide a fungal infection and let it spread. A doctor can check what the rash is.
-  5. Stopping suddenly after long use can cause a flare.
+  5. Stopping suddenly after long use can cause a flare; a doctor can advise how to stop slowly. (PROVISIONAL)
   6. Combination creams list the other ingredients in plain words: "Antifungal (against fungal infections)", "Antibiotic
      (against bacteria)", "Against germs (bacteria and others)" (ornidazole, clioquinol), "Peeling acid (loosens thick, scaly
      skin)" (salicylic acid), "Retinoid (a vitamin A medicine)" (tretinoin, tazarotene), "Skin-lightening medicine"
-     (hydroquinone), "Vitamin D medicine" (calcipotriol). No advice is attached.
-  7. A cream with tretinoin, hydroquinone or tazarotene also says: Not suggested in pregnancy or breastfeeding.
+     (hydroquinone), "Vitamin D-like medicine" (calcipotriol). No advice is attached.
+  7. A cream with tretinoin, hydroquinone or tazarotene also says: Not suggested in pregnancy. If you are pregnant, could
+     become pregnant or are breastfeeding, the doctor who prescribed it can advise. (PROVISIONAL)
   8. A medicine, not a cosmetic: it is not part of the skincare routines we suggest.
 - **The red-flag check** (optional, on the medicine page; not the skin quiz; answers not saved): "Using it on a rash?"
   - Is it an itchy patch shaped like a ring or a circle?
   - Is it getting bigger or spreading?
   - Did it come back, or get worse, after using a cream?
+  - Is it on the face or near the eyes, or on a baby or young child? (added by the healthcare review, 12 Dec 2026)
 
   Any yes: "It's worth showing this to a doctor. A doctor can check what the rash is." and a "Book a dermatologist" link. All
-  no: "Thank you. None of these signs came up. If the rash changes or you are unsure, a doctor can check it."
-- **A pasted list with a steroid** (e.g. clobetasol propionate) shows the substance reason "Steroid creams" in section 4.
+  no (PROVISIONAL): "None of these four signs came up. That doesn't show what the rash is or whether this cream suits it. If
+  the rash spreads, changes, or hasn't settled within a week or two, a doctor can check it."
+- **A pasted list with a steroid** (e.g. clobetasol propionate) shows the substance reason "Steroid creams" in section 4. Since
+  the healthcare review this also covers beclometasone (beclomethasone), diflucortolone, alclometasone, fluocinonide,
+  prednicarbate and flumetasone (flumethasone).
 - Questions for you: is the time frame "usually within days" right for the benefit? Should the red-flag check also ask about
   the face or the groin, or about children? Is "Peeling acid" a fair plain word for salicylic acid in these creams?
 
 ## Next: the sunscreen coach (IC-10, 12 December 2026)
 
 Shown on every sunscreen's checker page and on `/skin/check/sunscreens/` (sunscreens with a known size and price, the lowest
-cost per day first; a list, not a suggestion). Every number and text is PROVISIONAL; mark each **keep**, **stronger**,
-**softer** or **remove**.
+cost per day first; a list, not a suggestion). Mark each number and text **keep**, **stronger**, **softer** or **remove**.
+Our healthcare review (12 Dec 2026) checked each cited page: EU recital 14 ("if the quantity applied is reduced by half,
+protection may fall by as much as two-thirds"), SCCS Table 4 (face cream 565 cm², "+applied on neck" 320 cm²), AAD, WHO,
+Cancer Council Australia and Taylor and Diffey (BMJ 2002). Reviewed: the amount, "does not block all UV", reapplying, "too
+little", the cost formula, the neck figure. **Still PROVISIONAL:** the two-finger line (2), the tinted-sunscreen line in (4)
+(AAD names dark spots and visible light, not melasma) and the midday tip in (6).
 
 - **The amount: about 1.8 g for the face and neck.** 2 mg/cm² (the SPF test amount, EU Recommendation 2006/647/EC recital 14,
   https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32006H0647) × 885 cm² (face 565 cm² + neck 320 cm², the SCCS
@@ -63,21 +76,24 @@ cost per day first; a list, not a suggestion). Every number and text is PROVISIO
   price ÷ days (rounded up), shown as "at least Tk X a day". Example: Tk 550, 50 ml ≈ 28 days ≈ at least Tk 20 a day.
 - **Texts** (English; the Bangla drafts are in `docs/review/bangla-review.md`):
   1. For the face and neck, about 1.8 g each time. That is the amount the SPF is tested with (2 mg on each square centimetre of
-     skin) over an adult's face and neck (about 885 square centimetres).
-  2. Two finger-lengths: a line of sunscreen along the index and middle fingers. The American Academy of Dermatology says this
-     is about a teaspoon, for the face. The doctors who made the guide used it for the whole head, face and neck. (AAD,
+     skin) over an average adult's face and neck (about 885 square centimetres).
+  2. Two finger-lengths: a line of sunscreen along the index and middle fingers. The American Academy of Dermatology suggests
+     at least 1 teaspoon for the face, about this amount. The doctors who first described the guide used it for the head, face
+     and neck together. (PROVISIONAL; AAD,
      https://www.aad.org/public/everyday-care/sun-protection/shade-clothing-sunscreen/how-to-apply-sunscreen; Taylor and
      Diffey, BMJ 2002, https://pmc.ncbi.nlm.nih.gov/articles/PMC1123459) A simple drawing of two fingers with a line of
      sunscreen on each.
-  3. A generous everyday guide: about 1 teaspoon (5 ml) for the face, including the neck and ears. (Cancer Council Australia,
+  3. Cancer Council Australia's everyday guide: about 1 teaspoon (5 ml) for the face, including the neck and ears. (Cancer
+     Council Australia,
      https://www.cancer.org.au/cancer-information/causes-and-prevention/sun-safety/preventing-skin-cancer/how-to-apply-sunscreen)
   4. What it may do: Sunscreen helps protect the skin against sunburn, skin cancer and early skin ageing. A tinted sunscreen
-     with iron oxide also helps protect against dark spots. (AAD)
+     with iron oxides also blocks some visible light, which can help keep dark patches such as melasma from darkening.
+     (AAD; the melasma part PROVISIONAL)
   5. What to know: With less than the tested amount, the protection is much lower than the SPF on the label: if the amount is
      halved, protection may fall by as much as two-thirds. (EU 2006/647/EC) It delays sunburn but does not block all UV. (WHO,
      https://www.who.int/news-room/q-a-detail/radiation-protecting-against-skin-cancer)
-  6. Tips: Outdoors, put it on again about every 2 hours, and after sweating or swimming. On hot days the sun's UV is strongest
-     from two hours before to two hours after solar noon: roughly 10 am to 2 pm in Bangladesh. (WHO; AAD)
+  6. Tips: Outdoors, put it on again about every 2 hours, and after sweating or swimming. The sun's UV is strongest from two
+     hours before to two hours after solar noon: roughly 10 am to 2 pm in Bangladesh. (WHO; AAD; the midday line PROVISIONAL)
 - Questions for you: is 1.8 g (or 1.2 g) the right figure to show? Should melasma or uneven tone be named under "What it may
   do" (we found no cited body page that says it for every sunscreen, only AAD for tinted iron-oxide ones)? None of these texts
   is a caution, so none is in section 4.
@@ -193,7 +209,7 @@ ingredient; `[reason]` is the substance's own reason (listed further down).
 | Lead acetate | Lead compounds harm the nerves and kidneys. |
 | Prescription medicines (S8-6 list; hydroquinone and tretinoin also cite the EU) | A prescription medicine in Bangladesh: if a doctor prescribed it, use it the way they advised. |
 | Hydroquinone | The medicine sentence, then: Used for months, at high strength or mixed into other creams, it can irritate the skin and, rarely, cause a blue-black darkening (ochronosis) that is hard to treat. Not suggested in pregnancy. (review M10) |
-| Steroid creams (generic names in a pasted list or a product's list) | A steroid medicine: it calms itch and redness, usually within days (IC-9, N-16). If a doctor prescribed it, use it the way, and for as long as, they advised. Used for a long time on the face, or to lighten skin, it can thin the skin (with stretch marks and visible blood vessels) and cause acne and marks. On an itchy ring-shaped rash it can hide a fungal infection and let it spread. Stopping suddenly after long use can cause a flare. (review H4) |
+| Steroid creams (generic names in a pasted list or a product's list) | A steroid medicine: it calms itch and redness, usually within days (IC-9, N-16). If a doctor prescribed it, use it the way, and for as long as, they advised. Used for a long time on the face, or to lighten skin, it can thin the skin (with stretch marks and visible blood vessels) and cause acne, a red bumpy rash on the cheeks or around the mouth, and lighter or darker patches. Near the eyes, long use can raise eye pressure. On an itchy ring-shaped rash it can hide a fungal infection and let it spread. Stopping suddenly after long use can cause a flare; a doctor can advise how to stop slowly. (review H4; IC-9 healthcare review H4/L8, PROVISIONAL; also for the eight generic names added by H7) |
 | MI (leave-on) | The EU does not allow it in leave-on products because it often causes skin allergy. |
 | MCI/MI | The EU allows the MCI/MI mix only in rinse-off products because it often causes skin allergy. |
 | Under 3: propyl- and butylparaben and their sodium and potassium salts (EU 1004/2014, from 16 Apr 2015) | in the EU it isn't allowed in leave-on products for the nappy area of children under three, and other leave-on products for children under three that contain it have to say on the label that they are not for the nappy area. |
@@ -211,12 +227,12 @@ first section of this page ("First: the steroid-cream check").
 | steroid medicine | Search result row (brand · form · steroid medicine · company); no badge |
 | This is a steroid medicine. If a doctor prescribed it, use it the way, and for as long as, they advised. | Medicine page, first line |
 | It calms itch and redness, usually within days. | "What it may do" |
-| Used for a long time on the face, or to lighten skin, it can thin the skin (with stretch marks and visible blood vessels) and cause acne and marks. | "What to know" |
+| Used for a long time on the face, or to lighten skin, it can thin the skin (with stretch marks and visible blood vessels) and cause acne, a red bumpy rash on the cheeks or around the mouth, and lighter or darker patches. Near the eyes, long use can raise eye pressure. (PROVISIONAL) | "What to know" |
 | On an itchy ring-shaped rash it can hide a fungal infection and let it spread. A doctor can check what the rash is. | "What to know" |
-| Stopping suddenly after long use can cause a flare. | "What to know" |
-| Not suggested in pregnancy or breastfeeding. | Creams with tretinoin, hydroquinone or tazarotene |
+| Stopping suddenly after long use can cause a flare; a doctor can advise how to stop slowly. (PROVISIONAL) | "What to know" |
+| Not suggested in pregnancy. If you are pregnant, could become pregnant or are breastfeeding, the doctor who prescribed it can advise. (PROVISIONAL) | Creams with tretinoin, hydroquinone or tazarotene |
 | It's worth showing this to a doctor. A doctor can check what the rash is. (+ Book a dermatologist) | Red-flag check, any yes |
-| Thank you. None of these signs came up. If the rash changes or you are unsure, a doctor can check it. | Red-flag check, all no |
+| None of these four signs came up. That doesn't show what the rash is or whether this cream suits it. If the rash spreads, changes, or hasn't settled within a week or two, a doctor can check it. (PROVISIONAL) | Red-flag check, all no (four questions; the fourth: on the face or near the eyes, or on a baby or young child) |
 
 **Red-flag banner (quiz result)** — `app/skin/logic.py` (`RED_FLAG_ADVICE`, `RED_FLAG_NEXT_GOAL`), reworded under N-15 in the
 IC-8 review follow-up (12 Dec 2026). The first-aid specifics stay; the commands are gone.

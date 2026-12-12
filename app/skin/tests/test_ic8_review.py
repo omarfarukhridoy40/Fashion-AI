@@ -86,7 +86,13 @@ class HealthcareTextsTest(SeededTestCase):
     def test_h4_steroid_reason(self):
         # IC-9 (owner decision N-16, both sides; 12 Dec 2026): what it does fast comes first; the H4 text follows unchanged.
         reason = SafetySubstance.objects.get(level="restricted", term="clobetasol").reason
-        self.assertEqual(reason, "A steroid medicine: it calms itch and redness, usually within days. If" + STEROID[len("A steroid medicine: if"):])
+        # IC-9 healthcare review H4 and L8 (12 Dec 2026, migration 0045): text changed by review (long use on the face and near
+        # the eyes; how to stop). The H4 core (stretch marks, blood vessels, the ring-shaped rash) stays.
+        self.assertEqual(reason, safety_seed._STEROID[0])
+        self.assertTrue(reason.startswith("A steroid medicine: it calms itch and redness, usually within days. If"))
+        for part in ("thin the skin (with stretch marks and visible blood vessels)", "On an itchy ring-shaped rash it can hide a "
+                     "fungal infection and let it spread.", "Stopping suddenly after long use can cause a flare"):
+            self.assertIn(part, reason)
 
     def test_m10_hydroquinone_reason(self):
         reason = SafetySubstance.objects.get(level="restricted", term="hydroquinone").reason

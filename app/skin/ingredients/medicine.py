@@ -11,9 +11,11 @@ never in a routine. This module is pure apart from gettext: the rows come in fro
   names only).
 - The texts say both sides (N-16) without commands (N-15): what the cream does fast, what long use does, and that a
   doctor's advice comes first. Never another medicine or a dose. A combination cream names its other ingredients in plain
-  words, without advice. Wording PROVISIONAL for the healthcare-reviewer and the dermatologist.
-- The red-flag check: three optional questions about a rash; any yes reads "It's worth showing this to a doctor" with the
-  booking link. Not the skin quiz; nothing is stored.
+  words, without advice. Healthcare review follow-up (12 Dec 2026): MAY_DO, RING_RASH, NOT_ROUTINE, the combination labels,
+  the red-flag questions and the see-a-doctor lines were reviewed by the healthcare-reviewer; LONG_USE, PREGNANCY, STOPPING
+  and RF_CLEAR stay PROVISIONAL. Every text still goes to the dermatologist after the soft launch (N-15).
+- The red-flag check: four optional questions about a rash; any yes reads "It's worth showing this to a doctor" with the
+  booking link (H1: the face, near the eyes, or a baby or young child is the fourth). Not the skin quiz; nothing is stored.
 """
 
 import difflib
@@ -32,18 +34,21 @@ MIN_QUERY = 4
 STEROID_MEDICINE = gettext_noop("steroid medicine")
 MEDICINE = gettext_noop("medicine")
 MEDICINE_LABEL = gettext_noop("Caution: medicine")
-# The addendum's exact sentences (IC-9 table), with the H4 detail of long use (healthcare-reviewer, 12 Dec 2026).
+# The addendum's exact sentences (IC-9 table), with the H4 detail of long use (healthcare-reviewer, 12 Dec 2026), then the IC-9
+# review follow-up (H4 the effects of long use near the eyes and on the face, H5 pregnancy, L8 stopping): PROVISIONAL.
 STEROID_WHAT = gettext_noop("This is a steroid medicine. If a doctor prescribed it, use it the way, and for as long as, they advised.")
 MEDICINE_WHAT = gettext_noop("A prescription medicine in Bangladesh: if a doctor prescribed it, use it the way they advised.")
 MAY_DO_TITLE = gettext_noop("What it may do")
 MAY_DO = gettext_noop("It calms itch and redness, usually within days.")
 TO_KNOW_TITLE = gettext_noop("What to know")
 LONG_USE = gettext_noop("Used for a long time on the face, or to lighten skin, it can thin the skin (with stretch marks and visible "
-                        "blood vessels) and cause acne and marks.")
+                        "blood vessels) and cause acne, a red bumpy rash on the cheeks or around the mouth, and lighter or darker "
+                        "patches. Near the eyes, long use can raise eye pressure.")
 RING_RASH = gettext_noop("On an itchy ring-shaped rash it can hide a fungal infection and let it spread. A doctor can check what the "
                          "rash is.")
-STOPPING = gettext_noop("Stopping suddenly after long use can cause a flare.")
-PREGNANCY = gettext_noop("Not suggested in pregnancy or breastfeeding")
+STOPPING = gettext_noop("Stopping suddenly after long use can cause a flare; a doctor can advise how to stop slowly.")
+PREGNANCY = gettext_noop("Not suggested in pregnancy. If you are pregnant, could become pregnant or are breastfeeding, the doctor who "
+                         "prescribed it can advise.")
 OTHERS_TITLE = gettext_noop("Also in it")
 NOT_ROUTINE = gettext_noop("A medicine, not a cosmetic: it is not part of the skincare routines we suggest.")
 
@@ -64,23 +69,26 @@ KIND_LABELS = {
     "peeling": gettext_noop("Peeling acid (loosens thick, scaly skin)"),
     "retinoid": gettext_noop("Retinoid (a vitamin A medicine)"),
     "lightening": gettext_noop("Skin-lightening medicine"),
-    "vitamin_d": gettext_noop("Vitamin D medicine"),
+    "vitamin_d": gettext_noop("Vitamin D-like medicine"),      # L9
     "other": gettext_noop("Another medicine"),
 }
 
 RF_TITLE = gettext_noop("Using it on a rash?")
-RF_INTRO = gettext_noop("Three quick questions about the rash. Your answers are not saved.")
+RF_INTRO = gettext_noop("Four quick questions about the rash. Your answers are not saved.")
 RF_QUESTIONS = (
     ("ring", gettext_noop("Is it an itchy patch shaped like a ring or a circle?")),
     ("spreading", gettext_noop("Is it getting bigger or spreading?")),
     ("came_back", gettext_noop("Did it come back, or get worse, after using a cream?")),
+    ("face_or_child", gettext_noop("Is it on the face or near the eyes, or on a baby or young child?")),     # H1
 )
 RF_YES_LABEL, RF_NO_LABEL = gettext_noop("Yes"), gettext_noop("No")
 RF_SUBMIT = gettext_noop("See what it means")
 RF_SEE_DOCTOR = gettext_noop("It's worth showing this to a doctor.")
 RF_SEE_DOCTOR_MORE = gettext_noop("A doctor can check what the rash is.")
-RF_CLEAR = gettext_noop("Thank you. None of these signs came up. If the rash changes or you are unsure, a doctor can check it.")
-RF_INCOMPLETE = gettext_noop("Answer all three questions to see what it means.")
+# H1: says what the answers do not show (PROVISIONAL).
+RF_CLEAR = gettext_noop("None of these four signs came up. That doesn't show what the rash is or whether this cream suits it. If the "
+                        "rash spreads, changes, or hasn't settled within a week or two, a doctor can check it.")
+RF_INCOMPLETE = gettext_noop("Answer all four questions to see what it means.")
 RF_BOOK = gettext_noop("Book a dermatologist")
 SEE_DOCTOR, CLEAR = "see_doctor", "clear"
 
@@ -156,7 +164,7 @@ def describe(generics):
         "may_do_title": gettext(MAY_DO_TITLE) if steroid else "", "may_do": gettext(MAY_DO) if steroid else "",
         "to_know_title": gettext(TO_KNOW_TITLE) if steroid else "",
         "to_know": [gettext(t) for t in (LONG_USE, RING_RASH, STOPPING)] if steroid else [],
-        "pregnancy_note": gettext(PREGNANCY) + "." if pregnancy else "",
+        "pregnancy_note": gettext(PREGNANCY) if pregnancy else "",
         "others_title": gettext(OTHERS_TITLE) if others else "",
         "others": [{"kind": GENERIC_KINDS.get(g, "other"), "label": gettext(KIND_LABELS[GENERIC_KINDS.get(g, "other")]), "name": g}
                    for g in others],
@@ -170,7 +178,7 @@ def red_flag_questions():
 
 
 def red_flag_outcome(answers):
-    """answers: {key: True / False / None}. Any yes -> SEE_DOCTOR; all three no -> CLEAR; otherwise None (not answered)."""
+    """answers: {key: True / False / None}. Any yes -> SEE_DOCTOR; all four no -> CLEAR; otherwise None (not answered)."""
     values = [answers.get(key) for key, _text in RF_QUESTIONS]
     if any(v is True for v in values):
         return SEE_DOCTOR

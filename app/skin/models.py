@@ -231,8 +231,9 @@ class SafetySubstance(models.Model):
     ingredient = models.ForeignKey(Ingredient, on_delete=models.SET_NULL, null=True, blank=True, related_name="safety_entries")
     rx_only = models.BooleanField(default=False, help_text="A prescription medicine in Bangladesh (S8-6 list).")
     pregnancy_unsafe = models.BooleanField(default=False)
-    reason = models.CharField(max_length=500)           # review follow-up: the specific texts (N-16) need more than 300
-    reason_bn = models.CharField(max_length=800, blank=True, default="")
+    # review follow-up: the specific texts (N-16) need more than 300; IC-9 healthcare review (0045): the steroid reason ~590
+    reason = models.CharField(max_length=1000)
+    reason_bn = models.CharField(max_length=1200, blank=True, default="")
     source_name = models.CharField(max_length=200)
     source_url = models.URLField(max_length=300)
     source_date = models.DateField()

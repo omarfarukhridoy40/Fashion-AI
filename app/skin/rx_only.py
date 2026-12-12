@@ -25,6 +25,9 @@ RX_ONLY_TERMS = (
     # international Elocon). It still contains a steroid, so a doctor's step naming it is a prescription.
     "clobetasol", "clobetasone", "halobetasol", "betamethasone", "mometasone", "fluocinolone", "fluticasone", "triamcinolone",
     "hydrocortisone", "desonide", "desoximetasone", "dexamethasone", "prednisolone", "steroid",
+    # IC-9 healthcare review H7 (12 Dec 2026): more topical steroids by generic name, both spellings where two are in use.
+    "beclometasone", "beclomethasone", "diflucortolone", "alclometasone", "fluocinonide", "prednicarbate", "flumetasone",
+    "flumethasone",
     "betnovate", "dermovate", "diprosone", "elocon",
     "tacrolimus", "pimecrolimus",
     # systemic and hormonal
@@ -36,7 +39,10 @@ RX_ONLY_TERMS = (
 STEROID_BRAND_TERMS = frozenset({"betnovate", "dermovate", "diprosone", "elocon"})
 # The generic topical steroids (and the word itself): the S8-6 steroid reason, the medicine entries' steroid texts.
 STEROID_TERMS = frozenset({"clobetasol", "clobetasone", "halobetasol", "betamethasone", "mometasone", "fluocinolone", "fluticasone",
-                           "triamcinolone", "hydrocortisone", "desonide", "desoximetasone", "dexamethasone", "prednisolone", "steroid"})
+                           "triamcinolone", "hydrocortisone", "desonide", "desoximetasone", "dexamethasone", "prednisolone", "steroid",
+                           # H7 (healthcare-reviewer, 12 Dec 2026)
+                           "beclometasone", "beclomethasone", "diflucortolone", "alclometasone", "fluocinonide", "prednicarbate",
+                           "flumetasone", "flumethasone"})
 # Oral tranexamic acid is prescription-only; the 2-5 % serums are cosmetics. Matched only with an oral dose or form.
 _ORAL_TRANEXAMIC = re.compile(r"tranexamic acid\W+(?:\w+\W+){0,2}?(?:\d+\s*mg|tablets?|capsules?|oral)", re.IGNORECASE)
 

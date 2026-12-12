@@ -40,7 +40,7 @@ later items append their sections.
 
 ## Changed user-facing texts
 
-Every text IC-8c changed, then (rows 26-48) the IC-8 / IC-8c review follow-up (healthcare-reviewer H1-H4, M5-M10, L11-L13, the red-flag banner under N-15; django-reviewer D2, D3), then (rows 49-69) IC-9, the steroid check (rows marked "(new)" are new texts). English shown; the Bangla drafts changed with each (PROVISIONAL, `docs/review/bangla-review.md`).
+Every text IC-8c changed, then (rows 26-48) the IC-8 / IC-8c review follow-up (healthcare-reviewer H1-H4, M5-M10, L11-L13, the red-flag banner under N-15; django-reviewer D2, D3), then (rows 49-69) IC-9, the steroid check, … then (rows 103-117) the IC-9 / IC-10 healthcare review follow-up (rows marked "(new)" are new texts). English shown; the Bangla drafts changed with each (PROVISIONAL, `docs/review/bangla-review.md`).
 
 | # | Where | Old | New |
 |---|---|---|---|
@@ -146,6 +146,21 @@ Every text IC-8c changed, then (rows 26-48) the IC-8 / IC-8c review follow-up (h
 | 100 | (new) FA-13 Needs Planner, "What you own" table | — | Shop price (column) / price not checked yet · Search: (shop links) |
 | 101 | (new) FA-13 Needs Planner, below the cards | — | "about": the brand adds VAT at checkout. |
 | 102 | (new) FA-13 Suit Studio | — | What a suit costs in Dhaka / Prices seen in shops and in news reports, for the %(tier)s budget. Shop prices change; older figures are likely higher today. / Cloth for a 2-piece suit / Stitching, 2-piece / Stitching, 3-piece (with waistcoat) / Cloth and stitching together / Ready-made suit, to compare |
+| 103 | IC-9 medicine page, "What to know" (`medicine.py` LONG_USE; H4) | Used for a long time on the face, or to lighten skin, it can thin the skin (with stretch marks and visible blood vessels) and cause acne and marks. | Used for a long time on the face, or to lighten skin, it can thin the skin (with stretch marks and visible blood vessels) and cause acne, a red bumpy rash on the cheeks or around the mouth, and lighter or darker patches. Near the eyes, long use can raise eye pressure. |
+| 104 | IC-9 medicine page, "What to know" (STOPPING; L8) | Stopping suddenly after long use can cause a flare. | Stopping suddenly after long use can cause a flare; a doctor can advise how to stop slowly. |
+| 105 | IC-9 medicine page, creams with tretinoin, hydroquinone or tazarotene (PREGNANCY; H5) | Not suggested in pregnancy or breastfeeding. | Not suggested in pregnancy. If you are pregnant, could become pregnant or are breastfeeding, the doctor who prescribed it can advise. |
+| 106 | IC-9 medicine page, "Also in it" (calcipotriol; L9) | Vitamin D medicine | Vitamin D-like medicine |
+| 107 | IC-9 red-flag check, intro and incomplete (web; API 400) (H1) | Three quick questions about the rash. … / Answer all three questions to see what it means. / Answer all three questions with true or false. | Four quick questions about the rash. Your answers are not saved. / Answer all four questions to see what it means. / Answer all four questions with true or false. |
+| 108 | (new) IC-9 red-flag check, fourth question `face_or_child` (web and API; any yes: see a doctor) (H1) | — | Is it on the face or near the eyes, or on a baby or young child? |
+| 109 | IC-9 red-flag check, all no (RF_CLEAR; H1) | Thank you. None of these signs came up. If the rash changes or you are unsure, a doctor can check it. | None of these four signs came up. That doesn't show what the rash is or whether this cream suits it. If the rash spreads, changes, or hasn't settled within a week or two, a doctor can check it. |
+| 110 | Checker safety note, steroid generic names in a paste (SafetySubstance reason, migration skin 0045; H4, L8) | … and cause acne and marks. On an itchy ring-shaped rash … Stopping suddenly after long use can cause a flare. | … and cause acne, a red bumpy rash on the cheeks or around the mouth, and lighter or darker patches. Near the eyes, long use can raise eye pressure. On an itchy ring-shaped rash … Stopping suddenly after long use can cause a flare; a doctor can advise how to stop slowly. (also shown now for beclometasone/beclomethasone, diflucortolone, alclometasone, fluocinonide, prednicarbate, flumetasone/flumethasone; H7) |
+| 111 | IC-10 coach, amount (AMOUNT; L12) | … over an adult's face and neck … | … over an average adult's face and neck … |
+| 112 | IC-10 coach, everyday guide (GENEROUS; L11) | A generous everyday guide: about 1 teaspoon (5 ml) for the face, including the neck and ears. | Cancer Council Australia's everyday guide: about 1 teaspoon (5 ml) for the face, including the neck and ears. |
+| 113 | IC-10 coach, two fingers (TWO_FINGERS; H2) | … The American Academy of Dermatology says this is about a teaspoon, for the face. The doctors who made the guide used it for the whole head, face and neck. | … The American Academy of Dermatology suggests at least 1 teaspoon for the face, about this amount. The doctors who first described the guide used it for the head, face and neck together. |
+| 114 | IC-10 coach, "What it may do" (MAY_DO_TINTED; H6) | A tinted sunscreen with iron oxide also helps protect against dark spots. | A tinted sunscreen with iron oxides also blocks some visible light, which can help keep dark patches such as melasma from darkening. |
+| 115 | IC-10 coach, tips (MIDDAY; H3) | On hot days the sun's UV is strongest from two hours before to two hours after solar noon: roughly 10 am to 2 pm in Bangladesh. | The sun's UV is strongest from two hours before to two hours after solar noon: roughly 10 am to 2 pm in Bangladesh. |
+| 116 | IC-10 cost line (COST; L10) | Tk %(price)s, %(size)s %(unit)s ≈ %(days)s days at the right amount ≈ … | Tk %(price)s, %(size)s %(unit)s ≈ %(days)s days at the tested amount ≈ … |
+| 117 | Questionnaire consent box (`skin_form.html`, consent version `2026-12-4` → `2026-12-5`; L13) | … even if I delete my data or my account; that copy can't be traced back to me, so it stays. … | … even if I delete my data or my account; that copy is not linked to me, so it stays. … |
 
 ## IC-8c gate
 
@@ -410,3 +425,39 @@ flake8 clean; `check` no issues; `makemigrations --check --dry-run` no changes. 
   `skin.tests.test_ic9` (incl. 4 new: the admin edit, brand/form/strength edits, the backfill, the unique fallback) and
   `skin.tests.test_content_sync` (0044 appended to its content migrations): 39 OK. flake8 clean, `check` no issues,
   `makemigrations --check --dry-run` no changes; 0044 unapplied and reapplied on the dev DB; `load_initial_data` adds 0.
+
+## IC-9 / IC-10 healthcare review follow-up (12 Dec 2026)
+
+Texts in "Changed user-facing texts" rows 103-117; Bangla drafts PROVISIONAL (`docs/review/bangla-review.md`, last section);
+dermatologist package updated (which texts stay PROVISIONAL). Each cited page was opened on 12 Dec 2026 (AAD, WHO and Cancer
+Council by web fetch; PMC, EUR-Lex and the SCCS PDF in the built-in browser / the PDF text):
+
+- **H2 two fingers.** AAD: "When applying sunscreen to your face, use at least 1 teaspoon (about the amount needed to cover
+  the length of your index and middle fingers)." Taylor and Diffey, BMJ 2002;324:1526: two strips "on to both the index and
+  middle fingers" for each of 11 "rule of nines" areas, area 1 "Head, neck, and face", approximating the 2 mg/cm² test dose.
+  Both supported, so the line keeps both sources, reworded to what they say. PROVISIONAL.
+- **H3 midday.** WHO: "The sun's UV rays are the strongest two hours before to two hours after solar noon." The page says
+  nothing about hot or cloudy days, so neither does the line. PROVISIONAL.
+- **H6 tinted.** AAD: "a tinted sunscreen with iron oxide, you better protect your skin from developing dark spots"; "Iron
+  oxide protects your skin from the sun's visible light." Melasma is not named on the page: the reviewer's wording is used
+  and stays PROVISIONAL.
+- **L11 Cancer Council.** "For an adult, the recommended application is 5mL (approximately one teaspoon) for each arm, leg,
+  body front, body back and face (including neck and ears)." No "at least", no "more than the tested amount", nothing about
+  spreading thinly: the line says only "about 1 teaspoon (5 ml) for the face, including the neck and ears", named as theirs.
+- **EU 2006/647/EC recital 14** (EUR-Lex): "sunscreen products have to be applied in quantities similar to the ones used for
+  testing, i.e. 2 mg/cm2 … if the quantity applied is reduced by half, protection may fall by as much as two-thirds."
+  Confirmed; TOO_LITTLE no longer PROVISIONAL.
+- **SCCS/1647/22 Table 4** (page 29, "Mean exposed skin surface area per product category (Bremmer et al., 2006a; 2006b)"):
+  "Face cream 565", "(+applied on neck) 320" cm² (a footnote marker follows the 320 in the PDF text). Confirmed.
+- **H1** a fourth red-flag question (`face_or_child`; web, API and the e2e flow), any yes reads the doctor outcome; the API
+  needs all four answers for "clear". **H7** eight steroid generic names in `rx_only.py` (STEROID_TERMS and RX_ONLY_TERMS);
+  migration skin 0045 widens `SafetySubstance.reason` / `reason_bn` (1000 / 1200: the steroid reason is now 584 characters),
+  updates the steroid reason only where it still holds the 0042 text, adds the eight restricted rows (missing only), then, as
+  0040 did, lets `load_safety` create seed rows that did not fit the old column. Reversible, skips an empty database, in
+  `test_content_sync.CONTENT_MIGRATIONS`.
+- **L13 consent.** "that copy can't be traced back to me" -> "that copy is not linked to me". The meaning is the same (an
+  anonymised copy kept after a deletion), but the project rule is "bump the version whenever the wording in skin_form.html
+  changes", so `CONSENT_VERSION` is `2026-12-5`, added to `KEEP_CONSENT_VERSIONS` and `SCAN_KEEP_CONSENT_VERSIONS` (2026-12-4
+  stays in both). The dashboard box (`2026-12-3d`) is unchanged.
+- Tests: `skin.tests.test_ic_hc_review` (new, 12); `test_ic9`, `test_ic10`, `test_ic8_review` expectations changed by review
+  (reason in each test).

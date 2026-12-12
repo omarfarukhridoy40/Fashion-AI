@@ -215,9 +215,12 @@ QUESTIONNAIRE_VERSION = "2026-12"
 # S-12 (decision 8): "kept for 90 days" wording, 9 Dec 2026.
 # S8-7 (owner decision 8): answers kept without identity, personal data deleted on request, the booked doctor, 11 Dec 2026.
 # DF-1: the camera numbers kept to show progress, and kept without identity after a deletion, 12 Dec 2026.
+# Healthcare review L13 (12 Dec 2026): "that copy can't be traced back to me" -> "that copy is not linked to me". The meaning
+# (an anonymised copy kept after a deletion) is the same, but the wording in skin_form.html changed, so the version is bumped
+# as the rule above says; 2026-12-5 names the same keeping as 2026-12-4 and is in both KEEP lists.
 # skin.anonymise.KEEP_CONSENT_VERSIONS must list every version whose text names the anonymised keeping
 # (and SCAN_KEEP_CONSENT_VERSIONS every version that names it for the camera numbers).
-CONSENT_VERSION = "2026-12-4"
+CONSENT_VERSION = "2026-12-5"
 DASHBOARD_CONSENT_VERSION = "2026-12-3d"     # healthcare review L8: the dashboard box has its own wording
 CONSENT_REQUIRED_MESSAGE = gettext_lazy(
     "Please tick the box to agree that we may use your answers to suggest a routine. "

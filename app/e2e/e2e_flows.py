@@ -345,6 +345,7 @@ class SteroidCheckFlowTest(E2ETestCase):
                 page.locator('[data-testid="rf-ring-yes"]').check()
                 page.locator('[data-testid="rf-spreading-no"]').check()
                 page.locator('[data-testid="rf-came_back-no"]').check()
+                page.locator('[data-testid="rf-face_or_child-no"]').check()        # IC-9 healthcare review H1: the fourth question
                 page.locator('[data-testid="rf-submit"]').click()
                 expect(page.locator('[data-testid="rf-result"]')).to_have_attribute("data-outcome", "see_doctor")
                 expect(page.locator('[data-testid="rf-book"]')).to_be_visible()

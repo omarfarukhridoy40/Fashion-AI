@@ -3,12 +3,16 @@ IC-10: the sunscreen coach (run-sprint-10.md IC-10, research F8; owner decisions
 
 Pure: no models, no database. The rows come in from skin.db_access through skin.ingredients.service.
 
-How much (every number has a source; wording and numbers PROVISIONAL for the healthcare-reviewer):
+How much (every number has a source; each checked on the source page on 12 Dec 2026, healthcare review follow-up):
 - The SPF is tested at 2 mg of sunscreen on each cm2 of skin (EU Commission Recommendation 2006/647/EC, recital 14, which
   also says that if the amount is halved, protection may fall by as much as two-thirds).
 - Face 565 cm2 and neck 320 cm2: the EU's Scientific Committee on Consumer Safety's default skin areas for a face cream
   and a face cream also applied on the neck (SCCS Notes of Guidance, 12th revision, SCCS/1647/22, Table 4, from Bremmer
-  et al. 2006). 2 mg x 885 cm2 = 1.77 g for the face and neck, shown as "about 1.8 g".
+  et al. 2006; the rows read "Face cream 565" and "(+applied on neck) 320"). 2 mg x 885 cm2 = 1.77 g for the face and
+  neck, shown as "about 1.8 g".
+Reviewed by the healthcare-reviewer (12 Dec 2026): NOT_ALL, REAPPLY, TOO_LITTLE (recital 14 confirmed on EUR-Lex), the cost
+formula and the 320 cm2 neck figure. Still PROVISIONAL: TWO_FINGERS, MIDDAY, MAY_DO_TINTED (the AAD page names dark spots
+and visible light, not melasma). Every text still goes to the dermatologist after the soft launch (N-15).
 
 Cost per day (one application a day at 1.77 g): days = the size divided by 1.77 g, rounded DOWN; taka a day = the lowest
 price seen divided by those days, rounded UP. Both roundings make the figure a true "at least". No size or no price: no
@@ -46,26 +50,36 @@ SOURCES = {
 # The texts (N-15: "about", "at least", no commands and nothing that shames using less; N-16: both sides, with sources).
 TITLE = gettext_noop("Sunscreen: how much, and the cost")
 AMOUNT = gettext_noop("For the face and neck, about %(grams)s g each time. That is the amount the SPF is tested with (2 mg on "
-                      "each square centimetre of skin) over an adult's face and neck (about %(area)s square centimetres).")
-GENEROUS = gettext_noop("A generous everyday guide: about 1 teaspoon (5 ml) for the face, including the neck and ears.")
+                      "each square centimetre of skin) over an average adult's face and neck (about %(area)s square centimetres).")
+# L11: Cancer Council Australia's page says "5mL (approximately one teaspoon) for each arm, leg, body front, body back and
+# face (including neck and ears)"; it does not say "at least" or why, so the line says only that.
+GENEROUS = gettext_noop("Cancer Council Australia's everyday guide: about 1 teaspoon (5 ml) for the face, including the neck and ears.")
+# H2: AAD "When applying sunscreen to your face, use at least 1 teaspoon (about the amount needed to cover the length of your
+# index and middle fingers)"; Taylor and Diffey (BMJ 2002) give "two fingers" for each of 11 body areas, the first being
+# "Head, neck, and face", at about the 2 mg/cm2 test dose.
 TWO_FINGERS = gettext_noop("Two finger-lengths: a line of sunscreen along the index and middle fingers. The American Academy of "
-                           "Dermatology says this is about a teaspoon, for the face. The doctors who made the guide used it for "
-                           "the whole head, face and neck.")
+                           "Dermatology suggests at least 1 teaspoon for the face, about this amount. The doctors who first "
+                           "described the guide used it for the head, face and neck together.")
 DRAWING = gettext_noop("A drawing of two fingers, each with a line of sunscreen along its length.")
 MAY_DO_TITLE = gettext_noop("What it may do")
 MAY_DO = gettext_noop("Sunscreen helps protect the skin against sunburn, skin cancer and early skin ageing.")
-MAY_DO_TINTED = gettext_noop("A tinted sunscreen with iron oxide also helps protect against dark spots.")
+# H6: AAD "a tinted sunscreen with iron oxide, you better protect your skin from developing dark spots" and "Iron oxide
+# protects your skin from the sun's visible light". Melasma is not named there: PROVISIONAL.
+MAY_DO_TINTED = gettext_noop("A tinted sunscreen with iron oxides also blocks some visible light, which can help keep dark patches such as "
+                             "melasma from darkening.")
 TO_KNOW_TITLE = gettext_noop("What to know")
 TOO_LITTLE = gettext_noop("With less than the tested amount, the protection is much lower than the SPF on the label: if the "
                           "amount is halved, protection may fall by as much as two-thirds.")
 NOT_ALL = gettext_noop("It delays sunburn but does not block all UV.")
 TIPS_TITLE = gettext_noop("Tips")
 REAPPLY = gettext_noop("Outdoors, put it on again about every 2 hours, and after sweating or swimming.")
-MIDDAY = gettext_noop("On hot days the sun's UV is strongest from two hours before to two hours after solar noon: roughly "
-                      "10 am to 2 pm in Bangladesh.")
+# H3: WHO "The sun's UV rays are the strongest two hours before to two hours after solar noon." (no "hot days"; the page
+# does not mention clouds, so neither does the line).
+MIDDAY = gettext_noop("The sun's UV is strongest from two hours before to two hours after solar noon: roughly 10 am to 2 pm in "
+                      "Bangladesh.")
 SOURCES_LABEL = gettext_noop("Sources:")
 COST_TITLE = gettext_noop("Cost per day")
-COST = gettext_noop("Tk %(price)s, %(size)s %(unit)s ≈ %(days)s days at the right amount ≈ at least Tk %(per_day)s a day")
+COST = gettext_noop("Tk %(price)s, %(size)s %(unit)s ≈ %(days)s days at the tested amount ≈ at least Tk %(per_day)s a day")
 COST_RANGE = gettext_noop("Seen at Tk %(low)s to %(high)s; the cost per day uses the lowest price.")
 COST_BASIS = gettext_noop("Once a day on the face and neck, at about %(grams)s g. Putting it on again outdoors uses more.")
 LIST_LINK = gettext_noop("All sunscreens by cost per day")

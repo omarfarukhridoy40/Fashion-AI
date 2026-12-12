@@ -47,6 +47,7 @@ CONTENT_MIGRATIONS = [
     "skin.migrations.0040_ic8_review_follow_up",     # IC-8 review follow-up: the specific reason texts (H2, H4, M10, L12)
     "skin.migrations.0042_ic9_steroid_content",      # IC-9: medicine entries, no brand rows, the steroid reason (N-16)
     "skin.migrations.0044_ic9_medicine_seed_key",    # IC-9 fix: each medicine entry's seed key (its MedEx brand page)
+    "skin.migrations.0045_ic9_healthcare_review",    # IC-9 healthcare review: the steroid reason (H4, L8), eight more steroids (H7)
 ]
 
 CONTENT_MODELS = [

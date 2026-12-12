@@ -188,7 +188,7 @@ def product_check(request, pk):
 
 
 def sunscreen_cost(product):
-    """IC-10: a sunscreen's cost per day at the right amount, or None (no size or no price: never estimated)."""
+    """IC-10: a sunscreen's cost per day at the tested amount, or None (no size or no price: never estimated)."""
     return checker.sunscreen_cost(product.price_min_bdt, product.price_max_bdt, product.variant)
 
 

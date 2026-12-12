@@ -103,15 +103,19 @@ _HYDROQUINONE = (_RX_REASON[0] + " Used for months, at high strength or mixed in
                  "আর কখনো কখনো ত্বকে নীলচে-কালো দাগ (ওক্রোনোসিস) হতে পারে, যা সারানো কঠিন। গর্ভাবস্থায় এটি পরামর্শ দেওয়া হয় না।")
 # IC-8c: the owner's wording from the Sprint 10 addendum (IC-9 table). H4 (healthcare-reviewer): the specific effects of long
 # use, the ring-shaped rash and stopping suddenly (N-16: calm but specific). IC-9 (N-16, both sides): what it does fast comes
-# first. The medicine entries' page says the same in parts (skin/ingredients/medicine.py). Wording PROVISIONAL.
+# first. IC-9 healthcare review follow-up (12 Dec 2026, migration 0045): H4 long use on the face and near the eyes, L8 how to
+# stop. The medicine entries' page says the same in parts (skin/ingredients/medicine.py). Wording PROVISIONAL.
 _STEROID = ("A steroid medicine: it calms itch and redness, usually within days. If a doctor prescribed it, use it the way, and "
             "for as long as, they advised. Used for a long time on the face, or to lighten skin, it can thin the skin (with "
-            "stretch marks and visible blood vessels) and cause acne and marks. On an itchy ring-shaped rash it can hide a "
-            "fungal infection and let it spread. Stopping suddenly after long use can cause a flare.",
+            "stretch marks and visible blood vessels) and cause acne, a red bumpy rash on the cheeks or around the mouth, and "
+            "lighter or darker patches. Near the eyes, long use can raise eye pressure. On an itchy ring-shaped rash it can hide "
+            "a fungal infection and let it spread. Stopping suddenly after long use can cause a flare; a doctor can advise how "
+            "to stop slowly.",
             "স্টেরয়েড ওষুধ: এটি চুলকানি ও লালচে ভাব কমায়, সাধারণত কয়েক দিনের মধ্যে। ডাক্তার দিয়ে থাকলে তিনি যেভাবে ও যত দিন "
             "বলেছেন, সেভাবে ব্যবহার করুন। মুখে অনেক দিন, বা ত্বক ফর্সা করতে ব্যবহার করলে ত্বক পাতলা হতে পারে (ফাটা দাগ ও চোখে পড়ার "
-            "মতো রক্তনালিসহ), ব্রণ ও দাগ হতে পারে। চুলকানিওয়ালা গোল ফুসকুড়িতে এটি ছত্রাকের সংক্রমণ ঢেকে রাখতে ও ছড়িয়ে দিতে পারে। "
-            "অনেক দিন ব্যবহারের পর হঠাৎ বন্ধ করলে সমস্যা বেড়ে যেতে পারে।")
+            "মতো রক্তনালিসহ), আর ব্রণ, গালে বা মুখের চারপাশে লাল দানাদার ফুসকুড়ি, এবং ত্বকে হালকা বা গাঢ় ছোপ হতে পারে। চোখের কাছে "
+            "অনেক দিন ব্যবহারে চোখের চাপ বাড়তে পারে। চুলকানিওয়ালা গোল ফুসকুড়িতে এটি ছত্রাকের সংক্রমণ ঢেকে রাখতে ও ছড়িয়ে দিতে পারে। "
+            "অনেক দিন ব্যবহারের পর হঠাৎ বন্ধ করলে সমস্যা বেড়ে যেতে পারে; কীভাবে ধীরে ধীরে বন্ধ করবেন, ডাক্তার তা বলে দিতে পারেন।")
 # IC-9 (owner rule d): generic names only. The brand names (Betnovate, Dermovate, Diprosone, Elocon) are no longer restricted
 # terms the paste scanner matches (migration 0042 removes their rows); brands are matched only as whole medicine-entry names.
 _STEROIDS = STEROID_TERMS
