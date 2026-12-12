@@ -416,25 +416,30 @@ def get_ingredient_kb():
     return result
 
 
-PRODUCT_CATEGORIES_CACHE_KEY = "product_categories_v1"
+PRODUCT_CATEGORIES_CACHE_KEY = "product_categories_v2"     # v2: rinse-off words and the rule levels
 
 
 def get_product_categories():
     """
     IC-8: the product categories and the children's (under 3) rules, plain data.
     {"categories": {key: {"key", "name_en", "name_bn", "application", "personal_verdict", "under_3", "whitening",
-                          "research_groups"}},
-     "child_rules": [{"code", "terms", "reason", "reason_bn", "source_name", "source_url", "source_date"}]}
+                          "research_groups", "rinse_off_words"}},
+     "child_rules": [{"code", "terms", "reason", "reason_bn", "source_name", "source_url", "source_date", "caution_leave_on",
+                      "leave_on_only"}]}
     """
     cache_key = versioned_key(PRODUCT_CATEGORIES_CACHE_KEY)
     cached = content_get(cache_key)
     if cached is not None:
         return cached
-    categories = {row["key"]: row for row in ProductCategory.objects.order_by("key").values(
-        "key", "name_en", "name_bn", "application", "personal_verdict", "under_3", "whitening", "research_groups")}
+    categories = {}
+    for row in ProductCategory.objects.order_by("key").values(
+            "key", "name_en", "name_bn", "application", "personal_verdict", "under_3", "whitening", "research_groups",
+            "rinse_off_words"):
+        row["rinse_off_words"] = [norm(w) for w in (row["rinse_off_words"] or []) if isinstance(w, str) and norm(w)]
+        categories[row["key"]] = row
     rules = []
     for row in ChildSafetyRule.objects.filter(is_active=True).order_by("code").values(
-            "code", "terms", "reason", "reason_bn", "source_name", "source_url", "source_date"):
+            "code", "terms", "reason", "reason_bn", "source_name", "source_url", "source_date", "caution_leave_on", "leave_on_only"):
         row["source_date"] = row["source_date"].isoformat()
         row["terms"] = [norm(t) for t in (row["terms"] or []) if isinstance(t, str) and norm(t)]
         rules.append(row)

@@ -21,6 +21,21 @@ from skin.ingredients.suggest import SuggestionForm, save_suggestion, suggestion
 _DETAIL = inline_serializer("IngredientCheckerDetail", {"detail": serializers.CharField()})
 
 
+FOR_BABY_VALUES = {"true": True, "1": True, "yes": True, "on": True, "false": False, "0": False, "no": False, "off": False}
+
+
+def api_for_baby(value):
+    """
+    Review D3: the API's for_baby is a JSON bool, null (false) or one of a closed set of strings (case and spaces ignored).
+    -> True / False, or None for anything else (a 400). The web form's box stays lenient (checker_views.for_baby_value).
+    """
+    if value is None or isinstance(value, bool):
+        return bool(value)
+    if isinstance(value, str):
+        return FOR_BABY_VALUES.get(value.strip().lower())
+    return None
+
+
 def _no_store(response, personal=True):
     response["Cache-Control"] = "no-store" if personal else "private, max-age=300"
     return response
@@ -73,7 +88,9 @@ class IngredientCheckView(APIView):
         inci = data.get("inci")
         if not isinstance(inci, str) or not inci.strip() or len(inci) > MAX_INCI_CHARS:
             return Response({"detail": _("Send an ingredient list of up to 5000 characters.")}, status=status.HTTP_400_BAD_REQUEST)
-        for_baby = checker_views.for_baby_value(data.get("for_baby", False))     # IC-8: the children's rules, no personal verdict
+        for_baby = api_for_baby(data.get("for_baby"))      # IC-8: the children's rules, no personal verdict
+        if for_baby is None:
+            return Response({"detail": _("for_baby must be true or false.")}, status=status.HTTP_400_BAD_REQUEST)
         return _no_store(Response(checker_views.text_result(inci, checker_views.user_facts(request.user), for_baby)))
 
 

@@ -315,6 +315,24 @@ class ProductCategoryAdmin(admin.ModelAdmin):
     list_display = ["key", "name_en", "name_bn", "application", "personal_verdict", "under_3", "whitening"]
     list_filter = ["application", "personal_verdict", "under_3", "whitening"]
     search_fields = ["key", "name_en", "name_bn"]
+    KEEP = "other"          # the importer's fallback for a row with no category
+
+    def get_readonly_fields(self, request, obj=None):
+        # Review D1: products store the key, so it is set once, when the row is added.
+        readonly = list(super().get_readonly_fields(request, obj))
+        return readonly + ["key"] if obj is not None else readonly
+
+    def has_delete_permission(self, request, obj=None):
+        if obj is not None and obj.key == self.KEEP:
+            return False
+        return super().has_delete_permission(request, obj)
+
+    def delete_queryset(self, request, queryset):
+        """The bulk "delete selected" action keeps "other" too."""
+        if queryset.filter(key=self.KEEP).exists():
+            self.message_user(request, f'The "{self.KEEP}" category is kept: imports fall back to it.', level="warning",
+                              fail_silently=True)
+        super().delete_queryset(request, queryset.exclude(key=self.KEEP))
 
 
 @admin.register(ChildSafetyRule)

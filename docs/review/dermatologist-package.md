@@ -52,7 +52,8 @@ ingredient; `[reason]` is the substance's own reason (listed further down).
 |---|---|---|
 | Caution | A substance not allowed in cosmetics (EU Annex II, Minamata, BSTI), or a restricted ingredient | Checker safety card, API `safety.level_label` |
 | Caution: medicine | A prescription medicine in Bangladesh (the S8-6 list) | Same |
-| Good to know | Notes such as fragrance allergens, exfoliants, pregnancy, children's rules | Same |
+| Caution (children) | Salicylic acid or IPBC in a leave-on product for children under 3 (review M8, 12 Dec 2026) | Same |
+| Good to know | Notes such as fragrance allergens, exfoliants, pregnancy, the paraben children's rule, any children's rule on a pasted list | Same |
 | Nothing flagged | Nothing on the lists in a full, readable list | Same |
 | Ask a doctor first | Personal verdict when the reason is pregnancy, a prescription medicine or a red flag | "Is it right for me?" card, Trend check, API `personal.verdict_label` |
 | Use with care | Personal verdict for every other caution reason (e.g. an EU-ban ingredient, reactive skin with a strong active) | Same |
@@ -62,6 +63,8 @@ ingredient; `[reason]` is the substance's own reason (listed further down).
 | Code | Text |
 |---|---|
 | banned_substance | It contains %(name)s, which is not allowed in cosmetics in %(where)s since %(since)s. [reason] |
+| banned_substance, source is the 2009 regulation itself (old Annex II bans) | It contains %(name)s, which is not allowed in cosmetics in %(where)s. [reason] (no year, review L11; also a retailer variant with "Check the label on your pack") |
+| banned_substance, mercury | …not allowed in cosmetics in the EU, and above 1 ppm under the Minamata Convention since 2020. [reason] |
 | banned_substance (a retailer's list) | The list on %(source)s (checked %(checked)s) includes %(name)s, which is not allowed in cosmetics in %(where)s since %(since)s. Check the label on your pack: newer packs may differ. [reason] |
 | banned_substance (no jurisdiction known) | It contains %(name)s, which is on a regulator's list of substances not allowed in cosmetics. [reason] |
 | restricted_rx | It contains %(name)s. [reason] (the reason is the medicine text below) |
@@ -70,15 +73,16 @@ ingredient; `[reason]` is the substance's own reason (listed further down).
 | possible match | We think this says %(name)s ("…"). Check the label. |
 | banned_product (BSTI notice) | %(regulator)s named this product on %(date)s: [the notice's reason]. Also on the search page: "%(regulator)s named this product on %(date)s." |
 | leave_on | It contains %(name)s, not allowed in leave-on products in %(where)s since %(since)s. [reason] (pasted list: "%(names)s: not allowed in EU leave-on products (creams, serums, sunscreens); allowed in rinse-off products such as face wash.") |
-| gtk_pregnancy | %(names)s: this app doesn't suggest it during pregnancy or breastfeeding. Matters if you are pregnant. |
+| gtk_pregnancy | %(names)s: this app doesn't suggest it during pregnancy or breastfeeding. This matters if you are pregnant or breastfeeding. (not on products for children under 3) |
 | gtk_reactive | %(names)s can sting or redden skin that reacts easily. |
 | gtk_allergen | %(names)s can cause allergy in some people; the EU requires it to be named on the label. |
 | gtk_fragrance | It has added fragrance or essential oils (%(names)s). |
 | gtk_exfoliant | %(names)s exfoliates (removes dead skin). Use sunscreen by day. |
 | no list | We have no ingredient list for this product, so we can't check it. Look for the list on the pack. |
-| no list, whitening cream | We found no ingredient list for this whitening or beauty cream. BSTI has found mercury in some creams sold without a list, and mercury isn't printed on labels. If you use it, buy from a trusted seller and look for the list on the pack. |
+| no list, whitening cream | We found no ingredient list for this whitening or beauty cream. BSTI has found mercury and hydroquinone above the legal limits in some whitening creams sold here, and these are rarely printed on labels. Mercury can damage the kidneys and nerves. If you use it, buy from a trusted seller and look for the list on the pack. |
 | nothing found | We found nothing on the safety lists we check. / …in the names we recognised. We could not read %(count)s. |
-| children (under 3) | Checked against the EU rules for children under 3. |
+| children (under 3) | Checked against the EU rules for children under 3. (only when children's rules are active) |
+| children's rule finding | %(names)s: [the rule's reason]. "Caution" for salicylic acid or IPBC in a leave-on children's product; "Good to know" otherwise. A baby shampoo, wash, bath or soap (words in the name, admin field "rinse-off words") counts as rinse-off: no paraben note and no MI leave-on note. |
 
 **Personal reasons ("Is it right for me?")** — `app/skin/ingredients/verdict.py`
 
@@ -86,7 +90,8 @@ ingredient; `[reason]` is the substance's own reason (listed further down).
 |---|---|
 | banned, EU, retailer (Use with care) | Its list includes something not allowed in EU cosmetics (see the safety notes). If your pack lists it too, you may prefer another product. |
 | banned, EU (Use with care) | It contains something not allowed in EU cosmetics (see the safety notes). You may prefer another product. |
-| banned, other list (Use with care) | It includes something on a regulator's list (see the safety notes). |
+| banned, other list, substance known (Use with care) | It contains %(name)s (see the safety notes). You may prefer another product. (review H1) |
+| banned, other list, no substance (a BSTI-named product) (Use with care) | It includes something on a regulator's list (see the safety notes). |
 | medicine_only (Ask a doctor first) | It contains a prescription medicine. If a doctor prescribed it, use it the way they advised; if not, ask a doctor first. |
 | red_flag (Ask a doctor first) | Your answers suggest seeing a dermatologist. It's worth asking them before you add new products. |
 | pregnancy (Ask a doctor first) | It has %(names)s, which this app doesn't suggest during pregnancy or breastfeeding. Ask your doctor before using it. |
@@ -106,7 +111,7 @@ ingredient; `[reason]` is the substance's own reason (listed further down).
 
 | Substance | Reason |
 |---|---|
-| Mercury and its compounds (Minamata Annex A; EU Annex II) | Mercury can damage the kidneys and nerves. |
+| Mercury and its compounds (Minamata Annex A; EU Annex II) | Mercury is absorbed through the skin with regular use. It can damage the kidneys and nerves, cause rashes, skin discolouration and scarring, and harm an unborn baby. (Further reading, not shown in the app: WHO, "Mercury in skin lightening products", information note, 3 Nov 2019, https://www.who.int/publications/i/item/WHO-CED-PHE-EPE-19.13. The page was opened on 12 Dec 2026; its PDF could not be fetched, so the specific effects listed here are the healthcare-reviewer's wording and are not confirmed against the WHO note.) |
 | Lilial; zinc pyrithione; dibutyl and diethylhexyl phthalate | …: it can harm fertility. |
 | Lyral | Lyral, a fragrance: a common cause of skin allergy. |
 | Methyldibromo glutaronitrile | A preservative: a strong cause of skin allergy. |
@@ -116,17 +121,26 @@ ingredient; `[reason]` is the substance's own reason (listed further down).
 | Quaternium-15 | A preservative that releases formaldehyde. |
 | Lead acetate | Lead compounds harm the nerves and kidneys. |
 | Prescription medicines (S8-6 list; hydroquinone and tretinoin also cite the EU) | A prescription medicine in Bangladesh: if a doctor prescribed it, use it the way they advised. |
-| Steroid creams | A steroid medicine: if a doctor prescribed it, use it the way, and for as long as, they advised. Used for a long time on the face, or to lighten skin, it can thin the skin and cause acne and marks. |
+| Hydroquinone | The medicine sentence, then: Used for months, at high strength or mixed into other creams, it can irritate the skin and, rarely, cause a blue-black darkening (ochronosis) that is hard to treat. Not suggested in pregnancy. (review M10) |
+| Steroid creams | A steroid medicine: if a doctor prescribed it, use it the way, and for as long as, they advised. Used for a long time on the face, or to lighten skin, it can thin the skin (with stretch marks and visible blood vessels) and cause acne and marks. On an itchy ring-shaped rash it can hide a fungal infection and let it spread. Stopping suddenly after long use can cause a flare. (review H4) |
 | MI (leave-on) | The EU does not allow it in leave-on products because it often causes skin allergy. |
 | MCI/MI | The EU allows the MCI/MI mix only in rinse-off products because it often causes skin allergy. |
-| Under 3: propyl- and butylparaben | in the EU it isn't allowed in leave-on products for the nappy area of children under three, and other leave-on products for children under three that contain it have to say on the label that they are not for the nappy area. |
-| Under 3: salicylic acid | in the EU it isn't allowed in products for children under three, except shampoos. |
-| Under 3: IPBC | in the EU it isn't allowed in products for children under three, except bath products, shower gels and shampoo. |
+| Under 3: propyl- and butylparaben and their sodium and potassium salts (EU 1004/2014, from 16 Apr 2015) | in the EU it isn't allowed in leave-on products for the nappy area of children under three, and other leave-on products for children under three that contain it have to say on the label that they are not for the nappy area. |
+| Under 3: salicylic acid (EU 1223/2009 Annex III 98 and Annex V 3, as amended by 2019/1966, from 1 May 2020; reference PROVISIONAL) | in the EU it isn't allowed in products for children under three (its salts, used as preservatives, are allowed in shampoos). |
+| Under 3: IPBC (EU 1223/2009 Annex V 56, from 11 Jul 2013) | in the EU it isn't allowed in products for children under three, except bath products, shower gels and shampoo, and not in body lotions or body creams. |
 | BSTI notices | Named by BSTI on 13 July 2022 for mercury and hydroquinone above the legal limits. / Named by BSTI on 4 August 2026 for mercury above the BDS 1382 limit. |
 
-**Not changed yet (quiz result, not the checker):** the red-flag banner in `app/skin/logic.py` (`RED_FLAG_ADVICE`) still has
-commands, for example "Don't use steroid or mixed steroid-antifungal creams: they can make fungal infections worse." IC-9
-rewrites the ring-rash line under N-15; the first-aid lines (open skin, a changing mole) wait for your view.
+**Red-flag banner (quiz result)** — `app/skin/logic.py` (`RED_FLAG_ADVICE`, `RED_FLAG_NEXT_GOAL`), reworded under N-15 in the
+IC-8 review follow-up (12 Dec 2026). The first-aid specifics stay; the commands are gone.
+
+| Family | Text |
+|---|---|
+| infection | It's worth seeing a doctor soon. Products put on open, bleeding or oozing skin can sting and slow healing. |
+| prescription | If a doctor prescribed it, keep following their instructions. If you bought a steroid cream yourself, stopping it suddenly can cause a flare; a doctor can tell you how to come off it safely. |
+| fungal | Steroid or mixed steroid-antifungal creams can make a fungal infection worse and spread it. A doctor can check what the rash is. |
+| mole or sore | A mole that is new, itching, bleeding or changing in size, shape or colour, or has uneven edges, or a sore that hasn't healed in 3 to 4 weeks, should be checked by a doctor soon (sooner if it bleeds or grows fast). Most are harmless, but only a doctor can tell. Creams, acids, home remedies or cutting, burning or tying it off at home can cause infection and scars, and can make it harder for a doctor to judge. |
+| swollen face (kept as a direct instruction: an emergency) | If your face is swollen, see a doctor today, and get emergency care if your lips or throat swell or breathing is hard. |
+| next goal | It's worth seeing a dermatologist first. After that, redo the analysis to get steps that fit their advice. |
 
 ## How to send feedback
 

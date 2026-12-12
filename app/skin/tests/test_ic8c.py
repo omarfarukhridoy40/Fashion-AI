@@ -136,15 +136,17 @@ class SeedsAndMigrationTest(SeededTestCase):
             self.assertEqual(problems(text), [], text)
 
     def test_the_migration_texts_match_the_seeds(self):
+        # A text 0039 wrote is either the seed now, or the old text the IC-8 review follow-up (0040) rewrites (H2, H4, M8).
         migration = importlib.import_module("skin.migrations.0039_ic8c_awareness_texts")
-        seeded = {row[2] for row in safety_seed.BANNED} | {row[1] for row in safety_seed.restricted_rows()}
-        seeded_bn = {row[3] for row in safety_seed.BANNED} | {row[2] for row in safety_seed.restricted_rows()}
+        follow_up = importlib.import_module("skin.migrations.0040_ic8_review_follow_up")
+        superseded = {(row[2], row[3]) for row in follow_up.SAFETY}
+        superseded |= {(fields["reason"][0], fields["reason_bn"][0]) for fields in follow_up.CHILD.values() if "reason" in fields}
+        seeded = {(row[2], row[3]) for row in safety_seed.BANNED} | {(row[1], row[2]) for row in safety_seed.restricted_rows()}
         for _level, _old, _old_bn, new, new_bn in migration.SAFETY:
-            self.assertIn(new, seeded)
-            self.assertIn(new_bn, seeded_bn)
+            self.assertIn((new, new_bn), seeded | superseded)
         rules = {row[0]: (row[2], row[3]) for row in category_seed.CHILD_RULES}
         for code, _old, _old_bn, new, new_bn in migration.CHILD:
-            self.assertEqual(rules[code], (new, new_bn))
+            self.assertIn((new, new_bn), {rules[code]} | superseded)
 
     def test_the_migration_rewrites_old_texts_and_keeps_edits(self):
         migration = importlib.import_module("skin.migrations.0039_ic8c_awareness_texts")
@@ -184,8 +186,9 @@ class PagesTest(SeededTestCase):
     def test_product_pages_read_calmly_with_the_new_labels(self):
         self.client.force_login(make_user(791))
         self.client.post(reverse("confirm_result"), with_consent(dict(BASE, plain_text_input="")))
+        # Healthcare-reviewer M8 (12 Dec 2026): salicylic acid and IPBC in a leave-on baby product are a caution (was "Good to know").
         expected = {"mercury": "Caution", "medicine": "Caution: medicine", "steroid": "Caution: medicine",
-                    "leave_on": "Caution", "baby": "Good to know", "plain": "Nothing flagged"}
+                    "leave_on": "Caution", "baby": "Caution", "plain": "Nothing flagged"}
         for key in self.products:
             page = self.page(key)
             self.assertEqual(page.status_code, 200, key)       # rule 1: every product stays viewable
@@ -194,8 +197,10 @@ class PagesTest(SeededTestCase):
             self.assertNotIn("Not for you", html, key)
             if key in expected:
                 self.assertIn(f'data-testid="ic-level">{expected[key]}<', html, key)
-        self.assertContains(self.page("mercury"), "Mercury can damage the kidneys and nerves.")
-        self.assertContains(self.page("mercury"), "not allowed in cosmetics in the EU and under the Minamata Convention since 2020")
+        # Healthcare-reviewer H2 (12 Dec 2026): the mercury reason is more specific (was "Mercury can damage the kidneys and nerves.").
+        self.assertContains(self.page("mercury"), "It can damage the kidneys and nerves, cause rashes")
+        # Healthcare-reviewer L11 (12 Dec 2026): mercury's "where" is the EU, and above 1 ppm under the Minamata Convention.
+        self.assertContains(self.page("mercury"), "not allowed in cosmetics in the EU, and above 1 ppm under the Minamata Convention since 2020")
         self.assertContains(self.page("medicine"), "Ask a doctor first")
         self.assertContains(self.page("medicine"), "if a doctor prescribed it, use it the way they advised")
         self.assertContains(self.page("mercury"), '<span class="chip">Use with care</span>', html=True)

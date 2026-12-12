@@ -178,10 +178,11 @@ class WordingTest(SeededTestCase):
         self.assertIn("You didn't pick a concern, so this routine is based on your other answers.", notes)
 
     def test_steroid_advice(self):
+        # Owner decision N-15 (12 Dec 2026, IC-8 review follow-up): no command; the sense (no sudden stop) is kept.
         self.assertEqual(
             RED_FLAG_ADVICE["prescription"],
-            "If a doctor prescribed it, keep following their instructions. If you bought a steroid cream yourself, don't stop or "
-            "change it suddenly; a doctor can tell you how to come off it safely.")
+            "If a doctor prescribed it, keep following their instructions. If you bought a steroid cream yourself, stopping it "
+            "suddenly can cause a flare; a doctor can tell you how to come off it safely.")
 
 
 class ContentTest(SimpleTestCase):

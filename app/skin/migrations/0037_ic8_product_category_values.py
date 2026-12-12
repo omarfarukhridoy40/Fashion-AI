@@ -21,6 +21,8 @@ def backwards(apps, schema_editor):
     Product = apps.get_model("skin", "Product")
     keys = Product.objects.exclude(category_ref=None).order_by().values_list("category_ref_id", flat=True).distinct()
     for key in list(keys):
+        # Known rollback limit (django-reviewer D6, documented 12 Dec 2026; logic unchanged): the old CharField held 20
+        # characters, so a category key longer than 20 (an admin-added one) is cut on the way back and won't round-trip.
         Product.objects.filter(category_ref_id=key).update(category=key[:20])
     clear_content_cache()
 

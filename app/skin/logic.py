@@ -1035,29 +1035,32 @@ RED_FLAG_INTRO = (
     "below: a mild cleanser, a moisturiser and sunscreen, with no actives."
 )
 
-# Family-specific advice shown in the banner (healthcare-reviewer, E-2).
+# Family-specific advice shown in the banner (healthcare-reviewer, E-2). Owner decision N-15 (12 Dec 2026, IC-8 review
+# follow-up): no commands; what can happen and who can help, with the first-aid specifics kept.
 RED_FLAG_ADVICE = {
     "severe_acne":    "Deep, painful or cystic spots can scar; a dermatologist can prescribe treatment that creams can't replace.",
-    "infection":      "Please see a doctor promptly, and don't apply products on open, bleeding or oozing skin.",
+    "infection":      "It's worth seeing a doctor soon. Products put on open, bleeding or oozing skin can sting and slow healing.",
     # S8-11 C10 (owner decision 13): a self-bought steroid cream is not stopped suddenly (rebound, steroid withdrawal).
-    "prescription":   "If a doctor prescribed it, keep following their instructions. If you bought a steroid cream yourself, don't stop "
-                      "or change it suddenly; a doctor can tell you how to come off it safely.",
+    "prescription":   "If a doctor prescribed it, keep following their instructions. If you bought a steroid cream yourself, stopping it "
+                      "suddenly can cause a flare; a doctor can tell you how to come off it safely.",
     "skin_condition": "Conditions like eczema, psoriasis and rosacea need a diagnosis and a plan from a dermatologist.",
-    "fungal":         "Don't use steroid or mixed steroid-antifungal creams: they can make fungal infections worse.",
+    "fungal":         "Steroid or mixed steroid-antifungal creams can make a fungal infection worse and spread it. A doctor can check "
+                      "what the rash is.",
     "mole_or_sore":   "A mole that is new, itching, bleeding or changing in size, shape or colour, or has uneven edges, or a sore that "
                       "hasn't healed in 3 to 4 weeks, should be checked by a doctor soon (sooner if it bleeds or grows fast). Most are "
-                      "harmless, but only a doctor can tell. Don't put creams, acids or home remedies on it, and don't try to cut, burn, "
-                      "tie off or remove it at home.",
+                      "harmless, but only a doctor can tell. Creams, acids, home remedies or cutting, burning or tying it off at home can "
+                      "cause infection and scars, and can make it harder for a doctor to judge.",
     "other":          "A dermatologist can tell you what it is and how to treat it.",
 }
 
+# The emergency line stays a direct instruction (N-15 review: swelling of the lips or throat needs care now). It has none
+# of the words the IC-8c scan looks for, so it needs no allowlist entry (skin.tests.test_ic8_review).
 SWOLLEN_FACE_ADVICE = (
     "If your face is swollen, see a doctor today, and get emergency care if your lips or throat swell or breathing is hard."
 )
 
 RED_FLAG_NEXT_GOAL = (
-    "See a dermatologist first. Once they have looked at your skin, come back and redo the analysis "
-    "to get treatment steps that fit their advice."
+    "It's worth seeing a dermatologist first. After that, redo the analysis to get steps that fit their advice."
 )
 
 

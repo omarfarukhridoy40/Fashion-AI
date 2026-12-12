@@ -1475,18 +1475,8 @@ msgid "A dermatologist can tell you what it is and how to treat it."
 msgstr ""
 "একজন চর্মরোগ বিশেষজ্ঞ আপনাকে বলতে পারবেন এটি কী এবং কীভাবে এর চিকিৎসা করতে হয়।"
 
-msgid ""
-"A mole that is new, itching, bleeding or changing in size, shape or colour, "
-"or has uneven edges, or a sore that hasn't healed in 3 to 4 weeks, should be "
-"checked by a doctor soon (sooner if it bleeds or grows fast). Most are "
-"harmless, but only a doctor can tell. Don't put creams, acids or home "
-"remedies on it, and don't try to cut, burn, tie off or remove it at home."
-msgstr ""
-"নতুন, চুলকানো, রক্ত পড়া বা আকার, আকৃতি বা রঙ বদলানো তিল, বা অসমান কিনারার তিল, "
-"অথবা ৩ থেকে ৪ সপ্তাহে না শুকানো ঘা শিগগিরই একজন ডাক্তারকে দেখানো উচিত (রক্ত পড়লে "
-"বা দ্রুত বাড়লে আরও আগে)। বেশিরভাগই ক্ষতিকর নয়, কিন্তু শুধু ডাক্তারই বলতে পারেন। এর "
-"ওপর কোনো ক্রিম, অ্যাসিড বা ঘরোয়া টোটকা লাগাবেন না, আর বাড়িতে কেটে, পুড়িয়ে, সুতো "
-"বেঁধে বা অন্যভাবে তুলে ফেলার চেষ্টা করবেন না।"
+msgid "A mole that is new, itching, bleeding or changing in size, shape or colour, or has uneven edges, or a sore that hasn't healed in 3 to 4 weeks, should be checked by a doctor soon (sooner if it bleeds or grows fast). Most are harmless, but only a doctor can tell. Creams, acids, home remedies or cutting, burning or tying it off at home can cause infection and scars, and can make it harder for a doctor to judge."
+msgstr "নতুন, চুলকানো, রক্ত পড়া বা আকার, আকৃতি বা রঙ বদলানো তিল, বা অসমান কিনারার তিল, অথবা ৩ থেকে ৪ সপ্তাহে না শুকানো ঘা শিগগিরই একজন ডাক্তারকে দেখানো উচিত (রক্ত পড়লে বা দ্রুত বাড়লে আরও আগে)। বেশিরভাগই ক্ষতিকর নয়, কিন্তু শুধু ডাক্তারই বলতে পারেন। ক্রিম, অ্যাসিড, ঘরোয়া টোটকা, বা বাড়িতে কেটে, পুড়িয়ে বা সুতো বেঁধে তুলে ফেলার চেষ্টায় সংক্রমণ ও দাগ হতে পারে, আর ডাক্তারের পক্ষে বোঝা কঠিন হয়ে যেতে পারে।"
 
 msgid ""
 "Acne is your dominant concern. The routine prioritizes sebum regulation and "
@@ -1714,12 +1704,8 @@ msgstr ""
 msgid "Do not skip phases. Stability first, treatment second."
 msgstr "কোনো ধাপ বাদ দেবেন না। আগে স্থিতিশীলতা, পরে চিকিৎসা।"
 
-msgid ""
-"Don't use steroid or mixed steroid-antifungal creams: they can make fungal "
-"infections worse."
-msgstr ""
-"স্টেরয়েড বা স্টেরয়েড-অ্যান্টিফাঙ্গাল মিশ্র ক্রিম ব্যবহার করবেন না: এগুলো ছত্রাক সংক্রমণ "
-"আরও খারাপ করতে পারে।"
+msgid "Steroid or mixed steroid-antifungal creams can make a fungal infection worse and spread it. A doctor can check what the rash is."
+msgstr "স্টেরয়েড বা স্টেরয়েড-অ্যান্টিফাঙ্গাল মিশ্র ক্রিম ছত্রাক সংক্রমণ আরও খারাপ করতে ও ছড়িয়ে দিতে পারে। ফুসকুড়িটি কী, তা একজন ডাক্তার দেখে বলতে পারবেন।"
 
 msgid ""
 "Dry skin needs a cleanser that cleans without removing what little moisture "
@@ -1862,13 +1848,8 @@ msgstr "Hyaluronic Acid সিরাম — হালকা ভেজা ত্�
 msgid "Hyaluronic Acid serum — damp skin before moisturizer"
 msgstr "Hyaluronic Acid সিরাম — ময়েশ্চারাইজারের আগে হালকা ভেজা ত্বকে"
 
-msgid ""
-"If a doctor prescribed it, keep following their instructions. If you bought "
-"a steroid cream yourself, don't stop or change it suddenly; a doctor can "
-"tell you how to come off it safely."
-msgstr ""
-"ডাক্তার দিয়ে থাকলে তাঁর নির্দেশনা মেনে চলুন। নিজে স্টেরয়েড ক্রিম কিনে থাকলে হঠাৎ "
-"বন্ধ বা বদল করবেন না; কীভাবে নিরাপদে ছাড়বেন তা একজন ডাক্তার বলে দিতে পারবেন।"
+msgid "If a doctor prescribed it, keep following their instructions. If you bought a steroid cream yourself, stopping it suddenly can cause a flare; a doctor can tell you how to come off it safely."
+msgstr "ডাক্তার দিয়ে থাকলে তাঁর নির্দেশনা মেনে চলুন। নিজে স্টেরয়েড ক্রিম কিনে থাকলে হঠাৎ বন্ধ করলে সমস্যা বেড়ে যেতে পারে; কীভাবে নিরাপদে ছাড়বেন তা একজন ডাক্তার বলে দিতে পারবেন।"
 
 msgid ""
 "If your face is swollen, see a doctor today, and get emergency care if your "
@@ -2144,12 +2125,8 @@ msgstr ""
 "৯-১১ পর্যন্ত পৌঁছায় — ত্বক উজ্জ্বল করার যেকোনো উপাদানের মতোই প্রতিদিন SPF ব্যবহার "
 "সমান গুরুত্বপূর্ণ।"
 
-msgid ""
-"Please see a doctor promptly, and don't apply products on open, bleeding or "
-"oozing skin."
-msgstr ""
-"অনুগ্রহ করে দ্রুত ডাক্তার দেখান, এবং খোলা, রক্ত পড়া বা রস বের হওয়া ত্বকে কোনো পণ্য "
-"লাগাবেন না।"
+msgid "It's worth seeing a doctor soon. Products put on open, bleeding or oozing skin can sting and slow healing."
+msgstr "শিগগিরই একজন ডাক্তার দেখানো ভালো। খোলা, রক্ত পড়া বা রস বের হওয়া ত্বকে কোনো পণ্য লাগালে জ্বালা করতে পারে এবং সারতে দেরি হতে পারে।"
 
 msgid "Possible dehydration (not sleep)"
 msgstr "সম্ভবত ত্বকে পানির ঘাটতি (ঘুমের কারণে নয়)"
@@ -2240,12 +2217,8 @@ msgstr ""
 "অ্যাকটিভ উপাদানের পরে লাগানো হয় — আর্দ্রতা আটকে রাখে ও সুরক্ষা-স্তরের (ব্যারিয়ার) "
 "আর্দ্রতা বজায় রাখে"
 
-msgid ""
-"See a dermatologist first. Once they have looked at your skin, come back and "
-"redo the analysis to get treatment steps that fit their advice."
-msgstr ""
-"আগে একজন চর্মরোগ বিশেষজ্ঞ দেখান। তিনি আপনার ত্বক দেখার পর ফিরে এসে আবার "
-"বিশ্লেষণটি করুন, যাতে তাঁর পরামর্শের সাথে মিলিয়ে চিকিৎসার ধাপ পান।"
+msgid "It's worth seeing a dermatologist first. After that, redo the analysis to get steps that fit their advice."
+msgstr "আগে একজন চর্মরোগ বিশেষজ্ঞ দেখানো ভালো। তারপর আবার বিশ্লেষণটি করুন, যাতে তাঁর পরামর্শের সাথে মিলিয়ে ধাপগুলো পান।"
 
 msgid "Sensitivity-safe; no conflict with barrier repair ingredients"
 msgstr ""
@@ -3034,18 +3007,14 @@ msgstr ""
 "এই পণ্যের উপাদান তালিকা আমাদের কাছে নেই, তাই যাচাই করতে পারছি না। প্যাকেটে "
 "তালিকাটি দেখুন।"
 
-msgid ""
-"We found no ingredient list for this whitening or beauty cream. BSTI has "
-"found mercury in some creams sold without a list, and mercury isn't printed "
-"on labels. If you use it, buy from a trusted seller and look for the list on "
-"the pack."
-msgstr "এই ফর্সাকারী বা বিউটি ক্রিমের কোনো উপাদান তালিকা আমরা পাইনি। তালিকা ছাড়া বিক্রি হওয়া কিছু ক্রিমে বিএসটিআই পারদ পেয়েছে, আর পারদের নাম লেবেলে ছাপা থাকে না। ব্যবহার করলে বিশ্বস্ত বিক্রেতার কাছ থেকে কিনুন এবং প্যাকেটে তালিকাটি খুঁজে দেখুন।"
+msgid "We found no ingredient list for this whitening or beauty cream. BSTI has found mercury and hydroquinone above the legal limits in some whitening creams sold here, and these are rarely printed on labels. Mercury can damage the kidneys and nerves. If you use it, buy from a trusted seller and look for the list on the pack."
+msgstr "এই ফর্সাকারী বা বিউটি ক্রিমের কোনো উপাদান তালিকা আমরা পাইনি। এখানে বিক্রি হওয়া কিছু ফর্সাকারী ক্রিমে বিএসটিআই আইনি সীমার বেশি পারদ ও হাইড্রোকুইনোন পেয়েছে, আর এগুলোর নাম লেবেলে খুব কমই ছাপা থাকে। পারদ কিডনি ও স্নায়ুর ক্ষতি করতে পারে। ব্যবহার করলে বিশ্বস্ত বিক্রেতার কাছ থেকে কিনুন এবং প্যাকেটে তালিকাটি খুঁজে দেখুন।"
 
 msgid "Bangladesh"
 msgstr "বাংলাদেশ"
 
-msgid "the EU and under the Minamata Convention"
-msgstr "ইউরোপীয় ইউনিয়ন ও মিনামাটা কনভেনশন"
+msgid "the EU, and above 1 ppm under the Minamata Convention"
+msgstr "ইউরোপীয় ইউনিয়নে, আর মিনামাটা কনভেনশন অনুযায়ী ১ পিপিএম-এর বেশি"
 
 msgid "the EU"
 msgstr "ইউরোপীয় ইউনিয়ন"
@@ -3121,10 +3090,8 @@ msgstr ""
 "আমাদের মনে হচ্ছে এখানে %(name)s লেখা আছে (\"%(raw)s\")। লেবেলটি দেখে নিন।"
 
 #, python-format
-msgid ""
-"%(names)s: this app doesn't suggest it during pregnancy or breastfeeding. "
-"Matters if you are pregnant."
-msgstr "%(names)s: গর্ভাবস্থা বা বুকের দুধ খাওয়ানোর সময় এই অ্যাপ এটি পরামর্শ দেয় না। আপনি গর্ভবতী হলে এটি জরুরি।"
+msgid "%(names)s: this app doesn't suggest it during pregnancy or breastfeeding. This matters if you are pregnant or breastfeeding."
+msgstr "%(names)s: গর্ভাবস্থা বা বুকের দুধ খাওয়ানোর সময় এই অ্যাপ এটি পরামর্শ দেয় না। আপনি গর্ভবতী হলে বা বুকের দুধ খাওয়ালে এটি জরুরি।"
 
 #, python-format
 msgid "%(names)s can sting or redden skin that reacts easily."
@@ -6156,3 +6123,18 @@ msgstr "ইউজারনেম বা পাসওয়ার্ড সঠি
 
 msgid "Too many sign-in attempts. Try again later."
 msgstr "অনেকবার সাইন ইনের চেষ্টা হয়েছে। পরে আবার চেষ্টা করুন।"
+
+#, python-format
+msgid "The list on %(source)s (checked %(checked)s) includes %(name)s, which is not allowed in cosmetics in %(where)s. Check the label on your pack: newer packs may differ. %(reason)s"
+msgstr "%(source)s-এর তালিকায় (%(checked)s তারিখে দেখা) %(name)s আছে, যা %(where)s-এ প্রসাধনীতে অনুমোদিত নয়। আপনার প্যাকেটের লেবেল দেখুন: নতুন প্যাকেটে তালিকা আলাদা হতে পারে। %(reason)s"
+
+#, python-format
+msgid "It contains %(name)s, which is not allowed in cosmetics in %(where)s. %(reason)s"
+msgstr "এতে %(name)s আছে, যা %(where)s-এ প্রসাধনীতে অনুমোদিত নয়। %(reason)s"
+
+#, python-format
+msgid "It contains %(name)s (see the safety notes). You may prefer another product."
+msgstr "এতে %(name)s আছে (নিরাপত্তার নোট দেখুন)। আপনি হয়তো অন্য একটি পণ্য বেছে নিতে চাইবেন।"
+
+msgid "for_baby must be true or false."
+msgstr "for_baby-এর মান true বা false হতে হবে।"

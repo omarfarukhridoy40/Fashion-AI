@@ -44,6 +44,7 @@ CONTENT_MIGRATIONS = [
     "skin.migrations.0032_ic_addendum_safety_seeds",
     "skin.migrations.0034_ic_review_reason_texts",
     "skin.migrations.0039_ic8c_awareness_texts",     # IC-8c (owner decision N-15): the calm reason texts
+    "skin.migrations.0040_ic8_review_follow_up",     # IC-8 review follow-up: the specific reason texts (H2, H4, M10, L12)
 ]
 
 CONTENT_MODELS = [

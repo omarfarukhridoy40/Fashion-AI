@@ -54,6 +54,9 @@ class ReviewTwoTest(SeededTestCase):
         found = check("Aqua, Mercury", product)
         self.assertFalse(any("newer packs" in f["text"] for f in found["safety"]["findings"]))
         # Owner decision N-15 (12 Dec 2026): no "Don't use it"; a full ban (not EU-only) still gets its own reason and the key.
-        self.assertIn("on a regulator's list", [r for r in found["personal"]["reasons"] if r["code"] == "banned"][0]["text"])
-        self.assertNotIn("may prefer another", [r for r in found["personal"]["reasons"] if r["code"] == "banned"][0]["text"])
+        # Healthcare-reviewer H1 (12 Dec 2026): a known substance is named: "It contains mercury (see the safety notes). You may
+        # prefer another product." (was "It includes something on a regulator's list").
+        reason = [r for r in found["personal"]["reasons"] if r["code"] == "banned"][0]
+        self.assertEqual((reason["text"], reason["args"]),
+                         ("It contains %(name)s (see the safety notes). You may prefer another product.", {"name": "mercury"}))
         self.assertEqual(found["personal"]["verdict"], "not_for_you")

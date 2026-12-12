@@ -231,8 +231,8 @@ class SafetySubstance(models.Model):
     ingredient = models.ForeignKey(Ingredient, on_delete=models.SET_NULL, null=True, blank=True, related_name="safety_entries")
     rx_only = models.BooleanField(default=False, help_text="A prescription medicine in Bangladesh (S8-6 list).")
     pregnancy_unsafe = models.BooleanField(default=False)
-    reason = models.CharField(max_length=300)
-    reason_bn = models.CharField(max_length=500, blank=True, default="")
+    reason = models.CharField(max_length=500)           # review follow-up: the specific texts (N-16) need more than 300
+    reason_bn = models.CharField(max_length=800, blank=True, default="")
     source_name = models.CharField(max_length=200)
     source_url = models.URLField(max_length=300)
     source_date = models.DateField()
@@ -770,11 +770,44 @@ class ProductCategory(models.Model):
                                        help_text='Group names in a research CSV that mean this category, e.g. ["face wash", '
                                                  '"cleanser"]. End a name with * to match every group that starts with it, '
                                                  'e.g. "makeup base:*".')
+    rinse_off_words = models.JSONField(default=list, blank=True,
+                                       help_text='Words in a product\'s name that make it rinse-off whatever the application says, '
+                                                 'e.g. ["shampoo", "wash"] for baby products. The leave-on rules and the '
+                                                 'children\'s rule exceptions read it.')
+
+    @staticmethod
+    def group_form(group):
+        """A research group as the importer compares it: ("prefix", normalised text) for "...*", else ("name", text)."""
+        from .ingredients.parse import norm
+        group = str(group).strip()
+        return ("prefix", norm(group[:-1])) if group.endswith("*") else ("name", norm(group))
 
     def clean(self):
         from django.core.exceptions import ValidationError
+        from .ingredients.parse import norm
         if not isinstance(self.research_groups, list) or not all(isinstance(g, str) and g.strip() for g in self.research_groups):
             raise ValidationError({"research_groups": 'A list of group names, e.g. ["face wash", "cleanser"].'})
+        if not isinstance(self.rinse_off_words, list) or not all(isinstance(w, str) and w.strip() for w in self.rinse_off_words):
+            raise ValidationError({"rinse_off_words": 'A list of words, e.g. ["shampoo", "wash"].'})
+        errors = []
+        others = ProductCategory.objects.exclude(pk=self.pk) if self.pk else ProductCategory.objects.all()
+        other_keys, other_groups = set(), {}
+        for key, groups in others.values_list("key", "research_groups"):
+            other_keys.add(norm(key))
+            for group in groups or ():
+                other_groups[self.group_form(group)] = key
+        for group in self.research_groups:
+            kind, text = self.group_form(group)
+            # Review D5: a prefix ends with a separator, so "makeup*" can't swallow "makeupremover".
+            if kind == "prefix" and not text.endswith(":"):
+                errors.append(f'"{group}": a name ending in * must end with ":" before the *, e.g. "makeup base:*".')
+            # Review D4: a group that another row's key or group already means would make the import ambiguous.
+            elif kind == "name" and text in other_keys:
+                errors.append(f'"{group}" is already the key of another category.')
+            elif (kind, text) in other_groups:
+                errors.append(f'"{group}" is already a research group of the "{other_groups[(kind, text)]}" category.')
+        if errors:
+            raise ValidationError({"research_groups": errors})
 
     def __str__(self):
         return f"{self.name_en} ({self.key})"
@@ -798,6 +831,10 @@ class ChildSafetyRule(models.Model):
     source_url = models.URLField(max_length=300)
     source_date = models.DateField()
     annex_ref = models.CharField(max_length=60, blank=True, default="", help_text="PROVISIONAL until checked against CosIng.")
+    caution_leave_on = models.BooleanField(default=False, help_text='In a leave-on children\'s product the note is a "Caution" '
+                                                                    '(otherwise "Good to know").')
+    leave_on_only = models.BooleanField(default=False, help_text="The rule is about leave-on products only (not shown for a "
+                                                                 "rinse-off one, such as a baby shampoo).")
     is_active = models.BooleanField(default=True)
 
     def save(self, *args, **kwargs):
