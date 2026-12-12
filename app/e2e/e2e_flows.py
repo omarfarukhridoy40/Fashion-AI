@@ -319,3 +319,28 @@ class SteroidCheckFlowTest(E2ETestCase):
                 self.check_page(page, f"steroid-red-flag-{lang}")
                 page.locator('[data-testid="rf-book"]').click()
                 page.wait_for_url("**/doctors/")
+
+
+class SunscreenCoachFlowTest(E2ETestCase):
+    """IC-10: the sunscreen list (cheapest per day first), then a sunscreen's page with the coach and its cost (phone, axe)."""
+
+    def test_sunscreen_list_to_product_coach(self):
+        from skin.models import Product
+
+        common = dict(brand="Testbrand", note="", ingredient_key="", is_recommendable=False, category_id="sunscreen",
+                      inci_raw="Aqua, Glycerin, Phenoxyethanol", source_url="https://example.com/sun", source_kind="retailer",
+                      sold_at=["Shopone"])
+        cheap = Product.objects.create(name="Testbrand Sun Milk SPF 50", variant="100 ml", price_min_bdt=500, price_max_bdt=600, **common)
+        Product.objects.create(name="Testbrand Sun Gel SPF 50", variant="50 ml", price_min_bdt=550, price_max_bdt=700, **common)
+        for lang in ("en", "bn"):
+            with self.subTest(lang=lang):
+                page = self.page(PHONE, lang)                      # nobody signed in
+                page.goto("/skin/check/")
+                page.locator('[data-testid="ss-search-link"] a').click()
+                expect(page.locator('[data-testid="ss-list"] li').first).to_contain_text(cheap.name)
+                self.check_page(page, f"sunscreen-list-{lang}")
+                page.locator('[data-testid="ss-list"] li a').first.click()
+                expect(page.locator('[data-testid="ic-product-name"]')).to_have_text(cheap.name)
+                expect(page.locator('[data-testid="ss-cost"]')).to_be_visible()
+                expect(page.locator('[data-testid="ss-tips"]')).to_be_visible()
+                self.check_page(page, f"sunscreen-product-{lang}")

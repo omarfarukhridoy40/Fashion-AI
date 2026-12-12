@@ -10,6 +10,7 @@ later items append their sections.
 |---|---|---|
 | IC-8 | `b2189f6` | Product data refresh (1,005 products), categories as data (D1), children's rules, B6/B7/W1. |
 | IC-8c | this commit | Awareness, not alarm (N-15, N-16): labels, texts, the calm look; engine levels, verdict keys and corpus expectations unchanged. Migration `skin 0039`. |
+| IC-10 | this commit | Sunscreen coach: amount with sources, cost per day on each sunscreen's page, `/skin/check/sunscreens/` list (+ API). See "IC-10" below. |
 
 ## IC-8c: what changed besides the words
 
@@ -108,9 +109,61 @@ Every text IC-8c changed, then (rows 26-48) the IC-8 / IC-8c review follow-up (h
 | 67 | (new) Red-flag check, all no | — | Thank you. None of these signs came up. If the rash changes or you are unsure, a doctor can check it. |
 | 68 | (new) Red-flag check, not all answered | — | Answer all three questions to see what it means. |
 | 69 | (new) API errors | — | No such medicine. / Answer all three questions with true or false. |
+| 70 | (new) Sunscreen coach title (sunscreen product page, list page; `skin/ingredients/sunscreen.py`) — IC-10 | — | Sunscreen: how much, and the cost |
+| 71 | (new) Sunscreen amount — IC-10, PROVISIONAL | — | For the face and neck, about 1.8 g each time. That is the amount the SPF is tested with (2 mg on each square centimetre of skin) over an adult's face and neck (about 885 square centimetres). Sources: EU Commission Recommendation 2006/647/EC; SCCS Notes of Guidance, 12th revision (Table 4) |
+| 72 | (new) Two-finger guide + drawing (inline SVG; its title: "A drawing of two fingers, each with a line of sunscreen along its length.") | — | Two finger-lengths: a line of sunscreen along the index and middle fingers. The American Academy of Dermatology says this is about a teaspoon, for the face. The doctors who made the guide used it for the whole head, face and neck. Sources: AAD; Taylor and Diffey, BMJ 2002 |
+| 73 | (new) Generous guide | — | A generous everyday guide: about 1 teaspoon (5 ml) for the face, including the neck and ears. Source: Cancer Council Australia |
+| 74 | (new) "What it may do" — N-16 | — | Sunscreen helps protect the skin against sunburn, skin cancer and early skin ageing. / A tinted sunscreen with iron oxide also helps protect against dark spots. Source: AAD |
+| 75 | (new) "What to know" — N-16 | — | With less than the tested amount, the protection is much lower than the SPF on the label: if the amount is halved, protection may fall by as much as two-thirds. / It delays sunburn but does not block all UV. Sources: EU 2006/647/EC (recital 14); WHO |
+| 76 | (new) "Tips" | — | Outdoors, put it on again about every 2 hours, and after sweating or swimming. / On hot days the sun's UV is strongest from two hours before to two hours after solar noon: roughly 10 am to 2 pm in Bangladesh. Sources: WHO; AAD |
+| 77 | (new) Cost per day (product page, only with a size and a price) — IC-10 | — | Cost per day: Tk %(price)s, %(size)s %(unit)s ≈ %(days)s days at the right amount ≈ at least Tk %(per_day)s a day / Seen at Tk %(low)s to %(high)s; the cost per day uses the lowest price. / Once a day on the face and neck, at about 1.8 g. Putting it on again outdoors uses more. |
+| 78 | (new) Links | — | All sunscreens by cost per day (sunscreen product page) / Sunscreens by cost per day (checker search page) |
+| 79 | (new) List page `/skin/check/sunscreens/` (API `GET /api/v1/sunscreens/`) | — | Sunscreens by cost per day / Sunscreens whose size and price we know, the lowest cost per day first. This is a list, not a suggestion: each product's own page has its notes. / Prices as seen at shops when checked; they change. / No sunscreen has a known size and price yet. |
+| 80 | (new) List rows | — | at least Tk %(per_day)s a day · Tk %(price)s, %(size)s %(unit)s ≈ %(days)s days; the safety label (Caution / Good to know / Nothing flagged, or the list-only "No ingredient list yet" / "List partly checked"); signed in with a profile, the personal verdict label |
 
 ## IC-8c gate
 
 flake8 clean; `check` no issues; `makemigrations --check` no changes; `test skin` 634 OK (13 new in `test_ic8c`); `test ai api
 core doctor fashion growth metrics user` 736 OK; `node --test` 36 OK. Checker corpus expectations unchanged. e2e not run (no
 e2e assertion uses the changed wording; `e2e_flows` checks `data-level="banned"`, an unchanged key).
+
+## IC-10: sunscreen coach (12 Dec 2026)
+
+**Numbers and sources** (all PROVISIONAL for the healthcare-reviewer; constants in `app/skin/ingredients/sunscreen.py`):
+
+| Number | Source (opened 12 Dec 2026) |
+|---|---|
+| 2 mg/cm² test amount; about 36 g (6 teaspoons) for an adult body; "if the quantity applied is reduced by half, protection may fall by as much as two-thirds" | EU Commission Recommendation 2006/647/EC, recital 14, https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32006H0647 (EUR-Lex served an empty page to the fetch tool; the wording was read from the OJ L 265 PDF copy) |
+| Face 565 cm², face cream also on the neck +320 cm² | SCCS Notes of Guidance, 12th revision (SCCS/1647/22, corrigendum 2), Table 4, from Bremmer et al. 2006, https://health.ec.europa.eu/publications/sccs-notes-guidance-testing-cosmetic-ingredients-and-their-safety-evaluation-12th-revision_en |
+| Face + neck: 2 mg × 885 cm² = 1.77 g, shown "about 1.8 g" | the two above (our arithmetic) |
+| About 1 teaspoon (5 ml) for the face, including neck and ears | Cancer Council Australia, https://www.cancer.org.au/cancer-information/causes-and-prevention/sun-safety/preventing-skin-cancer/how-to-apply-sunscreen (the page says "approximately", not "at least") |
+| Two finger-lengths ≈ a teaspoon, for the face; sunburn, skin cancer, premature ageing; tinted iron oxide and dark spots; reapply every two hours and after swimming or sweating | American Academy of Dermatology, https://www.aad.org/public/everyday-care/sun-protection/shade-clothing-sunscreen/how-to-apply-sunscreen (updated 15 Aug 2025) |
+| Two finger-strips cover the head, neck and face region at about 2 mg/cm² (origin of the rule) | Taylor and Diffey, BMJ 2002;324:1526, https://pmc.ncbi.nlm.nih.gov/articles/PMC1123459 |
+| Delays sunburn, cannot block all UV; reapply every two hours; UV strongest two hours either side of solar noon (roughly 10 am to 2 pm in Bangladesh, solar noon in Dhaka about 11:50-12:10) | WHO, https://www.who.int/news-room/q-a-detail/radiation-protecting-against-skin-cancer (16 Jul 2024) |
+
+**The owner's 1.2 g and the cited area.** The owner's input asked for about 1.2 g computed as 2 mg/cm² × a cited face+neck
+area. The only citable area found is the SCCS default (face 565 cm² + neck 320 cm² = 885 cm²), which gives 1.77 g, not 1.2 g
+(1.2 g would need about 600 cm², an anecdotal figure with no citable source). The app uses the cited 1.77 g; one constant
+(`FACE_CM2`/`NECK_CM2`) changes it. Owner and healthcare-reviewer to confirm.
+
+**Rounding:** days = size ÷ 1.77 g, rounded down; taka a day = the lowest price seen ÷ those days, rounded up (a true "at
+least"). The price range is stated when min ≠ max. No size or no price: no figure (never estimated).
+
+**Size parsing:** g and ml alike; oz × 28.35 g, fl oz × 29.57 ml (rounded down to 0.1); a metric size with its oz equivalent
+uses the metric size. Gives up on: no unit ("10"), counts and packs ("1pcs", "8gm (3 pcs)", "28 g / 0.98 oz (1 sheet)",
+"2 x 50 ml"), two different sizes ("100ml/160ml"), ranges, other units or words. Dev DB (12 Dec 2026): all 94 sunscreens parse
+and have a price, so 94 have a cost per day (Tk 5 to Tk 317 a day, median about Tk 31; the top is a 7 g stick); across all 193 variant strings only
+"", "10", "100ml/160ml", "1pcs", "28 g / 0.98 oz (1 sheet)" and "8gm (3 pcs)" give up.
+
+**Decisions where the spec was silent:** one application a day (reapplying outdoors "uses more", stated); list rows with no
+list or a partly read list get a neutral list-only label ("No ingredient list yet" / "List partly checked") because IC-8c gives
+those levels no label; units "g"/"ml" stay in Latin letters in Bangla; the coach (amount, both sides, tips) shows on every
+sunscreen page, with the cost only when known, and on the list page; API: `GET /api/v1/sunscreens/` (throttle `ic_search`) and
+`sunscreen_cost` (null when unknown) in the product check API for sunscreens; the list is built once per content version
+(a Product save bumps it), the personal verdict per request from the cached profiles (query count does not grow with rows).
+
+## IC-10 gate
+
+flake8 clean; `check` no issues; `makemigrations --check --dry-run` no changes. Targeted tests (N-17): `skin.tests.test_ic10`
+(new), `test_ic8c`, `test_ic7`, `test_ic8b`, `test_ic9`, `core.test_i18n`. e2e `SunscreenCoachFlowTest` (phone, EN and BN,
+axe) OK.

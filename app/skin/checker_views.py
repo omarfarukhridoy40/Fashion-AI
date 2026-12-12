@@ -181,7 +181,26 @@ def product_check(request, pk):
     user = user_facts(request.user)
     context = {"product": product_info(product), "result": product_result(product, user), "signed_in": request.user.is_authenticated,
                "has_profile": user is not None, "cosing_url": COSING_URL}
+    if product.category_id == checker.SUNSCREEN_CATEGORY:          # IC-10: the sunscreen coach and the cost per day
+        context.update(coach=checker.sunscreen_coach(), sunscreen_cost=sunscreen_cost(product),
+                       sunscreen_link=gettext(checker.ss.LIST_LINK))
     return _cache_header(render(request, "skin_profile/checker_product.html", context), request.user.is_authenticated)
+
+
+def sunscreen_cost(product):
+    """IC-10: a sunscreen's cost per day at the right amount, or None (no size or no price: never estimated)."""
+    return checker.sunscreen_cost(product.price_min_bdt, product.price_max_bdt, product.variant)
+
+
+def sunscreen_list(request):
+    """
+    IC-10: sunscreens with a known cost per day, cheapest first, each with its safety label; a signed-in user with a skin
+    profile sees the personal verdict on each row. A list, not a suggestion.
+    """
+    user = user_facts(request.user)
+    context = {"rows": checker.sunscreen_list(user), "texts": checker.sunscreen_page_texts(), "coach": checker.sunscreen_coach(),
+               "signed_in": request.user.is_authenticated, "has_profile": user is not None}
+    return _cache_header(render(request, "skin_profile/checker_sunscreens.html", context), request.user.is_authenticated)
 
 
 def ingredient_paste(request):

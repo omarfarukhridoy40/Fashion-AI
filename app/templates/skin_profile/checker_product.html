@@ -20,6 +20,7 @@
       {% endif %}
     </div>
     {% include "skin_profile/_checker_result.html" %}
+    {% if coach %}{% include "skin_profile/_sunscreen_coach.html" %}{% endif %}
     <p class="fashion-actions">
       <a href="{% url 'ingredient_search' %}" class="btn btn-secondary">{% translate "Search again" %}</a>
       <a href="{% url 'product_suggest' %}?product={{ product.pk }}" class="btn btn-ghost">{% translate "Something wrong? Tell us" %}</a>

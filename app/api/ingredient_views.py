@@ -75,6 +75,8 @@ class ProductCheckView(APIView):
             return Response({"detail": _("No such product.")}, status=status.HTTP_404_NOT_FOUND)
         user = checker_views.user_facts(request.user)
         body = {"product": checker_views.product_info(product), **checker_views.product_result(product, user)}
+        if product.category_id == checker.SUNSCREEN_CATEGORY:      # IC-10: null when the size or price isn't known
+            body["sunscreen_cost"] = checker_views.sunscreen_cost(product)
         return _no_store(Response(body), request)
 
 
@@ -160,6 +162,26 @@ class MedicineRedFlagView(APIView):
         if found["booking_url"]:
             found["booking_url"] = request.build_absolute_uri(found["booking_url"])
         return _no_store(Response(found))
+
+
+class SunscreenListView(APIView):
+    """
+    IC-10: sunscreens with a known cost per day (one application a day on the face and neck at the tested amount),
+    cheapest first, each with its safety level; "personal" is the personal verdict with a token of a user with a skin
+    profile, else null. A list, not a suggestion.
+    """
+
+    permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "ic_search"
+
+    @extend_schema(responses={200: OpenApiTypes.OBJECT})
+    def get(self, request):
+        user = checker_views.user_facts(request.user)
+        texts = checker.sunscreen_page_texts()
+        body = {"grams_per_day": str(checker.ss.GRAMS_PER_DAY), "note": texts["intro"], "basis": texts["basis"],
+                "sunscreens": checker.sunscreen_list(user), "coach": checker.sunscreen_coach()}
+        return _no_store(Response(body), request)
 
 
 class ProductSuggestView(APIView):

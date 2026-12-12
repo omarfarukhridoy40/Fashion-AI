@@ -30,3 +30,8 @@
 .ic-question legend { font-weight: 600; margin-bottom: .3rem; }
 .ic-question label { display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; margin-right: 1.2rem; }
 .ic-red-flag-result { margin-top: .8rem; padding-top: .6rem; border-top: 1px solid #eaecf0; }
+/* IC-10: the sunscreen coach (calm look: neutral, no alert colours). */
+.ss-amount { display: flex; gap: 1rem; align-items: flex-start; }
+.ss-drawing { flex: 0 0 auto; }
+.ss-list .trend-verdict { display: block; margin-top: .3rem; }
+.ss-list .ic-level { margin-left: .4rem; }

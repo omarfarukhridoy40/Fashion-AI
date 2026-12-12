@@ -17,13 +17,14 @@ from django.utils import translation
 from django.utils.translation import gettext, gettext_noop
 
 from ..content_cache import content_get, content_set, content_version, versioned_key
-from ..db_access import get_ingredient_kb, get_medicine_index, get_product_categories, search_product_rows
+from ..db_access import get_ingredient_kb, get_medicine_index, get_product_categories, get_sunscreen_products, search_product_rows
 from ..ingredient_data.functions import FUNCTIONS
 from ..ingredient_data.safety import LEAVE_ON_BANNED
 from ..logic import REACTIVE_REACTIONS, pregnancy_unsafe_keys
 from ..rx_only import term_key
+from . import sunscreen as ss
 from .match import match_label
-from .medicine import STEROID_MEDICINE, MEDICINE, is_steroid_name, match_medicines
+from .medicine import STEROID_MEDICINE, MEDICINE, digits, is_steroid_name, match_medicines
 from .parse import norm
 from .verdict import BANNED, CARE, GOOD, GOOD_TO_KNOW, NONE, NOT_FOR_YOU, NOT_NEEDED, RESTRICTED, check as run_check
 
@@ -275,3 +276,108 @@ def search_products(q):
                   "kind_label": gettext(STEROID_MEDICINE if any(is_steroid_name(g) for g in m["generics"]) else MEDICINE)}
                  for m in cached["medicines"]]
     return {"query": q, **cached, "medicines": medicines}
+
+
+# IC-10: the sunscreen coach. Numbers and their sources in skin/ingredients/sunscreen.py (pure).
+SUNSCREEN_CATEGORY = "sunscreen"
+
+
+def _taka(value):
+    """A taka amount with thousands commas, Bangla digits in Bangla."""
+    return digits(f"{value:,}")
+
+
+def sunscreen_coach():
+    """How much, both sides (N-16) and the tips, in the active language, each with its sources."""
+    def src(*keys):
+        return [{"name": ss.SOURCES[k][0], "url": ss.SOURCES[k][1]} for k in keys]
+
+    return {
+        "title": gettext(ss.TITLE), "sources_label": gettext(ss.SOURCES_LABEL),
+        "amount": gettext(ss.AMOUNT) % {"grams": digits(ss.GRAMS_SHOWN), "area": digits(ss.FACE_CM2 + ss.NECK_CM2)},
+        "amount_sources": src("eu", "sccs"),
+        "generous": gettext(ss.GENEROUS), "generous_sources": src("cancer_council"),
+        "two_fingers": gettext(ss.TWO_FINGERS), "two_fingers_sources": src("aad", "bmj"), "drawing": gettext(ss.DRAWING),
+        "may_do_title": gettext(ss.MAY_DO_TITLE), "may_do": [gettext(ss.MAY_DO), gettext(ss.MAY_DO_TINTED)], "may_do_sources": src("aad"),
+        "to_know_title": gettext(ss.TO_KNOW_TITLE), "to_know": [gettext(ss.TOO_LITTLE), gettext(ss.NOT_ALL)],
+        "to_know_sources": src("eu", "who"),
+        "tips_title": gettext(ss.TIPS_TITLE), "tips": [gettext(ss.REAPPLY), gettext(ss.MIDDAY)], "tips_sources": src("who", "aad"),
+    }
+
+
+def sunscreen_cost(price_min, price_max, variant):
+    """
+    The cost per day of a sunscreen at the right amount, in the active language, or None when its size or price isn't
+    known (never estimated). {"days", "per_day", "line", "range", "basis"}
+    """
+    size = ss.parse_size(variant)
+    cost = ss.cost_per_day(price_min, size)
+    if cost is None:
+        return None
+    values = {"price": _taka(price_min), "size": digits(ss.amount_text(size[0])), "unit": size[1],
+              "days": digits(cost["days"]), "per_day": _taka(cost["per_day"])}
+    spread = price_max and price_max != price_min
+    return {"days": cost["days"], "per_day": cost["per_day"], "size": ss.amount_text(size[0]), "unit": size[1],
+            "line": gettext(ss.COST) % values,
+            "range": gettext(ss.COST_RANGE) % {"low": _taka(price_min), "high": _taka(price_max)} if spread else "",
+            "basis": gettext(ss.COST_BASIS) % {"grams": digits(ss.GRAMS_SHOWN)}}
+
+
+def _sunscreen_rows():
+    """
+    The sunscreens with a known cost per day, cheapest per day first, with their safety level and profile. Built once per
+    content version (a Product save bumps it) and shared by every visitor: nothing personal is cached.
+    """
+    key = versioned_key("ic_sunscreens:v1")
+    cached = content_get(key)
+    if cached is not None:
+        return cached
+    t = tables()
+    rows = []
+    for product in get_sunscreen_products():
+        size = ss.parse_size(product.variant)
+        cost = ss.cost_per_day(product.price_min_bdt, size)
+        if cost is None:
+            continue
+        profile = profile_for_product(product)
+        safety = run_check(profile, None, t)["safety"]
+        rows.append({"pk": product.pk, "brand": product.brand, "name": product.name, "variant": product.variant,
+                     "price_min": product.price_min_bdt, "price_max": product.price_max_bdt, "size": ss.amount_text(size[0]),
+                     "unit": size[1], "days": cost["days"], "per_day": cost["per_day"], "level": safety["level"],
+                     "level_label": safety_label(safety["level"], safety["findings"]), "profile": profile})
+    rows.sort(key=lambda r: (r["per_day"], r["price_min"], r["brand"].casefold(), r["name"].casefold(), r["pk"]))
+    content_set(key, rows)
+    return rows
+
+
+def sunscreen_list(user):
+    """
+    IC-10: the list page's rows in the active language. A list, not a suggestion. With the user's own facts (a signed-in
+    user with a skin profile) each row carries the personal verdict, as on the product page; computed here per request.
+    """
+    t = tables() if user else None
+    out = []
+    for row in _sunscreen_rows():
+        item = {"pk": row["pk"], "brand": row["brand"], "name": row["name"], "variant": row["variant"],
+                "price_min": row["price_min"], "price_max": row["price_max"], "size": row["size"], "unit": row["unit"],
+                "days": row["days"], "per_day": row["per_day"], "level": row["level"],
+                "level_label": gettext(row["level_label"] or ss.ROW_LEVEL_LABELS.get(row["level"], "")) if row["level"] else "",
+                "cost": gettext(ss.ROW_COST) % {"per_day": _taka(row["per_day"])},
+                "detail": gettext(ss.ROW_DAYS) % {"price": _taka(row["price_min"]), "size": digits(row["size"]), "unit": row["unit"],
+                                                  "days": digits(row["days"])},
+                "personal": None}
+        if user:
+            found = run_check(row["profile"], user, t)
+            personal = found["personal"]
+            if personal and not found["face_only"]:
+                item["personal"] = {"verdict": personal["verdict"],
+                                    "verdict_label": gettext(verdict_label(personal["verdict"], personal["reasons"]))}
+        out.append(item)
+    return out
+
+
+def sunscreen_page_texts():
+    """The list page's own texts."""
+    return {"title": gettext(ss.LIST_TITLE), "intro": gettext(ss.LIST_INTRO), "prices": gettext(ss.LIST_PRICES),
+            "empty": gettext(ss.LIST_EMPTY),
+            "basis": gettext(ss.COST_BASIS) % {"grams": digits(ss.GRAMS_SHOWN)}, "link": gettext(ss.LIST_LINK)}

@@ -549,3 +549,12 @@ def search_product_rows(q):
             "banned": [{"kind": "banned", "pk": b.pk, "name": b.name, "regulator": b.regulator, "reason": b.reason,
                         "reason_bn": b.reason_bn, "source_url": b.source_url, "source_date": b.source_date.isoformat()}
                        for b in banned]}
+
+
+def get_sunscreen_products():
+    """
+    IC-10: the visible sunscreens with a price (the cost-per-day list reads their size from the variant). Product rows,
+    not cached here: skin.ingredients.service caches the built list per content version (a Product save bumps it).
+    """
+    return list(Product.objects.filter(is_active=True, is_demo=False, category_id="sunscreen", price_min_bdt__gt=0)
+                .exclude(variant="").order_by("pk"))

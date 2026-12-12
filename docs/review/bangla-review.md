@@ -2458,3 +2458,39 @@ counts) show in Bangla digits in Bangla. Old/new English: `docs/reports/sprint-1
 |  | Did you mean: | আপনি কি এটি খুঁজছেন: |
 |  | Showing %(shown)s of %(total)s medicines. Search the brand name to find one. | %(total)sটি ওষুধের মধ্যে %(shown)sটি দেখানো হচ্ছে। নির্দিষ্ট একটি খুঁজতে ব্র্যান্ডের নাম লিখে খুঁজুন। |
 |  | No such medicine. / Answer all three questions with true or false. (API) | এমন কোনো ওষুধ নেই। / তিনটি প্রশ্নেরই উত্তর true বা false দিয়ে দিন। |
+
+## Sprint 10: IC-10 sunscreen coach (12 Dec 2026)
+
+**PROVISIONAL drafts** written by Claude, not yet checked by a native speaker. All lines are in
+`app/locale/bn/LC_MESSAGES/django.po`. Rows marked **CLINICAL** also need a clinician. Numbers (grams, area, prices, days, taka a
+day) show in Bangla digits in Bangla; the units g and ml stay in Latin letters; "Tk" is written ৳. Old/new English:
+`docs/reports/sprint-10.md` rows 70-80.
+
+| Flag | English | Bangla draft |
+|---|---|---|
+|  | Sunscreen: how much, and the cost | সানস্ক্রিন: কতটা লাগে, আর খরচ কত |
+| CLINICAL | For the face and neck, about %(grams)s g each time. That is the amount the SPF is tested with (2 mg on each square centimetre of skin) over an adult's face and neck (about %(area)s square centimetres). | মুখ আর গলার জন্য প্রতিবার প্রায় %(grams)s গ্রাম। SPF যে পরিমাণে পরীক্ষা করা হয় (ত্বকের প্রতি বর্গসেন্টিমিটারে ২ মিলিগ্রাম), একজন প্রাপ্তবয়স্কের মুখ আর গলায় (প্রায় %(area)s বর্গসেন্টিমিটার) সেটাই এই পরিমাণ। |
+| CLINICAL | Two finger-lengths: a line of sunscreen along the index and middle fingers. The American Academy of Dermatology says this is about a teaspoon, for the face. The doctors who made the guide used it for the whole head, face and neck. | দুই আঙুল: তর্জনী আর মধ্যমা বরাবর সানস্ক্রিনের একটি করে লাইন। আমেরিকান একাডেমি অব ডার্মাটোলজি বলে, এটি প্রায় এক চা-চামচ, মুখের জন্য। যে চিকিৎসকেরা এই হিসাবটি তৈরি করেছিলেন, তাঁরা এটি পুরো মাথা, মুখ আর গলার জন্য ধরেছিলেন। |
+|  | A drawing of two fingers, each with a line of sunscreen along its length. | দুটি আঙুলের ছবি, প্রতিটির দৈর্ঘ্য বরাবর সানস্ক্রিনের একটি লাইন। |
+| CLINICAL | A generous everyday guide: about 1 teaspoon (5 ml) for the face, including the neck and ears. | রোজকার একটি উদার হিসাব: মুখের জন্য, গলা আর কান সহ, প্রায় ১ চা-চামচ (৫ মিলি)। |
+| CLINICAL | Sunscreen helps protect the skin against sunburn, skin cancer and early skin ageing. | সানস্ক্রিন রোদে পোড়া, ত্বকের ক্যানসার আর ত্বক আগেভাগে বুড়িয়ে যাওয়া থেকে ত্বককে রক্ষা করতে সাহায্য করে। |
+| CLINICAL | A tinted sunscreen with iron oxide also helps protect against dark spots. | আয়রন অক্সাইডযুক্ত রঙিন (টিন্টেড) সানস্ক্রিন কালো দাগ থেকেও রক্ষা করতে সাহায্য করে। |
+| CLINICAL | With less than the tested amount, the protection is much lower than the SPF on the label: if the amount is halved, protection may fall by as much as two-thirds. | পরীক্ষার পরিমাণের চেয়ে কম দিলে সুরক্ষা লেবেলের SPF-এর চেয়ে অনেক কম হয়: পরিমাণ অর্ধেক হলে সুরক্ষা তিন ভাগের দুই ভাগ পর্যন্ত কমে যেতে পারে। |
+| CLINICAL | It delays sunburn but does not block all UV. | এটি রোদে পোড়া দেরিতে আনে, তবে সব UV আটকায় না। |
+|  | Tips | কিছু পরামর্শ |
+| CLINICAL | Outdoors, put it on again about every 2 hours, and after sweating or swimming. | বাইরে থাকলে প্রায় প্রতি ২ ঘণ্টায় এবং ঘাম বা সাঁতারের পরে আবার লাগানো যায়। |
+| CLINICAL | On hot days the sun's UV is strongest from two hours before to two hours after solar noon: roughly 10 am to 2 pm in Bangladesh. | গরমের দিনে সূর্যের UV সবচেয়ে বেশি থাকে সৌর দুপুরের দুই ঘণ্টা আগে থেকে দুই ঘণ্টা পর পর্যন্ত: বাংলাদেশে মোটামুটি সকাল ১০টা থেকে দুপুর ২টা। |
+|  | Sources: | সূত্র: |
+|  | Cost per day | দিনে খরচ |
+| CLINICAL | Tk %(price)s, %(size)s %(unit)s ≈ %(days)s days at the right amount ≈ at least Tk %(per_day)s a day | ৳%(price)s, %(size)s %(unit)s ≈ ঠিক পরিমাণে %(days)s দিন ≈ দিনে অন্তত ৳%(per_day)s |
+|  | Seen at Tk %(low)s to %(high)s; the cost per day uses the lowest price. | দাম দেখা গেছে ৳%(low)s থেকে ৳%(high)s; দিনের খরচ সবচেয়ে কম দাম ধরে হিসাব করা। |
+| CLINICAL | Once a day on the face and neck, at about %(grams)s g. Putting it on again outdoors uses more. | দিনে একবার মুখ আর গলায়, প্রায় %(grams)s গ্রাম করে। বাইরে আবার লাগালে আরও বেশি লাগে। |
+|  | All sunscreens by cost per day | দিনের খরচ অনুযায়ী সব সানস্ক্রিন |
+|  | Sunscreens by cost per day | দিনের খরচ অনুযায়ী সানস্ক্রিন |
+|  | Sunscreens whose size and price we know, the lowest cost per day first. This is a list, not a suggestion: each product's own page has its notes. | যেসব সানস্ক্রিনের মাপ আর দাম আমরা জানি, দিনে সবচেয়ে কম খরচেরটি আগে। এটি একটি তালিকা, পরামর্শ নয়: প্রতিটি পণ্যের নিজের পাতায় তার নোট আছে। |
+|  | Prices as seen at shops when checked; they change. | দাম দোকানে যাচাইয়ের সময় যেমন দেখা গেছে; দাম বদলায়। |
+|  | No sunscreen has a known size and price yet. | এখনো কোনো সানস্ক্রিনের মাপ আর দাম জানা নেই। |
+|  | at least Tk %(per_day)s a day | দিনে অন্তত ৳%(per_day)s |
+|  | Tk %(price)s, %(size)s %(unit)s ≈ %(days)s days | ৳%(price)s, %(size)s %(unit)s ≈ %(days)s দিন |
+|  | No ingredient list yet | এখনো উপাদানের তালিকা নেই |
+|  | List partly checked | তালিকা আংশিক যাচাই করা |

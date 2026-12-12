@@ -48,6 +48,40 @@ biggest local skin harm we know of, and these texts speak to it directly. Every 
 - Questions for you: is the time frame "usually within days" right for the benefit? Should the red-flag check also ask about
   the face or the groin, or about children? Is "Peeling acid" a fair plain word for salicylic acid in these creams?
 
+## Next: the sunscreen coach (IC-10, 12 December 2026)
+
+Shown on every sunscreen's checker page and on `/skin/check/sunscreens/` (sunscreens with a known size and price, the lowest
+cost per day first; a list, not a suggestion). Every number and text is PROVISIONAL; mark each **keep**, **stronger**,
+**softer** or **remove**.
+
+- **The amount: about 1.8 g for the face and neck.** 2 mg/cm² (the SPF test amount, EU Recommendation 2006/647/EC recital 14,
+  https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32006H0647) × 885 cm² (face 565 cm² + neck 320 cm², the SCCS
+  default skin areas, Notes of Guidance 12th revision Table 4,
+  https://health.ec.europa.eu/publications/sccs-notes-guidance-testing-cosmetic-ingredients-and-their-safety-evaluation-12th-revision_en)
+  = 1.77 g. The owner had proposed about 1.2 g (about 600 cm², not citable). Which do you prefer?
+- **The cost per day** uses one application a day at 1.77 g: days = pack size ÷ 1.77 g (rounded down), taka a day = the lowest
+  price ÷ days (rounded up), shown as "at least Tk X a day". Example: Tk 550, 50 ml ≈ 28 days ≈ at least Tk 20 a day.
+- **Texts** (English; the Bangla drafts are in `docs/review/bangla-review.md`):
+  1. For the face and neck, about 1.8 g each time. That is the amount the SPF is tested with (2 mg on each square centimetre of
+     skin) over an adult's face and neck (about 885 square centimetres).
+  2. Two finger-lengths: a line of sunscreen along the index and middle fingers. The American Academy of Dermatology says this
+     is about a teaspoon, for the face. The doctors who made the guide used it for the whole head, face and neck. (AAD,
+     https://www.aad.org/public/everyday-care/sun-protection/shade-clothing-sunscreen/how-to-apply-sunscreen; Taylor and
+     Diffey, BMJ 2002, https://pmc.ncbi.nlm.nih.gov/articles/PMC1123459) A simple drawing of two fingers with a line of
+     sunscreen on each.
+  3. A generous everyday guide: about 1 teaspoon (5 ml) for the face, including the neck and ears. (Cancer Council Australia,
+     https://www.cancer.org.au/cancer-information/causes-and-prevention/sun-safety/preventing-skin-cancer/how-to-apply-sunscreen)
+  4. What it may do: Sunscreen helps protect the skin against sunburn, skin cancer and early skin ageing. A tinted sunscreen
+     with iron oxide also helps protect against dark spots. (AAD)
+  5. What to know: With less than the tested amount, the protection is much lower than the SPF on the label: if the amount is
+     halved, protection may fall by as much as two-thirds. (EU 2006/647/EC) It delays sunburn but does not block all UV. (WHO,
+     https://www.who.int/news-room/q-a-detail/radiation-protecting-against-skin-cancer)
+  6. Tips: Outdoors, put it on again about every 2 hours, and after sweating or swimming. On hot days the sun's UV is strongest
+     from two hours before to two hours after solar noon: roughly 10 am to 2 pm in Bangladesh. (WHO; AAD)
+- Questions for you: is 1.8 g (or 1.2 g) the right figure to show? Should melasma or uneven tone be named under "What it may
+  do" (we found no cited body page that says it for every sunscreen, only AAD for tinted iron-oxide ones)? None of these texts
+  is a caution, so none is in section 4.
+
 ## 1. The engine matrix (`docs/review/engine_matrix.html`)
 
 Open it in any browser. Each row is **one routine** and the kinds of people who get it: skin types, states, top concerns, how many answer combinations lead to it, and one example answer set.

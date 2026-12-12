@@ -14,6 +14,7 @@ urlpatterns = [
     path('check/', checker_views.ingredient_search, name='ingredient_search'),
     path('check/p/<int:pk>/', checker_views.product_check, name='product_check'),
     path('check/m/<int:pk>/', checker_views.medicine_check, name='medicine_check'),     # IC-9: a medicine entry
+    path('check/sunscreens/', checker_views.sunscreen_list, name='sunscreen_list'),       # IC-10
     path('check/paste/', checker_views.ingredient_paste, name='ingredient_paste'),
     path('check/i/<slug:key>/', checker_views.ingredient_detail, name='ingredient_detail'),
     path('check/suggest/', checker_views.product_suggest, name='product_suggest'),

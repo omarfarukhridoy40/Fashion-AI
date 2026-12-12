@@ -16,6 +16,7 @@
       <input id="ic-q" type="search" name="q" value="{{ q }}" maxlength="80" autocomplete="off" data-testid="ic-q" placeholder="{% translate 'e.g. Simple face wash' %}">
       <button type="submit" class="btn btn-primary" data-testid="ic-search">{% translate "Search" %}</button>
     </form>
+    <p class="card-desc" data-testid="ss-search-link"><a href="{% url 'sunscreen_list' %}">{% translate "Sunscreens by cost per day" %}</a></p>
     {% if error %}<p class="dash-card card-desc" role="alert">{{ error }}</p>{% endif %}
     {% if results %}
       {# IC-8c (owner decision N-15): a BSTI notice is stated as a fact (who, when, why, the source), with no badge. #}
