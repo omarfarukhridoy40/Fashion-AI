@@ -174,6 +174,9 @@ MIDDLEWARE = [
 
 ROOT_URLCONF = 'core.urls'
 
+# SP-1: `manage.py test --keepdb --parallel` re-clones the worker databases from the migrated test database.
+TEST_RUNNER = 'core.test_runner.FreshClonesRunner'
+
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',

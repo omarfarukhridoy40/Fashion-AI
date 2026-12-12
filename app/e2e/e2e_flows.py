@@ -26,6 +26,7 @@ CAMERA_PAYLOAD = {
 }
 
 
+# SP-1: the skin flows are three classes so `--parallel` can run them at the same time (a worker takes a whole class).
 class SkinFlowTest(E2ETestCase):
     def test_quiz_to_result_to_save(self):
         for n, (device, lang) in enumerate([(PHONE, "en"), (PHONE, "bn"), (DESKTOP, "en"), (DESKTOP, "bn")]):
@@ -59,6 +60,8 @@ class SkinFlowTest(E2ETestCase):
         expect(page.locator('[data-testid="pregnancy-awareness"]')).to_be_visible()
         self.check_page(page, "result-pregnant-bn")
 
+
+class SkinAnswersFlowTest(E2ETestCase):
     def test_red_flag(self):
         user = make_user(812)
         page = self.page(PHONE, "en", user)
@@ -69,6 +72,8 @@ class SkinFlowTest(E2ETestCase):
         page.goto("/users/dashboard/")
         expect(page.locator('[data-testid="red-flag-badge"]')).to_be_visible()
 
+
+class SkinCameraFlowTest(E2ETestCase):
     def test_camera_mode_with_a_fake_camera(self):
         page = self.page(PHONE, "en")
         page.goto("/skin/")

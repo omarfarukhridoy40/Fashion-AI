@@ -158,7 +158,9 @@ class PhotoTest(BookingTestCase):
             stored = Image.open(handle)
             self.assertEqual(stored.format, "JPEG")
             self.assertEqual(len(stored.getexif()), 0)
-        self.assertNotIn(str(self.patient.pk), photo.image.name.split("/")[-1])
+        # Sprint 11 (QA-1 ledger T1): the name is a random uuid, nothing about the patient. The old check (the patient's pk not
+        # a substring of the name) failed about 1 run in 8 when the pk was two digits ("19" inside a random hex name).
+        self.assertRegex(photo.image.name.split("/")[-1], r"^[0-9a-f]{32}\.jpg$")
 
     def test_photo_limits(self):
         self.assertEqual(self.book(photos=[upload() for _ in range(4)])[1], ["photo_count"])
