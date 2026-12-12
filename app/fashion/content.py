@@ -40,10 +40,16 @@ def _bump():
 
 
 def load_capsule_content(get_model, content):
-    """FA-9: replace the capsule items and shops (user data keeps item keys only, never row ids)."""
+    """
+    FA-9: replace the capsule items (user data keeps item keys only, never row ids) and add the seed shops that are missing.
+    Django review D1 (Sprint 10): the shops are no longer wiped. A seed shop is created only when no shop has its key or
+    its normalised name, so an admin's edits (name, search link, flags) and shops added in the admin survive a reload;
+    a deleted seed shop comes back. Later steps (the RS-4e and S8-10 shop corrections, the FA-13 merge) still apply.
+    """
+    from .price_data import normalise_name
+
     CapsuleItem, Shop = get_model("CapsuleItem"), get_model("Shop")
     CapsuleItem.objects.all().delete()
-    Shop.objects.all().delete()
     CapsuleItem.objects.bulk_create([CapsuleItem(
         key=row["key"], position=index, label=row["label"], label_bn=row["label_bn"], category=row["category"],
         gender=row["gender"], seasons=row["seasons"], personas=row["personas"], qty_needed=row["qty"],
@@ -52,11 +58,13 @@ def load_capsule_content(get_model, content):
         premium_min=row["premium"][0], premium_max=row["premium"][1], modest_friendly=row["modest"],
         priority=row["priority"], search_terms=row["search"],
     ) for index, row in enumerate(content.CAPSULE_ITEMS)])
+    keys = set(Shop.objects.values_list("key", flat=True))
+    names = {normalise_name(name) for name in Shop.objects.values_list("name", flat=True)}
     Shop.objects.bulk_create([Shop(
         key=row["key"], position=index, name=row["name"], search_url_template=row["template"], verified=row["verified"],
         tiers=row["tiers"], categories=row["categories"], genders=row["genders"],
         last_checked=content.SHOPS_CHECKED_ON if row["verified"] else None,
-    ) for index, row in enumerate(content.SHOPS)])
+    ) for index, row in enumerate(content.SHOPS) if row["key"] not in keys and normalise_name(row["name"]) not in names])
     _bump()
 
 

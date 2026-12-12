@@ -71,14 +71,18 @@ def unsubscribe_url(user):
     return settings.SITE_URL.rstrip("/") + reverse("marketing_unsubscribe", args=[unsubscribe_token(user)])
 
 
-def opted_in_rows():
-    """(email, opted in at, text version) of every active, opted-in, non-demo account; no names."""
+def opted_in_queryset():
+    """(email, opted in at, text version) of every active, opted-in, non-demo account, oldest account first; no names."""
     from core.demo import DEMO_EMAIL_DOMAIN
 
     from .models import User
 
-    return list(User.objects.filter(marketing_opt_in=True, is_active=True).exclude(email__iendswith=DEMO_EMAIL_DOMAIN)
-                .order_by("pk").values_list("email", "marketing_opt_in_at", "marketing_text_version"))
+    return (User.objects.filter(marketing_opt_in=True, is_active=True).exclude(email__iendswith=DEMO_EMAIL_DOMAIN)
+            .order_by("pk").values_list("email", "marketing_opt_in_at", "marketing_text_version"))
+
+
+def opted_in_rows():
+    return list(opted_in_queryset())
 
 
 def csv_cell(value):

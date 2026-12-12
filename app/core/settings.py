@@ -66,6 +66,10 @@ if not DEBUG and _WEAK_KEY:
 if not SECRET_KEY:
     # Local development only: never used when DEBUG is off.
     SECRET_KEY = 'django-insecure-local-development-only-not-a-secret'
+# Sprint 10 security review S3: key rotation without breaking signed links (the DF-4 opt-out links in emails, sessions,
+# password-reset links). Put the OLD key here (comma-separated) when DJANGO_SECRET_KEY changes; Django still accepts what
+# it signed. Remove it once the old links no longer matter (docs/LAUNCH_CHECKLIST.md, "Rotating the secret key").
+SECRET_KEY_FALLBACKS = env_list('DJANGO_SECRET_KEY_FALLBACKS')
 
 ALLOWED_HOSTS = env_list('DJANGO_ALLOWED_HOSTS', ['localhost', '127.0.0.1', '[::1]'] if DEBUG else [])
 CSRF_TRUSTED_ORIGINS = env_list('DJANGO_CSRF_TRUSTED_ORIGINS')

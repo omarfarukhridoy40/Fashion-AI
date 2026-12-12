@@ -10,6 +10,7 @@ from django.contrib.auth.decorators import login_required
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import NoReverseMatch, reverse
+from django.utils.cache import patch_vary_headers
 from django.utils.translation import gettext
 
 from metrics.models import record
@@ -158,6 +159,7 @@ def medicine_check(request, pk):
 def _cache_header(response, signed_in):
     """IC-8b: never store a signed-in page (the nav names the user; a shared phone keeps it after logout)."""
     response["Cache-Control"] = "no-store" if signed_in else "private, max-age=300"
+    patch_vary_headers(response, ["Cookie"])            # security review S6: the header depends on the session cookie
     return response
 
 

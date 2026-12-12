@@ -11,6 +11,8 @@ import json
 from datetime import timedelta
 
 from django.conf import settings
+from django.contrib.auth import get_user_model
+from django.db import transaction
 from django.utils import timezone
 
 from .camera import CameraDataError, scan_record
@@ -39,15 +41,21 @@ def record_from_post(post):
         return None
 
 
-def save_scan(post, *, user=None, session_key="", consent_version):
+def save_scan(post, *, consent, user=None, session_key="", consent_version):
     """
-    Keep the scan in `post` for its owner (a signed-in user, else the session key). Nothing is kept unless
-    `consent_version` is the current consent, the numbers validate, the owner is under the camera rate, and it is
-    not the same numbers as the owner's last scan (a resubmitted form). Returns the new CameraScan or None.
+    Keep the scan in `post` for its owner (a signed-in user, else the session key). Nothing is kept unless `consent` is
+    the box ticked on THIS submission ("yes"; security review S1), `consent_version` is the current consent, the numbers
+    validate, the owner is under the camera rate, and it is not the same numbers as the owner's last scan (a resubmitted
+    form). Returns the new CameraScan or None.
+
+    Security review S2: for a signed-in owner the count, the repeat check and the insert run in one transaction with the
+    user row locked (SELECT ... FOR UPDATE), so two requests at once cannot both pass the rate check. A session owner has
+    no row to lock: two parallel requests could each keep one scan past the limit, bounded by the per-IP camera throttle
+    (S-12, REST_FRAMEWORK "camera") and the anonymous save limit.
     """
     from .views import CONSENT_VERSION       # local: skin.views imports this module
 
-    if consent_version != CONSENT_VERSION:
+    if consent != "yes" or consent_version != CONSENT_VERSION:
         return None
     owner = {"user": user} if user is not None else {"user": None, "session_key": session_key}
     if user is None and not session_key:
@@ -55,11 +63,14 @@ def save_scan(post, *, user=None, session_key="", consent_version):
     record = record_from_post(post)
     if record is None:
         return None
-    limit, seconds = scan_rate()
-    recent = CameraScan.objects.filter(**owner, created_at__gte=timezone.now() - timedelta(seconds=seconds))
-    if recent.count() >= limit:
-        return None
-    last = recent.order_by("-created_at").values("numbers", "quality").first()
-    if last is not None and last["numbers"] == record["numbers"] and last["quality"] == record["quality"]:
-        return None
-    return CameraScan.objects.create(**owner, consent_version=consent_version, **record)
+    with transaction.atomic():
+        if user is not None:
+            get_user_model().objects.select_for_update().filter(pk=user.pk).values_list("pk", flat=True).first()
+        limit, seconds = scan_rate()
+        recent = CameraScan.objects.filter(**owner, created_at__gte=timezone.now() - timedelta(seconds=seconds))
+        if recent.count() >= limit:
+            return None
+        last = recent.order_by("-created_at").values("numbers", "quality").first()
+        if last is not None and last["numbers"] == record["numbers"] and last["quality"] == record["quality"]:
+            return None
+        return CameraScan.objects.create(**owner, consent_version=consent_version, **record)

@@ -5,9 +5,10 @@ import csv
 from django.contrib import messages
 from django.contrib.admin.models import CHANGE, LogEntry
 from django.contrib.admin.views.decorators import staff_member_required
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.contenttypes.models import ContentType
-from django.http import HttpResponse
+from django.conf import settings
+from django.http import StreamingHttpResponse
 from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.utils.translation import gettext as _
@@ -67,21 +68,41 @@ def unsubscribe(request, token):
     return response
 
 
+class _Echo:
+    """A file-like object whose write() returns the line, for csv.writer inside a streamed response."""
+
+    def write(self, value):
+        return value
+
+
+def csv_max_rows():
+    """Security review S5: at most this many rows per download (settings.MARKETING_CSV_MAX_ROWS)."""
+    return int(getattr(settings, "MARKETING_CSV_MAX_ROWS", 50000))
+
+
 @staff_member_required
+@permission_required("user.export_marketing", raise_exception=True)
 @require_GET
 def staff_marketing_csv(request):
-    """Staff only: the opted-in emails (no names). Every download is logged (admin history and the user.marketing log)."""
-    rows = marketing.opted_in_rows()
+    """
+    Staff with the user.export_marketing permission (or a superuser; security review S5) only: the opted-in emails (no
+    names), streamed and capped at csv_max_rows(). Every download is logged (admin history and the user.marketing log).
+    """
+    limit = csv_max_rows()
+    count = min(marketing.opted_in_queryset().count(), limit)
     LogEntry.objects.create(user=request.user, content_type=ContentType.objects.get_for_model(User), object_id=None,
                             object_repr="marketing opt-in CSV", action_flag=CHANGE,
-                            change_message=f"Downloaded the marketing opt-in CSV ({len(rows)} rows).")
-    marketing.logger.info("marketing opt-in CSV downloaded by staff user %s (%d rows)", request.user.pk, len(rows))
+                            change_message=f"Downloaded the marketing opt-in CSV ({count} rows).")
+    marketing.logger.info("marketing opt-in CSV downloaded by staff user %s (%d rows)", request.user.pk, count)
+    writer = csv.writer(_Echo())
+
+    def lines():
+        yield writer.writerow(["email", "opted_in_at", "text_version"])
+        for email, opted_in_at, version in marketing.opted_in_queryset()[:limit].iterator(chunk_size=2000):
+            yield writer.writerow([marketing.csv_cell(email), marketing.csv_cell(opted_in_at.isoformat() if opted_in_at else ""),
+                                   marketing.csv_cell(version)])
+
     stamp = timezone.localdate().isoformat()
-    response = HttpResponse(content_type="text/csv; charset=utf-8")
+    response = StreamingHttpResponse(lines(), content_type="text/csv; charset=utf-8")
     response["Content-Disposition"] = f'attachment; filename="marketing-opt-ins-{stamp}.csv"'
-    writer = csv.writer(response)
-    writer.writerow(["email", "opted_in_at", "text_version"])
-    for email, opted_in_at, version in rows:
-        writer.writerow([marketing.csv_cell(email), marketing.csv_cell(opted_in_at.isoformat() if opted_in_at else ""),
-                         marketing.csv_cell(version)])
     return _no_store(response)

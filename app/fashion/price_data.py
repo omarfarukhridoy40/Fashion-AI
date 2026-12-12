@@ -121,6 +121,8 @@ def import_prices(ItemPrice, path=CURRENT_PRICES):
     keep = {(row["item"], row["gender"], row["tier"]) for row in rows} | {row_key for _line, row_key, _reason in errors if row_key}
     gone = [row.pk for row_key, row in existing.items() if row_key not in keep and row.active]
     counts["deactivated"] = ItemPrice.objects.filter(pk__in=gone).update(active=False, updated_at=timezone.now())
+    from .content import _bump        # django review D3: any caller (not only load_all) leaves no stale cached prices
+    _bump()
     return counts
 
 

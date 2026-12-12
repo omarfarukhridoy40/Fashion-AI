@@ -159,7 +159,7 @@ class SaveTest(SeededTestCase):
         client.force_login(user)
         client.post(reverse("confirm_result"), scan_post(goals_update="1", skin_goals=["even_tone"]))
         self.assertFalse(CameraScan.objects.exists())
-        self.assertIsNone(camera_scans.save_scan(scan_post(), user=user, consent_version=OLD_CONSENT))
+        self.assertIsNone(camera_scans.save_scan(scan_post(), consent="yes", user=user, consent_version=OLD_CONSENT))
         self.assertFalse(CameraScan.objects.exists())
 
     def test_df1_no_image_is_accepted_or_stored(self):

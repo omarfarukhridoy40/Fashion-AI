@@ -4,6 +4,7 @@ functions (skin/checker_views.py). The personal verdict is included only with a 
 profile; everything else is open. We judge only what's printed on the label.
 """
 
+from django.utils.cache import patch_vary_headers
 from django.utils.translation import gettext as _
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema, inline_serializer
@@ -42,6 +43,8 @@ def _no_store(response, request=None):
     """IC-8b: no-store for any signed-in request (and the pasted-list check); private, max-age=300 only signed out."""
     signed_in = request is None or request.user.is_authenticated
     response["Cache-Control"] = "no-store" if signed_in else "private, max-age=300"
+    # Security review S6: the header depends on who is signed in (session cookie or token), so caches must key on both.
+    patch_vary_headers(response, ["Cookie", "Authorization"])
     return response
 
 

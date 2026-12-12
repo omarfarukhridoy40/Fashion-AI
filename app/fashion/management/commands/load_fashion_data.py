@@ -16,7 +16,7 @@ def _live_model(name):
 
 
 class Command(BaseCommand):
-    help = "Reload the Fashion content tables (FA-2 palettes and shape advice, FA-9 capsule items and shops) from the latest frozen modules, then the FA-13 shops and prices."
+    help = "Reload the Fashion content tables (FA-2 palettes and shape advice, FA-9 capsule items, the missing FA-9 shops) from the latest frozen modules, then the FA-13 shops and prices."
 
     def handle(self, *args, **options):
         with transaction.atomic():
@@ -26,7 +26,7 @@ class Command(BaseCommand):
             load_shoe_content(_live_model, latest_shoe_content)   # after the shops: it corrects them
             for key, changes in latest_shop_checks.SHOP_UPDATES.items():   # S8-10: later shop re-checks win
                 _live_model("Shop").objects.filter(key=key).update(**changes)
-            # FA-13: the reload above replaced the shops with the FA-9 rows; merge the research shops and prices again.
+            # FA-13: merge the research shops and prices (the shops are kept since the Sprint 10 django review D1).
             shop_counts, price_counts = load_prices_and_shops(_live_model)
             _bump()
         self.stdout.write(self.style.SUCCESS(f"Fashion content loaded: {len(latest_content.PALETTES)} palettes, "

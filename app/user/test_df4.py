@@ -9,6 +9,7 @@ from urllib.parse import parse_qs, urlparse
 from allauth.socialaccount.providers.google.views import GoogleOAuth2Adapter
 from django.contrib.admin.models import LogEntry
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Permission
 from django.core import signing
 from django.core.cache import cache
 from django.test import TestCase, override_settings
@@ -282,6 +283,8 @@ class StaffCsvTest(TestCase):
 
     def setUp(self):
         self.staff = make_user(1430, is_staff=True)
+        # Security review S5 (12 Dec 2026): is_staff alone is refused now; this staff member holds the CSV permission.
+        self.staff.user_permissions.add(Permission.objects.get(codename="export_marketing", content_type__app_label="user"))
         self.someone = make_user(1431)
         marketing.opt_in(self.someone)
         self.not_opted = make_user(1432)
@@ -308,7 +311,7 @@ class StaffCsvTest(TestCase):
         self.assertEqual(response["Cache-Control"], "private, no-store")
         self.assertTrue(response["Content-Type"].startswith("text/csv"))
         self.assertIn("attachment", response["Content-Disposition"])
-        return list(csv.reader(io.StringIO(response.content.decode())))
+        return list(csv.reader(io.StringIO(b"".join(response.streaming_content).decode())))      # S5: streamed
 
     def test_only_opted_in_emails_and_formula_cells_are_escaped(self):
         rows = self.rows()

@@ -66,5 +66,9 @@ class User(AbstractBaseUser, PermissionsMixin):
 
     objects = MyUserManager()
 
+    class Meta:
+        # Security review S5 (Sprint 10): the marketing opt-in CSV needs this permission (or a superuser), not just is_staff.
+        permissions = [("export_marketing", "Can download the marketing opt-in CSV")]
+
     def __str__(self):
         return self.email

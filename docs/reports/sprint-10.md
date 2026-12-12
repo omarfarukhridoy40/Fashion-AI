@@ -461,3 +461,41 @@ Council by web fetch; PMC, EUR-Lex and the SCCS PDF in the built-in browser / th
   stays in both). The dashboard box (`2026-12-3d`) is unchanged.
 - Tests: `skin.tests.test_ic_hc_review` (new, 12); `test_ic9`, `test_ic10`, `test_ic8_review` expectations changed by review
   (reason in each test).
+
+## Sprint 10 security and django review follow-up (12 Dec 2026)
+
+- **S1 consent per scan.** `save_scan` takes `consent` (the box ticked on this submission) and keeps nothing unless it is
+  "yes" and the version is the current one; `_persist_skin_profile` passes `post.get("consent")`. The API already requires
+  `consent: true` (`AnalyzeRequestSerializer.validate_consent`; a missing field is a 400 too). Tests: no scan without
+  consent on the web confirm, the API (false or missing) or `save_scan` itself.
+- **S2 race.** For a signed-in owner the count, the repeat check and the insert run in one transaction after
+  `SELECT ... FOR UPDATE` on the user row (test: the lock comes before the insert). A session owner has no row to lock: two
+  parallel requests could each keep one scan past the 60/hour limit; that relies on the per-IP camera throttle (S-12) and
+  the anonymous save limit (documented in `save_scan`).
+- **S3 key rotation.** `SECRET_KEY_FALLBACKS` now comes from `DJANGO_SECRET_KEY_FALLBACKS` (it was not configured);
+  runbook in `docs/LAUNCH_CHECKLIST.md` ("Rotating the secret key"), a line in `docs/OWNER_GUIDE.md`, `.env.example`. Test:
+  a link signed with the old key fails without the fallback and works (and opts out) with it.
+- **S4 red-flag rate limit.** `checker_views.visitor_key` uses `skin.throttles.client_ident`, i.e. DRF's
+  `get_ident` with `NUM_PROXIES` (`DJANGO_NUM_PROXIES`, 1 on Render): it does not trust `X-Forwarded-For` blindly. Not
+  changed. Note: `rate_allowed` counts in the default cache; with locmem (dev, tests) that is per worker, production uses
+  Redis or the database cache (launch checklist §1).
+- **S5 staff CSV.** New permission `user.export_marketing` (migration user 0004); the view needs it (or a superuser) on top
+  of `staff_member_required` (plain staff: 403, nothing logged), streams the rows (`StreamingHttpResponse`, `.iterator()`)
+  and caps them at `MARKETING_CSV_MAX_ROWS` (default 50,000; the log records the rows sent). The `/staff/metrics/` link shows
+  only with the permission. `user.test_df4.StaffCsvTest` grants the permission (security review).
+- **S6 Vary.** The web checker pages already had `Vary: Cookie` (the session middleware adds it once `request.user` is
+  read); `_cache_header` now adds it explicitly. The API twins had `Vary: Accept-Language, Cookie` but not `Authorization`
+  while their Cache-Control depends on a token: `_no_store` adds `Cookie` and `Authorization`. Test on all four pages and the API.
+- **D1 shops kept.** `load_capsule_content` no longer deletes the shops: it creates only seed shops whose key and normalised
+  name are both missing (a deleted seed shop comes back). Admin edits and admin-added shops survive `load_fashion_data`;
+  the RS-4e / S8-10 Apex corrections and the FA-13 merge still apply after it.
+- **D2 CSV copies.** `core.test_s10_review.CsvCopiesTest` compares the sha256 (line endings folded) of each app copy with
+  its `docs/data` source; skipped in the container (only `./app` is mounted), runs on a full checkout. On the host today all
+  three pairs match.
+- **D3** `price_data.import_prices` bumps the content version itself.
+- **D4** `run_check` does not mutate the cached sunscreen profiles (it only reads them and builds new lists; test: a
+  personal-verdict list leaves the cached rows identical). `service.tables()` is not cached as a whole, but every part is
+  (`knowledge()` memo per content version, product categories in the versioned content cache, the ingredient db in
+  db_access): a warm call makes 0 queries (test). No change.
+- Test DB note: the kept `test_skinapp` had empty fashion tables (from an earlier flush, not from this change), so the
+  fashion tests failed there; it was dropped and recreated, and `fashion.tests.test_fa9 test_fa13 test_fa11 test_s8_10` pass.

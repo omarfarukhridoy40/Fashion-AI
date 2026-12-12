@@ -400,9 +400,9 @@ def _persist_skin_profile(request, result, post=None):
         )
         owner = {"session_key": request.session.session_key}
     # DF-1: the camera scan's numbers, under the consent ticked on this submission only (a goals update keeps an
-    # older consent, so it never keeps a scan).
+    # older consent, so it never keeps a scan). Security review S1: the box itself is passed, and save_scan checks it.
     if post.get("goals_update") != "1":
-        save_scan(post, consent_version=CONSENT_VERSION, **owner)
+        save_scan(post, consent=post.get("consent"), consent_version=CONSENT_VERSION, **owner)
     record("result_saved")
     return True
 
