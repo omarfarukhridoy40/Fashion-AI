@@ -1,5 +1,5 @@
 from django.urls import path
-from . import trend_views, views
+from . import checker_views, trend_views, views
 
 urlpatterns = [
     path('', views.skin_form, name='skin_form'),
@@ -10,4 +10,10 @@ urlpatterns = [
     path('consent/', views.give_consent, name='skin_consent'),
     path('trends/', trend_views.trend_picks, name='trend_picks'),
     path('trends/check/', trend_views.trend_check, name='trend_check'),
+    # IC-7: the ingredient checker
+    path('check/', checker_views.ingredient_search, name='ingredient_search'),
+    path('check/p/<int:pk>/', checker_views.product_check, name='product_check'),
+    path('check/paste/', checker_views.ingredient_paste, name='ingredient_paste'),
+    path('check/i/<slug:key>/', checker_views.ingredient_detail, name='ingredient_detail'),
+    path('check/suggest/', checker_views.product_suggest, name='product_suggest'),
 ]

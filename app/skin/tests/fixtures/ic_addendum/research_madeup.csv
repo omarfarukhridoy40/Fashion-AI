@@ -1,0 +1,5 @@
+brand,product_name,variant_or_size,category,made_in,sold_at,price_bdt_range,popularity_signal,ingredients_exact,ingredients_source_url,source_type,bangladesh_version,date_collected,confidence,notes
+Testbrand,Testbrand Gentle Foam Wash,150ml,face wash,Testland,Shopone; Shoptwo,699-950,bestseller; Shajgoj weekly sales 227; listed on 2 sites,"Aqua, Glycerin, Cocamidopropyl Betaine, Phenoxyethanol",https://example.com/testbrand-foam,retailer,unknown,2026-12-11,high,
+Testbrand,Testbrand Body Milk,200ml,body lotion,Bangladesh,Shopone,350,top-rated,"Aqua, Glycerin, Cetyl Alcohol, Dimethicone",https://example.com/testbrand-body,brand_site,yes,2026-12-11,medium,
+Fakeco,Fakeco Glow Fairness Cream,30g,moisturiser,,Shopone; Shopthree,120-150,Shajgoj weekly sales 40,,,,unknown,2026-12-11,low,NO INGREDIENT LIST FOUND. FLAG: sold with whitening/brightening/beauty claim and no ingredient list.
+Fakeco,Fakeco Daily Toner,100ml,toner,Testland,Shoptwo,,,,,,no,2026-12-11,low,NO INGREDIENT LIST FOUND

@@ -1,0 +1,1471 @@
+[
+ {
+  "id": "IC4-001",
+  "label": "plain_serum",
+  "inci": "Aqua, Niacinamide, Glycerin, Butylene Glycol, Carbomer, Phenoxyethanol, Ethylhexylglycerin",
+  "user": "none",
+  "safety": "none",
+  "verdict": null,
+  "codes": [],
+  "note": ""
+ },
+ {
+  "id": "IC4-002",
+  "label": "plain_serum",
+  "inci": "Aqua, Niacinamide, Glycerin, Butylene Glycol, Carbomer, Phenoxyethanol, Ethylhexylglycerin",
+  "user": "plain",
+  "safety": "none",
+  "verdict": "good_fit",
+  "codes": [],
+  "note": ""
+ },
+ {
+  "id": "IC4-003",
+  "label": "plain_serum",
+  "inci": "Aqua, Niacinamide, Glycerin, Butylene Glycol, Carbomer, Phenoxyethanol, Ethylhexylglycerin",
+  "user": "oily_acne",
+  "safety": "none",
+  "verdict": "good_fit",
+  "codes": [],
+  "note": ""
+ },
+ {
+  "id": "IC4-004",
+  "label": "plain_serum",
+  "inci": "Aqua, Niacinamide, Glycerin, Butylene Glycol, Carbomer, Phenoxyethanol, Ethylhexylglycerin",
+  "user": "pregnant",
+  "safety": "none",
+  "verdict": "good_fit",
+  "codes": [],
+  "note": ""
+ },
+ {
+  "id": "IC4-005",
+  "label": "plain_serum",
+  "inci": "Aqua, Niacinamide, Glycerin, Butylene Glycol, Carbomer, Phenoxyethanol, Ethylhexylglycerin",
+  "user": "reactive",
+  "safety": "none",
+  "verdict": "good_fit",
+  "codes": [],
+  "note": ""
+ },
+ {
+  "id": "IC4-006",
+  "label": "plain_serum",
+  "inci": "Aqua, Niacinamide, Glycerin, Butylene Glycol, Carbomer, Phenoxyethanol, Ethylhexylglycerin",
+  "user": "red_flag",
+  "safety": "none",
+  "verdict": "not_for_you",
+  "codes": [
+   "red_flag"
+  ],
+  "note": ""
+ },
+ {
+  "id": "IC4-007",
+  "label": "plain_serum",
+  "inci": "Aqua, Niacinamide, Glycerin, Butylene Glycol, Carbomer, Phenoxyethanol, Ethylhexylglycerin",
+  "user": "barrier",
+  "safety": "none",
+  "verdict": "not_for_you",
+  "codes": [
+   "phased"
+  ],
+  "note": "Niacinamide is phase 2 in the ingredient table: a barrier-repair plan adds it later (the engine's own plan)."
+ },
+ {
+  "id": "IC4-008",
+  "label": "plain_serum",
+  "inci": "Aqua, Niacinamide, Glycerin, Butylene Glycol, Carbomer, Phenoxyethanol, Ethylhexylglycerin",
+  "user": "niacin_am",
+  "safety": "none",
+  "verdict": "not_needed",
+  "codes": [
+   "duplicate"
+  ],
+  "note": ""
+ },
+ {
+  "id": "IC4-009",
+  "label": "ha_serum",
+  "inci": "Water, Sodium Hyaluronate, Glycerin, Panthenol, Phenoxyethanol",
+  "user": "none",
+  "safety": "none",
+  "verdict": null,
+  "codes": [],
+  "note": ""
+ },
+ {
+  "id": "IC4-010",
+  "label": "ha_serum",
+  "inci": "Water, Sodium Hyaluronate, Glycerin, Panthenol, Phenoxyethanol",
+  "user": "dry",
+  "safety": "none",
+  "verdict": "good_fit",
+  "codes": [],
+  "note": ""
+ },
+ {
+  "id": "IC4-011",
+  "label": "ha_serum",
+  "inci": "Water, Sodium Hyaluronate, Glycerin, Panthenol, Phenoxyethanol",
+  "user": "sensitive",
+  "safety": "none",
+  "verdict": "good_fit",
+  "codes": [],
+  "note": ""
+ },
+ {
+  "id": "IC4-012",
+  "label": "retinol",
+  "inci": "Aqua, Squalane, Retinol, Tocopherol, Phenoxyethanol",
+  "user": "none",
+  "safety": "good_to_know",
+  "verdict": null,
+  "codes": [],
+  "note": ""
+ },
+ {
+  "id": "IC4-013",
+  "label": "retinol",
+  "inci": "Aqua, Squalane, Retinol, Tocopherol, Phenoxyethanol",
+  "user": "plain",
+  "safety": "good_to_know",
+  "verdict": "good_fit",
+  "codes": [],
+  "note": ""
+ },
+ {
+  "id": "IC4-014",
+  "label": "retinol",
+  "inci": "Aqua, Squalane, Retinol, Tocopherol, Phenoxyethanol",
+  "user": "pregnant",
+  "safety": "good_to_know",
+  "verdict": "not_for_you",
+  "codes": [
+   "pregnancy"
+  ],
+  "note": ""
+ },
+ {
+  "id": "IC4-015",
+  "label": "retinol",
+  "inci": "Aqua, Squalane, Retinol, Tocopherol, Phenoxyethanol",
+  "user": "reactive",
+  "safety": "good_to_know",
+  "verdict": "not_for_you",
+  "codes": [
+   "reactive_strong"
+  ],
+  "note": ""
+ },
+ {
+  "id": "IC4-016",
+  "label": "retinol",
+  "inci": "Aqua, Squalane, Retinol, Tocopherol, Phenoxyethanol",
+  "user": "barrier",
+  "safety": "good_to_know",
+  "verdict": "not_for_you",
+  "codes": [
+   "phased"
+  ],
+  "note": ""
+ },
+ {
+  "id": "IC4-017",
+  "label": "retinol",
+  "inci": "Aqua, Squalane, Retinol, Tocopherol, Phenoxyethanol",
+  "user": "conflict",
+  "safety": "good_to_know",
+  "verdict": "not_for_you",
+  "codes": [
+   "phased"
+  ],
+  "note": ""
+ },
+ {
+  "id": "IC4-018",
+  "label": "retinol",
+  "inci": "Aqua, Squalane, Retinol, Tocopherol, Phenoxyethanol",
+  "user": "retinol_pm",
+  "safety": "good_to_know",
+  "verdict": "use_with_care",
+  "codes": [
+   "double_strong"
+  ],
+  "note": ""
+ },
+ {
+  "id": "IC4-019",
+  "label": "retinol",
+  "inci": "Aqua, Squalane, Retinol, Tocopherol, Phenoxyethanol",
+  "user": "aha_pm",
+  "safety": "good_to_know",
+  "verdict": "use_with_care",
+  "codes": [
+   "clash"
+  ],
+  "note": ""
+ },
+ {
+  "id": "IC4-020",
+  "label": "retinol",
+  "inci": "Aqua, Squalane, Retinol, Tocopherol, Phenoxyethanol",
+  "user": "acne_bha_pm",
+  "safety": "good_to_know",
+  "verdict": "use_with_care",
+  "codes": [
+   "clash"
+  ],
+  "note": ""
+ },
+ {
+  "id": "IC4-021",
+  "label": "retinoate",
+  "inci": "Water, Hydroxypinacolone Retinoate, Dimethicone, Phenoxyethanol",
+  "user": "pregnant",
+  "safety": "good_to_know",
+  "verdict": "not_for_you",
+  "codes": [
+   "pregnancy"
+  ],
+  "note": ""
+ },
+ {
+  "id": "IC4-022",
+  "label": "retinoate",
+  "inci": "Water, Hydroxypinacolone Retinoate, Dimethicone, Phenoxyethanol",
+  "user": "reactive",
+  "safety": "good_to_know",
+  "verdict": "not_for_you",
+  "codes": [
+   "reactive_strong"
+  ],
+  "note": ""
+ },
+ {
+  "id": "IC4-023",
+  "label": "retinyl_palm",
+  "inci": "Aqua, Retinyl Palmitate, Glycerin",
+  "user": "pregnant",
+  "safety": "good_to_know",
+  "verdict": "not_for_you",
+  "codes": [
+   "pregnancy"
+  ],
+  "note": ""
+ },
+ {
+  "id": "IC4-024",
+  "label": "retinyl_palm",
+  "inci": "Aqua, Retinyl Palmitate, Glycerin",
+  "user": "none",
+  "safety": "good_to_know",
+  "verdict": null,
+  "codes": [],
+  "note": ""
+ },
+ {
+  "id": "IC4-025",
+  "label": "bha",
+  "inci": "Water, Salicylic Acid 2%, Butylene Glycol, Phenoxyethanol",
+  "user": "none",
+  "safety": "good_to_know",
+  "verdict": null,
+  "codes": [],
+  "note": ""
+ },
+ {
+  "id": "IC4-026",
+  "label": "bha",
+  "inci": "Water, Salicylic Acid 2%, Butylene Glycol, Phenoxyethanol",
+  "user": "oily_acne",
+  "safety": "good_to_know",
+  "verdict": "good_fit",
+  "codes": [],
+  "note": ""
+ },
+ {
+  "id": "IC4-027",
+  "label": "bha",
+  "inci": "Water, Salicylic Acid 2%, Butylene Glycol, Phenoxyethanol",
+  "user": "pregnant",
+  "safety": "good_to_know",
+  "verdict": "not_for_you",
+  "codes": [
+   "pregnancy"
+  ],
+  "note": ""
+ },
+ {
+  "id": "IC4-028",
+  "label": "bha",
+  "inci": "Water, Salicylic Acid 2%, Butylene Glycol, Phenoxyethanol",
+  "user": "reactive",
+  "safety": "good_to_know",
+  "verdict": "not_for_you",
+  "codes": [
+   "reactive_strong"
+  ],
+  "note": ""
+ },
+ {
+  "id": "IC4-029",
+  "label": "bha",
+  "inci": "Water, Salicylic Acid 2%, Butylene Glycol, Phenoxyethanol",
+  "user": "retinol_pm",
+  "safety": "good_to_know",
+  "verdict": "use_with_care",
+  "codes": [
+   "clash"
+  ],
+  "note": ""
+ },
+ {
+  "id": "IC4-030",
+  "label": "bha",
+  "inci": "Water, Salicylic Acid 2%, Butylene Glycol, Phenoxyethanol",
+  "user": "acne_bha_pm",
+  "safety": "good_to_know",
+  "verdict": "use_with_care",
+  "codes": [
+   "double_strong"
+  ],
+  "note": ""
+ },
+ {
+  "id": "IC4-031",
+  "label": "bha",
+  "inci": "Water, Salicylic Acid 2%, Butylene Glycol, Phenoxyethanol",
+  "user": "barrier",
+  "safety": "good_to_know",
+  "verdict": "not_for_you",
+  "codes": [
+   "phased"
+  ],
+  "note": ""
+ },
+ {
+  "id": "IC4-032",
+  "label": "aha",
+  "inci": "Aqua, Glycolic Acid, Sodium Hydroxide, Glycerin, Phenoxyethanol",
+  "user": "none",
+  "safety": "good_to_know",
+  "verdict": null,
+  "codes": [],
+  "note": ""
+ },
+ {
+  "id": "IC4-033",
+  "label": "aha",
+  "inci": "Aqua, Glycolic Acid, Sodium Hydroxide, Glycerin, Phenoxyethanol",
+  "user": "reactive",
+  "safety": "good_to_know",
+  "verdict": "not_for_you",
+  "codes": [
+   "reactive_strong"
+  ],
+  "note": ""
+ },
+ {
+  "id": "IC4-034",
+  "label": "aha",
+  "inci": "Aqua, Glycolic Acid, Sodium Hydroxide, Glycerin, Phenoxyethanol",
+  "user": "retinol_pm",
+  "safety": "good_to_know",
+  "verdict": "use_with_care",
+  "codes": [
+   "clash"
+  ],
+  "note": ""
+ },
+ {
+  "id": "IC4-035",
+  "label": "aha",
+  "inci": "Aqua, Glycolic Acid, Sodium Hydroxide, Glycerin, Phenoxyethanol",
+  "user": "barrier",
+  "safety": "good_to_know",
+  "verdict": "not_for_you",
+  "codes": [
+   "phased"
+  ],
+  "note": ""
+ },
+ {
+  "id": "IC4-036",
+  "label": "vitc",
+  "inci": "Water, Ascorbic Acid, Ferulic Acid, Tocopherol, Phenoxyethanol",
+  "user": "none",
+  "safety": "good_to_know",
+  "verdict": null,
+  "codes": [],
+  "note": "Ascorbic acid carries the reactive_irritant flag (IC-1), a good-to-know note for everyone."
+ },
+ {
+  "id": "IC4-037",
+  "label": "vitc",
+  "inci": "Water, Ascorbic Acid, Ferulic Acid, Tocopherol, Phenoxyethanol",
+  "user": "barrier",
+  "safety": "good_to_know",
+  "verdict": "not_for_you",
+  "codes": [
+   "phased"
+  ],
+  "note": "Ascorbic acid carries the reactive_irritant flag (IC-1), a good-to-know note for everyone."
+ },
+ {
+  "id": "IC4-038",
+  "label": "vitc",
+  "inci": "Water, Ascorbic Acid, Ferulic Acid, Tocopherol, Phenoxyethanol",
+  "user": "retinol_pm",
+  "safety": "good_to_know",
+  "verdict": "use_with_care",
+  "codes": [
+   "clash"
+  ],
+  "note": "Ascorbic acid carries the reactive_irritant flag (IC-1), a good-to-know note for everyone."
+ },
+ {
+  "id": "IC4-039",
+  "label": "vitc",
+  "inci": "Water, Ascorbic Acid, Ferulic Acid, Tocopherol, Phenoxyethanol",
+  "user": "vitc_am",
+  "safety": "good_to_know",
+  "verdict": "use_with_care",
+  "codes": [
+   "double_strong"
+  ],
+  "note": "Ascorbic acid carries the reactive_irritant flag (IC-1), a good-to-know note for everyone."
+ },
+ {
+  "id": "IC4-040",
+  "label": "arbutin",
+  "inci": "Aqua, Alpha-Arbutin, Niacinamide, Glycerin, Phenoxyethanol",
+  "user": "pregnant",
+  "safety": "good_to_know",
+  "verdict": "not_for_you",
+  "codes": [
+   "pregnancy"
+  ],
+  "note": ""
+ },
+ {
+  "id": "IC4-041",
+  "label": "arbutin",
+  "inci": "Aqua, Alpha-Arbutin, Niacinamide, Glycerin, Phenoxyethanol",
+  "user": "none",
+  "safety": "good_to_know",
+  "verdict": null,
+  "codes": [],
+  "note": ""
+ },
+ {
+  "id": "IC4-042",
+  "label": "txa",
+  "inci": "Water, Tranexamic Acid, Niacinamide, Phenoxyethanol",
+  "user": "pregnant",
+  "safety": "good_to_know",
+  "verdict": "not_for_you",
+  "codes": [
+   "pregnancy"
+  ],
+  "note": ""
+ },
+ {
+  "id": "IC4-043",
+  "label": "txa",
+  "inci": "Water, Tranexamic Acid, Niacinamide, Phenoxyethanol",
+  "user": "barrier",
+  "safety": "good_to_know",
+  "verdict": "not_for_you",
+  "codes": [
+   "phased"
+  ],
+  "note": ""
+ },
+ {
+  "id": "IC4-044",
+  "label": "fragrance",
+  "inci": "Aqua, Glycerin, Parfum, Linalool, Limonene, Phenoxyethanol",
+  "user": "none",
+  "safety": "good_to_know",
+  "verdict": null,
+  "codes": [],
+  "note": ""
+ },
+ {
+  "id": "IC4-045",
+  "label": "fragrance",
+  "inci": "Aqua, Glycerin, Parfum, Linalool, Limonene, Phenoxyethanol",
+  "user": "plain",
+  "safety": "good_to_know",
+  "verdict": "good_fit",
+  "codes": [],
+  "note": ""
+ },
+ {
+  "id": "IC4-046",
+  "label": "fragrance",
+  "inci": "Aqua, Glycerin, Parfum, Linalool, Limonene, Phenoxyethanol",
+  "user": "sensitive",
+  "safety": "good_to_know",
+  "verdict": "use_with_care",
+  "codes": [
+   "fragrance_sensitive"
+  ],
+  "note": ""
+ },
+ {
+  "id": "IC4-047",
+  "label": "fragrance",
+  "inci": "Aqua, Glycerin, Parfum, Linalool, Limonene, Phenoxyethanol",
+  "user": "reactive",
+  "safety": "good_to_know",
+  "verdict": "use_with_care",
+  "codes": [
+   "fragrance_sensitive"
+  ],
+  "note": ""
+ },
+ {
+  "id": "IC4-048",
+  "label": "lavender",
+  "inci": "Aqua, Lavandula Angustifolia (Lavender) Oil, Glycerin",
+  "user": "pregnant",
+  "safety": "good_to_know",
+  "verdict": "use_with_care",
+  "codes": [
+   "pregnancy_ask"
+  ],
+  "note": ""
+ },
+ {
+  "id": "IC4-049",
+  "label": "lavender",
+  "inci": "Aqua, Lavandula Angustifolia (Lavender) Oil, Glycerin",
+  "user": "sensitive",
+  "safety": "good_to_know",
+  "verdict": "use_with_care",
+  "codes": [
+   "fragrance_sensitive"
+  ],
+  "note": ""
+ },
+ {
+  "id": "IC4-050",
+  "label": "alcohol_high",
+  "inci": "Alcohol Denat., Water, Glycerin, Niacinamide",
+  "user": "dry",
+  "safety": "good_to_know",
+  "verdict": "use_with_care",
+  "codes": [
+   "drying_alcohol"
+  ],
+  "note": ""
+ },
+ {
+  "id": "IC4-051",
+  "label": "alcohol_high",
+  "inci": "Alcohol Denat., Water, Glycerin, Niacinamide",
+  "user": "oily_acne",
+  "safety": "good_to_know",
+  "verdict": "good_fit",
+  "codes": [],
+  "note": ""
+ },
+ {
+  "id": "IC4-052",
+  "label": "alcohol_low",
+  "inci": "Water, Glycerin, Niacinamide, Butylene Glycol, Carbomer, Panthenol, Allantoin, Sodium Hyaluronate, Xanthan Gum, Disodium EDTA, Phenoxyethanol, Alcohol Denat.",
+  "user": "dry",
+  "safety": "good_to_know",
+  "verdict": "good_fit",
+  "codes": [],
+  "note": ""
+ },
+ {
+  "id": "IC4-053",
+  "label": "mercury",
+  "inci": "Aqua, Mercurous Chloride, Glycerin",
+  "user": "none",
+  "safety": "banned",
+  "verdict": null,
+  "codes": [],
+  "note": ""
+ },
+ {
+  "id": "IC4-054",
+  "label": "mercury",
+  "inci": "Aqua, Mercurous Chloride, Glycerin",
+  "user": "plain",
+  "safety": "banned",
+  "verdict": "not_for_you",
+  "codes": [
+   "banned"
+  ],
+  "note": ""
+ },
+ {
+  "id": "IC4-055",
+  "label": "mercury",
+  "inci": "Aqua, Mercurous Chloride, Glycerin",
+  "user": "pregnant",
+  "safety": "banned",
+  "verdict": "not_for_you",
+  "codes": [
+   "banned",
+   "pregnancy"
+  ],
+  "note": ""
+ },
+ {
+  "id": "IC4-056",
+  "label": "mercury_typo",
+  "inci": "Aqua, Mercurous Chlorde, Glycerin",
+  "user": "none",
+  "safety": "banned",
+  "verdict": null,
+  "codes": [],
+  "note": ""
+ },
+ {
+  "id": "IC4-057",
+  "label": "mercury_typo",
+  "inci": "Aqua, Mercurous Chlorde, Glycerin",
+  "user": "plain",
+  "safety": "banned",
+  "verdict": "not_for_you",
+  "codes": [
+   "banned"
+  ],
+  "note": ""
+ },
+ {
+  "id": "IC4-058",
+  "label": "clobetasol",
+  "inci": "Water, Clobetasol Propionate 0.05%, Cetostearyl Alcohol",
+  "user": "none",
+  "safety": "restricted",
+  "verdict": null,
+  "codes": [],
+  "note": ""
+ },
+ {
+  "id": "IC4-059",
+  "label": "clobetasol",
+  "inci": "Water, Clobetasol Propionate 0.05%, Cetostearyl Alcohol",
+  "user": "plain",
+  "safety": "restricted",
+  "verdict": "not_for_you",
+  "codes": [
+   "medicine_only"
+  ],
+  "note": ""
+ },
+ {
+  "id": "IC4-060",
+  "label": "steroid_word",
+  "inci": "Aqua, Betamethasone Valerate, Glycerin",
+  "user": "plain",
+  "safety": "restricted",
+  "verdict": "not_for_you",
+  "codes": [
+   "medicine_only"
+  ],
+  "note": ""
+ },
+ {
+  "id": "IC4-061",
+  "label": "hydroquinone",
+  "inci": "Aqua, Hydroquinone 4%, Glycerin",
+  "user": "none",
+  "safety": "restricted",
+  "verdict": null,
+  "codes": [],
+  "note": ""
+ },
+ {
+  "id": "IC4-062",
+  "label": "hydroquinone",
+  "inci": "Aqua, Hydroquinone 4%, Glycerin",
+  "user": "plain",
+  "safety": "restricted",
+  "verdict": "not_for_you",
+  "codes": [
+   "medicine_only"
+  ],
+  "note": ""
+ },
+ {
+  "id": "IC4-063",
+  "label": "hydroquinone",
+  "inci": "Aqua, Hydroquinone 4%, Glycerin",
+  "user": "pregnant",
+  "safety": "restricted",
+  "verdict": "not_for_you",
+  "codes": [
+   "medicine_only",
+   "pregnancy"
+  ],
+  "note": ""
+ },
+ {
+  "id": "IC4-064",
+  "label": "tretinoin",
+  "inci": "Water, Tretinoin 0.025%, Glycerin",
+  "user": "none",
+  "safety": "restricted",
+  "verdict": null,
+  "codes": [],
+  "note": ""
+ },
+ {
+  "id": "IC4-065",
+  "label": "tretinoin",
+  "inci": "Water, Tretinoin 0.025%, Glycerin",
+  "user": "plain",
+  "safety": "restricted",
+  "verdict": "not_for_you",
+  "codes": [
+   "medicine_only"
+  ],
+  "note": ""
+ },
+ {
+  "id": "IC4-066",
+  "label": "tretinoin",
+  "inci": "Water, Tretinoin 0.025%, Glycerin",
+  "user": "pregnant",
+  "safety": "restricted",
+  "verdict": "not_for_you",
+  "codes": [
+   "pregnancy"
+  ],
+  "note": ""
+ },
+ {
+  "id": "IC4-067",
+  "label": "rx_antibiotic",
+  "inci": "Water, Clindamycin Phosphate 1%, Glycerin",
+  "user": "none",
+  "safety": "restricted",
+  "verdict": null,
+  "codes": [],
+  "note": ""
+ },
+ {
+  "id": "IC4-068",
+  "label": "rx_antibiotic",
+  "inci": "Water, Clindamycin Phosphate 1%, Glycerin",
+  "user": "plain",
+  "safety": "restricted",
+  "verdict": "not_for_you",
+  "codes": [
+   "medicine_only"
+  ],
+  "note": ""
+ },
+ {
+  "id": "IC4-069",
+  "label": "lilial",
+  "inci": "Aqua, Glycerin, Butylphenyl Methylpropional, Parfum",
+  "user": "none",
+  "safety": "banned",
+  "verdict": null,
+  "codes": [],
+  "note": ""
+ },
+ {
+  "id": "IC4-070",
+  "label": "lilial",
+  "inci": "Aqua, Glycerin, Butylphenyl Methylpropional, Parfum",
+  "user": "plain",
+  "safety": "banned",
+  "verdict": "not_for_you",
+  "codes": [
+   "banned"
+  ],
+  "note": ""
+ },
+ {
+  "id": "IC4-071",
+  "label": "bp",
+  "inci": "Water, Benzoyl Peroxide 2.5%, Glycerin, Carbomer",
+  "user": "none",
+  "safety": "good_to_know",
+  "verdict": null,
+  "codes": [],
+  "note": ""
+ },
+ {
+  "id": "IC4-072",
+  "label": "bp",
+  "inci": "Water, Benzoyl Peroxide 2.5%, Glycerin, Carbomer",
+  "user": "reactive",
+  "safety": "good_to_know",
+  "verdict": "not_for_you",
+  "codes": [
+   "reactive_strong"
+  ],
+  "note": ""
+ },
+ {
+  "id": "IC4-073",
+  "label": "bp",
+  "inci": "Water, Benzoyl Peroxide 2.5%, Glycerin, Carbomer",
+  "user": "retinol_pm",
+  "safety": "good_to_know",
+  "verdict": "use_with_care",
+  "codes": [
+   "clash"
+  ],
+  "note": ""
+ },
+ {
+  "id": "IC4-074",
+  "label": "sunscreen",
+  "inci": "Water, Zinc Oxide, Titanium Dioxide, Glycerin, Dimethicone",
+  "user": "none",
+  "safety": "none",
+  "verdict": null,
+  "codes": [],
+  "note": ""
+ },
+ {
+  "id": "IC4-075",
+  "label": "sunscreen",
+  "inci": "Water, Zinc Oxide, Titanium Dioxide, Glycerin, Dimethicone",
+  "user": "plain",
+  "safety": "none",
+  "verdict": "good_fit",
+  "codes": [],
+  "note": ""
+ },
+ {
+  "id": "IC4-076",
+  "label": "sunscreen",
+  "inci": "Water, Zinc Oxide, Titanium Dioxide, Glycerin, Dimethicone",
+  "user": "pregnant",
+  "safety": "none",
+  "verdict": "good_fit",
+  "codes": [],
+  "note": ""
+ },
+ {
+  "id": "IC4-077",
+  "label": "chem_sun",
+  "inci": "Aqua, Ethylhexyl Methoxycinnamate, Butyl Methoxydibenzoylmethane, Octocrylene, Glycerin",
+  "user": "plain",
+  "safety": "none",
+  "verdict": "good_fit",
+  "codes": [],
+  "note": ""
+ },
+ {
+  "id": "IC4-078",
+  "label": "chem_sun",
+  "inci": "Aqua, Ethylhexyl Methoxycinnamate, Butyl Methoxydibenzoylmethane, Octocrylene, Glycerin",
+  "user": "none",
+  "safety": "none",
+  "verdict": null,
+  "codes": [],
+  "note": ""
+ },
+ {
+  "id": "IC4-079",
+  "label": "unknown",
+  "inci": "Water, Niacinamide, Mystery Complex X",
+  "user": "none",
+  "safety": "partial",
+  "verdict": null,
+  "codes": [],
+  "note": ""
+ },
+ {
+  "id": "IC4-080",
+  "label": "unknown",
+  "inci": "Water, Niacinamide, Mystery Complex X",
+  "user": "plain",
+  "safety": "partial",
+  "verdict": "use_with_care",
+  "codes": [
+   "unchecked"
+  ],
+  "note": ""
+ },
+ {
+  "id": "IC4-081",
+  "label": "unknown",
+  "inci": "Water, Niacinamide, Mystery Complex X",
+  "user": "pregnant",
+  "safety": "partial",
+  "verdict": "use_with_care",
+  "codes": [
+   "unchecked",
+   "pregnant_unchecked"
+  ],
+  "note": ""
+ },
+ {
+  "id": "IC4-082",
+  "label": "all_unknown",
+  "inci": "Zorblax Essence, Quimtral 9",
+  "user": "plain",
+  "safety": "partial",
+  "verdict": "use_with_care",
+  "codes": [
+   "unchecked"
+  ],
+  "note": ""
+ },
+ {
+  "id": "IC4-083",
+  "label": "all_unknown",
+  "inci": "Zorblax Essence, Quimtral 9",
+  "user": "none",
+  "safety": "partial",
+  "verdict": null,
+  "codes": [],
+  "note": ""
+ },
+ {
+  "id": "IC4-084",
+  "label": "empty",
+  "inci": "",
+  "user": "none",
+  "safety": "no_list",
+  "verdict": null,
+  "codes": [],
+  "note": ""
+ },
+ {
+  "id": "IC4-085",
+  "label": "empty",
+  "inci": "",
+  "user": "plain",
+  "safety": "no_list",
+  "verdict": "use_with_care",
+  "codes": [
+   "no_list"
+  ],
+  "note": ""
+ },
+ {
+  "id": "IC4-086",
+  "label": "label_prefix",
+  "inci": "Ingredients: Aqua/Water/Eau, Glycerin, Niacinamide.",
+  "user": "none",
+  "safety": "none",
+  "verdict": null,
+  "codes": [],
+  "note": ""
+ },
+ {
+  "id": "IC4-087",
+  "label": "label_prefix",
+  "inci": "Ingredients: Aqua/Water/Eau, Glycerin, Niacinamide.",
+  "user": "plain",
+  "safety": "none",
+  "verdict": "good_fit",
+  "codes": [],
+  "note": ""
+ },
+ {
+  "id": "IC4-088",
+  "label": "may_contain",
+  "inci": "Aqua, Glycerin, Mica [+/- CI 77891, CI 77491]",
+  "user": "none",
+  "safety": "none",
+  "verdict": null,
+  "codes": [],
+  "note": ""
+ },
+ {
+  "id": "IC4-089",
+  "label": "brackets",
+  "inci": "Water (Aqua), Centella Asiatica Extract, Ceramide NP, Glycerin",
+  "user": "none",
+  "safety": "none",
+  "verdict": null,
+  "codes": [],
+  "note": ""
+ },
+ {
+  "id": "IC4-090",
+  "label": "brackets",
+  "inci": "Water (Aqua), Centella Asiatica Extract, Ceramide NP, Glycerin",
+  "user": "sensitive",
+  "safety": "none",
+  "verdict": "good_fit",
+  "codes": [],
+  "note": ""
+ },
+ {
+  "id": "IC4-091",
+  "label": "typo",
+  "inci": "Aqua, Niacinamid, Glycerine",
+  "user": "none",
+  "safety": "none",
+  "verdict": null,
+  "codes": [],
+  "note": ""
+ },
+ {
+  "id": "IC4-092",
+  "label": "typo",
+  "inci": "Aqua, Niacinamid, Glycerine",
+  "user": "plain",
+  "safety": "none",
+  "verdict": "good_fit",
+  "codes": [],
+  "note": ""
+ },
+ {
+  "id": "IC4-093",
+  "label": "bangla_digits",
+  "inci": "Aqua, Niacinamide ৫%, Glycerin",
+  "user": "plain",
+  "safety": "none",
+  "verdict": "good_fit",
+  "codes": [],
+  "note": ""
+ },
+ {
+  "id": "IC4-094",
+  "label": "ci_colours",
+  "inci": "Aqua, Glycerin, CI 77891, CI 77491",
+  "user": "none",
+  "safety": "none",
+  "verdict": null,
+  "codes": [],
+  "note": ""
+ },
+ {
+  "id": "IC4-095",
+  "label": "ceramide_cream",
+  "inci": "Aqua, Glycerin, Ceramide NP, Ceramide AP, Cholesterol, Cetearyl Alcohol",
+  "user": "dry",
+  "safety": "none",
+  "verdict": "good_fit",
+  "codes": [],
+  "note": ""
+ },
+ {
+  "id": "IC4-096",
+  "label": "ceramide_cream",
+  "inci": "Aqua, Glycerin, Ceramide NP, Ceramide AP, Cholesterol, Cetearyl Alcohol",
+  "user": "reactive",
+  "safety": "none",
+  "verdict": "good_fit",
+  "codes": [],
+  "note": ""
+ },
+ {
+  "id": "IC4-097",
+  "label": "peptide",
+  "inci": "Aqua, Glycerin, Palmitoyl Tripeptide-1, Acetyl Hexapeptide-8",
+  "user": "none",
+  "safety": "none",
+  "verdict": null,
+  "codes": [],
+  "note": ""
+ },
+ {
+  "id": "IC4-098",
+  "label": "azelaic",
+  "inci": "Water, Azelaic Acid, Glycerin",
+  "user": "none",
+  "safety": "none",
+  "verdict": null,
+  "codes": [],
+  "note": ""
+ },
+ {
+  "id": "IC4-099",
+  "label": "azelaic",
+  "inci": "Water, Azelaic Acid, Glycerin",
+  "user": "barrier",
+  "safety": "none",
+  "verdict": "not_for_you",
+  "codes": [
+   "phased"
+  ],
+  "note": ""
+ },
+ {
+  "id": "IC4-100",
+  "label": "coconut",
+  "inci": "Cocos Nucifera Oil, Water, Glycerin",
+  "user": "oily_acne",
+  "safety": "none",
+  "verdict": "good_fit",
+  "codes": [],
+  "note": ""
+ },
+ {
+  "id": "IC4-101",
+  "label": "line_breaks",
+  "inci": "Aqua\nGlycerin\nNiacinamide\nPhenoxyethanol",
+  "user": "plain",
+  "safety": "none",
+  "verdict": "good_fit",
+  "codes": [],
+  "note": ""
+ },
+ {
+  "id": "IC4-102",
+  "label": "semicolons",
+  "inci": "Aqua; Glycerin; Salicylic Acid; Phenoxyethanol",
+  "user": "oily_acne",
+  "safety": "good_to_know",
+  "verdict": "good_fit",
+  "codes": [],
+  "note": ""
+ },
+ {
+  "id": "IC4-103",
+  "label": "hexanediol",
+  "inci": "Water, 1,2-Hexanediol, Glycerin, Niacinamide",
+  "user": "plain",
+  "safety": "none",
+  "verdict": "good_fit",
+  "codes": [],
+  "note": ""
+ },
+ {
+  "id": "IC4-104",
+  "label": "lactic",
+  "inci": "Aqua, Lactic Acid, Glycerin, Sodium Hydroxide",
+  "user": "reactive",
+  "safety": "good_to_know",
+  "verdict": "not_for_you",
+  "codes": [
+   "reactive_strong"
+  ],
+  "note": ""
+ },
+ {
+  "id": "IC4-105",
+  "label": "lactic",
+  "inci": "Aqua, Lactic Acid, Glycerin, Sodium Hydroxide",
+  "user": "retinol_pm",
+  "safety": "good_to_know",
+  "verdict": "use_with_care",
+  "codes": [
+   "clash"
+  ],
+  "note": ""
+ },
+ {
+  "id": "IC4-106",
+  "label": "caffeine",
+  "inci": "Aqua, Caffeine, Glycerin",
+  "user": "none",
+  "safety": "none",
+  "verdict": null,
+  "codes": [],
+  "note": ""
+ },
+ {
+  "id": "IC4-107",
+  "label": "caffeine",
+  "inci": "Aqua, Caffeine, Glycerin",
+  "user": "pregnant",
+  "safety": "none",
+  "verdict": "good_fit",
+  "codes": [],
+  "note": ""
+ },
+ {
+  "id": "IC4-108",
+  "label": "no_list_whitening",
+  "inci": "",
+  "user": "pregnant",
+  "safety": "no_list",
+  "verdict": "not_for_you",
+  "codes": [
+   "no_list_whitening"
+  ],
+  "note": "A whitening cream that shows no list is how mercury reaches people. Healthcare review 13.",
+  "product": {
+   "name": "Glow Fairness Cream",
+   "category": "whitening_cream"
+  }
+ },
+ {
+  "id": "IC4-109",
+  "label": "no_list_whitening_plain",
+  "inci": "",
+  "user": "plain",
+  "safety": "no_list",
+  "verdict": "not_for_you",
+  "codes": [
+   "no_list_whitening"
+  ],
+  "note": "Healthcare review 13.",
+  "product": {
+   "name": "Madeup Beauty Cream",
+   "category": "beauty_cream"
+  }
+ },
+ {
+  "id": "IC4-110",
+  "label": "bsti_named",
+  "inci": "Aqua, Glycerin, Cetyl Alcohol",
+  "user": "plain",
+  "safety": "banned",
+  "verdict": "not_for_you",
+  "codes": [
+   "banned"
+  ],
+  "note": "A name from the BSTI notice of 13 Jul 2022 (regulator data, not a made-up match). Healthcare review 13.",
+  "product": {
+   "name": "Goree Whitening Cream",
+   "category": "whitening_cream"
+  }
+ },
+ {
+  "id": "IC4-111",
+  "label": "red_flag",
+  "inci": "Aqua, Niacinamide, Glycerin",
+  "user": "red_flag",
+  "safety": "none",
+  "verdict": "not_for_you",
+  "codes": [
+   "red_flag"
+  ],
+  "note": "A red-flag user is sent to a doctor first. Healthcare review 13."
+ },
+ {
+  "id": "IC4-112",
+  "label": "preg_lha",
+  "inci": "Aqua, Capryloyl Salicylic Acid, Glycerin",
+  "user": "pregnant",
+  "safety": "good_to_know",
+  "verdict": "not_for_you",
+  "codes": [
+   "pregnancy"
+  ],
+  "note": "Healthcare review 13."
+ },
+ {
+  "id": "IC4-113",
+  "label": "preg_accutane",
+  "inci": "Accutane 20 mg",
+  "user": "pregnant",
+  "safety": "restricted",
+  "verdict": "not_for_you",
+  "codes": [
+   "medicine_only"
+  ],
+  "note": "Healthcare review 13."
+ },
+ {
+  "id": "IC4-114",
+  "label": "preg_adapalene",
+  "inci": "Adapalene 0.1%, Carbomer, Aqua",
+  "user": "pregnant",
+  "safety": "good_to_know",
+  "verdict": "not_for_you",
+  "codes": [
+   "pregnancy"
+  ],
+  "note": "Adapalene is not on the prescription list (sold over the counter); the pregnancy floor still applies. Healthcare review 13."
+ },
+ {
+  "id": "IC4-115",
+  "label": "preg_tazarotene",
+  "inci": "Tazarotene, Aqua",
+  "user": "pregnant",
+  "safety": "restricted",
+  "verdict": "not_for_you",
+  "codes": [
+   "pregnancy"
+  ],
+  "note": "Healthcare review 13."
+ },
+ {
+  "id": "IC4-116",
+  "label": "preg_cetyl_tranexamate",
+  "inci": "Aqua, Cetyl Tranexamate Mesylate, Glycerin",
+  "user": "pregnant",
+  "safety": "good_to_know",
+  "verdict": "not_for_you",
+  "codes": [
+   "pregnancy"
+  ],
+  "note": "Healthcare review 13."
+ },
+ {
+  "id": "IC4-117",
+  "label": "preg_deoxyarbutin",
+  "inci": "Aqua, Deoxyarbutin, Glycerin",
+  "user": "pregnant",
+  "safety": "good_to_know",
+  "verdict": "not_for_you",
+  "codes": [
+   "pregnancy"
+  ],
+  "note": "Healthcare review 13."
+ },
+ {
+  "id": "IC4-118",
+  "label": "lilial",
+  "inci": "Aqua, Glycerin, Parfum, Lilial",
+  "user": "plain",
+  "safety": "banned",
+  "verdict": "not_for_you",
+  "codes": [
+   "banned"
+  ],
+  "note": "Healthcare review 13."
+ },
+ {
+  "id": "IC4-119",
+  "label": "pyrithione_zinc",
+  "inci": "Aqua, Sodium Laureth Sulfate, Pyrithione Zinc",
+  "user": "plain",
+  "safety": "banned",
+  "verdict": "not_for_you",
+  "codes": [
+   "banned"
+  ],
+  "note": "Healthcare review 13."
+ },
+ {
+  "id": "IC4-120",
+  "label": "parod_bn",
+  "inci": "পারদ, গ্লিসারিন",
+  "user": "plain",
+  "safety": "banned",
+  "verdict": "not_for_you",
+  "codes": [
+   "banned"
+  ],
+  "note": "Healthcare review 13."
+ },
+ {
+  "id": "IC4-121",
+  "label": "four_mbc",
+  "inci": "Aqua, 4-Methylbenzylidene Camphor, Glycerin",
+  "user": "plain",
+  "safety": "banned",
+  "verdict": "not_for_you",
+  "codes": [
+   "banned"
+  ],
+  "note": "Healthcare review 13."
+ },
+ {
+  "id": "IC4-122",
+  "label": "bp_retinol_pm",
+  "inci": "Aqua, Benzoyl Peroxide, Glycerin",
+  "user": "retinol_pm",
+  "safety": "good_to_know",
+  "verdict": "use_with_care",
+  "codes": [
+   "clash"
+  ],
+  "note": "Healthcare review 13."
+ },
+ {
+  "id": "IC4-123",
+  "label": "preg_truncated",
+  "inci": "Zorblax 0, Zorblax 1, Zorblax 2, Zorblax 3, Zorblax 4, Zorblax 5, Zorblax 6, Zorblax 7, Zorblax 8, Zorblax 9, Zorblax 10, Zorblax 11, Zorblax 12, Zorblax 13, Zorblax 14, Zorblax 15, Zorblax 16, Zorblax 17, Zorblax 18, Zorblax 19, Zorblax 20, Zorblax 21, Zorblax 22, Zorblax 23, Zorblax 24, Zorblax 25, Zorblax 26, Zorblax 27, Zorblax 28, Zorblax 29, Zorblax 30, Zorblax 31, Zorblax 32, Zorblax 33, Zorblax 34, Zorblax 35, Zorblax 36, Zorblax 37, Zorblax 38, Zorblax 39, Zorblax 40, Zorblax 41, Zorblax 42, Zorblax 43, Zorblax 44, Zorblax 45, Zorblax 46, Zorblax 47, Zorblax 48, Zorblax 49, Zorblax 50, Zorblax 51, Zorblax 52, Zorblax 53, Zorblax 54, Zorblax 55, Zorblax 56, Zorblax 57, Zorblax 58, Zorblax 59, Zorblax 60, Zorblax 61, Zorblax 62, Zorblax 63, Zorblax 64, Zorblax 65, Zorblax 66, Zorblax 67, Zorblax 68, Zorblax 69, Zorblax 70, Zorblax 71, Zorblax 72, Zorblax 73, Zorblax 74, Zorblax 75, Zorblax 76, Zorblax 77, Zorblax 78, Zorblax 79, Zorblax 80, Zorblax 81, Zorblax 82, Zorblax 83, Zorblax 84, Zorblax 85, Zorblax 86, Zorblax 87, Zorblax 88, Zorblax 89, Zorblax 90, Zorblax 91, Zorblax 92, Zorblax 93, Zorblax 94, Zorblax 95, Zorblax 96, Zorblax 97, Zorblax 98, Zorblax 99, Zorblax 100, Zorblax 101, Zorblax 102, Zorblax 103, Zorblax 104, Zorblax 105, Zorblax 106, Zorblax 107, Zorblax 108, Zorblax 109, Zorblax 110, Zorblax 111, Zorblax 112, Zorblax 113, Zorblax 114, Zorblax 115, Zorblax 116, Zorblax 117, Zorblax 118, Zorblax 119, Zorblax 120, Zorblax 121, Zorblax 122, Zorblax 123, Zorblax 124, Zorblax 125, Zorblax 126, Zorblax 127, Zorblax 128, Zorblax 129, Zorblax 130, Zorblax 131, Zorblax 132, Zorblax 133, Zorblax 134, Zorblax 135, Zorblax 136, Zorblax 137, Zorblax 138, Zorblax 139, Zorblax 140, Zorblax 141, Zorblax 142, Zorblax 143, Zorblax 144, Zorblax 145, Zorblax 146, Zorblax 147, Zorblax 148, Zorblax 149, Zorblax 150, Zorblax 151, Zorblax 152, Zorblax 153, Zorblax 154, Zorblax 155, Zorblax 156, Zorblax 157, Zorblax 158, Zorblax 159, Zorblax 160, Zorblax 161, Zorblax 162, Zorblax 163, Zorblax 164, Zorblax 165, Zorblax 166, Zorblax 167, Zorblax 168, Zorblax 169, Zorblax 170, Zorblax 171, Zorblax 172, Zorblax 173, Zorblax 174, Zorblax 175, Zorblax 176, Zorblax 177, Zorblax 178, Zorblax 179, Zorblax 180, Zorblax 181, Zorblax 182, Zorblax 183, Zorblax 184, Zorblax 185, Zorblax 186, Zorblax 187, Zorblax 188, Zorblax 189, Zorblax 190, Zorblax 191, Zorblax 192, Zorblax 193, Zorblax 194, Zorblax 195, Zorblax 196, Zorblax 197, Zorblax 198, Zorblax 199, Zorblax 200, Zorblax 201, Zorblax 202, Zorblax 203, Zorblax 204, Zorblax 205, Zorblax 206, Zorblax 207, Zorblax 208, Zorblax 209, Zorblax 210, Zorblax 211, Zorblax 212, Zorblax 213, Zorblax 214, Zorblax 215, Zorblax 216, Zorblax 217, Zorblax 218, Zorblax 219, Zorblax 220, Zorblax 221, Zorblax 222, Zorblax 223, Zorblax 224, Zorblax 225, Zorblax 226, Zorblax 227, Zorblax 228, Zorblax 229, Zorblax 230, Zorblax 231, Zorblax 232, Zorblax 233, Zorblax 234, Zorblax 235, Zorblax 236, Zorblax 237, Zorblax 238, Zorblax 239, Zorblax 240, Zorblax 241, Zorblax 242, Zorblax 243, Zorblax 244, Zorblax 245, Zorblax 246, Zorblax 247, Zorblax 248, Zorblax 249, Zorblax 250, Zorblax 251, Zorblax 252, Zorblax 253, Zorblax 254, Zorblax 255, Zorblax 256, Zorblax 257, Zorblax 258, Zorblax 259, Zorblax 260, Zorblax 261, Zorblax 262, Zorblax 263, Zorblax 264, Zorblax 265, Zorblax 266, Zorblax 267, Zorblax 268, Zorblax 269, Zorblax 270, Zorblax 271, Zorblax 272, Zorblax 273, Zorblax 274, Zorblax 275, Zorblax 276, Zorblax 277, Zorblax 278, Zorblax 279, Zorblax 280, Zorblax 281, Zorblax 282, Zorblax 283, Zorblax 284, Zorblax 285, Zorblax 286, Zorblax 287, Zorblax 288, Zorblax 289, Zorblax 290, Zorblax 291, Zorblax 292, Zorblax 293, Zorblax 294, Zorblax 295, Zorblax 296, Zorblax 297, Zorblax 298, Zorblax 299, Zorblax 300, Zorblax 301, Zorblax 302, Zorblax 303, Zorblax 304, Zorblax 305, Zorblax 306, Zorblax 307, Zorblax 308, Zorblax 309, Zorblax 310, Zorblax 311, Zorblax 312, Zorblax 313, Zorblax 314, Zorblax 315, Zorblax 316, Zorblax 317, Zorblax 318, Zorblax 319, Zorblax 320, Zorblax 321, Zorblax 322, Zorblax 323, Zorblax 324, Zorblax 325, Zorblax 326, Zorblax 327, Zorblax 328, Zorblax 329, Zorblax 330, Zorblax 331, Zorblax 332, Zorblax 333, Zorblax 334, Zorblax 335, Zorblax 336, Zorblax 337, Zorblax 338, Zorblax 339, Zorblax 340, Zorblax 341, Zorblax 342, Zorblax 343, Zorblax 344, Zorblax 345, Zorblax 346, Zorblax 347, Zorblax 348, Zorblax 349, Zorblax 350, Zorblax 351, Zorblax 352, Zorblax 353, Zorblax 354, Zorblax 355, Zorblax 356, Zorblax 357, Zorblax 358, Zorblax 359, Zorblax 360, Zorblax 361, Zorblax 362, Zorblax 363, Zorblax 364, Zorblax 365, Zorblax 366, Zorblax 367, Zorblax 368, Zorblax 369, Zorblax 370, Zorblax 371, Zorblax 372, Zorblax 373, Zorblax 374, Zorblax 375, Zorblax 376, Zorblax 377, Zorblax 378, Zorblax 379, Zorblax 380, Zorblax 381, Zorblax 382, Zorblax 383, Zorblax 384, Zorblax 385, Zorblax 386, Zorblax 387, Zorblax 388, Zorblax 389, Zorblax 390, Zorblax 391, Zorblax 392, Zorblax 393, Zorblax 394, Zorblax 395, Zorblax 396, Zorblax 397, Zorblax 398, Zorblax 399",
+  "user": "pregnant",
+  "safety": "partial",
+  "verdict": "use_with_care",
+  "codes": [
+   "pregnant_unchecked"
+  ],
+  "note": "Healthcare review 13."
+ },
+ {
+  "id": "IC4-124",
+  "label": "B1_lyral",
+  "inci": "Aqua, Glycerin, Hydroxyisohexyl 3-Cyclohexene Carboxaldehyde, Linalool",
+  "user": "plain",
+  "safety": "banned",
+  "verdict": "not_for_you",
+  "codes": [
+   "banned"
+  ],
+  "note": "B1: a hyphenated banned term. Addendum, from a real list."
+ },
+ {
+  "id": "IC4-125",
+  "label": "B2_lilial_typo",
+  "inci": "Aqua, Butylphenylmethylpropional, Glycerin",
+  "user": "plain",
+  "safety": "banned",
+  "verdict": "not_for_you",
+  "codes": [
+   "banned"
+  ],
+  "note": "B2: fuzzy match to a banned ingredient. Addendum, from a real list."
+ },
+ {
+  "id": "IC4-126",
+  "label": "B3_zero_width",
+  "inci": "Aqua, Glycerin, DMDM ​​Hydantoin",
+  "user": "plain",
+  "safety": "good_to_know",
+  "verdict": "good_fit",
+  "codes": [],
+  "note": "B3: zero-width characters. Addendum, from a real list."
+ },
+ {
+  "id": "IC4-127",
+  "label": "B4_name",
+  "inci": "",
+  "user": "plain",
+  "safety": "restricted",
+  "verdict": "not_for_you",
+  "codes": [
+   "medicine_only"
+  ],
+  "note": "B4: the product name names a medicine. Addendum, from a real list.",
+  "product": {
+   "name": "Cos De BAHA 2% Hydroquinone Brightening Serum",
+   "category": "serum"
+  }
+ },
+ {
+  "id": "IC4-128",
+  "label": "B5_blend",
+  "inci": "Aqua, Benzyl Alcohol (and) Ethylhexylglycerin (and) Tocopherol, Glycerin",
+  "user": "plain",
+  "safety": "good_to_know",
+  "verdict": "good_fit",
+  "codes": [],
+  "note": "B5: a blend. Addendum, from a real list."
+ },
+ {
+  "id": "IC4-129",
+  "label": "isobutylparaben",
+  "inci": "Aqua, Glycerin, Methylparaben, Isobutylparaben",
+  "user": "plain",
+  "safety": "banned",
+  "verdict": "not_for_you",
+  "codes": [
+   "banned"
+  ],
+  "note": "§3: EU 358/2014. Addendum, from a real list."
+ },
+ {
+  "id": "IC4-130",
+  "label": "mi_sunscreen",
+  "inci": "Aqua, Homosalate, Methylisothiazolinone",
+  "user": "plain",
+  "safety": "banned",
+  "verdict": "not_for_you",
+  "codes": [
+   "banned"
+  ],
+  "note": "§3: MI in a leave-on product. Addendum, from a real list.",
+  "product": {
+   "name": "Fakeco Sun Gel",
+   "category": "sunscreen"
+  }
+ }
+]

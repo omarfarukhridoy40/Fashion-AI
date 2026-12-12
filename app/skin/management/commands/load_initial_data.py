@@ -5,6 +5,8 @@ from skin import models as skin_models
 from skin.content_bangla import BANGLA_CONTENT
 from skin.content_sync import fill_bangla, merge_retired, sync_content
 from skin.db_access import clear_all_caches
+from skin.ingredient_data import load_knowledge
+from skin.ingredient_data.safety import load_safety
 from skin.models import (
     AvoidIngredient,
     ConcernTimeline,
@@ -750,13 +752,30 @@ class Command(BaseCommand):
         self._load_goals()
         # I18N-2: Bangla next to each English text; an admin's Bangla edit is kept.
         fill_bangla(lambda name: getattr(skin_models, name), BANGLA_CONTENT)
+        # IC-1/IC-2 after the Bangla fill, as in the data migrations, so a migrated and a fresh database match.
+        self._load_ingredient_knowledge(only_if_missing=True)
+        load_safety(skin_models.SafetySubstance, skin_models.BannedProduct, skin_models.Ingredient)
 
         clear_all_caches()
         self.stdout.write(self.style.SUCCESS("Done. Verify at /admin/."))
 
+    def _load_ingredient_knowledge(self, only_if_missing):
+        """IC-1: the checker's ~800 ingredients (skin.ingredient_data). By default only into a database without them,
+        so an admin's edits are kept; --update reloads them."""
+        Ingredient = skin_models.Ingredient
+        if only_if_missing and Ingredient.objects.filter(is_routine=False).exists():
+            return None
+        return load_knowledge(Ingredient, skin_models.IngredientAlias, skin_models.IngredientFlag)
+
     def _update(self, dry_run):
         with transaction.atomic():
             changes = sync_content(lambda name: getattr(skin_models, name), CONTENT, RETIRED)
+            loaded = self._load_ingredient_knowledge(only_if_missing=False)
+            added = load_safety(skin_models.SafetySubstance, skin_models.BannedProduct, skin_models.Ingredient)
+            if added:
+                changes.append(f"safety lists: {added} row(s) added")
+            if loaded and loaded[0]:
+                changes.append(f"ingredient checker: {loaded[0]} ingredient(s) added")
             # Bangla already there (a reviewer's edit) is kept; changed English blanks its
             # Bangla first (skin/apps.py), so new English gets the new Bangla here.
             changes += fill_bangla(lambda name: getattr(skin_models, name), BANGLA_CONTENT)

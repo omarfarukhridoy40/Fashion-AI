@@ -18,14 +18,20 @@
 #   plain_text_keywords, next_goals, mask_db, goals_db, product_db, bn_content_map
 # =============================================================================
 
+import re
+
+from django.db import connection
+from django.db.models import F, Q
 
 from .content_cache import bump_content_version, clear_local_content, content_get, content_set, versioned_key
 
 from . import models as skin_models
 from .content_sync import BANGLA_FIELDS
+from .ingredients.parse import norm
 from .models import (
     Ingredient, ConcernTimeline, ConflictPair, AvoidIngredient,
     PlainTextKeyword, NextGoal, FaceMask, SkinGoal, Product,
+    BannedProduct, IngredientAlias, IngredientFlag, SafetySubstance,
 )
 
 
@@ -58,7 +64,7 @@ def get_ingredient_db():
 
     result = {}
 
-    for ingredient in Ingredient.objects.filter(is_active=True):
+    for ingredient in Ingredient.objects.filter(is_active=True, is_routine=True):     # IC-1: never the checker rows
         result[ingredient.key] = {
             "label":            ingredient.label,
             "why":              ingredient.why,
@@ -328,7 +334,7 @@ def get_product_db():
 
     result = {}
 
-    for product in Product.objects.filter(is_active=True):
+    for product in Product.objects.filter(is_active=True, is_recommendable=True):     # IC-5: imported products are never suggested
         key = product.ingredient_key
         if key not in result:
             result[key] = []
@@ -341,6 +347,71 @@ def get_product_db():
             "budget_tier":           product.budget_tier,
         })
 
+    content_set(cache_key, result)
+    return result
+
+
+INGREDIENT_KB_CACHE_KEY = "ingredient_kb_v1"
+
+
+def get_ingredient_kb():
+    """
+    IC-3: the ingredient checker's knowledge, plain data (no compiled regex; skin.ingredients.service adds that).
+    {"names": {norm: key}, "rows": {key: {...}}, "buckets": {(first letter, len // 4): [names]},
+     "safety": {term: row}, "banned_products": {norm: row}}
+    """
+    cache_key = versioned_key(INGREDIENT_KB_CACHE_KEY)
+    cached = content_get(cache_key)
+    if cached is not None:
+        return cached
+    flags = {}
+    for ingredient_id, flag in IngredientFlag.objects.filter(is_active=True).values_list("ingredient_id", "flag"):
+        flags.setdefault(ingredient_id, []).append(flag)
+    rows, ids = {}, {}
+    fields = ("id", "key", "label", "label_bn", "inci_name", "family_key", "functions", "what_it_does", "what_it_does_bn",
+              "targets", "is_base", "is_routine", "sensitivity_safe", "phase_min", "time", "pregnancy_safe")
+    for row in Ingredient.objects.filter(is_active=True).values(*fields):
+        ids[row["id"]] = row["key"]
+        rows[row["key"]] = {
+            "label": row["label"], "label_bn": row["label_bn"], "inci": row["inci_name"] or row["label"],
+            "family": row["family_key"], "functions": list(row["functions"] or []), "what": row["what_it_does"],
+            "what_bn": row["what_it_does_bn"], "targets": [t.strip() for t in (row["targets"] or "").split(",") if t.strip()],
+            "is_base": row["is_base"], "is_routine": row["is_routine"], "sensitivity_safe": row["sensitivity_safe"],
+            "phase_min": row["phase_min"], "time": row["time"], "flags": sorted(flags.get(row["id"], [])),
+        }
+    names = {}
+    for ingredient_id, alias_norm in IngredientAlias.objects.filter(is_active=True).values_list("ingredient_id", "norm"):
+        if ingredient_id in ids:
+            names[alias_norm] = ids[ingredient_id]
+    buckets = {}
+    for name in names:
+        buckets.setdefault((name[:1], len(name) // 4), []).append(name)
+    safety = {}
+    other_names = []
+    for row in SafetySubstance.objects.filter(is_active=True).order_by("level").values(
+            "level", "term", "term_bn", "rx_only", "pregnancy_unsafe", "reason", "reason_bn", "source_name", "source_url",
+            "source_date", "ingredient_id"):
+        row["source_date"] = row["source_date"].isoformat()
+        ingredient_id = row.pop("ingredient_id")
+        safety.setdefault(row["term"], row)      # banned sorts first, so it wins over restricted
+        # Healthcare review 2: a banned substance is caught by its Bangla name and by every name of its ingredient
+        # ("Lilial", "Pyrithione Zinc", "ZPT", পারদ), not only by the term itself.
+        if row["level"] == "banned":
+            if row["term_bn"]:
+                other_names.append((norm(row["term_bn"]), row))
+            key = ids.get(ingredient_id)
+            if key and not rows[key]["is_routine"]:
+                other_names += [(alias, row) for alias, alias_key in names.items() if alias_key == key]
+    for name, row in other_names:
+        if name:
+            safety.setdefault(name, row)
+    banned = {}
+    for row in BannedProduct.objects.filter(is_active=True).order_by("-source_date").values(
+            "name", "norm", "aliases", "regulator", "reason", "reason_bn", "source_url", "source_date"):
+        row["source_date"] = row["source_date"].isoformat()
+        for name in [row["norm"], *(row["aliases"] or [])]:
+            banned.setdefault(norm(name), row)
+    result = {"names": names, "rows": rows, "buckets": buckets, "safety": safety, "banned_products": banned}
     content_set(cache_key, result)
     return result
 
@@ -384,3 +455,44 @@ def get_bn_content_map():
 
     content_set(cache_key, result)
     return result
+
+
+SEARCH_LIMIT = 20
+_BENGALI = re.compile(r"[ঀ-৿]")
+
+
+def _product_row(product):
+    return {"kind": "product", "pk": product.pk, "brand": product.brand, "name": product.name, "variant": product.variant,
+            "category": product.category, "has_inci": product.has_inci, "price_min_bdt": product.price_min_bdt,
+            "price_max_bdt": product.price_max_bdt}
+
+
+def search_product_rows(q):
+    """
+    IC-6 (design §5): catalogue products and BSTI-named products for an already normalised query. Trigram word
+    similarity on Postgres (popular products first when the scores are close, addendum §1); Bangla and other databases
+    use icontains. Demo rows are never shown: they are not real products.
+    """
+    products = Product.objects.filter(is_active=True, is_demo=False)
+    bangla = bool(_BENGALI.search(q))
+    if connection.vendor == "postgresql" and not bangla:
+        from django.contrib.postgres.search import TrigramSimilarity, TrigramWordSimilarity
+        from django.db.models.functions import Round
+
+        found = (products.annotate(sim=TrigramWordSimilarity(q, "search_text"))
+                 .filter(Q(sim__gte=0.3) | Q(search_text__icontains=q))
+                 .annotate(band=Round("sim", precision=1))
+                 .order_by("-band", F("weekly_sales").desc(nulls_last=True), "-sim", "brand", "name")[:SEARCH_LIMIT])
+        banned = (BannedProduct.objects.filter(is_active=True).annotate(sim=TrigramSimilarity("norm", q))
+                  .filter(Q(sim__gte=0.5) | Q(norm__icontains=q)).order_by("-sim", "name")[:5])
+    else:
+        import difflib
+        found = list(products.filter(search_text__icontains=q)[:200])
+        found.sort(key=lambda p: (-round(difflib.SequenceMatcher(None, q, p.search_text).ratio(), 1),
+                                  -(p.weekly_sales or 0), p.brand, p.name))
+        found = found[:SEARCH_LIMIT]
+        banned = BannedProduct.objects.filter(is_active=True, norm__icontains=q).order_by("name")[:5]
+    return {"products": [_product_row(p) for p in found],
+            "banned": [{"kind": "banned", "pk": b.pk, "name": b.name, "regulator": b.regulator, "reason": b.reason,
+                        "reason_bn": b.reason_bn, "source_url": b.source_url, "source_date": b.source_date.isoformat()}
+                       for b in banned]}

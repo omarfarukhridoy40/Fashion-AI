@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% load i18n static %}
+{% block title %}{{ ingredient.label }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}"><link rel="stylesheet" href="{% static 'css/fashion.css' %}"><link rel="stylesheet" href="{% static 'css/checker.css' %}">{% endblock %}
+{% block content %}
+<section class="dash fashion">
+  <div class="container">
+    <div class="dash-header">
+      <span class="dash-eyebrow">{{ ingredient.inci_name }}</span>
+      <h1 data-testid="ic-ingredient-name">{{ ingredient.label }}</h1>
+      <p class="card-desc">{{ ingredient.explain }}</p>
+    </div>
+    {% if ingredient.functions %}
+    <div class="dash-card"><div class="card-title">{% translate "What it does in a product" %}</div>
+      <ul class="card-desc">{% for text in ingredient.functions %}<li>{{ text }}</li>{% endfor %}</ul></div>
+    {% endif %}
+    {% if ingredient.flags %}
+    <div class="dash-card"><div class="card-title">{% translate "Good to know" %}</div>
+      <ul class="ic-findings">{% for flag in ingredient.flags %}<li>{{ flag.label }}{% if flag.note %}: {{ flag.note }}{% endif %}
+        <span class="ic-source">{% translate "Source:" %} <a href="{{ flag.source_url }}" rel="noopener nofollow" target="_blank">{{ flag.source_name }}</a>{% if flag.checked_on %} ({{ flag.checked_on }}){% endif %}</span></li>{% endfor %}</ul></div>
+    {% endif %}
+    {% if ingredient.aliases %}<p class="card-desc fashion-note">{% translate "Also printed as:" %} {{ ingredient.aliases|join:", " }}</p>{% endif %}
+    <p class="fashion-note ic-footer">{% blocktranslate with url=cosing_url %}Ingredient names and functions: <a href="{{ url }}" rel="noopener nofollow" target="_blank">EU CosIng</a>. Flags and lists show their own source.{% endblocktranslate %}</p>
+    <p class="fashion-actions"><a href="{% url 'ingredient_search' %}" class="btn btn-secondary">{% translate "Search for a product" %}</a></p>
+  </div>
+</section>
+{% endblock %}

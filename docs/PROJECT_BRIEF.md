@@ -158,9 +158,13 @@ The Docker gate is green: 1103 tests, skin corpus 302/302, fashion corpus 88/88,
 
 **Step 0 (11 December 2026):** PRs #4–#8 (Sprints 3–7) were merged into `main` in order, with merge commits, as the owner approved.
 
-**Sprint 8 (11 December 2026, unattended run):** branch `sprint-8/prelaunch` is cut from `main` and pushed with PR #9, **not merged**. It holds the owner's 13 decisions (§13): S8-1 camera pre-load (first start 7.2 s → 2.1 s); S8-2 account only at booking; S8-3 secret admin path and no registration enumeration; S8-4 `DJANGO_ALLOW_DEMO`; S8-5 Google Meet only; S8-6 prescriptions for verified doctors; S8-7 anonymise instead of delete; S8-8 the check-up prompt; S8-9 mole and sore red flags; S8-10 Bangla digits and Apex; S8-11 clinical decisions (`docs/review/clinical-decisions.md`, `docs/review/dermatologist-package.md`); S8-12 proxies and the MediaPipe hash.
+**Sprint 8 (11 December 2026, unattended run):** branch `sprint-8/prelaunch`, PR #9, **merged into `main` on 11 December 2026** (Sprint 9 Step 0, as the owner approved). It holds the owner's 13 decisions (§13): S8-1 camera pre-load (first start 7.2 s → 2.1 s); S8-2 account only at booking; S8-3 secret admin path and no registration enumeration; S8-4 `DJANGO_ALLOW_DEMO`; S8-5 Google Meet only; S8-6 prescriptions for verified doctors; S8-7 anonymise instead of delete; S8-8 the check-up prompt; S8-9 mole and sore red flags; S8-10 Bangla digits and Apex; S8-11 clinical decisions (`docs/review/clinical-decisions.md`, `docs/review/dermatologist-package.md`); S8-12 proxies and the MediaPipe hash.
 
 The Docker gate is green: 1228 tests (skin 492, doctor 218, other apps 518), skin corpus 306/306, fashion corpus 88/88, 36 JS tests, 21 e2e tests. New migrations: skin 0020–0023, doctor 0011–0013, fashion 0013. No known CRITICAL; the one open HIGH (booking sign-up enumeration and email squatting without verification) follows owner decision 2 and is the owner's call. PROVISIONAL decisions, the dermatologist's list and owner questions: `docs/reports/sprint-8.md`.
+
+**Sprint 9 (11–12 December 2026, unattended run):** branch `sprint-9/ingredient-checker`, cut from `main` after PR #9 was merged, pushed with its PR, **not merged**. The ingredient checker by product name: IC-0a research and design, IC-0b month-only anonymised dates, IC-1 … IC-4 knowledge (902 ingredients), safety lists with sources, parser and one verdict engine (TR-1 uses it), IC-5 product import, the addendum (371 real products imported from `docs/data/skincare-products-2026-12-11.csv`, 85 % of listed names recognised, 21 with a banned finding), IC-6 trigram search and the suggestion queue, IC-7 pages and `/api/v1/` in English and Bangla. Report: `docs/reports/sprint-9.md` (open questions for the owner and the dermatologist are listed there).
+
+The Docker gate is green: 1331 tests (skin 595, other apps 736), checker corpus 130 cases, skin corpus 306/306, 36 JS tests, 22 e2e tests. New migrations: skin 0024–0034 (needs the `pg_trgm` extension). No known CRITICAL or open HIGH: the security review's regex DoS and the Django review's import overwrite were fixed in `6ce8d95`.
 
 **After Sprint 0 (branch `sprint-0/green-build`, `f82a8e9`):**
 
@@ -541,6 +545,19 @@ Every item lists **what**, **where**, **done when**. Items marked 🟨 need an o
 - **P-1** (affiliate redirect with click logging), **L-2/L-4**, **OPS-0 … OPS-4** (OPS-0 prep ✅ in Sprint 2: env settings, WhiteNoise, gunicorn, /healthz, render.yaml; no accounts or deploy yet): deployment to fashionai.bond on Render Singapore.
 - **BZ-***: business streams. **RS-***: research tasks. ECC writes each to `docs/research/`, and the owner has Claude review it.
 
+### Sprint 9 items (owner-approved 11 December 2026; run file `docs/plans/run-sprint-9.md`, decisions in §13)
+- ✅ **Done (Sprint 9, `sprint-9/ingredient-checker`; see `docs/reports/sprint-9.md`).** IC-0a `decbd77`, IC-0b `14e9e29`, IC-1 … IC-4 `b5b2adf` (one commit) + review `8417bf1`, IC-5 `8d79cb1`, addendum `0ec665b` + healthcare review 2 `3727b6c`, IC-6 `a42594b`, IC-7 `ffbdffd`, review follow-up `6ce8d95`. Open for the owner and the dermatologist: fragrance salicylates in the pregnancy family; crude Peru balsam; BSTI generic names; a CosIng check of Annex numbers and dates; 515 unknown names; Bangla drafts to review.
+Branch `sprint-9/ingredient-checker`, cut from `main` after PR #9 was merged. The ingredient checker by product name (no barcodes).
+- **IC-0a:** research `docs/research/RS-20-ingredient-checkers.md` (global apps, their criticism, the Bangladesh context, fair wording) and the design note `docs/design/ingredient-checker.md` (data model, matching, verdict rules, < 50 ms per product).
+- **IC-0b:** anonymised results keep the **month**, not the day (data migration for existing rows).
+- **IC-1:** ingredient knowledge (~800 common INCI names, CosIng cited): functions, synonyms (incl. Bangla/Banglish), plain English + Bangla text, sourced flags (pregnancy with the code floor, reactive-skin irritant, EU fragrance allergen, exfoliant). No comedogenic ratings. Extends the existing `Ingredient` model.
+- **IC-2:** safety lists with source and date: banned (EU prohibited, mercury), restricted / medicine-only (shared with the S8-6 prescription list), BSTI-banned products by name.
+- **IC-3:** label parser and matcher (pure functions, fuzzy with a threshold, unknown words listed, cached product profile).
+- **IC-4:** one verdict engine (safety levels for everyone, a personal verdict for profile owners) replacing the Sprint 6 trends verdict; corpus of 100+ cases.
+- **IC-5:** catalogue `Product` extended (aliases, ordered ingredients with raw text, source, confidence, BD version, date); `import_products docs/data/*.csv` with validation, dedupe, `docs/review/unknown-ingredients.md` and the no-ingredient-list flag.
+- **IC-6:** fuzzy product search (Postgres trigram, Bangla + Banglish), "paste the list" fallback, "suggest this product" admin queue.
+- **IC-7:** search, product and paste pages plus `/api/v1/`, English + Bangla, the "label only" note, phone e2e.
+
 ### Sprint 8 items (owner-approved 11 December 2026; run file `docs/plans/run-sprint-8.md`, decisions in §13)
 Branch `sprint-8/prelaunch`, cut from `main` after PRs #4–#8 were merged.
 - ✅ **S8-1:** pre-load the camera files on the start page after render (respect Save-Data); measure first-start time.
@@ -740,6 +757,16 @@ The owner's answers to `docs/reports/runs-3-7-summary.md`, given in chat with Cl
 | 12 | Fashion | Rain advice by calendar season (no weather service). Bangla digits in prices when the language is Bangla. Re-check the Apex link. Women's suits wait until after launch. The owner tests on his phone afterwards. | S8-10 |
 | 13 | Clinical questions | **ECC (with healthcare-reviewer) decides them now**, from our research (`docs/research/`, RS-2 and the cited sources), choosing the **safe option** each time, and **never adding a question for users** (the owner: more questions make users anxious). The dermatologist **verifies later**. | S8-11 |
 | — | Proxies, MediaPipe hash | `NUM_PROXIES=1` on Render until Cloudflare. Document pinning `MEDIAPIPE_MODEL_SHA256` from the first strict build. | S8-12 |
+
+### Sprint 9 decisions (owner-approved, 11 December 2026)
+
+From `docs/plans/run-sprint-9.md` (the owner's answers to the Sprint 8 open items and the Sprint 9 idea).
+
+| Topic | Decision | Item |
+|---|---|---|
+| Booking sign-up with no email check (Sprint 8 open HIGH) | **Fix before the market launch, not the soft launch** (owner chose 1A). The fix then: a "confirm your email" button in the booking confirmation email. On the MASTER_PLAN waiting list and `docs/LAUNCH_CHECKLIST.md`. No code now. | none |
+| Date on anonymised results | **Month, not day** (Claude's recommendation; switching back is a one-line change). | IC-0b |
+| Sprint 9 feature | **An ingredient checker by product name.** No barcodes (parked). Three safety levels for everyone (banned / restricted or medicine-only / good to know), never the word "safe"; a personal verdict (Good fit / Not needed / Use with care / Not for you) for profile owners; every ingredient explained in English and Bangla. **No extra questions for users.** | IC-0a … IC-7 |
 
 ## 14. Older documents (history only)
 

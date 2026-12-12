@@ -1,0 +1,116 @@
+"""
+IC-7: the ingredient checker API under /api/v1/ (docs/design/ingredient-checker.md §6). The web pages call the same
+functions (skin/checker_views.py). The personal verdict is included only with a token of a user with a saved skin
+profile; everything else is open. We judge only what's printed on the label.
+"""
+
+from django.utils.translation import gettext as _
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter, extend_schema, inline_serializer
+from rest_framework import serializers, status
+from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
+from rest_framework.views import APIView
+
+from skin import checker_views
+from skin.ingredients import service as checker
+from skin.ingredients.parse import MAX_INCI_CHARS
+from skin.ingredients.suggest import SuggestionForm, save_suggestion, suggestion_allowed
+
+_DETAIL = inline_serializer("IngredientCheckerDetail", {"detail": serializers.CharField()})
+
+
+def _no_store(response, personal=True):
+    response["Cache-Control"] = "no-store" if personal else "private, max-age=300"
+    return response
+
+
+class ProductSearchView(APIView):
+    """Products and BSTI-named creams matching a name (English, Bangla or Banglish); at least 2 characters."""
+
+    permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "ic_search"
+
+    @extend_schema(parameters=[OpenApiParameter("q", str, required=True)], responses={200: OpenApiTypes.OBJECT})
+    def get(self, request):
+        return Response(checker.search_products(request.query_params.get("q", "")[:200]))
+
+
+class ProductCheckView(APIView):
+    """One product: its facts, the safety check, every ingredient explained, and the personal verdict with a token."""
+
+    permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "ic_check"
+
+    @extend_schema(responses={200: OpenApiTypes.OBJECT, 404: _DETAIL})
+    def get(self, request, pk):
+        product = checker_views.visible_products().filter(pk=pk).first()
+        if product is None:
+            return Response({"detail": _("No such product.")}, status=status.HTTP_404_NOT_FOUND)
+        user = checker_views.user_facts(request.user)
+        body = {"product": checker_views.product_info(product), **checker_views.product_result(product, user)}
+        return _no_store(Response(body), user is not None)
+
+
+class IngredientCheckView(APIView):
+    """A pasted ingredient list (up to 5000 characters): the safety check, each ingredient explained, the personal verdict."""
+
+    permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "ic_check"
+
+    @extend_schema(request=inline_serializer("IngredientCheck", {"inci": serializers.CharField(max_length=MAX_INCI_CHARS)}),
+                   responses={200: OpenApiTypes.OBJECT, 400: _DETAIL})
+    def post(self, request):
+        data = request.data if isinstance(request.data, dict) else {}
+        inci = data.get("inci")
+        if not isinstance(inci, str) or not inci.strip() or len(inci) > MAX_INCI_CHARS:
+            return Response({"detail": _("Send an ingredient list of up to 5000 characters.")}, status=status.HTTP_400_BAD_REQUEST)
+        return _no_store(Response(checker_views.text_result(inci, checker_views.user_facts(request.user))))
+
+
+class IngredientDetailView(APIView):
+    """One ingredient: what it does, its functions, the names it is printed as, and its flags with sources."""
+
+    permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "ic_search"
+
+    @extend_schema(responses={200: OpenApiTypes.OBJECT, 404: _DETAIL})
+    def get(self, request, key):
+        info = checker_views.ingredient_info(key)
+        if info is None:
+            return Response({"detail": _("No such ingredient.")}, status=status.HTTP_404_NOT_FOUND)
+        return _no_store(Response(info), personal=False)
+
+
+class ProductSuggestView(APIView):
+    """Suggest a product we don't have, or (with "product") say what is wrong with one. Signed in; 10 a day."""
+
+    permission_classes = [IsAuthenticated]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "ic_suggest"
+
+    @extend_schema(request=inline_serializer("ProductSuggest", {
+        "name": serializers.CharField(max_length=200), "brand": serializers.CharField(required=False, max_length=120),
+        "inci_text": serializers.CharField(required=False, max_length=MAX_INCI_CHARS),
+        "note": serializers.CharField(required=False, max_length=500), "product": serializers.IntegerField(required=False)}),
+        responses={201: inline_serializer("ProductSuggestDone", {"id": serializers.IntegerField(), "kind": serializers.CharField()}),
+                   400: OpenApiTypes.OBJECT})
+    def post(self, request):
+        data = request.data if isinstance(request.data, dict) else {}
+        form = SuggestionForm({k: data.get(k, "") for k in ("brand", "name", "inci_text", "note")})
+        if not form.is_valid():
+            return Response(form.errors, status=status.HTTP_400_BAD_REQUEST)
+        product = data.get("product")
+        if product is not None:
+            if not isinstance(product, int) or isinstance(product, bool) or not checker_views.visible_products().filter(pk=product).exists():
+                return Response({"product": [_("No such product.")]}, status=status.HTTP_400_BAD_REQUEST)
+        if not suggestion_allowed(request.user):     # one daily count shared with the web form
+            return Response({"detail": _("You have sent a lot of suggestions today. Please try again tomorrow.")},
+                            status=status.HTTP_429_TOO_MANY_REQUESTS)
+        suggestion = save_suggestion(request.user, form.cleaned_data, product)
+        return Response({"id": suggestion.pk, "kind": suggestion.kind}, status=status.HTTP_201_CREATED)

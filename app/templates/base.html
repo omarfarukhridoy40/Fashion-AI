@@ -33,6 +33,7 @@
       <ul class="nav-links">
         <li><a href="{% url 'home' %}" class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}">{% translate "Home" %}</a></li>
         <li><a href="{% url 'home' %}#how-it-works">{% translate "How It Works" %}</a></li>
+        <li><a href="{% url 'ingredient_search' %}" class="{% if request.resolver_match.url_name == 'ingredient_search' %}active{% endif %}">{% translate "Check a product" %}</a></li>
         {% if user.is_authenticated %}
           <li><a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">{% translate "Dashboard" %}</a></li>
         {% endif %}

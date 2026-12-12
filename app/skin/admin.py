@@ -3,11 +3,11 @@ from django.utils import timezone
 
 from .models import (
     AnonymisedSkinResult,
-    Ingredient, ConcernTimeline, ConflictPair, AvoidIngredient,
+    Ingredient, IngredientAlias, IngredientFlag, SafetySubstance, BannedProduct, ConcernTimeline, ConflictPair, AvoidIngredient,
     PlainTextKeyword, NextGoal,
     FaceMask, FaceMaskIngredient, FaceMaskStep,
     SkinGoal, SkinGoalIngredient,
-    Product, ProductClick, QuizStepCount, ShopAffiliate, TrendItem, UserSkinProfile,
+    Product, ProductClick, ProductSuggestion, QuizStepCount, ShopAffiliate, TrendItem, UserSkinProfile,
 )
 
 
@@ -41,17 +41,35 @@ class SkinGoalIngredientInline(admin.TabularInline):
 # INGREDIENT
 # =============================================================================
 
+class IngredientAliasInline(admin.TabularInline):
+    model = IngredientAlias
+    extra = 0
+    fields = ["alias", "lang", "kind", "is_active"]
+
+
+class IngredientFlagInline(admin.TabularInline):
+    model = IngredientFlag
+    extra = 0
+    fields = ["flag", "source_name", "source_url", "checked_on", "note", "note_bn", "is_active"]
+
+
 @admin.register(Ingredient)
 class IngredientAdmin(admin.ModelAdmin):
-    list_display = ["label", "key", "phase_min", "sensitivity_safe", "dehydrated_safe", "time", "is_active"]
-    list_filter = ["sensitivity_safe", "dehydrated_safe", "phase_min", "is_active"]
-    search_fields = ["key", "label", "targets"]
+    list_display = ["label", "key", "inci_name", "is_routine", "phase_min", "sensitivity_safe", "time", "is_active"]
+    list_filter = ["is_routine", "flags__flag", "is_base", "sensitivity_safe", "dehydrated_safe", "phase_min", "is_active"]
+    search_fields = ["key", "label", "inci_name", "targets", "aliases__norm"]
     list_editable = ["is_active"]
+    inlines = [IngredientAliasInline, IngredientFlagInline]
     fieldsets = [
-        ("Identity",           {"fields": ["key", "label", "label_bn", "is_active"]}),
+        ("Identity",           {"fields": ["key", "label", "label_bn", "is_active", "is_routine"]}),
         ("Clinical Info",      {"fields": ["why", "why_bn", "targets", "product_type", "time"]}),
         ("Safety and Phase",   {"fields": ["sensitivity_safe", "dehydrated_safe", "phase_min", "caution", "caution_bn"]}),
+        ("Ingredient checker (IC-1)", {"fields": ["inci_name", "family_key", "functions", "what_it_does", "what_it_does_bn",
+                                                  "cosing_ref", "is_base"]}),
     ]
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).distinct()
 
 
 # =============================================================================
@@ -268,3 +286,48 @@ class AnonymisedSkinResultAdmin(admin.ModelAdmin):
 
     def has_delete_permission(self, request, obj=None):
         return False     # security review L5: kept for research; the consent says so
+
+
+# =============================================================================
+# IC-2 SAFETY LISTS
+# =============================================================================
+
+@admin.register(SafetySubstance)
+class SafetySubstanceAdmin(admin.ModelAdmin):
+    list_display = ["term", "level", "rx_only", "pregnancy_unsafe", "source_name", "source_date", "is_active"]
+    list_filter = ["level", "rx_only", "pregnancy_unsafe", "source_date", "is_active"]
+    search_fields = ["term", "term_bn", "reason", "source_name"]
+    autocomplete_fields = ["ingredient"]
+
+
+@admin.register(BannedProduct)
+class BannedProductAdmin(admin.ModelAdmin):
+    list_display = ["name", "brand", "regulator", "source_date", "is_active"]
+    list_filter = ["regulator", "source_date", "is_active"]
+    search_fields = ["name", "brand", "norm"]
+
+
+@admin.register(ProductSuggestion)
+class ProductSuggestionAdmin(admin.ModelAdmin):
+    """IC-6: the review queue. Check the label, then add or fix the Product by hand and mark the suggestion."""
+
+    list_display = ["name", "brand", "kind", "product", "status", "created_at"]
+    list_filter = ["status", "kind"]
+    search_fields = ["name", "brand"]
+    readonly_fields = ["kind", "product", "brand", "name", "inci_text", "note", "user", "created_at"]
+    fields = readonly_fields + ["status", "reviewed_at"]
+    actions = ["mark_added", "mark_rejected"]
+
+    def has_add_permission(self, request):
+        return False
+
+    @admin.action(description="Mark as added / fixed")
+    def mark_added(self, request, queryset):
+        from django.utils import timezone
+        for kind, status in (("new", "added"), ("correction", "fixed")):
+            queryset.filter(kind=kind).update(status=status, reviewed_at=timezone.now())
+
+    @admin.action(description="Mark as rejected")
+    def mark_rejected(self, request, queryset):
+        from django.utils import timezone
+        queryset.update(status="rejected", reviewed_at=timezone.now())

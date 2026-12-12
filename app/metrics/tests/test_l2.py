@@ -48,11 +48,11 @@ class HookTest(SeededTestCase):
 
     def test_trend_share_click_and_booking(self):
         from skin.trend_views import check, trend_user
-        from skin.trends import parse_inci
+        from skin.ingredients.service import profile_for_text
         patient = make_user(662)
         self.client.force_login(patient)
         self.client.post(reverse("confirm_result"), with_consent(dict(BASE, plain_text_input="")))
-        check(parse_inci("Aqua, Glycerin"), trend_user(patient))
+        check(profile_for_text("Aqua, Glycerin"), trend_user(patient))
         self.assertEqual(count("trend_check"), 1)
         doctor = make_doctor(663)
         with self.captureOnCommitCallbacks(execute=True):

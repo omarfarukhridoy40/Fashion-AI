@@ -1,0 +1,51 @@
+{% load i18n %}
+{# IC-7: one checker result (safety for everyone, the personal verdict when there is one, every ingredient explained). #}
+<div class="dash-card ic-safety ic-safety--{{ result.safety.level }}" data-testid="ic-safety" data-level="{{ result.safety.level }}">
+  <div class="card-title">{% translate "Safety check" %}</div>
+  {% if result.safety.headline %}<p class="card-desc">{{ result.safety.headline }}</p>{% endif %}
+  {% if result.safety.findings %}
+  <ul class="ic-findings">
+    {% for finding in result.safety.findings %}
+    <li class="ic-finding ic-finding--{{ finding.level }}" data-code="{{ finding.code }}">
+      {{ finding.text }}
+      {% if finding.source_url %}<span class="ic-source">{% translate "Source:" %} <a href="{{ finding.source_url }}" rel="noopener nofollow" target="_blank">{{ finding.source_name }}</a>{% if finding.source_date %} ({{ finding.source_date }}){% endif %}</span>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  <p class="card-desc ic-label-note" data-testid="ic-label-note"><strong>{{ result.safety.label_note }}</strong></p>
+</div>
+
+<div class="dash-card" data-testid="ic-personal">
+  <div class="card-title">{% translate "Is it right for me?" %}</div>
+  {% if result.personal %}
+  <div class="trend-verdict trend-verdict--{{ result.personal.verdict }}" data-testid="ic-verdict" data-verdict="{{ result.personal.verdict }}">
+    <span class="chip">{{ result.personal.verdict_label }}</span>
+    {% if result.personal.reasons %}<ul class="card-desc">{% for reason in result.personal.reasons %}<li>{{ reason.text }}</li>{% endfor %}</ul>{% endif %}
+    {% if result.personal.good %}<ul class="card-desc">{% for line in result.personal.good %}<li>{{ line }}</li>{% endfor %}</ul>{% endif %}
+    <p class="card-desc fashion-note">{% translate "Based on the ingredients we recognised and your own answers. Not medical advice." %}</p>
+  </div>
+  {% elif signed_in %}
+  <p class="card-desc">{% translate "Take the skin quiz to see whether this suits your skin." %} <a href="{% url 'skin_form' %}">{% translate "Take the skin quiz" %}</a></p>
+  {% else %}
+  <p class="card-desc">{% translate "Sign in and take the skin quiz to see whether this suits your skin." %} <a href="{% url 'skin_form' %}">{% translate "Take the skin quiz" %}</a></p>
+  {% endif %}
+</div>
+
+{% if result.ingredients %}
+<div class="dash-card" data-testid="ic-ingredients">
+  <div class="card-title">{% blocktranslate count counter=result.count %}{{ counter }} ingredient{% plural %}{{ counter }} ingredients{% endblocktranslate %}</div>
+  {% if result.truncated %}<p class="card-desc fashion-note">{% translate "The list was too long to read in full; only the first names were checked." %}</p>{% endif %}
+  <ol class="ic-ingredients">
+    {% for item in result.ingredients %}
+    <li{% if not item.key %} class="ic-unknown"{% endif %}>
+      <strong>{% if item.key %}<a href="{% url 'ingredient_detail' item.key %}">{{ item.label }}</a>{% else %}{{ item.raw }}{% endif %}</strong>
+      {% if item.read_as %}<span class="ic-read-as">{% blocktranslate with raw=item.raw %}(we read “{{ raw }}” as this){% endblocktranslate %}</span>{% endif %}
+      {% if item.may_contain %}<span class="ic-read-as">{% translate "(may contain)" %}</span>{% endif %}
+      <span class="ic-explain">{{ item.explain }}</span>
+    </li>
+    {% endfor %}
+  </ol>
+</div>
+{% endif %}
+<p class="fashion-note ic-footer">{% blocktranslate with url=cosing_url %}Ingredient names and functions: <a href="{{ url }}" rel="noopener nofollow" target="_blank">EU CosIng</a>. Flags and lists show their own source.{% endblocktranslate %}</p>

@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% load i18n static %}
+{% block title %}{{ product.name }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}"><link rel="stylesheet" href="{% static 'css/fashion.css' %}"><link rel="stylesheet" href="{% static 'css/checker.css' %}">{% endblock %}
+{% block content %}
+<section class="dash fashion">
+  <div class="container">
+    <div class="dash-header">
+      <span class="dash-eyebrow">{{ product.brand }}{% if product.category_label %} · {% translate product.category_label %}{% endif %}</span>
+      <h1 data-testid="ic-product-name">{{ product.name }}</h1>
+      <p class="card-desc">
+        {% if product.variant %}{{ product.variant }} · {% endif %}
+        {% if product.price_min_bdt %}{% if product.price_max_bdt and product.price_max_bdt != product.price_min_bdt %}{% blocktranslate with low=product.price_min_bdt high=product.price_max_bdt %}৳{{ low }}–{{ high }}{% endblocktranslate %}{% else %}{% blocktranslate with price=product.price_min_bdt %}৳{{ price }}{% endblocktranslate %}{% endif %} · {% endif %}
+        {% if product.sold_at %}{% blocktranslate with shops=product.sold_at|join:", " %}Seen at {{ shops }}{% endblocktranslate %}{% endif %}
+        {% if product.made_in %} · {% blocktranslate with country=product.made_in %}Made in {{ country }}{% endblocktranslate %}{% endif %}
+      </p>
+      {% if product.source_url %}
+      <p class="card-desc fashion-note" data-testid="ic-list-source">{% blocktranslate with kind=product.source_kind_label date=product.checked_on %}Ingredient list from: {{ kind }}, checked {{ date }}.{% endblocktranslate %} <a href="{{ product.source_url }}" rel="noopener nofollow" target="_blank">{% translate "Source" %}</a>
+        {% if product.bd_version == 'unknown' %}{% translate "The list may be from a version sold outside Bangladesh; check the label on your pack." %}{% endif %}</p>
+      {% endif %}
+    </div>
+    {% include "skin_profile/_checker_result.html" %}
+    <p class="fashion-actions">
+      <a href="{% url 'ingredient_search' %}" class="btn btn-secondary">{% translate "Search again" %}</a>
+      <a href="{% url 'product_suggest' %}?product={{ product.pk }}" class="btn btn-ghost">{% translate "Something wrong? Tell us" %}</a>
+    </p>
+  </div>
+</section>
+{% endblock %}
