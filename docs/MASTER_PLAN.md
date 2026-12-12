@@ -216,6 +216,15 @@ Done when: an end-to-end booking works on staging with a test doctor account.
 - DF-6: volunteer photo programme (FC-5), once the dermatologist's grading form exists; reuse `private_storage` (N-18e);
 - the earlier waiting list above (booking reminders, admin two-factor, email verification, "trying to conceive", women's suits).
 
+> **Sprint 12 (`docs/plans/run-sprint-12.md`, 12 December 2026):** IC-13, OD-2, OD-3, QA-3, SEC-1, F1 + F2; DF-3 if time (brief §10, decisions N-19a … N-19c, N-20). Then GO-1: the soft launch on free hosting (N-20).
+
+**Waiting list → Sprint 13 (from the Sprint 12 run file, 12 December 2026):**
+- DF-3, if not built in Sprint 12;
+- the owner's Bangla corrections (when the owner sends them: update the `.po` files and the seeds from `docs/review/bangla-review.md`);
+- the dermatologist's answers (clash rules, medicated status, pregnancy flags without a source);
+- DF-5 insights (after launch, groups of 30+); DF-6 volunteer photos (needs the dermatologist's grading form);
+- the earlier waiting list above.
+
 **After soft launch, iterate (v1.1 → v2):**
 - closet photo upload + outfit engine (FA-3/FA-4);
 - 3D mannequin by body shape (FA-7, free CC0 base + three.js morphs), then a 3D Suit Studio;
