@@ -208,6 +208,14 @@ Done when: an end-to-end booking works on staging with a test doctor account.
 - F1 + F2: My Shelf with the clash check, then the avoid list;
 - PR #10 LOW items: search filters on the similarity annotation (the GIN index isn't used); the unused `IngredientAlias.norm` index; a pasted list isn't checked against BSTI-named products.
 
+> **Sprint 11 (`docs/plans/run-sprint-11.md`, 12 December 2026):** SP-1, OD-1, QA-1, QA-2, IC-12, IC-11, LOW; F1 + F2 and DF-3 if time (brief §10, decisions N-18a … N-18e).
+
+**Waiting list → Sprint 12 (from the Sprint 11 run file, 12 December 2026):**
+- F1 + F2 or DF-3, if not built in Sprint 11;
+- DF-5: private insights page (district, age group, season, groups of 30+), after launch, once real users exist (N-18e);
+- DF-6: volunteer photo programme (FC-5), once the dermatologist's grading form exists; reuse `private_storage` (N-18e);
+- the earlier waiting list above (booking reminders, admin two-factor, email verification, "trying to conceive", women's suits).
+
 **After soft launch, iterate (v1.1 → v2):**
 - closet photo upload + outfit engine (FA-3/FA-4);
 - 3D mannequin by body shape (FA-7, free CC0 base + three.js morphs), then a 3D Suit Studio;
