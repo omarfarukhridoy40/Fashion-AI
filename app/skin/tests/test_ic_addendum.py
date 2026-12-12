@@ -9,7 +9,10 @@ import os
 import tempfile
 
 from django.core.management import CommandError, call_command
+from hypothesis import given, settings
+from hypothesis import strategies as st
 
+from core.hypothesis_profiles import db_examples
 from skin.ingredient_data.safety import BANNED
 from skin.ingredients import service
 from skin.ingredients import verdict as engine
@@ -18,7 +21,7 @@ from skin.ingredients.match import match_label
 from skin.ingredients.parse import norm, split_label
 from skin.models import Product
 
-from .helpers import SeededTestCase, seed_categories
+from .helpers import SeededPropertyTestCase, SeededTestCase, seed_categories
 
 HERE = os.path.join(os.path.dirname(__file__), "fixtures", "ic_addendum")
 
@@ -73,11 +76,53 @@ class BugTest(SeededTestCase):
         items = split_label("Aqua, Sodium Lauroyl Sarcosinate and Glycerin")["items"]
         self.assertEqual(items[1]["parts"], ["Sodium Lauroyl Sarcosinate", "Glycerin"])
 
+    def test_b5_a_blend_with_a_colour_or_a_family_active_keeps_every_name(self):
+        # QA-3 (the B5 property test found it): a CI number or a family word (retin, arbutin, salicyl) in one name of a blend
+        # made the whole blend that one name, and the other names were lost.
+        for text, keys in (("4-Methylbenzylidene Camphor (and) CI 12085", {"methylbenzylidene_camphor_4", "ci_12085"}),
+                           ("Mica (and) Titanium Dioxide (and) CI 77491", {"mica", "titanium_dioxide", "ci_77491"}),
+                           ("Salicylic Acid & CI 77891", {"salicylic_acid", "titanium_dioxide"}),     # CI 77891 is titanium dioxide
+                           ("Isononyl Isononanoate & Retinal", {"isononyl_isononanoate", "retinal"}),
+                           ("Glycerin and Alpha-Arbutin", {"glycerin", "alpha_arbutin"})):
+            profile = match_label(f"Aqua, {text}, Parfum", service.knowledge())
+            read = {item["key"] for item in profile["items"] if item["position"] == 2}
+            self.assertEqual(read, keys, text)
+            self.assertEqual(profile["unknown"], [], text)
+
     def test_b5_formula_codes_are_not_unknown(self):
         profile = match_label("Aqua, Glycerin, [PR-017060], FIL B162919/3, (Code F.I.L. D213768/2), CI 77891",
                               service.knowledge())
         self.assertEqual(profile["unknown"], [])
         self.assertIn("ci 77891", [f for i in profile["items"] for f in [i["raw"].lower()]])
+
+
+class B5PropertyTest(SeededPropertyTestCase):
+    """QA-3, ledger B5 (priority): for any two known names joined by "(and)", "[and]", "&" or " and ", the parse yields both."""
+
+    @classmethod
+    def known_names(cls):
+        # Every recognised entry's INCI name that reads as one plain name (a name with brackets, a slash, "&" or " and "
+        # in it is a blend or a list of its own: test_b5_a_known_name_with_and_is_not_split keeps those whole).
+        if not hasattr(cls, "_names"):
+            kb = service.knowledge()
+            names = sorted({row["inci"] for row in kb["rows"].values() if row["inci"]})
+            cls._names = [n for n in names if not any(c in n for c in "()[]/&,;") and " and " not in f" {n.lower()} "
+                          and norm(n) in kb["names"]]
+        return cls._names
+
+    def key_of(self, name):
+        item = match_label(name, service.knowledge())["items"][0]
+        return item["key"] or item["family"]
+
+    @settings(max_examples=db_examples())
+    @given(st.integers(min_value=0), st.integers(min_value=0), st.sampled_from(["(and)", " (and) ", "[and]", " & ", "&", " and ", " AND "]))
+    def test_b5_any_two_known_names_in_a_blend_are_both_read(self, i, j, joiner):
+        names = self.known_names()
+        first, second = names[i % len(names)], names[j % len(names)]
+        profile = match_label(f"Aqua, {first}{joiner}{second}, Glycerin", service.knowledge())
+        read = {(item["key"] or item["family"], item["position"]) for item in profile["items"]}
+        self.assertIn((self.key_of(first), 2), read, (first, joiner, second))
+        self.assertIn((self.key_of(second), 2), read, (first, joiner, second))
 
 
 class SeedTest(SeededTestCase):

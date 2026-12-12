@@ -11,7 +11,7 @@ import re
 
 from ..rx_only import rx_terms_in, term_key
 from .medicine import brand_alone
-from .parse import MAX_INCI_CHARS, blend_part, norm, split_label
+from .parse import MAX_INCI_CHARS, blend_part, norm, plain_name, split_label
 
 FUZZY_CUTOFF = 0.88         # PROVISIONAL (design §2.2): tuned on the corpus
 SAFETY_FUZZY_CUTOFF = 0.92  # a "looks like" hit on a banned or restricted name
@@ -57,6 +57,12 @@ def _family(form):
         if part in form or part in plain:
             return key
     return None
+
+
+def _whole_name_known(item, names):
+    """QA-3 (B5): the whole listed name is a known name, not only a bracketed part, a slash part or a CI number inside it."""
+    whole = plain_name(item["raw"])
+    return any(form in names for form in (item["forms"][0] if item["forms"] else "", whole, norm(re.sub(r"[()\[\]]", " ", whole))))
 
 
 def _fuzzy(form, kb):
@@ -143,6 +149,12 @@ def match_label(text, kb, product=None):
     pending = list(split["items"])
     while pending:
         item = pending.pop(0)
+        if item.get("parts") and not _whole_name_known(item, names):
+            # Addendum B5: a blend ("A (and) B", "A & B", "A and B") is read as its names, at one position. QA-3: unless the
+            # whole name is itself known, it is split even when one part is known on its own: a CI number or a family word
+            # (retin, arbutin, salicyl) in one name used to make the whole blend that one name, and the others were lost.
+            pending[0:0] = [blend_part(part, item["position"], item["may_contain"]) for part in item["parts"]]
+            continue
         key = family = how = None
         for form in item["forms"]:
             if form in names:
@@ -154,10 +166,6 @@ def match_label(text, kb, product=None):
                 if family:
                     key, how = (family if family in rows else None), "family"
                     break
-        if key is None and family is None and item.get("parts"):
-            # Addendum B5: an unknown blend ("A (and) B", "A & B", "A and B") is read as its names, at one position.
-            pending[0:0] = [blend_part(part, item["position"], item["may_contain"]) for part in item["parts"]]
-            continue
         if key is None and family is None:
             for form in item["forms"]:
                 if fuzzy_left and len(form) >= MIN_FUZZY_LEN:

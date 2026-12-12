@@ -30,6 +30,9 @@ class RegexDosTest(SeededTestCase):
         self.assertEqual(_FREE_CLAIM.sub(" ", "aqua, glycerin").strip(), "aqua, glycerin")
 
     def test_paste_of_hyphens_is_quick(self):
+        # QA-3: the knowledge base is built first. The limit is for reading the paste (about 0.01 s); the first build of the
+        # knowledge base (about 0.8 s on its own) went past 3 s under a parallel test run and made this test flaky.
+        service.knowledge()
         started = time.perf_counter()
         self.client.post("/api/v1/ingredients/check/", {"inci": "-" * 5000}, content_type="application/json")
         self.assertLess(time.perf_counter() - started, 3)

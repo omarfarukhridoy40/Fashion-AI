@@ -10,7 +10,9 @@ receives in production (multi-value fields stay lists).
 from django.core.management import call_command
 from django.http import QueryDict
 from django.test import TestCase
+from hypothesis.extra.django import TestCase as HypothesisTestCase
 
+from core import hypothesis_profiles  # noqa: F401  (loads the dev or ci profile, HYPOTHESIS_PROFILE)
 from skin.db_access import clear_all_caches
 
 
@@ -61,6 +63,22 @@ class SeededTestCase(TestCase):
 
     def setUp(self):
         # A test may change content rows; start every test from the DB.
+        clear_all_caches()
+
+
+class SeededPropertyTestCase(HypothesisTestCase):
+    """
+    QA-3: SeededTestCase for property tests. The seed is loaded once per class; Hypothesis runs each example in its own
+    transaction (rolled back), so an example's edits never reach the next one. Use few examples (core.hypothesis_profiles
+    db_examples) when an example writes to the database.
+    """
+
+    @classmethod
+    def setUpTestData(cls):
+        call_command("load_initial_data", verbosity=0)
+        cls.addClassCleanup(clear_all_caches)
+
+    def setUp(self):
         clear_all_caches()
 
 
