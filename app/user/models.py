@@ -55,6 +55,12 @@ class User(AbstractBaseUser, PermissionsMixin):
     is_active = models.BooleanField(default=True)
     is_superadmin = models.BooleanField(default=False)
 
+    # DF-4 (decision N-7): the separate, unticked marketing opt-in. These describe the current choice only: opting out
+    # clears all three (no marketing history is kept), and they go with the account when it is deleted.
+    marketing_opt_in = models.BooleanField(default=False)
+    marketing_opt_in_at = models.DateTimeField(null=True, blank=True)
+    marketing_text_version = models.CharField(max_length=20, blank=True, default="")
+
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = ["username", "first_name", "last_name", "phone_number"]
 

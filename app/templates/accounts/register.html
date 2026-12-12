@@ -82,6 +82,12 @@
         {{ form.password_confirm.errors }}
       </p>
 
+      {# ── DF-4 (N-7): marketing, its own box, never ticked ── #}
+      <p class="auth-check" data-testid="marketing-opt-in">
+        <label for="{{ form.marketing_opt_in.id_for_label }}">{{ form.marketing_opt_in }} <span>{{ form.marketing_opt_in.label }}</span></label>
+        <small id="marketing-help">{{ form.marketing_opt_in.help_text }}</small>
+      </p>
+
       <button type="submit" class="auth-submit">{% translate "Create My Account →" %}</button>
     </form>
 

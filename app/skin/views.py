@@ -27,6 +27,7 @@ from .camera_scans import save_scan
 from .models import CameraScan, Product, ProductClick, QuizStepCount, ShopAffiliate, UserSkinProfile
 from doctor.services import delete_patient_data
 from fashion.services import delete_fashion_data
+from user.marketing import opt_out as marketing_opt_out
 from .throttles import anonymous_save_allowed, click_counted
 from django.utils.translation import gettext, gettext_lazy
 
@@ -588,6 +589,7 @@ def delete_my_data(request):
     deleted += delete_patient_data(request.user)   # DR-2: consultation bookings, shared results and photos
     deleted += _delete_growth_data(request.user)   # GR-2: the Glow Challenge, its check-ins and photos
     ProductClick.objects.filter(user=request.user).update(user=None)   # P-1: clicks stay as counts, unlinked
+    marketing_opt_out(request.user)                # DF-4 (N-7): no email is kept for marketing after deletion
     if deleted:
         messages.success(request, gettext("Your saved data has been deleted."))
     else:

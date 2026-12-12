@@ -135,6 +135,10 @@ def register(request):
             else:
                 # Migrate a pre-signup anonymous analysis onto the new account.
                 _claim_anonymous_skin_profile(request, user)
+                if form.cleaned_data.get("marketing_opt_in"):
+                    # DF-4: only a new account; a taken email never changes the existing account's choice.
+                    from .marketing import opt_in
+                    opt_in(user)
 
             messages.success(
                 request, _("Account created successfully! Please log in.")

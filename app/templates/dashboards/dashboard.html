@@ -19,6 +19,7 @@
       <span class="dash-eyebrow">{% translate "✦ Your Hub" %}</span>
       <h1>{% translate "Welcome back," %} <em>{{ user.first_name }}</em></h1>
       <p>{% translate "Your skincare and style, in one place." %}</p>
+      <p><a href="{% url 'account_settings' %}" data-testid="account-settings-link">{% translate "Account settings" %}</a></p>
     </div>
 
     {% if is_doctor %}
@@ -162,6 +163,7 @@
               {% csrf_token %}
               <button type="submit" class="btn btn-outline">{% translate "Delete My Skin Data" %}</button>
             </form>
+            <p class="card-desc">{% translate "Deleting your data also turns off skin tips and offers by email." %}</p>
           </div>
 
         {% else %}

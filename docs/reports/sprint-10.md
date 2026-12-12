@@ -13,6 +13,7 @@ later items append their sections.
 | IC-10 | this commit | Sunscreen coach: amount with sources, cost per day on each sunscreen's page, `/skin/check/sunscreens/` list (+ API). See "IC-10" below. |
 | DF-2 | this commit | "My skin progress" (`/skin/progress/`): the signed-in user's camera scans per signal in plain words and an SVG chart; a trend only within one measurement version. No migration. See "DF-2" below. |
 | DF-1 | this commit | Each camera scan's numbers kept (never a photo) under consent `2026-12-4`; anonymised or deleted like results. Migration `skin 0043`. See "DF-1" below. |
+| DF-4 | this commit | Separate, unticked marketing opt-in (N-7): consent record, one-click and signed-link opt-out, staff CSV (logged). No sending. Migration `user 0003`. See "DF-4" below. |
 
 ## IC-8c: what changed besides the words
 
@@ -134,6 +135,12 @@ Every text IC-8c changed, then (rows 26-48) the IC-8 / IC-8c review follow-up (h
 | 90 | (new) Signals and bands | — | T-zone shine / Redness / Dark circles / Uneven tone; not seen / mild / marked |
 | 91 | (new) Chart and table text alternative | — | Each scan, by sign / %(signal)s over %(count)s scans / Each point is one scan, from %(first)s to %(last)s. Bottom line: not seen; middle: mild; top: marked. The table below has the same scans. / Each scan, by date / Date / Scans table (region label) |
 | 92 | (new) Links | — | Back to your dashboard (progress page) / My skin progress (camera scans) (dashboard, "Your Progress" card) |
+| 93 | (new) DF-4 marketing checkbox: sign-up, booking (booking sign-up and signed-in patients not yet opted in), account settings | — | Send me skin tips and offers / help: Optional. You can turn this off at any time in your account settings, or with the link in any of these emails. |
+| 94 | (new) Account settings page `/account/settings/` | — | ✦ Your account / Account settings / Skin tips and offers / You don't get skin tips and offers by email. / Save / You chose to get skin tips and offers by email on %(date)s. (or without the date) / Turn off skin tips and offers / Back to your dashboard |
+| 95 | (new) Account settings messages | — | Skin tips and offers are on. You can turn them off here at any time. / Skin tips and offers are off. We won't email them to you. / Nothing changed. Tick the box to get skin tips and offers. |
+| 96 | (new) Opt-out link page `/account/unsubscribe/<token>/` | — | Skin tips and offers / Turn off skin tips and offers from Fashion AI by email? Nothing else about your account changes. / Turn them off / Done. You won't get skin tips and offers from Fashion AI by email. If you change your mind, you can turn them on again in your account settings. |
+| 97 | (new) Dashboard | — | Account settings (header link) / Deleting your data also turns off skin tips and offers by email. ("Your Data" card) |
+| 98 | (new) Staff usage page `/staff/metrics/` | — | Download the emails of people who chose skin tips and offers (CSV) / Every download is logged. |
 
 ## IC-8c gate
 
@@ -254,3 +261,49 @@ not in the dermatologist package.
 other users and session scans hidden, one query, the 60 cap, SVG with title/desc/table, Bangla digits, no-store, dashboard
 link, the pure summary, calm words); `test_ic8c` scans `skin/progress.py` and `progress.html`; e2e `ProgressFlowTest`
 (phone, EN and BN, axe, the table region takes keyboard focus).
+
+## DF-4: marketing opt-in (12 Dec 2026), for the security reviewer
+
+**Fields** (on `user.User`, migration `user 0003`): `marketing_opt_in` (bool, default False), `marketing_opt_in_at`
+(when it was turned on; ticking again under the same text keeps the first time), `marketing_text_version` (the checkbox
+text's version, `user.marketing.MARKETING_TEXT_VERSION = "2026-12-1"`; a new wording gets a new version). They describe the
+current choice only: **opting out clears all three** (no marketing history kept). The admin shows them read-only: staff
+can never opt anyone in.
+
+**Where the box is:** sign-up (`/users/register/`, `marketing_opt_in`), booking (`marketing-opt_in`: for the booking-flow
+sign-up and for a signed-in patient who hasn't opted in; applied only when the booking is made, so only after the account
+was created or the password matched), and account settings (`/account/settings/`, new, linked from the dashboard header).
+Never ticked, never required, its own label and place, not part of the booking consent. A sign-up with an email that
+already has an account (S8-3: same answer as a new one) never changes that account's choice. Google sign-in has no box
+and leaves marketing off.
+
+**Opting out:** in settings, one button (`POST action=off`). For later emails, `user.marketing.unsubscribe_url(user)`
+builds `SITE_URL/account/unsubscribe/<token>/`. The token is `django.core.signing.dumps(user.pk,
+salt="user.marketing.unsubscribe.v1")` (HMAC-SHA256 with `SECRET_KEY`): no email in it, **no expiry** (an email can be
+opened years later; the link can only turn marketing off, so a leaked link does no harm). Rotating `SECRET_KEY` breaks old
+links unless the old key stays in `SECRET_KEY_FALLBACKS`; bumping the salt version retires all links. GET shows a confirm
+page with one button and changes nothing (mail scanners follow links); POST (CSRF-protected, no login) runs one `UPDATE`
+by id. Every token, valid, tampered, foreign-salt or for a deleted account, gets the same page, so the link never tells
+whether an account exists; repeating it is harmless. `no-store`, `Referrer-Policy: no-referrer`, `X-Robots-Tag: noindex`.
+Not built: RFC 8058 one-click (`List-Unsubscribe-Post`) would need a CSRF-exempt POST; add it with the sending sprint.
+
+**Staff CSV:** `GET /staff/marketing-opt-ins.csv` (`staff_member_required`: others are sent to the admin login; linked
+from `/staff/metrics/`). Columns `email, opted_in_at, text_version`, no names; only active, opted-in, non-demo accounts.
+Every download is logged twice: an admin `LogEntry` (who, when, "Downloaded the marketing opt-in CSV (N rows).", visible in
+the admin's history) and the `user.marketing` logger at INFO (staff user id and row count, never an email). Cells starting
+with `= + - @`, tab or CR get a leading `'` (formula injection). `Cache-Control: private, no-store`, `attachment`.
+
+**Deletion (N-7):** the opt-in lives on the account, so account deletion takes it and the email with it. "Delete my data"
+(web) and `DELETE /api/v1/me/profile/` also turn marketing off (decision: the user asked to delete everything personal;
+the dashboard says so; the API payload is unchanged). Anonymised copies (`AnonymisedSkinResult`, `AnonymisedCameraScan`)
+have no email, name or marketing field (tested).
+
+**Decisions where the spec was silent:** fields on `User` (no profile model exists); a new minimal settings page (the app
+had none); signed-in booking shows the box only to patients not yet opted in, and an unticked box never turns an
+existing opt-in off; opt-out clears the time and version; demo accounts left out of the CSV. Texts: rows 93-98 above;
+Bangla drafts PROVISIONAL in `django.po` and `docs/review/bangla-review.md`.
+
+**Tests:** `user.test_df4` (34: box present and unticked in all places, opt-in time and version, taken email and wrong
+password never opt in, settings on/off, Google sign-in stays off, signed link GET/POST, tampered/foreign/deleted tokens
+answer the same, idempotent, CSRF, staff CSV access, logging, formula escaping, deletion paths, anonymised models).
+

@@ -310,6 +310,7 @@ LOGGING = {
         # One line per request; INFO only when asked for (DJANGO_REQUEST_LOG=1), else slow requests only.
         'core.timing': {'level': 'INFO' if env_bool('DJANGO_REQUEST_LOG', False) else 'WARNING'},
         'core.slow': {'level': 'WARNING'},
+        'user.marketing': {'level': 'INFO'},          # DF-4: every staff download of the opted-in emails
     },
 }
 init_sentry(os.environ.get('SENTRY_DSN', '').strip(), ENVIRONMENT, os.environ.get('RENDER_GIT_COMMIT', ''),

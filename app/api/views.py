@@ -273,6 +273,8 @@ class ProfileView(APIView):
         profiles.delete()
         scans = CameraScan.objects.filter(user=request.user).delete()[0]     # DF-1: anonymised or deleted (skin.apps)
         ProductClick.objects.filter(user=request.user).update(user=None)   # P-1: clicks stay as counts, unlinked
+        from user.marketing import opt_out
+        opt_out(request.user)                      # DF-4 (N-7): no email is kept for marketing after deletion
         from growth.challenge_services import delete_growth_data   # local: growth imports skin views
         return Response({"deleted": count, "fashion_deleted": delete_fashion_data(request.user),
                          "doctor_deleted": delete_patient_data(request.user), "growth_deleted": delete_growth_data(request.user),

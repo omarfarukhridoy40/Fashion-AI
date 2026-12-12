@@ -42,6 +42,10 @@
         {% endif %}
         <label class="doctor-check">{{ form.consent }} <span>{{ form.consent.label }}</span></label>
         {% for error in form.consent.errors %}<p class="doctor-error">{{ error }}</p>{% endfor %}
+        {% if marketing_form %}{# DF-4 (N-7): its own box, not part of the consent above; never ticked #}
+        <label class="doctor-check" data-testid="marketing-opt-in">{{ marketing_form.opt_in }} <span>{{ marketing_form.opt_in.label }}</span></label>
+        <p class="card-desc" id="marketing-help">{{ marketing_form.opt_in.help_text }}</p>
+        {% endif %}
         <p class="doctor-note">{% translate "This is a video consultation, not emergency care. If your skin is getting worse very quickly, is very painful, or you have a fever, see a doctor in person today." %}</p>
         <p class="doctor-error" data-offline-msg role="alert" hidden>{% translate "You're offline. Check your internet connection, then press the button again. Nothing was sent." %}</p>
         <button type="submit" class="btn btn-primary">{% translate "Book this time" %}</button>

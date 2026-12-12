@@ -2541,3 +2541,31 @@ of improvement.
 |  | %(signal)s: %(band)s | %(signal)s: %(band)s |
 |  | Back to your dashboard | আপনার ড্যাশবোর্ডে ফিরে যান |
 |  | My skin progress (camera scans) | আমার ত্বকের অগ্রগতি (ক্যামেরা স্ক্যান) |
+
+## Sprint 10: DF-4 marketing opt-in (12 Dec 2026)
+
+**PROVISIONAL drafts** written by Claude, not yet checked by a native speaker. In `app/locale/bn/LC_MESSAGES/django.po`
+(block "DF-4"). "Save" and "Back to your dashboard" reuse existing lines. Points for the reviewer: "ত্বকের যত্নের টিপস ও অফার"
+for "skin tips and offers" (the short form "ত্বকের টিপস ও অফার" elsewhere); the checkbox must read as an invitation, never as
+a condition of signing up or booking.
+
+| Flag | English | Bangla draft |
+|---|---|---|
+|  | Send me skin tips and offers | আমাকে ত্বকের যত্নের টিপস ও অফার পাঠান |
+|  | Optional. You can turn this off at any time in your account settings, or with the link in any of these emails. | ঐচ্ছিক। আপনি যেকোনো সময় অ্যাকাউন্ট সেটিংস থেকে, অথবা এই ইমেইলগুলোর যেকোনোটির লিংক দিয়ে এটি বন্ধ করতে পারেন। |
+|  | Skin tips and offers are off. We won't email them to you. | ত্বকের টিপস ও অফার বন্ধ করা হয়েছে। আমরা আপনাকে এগুলো ইমেইল করব না। |
+|  | Skin tips and offers are on. You can turn them off here at any time. | ত্বকের টিপস ও অফার চালু হয়েছে। আপনি এখানে যেকোনো সময় এগুলো বন্ধ করতে পারেন। |
+|  | Nothing changed. Tick the box to get skin tips and offers. | কিছু বদলায়নি। ত্বকের টিপস ও অফার পেতে বাক্সে টিক দিন। |
+|  | Account settings | অ্যাকাউন্ট সেটিংস |
+|  | ✦ Your account | ✦ আপনার অ্যাকাউন্ট |
+|  | Skin tips and offers | ত্বকের টিপস ও অফার |
+|  | You don't get skin tips and offers by email. | আপনি ইমেইলে ত্বকের টিপস ও অফার পান না। |
+|  | You chose to get skin tips and offers by email on %(date)s. | আপনি %(date)s তারিখে ইমেইলে ত্বকের টিপস ও অফার পেতে বেছে নিয়েছেন। |
+|  | You chose to get skin tips and offers by email. | আপনি ইমেইলে ত্বকের টিপস ও অফার পেতে বেছে নিয়েছেন। |
+|  | Turn off skin tips and offers | ত্বকের টিপস ও অফার বন্ধ করুন |
+|  | Done. You won't get skin tips and offers from Fashion AI by email. If you change your mind, you can turn them on again in your account settings. | হয়ে গেছে। Fashion AI থেকে আপনি আর ইমেইলে ত্বকের টিপস ও অফার পাবেন না। মত বদলালে অ্যাকাউন্ট সেটিংস থেকে আবার চালু করতে পারেন। |
+|  | Turn off skin tips and offers from Fashion AI by email? Nothing else about your account changes. | Fashion AI-এর ইমেইলে ত্বকের টিপস ও অফার বন্ধ করবেন? আপনার অ্যাকাউন্টের আর কিছু বদলাবে না। |
+|  | Turn them off | বন্ধ করুন |
+|  | Deleting your data also turns off skin tips and offers by email. | আপনার ডেটা মুছে ফেললে ইমেইলে ত্বকের টিপস ও অফারও বন্ধ হয়ে যায়। |
+|  | Download the emails of people who chose skin tips and offers (CSV) | যাঁরা ত্বকের টিপস ও অফার বেছে নিয়েছেন তাঁদের ইমেইল ডাউনলোড করুন (CSV) |
+|  | Every download is logged. | প্রতিটি ডাউনলোড লগ করা হয়। |
