@@ -49,7 +49,7 @@ class OfflinePageTest(E2ETestCase):
     def test_a_page_that_cannot_load_shows_the_offline_page(self):
         page = self.page(PHONE, "en")
         page.goto("/")
-        page.wait_for_function("async () => { const r = await navigator.serviceWorker.ready; return !!r.active &&"
+        page.wait_for_function("async () => { const r = await navigator.serviceWorker.ready; return !!r.active && r.active.state === 'activated' &&"
                                " !!(await caches.match('/offline/')); }", timeout=30000)
         page.context.set_offline(True)
         page.goto("/fashion/")
