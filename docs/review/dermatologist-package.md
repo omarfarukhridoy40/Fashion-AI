@@ -329,6 +329,25 @@ allergens first?
 verdict and is not applied to a "for a baby" paste. It still applies to a catalogue children's product (open question for the
 owner).
 
+## 10. Sprint 12 (13 December 2026): healthcare review of the six new entries and of a medicine brand pasted alone
+
+Fixed in code (no new text): "Betnovate" or "Diprosone" pasted alone now also shows the steroid note; an isotretinoin
+medicine entry shows the pregnancy note. Your decision is needed on:
+
+1. **Arbutin and alpha-arbutin "not suggested in pregnancy or breastfeeding":** no checked source states it. It rests on both
+   releasing small amounts of hydroquinone. Keep it with that reason stated, or remove the flag?
+2. **Isotretinoin pasted as a brand (Accutane, Roaccutane):** the pregnancy note is the general retinoid sentence. Suggested
+   text from the medicine's leaflet (eMC/MHRA SmPC): "Can seriously harm an unborn baby; it is prescribed with a pregnancy
+   prevention programme; the prescribing doctor can advise." Approve or change.
+3. **Adapalene and breastfeeding:** its own text says the UK leaflet allows use while breastfeeding (not on the chest), but
+   the retinoid pregnancy note says we don't suggest it during breastfeeding, and that note names "Adapalene, Retinol" for a
+   paste with no retinol. Which wording should stand?
+4. **Coal tar:** it is not allowed in EU cosmetics (Annex II); the text doesn't say so (EUR-Lex could not be opened when it was
+   written), and there is no sun-sensitivity flag though the text mentions it. Add both?
+5. **Adapalene 0.1 % "sold over the counter"** (English and Bangla) has no Bangladeshi source: say "in some countries"?
+6. **Permethrin "and some soaps":** no source; remove unless you know such products here.
+7. **Retinal in pregnancy:** the note rests on the retinoid class (DermNet), not a source on retinal itself. Acceptable?
+
 ## How to send feedback
 
 Write in the two files directly, or send notes by email with the row id (matrix) or the decision number (for example "C-4"). Nothing you change needs a programmer to understand the medicine: we turn each note into a content update and a test, and send you the new matrix.

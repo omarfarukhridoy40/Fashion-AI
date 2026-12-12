@@ -24,7 +24,7 @@ import re
 from django.utils import translation
 from django.utils.translation import gettext, gettext_noop
 
-from ..rx_only import BRAND_GENERICS, PREGNANCY_UNSAFE_TERMS, RX_BRAND_TERMS, RX_ONLY_TERMS, RX_SOURCE, STEROID_TERMS, term_key
+from ..rx_only import BRAND_GENERICS, ISOTRETINOIN_TERMS, PREGNANCY_UNSAFE_TERMS, RX_BRAND_TERMS, RX_ONLY_TERMS, RX_SOURCE, STEROID_TERMS, term_key
 from .parse import norm
 
 MEDICINE_LIMIT = 40             # rows shown for a generic name (clobetasol propionate alone has 114 entries)
@@ -201,7 +201,7 @@ def describe(generics):
     """What the medicine page and its API twin say about an entry, in the active language."""
     steroids, others = split_generics(generics)
     steroid = bool(steroids)
-    pregnancy = any(g in PREGNANCY_UNSAFE_TERMS for g in generics)
+    pregnancy = any(g in PREGNANCY_UNSAFE_TERMS | ISOTRETINOIN_TERMS for g in generics)     # healthcare review L3
     return {
         "level": "restricted", "level_label": gettext(MEDICINE_LABEL), "is_steroid": steroid,
         "kind_label": gettext(STEROID_MEDICINE if steroid else MEDICINE),

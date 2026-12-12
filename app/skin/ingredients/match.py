@@ -9,7 +9,7 @@ kb (built by skin.ingredients.service from db_access.get_ingredient_kb()):
 import difflib
 import re
 
-from ..rx_only import rx_terms_in, term_key
+from ..rx_only import STEROID_BRAND_TERMS, rx_terms_in, term_key
 from .medicine import brand_alone
 from .parse import MAX_INCI_CHARS, blend_part, norm, plain_name, split_label
 
@@ -123,7 +123,10 @@ def _safety_hits(text, kb, unknown_forms, matched=(), product=None, brand=None):
                 hits.append({**row, "raw": term, "possible": False, "in_name": True})
     if brand:
         # OD-2 (N-19a): the medicine a brand pasted alone contains reads as if its generic names had been pasted.
-        for term in _terms_in(", ".join(brand["generics"]), kb):
+        # Healthcare review H1 (13 Dec 2026): a steroid brand of the rx_only list with no sourced generic (Betnovate,
+        # Diprosone) still reads as a steroid, so the steroid note follows (no new text).
+        generics = brand["generics"] or (["steroid"] if brand.get("key") in STEROID_BRAND_TERMS else [])
+        for term in _terms_in(", ".join(generics), kb):
             row = _safety_row(term, kb)
             if row and row["term"] not in seen:
                 seen.add(row["term"])

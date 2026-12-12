@@ -228,6 +228,56 @@ class FashionReloadKeepsShopsTest(TestCase):
         self.assertEqual(Shop.objects.get(key="aarong").website, "https://admin.example/aarong")
 
 
+class MergeShopsEvidenceTest(TestCase):
+    """Django review M1 (13 Dec 2026): a CSV row takes over an existing shop whose name is not in the CSV only with evidence
+    that it is that shop (its FA-9 seed key, or a source URL they share), and never two rows the same shop."""
+
+    def merge(self, rows):
+        import csv
+        import tempfile
+
+        from fashion.models import Shop
+        from fashion.price_data import merge_shops
+        with tempfile.NamedTemporaryFile("w", suffix=".csv", delete=False, encoding="utf-8", newline="") as handle:
+            writer = csv.writer(handle)
+            writer.writerow(["shop_name", "website", "source_urls"])
+            writer.writerows(rows)
+        return merge_shops(Shop, handle.name)
+
+    def make(self, key, name, sources):
+        from fashion.models import Shop
+        return Shop.objects.create(key=key, name=name, position=900, search_url_template="", verified=False, tiers=[],
+                                   categories=[], genders=[], website="", sources=sources, research={})
+
+    def test_an_admin_shop_with_a_matching_key_but_no_shared_source_is_not_taken_over(self):
+        from fashion.models import Shop
+        mine = self.make("handloom-house", "My Own Shop", ["https://admin.example/mine"])
+        self.merge([["Handloom House", "", "https://research.example/handloom"]])
+        mine.refresh_from_db()
+        self.assertEqual((mine.name, mine.sources), ("My Own Shop", ["https://admin.example/mine"]))
+        self.assertTrue(Shop.objects.filter(name="Handloom House").exists())
+
+    def test_two_rows_never_merge_into_one_shop(self):
+        from fashion.models import Shop
+        self.make("bangladesh-handloom", "Renamed By Admin", ["https://research.example/a", "https://research.example/b"])
+        self.merge([["Bangladesh Handloom Emporium", "", "https://research.example/a"],
+                    ["Bangladesh Handloom Exports", "", "https://research.example/b"]])
+        self.assertEqual(Shop.objects.filter(name__startswith="Bangladesh Handloom").count(), 1)
+        self.assertTrue(Shop.objects.filter(name="Renamed By Admin").exists())
+
+    def test_a_renamed_research_shop_is_found_by_its_sources(self):
+        from fashion.models import Shop
+        self.merge([["Alpha Fashion House", "", "https://research.example/one"],
+                    ["Alpha Fashion Housing", "", "https://research.example/two"]])
+        second = Shop.objects.get(name="Alpha Fashion Housing")
+        Shop.objects.filter(pk=second.pk).update(name="Alpha Two (renamed)")
+        count = Shop.objects.count()
+        self.merge([["Alpha Fashion House", "", "https://research.example/one"],
+                    ["Alpha Fashion Housing", "", "https://research.example/two"]])
+        self.assertEqual(Shop.objects.count(), count)
+        self.assertEqual(Shop.objects.get(pk=second.pk).name, "Alpha Two (renamed)")
+
+
 SHOP_FIELDS = ("name", "search_url_template", "website", "position")
 
 

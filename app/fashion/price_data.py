@@ -162,6 +162,25 @@ def seed_existing_sources(Shop):
             Shop.objects.filter(pk=shop.pk).update(sources=list(shop.sources) + [RS4D_SOURCE])
 
 
+def _renamed_shop(by_key, shops, seed_key, base_key, urls, csv_names, used):
+    """
+    QA-3 / Django review M1 (13 Dec 2026): the shop an admin renamed, or None. Its name must be no CSV shop's name, it must
+    not be merged already in this run, and there must be evidence it is this row's shop: the FA-9 seed key of the row's
+    name, or (for a shop this loader added) the row's base key or any other key together with a source URL they share.
+    """
+    def free(shop):
+        return shop is not None and shop.pk not in used and normalise_name(shop.name) not in csv_names
+
+    seeded = by_key.get(seed_key) if seed_key else None
+    if free(seeded):
+        return seeded
+    wanted = set(urls)
+    keyed = by_key.get(base_key)
+    if free(keyed) and wanted & set(keyed.sources):
+        return keyed
+    return next((shop for shop in shops if free(shop) and wanted & set(shop.sources)), None)
+
+
 def merge_shops(Shop, path=CURRENT_SHOPS):
     """
     Merge the CSV shops into Shop by normalised name. Returns the counts. QA-3 (R-100 property): a shop an admin renamed is
@@ -180,6 +199,7 @@ def merge_shops(Shop, path=CURRENT_SHOPS):
     counts = {"merged": 0, "added": 0, "sources_added": 0, "rejected": 0, "errors": []}
     rows = list(_open_rows(path, SHOP_COLUMNS))
     csv_names = {normalise_name(raw["shop_name"]) for raw in rows}
+    used = set()
     for line, raw in enumerate(rows, start=2):
         name = raw["shop_name"].strip()
         urls = _urls(raw["source_urls"])
@@ -189,15 +209,17 @@ def merge_shops(Shop, path=CURRENT_SHOPS):
             continue
         research = {column: (value or "").strip() for column, value in raw.items() if column not in SHOP_COLUMNS and column}
         shop = by_name.get(normalise_name(name))
-        renamed = by_key.get(seed_keys.get(normalise_name(name)) or _base_key(name))
-        if shop is None and renamed is not None and normalise_name(renamed.name) not in csv_names:
-            shop = renamed      # its name is no longer any CSV shop's name: an admin renamed it
+        if shop is None:
+            shop = _renamed_shop(by_key, shops, seed_keys.get(normalise_name(name)), _base_key(name), urls, csv_names, used)
+        if shop is not None and shop.pk in used:
+            shop = None         # Django review M1: two rows never merge into one shop
         if shop is None:
             position += 1
             shop = Shop.objects.create(key=_new_key(name, taken), position=position, name=name[:120], search_url_template="",
                                        verified=False, tiers=[], categories=[], genders=[], website=_website(raw["website"]),
                                        sources=urls, research=research)
             taken.add(shop.key)
+            used.add(shop.pk)
             by_name[normalise_name(name)] = shop
             counts["added"] += 1
             counts["sources_added"] += len(urls)
@@ -206,6 +228,7 @@ def merge_shops(Shop, path=CURRENT_SHOPS):
         counts["sources_added"] += len(sources) - len(shop.sources)
         Shop.objects.filter(pk=shop.pk).update(website=shop.website or _website(raw["website"]), sources=sources, research=research)
         shop.sources = sources
+        used.add(shop.pk)
         counts["merged"] += 1
     return counts
 

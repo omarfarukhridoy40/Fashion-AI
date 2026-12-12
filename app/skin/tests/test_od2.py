@@ -100,9 +100,23 @@ class BrandAloneCheckerTest(SeededTestCase):
         finding = self.brand_finding(result)
         self.assertIn("This looks like a medicine name: Betnovate.", finding["text"])
         self.assertIn("prescription medicine in Bangladesh", finding["text"])
-        self.assertEqual([f["code"] for f in result["safety"]["findings"]], ["brand_medicine"])
+        # Changed with a reason (healthcare review H1, 13 Dec 2026): Betnovate is on the rx_only list as a steroid brand
+        # (STEROID_BRAND_TERMS), so with no sourced generic it now also gets the steroid note (was: the general note only).
+        self.assertEqual([f["code"] for f in result["safety"]["findings"]], ["brand_medicine", "restricted_rx"])
         self.assertEqual(result["safety"]["level_label"], "Caution: medicine")
         self.assertTrue(finding["source_name"] and finding["source_url"] and finding["source_date"])
+
+    def test_a_steroid_brand_with_no_mapping_shows_the_steroid_text(self):     # healthcare review H1
+        for text in ("Betnovate", "Diprosone cream"):
+            with self.subTest(text=text):
+                findings = self.check(text)["safety"]["findings"]
+                steroid = [f for f in findings if f["code"] == "restricted_rx"]
+                self.assertEqual(len(steroid), 1, findings)
+                self.assertIn("thin the skin", str(steroid[0]))
+
+    def test_isotretinoin_medicine_page_has_the_pregnancy_note(self):          # healthcare review L3
+        from skin.ingredients.medicine import describe
+        self.assertTrue(describe(["isotretinoin"])["pregnancy_note"])
 
     def test_inside_a_list_a_brand_still_finds_nothing(self):          # N-18c
         for text in ("Aqua, Retin-A, Glycerin", "Accutane, Retin-A", "Melacare cream with aloe vera"):

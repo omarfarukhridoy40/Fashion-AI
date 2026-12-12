@@ -21,7 +21,10 @@ gate, the PR. The next session finishes this file (see "State at handover" in `d
 | `b71a942` | fix (R-104, R-105): পারদ in Bangla; a pasted BSTI name shows mercury's "what to know" text |
 | `8c99214` | SEC-1: the consent API stamps only the version the client showed; no group under 30 on staff pages |
 | `b6021b9` | fix (T5): the hyphen-paste timing test times the paste, not the process's first request |
-| (F1) | F1: My Shelf, clash rules as data, the suggested order, sharing; web consent forms send their version |
+| `4b331c6` | F1: My Shelf, clash rules as data, the suggested order, sharing; web consent forms send their version |
+| `b9fe928` | F2: "I reacted to this", my avoid list, the patch-test tracker |
+| `bde0236` | fix (F1/F2 reviews): security, Django and healthcare findings on My Shelf (migration `skin 0055`) |
+| `891996f` | e2e (F1 + F2): My Shelf on a phone in English and Bangla, with axe |
 
 ## IC-13 · The five new ingredients and arbutin (N-19c)
 
@@ -335,6 +338,52 @@ Open, for the owner or the dermatologist (package section 9): M2 (benzoyl peroxi
 amounts), M4 (group membership), L3 (allergen ranking), GoodRx source; Django M3 (a catalogue product deleted later leaves
 the item unchecked; it is now named as "could not check"), L4 (the product choice lost when consent comes first), L5 (avoid
 list on a children's catalogue product), long pasted lists past the 1500-character paste cache on the owner's page.
+
+## e2e on a phone (F1 + F2, 13 Dec 2026)
+
+`e2e/e2e_shelf.py` `ShelfPhoneFlowTest`: one flow, run in English and in Bangla on a 360×800 touch phone. The flow:
+1. Consent box.
+2. Empty shelf.
+3. A pasted retinol serum (night) and a catalogue glycolic toner found by the shelf search: a clash note, the PROVISIONAL
+   line, the night order and the patch-test how-to.
+4. A patch test started.
+5. Both products marked as reacted (the reactions list).
+6. Sharing on; the visitor's page signed out, and its PNG card.
+7. "Delete everything on My Shelf": the consent box is back and the shared link answers 404.
+
+Checks:
+- axe-core (WCAG 2.1 A and AA) on 8 states per language: no serious or critical violation.
+- Touch targets of 44 px on the empty and two-item pages.
+- No JavaScript errors or failed requests.
+
+It passed on its first run; nothing needed fixing. The full e2e suite, 27 tests, passed in 88 s (fresh database).
+
+## Batched reviews of the earlier items (13 Dec 2026)
+
+**healthcare-reviewer, IC-13 and OD-2: needs fixes (one HIGH, no blocker).** The retinoid safety behaviour is intact, every
+brand-to-generic mapping is right (Melacare from its Bangladeshi MedEx entry, not the Indian one with mometasone), and the EU
+arbutin limits are right. Fixed, tests first in `skin.tests.test_od2` (3 failed first):
+- H1 (R-107): "Betnovate" or "Diprosone" pasted alone gave no steroid text. A steroid brand of the rx_only list with no
+  sourced generic now reads as "steroid", so the existing steroid finding follows. No new text. Expectation changed with a
+  reason: `test_a_brand_with_no_sourced_mapping_gets_the_general_note_only` now also expects `restricted_rx`.
+- L3 (R-108): an isotretinoin medicine entry had no pregnancy note on its page.
+For the dermatologist (package section 10): M1 arbutin pregnancy flag without a source, M2 the isotretinoin wording, M3
+adapalene and breastfeeding, M4 coal tar in EU Annex II, L1 adapalene "over the counter", L2 permethrin soaps, L4 retinal.
+The reviewer's Bangla point (two spellings in the retinal text) is not taken: রেটিনোয়িক is "retinoic" (acid) and
+রেটিনয়েড is "retinoid", two different words, each used correctly.
+
+**django-reviewer, QA-3 fixes, IC-13, OD-2, OD-3 and follow-ups, T4, SEC-1: no critical or high.** Clean: B5, T4, OD-3 and
+its migrations and cache keys, SEC-1's consent check. Fixed, tests first in `core.test_s10_review.MergeShopsEvidenceTest`
+(2 failed first):
+- M1 (R-109): `merge_shops` took over a shop by a guessed key. A shop whose name left the CSV is now taken over only with
+  evidence (its FA-9 seed key, or a source URL they share), and one shop is never merged twice in a run.
+Accepted, noted (LOW):
+- L2: `group_counts` with 30 to 58 left out shows the combined size of two or more hidden groups; no single person can be
+  pinned. The counts page then says "No group has 30 or more people yet", which can be untrue. Before DF-5.
+- L3: migration 0051 sets `family_key` on a row that already existed, and its reverse deletes the six keys even if they
+  existed before it. Only reachable if an admin made those keys before the migration ran; it has run on the dev database.
+- L4: OD-2 marks a one-item paste as a medicine brand even if a brand key equals an ingredient name (no such key today);
+  generics merge across rows with the same brand key (none today); a brand with a number in its name never matches.
 
 ## Still to write (next session)
 
