@@ -31,7 +31,7 @@ from .ingredients.parse import norm
 from .models import (
     Ingredient, ConcernTimeline, ConflictPair, AvoidIngredient,
     PlainTextKeyword, NextGoal, FaceMask, SkinGoal, Product,
-    BannedProduct, IngredientAlias, IngredientFlag, SafetySubstance, ProductCategory, ChildSafetyRule,
+    BannedProduct, IngredientAlias, IngredientFlag, SafetySubstance, ProductCategory, ChildSafetyRule, MedicineProduct,
 )
 
 
@@ -444,6 +444,27 @@ def get_product_categories():
         row["terms"] = [norm(t) for t in (row["terms"] or []) if isinstance(t, str) and norm(t)]
         rules.append(row)
     result = {"categories": categories, "child_rules": rules}
+    content_set(cache_key, result)
+    return result
+
+
+MEDICINE_INDEX_CACHE_KEY = "medicine_index_v1"
+
+
+def get_medicine_index():
+    """
+    IC-9: the active medicine entries for search, plain data (about 380 rows), cached per content version.
+    [{"pk", "brand", "brand_key", "generics", "form", "strength", "company"}]
+    """
+    cache_key = versioned_key(MEDICINE_INDEX_CACHE_KEY)
+    cached = content_get(cache_key)
+    if cached is not None:
+        return cached
+    result = []
+    for row in MedicineProduct.objects.filter(is_active=True).order_by("brand_key", "form").values(
+            "pk", "brand", "brand_key", "generics", "form", "strength", "company"):
+        row["generics"] = [norm(g) for g in (row["generics"] or []) if isinstance(g, str) and norm(g)]
+        result.append(row)
     content_set(cache_key, result)
     return result
 

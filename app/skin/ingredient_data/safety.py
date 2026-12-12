@@ -12,7 +12,7 @@ Annex entry numbers are PROVISIONAL until checked against CosIng (RS-20 open que
 import datetime
 
 from ..ingredients.parse import norm
-from ..rx_only import ISOTRETINOIN_TERMS, PREGNANCY_UNSAFE_TERMS, RX_ONLY_TERMS, term_key
+from ..rx_only import ISOTRETINOIN_TERMS, PREGNANCY_UNSAFE_TERMS, RX_ONLY_TERMS, STEROID_BRAND_TERMS, STEROID_TERMS, term_key
 
 EU_1223 = "https://eur-lex.europa.eu/eli/reg/2009/1223/oj"
 MINAMATA = "https://minamataconvention.org/en/topics/mercury-cosmetics"
@@ -102,23 +102,25 @@ _HYDROQUINONE = (_RX_REASON[0] + " Used for months, at high strength or mixed in
                  _RX_REASON[1] + " কয়েক মাস ধরে, বেশি মাত্রায় বা অন্য ক্রিমের সঙ্গে মিশিয়ে ব্যবহার করলে এটি ত্বকে জ্বালা করতে পারে, "
                  "আর কখনো কখনো ত্বকে নীলচে-কালো দাগ (ওক্রোনোসিস) হতে পারে, যা সারানো কঠিন। গর্ভাবস্থায় এটি পরামর্শ দেওয়া হয় না।")
 # IC-8c: the owner's wording from the Sprint 10 addendum (IC-9 table). H4 (healthcare-reviewer): the specific effects of long
-# use, the ring-shaped rash and stopping suddenly (N-16: calm but specific).
-_STEROID = ("A steroid medicine: if a doctor prescribed it, use it the way, and for as long as, they advised. Used for a long "
-            "time on the face, or to lighten skin, it can thin the skin (with stretch marks and visible blood vessels) and cause "
-            "acne and marks. On an itchy ring-shaped rash it can hide a fungal infection and let it spread. Stopping suddenly "
-            "after long use can cause a flare.",
-            "স্টেরয়েড ওষুধ: ডাক্তার দিয়ে থাকলে তিনি যেভাবে ও যত দিন বলেছেন, সেভাবে ব্যবহার করুন। মুখে অনেক দিন, বা ত্বক ফর্সা "
-            "করতে ব্যবহার করলে ত্বক পাতলা হতে পারে (ফাটা দাগ ও চোখে পড়ার মতো রক্তনালিসহ), ব্রণ ও দাগ হতে পারে। চুলকানিওয়ালা গোল "
-            "ফুসকুড়িতে এটি ছত্রাকের সংক্রমণ ঢেকে রাখতে ও ছড়িয়ে দিতে পারে। অনেক দিন ব্যবহারের পর হঠাৎ বন্ধ করলে সমস্যা বেড়ে যেতে পারে।")
-_STEROIDS = {"clobetasol", "clobetasone", "halobetasol", "betamethasone", "mometasone", "fluocinolone", "fluticasone",
-             "triamcinolone", "hydrocortisone", "desonide", "desoximetasone", "dexamethasone", "prednisolone", "steroid",
-             "betnovate", "dermovate", "diprosone", "elocon"}
+# use, the ring-shaped rash and stopping suddenly (N-16: calm but specific). IC-9 (N-16, both sides): what it does fast comes
+# first. The medicine entries' page says the same in parts (skin/ingredients/medicine.py). Wording PROVISIONAL.
+_STEROID = ("A steroid medicine: it calms itch and redness, usually within days. If a doctor prescribed it, use it the way, and "
+            "for as long as, they advised. Used for a long time on the face, or to lighten skin, it can thin the skin (with "
+            "stretch marks and visible blood vessels) and cause acne and marks. On an itchy ring-shaped rash it can hide a "
+            "fungal infection and let it spread. Stopping suddenly after long use can cause a flare.",
+            "স্টেরয়েড ওষুধ: এটি চুলকানি ও লালচে ভাব কমায়, সাধারণত কয়েক দিনের মধ্যে। ডাক্তার দিয়ে থাকলে তিনি যেভাবে ও যত দিন "
+            "বলেছেন, সেভাবে ব্যবহার করুন। মুখে অনেক দিন, বা ত্বক ফর্সা করতে ব্যবহার করলে ত্বক পাতলা হতে পারে (ফাটা দাগ ও চোখে পড়ার "
+            "মতো রক্তনালিসহ), ব্রণ ও দাগ হতে পারে। চুলকানিওয়ালা গোল ফুসকুড়িতে এটি ছত্রাকের সংক্রমণ ঢেকে রাখতে ও ছড়িয়ে দিতে পারে। "
+            "অনেক দিন ব্যবহারের পর হঠাৎ বন্ধ করলে সমস্যা বেড়ে যেতে পারে।")
+# IC-9 (owner rule d): generic names only. The brand names (Betnovate, Dermovate, Diprosone, Elocon) are no longer restricted
+# terms the paste scanner matches (migration 0042 removes their rows); brands are matched only as whole medicine-entry names.
+_STEROIDS = STEROID_TERMS
 
 
 def restricted_rows():
-    """(term, reason, reason_bn, source_name, source_url, source_date, pregnancy_unsafe), one per rx_only spelling."""
+    """(term, reason, reason_bn, source_name, source_url, source_date, pregnancy_unsafe), one per rx_only spelling (no brands)."""
     rows = []
-    for term in dict.fromkeys(term_key(t) for t in RX_ONLY_TERMS):
+    for term in dict.fromkeys(term_key(t) for t in RX_ONLY_TERMS if term_key(t) not in STEROID_BRAND_TERMS):
         reason, reason_bn = _STEROID if term in _STEROIDS else _HYDROQUINONE if term == "hydroquinone" else _RX_REASON
         rows.append((term, reason, reason_bn, *_RX_EU.get(term, _RX_SOURCE), term in PREGNANCY_UNSAFE_TERMS | ISOTRETINOIN_TERMS))
     rows.append(("oral tranexamic acid", *_RX_REASON, *_RX_SOURCE, False))

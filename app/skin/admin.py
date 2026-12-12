@@ -8,7 +8,7 @@ from .models import (
     FaceMask, FaceMaskIngredient, FaceMaskStep,
     SkinGoal, SkinGoalIngredient,
     Product, ProductClick, ProductSuggestion, QuizStepCount, ShopAffiliate, TrendItem, UserSkinProfile,
-    ProductCategory, ChildSafetyRule,
+    ProductCategory, ChildSafetyRule, MedicineProduct,
 )
 
 
@@ -306,6 +306,16 @@ class BannedProductAdmin(admin.ModelAdmin):
     list_display = ["name", "brand", "regulator", "source_date", "is_active"]
     list_filter = ["regulator", "source_date", "is_active"]
     search_fields = ["name", "brand", "norm"]
+
+
+@admin.register(MedicineProduct)
+class MedicineProductAdmin(admin.ModelAdmin):
+    """IC-9: medicine entries (facts from a Bangladeshi drug database page). Never add one without its source page and date."""
+
+    list_display = ["brand", "form", "strength", "company", "checked_on", "is_active"]
+    list_filter = ["form", "checked_on", "is_active"]
+    search_fields = ["brand", "brand_key", "company"]
+    readonly_fields = ["brand_key"]
 
 
 @admin.register(ProductCategory)

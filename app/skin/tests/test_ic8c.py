@@ -65,6 +65,7 @@ class CalmWordsInCodeTest(SimpleTestCase):
     def test_the_engine_and_service_msgids(self):
         msgids = noop_msgids(APP / "skin/ingredients/verdict.py") + noop_msgids(APP / "skin/ingredients/service.py")
         self.assertGreater(len(msgids), 40)
+        msgids += noop_msgids(APP / "skin/ingredients/medicine.py")          # IC-9: the steroid texts and the red-flag check
         for text in msgids:
             self.assertEqual(problems(text), [], text)
 
@@ -85,7 +86,7 @@ class CalmWordsInCodeTest(SimpleTestCase):
 
     def test_the_checker_templates(self):
         for name in ("_checker_result.html", "checker_product.html", "checker_search.html", "checker_paste.html",
-                     "checker_ingredient.html", "_trend_verdict.html", "trend_check.html", "trends.html"):
+                     "checker_ingredient.html", "checker_medicine.html", "_trend_verdict.html", "trend_check.html", "trends.html"):
             source = (APP / "templates/skin_profile" / name).read_text(encoding="utf-8")
             text = re.sub(r"\{[{%#].*?[}%#]\}", " ", source.replace("!=", " "))       # template tags are not shown
             text = re.sub(r"<[^>]+>", " ", text)

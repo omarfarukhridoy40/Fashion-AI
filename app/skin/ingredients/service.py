@@ -17,12 +17,13 @@ from django.utils import translation
 from django.utils.translation import gettext, gettext_noop
 
 from ..content_cache import content_get, content_set, content_version, versioned_key
-from ..db_access import get_ingredient_kb, get_product_categories, search_product_rows
+from ..db_access import get_ingredient_kb, get_medicine_index, get_product_categories, search_product_rows
 from ..ingredient_data.functions import FUNCTIONS
 from ..ingredient_data.safety import LEAVE_ON_BANNED
 from ..logic import REACTIVE_REACTIONS, pregnancy_unsafe_keys
 from ..rx_only import term_key
 from .match import match_label
+from .medicine import STEROID_MEDICINE, MEDICINE, is_steroid_name, match_medicines
 from .parse import norm
 from .verdict import BANNED, CARE, GOOD, GOOD_TO_KNOW, NONE, NOT_FOR_YOU, NOT_NEEDED, RESTRICTED, check as run_check
 
@@ -257,14 +258,20 @@ _CONTROL = re.compile(r"[\x00-\x1f\x7f]")
 def search_products(q):
     """
     IC-6: {"query", "products": [...], "banned": [...]} for a product search (brand, name, Bangla or Banglish).
-    Fewer than 2 characters is no query. Results are cached 10 minutes per normalised query and content version.
+    IC-9: plus "medicines" (an exact brand, or a steroid's generic name), "medicine_total" and "did_you_mean" (close brand
+    names only, never a medicine result). Fewer than 2 characters is no query. Results are cached 10 minutes per normalised
+    query and content version.
     """
     q = norm(_CONTROL.sub(" ", str(q or "")))[:SEARCH_MAX_CHARS].strip()     # security review: no NUL to Postgres
     if len(q) < SEARCH_MIN_CHARS:
-        return {"query": q, "products": [], "banned": []}
-    key = versioned_key("ic_search:" + hashlib.sha1(q.encode("utf-8")).hexdigest())
+        return {"query": q, "products": [], "banned": [], "medicines": [], "medicine_total": 0, "did_you_mean": []}
+    key = versioned_key("ic_search:v2:" + hashlib.sha1(q.encode("utf-8")).hexdigest())
     cached = cache.get(key)
     if cached is None:
-        cached = search_product_rows(q)
+        cached = {**search_product_rows(q), **match_medicines(q, get_medicine_index())}
         cache.set(key, cached, SEARCH_CACHE_SECONDS)
-    return {"query": q, **cached}
+    medicines = [{"kind": "medicine", "pk": m["pk"], "brand": m["brand"], "form": m["form"], "strength": m["strength"],
+                  "company": m["company"], "generics": list(m["generics"]),
+                  "kind_label": gettext(STEROID_MEDICINE if any(is_steroid_name(g) for g in m["generics"]) else MEDICINE)}
+                 for m in cached["medicines"]]
+    return {"query": q, **cached, "medicines": medicines}

@@ -15,6 +15,7 @@ from rest_framework.views import APIView
 
 from metrics.models import record
 from skin import checker_views
+from skin.ingredients import medicine as medicines
 from skin.ingredients import service as checker
 from skin.ingredients.parse import MAX_INCI_CHARS
 from skin.ingredients.suggest import SuggestionForm, save_suggestion, suggestion_allowed
@@ -114,6 +115,51 @@ class IngredientDetailView(APIView):
         if info is None:
             return Response({"detail": _("No such ingredient.")}, status=status.HTTP_404_NOT_FOUND)
         return _no_store(Response(info), request)
+
+
+class MedicineCheckView(APIView):
+    """
+    IC-9: one medicine entry (a steroid cream sold in Bangladesh): its facts with their source, what it may do and what to
+    know, and the optional red-flag questions (answer them with POST .../red-flags/).
+    """
+
+    permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "ic_check"
+
+    @extend_schema(responses={200: OpenApiTypes.OBJECT, 404: _DETAIL})
+    def get(self, request, pk):
+        entry = checker_views.visible_medicines().filter(pk=pk).first()
+        if entry is None:
+            return Response({"detail": _("No such medicine.")}, status=status.HTTP_404_NOT_FOUND)
+        body = {"medicine": checker_views.medicine_info(entry), "safety": medicines.describe(entry.generics or []),
+                "red_flag_check": medicines.red_flag_questions()}
+        return _no_store(Response(body), request)
+
+
+class MedicineRedFlagView(APIView):
+    """
+    IC-9: the red-flag check for a rash. Send "ring", "spreading" and "came_back" as true or false. Any true: "see_doctor"
+    with the booking link; all false: "clear". The answers are never stored.
+    """
+
+    permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "ic_check"
+
+    @extend_schema(request=inline_serializer("MedicineRedFlags", {key: serializers.BooleanField() for key, _t in medicines.RF_QUESTIONS}),
+                   responses={200: OpenApiTypes.OBJECT, 400: _DETAIL, 404: _DETAIL})
+    def post(self, request, pk):
+        if not checker_views.visible_medicines().filter(pk=pk).exists():
+            return Response({"detail": _("No such medicine.")}, status=status.HTTP_404_NOT_FOUND)
+        data = request.data if isinstance(request.data, dict) else {}
+        answers = {key: checker_views.red_flag_answer(data.get(key)) for key, _text in medicines.RF_QUESTIONS}
+        if medicines.red_flag_outcome(answers) is None:
+            return Response({"detail": _("Answer all three questions with true or false.")}, status=status.HTTP_400_BAD_REQUEST)
+        found = checker_views.red_flag_result(answers)
+        if found["booking_url"]:
+            found["booking_url"] = request.build_absolute_uri(found["booking_url"])
+        return _no_store(Response(found))
 
 
 class ProductSuggestView(APIView):

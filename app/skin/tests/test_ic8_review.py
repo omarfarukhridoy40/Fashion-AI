@@ -84,7 +84,9 @@ class HealthcareTextsTest(SeededTestCase):
         self.assertIn(NO_LIST_WHITENING, [r["text"] for r in found["personal"]["reasons"]])
 
     def test_h4_steroid_reason(self):
-        self.assertEqual(SafetySubstance.objects.get(level="restricted", term="clobetasol").reason, STEROID)
+        # IC-9 (owner decision N-16, both sides; 12 Dec 2026): what it does fast comes first; the H4 text follows unchanged.
+        reason = SafetySubstance.objects.get(level="restricted", term="clobetasol").reason
+        self.assertEqual(reason, "A steroid medicine: it calms itch and redness, usually within days. If" + STEROID[len("A steroid medicine: if"):])
 
     def test_m10_hydroquinone_reason(self):
         reason = SafetySubstance.objects.get(level="restricted", term="hydroquinone").reason
@@ -218,8 +220,10 @@ class ReviewMigrationTest(SeededTestCase):
     def test_the_migration_texts_match_the_seeds(self):
         migration = importlib.import_module(MIGRATION)
         seeded = {(row[2], row[3]) for row in safety_seed.BANNED} | {(row[1], row[2]) for row in safety_seed.restricted_rows()}
+        # IC-9 (owner decision N-16, 12 Dec 2026): 0042 rewrites the steroid text this migration wrote; it is the old text there.
+        superseded = {(row[1], row[2]) for row in importlib.import_module("skin.migrations.0042_ic9_steroid_content").SAFETY}
         for _level, _term, _old, _old_bn, new, new_bn in migration.SAFETY:
-            self.assertIn((new, new_bn), seeded)
+            self.assertIn((new, new_bn), seeded | superseded)
         rules = {row[0]: row for row in category_seed.CHILD_RULES}
         for code, fields in migration.CHILD.items():
             for field, (_old, new) in fields.items():

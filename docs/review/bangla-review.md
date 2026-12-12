@@ -2424,3 +2424,37 @@ need a clinician. They replace the matching rows of the IC-8c section above. Old
 | CLINICAL | (children's rule, salicylic acid) in the EU it isn't allowed in products for children under three (its salts, used as preservatives, are allowed in shampoos). | ইউরোপে, তিন বছরের কম বয়সী শিশুদের পণ্যে এটি অনুমোদিত নয় (প্রিজারভেটিভ হিসেবে এর লবণগুলো শ্যাম্পুতে অনুমোদিত)। |
 | CLINICAL | (children's rule, IPBC) in the EU it isn't allowed in products for children under three, except bath products, shower gels and shampoo, and not in body lotions or body creams. | ইউরোপে, তিন বছরের কম বয়সী শিশুদের পণ্যে এটি অনুমোদিত নয়, গোসলের পণ্য, শাওয়ার জেল ও শ্যাম্পু ছাড়া; আর বডি লোশন বা বডি ক্রিমেও এটি অনুমোদিত নয়। |
 |  | (rinse-off words for baby products, admin data) shampoo, wash, soap | শ্যাম্পু, ওয়াশ, সাবান |
+
+## Sprint 10: IC-9 steroid-cream check (12 Dec 2026)
+
+**PROVISIONAL drafts** written by Claude, not yet checked by a native speaker. Interface lines are in
+`app/locale/bn/LC_MESSAGES/django.po`; the steroid substance reason is database content (`reason_bn`, migration `skin 0042`, seed
+in `app/skin/ingredient_data/safety.py`). Rows marked **CLINICAL** also need a clinician. Numbers (strength, the checked date,
+counts) show in Bangla digits in Bangla. Old/new English: `docs/reports/sprint-10.md` rows 49-69.
+
+| Flag | English | Bangla draft |
+|---|---|---|
+| CLINICAL | (substance reason, steroid creams, first sentence) A steroid medicine: it calms itch and redness, usually within days. … | স্টেরয়েড ওষুধ: এটি চুলকানি ও লালচে ভাব কমায়, সাধারণত কয়েক দিনের মধ্যে। … (rest unchanged) |
+|  | steroid medicine / medicine | স্টেরয়েড ওষুধ / ওষুধ |
+| CLINICAL | This is a steroid medicine. If a doctor prescribed it, use it the way, and for as long as, they advised. | এটি একটি স্টেরয়েড ওষুধ। ডাক্তার দিয়ে থাকলে তিনি যেভাবে ও যত দিন বলেছেন, সেভাবে ব্যবহার করুন। |
+| CLINICAL | A prescription medicine in Bangladesh: if a doctor prescribed it, use it the way they advised. | বাংলাদেশে এটি প্রেসক্রিপশনের ওষুধ: ডাক্তার দিয়ে থাকলে তাঁর পরামর্শমতো ব্যবহার করুন। |
+|  | What it may do / What to know / Also in it | এটি যা করতে পারে / যা জেনে রাখা ভালো / এতে আরও আছে |
+| CLINICAL | It calms itch and redness, usually within days. | এটি চুলকানি ও লালচে ভাব কমায়, সাধারণত কয়েক দিনের মধ্যে। |
+| CLINICAL | Used for a long time on the face, or to lighten skin, it can thin the skin (with stretch marks and visible blood vessels) and cause acne and marks. | মুখে অনেক দিন, বা ত্বক ফর্সা করতে ব্যবহার করলে ত্বক পাতলা হতে পারে (ফাটা দাগ ও চোখে পড়ার মতো রক্তনালিসহ), ব্রণ ও দাগ হতে পারে। |
+| CLINICAL | On an itchy ring-shaped rash it can hide a fungal infection and let it spread. A doctor can check what the rash is. | চুলকানিওয়ালা গোল ফুসকুড়িতে এটি ছত্রাকের সংক্রমণ ঢেকে রাখতে ও ছড়িয়ে দিতে পারে। ফুসকুড়িটি কী, ডাক্তার তা দেখে বলতে পারেন। |
+| CLINICAL | Stopping suddenly after long use can cause a flare. | অনেক দিন ব্যবহারের পর হঠাৎ বন্ধ করলে সমস্যা বেড়ে যেতে পারে। |
+| CLINICAL | Not suggested in pregnancy or breastfeeding (also the checker's flag label, which had no Bangla) | গর্ভাবস্থায় বা বুকের দুধ খাওয়ানোর সময় এটি পরামর্শ দেওয়া হয় না |
+|  | A medicine, not a cosmetic: it is not part of the skincare routines we suggest. | এটি ওষুধ, প্রসাধনী নয়: আমাদের সাজেস্ট করা ত্বকের যত্নের রুটিনে এটি থাকে না। |
+| CLINICAL | Antifungal (against fungal infections) / Antibiotic (against bacteria) / Against germs (bacteria and others) | ছত্রাকরোধী (ছত্রাকের সংক্রমণের বিরুদ্ধে) / অ্যান্টিবায়োটিক (ব্যাকটেরিয়ার বিরুদ্ধে) / জীবাণুরোধী (ব্যাকটেরিয়া ও অন্যান্য জীবাণুর বিরুদ্ধে) |
+| CLINICAL | Peeling acid (loosens thick, scaly skin) / Retinoid (a vitamin A medicine) / Skin-lightening medicine / Vitamin D medicine / Another medicine | খোসা ছাড়ানো অ্যাসিড (পুরু, আঁশের মতো ত্বক নরম করে) / রেটিনয়েড (ভিটামিন এ জাতীয় ওষুধ) / ত্বক ফর্সা করার ওষুধ / ভিটামিন ডি জাতীয় ওষুধ / আরেকটি ওষুধ |
+|  | Using it on a rash? / Three quick questions about the rash. Your answers are not saved. | ফুসকুড়িতে ব্যবহার করছেন? / ফুসকুড়ি নিয়ে তিনটি ছোট প্রশ্ন। আপনার উত্তর সংরক্ষণ করা হয় না। |
+| CLINICAL | Is it an itchy patch shaped like a ring or a circle? / Is it getting bigger or spreading? / Did it come back, or get worse, after using a cream? | এটি কি আংটির মতো বা গোল আকারের চুলকানিওয়ালা দাগ? / এটি কি বড় হচ্ছে বা ছড়িয়ে পড়ছে? / কোনো ক্রিম ব্যবহারের পর এটি কি আবার ফিরে এসেছে, বা বেড়ে গেছে? |
+|  | No / See what it means | না / এর মানে কী, দেখুন |
+| CLINICAL | It's worth showing this to a doctor. / A doctor can check what the rash is. | এটি একজন ডাক্তারকে দেখানো ভালো। / ফুসকুড়িটি কী, ডাক্তার তা দেখে বলতে পারেন। |
+| CLINICAL | Thank you. None of these signs came up. If the rash changes or you are unsure, a doctor can check it. | ধন্যবাদ। এই লক্ষণগুলোর কোনোটিই পাওয়া যায়নি। ফুসকুড়ি বদলে গেলে বা নিশ্চিত না হলে ডাক্তার দেখে বলতে পারেন। |
+|  | Answer all three questions to see what it means. | এর মানে দেখতে তিনটি প্রশ্নেরই উত্তর দিন। |
+|  | Generic name / Form / Strength / Company | জেনেরিক নাম / ধরন / মাত্রা / কোম্পানি |
+|  | Facts as listed on a Bangladeshi medicine database, checked %(date)s. | একটি বাংলাদেশি ওষুধের ডেটাবেসে যেমন লেখা আছে, %(date)s তারিখে মিলিয়ে দেখা। |
+|  | Did you mean: | আপনি কি এটি খুঁজছেন: |
+|  | Showing %(shown)s of %(total)s medicines. Search the brand name to find one. | %(total)sটি ওষুধের মধ্যে %(shown)sটি দেখানো হচ্ছে। নির্দিষ্ট একটি খুঁজতে ব্র্যান্ডের নাম লিখে খুঁজুন। |
+|  | No such medicine. / Answer all three questions with true or false. (API) | এমন কোনো ওষুধ নেই। / তিনটি প্রশ্নেরই উত্তর true বা false দিয়ে দিন। |

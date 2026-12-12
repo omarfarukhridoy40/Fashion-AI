@@ -11,6 +11,43 @@ Thank you for reviewing Fashion AI's skin advice. This page takes about five min
 - The app never suggests a prescription-only medicine. Doctors on the platform (BMDC-verified) can change a patient's routine, and only they can add a prescription item.
 - The app gives no diagnosis. Every result says it is not medical advice.
 
+## First: the steroid-cream check (IC-9, 12 December 2026)
+
+Please review this first. Steroid creams bought at a pharmacy and used on fungal rashes or on the face to lighten skin are the
+biggest local skin harm we know of, and these texts speak to it directly. Every text is PROVISIONAL (owner decisions N-15
+"awareness, not alarm" and N-16 "both sides"); mark each **keep**, **stronger**, **softer** or **remove**.
+
+- **The list:** 379 topical steroid and steroid-combination products sold in Bangladesh (creams, ointments, lotions, scalp
+  lotions and solutions, a gel, a shampoo, sprays, a suspension), with brand, generic names, form, strength and company, each
+  from its MedEx page and checked against the raw page on 12 Dec 2026 (`docs/data/steroid-medicines-2026-12-12.csv`, method in
+  `docs/data/steroid-medicines-check-2026-12-12.md`). Note: in Bangladesh "Elocon" is econazole + triamcinolone (Amico), not
+  mometasone.
+- **How it is found:** by the exact brand name ("Fusicort" is not "Fusicort Max") or by a steroid's generic name. A brand word
+  inside a pasted ingredient list is never matched; only generic names are.
+- **The medicine page** (`/skin/check/m/<id>/`), label "Caution: medicine" (amber):
+  1. This is a steroid medicine. If a doctor prescribed it, use it the way, and for as long as, they advised.
+  2. What it may do: It calms itch and redness, usually within days.
+  3. What to know: Used for a long time on the face, or to lighten skin, it can thin the skin (with stretch marks and visible
+     blood vessels) and cause acne and marks.
+  4. On an itchy ring-shaped rash it can hide a fungal infection and let it spread. A doctor can check what the rash is.
+  5. Stopping suddenly after long use can cause a flare.
+  6. Combination creams list the other ingredients in plain words: "Antifungal (against fungal infections)", "Antibiotic
+     (against bacteria)", "Against germs (bacteria and others)" (ornidazole, clioquinol), "Peeling acid (loosens thick, scaly
+     skin)" (salicylic acid), "Retinoid (a vitamin A medicine)" (tretinoin, tazarotene), "Skin-lightening medicine"
+     (hydroquinone), "Vitamin D medicine" (calcipotriol). No advice is attached.
+  7. A cream with tretinoin, hydroquinone or tazarotene also says: Not suggested in pregnancy or breastfeeding.
+  8. A medicine, not a cosmetic: it is not part of the skincare routines we suggest.
+- **The red-flag check** (optional, on the medicine page; not the skin quiz; answers not saved): "Using it on a rash?"
+  - Is it an itchy patch shaped like a ring or a circle?
+  - Is it getting bigger or spreading?
+  - Did it come back, or get worse, after using a cream?
+
+  Any yes: "It's worth showing this to a doctor. A doctor can check what the rash is." and a "Book a dermatologist" link. All
+  no: "Thank you. None of these signs came up. If the rash changes or you are unsure, a doctor can check it."
+- **A pasted list with a steroid** (e.g. clobetasol propionate) shows the substance reason "Steroid creams" in section 4.
+- Questions for you: is the time frame "usually within days" right for the benefit? Should the red-flag check also ask about
+  the face or the groin, or about children? Is "Peeling acid" a fair plain word for salicylic acid in these creams?
+
 ## 1. The engine matrix (`docs/review/engine_matrix.html`)
 
 Open it in any browser. Each row is **one routine** and the kinds of people who get it: skin types, states, top concerns, how many answer combinations lead to it, and one example answer set.
@@ -31,7 +68,7 @@ The list has four parts:
 - **C.** Changes we made in Sprint 8: wording, phased plans by skin type, the salicylic acid cleanser at night only, more caution when the user isn't sure how her skin reacts, and others.
 - **D.** Questions only you can answer, such as prescription strengths and the steroid advice.
 
-Please check **C-10 (steroid creams)** first: our source for it is marked unverified.
+After the steroid-cream check above, please check **C-10 (steroid creams)**: our source for it is marked unverified.
 
 ## 3. Other things worth a look
 
@@ -122,13 +159,30 @@ ingredient; `[reason]` is the substance's own reason (listed further down).
 | Lead acetate | Lead compounds harm the nerves and kidneys. |
 | Prescription medicines (S8-6 list; hydroquinone and tretinoin also cite the EU) | A prescription medicine in Bangladesh: if a doctor prescribed it, use it the way they advised. |
 | Hydroquinone | The medicine sentence, then: Used for months, at high strength or mixed into other creams, it can irritate the skin and, rarely, cause a blue-black darkening (ochronosis) that is hard to treat. Not suggested in pregnancy. (review M10) |
-| Steroid creams | A steroid medicine: if a doctor prescribed it, use it the way, and for as long as, they advised. Used for a long time on the face, or to lighten skin, it can thin the skin (with stretch marks and visible blood vessels) and cause acne and marks. On an itchy ring-shaped rash it can hide a fungal infection and let it spread. Stopping suddenly after long use can cause a flare. (review H4) |
+| Steroid creams (generic names in a pasted list or a product's list) | A steroid medicine: it calms itch and redness, usually within days (IC-9, N-16). If a doctor prescribed it, use it the way, and for as long as, they advised. Used for a long time on the face, or to lighten skin, it can thin the skin (with stretch marks and visible blood vessels) and cause acne and marks. On an itchy ring-shaped rash it can hide a fungal infection and let it spread. Stopping suddenly after long use can cause a flare. (review H4) |
 | MI (leave-on) | The EU does not allow it in leave-on products because it often causes skin allergy. |
 | MCI/MI | The EU allows the MCI/MI mix only in rinse-off products because it often causes skin allergy. |
 | Under 3: propyl- and butylparaben and their sodium and potassium salts (EU 1004/2014, from 16 Apr 2015) | in the EU it isn't allowed in leave-on products for the nappy area of children under three, and other leave-on products for children under three that contain it have to say on the label that they are not for the nappy area. |
 | Under 3: salicylic acid (EU 1223/2009 Annex III 98 and Annex V 3, as amended by 2019/1966, from 1 May 2020; reference PROVISIONAL) | in the EU it isn't allowed in products for children under three (its salts, used as preservatives, are allowed in shampoos). |
 | Under 3: IPBC (EU 1223/2009 Annex V 56, from 11 Jul 2013) | in the EU it isn't allowed in products for children under three, except bath products, shower gels and shampoo, and not in body lotions or body creams. |
 | BSTI notices | Named by BSTI on 13 July 2022 for mercury and hydroquinone above the legal limits. / Named by BSTI on 4 August 2026 for mercury above the BDS 1382 limit. |
+
+**Steroid medicine page and red-flag check (IC-9)** — `app/skin/ingredients/medicine.py`, shown on `/skin/check/m/<id>/`, in
+search results and in the API (`/api/v1/medicines/<id>/`, `/api/v1/medicines/<id>/red-flags/`). The full texts are in the
+first section of this page ("First: the steroid-cream check").
+
+| Text | Where |
+|---|---|
+| Caution: medicine | Medicine page label |
+| steroid medicine | Search result row (brand · form · steroid medicine · company); no badge |
+| This is a steroid medicine. If a doctor prescribed it, use it the way, and for as long as, they advised. | Medicine page, first line |
+| It calms itch and redness, usually within days. | "What it may do" |
+| Used for a long time on the face, or to lighten skin, it can thin the skin (with stretch marks and visible blood vessels) and cause acne and marks. | "What to know" |
+| On an itchy ring-shaped rash it can hide a fungal infection and let it spread. A doctor can check what the rash is. | "What to know" |
+| Stopping suddenly after long use can cause a flare. | "What to know" |
+| Not suggested in pregnancy or breastfeeding. | Creams with tretinoin, hydroquinone or tazarotene |
+| It's worth showing this to a doctor. A doctor can check what the rash is. (+ Book a dermatologist) | Red-flag check, any yes |
+| Thank you. None of these signs came up. If the rash changes or you are unsure, a doctor can check it. | Red-flag check, all no |
 
 **Red-flag banner (quiz result)** — `app/skin/logic.py` (`RED_FLAG_ADVICE`, `RED_FLAG_NEXT_GOAL`), reworded under N-15 in the
 IC-8 review follow-up (12 Dec 2026). The first-aid specifics stay; the commands are gone.

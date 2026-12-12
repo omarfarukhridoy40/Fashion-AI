@@ -21,3 +21,12 @@
 .ic-unknown strong { font-weight: 500; }
 .ic-footer { margin-top: 1rem; }
 #ic-inci { width: 100%; font-size: 1rem; }
+/* IC-9: a medicine entry and the red-flag check (phone first). */
+.ic-facts { display: grid; grid-template-columns: max-content 1fr; gap: .2rem .8rem; margin: .5rem 0; }
+.ic-facts dt { font-weight: 600; }
+.ic-facts dd { margin: 0; }
+.ic-subtitle { font-size: 1rem; margin: .8rem 0 .2rem; }
+.ic-question { border: 0; padding: 0; margin: .8rem 0; }
+.ic-question legend { font-weight: 600; margin-bottom: .3rem; }
+.ic-question label { display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; margin-right: 1.2rem; }
+.ic-red-flag-result { margin-top: .8rem; padding-top: .6rem; border-top: 1px solid #eaecf0; }

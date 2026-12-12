@@ -1592,5 +1592,41 @@
    "name": "Neutrogena Ultra Sheer Dry-Touch Sunscreen SPF 45",
    "category": "sunscreen"
   }
+ },
+ {
+  "id": "IC4-139",
+  "label": "steroid_brand_word_in_paste",
+  "inci": "Aqua, Betnovate, Glycerin",
+  "user": "plain",
+  "safety": "partial",
+  "verdict": "use_with_care",
+  "codes": [
+   "unchecked"
+  ],
+  "note": "IC-9 owner rule d: a brand word inside a pasted list is never a steroid finding (generic names only); the word stays unknown, hence partial."
+ },
+ {
+  "id": "IC4-140",
+  "label": "econazole_triamcinolone_generic",
+  "inci": "Water, Econazole Nitrate 1%, Triamcinolone Acetonide 0.1%, Cetostearyl Alcohol",
+  "user": "plain",
+  "safety": "restricted",
+  "verdict": "not_for_you",
+  "codes": [
+   "medicine_only"
+  ],
+  "note": "IC-9: the generic names of the Bangladeshi Elocon (econazole + triamcinolone, not mometasone) are a steroid finding."
+ },
+ {
+  "id": "IC4-141",
+  "label": "clobetasol_neomycin_nystatin",
+  "inci": "Clobetasol Propionate 0.05%, Neomycin Sulphate 0.5%, Nystatin, White Soft Paraffin",
+  "user": "plain",
+  "safety": "restricted",
+  "verdict": "not_for_you",
+  "codes": [
+   "medicine_only"
+  ],
+  "note": "IC-9: a steroid combination cream pasted by its generic names."
  }
 ]

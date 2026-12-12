@@ -9,16 +9,17 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import reverse
+from django.urls import NoReverseMatch, reverse
 from django.utils.translation import gettext
 
 from metrics.models import record
 
 from .ingredient_data.functions import FUNCTIONS
+from .ingredients import medicine as medicines
 from .ingredients import service as checker
 from .ingredients.parse import MAX_INCI_CHARS
 from .ingredients.suggest import SuggestionForm, save_suggestion, suggestion_allowed
-from .models import Ingredient, IngredientFlag, Product
+from .models import Ingredient, IngredientFlag, MedicineProduct, Product
 from .throttles import client_ident, rate_allowed
 
 SEARCHES_PER_HOUR = 120
@@ -91,6 +92,69 @@ def ingredient_info(key):
     }
 
 
+def booking_url():
+    """The doctor booking page, or None if the route doesn't exist (never {% url %} a missing route)."""
+    try:
+        return reverse("book_dermatologist")
+    except NoReverseMatch:
+        return None
+
+
+def visible_medicines():
+    return MedicineProduct.objects.filter(is_active=True)
+
+
+def medicine_info(entry):
+    """IC-9: a medicine entry's facts (as listed on its source page) and what the app says about it, in the active language."""
+    host = web_url(entry.source_url).split("/")[2] if web_url(entry.source_url) else ""
+    return {
+        "pk": entry.pk, "brand": entry.brand, "generics": list(entry.generics or []), "generics_label": " + ".join(entry.generics or []),
+        "form": entry.form, "strength": medicines.digits(entry.strength), "company": entry.company,
+        "source_url": web_url(entry.source_url), "source_host": host, "checked_on": medicines.digits(entry.checked_on.isoformat()),
+    }
+
+
+def red_flag_answer(value):
+    """A yes / no answer from the form or the API: True, False or None (not answered or not understood)."""
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, str):
+        return {"yes": True, "true": True, "1": True, "no": False, "false": False, "0": False}.get(value.strip().lower())
+    return None
+
+
+def red_flag_result(answers):
+    """The red-flag check's answer: {"outcome", "lines", "booking_url"}. Counted, never stored (IC-9)."""
+    outcome = medicines.red_flag_outcome(answers)
+    if outcome:
+        record("ic_red_flag")               # a count only: never the answers
+    return {"outcome": outcome, "lines": medicines.red_flag_text(outcome),
+            "booking_url": booking_url() if outcome == medicines.SEE_DOCTOR else None}
+
+
+def medicine_check(request, pk):
+    """IC-9: one medicine entry (a steroid cream) with its facts, the steroid texts and the optional red-flag check."""
+    entry = get_object_or_404(visible_medicines(), pk=pk)
+    context = {"medicine": medicine_info(entry), "about": medicines.describe(entry.generics or []),
+               "red_flag": medicines.red_flag_questions(), "red_flag_result": None,
+               "book_label": gettext(medicines.RF_BOOK)}
+    status = 200
+    if request.method == "POST":
+        answers = {key: red_flag_answer(request.POST.get(key, "")) for key, _text in medicines.RF_QUESTIONS}
+        for question in context["red_flag"]["questions"]:          # the form shows what was answered
+            value = answers.get(question["key"])
+            question["answer"] = "" if value is None else "yes" if value else "no"
+        if not rate_allowed(visitor_key(request, "ic-red-flag"), CHECKS_PER_HOUR, 3600):
+            context["error"] = gettext("You have checked a lot of products this hour. Please try again later.")
+            status = 429
+        else:
+            context["red_flag_result"] = red_flag_result(answers)
+        response = render(request, "skin_profile/checker_medicine.html", context, status=status)
+        response["Cache-Control"] = "no-store"          # the answers are on the page
+        return response
+    return _cache_header(render(request, "skin_profile/checker_medicine.html", context), request.user.is_authenticated)
+
+
 def _cache_header(response, signed_in):
     """IC-8b: never store a signed-in page (the nav names the user; a shared phone keeps it after logout)."""
     response["Cache-Control"] = "no-store" if signed_in else "private, max-age=300"
@@ -104,8 +168,11 @@ def ingredient_search(request):
         if not rate_allowed(visitor_key(request, "ic-search"), SEARCHES_PER_HOUR, 3600):
             context["error"] = gettext("You have searched a lot this hour. Please try again later.")
             return _cache_header(render(request, "skin_profile/checker_search.html", context, status=429), True)
-        context["results"] = checker.search_products(q)
+        context["results"] = results = checker.search_products(q)
         record("ic_search")                 # a count only: never the query
+        if results["medicine_total"] > len(results["medicines"]):
+            context["medicines_more"] = gettext("Showing %(shown)s of %(total)s medicines. Search the brand name to find one.") % {
+                "shown": medicines.digits(len(results["medicines"])), "total": medicines.digits(results["medicine_total"])}
     return _cache_header(render(request, "skin_profile/checker_search.html", context), request.user.is_authenticated)
 
 

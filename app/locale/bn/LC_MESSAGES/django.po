@@ -6138,3 +6138,129 @@ msgstr "এতে %(name)s আছে (নিরাপত্তার নোট �
 
 msgid "for_baby must be true or false."
 msgstr "for_baby-এর মান true বা false হতে হবে।"
+
+# IC-9 (steroid check; owner decisions N-15, N-16). Bangla drafts, PROVISIONAL (docs/review/bangla-review.md).
+msgid "steroid medicine"
+msgstr "স্টেরয়েড ওষুধ"
+
+msgid "medicine"
+msgstr "ওষুধ"
+
+msgid "This is a steroid medicine. If a doctor prescribed it, use it the way, and for as long as, they advised."
+msgstr "এটি একটি স্টেরয়েড ওষুধ। ডাক্তার দিয়ে থাকলে তিনি যেভাবে ও যত দিন বলেছেন, সেভাবে ব্যবহার করুন।"
+
+msgid "A prescription medicine in Bangladesh: if a doctor prescribed it, use it the way they advised."
+msgstr "বাংলাদেশে এটি প্রেসক্রিপশনের ওষুধ: ডাক্তার দিয়ে থাকলে তাঁর পরামর্শমতো ব্যবহার করুন।"
+
+msgid "What it may do"
+msgstr "এটি যা করতে পারে"
+
+msgid "It calms itch and redness, usually within days."
+msgstr "এটি চুলকানি ও লালচে ভাব কমায়, সাধারণত কয়েক দিনের মধ্যে।"
+
+msgid "What to know"
+msgstr "যা জেনে রাখা ভালো"
+
+msgid "Used for a long time on the face, or to lighten skin, it can thin the skin (with stretch marks and visible blood vessels) and cause acne and marks."
+msgstr "মুখে অনেক দিন, বা ত্বক ফর্সা করতে ব্যবহার করলে ত্বক পাতলা হতে পারে (ফাটা দাগ ও চোখে পড়ার মতো রক্তনালিসহ), ব্রণ ও দাগ হতে পারে।"
+
+msgid "On an itchy ring-shaped rash it can hide a fungal infection and let it spread. A doctor can check what the rash is."
+msgstr "চুলকানিওয়ালা গোল ফুসকুড়িতে এটি ছত্রাকের সংক্রমণ ঢেকে রাখতে ও ছড়িয়ে দিতে পারে। ফুসকুড়িটি কী, ডাক্তার তা দেখে বলতে পারেন।"
+
+msgid "Stopping suddenly after long use can cause a flare."
+msgstr "অনেক দিন ব্যবহারের পর হঠাৎ বন্ধ করলে সমস্যা বেড়ে যেতে পারে।"
+
+msgid "Not suggested in pregnancy or breastfeeding"
+msgstr "গর্ভাবস্থায় বা বুকের দুধ খাওয়ানোর সময় এটি পরামর্শ দেওয়া হয় না"
+
+msgid "Also in it"
+msgstr "এতে আরও আছে"
+
+msgid "A medicine, not a cosmetic: it is not part of the skincare routines we suggest."
+msgstr "এটি ওষুধ, প্রসাধনী নয়: আমাদের সাজেস্ট করা ত্বকের যত্নের রুটিনে এটি থাকে না।"
+
+msgid "Antifungal (against fungal infections)"
+msgstr "ছত্রাকরোধী (ছত্রাকের সংক্রমণের বিরুদ্ধে)"
+
+msgid "Antibiotic (against bacteria)"
+msgstr "অ্যান্টিবায়োটিক (ব্যাকটেরিয়ার বিরুদ্ধে)"
+
+msgid "Against germs (bacteria and others)"
+msgstr "জীবাণুরোধী (ব্যাকটেরিয়া ও অন্যান্য জীবাণুর বিরুদ্ধে)"
+
+msgid "Peeling acid (loosens thick, scaly skin)"
+msgstr "খোসা ছাড়ানো অ্যাসিড (পুরু, আঁশের মতো ত্বক নরম করে)"
+
+msgid "Retinoid (a vitamin A medicine)"
+msgstr "রেটিনয়েড (ভিটামিন এ জাতীয় ওষুধ)"
+
+msgid "Skin-lightening medicine"
+msgstr "ত্বক ফর্সা করার ওষুধ"
+
+msgid "Vitamin D medicine"
+msgstr "ভিটামিন ডি জাতীয় ওষুধ"
+
+msgid "Another medicine"
+msgstr "আরেকটি ওষুধ"
+
+msgid "Using it on a rash?"
+msgstr "ফুসকুড়িতে ব্যবহার করছেন?"
+
+msgid "Three quick questions about the rash. Your answers are not saved."
+msgstr "ফুসকুড়ি নিয়ে তিনটি ছোট প্রশ্ন। আপনার উত্তর সংরক্ষণ করা হয় না।"
+
+msgid "Is it an itchy patch shaped like a ring or a circle?"
+msgstr "এটি কি আংটির মতো বা গোল আকারের চুলকানিওয়ালা দাগ?"
+
+msgid "Is it getting bigger or spreading?"
+msgstr "এটি কি বড় হচ্ছে বা ছড়িয়ে পড়ছে?"
+
+msgid "Did it come back, or get worse, after using a cream?"
+msgstr "কোনো ক্রিম ব্যবহারের পর এটি কি আবার ফিরে এসেছে, বা বেড়ে গেছে?"
+
+msgid "No"
+msgstr "না"
+
+msgid "See what it means"
+msgstr "এর মানে কী, দেখুন"
+
+msgid "It's worth showing this to a doctor."
+msgstr "এটি একজন ডাক্তারকে দেখানো ভালো।"
+
+msgid "A doctor can check what the rash is."
+msgstr "ফুসকুড়িটি কী, ডাক্তার তা দেখে বলতে পারেন।"
+
+msgid "Thank you. None of these signs came up. If the rash changes or you are unsure, a doctor can check it."
+msgstr "ধন্যবাদ। এই লক্ষণগুলোর কোনোটিই পাওয়া যায়নি। ফুসকুড়ি বদলে গেলে বা নিশ্চিত না হলে ডাক্তার দেখে বলতে পারেন।"
+
+msgid "Answer all three questions to see what it means."
+msgstr "এর মানে দেখতে তিনটি প্রশ্নেরই উত্তর দিন।"
+
+msgid "Generic name"
+msgstr "জেনেরিক নাম"
+
+msgid "Form"
+msgstr "ধরন"
+
+msgid "Strength"
+msgstr "মাত্রা"
+
+msgid "Company"
+msgstr "কোম্পানি"
+
+#, python-format
+msgid "Facts as listed on a Bangladeshi medicine database, checked %(date)s."
+msgstr "একটি বাংলাদেশি ওষুধের ডেটাবেসে যেমন লেখা আছে, %(date)s তারিখে মিলিয়ে দেখা।"
+
+msgid "Did you mean:"
+msgstr "আপনি কি এটি খুঁজছেন:"
+
+#, python-format
+msgid "Showing %(shown)s of %(total)s medicines. Search the brand name to find one."
+msgstr "%(total)sটি ওষুধের মধ্যে %(shown)sটি দেখানো হচ্ছে। নির্দিষ্ট একটি খুঁজতে ব্র্যান্ডের নাম লিখে খুঁজুন।"
+
+msgid "No such medicine."
+msgstr "এমন কোনো ওষুধ নেই।"
+
+msgid "Answer all three questions with true or false."
+msgstr "তিনটি প্রশ্নেরই উত্তর true বা false দিয়ে দিন।"

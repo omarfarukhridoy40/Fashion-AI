@@ -289,6 +289,37 @@ class BannedProduct(models.Model):
         ordering = ["name", "source_date"]
 
 
+class MedicineProduct(models.Model):
+    """
+    IC-9: a medicine sold in Bangladesh and applied to the skin (a steroid cream, ointment, lotion ...), as listed on a
+    Bangladeshi drug database page. Facts only, each with its source and the day it was checked. A searchable entry, not a
+    cosmetic: never recommended, never in a routine. Its brand is found only by the exact full name (owner rule c).
+    """
+
+    brand = models.CharField(max_length=120)
+    brand_key = models.CharField(max_length=120, db_index=True, editable=False,
+                                 help_text="The brand as search compares it (lower case, spaces and dashes folded).")
+    generics = models.JSONField(default=list, help_text='Generic names, lower case, e.g. ["econazole nitrate", "triamcinolone acetonide"]')
+    form = models.CharField(max_length=60)
+    strength = models.CharField(max_length=60, blank=True, default="")
+    company = models.CharField(max_length=120)
+    source_url = models.URLField(max_length=300)
+    checked_on = models.DateField()
+    is_active = models.BooleanField(default=True)
+
+    def save(self, *args, **kwargs):
+        from .ingredients.medicine import medicine_key
+        self.brand_key = medicine_key(self.brand)[:120]
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"{self.brand} {self.form} ({self.company})"
+
+    class Meta:
+        ordering = ["brand", "form", "strength"]
+        constraints = [models.UniqueConstraint(fields=["brand", "form", "strength", "company"], name="skin_medicine_once")]
+
+
 # =============================================================================
 # TABLE 2 — ConcernTimeline
 # Replaces CONCERN_TIMELINES in logic.py

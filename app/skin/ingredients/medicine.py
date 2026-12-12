@@ -1,0 +1,188 @@
+"""
+IC-9: "Is this cream a steroid?" (run-sprint-10.md IC-9, under owner decisions N-15 and N-16; addendum "IC-9 (steroid check)").
+
+The medicine entries (MedicineProduct, facts from a Bangladeshi drug database page) are searchable, never recommended and
+never in a routine. This module is pure apart from gettext: the rows come in from skin.db_access.
+
+- Search (owner rule c): a brand is found only by its exact full name, normalised ("Fusicort" is not "Fusicort Max",
+  "Aristocort" is not "Aristocort Plus"). A generic steroid name finds every entry that contains it. A close spelling
+  gives only "did you mean" brand names, never a steroid result.
+- Owner rule d: brand names are never matched inside a pasted ingredient list (skin.ingredients.match reads generic
+  names only).
+- The texts say both sides (N-16) without commands (N-15): what the cream does fast, what long use does, and that a
+  doctor's advice comes first. Never another medicine or a dose. A combination cream names its other ingredients in plain
+  words, without advice. Wording PROVISIONAL for the healthcare-reviewer and the dermatologist.
+- The red-flag check: three optional questions about a rash; any yes reads "It's worth showing this to a doctor" with the
+  booking link. Not the skin quiz; nothing is stored.
+"""
+
+import difflib
+import re
+
+from django.utils import translation
+from django.utils.translation import gettext, gettext_noop
+
+from ..rx_only import PREGNANCY_UNSAFE_TERMS, STEROID_TERMS
+from .parse import norm
+
+MEDICINE_LIMIT = 40             # rows shown for a generic name (clobetasol propionate alone has 114 entries)
+DID_YOU_MEAN_CUTOFF = 0.8       # PROVISIONAL
+MIN_QUERY = 4
+
+STEROID_MEDICINE = gettext_noop("steroid medicine")
+MEDICINE = gettext_noop("medicine")
+MEDICINE_LABEL = gettext_noop("Caution: medicine")
+# The addendum's exact sentences (IC-9 table), with the H4 detail of long use (healthcare-reviewer, 12 Dec 2026).
+STEROID_WHAT = gettext_noop("This is a steroid medicine. If a doctor prescribed it, use it the way, and for as long as, they advised.")
+MEDICINE_WHAT = gettext_noop("A prescription medicine in Bangladesh: if a doctor prescribed it, use it the way they advised.")
+MAY_DO_TITLE = gettext_noop("What it may do")
+MAY_DO = gettext_noop("It calms itch and redness, usually within days.")
+TO_KNOW_TITLE = gettext_noop("What to know")
+LONG_USE = gettext_noop("Used for a long time on the face, or to lighten skin, it can thin the skin (with stretch marks and visible "
+                        "blood vessels) and cause acne and marks.")
+RING_RASH = gettext_noop("On an itchy ring-shaped rash it can hide a fungal infection and let it spread. A doctor can check what the "
+                         "rash is.")
+STOPPING = gettext_noop("Stopping suddenly after long use can cause a flare.")
+PREGNANCY = gettext_noop("Not suggested in pregnancy or breastfeeding")
+OTHERS_TITLE = gettext_noop("Also in it")
+NOT_ROUTINE = gettext_noop("A medicine, not a cosmetic: it is not part of the skincare routines we suggest.")
+
+# The other ingredients of the combination creams in the list, in plain words (no advice).
+GENERIC_KINDS = {
+    "econazole nitrate": "antifungal", "nystatin": "antifungal", "clotrimazole": "antifungal", "miconazole nitrate": "antifungal",
+    "terbinafine": "antifungal",
+    "neomycin sulphate": "antibiotic", "neomycin sulfate": "antibiotic", "neomycin": "antibiotic", "fusidic acid": "antibiotic",
+    "ofloxacin": "antibiotic", "gentamicin": "antibiotic", "gramicidin": "antibiotic",
+    "ornidazole": "antimicrobial", "clioquinol": "antimicrobial",
+    "salicylic acid": "peeling", "tretinoin": "retinoid", "tazarotene": "retinoid", "hydroquinone": "lightening",
+    "calcipotriol": "vitamin_d",
+}
+KIND_LABELS = {
+    "antifungal": gettext_noop("Antifungal (against fungal infections)"),
+    "antibiotic": gettext_noop("Antibiotic (against bacteria)"),
+    "antimicrobial": gettext_noop("Against germs (bacteria and others)"),
+    "peeling": gettext_noop("Peeling acid (loosens thick, scaly skin)"),
+    "retinoid": gettext_noop("Retinoid (a vitamin A medicine)"),
+    "lightening": gettext_noop("Skin-lightening medicine"),
+    "vitamin_d": gettext_noop("Vitamin D medicine"),
+    "other": gettext_noop("Another medicine"),
+}
+
+RF_TITLE = gettext_noop("Using it on a rash?")
+RF_INTRO = gettext_noop("Three quick questions about the rash. Your answers are not saved.")
+RF_QUESTIONS = (
+    ("ring", gettext_noop("Is it an itchy patch shaped like a ring or a circle?")),
+    ("spreading", gettext_noop("Is it getting bigger or spreading?")),
+    ("came_back", gettext_noop("Did it come back, or get worse, after using a cream?")),
+)
+RF_YES_LABEL, RF_NO_LABEL = gettext_noop("Yes"), gettext_noop("No")
+RF_SUBMIT = gettext_noop("See what it means")
+RF_SEE_DOCTOR = gettext_noop("It's worth showing this to a doctor.")
+RF_SEE_DOCTOR_MORE = gettext_noop("A doctor can check what the rash is.")
+RF_CLEAR = gettext_noop("Thank you. None of these signs came up. If the rash changes or you are unsure, a doctor can check it.")
+RF_INCOMPLETE = gettext_noop("Answer all three questions to see what it means.")
+RF_BOOK = gettext_noop("Book a dermatologist")
+SEE_DOCTOR, CLEAR = "see_doctor", "clear"
+
+_BANGLA_DIGITS = str.maketrans("0123456789", "০১২৩৪৫৬৭৮৯")
+_FOLD = re.compile(r"[\s\-.]+")
+
+
+def medicine_key(name):
+    """The brand as search compares it: norm() plus spaces, dashes and dots folded ("Bet-A" = "bet a")."""
+    return _FOLD.sub(" ", norm(name)).strip()
+
+
+def _bangla():
+    return translation.get_language() == "bn"
+
+
+def digits(text):
+    """Bangla digits when the language is Bangla (strengths, dates, counts)."""
+    text = str(text or "")
+    return text.translate(_BANGLA_DIGITS) if _bangla() else text
+
+
+def is_steroid_name(name):
+    """True when a (generic) name contains a steroid's name as a whole word; the word "steroid" alone does not count."""
+    return bool(set(re.findall(r"[a-z]+", norm(name))) & (STEROID_TERMS - {"steroid"}))
+
+
+def split_generics(generics):
+    """(steroid generics, other generics) of an entry."""
+    steroids = [g for g in generics if is_steroid_name(g)]
+    return steroids, [g for g in generics if g not in steroids]
+
+
+def _phrase_in(phrase, text):
+    return re.search(r"(?<![a-z0-9])" + re.escape(phrase) + r"(?![a-z0-9])", text) is not None
+
+
+def match_medicines(q, index):
+    """
+    {"medicines": [rows], "medicine_total": n, "did_you_mean": [brand names]} for a query, over the entry rows
+    ({"pk", "brand", "brand_key", "generics", "form", "strength", "company"}).
+    Exact brand first (owner rule c); otherwise a steroid generic name; otherwise "did you mean" brands only.
+    """
+    key = medicine_key(q)
+    empty = {"medicines": [], "medicine_total": 0, "did_you_mean": []}
+    if len(key) < 2:
+        return empty
+    found = [row for row in index if row["brand_key"] == key]
+    if not found and len(key) >= MIN_QUERY and is_steroid_name(key):
+        found = [row for row in index
+                 if any(is_steroid_name(g) and (_phrase_in(key, g) or _phrase_in(g, key)) for g in row["generics"])]
+    if found:
+        found = sorted(found, key=lambda r: (r["brand_key"], r["form"], r["strength"], r["company"]))
+        return {"medicines": found[:MEDICINE_LIMIT], "medicine_total": len(found), "did_you_mean": []}
+    if len(key) < MIN_QUERY:
+        return empty
+    brands = {}
+    for row in index:
+        brands.setdefault(row["brand_key"], row["brand"])
+    close = difflib.get_close_matches(key, list(brands), n=3, cutoff=DID_YOU_MEAN_CUTOFF)
+    return {**empty, "did_you_mean": [brands[c] for c in close]}
+
+
+def describe(generics):
+    """What the medicine page and its API twin say about an entry, in the active language."""
+    steroids, others = split_generics(generics)
+    steroid = bool(steroids)
+    pregnancy = any(g in PREGNANCY_UNSAFE_TERMS for g in generics)
+    return {
+        "level": "restricted", "level_label": gettext(MEDICINE_LABEL), "is_steroid": steroid,
+        "kind_label": gettext(STEROID_MEDICINE if steroid else MEDICINE),
+        "headline": gettext(STEROID_WHAT if steroid else MEDICINE_WHAT),
+        "may_do_title": gettext(MAY_DO_TITLE) if steroid else "", "may_do": gettext(MAY_DO) if steroid else "",
+        "to_know_title": gettext(TO_KNOW_TITLE) if steroid else "",
+        "to_know": [gettext(t) for t in (LONG_USE, RING_RASH, STOPPING)] if steroid else [],
+        "pregnancy_note": gettext(PREGNANCY) + "." if pregnancy else "",
+        "others_title": gettext(OTHERS_TITLE) if others else "",
+        "others": [{"kind": GENERIC_KINDS.get(g, "other"), "label": gettext(KIND_LABELS[GENERIC_KINDS.get(g, "other")]), "name": g}
+                   for g in others],
+        "not_routine": gettext(NOT_ROUTINE),
+    }
+
+
+def red_flag_questions():
+    return {"title": gettext(RF_TITLE), "intro": gettext(RF_INTRO),
+            "questions": [{"key": key, "text": gettext(text)} for key, text in RF_QUESTIONS]}
+
+
+def red_flag_outcome(answers):
+    """answers: {key: True / False / None}. Any yes -> SEE_DOCTOR; all three no -> CLEAR; otherwise None (not answered)."""
+    values = [answers.get(key) for key, _text in RF_QUESTIONS]
+    if any(v is True for v in values):
+        return SEE_DOCTOR
+    if all(v is False for v in values):
+        return CLEAR
+    return None
+
+
+def red_flag_text(outcome):
+    """The answer's lines, in the active language."""
+    if outcome == SEE_DOCTOR:
+        return [gettext(RF_SEE_DOCTOR), gettext(RF_SEE_DOCTOR_MORE)]
+    if outcome == CLEAR:
+        return [gettext(RF_CLEAR)]
+    return [gettext(RF_INCOMPLETE)]

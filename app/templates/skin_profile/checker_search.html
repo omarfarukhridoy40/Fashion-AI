@@ -26,6 +26,20 @@
         <span class="ic-source">{% translate "Source:" %} <a href="{{ banned.source_url }}" rel="noopener nofollow" target="_blank">{{ banned.regulator }}</a></span>
       </div>
       {% endfor %}
+      {# IC-9: medicine entries (an exact brand or a steroid's generic name): name, what it is, company; the notes are on its page. #}
+      {% if results.medicines %}
+      <ul class="ic-results" data-testid="ic-medicines">
+        {% for medicine in results.medicines %}
+        <li class="dash-card"><a href="{% url 'medicine_check' medicine.pk %}"><strong>{{ medicine.brand }}</strong></a>
+          <span class="card-desc">{{ medicine.form }} · {{ medicine.kind_label }} · {{ medicine.company }}</span></li>
+        {% endfor %}
+      </ul>
+      {% if results.medicine_total > results.medicines|length %}<p class="card-desc fashion-note" data-testid="ic-medicines-more">{{ medicines_more }}</p>{% endif %}
+      {% endif %}
+      {% if results.did_you_mean %}
+      <p class="dash-card card-desc" data-testid="ic-did-you-mean">{% translate "Did you mean:" %}
+        {% for brand in results.did_you_mean %}<a href="{% url 'ingredient_search' %}?q={{ brand|urlencode }}">{{ brand }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+      {% endif %}
       {% if results.products %}
       <ul class="ic-results" data-testid="ic-results">
         {% for product in results.products %}
@@ -33,7 +47,7 @@
           <span class="card-desc">{{ product.brand }}{% if product.variant %} · {{ product.variant }}{% endif %}{% if not product.has_inci %} · {% translate "no ingredient list yet" %}{% endif %}</span></li>
         {% endfor %}
       </ul>
-      {% elif not results.banned %}
+      {% elif not results.banned and not results.medicines %}
       <p class="dash-card card-desc" data-testid="ic-not-found">{% translate "We don't have this product yet. Paste its ingredient list, or suggest it." %}</p>
       {% endif %}
     {% endif %}

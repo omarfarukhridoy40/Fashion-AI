@@ -286,3 +286,36 @@ class CheckerFlowTest(E2ETestCase):
                 page.locator('[data-testid="ic-check"]').click()
                 expect(page.locator('[data-testid="ic-safety"]')).to_have_attribute("data-level", "banned")
                 self.check_page(page, f"checker-paste-{lang}")
+
+
+class SteroidCheckFlowTest(E2ETestCase):
+    """IC-9: search a steroid cream by its exact brand, open it, answer the red-flag check yes, see the booking link (phone)."""
+
+    def test_steroid_brand_red_flag_to_booking(self):
+        import datetime
+
+        from skin.models import MedicineProduct
+
+        MedicineProduct.objects.get_or_create(          # load_initial_data seeds it; created here only if it didn't run
+            brand="Elocon", form="Cream", strength="1%+0.1%", company="Amico Laboratories Ltd.",
+            defaults={"generics": ["econazole nitrate", "triamcinolone acetonide"], "checked_on": datetime.date(2026, 12, 12),
+                      "source_url": "https://medex.com.bd/generics/403/econazole-nitrate-triamcinolone-acetonide/brand-names"})
+        for lang in ("en", "bn"):
+            with self.subTest(lang=lang):
+                page = self.page(PHONE, lang)                      # nobody signed in
+                page.goto("/skin/check/")
+                page.locator('[data-testid="ic-q"]').fill("Elocon")
+                page.locator('[data-testid="ic-search"]').click()
+                page.locator('[data-testid="ic-medicines"] a').first.click()
+                expect(page.locator('[data-testid="ic-medicine-name"]')).to_have_text("Elocon")
+                expect(page.locator('[data-testid="ic-safety"]')).to_have_attribute("data-level", "restricted")
+                self.check_page(page, f"steroid-medicine-{lang}")
+                page.locator('[data-testid="rf-ring-yes"]').check()
+                page.locator('[data-testid="rf-spreading-no"]').check()
+                page.locator('[data-testid="rf-came_back-no"]').check()
+                page.locator('[data-testid="rf-submit"]').click()
+                expect(page.locator('[data-testid="rf-result"]')).to_have_attribute("data-outcome", "see_doctor")
+                expect(page.locator('[data-testid="rf-book"]')).to_be_visible()
+                self.check_page(page, f"steroid-red-flag-{lang}")
+                page.locator('[data-testid="rf-book"]').click()
+                page.wait_for_url("**/doctors/")

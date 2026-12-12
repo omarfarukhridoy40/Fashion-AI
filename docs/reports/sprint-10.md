@@ -35,7 +35,7 @@ later items append their sections.
 
 ## Changed user-facing texts
 
-Every text IC-8c changed, then (rows 26-48) the IC-8 / IC-8c review follow-up (healthcare-reviewer H1-H4, M5-M10, L11-L13, the red-flag banner under N-15; django-reviewer D2, D3). English shown; the Bangla drafts changed with each (PROVISIONAL, `docs/review/bangla-review.md`).
+Every text IC-8c changed, then (rows 26-48) the IC-8 / IC-8c review follow-up (healthcare-reviewer H1-H4, M5-M10, L11-L13, the red-flag banner under N-15; django-reviewer D2, D3), then (rows 49-69) IC-9, the steroid check (rows marked "(new)" are new texts). English shown; the Bangla drafts changed with each (PROVISIONAL, `docs/review/bangla-review.md`).
 
 | # | Where | Old | New |
 |---|---|---|---|
@@ -87,6 +87,27 @@ Every text IC-8c changed, then (rows 26-48) the IC-8 / IC-8c review follow-up (h
 | 46 | Red-flag banner, mole or sore (last sentence) — N-15 | Don't put creams, acids or home remedies on it, and don't try to cut, burn, tie off or remove it at home. | Creams, acids, home remedies or cutting, burning or tying it off at home can cause infection and scars, and can make it harder for a doctor to judge. |
 | 47 | Red-flag next goal (`RED_FLAG_NEXT_GOAL`) — N-15 | See a dermatologist first. Once they have looked at your skin, come back and redo the analysis to get treatment steps that fit their advice. | It's worth seeing a dermatologist first. After that, redo the analysis to get steps that fit their advice. |
 | 48 | API `POST /api/v1/ingredients/check/` with a `for_baby` that isn't a bool or true/false/1/0/yes/no/on/off — review D3 | treated as false | 400 "for_baby must be true or false." |
+| 49 | Substance reason, steroid creams (`safety.py` `_STEROID`, migration 0042) — IC-9, N-16 | A steroid medicine: if a doctor prescribed it, use it the way, and for as long as, they advised. Used for a long time… | A steroid medicine: it calms itch and redness, usually within days. If a doctor prescribed it, use it the way, and for as long as, they advised. Used for a long time… (rest unchanged) |
+| 50 | Paste check with a brand word (Betnovate, Dermovate, Diprosone, Elocon) — IC-9 owner rule d | Caution: medicine (steroid finding) | no finding (generic names only; the word is an unknown name) |
+| 51 | (new) Medicine page headline (`/skin/check/m/<pk>/`, API `safety.headline`) — IC-9 | — | This is a steroid medicine. If a doctor prescribed it, use it the way, and for as long as, they advised. |
+| 52 | (new) Medicine page, "What it may do" — IC-9, N-16 | — | It calms itch and redness, usually within days. |
+| 53 | (new) Medicine page, "What to know" (three lines) — IC-9, N-15/N-16 | — | Used for a long time on the face, or to lighten skin, it can thin the skin (with stretch marks and visible blood vessels) and cause acne and marks. / On an itchy ring-shaped rash it can hide a fungal infection and let it spread. A doctor can check what the rash is. / Stopping suddenly after long use can cause a flare. |
+| 54 | (new) Medicine page, a non-steroid entry (fallback) | — | A prescription medicine in Bangladesh: if a doctor prescribed it, use it the way they advised. |
+| 55 | (new) Medicine page, a triple cream with tretinoin or hydroquinone (or tazarotene) | — | Not suggested in pregnancy or breastfeeding. |
+| 56 | (new) Medicine page, "Also in it" (combination creams) | — | Antifungal (against fungal infections) / Antibiotic (against bacteria) / Against germs (bacteria and others) / Peeling acid (loosens thick, scaly skin) / Retinoid (a vitamin A medicine) / Skin-lightening medicine / Vitamin D medicine / Another medicine, each followed by ": <generic name>" |
+| 57 | (new) Medicine page footer | — | A medicine, not a cosmetic: it is not part of the skincare routines we suggest. |
+| 58 | (new) Medicine page facts | — | Generic name / Form / Strength / Company; "Facts as listed on a Bangladeshi medicine database, checked %(date)s." + "Source: <host>" |
+| 59 | (new) Label on the medicine page | — | Caution: medicine (amber) |
+| 60 | (new) Search result row for a medicine (no badge) | — | <brand> · <form> · steroid medicine · <company> ("medicine" for a non-steroid entry) |
+| 61 | (new) Search, a generic name with many entries | — | Showing %(shown)s of %(total)s medicines. Search the brand name to find one. |
+| 62 | (new) Search, a close spelling of a brand | — | Did you mean: <brand>, <brand> |
+| 63 | (new) Red-flag check, title and intro | — | Using it on a rash? / Three quick questions about the rash. Your answers are not saved. |
+| 64 | (new) Red-flag check, questions (Yes / No each) | — | Is it an itchy patch shaped like a ring or a circle? / Is it getting bigger or spreading? / Did it come back, or get worse, after using a cream? |
+| 65 | (new) Red-flag check, button | — | See what it means |
+| 66 | (new) Red-flag check, any yes — IC-9 addendum | — | It's worth showing this to a doctor. A doctor can check what the rash is. + "Book a dermatologist" (the existing booking link) |
+| 67 | (new) Red-flag check, all no | — | Thank you. None of these signs came up. If the rash changes or you are unsure, a doctor can check it. |
+| 68 | (new) Red-flag check, not all answered | — | Answer all three questions to see what it means. |
+| 69 | (new) API errors | — | No such medicine. / Answer all three questions with true or false. |
 
 ## IC-8c gate
 

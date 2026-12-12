@@ -70,7 +70,8 @@ def _fuzzy(form, kb):
 def _terms_in(text, kb):
     pattern = kb.get("safety_pattern")
     lowered = _FREE_CLAIM.sub(" ", norm(text))
-    return ([term_key(m.group(0)) for m in pattern.finditer(lowered)] if pattern else []) + rx_terms_in(lowered)
+    # IC-9 (owner rule d): generic names only; a brand word in a list or a product name is never a steroid finding.
+    return ([term_key(m.group(0)) for m in pattern.finditer(lowered)] if pattern else []) + rx_terms_in(lowered, brands=False)
 
 
 def _safety_row(term, kb):
