@@ -53,7 +53,8 @@ _ORAL_TRANEXAMIC = re.compile(r"tranexamic acid\W+(?:\w+\W+){0,2}?(?:\d+\s*mg|ta
 
 def term_key(term):
     """One spelling per medicine: lower case, any run of spaces or hyphens as one space ("Retino-A" = "retino a")."""
-    return re.sub(r"[\s-]+", " ", term.strip().lower())
+    # QA-1 (property test): strip after joining, so a leading or trailing hyphen leaves no space ("-" -> "").
+    return re.sub(r"[\s-]+", " ", term.lower()).strip()
 
 
 # Healthcare review H1: harmful to an unborn baby; refused for a patient who is or may be pregnant, even when the

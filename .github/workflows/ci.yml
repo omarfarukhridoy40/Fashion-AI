@@ -43,6 +43,8 @@ jobs:
       DJANGO_SECRET_KEY: ci-only-not-a-real-secret-0123456789abcdef
       # ARC-1: LocMem in tests (production uses Redis or the database cache).
       DJANGO_CACHE: locmem
+      # QA-1: 500 examples per property test in CI (dev: 50), derandomized.
+      HYPOTHESIS_PROFILE: ci
 
     steps:
       - name: Checkout code
