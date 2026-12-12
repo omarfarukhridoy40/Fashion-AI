@@ -219,7 +219,7 @@
         hint(reply.body.messages[0] || _("Please try again."), "warn");
         return;
       }
-      showResult(reply.body);
+      showResult(reply.body, payload);
     }).catch(function () {
       hint(_("We couldn't check that photo. Please try again, or answer the questions instead."), "warn");
     });
@@ -245,8 +245,11 @@
     });
   }
 
-  function showResult(body) {
+  function showResult(body, payload) {
     setCameraFields(body.form_fields);
+    // DF-1: the same numbers ride along to the confirmed result, where they are kept only if the user agrees.
+    var scan = document.querySelector('input[type=hidden][name="camera_scan"]');
+    if (scan) scan.value = JSON.stringify(payload);
     var list = $("camResult");
     list.innerHTML = "";
     Object.keys(SIGNAL_LABELS).forEach(function (key) {
@@ -431,5 +434,6 @@
     if (document.hidden && stream) stop();
   });
 
-  window.FaceCapture = { start: start, stop: stop, retake: retake, hasResult: hasResult };
+  // send: the shoot and upload paths call it; the e2e flow calls it with fixed numbers (a fake camera shows no face).
+  window.FaceCapture = { start: start, stop: stop, retake: retake, hasResult: hasResult, send: send };
 })();

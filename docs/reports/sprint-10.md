@@ -11,6 +11,7 @@ later items append their sections.
 | IC-8 | `b2189f6` | Product data refresh (1,005 products), categories as data (D1), children's rules, B6/B7/W1. |
 | IC-8c | this commit | Awareness, not alarm (N-15, N-16): labels, texts, the calm look; engine levels, verdict keys and corpus expectations unchanged. Migration `skin 0039`. |
 | IC-10 | this commit | Sunscreen coach: amount with sources, cost per day on each sunscreen's page, `/skin/check/sunscreens/` list (+ API). See "IC-10" below. |
+| DF-1 | this commit | Each camera scan's numbers kept (never a photo) under consent `2026-12-4`; anonymised or deleted like results. Migration `skin 0043`. See "DF-1" below. |
 
 ## IC-8c: what changed besides the words
 
@@ -120,6 +121,8 @@ Every text IC-8c changed, then (rows 26-48) the IC-8 / IC-8c review follow-up (h
 | 78 | (new) Links | — | All sunscreens by cost per day (sunscreen product page) / Sunscreens by cost per day (checker search page) |
 | 79 | (new) List page `/skin/check/sunscreens/` (API `GET /api/v1/sunscreens/`) | — | Sunscreens by cost per day / Sunscreens whose size and price we know, the lowest cost per day first. This is a list, not a suggestion: each product's own page has its notes. / Prices as seen at shops when checked; they change. / No sunscreen has a known size and price yet. |
 | 80 | (new) List rows | — | at least Tk %(per_day)s a day · Tk %(price)s, %(size)s %(unit)s ≈ %(days)s days; the safety label (Caution / Good to know / Nothing flagged, or the list-only "No ingredient list yet" / "List partly checked"); signed in with a profile, the personal verdict label |
+| 81 | Questionnaire consent box (`skin_form.html`, consent version `2026-12-3` → `2026-12-4`) — DF-1 | I agree that Fashion AI may use my answers, including anything I wrote about my skin or health, to suggest a skincare routine. My answers (including pregnancy and age group) and results are also kept without my name, contact details, anything I wrote or the time, to research and improve the app; that copy can't be traced back to me, so it stays. I can delete everything personal from my dashboard at any time; answers given while logged out lose any link to me after 90 days. If I book a doctor, they see the result I attach and can change my routine. | I agree that Fashion AI may use my answers, including anything I wrote about my skin or health, to suggest a skincare routine. If I use the camera, the numbers it measures (not the photo) are kept so I can see my progress. My answers (including pregnancy and age group), results and camera numbers are also kept without my name, contact details, anything I wrote or the time, to research and improve the app, even if I delete my data or my account; that copy can't be traced back to me, so it stays. I can delete everything personal from my dashboard at any time; answers and camera numbers given while logged out lose any link to me after 90 days. If I book a doctor, they see the result I attach and can change my routine. |
+| 82 | Camera step privacy note (`skin_form.html`) — DF-1 (the old "Nothing is saved from the photo" would no longer be true) | Your photo stays on your phone. We only send a few numbers, like how shiny your forehead is. Nothing is saved from the photo. | Your photo stays on your phone. We only send a few numbers, like how shiny your forehead is, and we don't save the photo. If you tick the agreement at the end, we keep those numbers to show your progress. |
 
 ## IC-8c gate
 
@@ -167,3 +170,44 @@ sunscreen page, with the cost only when known, and on the list page; API: `GET /
 flake8 clean; `check` no issues; `makemigrations --check --dry-run` no changes. Targeted tests (N-17): `skin.tests.test_ic10`
 (new), `test_ic8c`, `test_ic7`, `test_ic8b`, `test_ic9`, `core.test_i18n`. e2e `SunscreenCoachFlowTest` (phone, EN and BN,
 axe) OK.
+
+## DF-1: camera scan numbers (12 Dec 2026), for the security and healthcare reviewers
+
+**What is stored** (`skin.models.CameraScan`, migration `skin 0043`): owner (`user`, or `session_key` for a logged-out
+visitor, as `UserSkinProfile`), `measurement_version` (`skin.camera.MEASUREMENT_VERSION`, now `fc2-2026-12`), `numbers` (the
+seven validated measurements of `MEASUREMENT_RANGES`), `bands` (none / mild / marked for oiliness, redness, dark_circles,
+uneven_tone), `quality` (the six validated capture-quality numbers of `QUALITY_RANGES`), `consent_version`, `created_at`.
+Indexes: (user, -created_at), (session_key, -created_at), and created_at where user is null (the purge). No photo, frame,
+image, file or binary field; no free text; the skin-depth band (Fashion) is not stored here.
+
+**How it gets there:** `POST /api/v1/skin/camera/` still saves nothing (it returns bands). `capture.js` puts the same JSON
+body in the questionnaire's hidden `camera_scan` field; only `confirm_result` (the confirmed result) with the consent box
+ticked saves it, through `_persist_skin_profile` (so the anonymous per-IP save limit, S-12, applies too). The API takes it as
+`camera_scan` on `POST /api/v1/skin/analyze/` with `save=true` (signed in). The server re-validates it with
+`skin.camera.scan_record` (same rules as the camera endpoint: version, every number finite and in range, no unknown field,
+the quality gate): a payload with any other field (a photo, a frame) or failing the gate keeps nothing, and the result still
+shows. The JSON is capped at 2,000 characters. Per owner, at most the camera endpoint's own rate (`REST_FRAMEWORK`
+`camera`, 60/hour) is kept; the same numbers as the owner's last scan are not kept twice (a resubmitted form). `camera_scan`
+never enters `raw_input`.
+
+**Consent:** `CONSENT_VERSION` `2026-12-3` → `2026-12-4` (text in "Changed user-facing texts" row 81). Saved only under
+`2026-12-4`. Added to `skin.anonymise.KEEP_CONSENT_VERSIONS` (it still names the results keeping) and to the new
+`SCAN_KEEP_CONSENT_VERSIONS` (it names the camera numbers). Users on an older consent are asked again by the existing
+mechanism: the consent box is on every questionnaire, and a scan only happens inside the questionnaire, so the next scan
+asks for `2026-12-4`. A "Set your goals" update keeps the row's older consent (SG-1 review M1) and never saves a scan. No
+quiz question was added.
+
+**Deleting:** a `pre_delete` signal (as S8-7) on every path (Delete my data, `DELETE /api/v1/me/profile/` which now also
+returns `camera_scans_deleted`, account deletion by CASCADE, the 90-day purge): a scan saved under a version in
+`SCAN_KEEP_CONSENT_VERSIONS` leaves an `AnonymisedCameraScan` (UUID id, the month only as its first day per IC-0b, no user
+or session link, only known keys with plain numbers and known bands are copied), else it is deleted without a copy. The
+copy failing never stops the delete. `purge_anonymous_profiles` deletes logged-out scans older than 90 days by their own
+`created_at` (they cannot be viewed: DF-2 is signed-in only).
+
+**Decisions where the spec was silent:** only scans that pass the quality gate are kept; "the validated numbers" are the
+raw measurements (the signal values are derived from them by `derive_signals`, so DF-2 can recompute them; thresholds are
+PROVISIONAL); quality summary = the six quality numbers; a logged-out visitor's scans are kept by session like the result,
+and are not moved to an account on sign-in (results are not either); the dashboard re-consent box (`2026-12-3d`, for
+answers saved before consent existed) is unchanged and does not cover scans; no admin page for scans; `FaceCapture.send` is
+exposed so the e2e flow can feed fixed numbers (the fake camera shows no face). The consent text is a privacy text, not a
+clinical one, so it is not in `docs/review/dermatologist-package.md`; the healthcare-reviewer reads it here.

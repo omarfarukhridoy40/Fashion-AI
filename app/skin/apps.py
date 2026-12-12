@@ -97,6 +97,23 @@ def _keep_anonymised(sender, instance, **kwargs):
                                                   type(error).__name__)
 
 
+def _keep_anonymised_scan(sender, instance, **kwargs):
+    """DF-1: however a camera scan is deleted, its numbers stay without identity if its consent said so (as S8-7)."""
+    from django.db import transaction
+
+    from .anonymise import anonymised_scan_fields, keeps_scan
+    from .models import AnonymisedCameraScan
+
+    if not keeps_scan(instance.consent_version):
+        return
+    try:
+        with transaction.atomic():     # erasure never fails because of the copy (S8-7 Django review M2)
+            AnonymisedCameraScan.objects.create(**anonymised_scan_fields(instance))
+    except Exception as error:
+        logging.getLogger("skin.anonymise").error("anonymised scan copy failed (%s); the scan is deleted without one",
+                                                  type(error).__name__)
+
+
 class SkinConfig(AppConfig):
     default_auto_field = 'django.db.models.BigAutoField'
     name = 'skin'
@@ -115,3 +132,4 @@ class SkinConfig(AppConfig):
         from django.db.models.signals import pre_delete
 
         pre_delete.connect(_keep_anonymised, sender=self.get_model("UserSkinProfile"), dispatch_uid="s8-7-anonymise")
+        pre_delete.connect(_keep_anonymised_scan, sender=self.get_model("CameraScan"), dispatch_uid="df-1-anonymise-scan")

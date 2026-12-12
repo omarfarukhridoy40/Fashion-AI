@@ -59,6 +59,8 @@
       <input type="hidden" name="camera_dark_circles" value="">
       <input type="hidden" name="camera_uneven_tone" value="">
       <input type="hidden" name="camera_skin_depth" value="">
+      <!-- DF-1: the numbers the camera check sent (never the photo), kept on the confirmed result only with consent -->
+      <input type="hidden" name="camera_scan" value="">
 
       <!-- ═══ CAMERA CHECK (FC-1) ═══ -->
       <div class="step{% if request.GET.mode == "camera" or request.GET.mode == "both" %} active{% endif %}" data-step="camera" data-required="camera" id="cameraStep" data-endpoint="{% url 'api_skin_camera' %}"
@@ -95,7 +97,7 @@
           <span>{% translate "Also send this one photo for an AI read of acne, dark spots, shine, redness and under-eye darkness. Unlike the camera check, the photo leaves your phone for this. It is not saved by us, and you can skip it." %}</span>
         </label>
         {% endif %}
-        <p class="cam-privacy" data-testid="camera-privacy">{% translate "Your photo stays on your phone. We only send a few numbers, like how shiny your forehead is. Nothing is saved from the photo." %}</p>
+        <p class="cam-privacy" data-testid="camera-privacy">{% translate "Your photo stays on your phone. We only send a few numbers, like how shiny your forehead is, and we don't save the photo. If you tick the agreement at the end, we keep those numbers to show your progress." %}</p>
         <div class="cam-links">
           <button type="button" class="btn-back" id="camSkip">{% translate "Answer questions instead →" %}</button>
           <button type="button" class="btn-back" id="changeStart">{% translate "Change how I start" %}</button>
@@ -279,11 +281,11 @@
         </div>
       </div>
 
-      <!-- S-10 (D-6): consent, stored with a version and timestamp (views.CONSENT_VERSION) -->
+      <!-- S-10 (D-6): consent, stored with a version and timestamp (views.CONSENT_VERSION; DF-1: names the camera numbers) -->
       <div class="consent" data-testid="consent" id="consentBox" style="display:none;margin-top:18px;font-size:13px;line-height:1.5">
         <label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer">
           <input type="checkbox" name="consent" value="yes" id="consent" style="margin-top:3px">
-          <span>{% translate "I agree that Fashion AI may use my answers, including anything I wrote about my skin or health, to suggest a skincare routine. My answers (including pregnancy and age group) and results are also kept without my name, contact details, anything I wrote or the time, to research and improve the app; that copy can't be traced back to me, so it stays. I can delete everything personal from my dashboard at any time; answers given while logged out lose any link to me after 90 days. If I book a doctor, they see the result I attach and can change my routine." %}</span>
+          <span>{% translate "I agree that Fashion AI may use my answers, including anything I wrote about my skin or health, to suggest a skincare routine. If I use the camera, the numbers it measures (not the photo) are kept so I can see my progress. My answers (including pregnancy and age group), results and camera numbers are also kept without my name, contact details, anything I wrote or the time, to research and improve the app, even if I delete my data or my account; that copy can't be traced back to me, so it stays. I can delete everything personal from my dashboard at any time; answers and camera numbers given while logged out lose any link to me after 90 days. If I book a doctor, they see the result I attach and can change my routine." %}</span>
         </label>
       </div>
       <p class="disclaimer" data-testid="not-medical-advice" style="font-size:12px;color:var(--muted);margin-top:12px">{% translate "Fashion AI gives skincare suggestions, not medical advice. It doesn't diagnose skin conditions; for anything that worries you, see a doctor." %}</p>

@@ -18,9 +18,13 @@ def choose(page, name, value):
         page.locator(f'label:has(input[name="{name}"][value="{value}"])').first.click()
 
 
-def answer_quiz(page, answers, text=""):
-    """Questions-only mode, one step at a time, then the consent box and 'Analyse'. Ends on the confirm screen."""
-    page.goto("/skin/?mode=quiz")
+def answer_quiz(page, answers, text="", start=True):
+    """
+    Questions-only mode, one step at a time, then the consent box and 'Analyse'. Ends on the confirm screen.
+    start=False answers from the step the page is on (DF-1: after the camera check).
+    """
+    if start:
+        page.goto("/skin/?mode=quiz")
     for _ in range(16):
         step = page.locator("#form .step.active")
         names = step.locator("input, textarea").evaluate_all("els => [...new Set(els.map(e => e.name))]")

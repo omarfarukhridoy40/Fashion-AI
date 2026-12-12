@@ -1244,6 +1244,59 @@ class AnonymisedSkinResult(models.Model):
         return f"Anonymised result ({self.skin_type}, {self.day})"
 
 
+class CameraScan(models.Model):
+    """
+    DF-1: the numbers of one camera scan, kept to show progress (DF-2). Never a photo or a frame: the phone sends
+    only numbers and skin.camera.scan_record keeps the validated ones. Saved only under the current consent
+    (skin.camera_scans). Owner as UserSkinProfile: the account, or the session key of a logged-out visitor.
+    Deleting it (delete-my-data, account deletion, the 90-day purge) keeps an AnonymisedCameraScan if its consent
+    named that (skin.anonymise.SCAN_KEEP_CONSENT_VERSIONS).
+    """
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, null=True, blank=True,
+                             related_name="camera_scans", help_text="Null for a logged-out visitor's scan.")
+    session_key = models.CharField(max_length=100, blank=True, help_text="Session of a logged-out visitor; blank when signed in.")
+    measurement_version = models.CharField(max_length=20, help_text="skin.camera.MEASUREMENT_VERSION the numbers were measured with.")
+    numbers = models.JSONField(default=dict, help_text="The validated measurements (skin.camera.MEASUREMENT_RANGES).")
+    bands = models.JSONField(default=dict, help_text="Each signal's band (none / mild / marked).")
+    quality = models.JSONField(default=dict, help_text="The validated capture-quality numbers (skin.camera.QUALITY_RANGES).")
+    consent_version = models.CharField(max_length=20, help_text="The consent the scan was saved under.")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [
+            models.Index(fields=["user", "-created_at"], name="camerascan_user_created_idx"),
+            models.Index(fields=["session_key", "-created_at"], name="camerascan_session_created_idx"),
+            # The 90-day purge: logged-out scans by age.
+            models.Index(fields=["created_at"], name="camerascan_anon_created_idx", condition=models.Q(user__isnull=True)),
+        ]
+
+    def __str__(self):
+        return f"Camera scan ({self.measurement_version}, {self.created_at:%Y-%m-%d})"
+
+
+class AnonymisedCameraScan(models.Model):
+    """
+    DF-1: the numbers of a deleted camera scan, kept without identity for research (the same rule as
+    AnonymisedSkinResult, S8-7): no user or session link, the month only (IC-0b), a random id. Written by skin.anonymise.
+    """
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    day = models.DateField(null=True, help_text="The month of the scan, stored as its first day (IC-0b).")
+    measurement_version = models.CharField(max_length=20, blank=True)
+    numbers = models.JSONField(default=dict, blank=True)
+    bands = models.JSONField(default=dict, blank=True)
+    quality = models.JSONField(default=dict, blank=True)
+    consent_version = models.CharField(max_length=20, blank=True)
+
+    class Meta:
+        ordering = ["day", "id"]     # never in deletion order (S8-7 security review L3)
+
+    def __str__(self):
+        return f"Anonymised camera scan ({self.measurement_version}, {self.day})"
+
+
 class QuizStepCount(models.Model):
     """
     CAM-1: privacy-safe questionnaire drop-off counts. One row per step per day

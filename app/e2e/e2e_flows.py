@@ -11,12 +11,19 @@ from doctor import rules
 from doctor.models import Booking, Slot
 from doctor.tests.helpers import make_doctor, make_slot, make_user
 from growth.models import GlowChallenge
-from skin.models import UserSkinProfile
+from skin.camera import MEASUREMENT_VERSION
+from skin.models import CameraScan, UserSkinProfile
 
 from .base import DESKTOP, PHONE, E2ETestCase, expect
 from .helpers import NORMAL, RED_FLAG_TEXT, UNSURE, answer_quiz, choose, fill_empty, to_result
 
 TXID = "8K7J6H5G4F"
+CAMERA_PAYLOAD = {
+    "version": MEASUREMENT_VERSION,
+    "measurements": {"tzone_shine_fraction": 0.08, "tzone_l_mean": 60.0, "tzone_a_mean": 12.0, "cheek_l_mean": 62.0,
+                     "cheek_a_mean": 13.0, "cheek_l_std": 3.0, "under_eye_l_mean": 58.0},
+    "quality": {"brightness": 140.0, "sharpness": 300.0, "yaw": 2.0, "pitch": -3.0, "roll": 1.0, "face_width_ratio": 0.5},
+}
 
 
 class SkinFlowTest(E2ETestCase):
@@ -70,6 +77,31 @@ class SkinFlowTest(E2ETestCase):
         self.check_page(page, "camera")
         page.click("#camSkip")                     # the fallback: questions instead
         expect(page.locator('#form .step.active[data-step="1"]')).to_be_visible()
+
+    def test_camera_scan_is_saved_once_without_the_photo(self):
+        """DF-1: a camera check, the questions and the consent box keep exactly one scan: its numbers, no image."""
+        user = make_user(814)
+        page = self.page(PHONE, "en", user)
+        page.goto("/skin/")
+        page.click('[data-mode="both"]')
+        page.wait_for_function("() => { const v = document.querySelector('#cameraStep video'); return v && v.readyState >= 2; }")
+        # The fake camera shows no face, so the check is fed fixed numbers through the same send() a photo uses.
+        page.evaluate("p => FaceCapture.send(p)", CAMERA_PAYLOAD)
+        expect(page.locator('[data-testid="camera-result"]')).to_be_visible()
+        self.assertFalse(CameraScan.objects.exists())                # nothing is kept before the consent box
+        # A stray image in the form (as a tampered page might add) is never kept.
+        page.evaluate("""() => { const i = document.createElement('input'); i.type = 'hidden'; i.name = 'photo';
+                                 i.value = 'data:image/jpeg;base64,/9j/4AAQSkZJRg'; document.getElementById('form').appendChild(i); }""")
+        page.click("#nextBtn")
+        answer_quiz(page, NORMAL, start=False)
+        to_result(page)
+        scan = CameraScan.objects.get()
+        self.assertEqual(scan.user, user)
+        self.assertEqual(scan.numbers, CAMERA_PAYLOAD["measurements"])
+        self.assertEqual(scan.bands["oiliness"], "marked")
+        stored = " ".join(str(getattr(scan, f.attname)) for f in scan._meta.concrete_fields)
+        self.assertNotIn("base64", stored)
+        self.assertNotIn("base64", str(UserSkinProfile.objects.get(linked_user=user).raw_input))
 
     def test_delete_my_data(self):
         user = make_user(813)
