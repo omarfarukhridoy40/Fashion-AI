@@ -389,3 +389,24 @@ flake8 clean; `check` no issues; `makemigrations --check --dry-run` no changes. 
   test classes in `core.test_i18n` share `ResetLanguageMixin` (`addCleanup(translation.deactivate)`). After: both
   `core.test_i18n skin.tests.test_camera` (26) and `core.test_i18n skin.tests.test_camera skin.tests.test_df1` (45) OK.
   No camera or DF-1 test changed.
+- **IC-9 seed duplicate.** `load_medicines` keyed rows by brand, form, strength and company, so after an admin edited
+  one of those the next load created the seed row again; `test_an_admin_edit_is_kept` asserted that (2 Elocon rows).
+  Failing test first (expectation replaced, reason in the test: "architect, 12 Dec 2026: duplicate on reload is a
+  bug"): edit a row's company, load, expect 0 created and the edit kept (it failed: 1 created). Fix: `MedicineProduct.seed_key`
+  (CharField 500, unique, non-editable, read-only in the admin), migration skin 0044 (add nullable, backfill, make
+  unique; reversible). The CSV's `source_url` is the generic's brand-names page shared by many rows, so the key is each
+  product's own MedEx brand page: a new `brand_url` column in both CSV copies, matched from the raw MedEx pages saved on
+  12 Dec 2026 by brand + form + strength (+ company when needed; company cross-checked for every row): **379 of 379 rows
+  matched, all unique, 0 fallback** (the five "N/A" strength rows, Fungistat x2, Monacom, Tetracomb x2, are the rows
+  MedEx lists with no strength). Fallback key for a row without a brand page: `source_url#brand|form|strength`.
+  Backfill: a row still as seeded gets its brand page; an edited row gets the one CSV row matching 4 of its 5 fields
+  (brand, form, strength, company, source_url) if no other row claims it; anything else (edited further, or added in
+  the admin) gets the fallback key from its own values (made unique with "|company", then "|#id"). Dev DB: 379 rows,
+  379 brand-page keys. `load_medicines` now creates only missing seed keys (and never a row whose brand, form, strength
+  and company already exist). Django reviewer: 0042 now imports a frozen copy of its loader
+  (`skin/migrations/_medicines_2026_12_12.py`, same behaviour); 0042's reverse still deletes by brand, form, strength
+  and company (the seed key is already gone when it runs), i.e. only rows still as seeded; edited rows are kept. Brand
+  page not shown on the medicine page (the generic page stays the cited list source). Targeted tests:
+  `skin.tests.test_ic9` (incl. 4 new: the admin edit, brand/form/strength edits, the backfill, the unique fallback) and
+  `skin.tests.test_content_sync` (0044 appended to its content migrations): 39 OK. flake8 clean, `check` no issues,
+  `makemigrations --check --dry-run` no changes; 0044 unapplied and reapplied on the dev DB; `load_initial_data` adds 0.

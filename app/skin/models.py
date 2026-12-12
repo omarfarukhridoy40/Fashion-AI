@@ -306,6 +306,10 @@ class MedicineProduct(models.Model):
     source_url = models.URLField(max_length=300)
     checked_on = models.DateField()
     is_active = models.BooleanField(default=True)
+    seed_key = models.CharField(
+        max_length=500, unique=True, null=True, blank=True, editable=False,
+        help_text="IC-9 fix: which seed row this is (its own MedEx brand page). load_medicines matches on it, so editing "
+                  "the brand, form, strength or company never brings the seed row back. Empty for an entry added here.")
 
     def save(self, *args, **kwargs):
         from .ingredients.medicine import medicine_key

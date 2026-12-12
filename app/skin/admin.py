@@ -315,7 +315,7 @@ class MedicineProductAdmin(admin.ModelAdmin):
     list_display = ["brand", "form", "strength", "company", "checked_on", "is_active"]
     list_filter = ["form", "checked_on", "is_active"]
     search_fields = ["brand", "brand_key", "company"]
-    readonly_fields = ["brand_key"]
+    readonly_fields = ["brand_key", "seed_key"]
 
 
 @admin.register(ProductCategory)

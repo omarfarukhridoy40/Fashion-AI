@@ -18,7 +18,8 @@ import os
 from django.db import migrations
 
 from skin.content_sync import clear_content_cache, content_is_seeded
-from skin.ingredient_data.medicines import load_medicines, read_rows
+# The loader as it was on 12 Dec 2026 (frozen: the live loader now matches on seed_key, a field added by 0044).
+from skin.migrations._medicines_2026_12_12 import load_by_fields as load_medicines, read_rows
 
 # Frozen on 12 Dec 2026: later edits to the seed files never change this migration.
 MEDICINES_CSV = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "ingredient_data",

@@ -77,10 +77,52 @@ class MedicineDataTest(SeededTestCase):
         self.assertEqual(elocon.company, "Amico Laboratories Ltd.")
 
     def test_an_admin_edit_is_kept(self):
+        # architect, 12 Dec 2026: duplicate on reload is a bug. This test used to expect 2 Elocon rows (the seed row came
+        # back next to the edited one, keyed by brand, form, strength and company); rows now match on their seed key.
         MedicineProduct.objects.filter(brand="Elocon").update(company="An admin's correction")
-        load_medicines(MedicineProduct)
-        self.assertEqual(MedicineProduct.objects.filter(brand="Elocon").count(), 2)       # the seed row comes back next to it
-        self.assertTrue(MedicineProduct.objects.filter(company="An admin's correction").exists())
+        self.assertEqual(load_medicines(MedicineProduct), 0)
+        self.assertEqual(MedicineProduct.objects.filter(brand="Elocon").count(), 1)
+        self.assertEqual(entry("Elocon").company, "An admin's correction")
+
+    def test_editing_brand_form_or_strength_does_not_bring_the_seed_row_back(self):
+        MedicineProduct.objects.filter(brand="Elocon").update(brand="Elocon (edited)", form="Ointment", strength="1%")
+        self.assertEqual(load_medicines(MedicineProduct), 0)
+        self.assertFalse(MedicineProduct.objects.filter(brand="Elocon").exists())
+        self.assertEqual(MedicineProduct.objects.count(), 379)
+
+    def test_every_seed_row_has_its_own_brand_page_as_seed_key(self):
+        rows = read_rows(CURRENT)
+        self.assertEqual(len({r["seed_key"] for r in rows}), 379)
+        self.assertTrue(all(r["seed_key"].startswith("https://medex.com.bd/brands/") for r in rows))
+        self.assertEqual(MedicineProduct.objects.filter(seed_key__startswith="https://medex.com.bd/brands/").count(), 379)
+        self.assertEqual(entry("Elocon").seed_key, [r for r in rows if r["brand"] == "Elocon"][0]["seed_key"])
+
+    def test_the_backfill_keeps_edited_rows_matched_and_keys_the_rest(self):
+        migration = importlib.import_module("skin.migrations.0044_ic9_medicine_seed_key")
+        elocon_key = entry("Elocon").seed_key
+        fusicort = MedicineProduct.objects.filter(brand="Fusicort").first()
+        fusicort_key = fusicort.seed_key
+        MedicineProduct.objects.filter(brand="Elocon").update(company="An admin's correction")      # one field edited
+        MedicineProduct.objects.filter(pk=fusicort.pk).update(brand="Fusi", company="Someone else")  # two fields edited
+        added = MedicineProduct.objects.create(brand="Admin cream", generics=["clobetasol propionate"], form="Cream",
+                                               strength="0.05%", company="A company", source_url="https://example.com/x",
+                                               checked_on="2026-12-12")
+        MedicineProduct.objects.update(seed_key=None)
+        migration.forwards(django_apps, None)
+        self.assertEqual(entry("Elocon").seed_key, elocon_key)
+        fusi = MedicineProduct.objects.get(pk=fusicort.pk)
+        self.assertEqual(fusi.seed_key, f"{fusi.source_url}#Fusi|{fusi.form}|{fusi.strength}")
+        self.assertEqual(MedicineProduct.objects.get(pk=added.pk).seed_key, "https://example.com/x#Admin cream|Cream|0.05%")
+        self.assertFalse(MedicineProduct.objects.filter(seed_key=None).exists())
+        # The fallback-keyed Fusicort row was edited too far to match, so its seed row is created again; nothing else is.
+        self.assertEqual(load_medicines(MedicineProduct), 1)
+        self.assertEqual(MedicineProduct.objects.get(seed_key=fusicort_key).brand, "Fusicort")
+
+    def test_the_fallback_key_is_made_unique(self):
+        migration = importlib.import_module("skin.migrations.0044_ic9_medicine_seed_key")
+        same = {"brand": "X", "form": "Cream", "strength": "1%", "source_url": "https://example.com/g"}
+        keys = migration.plan_keys([{"id": 1, "company": "A", **same}, {"id": 2, "company": "B", **same}], [])
+        self.assertEqual(keys, {1: "https://example.com/g#X|Cream|1%", 2: "https://example.com/g#X|Cream|1%|B"})
 
     def test_no_brand_word_is_a_restricted_term(self):
         terms = set(SafetySubstance.objects.values_list("term", flat=True))
