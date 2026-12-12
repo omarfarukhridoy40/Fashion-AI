@@ -38,7 +38,8 @@ class DataTest(SimpleTestCase):
                 self.assertLessEqual(len(entry[field]), 300, (key, field))
 
     def test_proposed_keys_are_not_seeded(self):
-        self.assertEqual(sorted(PROPOSED), ["adapalene", "arbutin", "coal_tar", "ketoconazole", "permethrin", "retinal"])
+        # Expectation changed in Sprint 12 (IC-13, owner decision N-19c): the six proposed keys are now seeded (test_ic13).
+        self.assertEqual(sorted(PROPOSED), [])
         self.assertFalse(set(PROPOSED) & set(BOTH_SIDES))
 
 

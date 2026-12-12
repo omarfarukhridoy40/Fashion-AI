@@ -64,11 +64,21 @@ INGREDIENTS = (
     ),
     (
         "alpha_arbutin", "Alpha-Arbutin", "skin_lightening active",
-        "alpha arbutin|arbutin|আলফা আরবুটিন",
+        "alpha arbutin|আলফা আরবুটিন",
         "pregnancy_avoid",
         "pigmentation",
         "Often used to fade dark spots and uneven tone.",
         "কালো দাগ ও অসমান রং হালকা করতে প্রায়ই ব্যবহার হয়।",
+    ),
+    # IC-13 (owner decision N-19c): plain "Arbutin" is beta-arbutin, apart from alpha-arbutin (EU Regulation 2024/996 sets
+    # different limits). It stays in the alpha-arbutin family (match.py FAMILIES), so every family rule still applies.
+    (
+        "arbutin", "Arbutin", "skin_lightening active",
+        "beta arbutin|beta-arbutin|আরবুটিন",
+        "pregnancy_avoid",
+        "pigmentation",
+        "Also called beta-arbutin. Often used to fade dark spots and uneven tone; its EU limit differs from alpha-arbutin's.",
+        "একে বিটা-আরবুটিনও বলে। কালো দাগ ও অসমান রং হালকা করতে প্রায়ই ব্যবহার হয়; ইউরোপে এর সীমা আলফা-আরবুটিনের চেয়ে আলাদা।",
     ),
     (
         "azelaic_acid", "Azelaic Acid", "buffering active",
@@ -112,11 +122,56 @@ INGREDIENTS = (
     ),
     (
         "retinol", "Retinol", "skin_conditioning active",
-        "retinyl palmitate|retinyl acetate|retinal|retinaldehyde|hydroxypinacolone retinoate|retinyl retinoate|retinyl propionate|vitamin a|রেটিনল",
+        "retinyl palmitate|retinyl acetate|hydroxypinacolone retinoate|retinyl retinoate|retinyl propionate|vitamin a|রেটিনল",
         "pregnancy_avoid reactive_irritant",
         "aging|comedones",
         "A form of vitamin A often used for fine lines, uneven texture and clogged pores. It can cause dryness and peeling at first.",
         "ভিটামিন এ-এর একটি রূপ, সূক্ষ্ম রেখা, অসমান গঠন ও বন্ধ লোমকূপের জন্য প্রায়ই ব্যবহার হয়। শুরুতে ত্বক শুষ্ক হতে ও চামড়া উঠতে পারে।",
+    ),
+    # IC-13 (owner decision N-19c): retinal and adapalene have their own entries and texts. They stay in the retinol family
+    # (match.py FAMILIES gives them family_key "retinol"), so the pregnancy, reactive-skin and clash rules are unchanged.
+    (
+        "retinal", "Retinal", "skin_conditioning active",
+        "retinaldehyde|রেটিনাল",
+        "pregnancy_avoid reactive_irritant",
+        "aging|comedones",
+        "A form of vitamin A that the skin turns into retinoic acid. Used for fine lines and uneven texture; it can cause dryness "
+        "and peeling at first.",
+        "ভিটামিন এ-এর একটি রূপ, যা ত্বক রেটিনোয়িক অ্যাসিডে বদলে নেয়। সূক্ষ্ম রেখা ও অসমান গঠনের জন্য ব্যবহার হয়; শুরুতে ত্বক শুষ্ক হতে ও চামড়া "
+        "উঠতে পারে।",
+    ),
+    (
+        "adapalene", "Adapalene", "active",
+        "অ্যাডাপালিন",
+        "pregnancy_avoid reactive_irritant",
+        "acne|comedones",
+        "A retinoid medicine for acne (0.1% is sold over the counter). It can cause dryness and irritation at first.",
+        "ব্রণের একটি রেটিনয়েড ওষুধ (০.১% প্রেসক্রিপশন ছাড়া বিক্রি হয়)। শুরুতে ত্বক শুষ্ক হতে ও জ্বালা করতে পারে।",
+    ),
+    # IC-13: medicated actives from personal-care batch 2. Recognised, with both sides; no safety finding of their own.
+    (
+        "ketoconazole", "Ketoconazole", "active",
+        "কিটোকোনাজোল",
+        "",
+        "",
+        "An antifungal medicine, used in some dandruff shampoos.",
+        "একটি ছত্রাকরোধী ওষুধ, কিছু খুশকির শ্যাম্পুতে থাকে।",
+    ),
+    (
+        "permethrin", "Permethrin", "active",
+        "পারমেথ্রিন",
+        "",
+        "",
+        "A medicine for scabies, in creams and some soaps.",
+        "স্ক্যাবিস বা খোসপাঁচড়ার একটি ওষুধ, ক্রিম ও কিছু সাবানে থাকে।",
+    ),
+    (
+        "coal_tar", "Coal Tar", "active",
+        "coal tar solution|crude coal tar|liquor carbonis detergens|কোল টার",
+        "",
+        "",
+        "A long-used treatment for scaly, itchy skin and dandruff, in some medicated shampoos and creams.",
+        "খসখসে, চুলকানো ত্বক ও খুশকির পুরোনো চিকিৎসা, কিছু ওষুধযুক্ত শ্যাম্পু ও ক্রিমে থাকে।",
     ),
     (
         "peptides", "Peptides", "skin_conditioning",

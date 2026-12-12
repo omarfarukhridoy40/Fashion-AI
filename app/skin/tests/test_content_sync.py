@@ -52,6 +52,7 @@ CONTENT_MIGRATIONS = [
     "skin.migrations.0047_ic12_personal_care_batch_2",        # IC-12: ten categories, talc under-3 rule, IPBC leave-on only
     "skin.migrations.0048_ic11_both_sides",                   # IC-11: both sides for the common actives (N-16)
     "skin.migrations.0050_s11_healthcare_review",             # Sprint 11 healthcare review: zinc pyrithione, tranexamic acid, AAD wording
+    "skin.migrations.0051_ic13_new_ingredients",              # IC-13: retinal, adapalene, arbutin, ketoconazole, permethrin, coal tar
 ]
 
 CONTENT_MODELS = [

@@ -1808,5 +1808,118 @@
    "category": "baby_powder",
    "medicated_claim": "nappy rash"
   }
+ },
+ {
+  "id": "IC4-152",
+  "label": "retinal_pregnant",
+  "inci": "Aqua, Glycerin, Retinal, Tocopherol",
+  "user": "pregnant",
+  "safety": "good_to_know",
+  "verdict": "not_for_you",
+  "codes": [
+   "pregnancy"
+  ],
+  "safety_codes": [
+   "gtk_pregnancy"
+  ],
+  "note": "IC-13 (N-19c): retinal has its own entry in the retinol family; the pregnancy rule is unchanged."
+ },
+ {
+  "id": "IC4-153",
+  "label": "adapalene_reactive",
+  "inci": "Adapalene 0.1%, Carbomer, Propylene Glycol, Aqua",
+  "user": "reactive",
+  "safety": "good_to_know",
+  "verdict": "not_for_you",
+  "codes": [
+   "reactive_strong"
+  ],
+  "safety_codes": [
+   "gtk_reactive"
+  ],
+  "note": "IC-13 (N-19c): adapalene has its own entry in the retinol family; the reactive-skin rule is unchanged."
+ },
+ {
+  "id": "IC4-154",
+  "label": "retinaldehyde_aha_clash",
+  "inci": "Aqua, Squalane, Retinaldehyde 0.1%",
+  "user": "aha_pm",
+  "safety": "good_to_know",
+  "verdict": "use_with_care",
+  "codes": [
+   "clash"
+  ],
+  "safety_codes": [],
+  "note": "IC-13 (N-19c): retinaldehyde reads as retinal; the retinoid + exfoliating acid clash with the night routine is unchanged."
+ },
+ {
+  "id": "IC4-155",
+  "label": "ketoconazole_shampoo",
+  "inci": "Aqua, Sodium Laureth Sulfate, Ketoconazole 2%, Cocamide DEA",
+  "user": "plain",
+  "safety": "good_to_know",
+  "verdict": null,
+  "codes": [],
+  "safety_codes": [
+   "medicated"
+  ],
+  "note": "IC-13 (N-19c): ketoconazole is recognised (both sides); no safety finding of its own; the IC-12 medicated note stays.",
+  "product": {
+   "name": "Testbrand Anti-Dandruff Shampoo",
+   "category": "shampoo",
+   "medicated_claim": "dandruff"
+  }
+ },
+ {
+  "id": "IC4-156",
+  "label": "permethrin_paste",
+  "inci": "Permethrin 5%, Coconut Oil, Aqua",
+  "user": "plain",
+  "safety": "none",
+  "verdict": "good_fit",
+  "codes": [],
+  "safety_codes": [],
+  "note": "IC-13 (N-19c): permethrin is recognised (both sides); no safety finding of its own."
+ },
+ {
+  "id": "IC4-157",
+  "label": "coal_tar_paste",
+  "inci": "Coal Tar Solution 4%, Aqua, Sodium Lauryl Sulfate",
+  "user": "plain",
+  "safety": "good_to_know",
+  "verdict": "good_fit",
+  "codes": [],
+  "safety_codes": [
+   "gtk_reactive"
+  ],
+  "note": "IC-13 (N-19c): coal tar is recognised (both sides); no finding of its own (the note is for sodium lauryl sulfate). Its EU status is a question for the reviewers."
+ },
+ {
+  "id": "IC4-158",
+  "label": "arbutin_pregnant",
+  "inci": "Aqua, Arbutin, Niacinamide",
+  "user": "pregnant",
+  "safety": "good_to_know",
+  "verdict": "not_for_you",
+  "codes": [
+   "pregnancy"
+  ],
+  "safety_codes": [
+   "gtk_pregnancy"
+  ],
+  "note": "IC-13 (N-19c): plain arbutin (beta-arbutin) has its own entry in the alpha-arbutin family; the pregnancy rule is unchanged."
+ },
+ {
+  "id": "IC4-159",
+  "label": "arbutin_and_alpha_arbutin",
+  "inci": "Aqua, Alpha-Arbutin, Arbutin, Glycerin",
+  "user": "plain",
+  "safety": "good_to_know",
+  "verdict": "good_fit",
+  "codes": [],
+  "safety_codes": [
+   "gtk_pregnancy"
+  ],
+  "note": "IC-13 (N-19c): alpha-arbutin and arbutin are two entries (EU limits 2 % and 7 % in face creams) in one family."
  }
 ]

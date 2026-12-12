@@ -282,6 +282,15 @@ The ingredient page and each line of a checked list now show, for 25 common acti
 
 6. **Open from the healthcare review** (sources not opened yet): dibutyl phthalate reads "can harm fertility" (its EU class may be mainly about the unborn child); salicylate salts in a baby shampoo get the under-3 note although the rule's reason allows salts in shampoos (EU 2019/1966); a paste marked "for a baby" never gets the talc note (the EU entry is about powders).
 
+## 8. Sprint 12 (12 December 2026): six new ingredient entries (IC-13, owner decision N-19c)
+
+Retinal, adapalene, ketoconazole, permethrin and coal tar now have their own entries with the texts drafted in Sprint 11, and plain "Arbutin" (beta-arbutin) is apart from alpha-arbutin. Retinal and adapalene stay in the retinol family, so the pregnancy, reactive-skin and clash rules are unchanged (a test pins them); arbutin stays in the alpha-arbutin family.
+
+1. **Every text** (section 7, item 5; PROVISIONAL until you have read it), and the short descriptions ("A retinoid medicine for acne (0.1% is sold over the counter)", "An antifungal medicine, used in some dandruff shampoos", "A medicine for scabies, in creams and some soaps", "A long-used treatment for scaly, itchy skin and dandruff").
+2. **Questions, not findings yet:** are ketoconazole shampoo and permethrin cream or soap prescription-only in Bangladesh? The app treats them as recognised actives with no safety finding of their own. Coal tar is not allowed in EU cosmetics (the products here are sold as medicated); should the app say so on coal tar products?
+3. **Permethrin soap:** the texts are for the 5% cream. Batch 2 has permethrin soaps; does a soap need its own note?
+4. **Arbutin pregnancy flag:** plain arbutin carries the same "avoid in pregnancy" flag as alpha-arbutin (the app's pregnancy floor covers every arbutin); as in section 7, item 2, no source we opened states this.
+
 ## How to send feedback
 
 Write in the two files directly, or send notes by email with the row id (matrix) or the decision number (for example "C-4"). Nothing you change needs a programmer to understand the medicine: we turn each note into a content update and a test, and send you the new matrix.
