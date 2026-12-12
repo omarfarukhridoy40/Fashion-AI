@@ -13,6 +13,7 @@ from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
+from metrics.models import record
 from skin import checker_views
 from skin.ingredients import service as checker
 from skin.ingredients.parse import MAX_INCI_CHARS
@@ -36,8 +37,10 @@ def api_for_baby(value):
     return None
 
 
-def _no_store(response, personal=True):
-    response["Cache-Control"] = "no-store" if personal else "private, max-age=300"
+def _no_store(response, request=None):
+    """IC-8b: no-store for any signed-in request (and the pasted-list check); private, max-age=300 only signed out."""
+    signed_in = request is None or request.user.is_authenticated
+    response["Cache-Control"] = "no-store" if signed_in else "private, max-age=300"
     return response
 
 
@@ -50,7 +53,11 @@ class ProductSearchView(APIView):
 
     @extend_schema(parameters=[OpenApiParameter("q", str, required=True)], responses={200: OpenApiTypes.OBJECT})
     def get(self, request):
-        return Response(checker.search_products(request.query_params.get("q", "")[:200]))
+        q = request.query_params.get("q", "")[:200]
+        found = checker.search_products(q)
+        if q.strip():
+            record("ic_search")             # a count only: never the query
+        return _no_store(Response(found), request)
 
 
 class ProductCheckView(APIView):
@@ -67,7 +74,7 @@ class ProductCheckView(APIView):
             return Response({"detail": _("No such product.")}, status=status.HTTP_404_NOT_FOUND)
         user = checker_views.user_facts(request.user)
         body = {"product": checker_views.product_info(product), **checker_views.product_result(product, user)}
-        return _no_store(Response(body), user is not None)
+        return _no_store(Response(body), request)
 
 
 class IngredientCheckView(APIView):
@@ -106,7 +113,7 @@ class IngredientDetailView(APIView):
         info = checker_views.ingredient_info(key)
         if info is None:
             return Response({"detail": _("No such ingredient.")}, status=status.HTTP_404_NOT_FOUND)
-        return _no_store(Response(info), personal=False)
+        return _no_store(Response(info), request)
 
 
 class ProductSuggestView(APIView):

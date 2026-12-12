@@ -91,8 +91,9 @@ def ingredient_info(key):
     }
 
 
-def _cache_header(response, personal):
-    response["Cache-Control"] = "no-store" if personal else "private, max-age=300"
+def _cache_header(response, signed_in):
+    """IC-8b: never store a signed-in page (the nav names the user; a shared phone keeps it after logout)."""
+    response["Cache-Control"] = "no-store" if signed_in else "private, max-age=300"
     return response
 
 
@@ -102,9 +103,10 @@ def ingredient_search(request):
     if q.strip():
         if not rate_allowed(visitor_key(request, "ic-search"), SEARCHES_PER_HOUR, 3600):
             context["error"] = gettext("You have searched a lot this hour. Please try again later.")
-            return render(request, "skin_profile/checker_search.html", context, status=429)
+            return _cache_header(render(request, "skin_profile/checker_search.html", context, status=429), True)
         context["results"] = checker.search_products(q)
-    return render(request, "skin_profile/checker_search.html", context)
+        record("ic_search")                 # a count only: never the query
+    return _cache_header(render(request, "skin_profile/checker_search.html", context), request.user.is_authenticated)
 
 
 def product_check(request, pk):
@@ -112,7 +114,7 @@ def product_check(request, pk):
     user = user_facts(request.user)
     context = {"product": product_info(product), "result": product_result(product, user), "signed_in": request.user.is_authenticated,
                "has_profile": user is not None, "cosing_url": COSING_URL}
-    return _cache_header(render(request, "skin_profile/checker_product.html", context), user is not None)
+    return _cache_header(render(request, "skin_profile/checker_product.html", context), request.user.is_authenticated)
 
 
 def ingredient_paste(request):
@@ -139,7 +141,8 @@ def ingredient_detail(request, key):
     info = ingredient_info(key)
     if info is None:
         raise Http404
-    return render(request, "skin_profile/checker_ingredient.html", {"ingredient": info, "cosing_url": COSING_URL})
+    response = render(request, "skin_profile/checker_ingredient.html", {"ingredient": info, "cosing_url": COSING_URL})
+    return _cache_header(response, request.user.is_authenticated)
 
 
 @login_required

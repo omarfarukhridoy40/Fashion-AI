@@ -27,7 +27,7 @@
       </table>
     </div>
 
-    <div class="dash-card dash-card--active" data-testid="daily" style="overflow-x:auto">
+    <div class="dash-card dash-card--active" data-testid="daily" tabindex="0" role="region" aria-label="{% translate "Daily counts" %}" style="overflow-x:auto">
       <div class="card-title">{% translate "Daily counts" %}</div>
       <table>
         <thead><tr><th scope="col">{% translate "Day" %}</th>{% for name in report.events %}<th scope="col">{{ name }}</th>{% endfor %}</tr></thead>

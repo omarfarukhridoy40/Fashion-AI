@@ -17,7 +17,7 @@ class DailyEventCount(models.Model):
 
     EVENTS = (
         "quiz_started", "quiz_finished", "camera_used", "not_sure_answer", "result_saved",
-        "booking_made", "share_card_made", "product_click", "trend_check",
+        "booking_made", "share_card_made", "product_click", "trend_check", "ic_check", "ic_search",
     )
 
     name = models.CharField(max_length=32, choices=[(e, e) for e in EVENTS])
