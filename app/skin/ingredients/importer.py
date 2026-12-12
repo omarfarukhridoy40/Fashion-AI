@@ -26,6 +26,17 @@ RESEARCH_COLUMNS = {"product_name": "name", "variant_or_size": "variant", "ingre
 BD_NAMES = {"yes": "bd", "no": "import"}
 _PRICE = re.compile(r"^\s*(\d{1,6})(?:\s*-\s*(\d{1,6}))?\s*$")
 _WEEKLY = re.compile(r"weekly sales\s+(\d{1,7})", re.IGNORECASE)
+# IC-12: "medicated claim: anti-dandruff, antifungal." in the notes -> "anti-dandruff, antifungal" (up to "." or ";").
+_MEDICATED = re.compile(r"medicated claim:\s*([^.;]*)", re.IGNORECASE)
+MEDICATED_CLAIM_CHARS = 120
+UNBRANDED = "Unbranded"       # the skincare file's own word for a product sold with no brand; never a guessed brand
+
+
+def medicated_claim(notes):
+    match = _MEDICATED.search(notes or "")
+    return match.group(1).strip()[:MEDICATED_CLAIM_CHARS] if match else ""
+
+
 SOURCE_KINDS = {"brand_site", "retailer", "label_photo", "user_suggestion"}
 CONFIDENCE = {"high", "medium", "low"}
 BD_VERSIONS = {"bd", "import", "unknown"}
@@ -44,25 +55,35 @@ def dedupe_key(brand, name, variant):
 def category_lookup(categories):
     """
     IC-8: ProductCategory rows (plain dicts with key, research_groups, whitening) -> what validate_checker_row reads:
-    {"names": {group or key: key}, "prefixes": [(prefix, key)], "whitening": {keys}, "keys": [keys]}. A group name
-    ending in "*" matches every group that starts with it ("makeup base:*").
+    {"names": {group or key: key}, "prefixes": [(prefix, key)], "whitening": {keys}, "keys": [keys], "by_words": {group: [(words, key)]}}.
+    A group name ending in "*" matches every group that starts with it ("makeup base:*"). IC-12: a row with name_words
+    (baby powders) takes a product of its group only when the product's name has one of those words; the group's other
+    row (without name words) takes the rest.
     """
-    names, prefixes = {}, []
-    for row in categories:
+    names, prefixes, by_words = {}, [], {}
+    for row in sorted(categories, key=lambda r: bool(r.get("name_words"))):      # rows without name words claim a group first
         names[norm(row["key"])] = row["key"]
+        words = tuple(norm(w) for w in row.get("name_words") or () if isinstance(w, str) and norm(w))
         for group in row.get("research_groups") or ():
             group = str(group).strip()
             if group.endswith("*"):
                 prefixes.append((norm(group[:-1]), row["key"]))
+            elif norm(group) and words:
+                by_words.setdefault(norm(group), []).append((words, row["key"]))
+                names.setdefault(norm(group), row["key"])
             elif norm(group):
                 names.setdefault(norm(group), row["key"])
-    return {"names": names, "prefixes": sorted(prefixes, key=lambda p: -len(p[0])),
+    return {"names": names, "prefixes": sorted(prefixes, key=lambda p: -len(p[0])), "by_words": by_words,
             "whitening": {row["key"] for row in categories if row.get("whitening")}, "keys": sorted(row["key"] for row in categories)}
 
 
-def category_for(value, lookup):
-    """A CSV's category or research group -> a category key, or None when no ProductCategory row names it."""
+def category_for(value, lookup, name=""):
+    """A CSV's category or research group (and the product's name, IC-12) -> a category key, or None when no row names it."""
     value = norm(value) or "other"
+    words = set(norm(name).split())
+    for row_words, key in lookup.get("by_words", {}).get(value, ()):
+        if words & set(row_words):
+            return key
     if value in lookup["names"]:
         return lookup["names"][value]
     return next((key for prefix, key in lookup["prefixes"] if prefix and value.startswith(prefix)), None)
@@ -82,9 +103,12 @@ def validate_checker_row(row, categories):
     row = {RESEARCH_COLUMNS.get(str(key).strip(), str(key).strip()): value for key, value in row.items() if key is not None}
     get = {key: str(row.get(key) or "").strip() for key in CHECKER_COLUMNS}
     get["bd_version"] = BD_NAMES.get(get["bd_version"].lower(), get["bd_version"])
-    for column in ("brand", "name"):
-        if not get[column]:
-            errors.append(f"{column}: required")
+    if not get["name"]:
+        errors.append("name: required")
+    if not get["brand"]:
+        # IC-12: never guess a brand; the row imports under the skincare file's own word for it, with a warning.
+        get["brand"] = UNBRANDED
+        warnings.append(f"no brand: imported as \"{UNBRANDED}\"")
     sold_at = [shop.strip()[:60] for shop in get["sold_at"].split(";") if shop.strip()][:20]
     if get["ingredients"] and not get["source_url"]:
         errors.append("source_url: required when the row has an ingredient list")
@@ -109,7 +133,7 @@ def validate_checker_row(row, categories):
         parts = urlsplit(url)
         if parts.scheme not in ("http", "https") or not parts.netloc or len(url) > 500:
             errors.append("source_url: use an http(s) link with a host")
-    category = category_for(get["category"], categories)
+    category = category_for(get["category"], categories, get["name"])
     if category is None:
         errors.append(f"category: \"{get['category'][:60]}\" is not a product category; use one of {', '.join(categories['keys'])}, "
                       "or add the group to a category's research groups in the admin")
@@ -138,5 +162,5 @@ def validate_checker_row(row, categories):
              "confidence": get["confidence"], "bd_version": get["bd_version"], "checked_on": checked_on,
              "made_in": get["made_in"][:80], "sold_at": sold_at, "price_min_bdt": price_min, "price_max_bdt": price_max,
              "popularity_signal": get["popularity_signal"][:300], "weekly_sales": int(weekly.group(1)) if weekly else None,
-             "import_notes": get["notes"][:2000]}
+             "import_notes": get["notes"][:2000], "medicated_claim": medicated_claim(get["notes"])}
     return clean, errors, warnings

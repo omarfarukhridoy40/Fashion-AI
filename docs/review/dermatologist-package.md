@@ -246,6 +246,42 @@ IC-8 review follow-up (12 Dec 2026). The first-aid specifics stay; the commands 
 | swollen face (kept as a direct instruction: an emergency) | If your face is swollen, see a doctor today, and get emergency care if your lips or throat swell or breathing is hard. |
 | next goal | It's worth seeing a dermatologist first. After that, redo the analysis to get steps that fit their advice. |
 
+## 5. Sprint 11 (12 December 2026): "Not suggested" and brand names
+
+- **"Not suggested" (owner decision N-18b).** A finding on mercury (any of its names: mercury, mercuric chloride, mercurous
+  chloride, calomel, ammoniated mercury, hydrargyri, mercuric iodide, mercuric oxide, hydrargyrum, parod) now reads
+  **"Not suggested"**, both as the safety label (everyone) and as the personal label (signed in), instead of "Caution" /
+  "Use with care". Nothing is blocked and the reviewed mercury text is unchanged. **You can add more substances**: in the
+  admin, Safety substances, tick "Not suggested" on a row. Which others would you mark?
+- **Brand names in pasted lists (owner decision N-18c).** A pasted ingredient list is now read for generic names only, for every
+  prescription medicine (before: only the four steroid brands). Retin-A and Retino-A are caught as tretinoin; Accutane and
+  Roaccutane as isotretinoin; Melacare and Tri-Luma as hydroquinone, tretinoin and fluocinolone acetonide. A doctor's routine
+  step that names a brand is still treated as a prescription. Is any other brand-only name used on Bangladeshi labels without
+  its generic?
+
+## 6. Sprint 11 (12 December 2026): personal-care products (IC-12)
+
+574 shampoos, soaps, washes, deodorants, powders, baby products and shaving products were added. They get the safety check only (no personal verdict). Please look at:
+
+1. **Medicated products** (105, e.g. anti-dandruff, lice, nappy rash). Each gets a "Good to know" note: "The listing sells this as medicated (anti-dandruff). Medicines follow different rules from cosmetics; the pack, or a doctor if one prescribed it, gives the directions." (Reworded after the healthcare review: the claim is the listing's, and many need no prescription.) Is that enough?
+2. **Zelso and Platina shampoos** (ketoconazole 2% + zinc pyrithione 1%, named on the pack): they show the EU-cosmetics line for zinc pyrithione ("Caution") plus the medicated note. Is ketoconazole 2% shampoo, or a permethrin soap, prescription-only in Bangladesh? Today neither is on the restricted list.
+3. **Talc in baby powders:** "In the EU, talc powders for children under 3 carry the label 'Keep powder away from children's nose and mouth'." (EU Regulation 1223/2009, Annex III entry 59.) Shown for baby powders only (1 of 12 has a list: Meril).
+4. **Not shown on a baby wash or shampoo:** the IPBC under-3 rule (the EU exception for bath products, shower gels and shampoo) and the nappy-area paraben rule (leave-on only). The general salicylic-acid note still appears on rinse-off products: should it?
+5. **Not yet decided, not seeded:** coal tar in 2 medicated products (coal tars are banned in EU cosmetics), boric acid in 3 shaving products, DMDM hydantoin in one baby shampoo.
+6. **A brand name alone** in a pasted list (for example "Accutane 20 mg") no longer gives a prescription finding (owner decision N-18c); for a pregnant user it now reads as an unchecked list. The generic name ("Isotretinoin 20 mg") still gives "Caution: medicine". Is that acceptable?
+
+## 7. Sprint 11 (12 December 2026): both sides for 25 actives (IC-11)
+
+The ingredient page and each line of a checked list now show, for 25 common actives, "What it may do" and "What to know", and a pregnancy line only where a checked source states one (11 of 25). Each text names its sources (61 citations, 51 pages, opened on 12 December 2026). The full texts with what each source says: `docs/research/ic11-actives-part-a.md` (niacinamide, kojic acid, alpha-arbutin, vitamin C, tranexamic acid, glutathione, azelaic acid, ceramides, panthenol, centella, bakuchiol, liquorice root, hyaluronic acid, zinc oxide, titanium dioxide) and `-part-b.md` (salicylic, glycolic, lactic and mandelic acids, retinol, benzoyl peroxide, sulfur, tea tree oil, zinc pyrithione, triclosan). Please look at:
+
+1. **Every text** (PROVISIONAL until you have read it). Where the evidence is weak (mandelic acid, sulfur, glutathione, alpha-arbutin, bakuchiol), the text says so.
+2. **Pregnancy flags without a checked source:** alpha-arbutin and tranexamic acid are flagged "avoid in pregnancy", kojic acid and bakuchiol "ask a doctor". No source we opened states this. Do the flags stay?
+3. **Zinc pyrithione:** the safety line said "it can harm fertility". SCCS/1614/19 says fertility is unlikely to be of concern; the EU class (Repr. 1B, H360D) is about the unborn child. Changed (healthcare review, migration 0050) to "the EU classes it as a substance that may harm an unborn baby, based on animal studies". Its row is also marked pregnancy-relevant, which adds "or breastfeeding" in the app: H360D does not cover breastfeeding. Should that stay?
+4. **Salicylic acid in a shampoo** reads a separate text (flakes and scalp), not the face text; a face or body wash reads the face text.
+5. **Not added yet (no ingredient row; owner decision):** retinal, adapalene, ketoconazole, permethrin and coal tar have drafted texts; beta-arbutin is today read as alpha-arbutin (the EU limits differ: 7% vs 2%).
+
+6. **Open from the healthcare review** (sources not opened yet): dibutyl phthalate reads "can harm fertility" (its EU class may be mainly about the unborn child); salicylate salts in a baby shampoo get the under-3 note although the rule's reason allows salts in shampoos (EU 2019/1966); a paste marked "for a baby" never gets the talc note (the EU entry is about powders).
+
 ## How to send feedback
 
 Write in the two files directly, or send notes by email with the row id (matrix) or the decision number (for example "C-4"). Nothing you change needs a programmer to understand the medicine: we turn each note into a content update and a test, and send you the new matrix.

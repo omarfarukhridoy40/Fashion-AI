@@ -54,6 +54,12 @@ def _pregnancy_unsafe_keys(profile, unsafe_keys):
     return keys
 
 
+# IC-12 (owner decision N-15 wording, Sprint 11 run file): a product sold as medicated. No commands.
+# Sprint 11 healthcare review: the claim is the listing's (not checked by us), and many such products need no prescription.
+MEDICATED_NOTE = gettext_noop("The listing sells this as medicated (%(claim)s). Medicines follow different rules from cosmetics; the "
+                              "pack, or a doctor if one prescribed it, gives the directions.")
+
+
 def jurisdiction(hit):
     """
     (where, since) of a banned substance, from its source: the EU, Bangladesh (BSTI) or none known.
@@ -136,8 +142,11 @@ def _child_rules(profile, tables):
     """
     rows, findings = tables.get("rows") or {}, []
     applies = application(profile, tables)
+    category = (profile.get("product") or {}).get("category", "")
     for rule in tables.get("child_rules") or ():
         if applies == RINSE_OFF_APP and rule.get("leave_on_only"):
+            continue
+        if rule.get("categories") and category not in rule["categories"]:      # IC-12: talc is about baby powders only
             continue
         level = RESTRICTED if rule.get("caution_leave_on") and applies == LEAVE_ON_APP else GOOD_TO_KNOW
         terms = set(rule["terms"])
@@ -235,7 +244,14 @@ def safety_check(profile, tables, under_3=False):
                                   "since": since, "source": _host(product.get("source_url", "")),
                                   "checked": product.get("checked_on", "")},
                          "reason_bn": hit.get("reason_bn", ""), "source_name": hit["source_name"],
-                         "source_url": hit["source_url"], "source_date": hit["source_date"], "possible": bool(hit.get("possible"))})
+                         "source_url": hit["source_url"], "source_date": hit["source_date"], "possible": bool(hit.get("possible")),
+                         "not_suggested": bool(hit.get("not_suggested"))})
+    if product.get("medicated_claim"):
+        # IC-12 (N-15 wording): a product sold as medicated. Kept beside any cosmetic finding (Zelso, Platina shampoos).
+        findings.append({"level": GOOD_TO_KNOW, "code": "medicated", "text": MEDICATED_NOTE,
+                         "args": {"claim": product["medicated_claim"]}, "reason_bn": "",
+                         "source_name": _host(product.get("source_url", "")), "source_url": product.get("source_url", ""),
+                         "source_date": product.get("checked_on", ""), "possible": False})
     findings += _leave_on(profile, tables)
     if under_3:
         findings += _child_rules(profile, tables)

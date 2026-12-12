@@ -8,7 +8,7 @@ from django.test import SimpleTestCase
 
 from skin.ingredient_data.safety import BANNED, BSTI_PRODUCTS, restricted_rows
 from skin.models import BannedProduct, SafetySubstance
-from skin.rx_only import PREGNANCY_UNSAFE_TERMS, RX_ONLY_TERMS, STEROID_BRAND_TERMS, term_key
+from skin.rx_only import PREGNANCY_UNSAFE_TERMS, RX_BRAND_TERMS, RX_ONLY_TERMS, term_key
 
 from .helpers import SeededTestCase
 
@@ -34,12 +34,13 @@ class SafetyLoadedTest(SeededTestCase):
     def test_ic2_every_prescription_term_has_an_active_restricted_row(self):
         terms = set(SafetySubstance.objects.filter(level="restricted", rx_only=True, is_active=True).values_list("term", flat=True))
         # IC-9 (owner rule d, 12 Dec 2026): brand names are never paste-scanned, so they have no restricted row; generic names do.
-        self.assertEqual(sorted({term_key(t) for t in RX_ONLY_TERMS} - STEROID_BRAND_TERMS - terms), [])
-        self.assertEqual(terms & STEROID_BRAND_TERMS, set())
+        # OD-1 (owner decision N-18c, 12 Dec 2026): changed from the four steroid brands to every brand (RX_BRAND_TERMS).
+        self.assertEqual(sorted({term_key(t) for t in RX_ONLY_TERMS} - RX_BRAND_TERMS - terms), [])
+        self.assertEqual(terms & RX_BRAND_TERMS, set())
         self.assertIn("oral tranexamic acid", terms)
 
     def test_ic2_pregnancy_unsafe_follows_the_prescription_list(self):
-        for term in PREGNANCY_UNSAFE_TERMS:
+        for term in PREGNANCY_UNSAFE_TERMS - RX_BRAND_TERMS:     # OD-1 (N-18c): brands have no restricted row
             self.assertTrue(SafetySubstance.objects.get(level="restricted", term=term).pregnancy_unsafe, term)
 
     def test_ic2_banned_rows_and_bsti_products_loaded(self):

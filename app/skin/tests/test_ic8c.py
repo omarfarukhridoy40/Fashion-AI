@@ -194,7 +194,8 @@ class PagesTest(SeededTestCase):
         self.client.force_login(make_user(791))
         self.client.post(reverse("confirm_result"), with_consent(dict(BASE, plain_text_input="")))
         # Healthcare-reviewer M8 (12 Dec 2026): salicylic acid and IPBC in a leave-on baby product are a caution (was "Good to know").
-        expected = {"mercury": "Caution", "medicine": "Caution: medicine", "steroid": "Caution: medicine",
+        # OD-1 (owner decision N-18b, 12 Dec 2026): a mercury finding reads "Not suggested" (was "Caution").
+        expected = {"mercury": "Not suggested", "medicine": "Caution: medicine", "steroid": "Caution: medicine",
                     "leave_on": "Caution", "baby": "Caution", "plain": "Nothing flagged"}
         for key in self.products:
             page = self.page(key)
@@ -210,7 +211,8 @@ class PagesTest(SeededTestCase):
         self.assertContains(self.page("mercury"), "not allowed in cosmetics in the EU, and above 1 ppm under the Minamata Convention since 2020")
         self.assertContains(self.page("medicine"), "Ask a doctor first")
         self.assertContains(self.page("medicine"), "if a doctor prescribed it, use it the way they advised")
-        self.assertContains(self.page("mercury"), '<span class="chip">Use with care</span>', html=True)
+        # OD-1 (N-18b): the personal label for mercury is "Not suggested" too (was "Use with care").
+        self.assertContains(self.page("mercury"), '<span class="chip">Not suggested</span>', html=True)
         self.assertContains(self.page("whitening"), "If you use it, buy from a trusted seller and look for the list on the pack.")
 
     def test_the_api_payload_reads_calmly(self):

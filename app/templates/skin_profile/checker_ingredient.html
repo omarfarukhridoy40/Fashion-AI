@@ -10,6 +10,10 @@
       <h1 data-testid="ic-ingredient-name">{{ ingredient.label }}</h1>
       <p class="card-desc">{{ ingredient.explain }}</p>
     </div>
+    {% if ingredient.both_sides %}
+    <div class="dash-card ic-both-sides" data-testid="ic-both-sides"><div class="card-title">{% translate "What it may do, and what to know" %}</div>
+      {% include "skin_profile/_both_sides.html" with both=ingredient.both_sides %}</div>
+    {% endif %}
     {% if ingredient.functions %}
     <div class="dash-card"><div class="card-title">{% translate "What it does in a product" %}</div>
       <ul class="card-desc">{% for text in ingredient.functions %}<li>{{ text }}</li>{% endfor %}</ul></div>

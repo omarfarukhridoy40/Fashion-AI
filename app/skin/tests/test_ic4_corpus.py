@@ -37,11 +37,12 @@ USERS = {
 
 
 def case_product(case):
-    """A case may name a product (its name and category) to check the whitening and BSTI rules."""
+    """A case may name a product (its name and category; IC-12: its medicated claim) to check the product rules."""
     product = case.get("product")
     if not product:
         return None
-    return {"name_norm": norm(product["name"]), "category": product.get("category", ""), "aliases": [norm(product["name"])]}
+    return {"name_norm": norm(product["name"]), "category": product.get("category", ""), "aliases": [norm(product["name"])],
+            "medicated_claim": product.get("medicated_claim", "")}
 
 
 def load_cases():
@@ -62,9 +63,13 @@ class CheckerCorpusTest(SeededTestCase):
             found = engine.check(service.profile_for_text(case["inci"], product=case_product(case)), user, tables)
             got_verdict = found["personal"]["verdict"] if found["personal"] else None
             codes = {r["code"] for r in found["personal"]["reasons"]} if found["personal"] else set()
-            if found["safety"]["level"] != case["safety"] or got_verdict != case["verdict"] or not set(case["codes"]) <= codes:
+            # IC-12: a case may also list safety finding codes it must have ("safety_codes"; optional, older cases have none).
+            safety_codes = {f["code"] for f in found["safety"]["findings"]}
+            codes_ok = set(case["codes"]) <= codes and set(case.get("safety_codes", ())) <= safety_codes
+            if found["safety"]["level"] != case["safety"] or got_verdict != case["verdict"] or not codes_ok:
                 failures.append(f'{case["id"]} {case["label"]}/{case["user"]}: safety {found["safety"]["level"]} '
-                                f'(want {case["safety"]}), verdict {got_verdict} (want {case["verdict"]}), codes {sorted(codes)}')
+                                f'(want {case["safety"]}), verdict {got_verdict} (want {case["verdict"]}), codes {sorted(codes)}, '
+                                f'safety codes {sorted(safety_codes)}')
         self.assertEqual(failures, [], "\n" + "\n".join(failures))
 
     def test_ic4_never_the_word_safe(self):

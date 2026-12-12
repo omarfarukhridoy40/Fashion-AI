@@ -10,7 +10,9 @@ _SPACES = re.compile(r"\s+")
 
 def norm(name):
     """The comparable form of a name: NFKC, casefold, plain dashes and quotes, ASCII digits, single spaces."""
-    text = unicodedata.normalize("NFKC", str(name or "")).casefold().translate(_DASHES)
+    # QA-2 (CrossHair): NFKC again after casefold; casefold can leave a sequence that is not NFKC ("ῢ".upper()), and then
+    # norm was not idempotent. Latin and Bangla text is unchanged.
+    text = unicodedata.normalize("NFKC", unicodedata.normalize("NFKC", str(name or "")).casefold()).translate(_DASHES)
     # Addendum B3: zero-width and other format characters (category Cf) are dropped; real lists contain them.
     if any(unicodedata.category(ch) == "Cf" for ch in text):
         text = "".join(ch for ch in text if unicodedata.category(ch) != "Cf")

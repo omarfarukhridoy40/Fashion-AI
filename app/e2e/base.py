@@ -12,9 +12,11 @@ import re
 from pathlib import Path
 
 from django.conf import settings
-from django.contrib.staticfiles.testing import StaticLiveServerTestCase
 from django.core.management import call_command
+from django.contrib.staticfiles.testing import StaticLiveServerTestCase
 from django.test import override_settings
+
+from .seed_snapshot import restore_seed_content
 
 # Playwright's sync API runs its own event loop. Process-wide: only the e2e run (pattern e2e_*.py) ever imports this module.
 os.environ.setdefault("DJANGO_ALLOW_ASYNC_UNSAFE", "true")
@@ -22,13 +24,14 @@ os.environ.setdefault("DJANGO_ALLOW_ASYNC_UNSAFE", "true")
 from axe_playwright_python.sync_playwright import Axe  # noqa: E402
 from playwright.sync_api import expect, sync_playwright  # noqa: E402
 
-FAKE_VIDEO = Path(os.environ.get("E2E_ARTIFACTS", "/tmp/e2e")) / "face.y4m"
+# SP-1: one file per process, so parallel workers (manage.py test e2e --parallel) never write the same file.
+FAKE_VIDEO = Path(os.environ.get("E2E_ARTIFACTS", "/tmp/e2e")) / f"face-{os.getpid()}.y4m"
 PHONE = {"viewport": {"width": 360, "height": 800}, "device_scale_factor": 2, "is_mobile": True, "has_touch": True}
 DESKTOP = {"viewport": {"width": 1280, "height": 800}}
 AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]
 BLOCKING = {"serious", "critical"}
 SCREENSHOTS = FAKE_VIDEO.parent
-# HD-2: a serious or critical violation fails the flow (the default, and in CI); E2E_AXE=report only writes artifacts/axe.json.
+# HD-2: a serious or critical violation fails the flow (the default, and in CI); E2E_AXE=report only writes artifacts/axe-<pid>.json.
 AXE_ENFORCE = os.environ.get("E2E_AXE", "enforce") == "enforce"
 AXE_FINDINGS = {}
 
@@ -37,7 +40,7 @@ def write_axe_report():
     import json
     SCREENSHOTS.mkdir(parents=True, exist_ok=True)
     report = {rule: dict(found, where=sorted(found["where"])) for rule, found in sorted(AXE_FINDINGS.items())}
-    (SCREENSHOTS / "axe.json").write_text(json.dumps(report, indent=1, ensure_ascii=False), encoding="utf-8")
+    (SCREENSHOTS / f"axe-{os.getpid()}.json").write_text(json.dumps(report, indent=1, ensure_ascii=False), encoding="utf-8")
 
 
 @override_settings(BKASH_NUMBER="01700000000", ADMINS=[("Owner", "owner@example.test")])
@@ -61,13 +64,14 @@ class E2ETestCase(StaticLiveServerTestCase):
         cls.browser = cls.playwright.chromium.launch(args=args)
         cls.addClassCleanup(cls.browser.close)
         cls.addClassCleanup(write_axe_report)
+        cls.addClassCleanup(call_command, "flush", interactive=False, verbosity=0)     # review: nothing outlives the class
         cls.axe = Axe()
         cls.scanned = {}
 
     def setUp(self):
-        # The flush between live-server tests empties the content tables: load skin and fashion content again.
-        call_command("load_initial_data", verbosity=0)
-        call_command("load_fashion_data", verbosity=0)
+        # The flush between live-server tests empties every table. SP-1: the seed content is loaded once per run and put back
+        # from a snapshot before each test, so every test still starts from the same seeded state.
+        restore_seed_content()
         from django.core.cache import caches
         for cache in caches.all():
             cache.clear()
@@ -76,6 +80,12 @@ class E2ETestCase(StaticLiveServerTestCase):
     def tearDown(self):
         for context in self.contexts:
             context.close()
+
+    def _fixture_teardown(self):
+        # SP-1: no flush after each test. The next test's restore_seed_content() empties every table at once and puts
+        # the seed back, so the flush (and the content types and permissions its post_migrate re-creates) is not needed.
+        # The class ends with one flush (setUpClass), so what the last test wrote never reaches a later test class.
+        pass
 
     @property
     def base(self):

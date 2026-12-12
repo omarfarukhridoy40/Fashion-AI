@@ -184,12 +184,16 @@ def match_label(text, kb, product=None):
                 if family not in flags[flag]:
                     flags[flag].append(family)
     banned_product = None
+    products = kb.get("banned_products", {})
     if product:
-        products = kb.get("banned_products", {})
         for name in [product.get("name_norm", "")] + list(product.get("aliases", ())):
             if norm(name) in products:
                 banned_product = products[norm(name)]
                 break
+    elif norm(text) in products:
+        # LOW (PR #10 review): a paste that is exactly a BSTI-named product's name gets that product's finding. The whole
+        # text, normalised, must equal the name: part of a name, or a name inside a list, is never a match.
+        banned_product = products[norm(text)]
     return {"items": items, "keys": keys, "flags": flags, "safety": _safety_hits(text, kb, unknown_forms, matched, product), "unknown": unknown,
             "count": split["count"], "truncated": split["truncated"] or cut, "has_list": bool(split["items"]),
             "product": product, "banned_product": banned_product}
