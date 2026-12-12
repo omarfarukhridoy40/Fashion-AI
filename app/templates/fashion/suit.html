@@ -98,6 +98,18 @@
           <p class="card-desc fashion-note">{% translate "Cloth prices are rough estimates. Check a few shops (Islampur, New Market, Elephant Road) before you buy." %}</p>
         </fieldset>
 
+        <div class="fashion-field" data-testid="suit-prices">
+          <h3 class="fashion-label">{% translate "What a suit costs in Dhaka" %}</h3>
+          <p class="card-desc">{{ suit_prices.intro }}</p>
+          <table class="fashion-table">
+            <tbody>
+              {% for row in suit_prices.items %}
+              <tr><th scope="row">{{ row.label }}</th><td>{% include "fashion/_shop_price.html" with price=row.shop_price show_links=True %}</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
         <div class="fashion-field">
           <label class="fashion-label" for="{{ form.occasion.id_for_label }}">{{ form.occasion.label }}</label>
           {{ form.occasion }}

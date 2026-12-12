@@ -14,6 +14,7 @@ later items append their sections.
 | DF-2 | this commit | "My skin progress" (`/skin/progress/`): the signed-in user's camera scans per signal in plain words and an SVG chart; a trend only within one measurement version. No migration. See "DF-2" below. |
 | DF-1 | this commit | Each camera scan's numbers kept (never a photo) under consent `2026-12-4`; anonymised or deleted like results. Migration `skin 0043`. See "DF-1" below. |
 | DF-4 | this commit | Separate, unticked marketing opt-in (N-7): consent record, one-click and signed-link opt-out, staff CSV (logged). No sending. Migration `user 0003`. See "DF-4" below. |
+| FA-13 | this commit | Fashion prices and shops (N-9): `load_fashion_prices` (64 price rows, 26 shops merged into the 14 FA-9 shops by name), checked ranges in the Needs Planner and the Suit Studio with the display rules. Migrations `fashion 0014`-`0015`. See "FA-13" below. |
 
 ## IC-8c: what changed besides the words
 
@@ -141,6 +142,10 @@ Every text IC-8c changed, then (rows 26-48) the IC-8 / IC-8c review follow-up (h
 | 96 | (new) Opt-out link page `/account/unsubscribe/<token>/` | — | Skin tips and offers / Turn off skin tips and offers from Fashion AI by email? Nothing else about your account changes. / Turn them off / Done. You won't get skin tips and offers from Fashion AI by email. If you change your mind, you can turn them on again in your account settings. |
 | 97 | (new) Dashboard | — | Account settings (header link) / Deleting your data also turns off skin tips and offers by email. ("Your Data" card) |
 | 98 | (new) Staff usage page `/staff/metrics/` | — | Download the emails of people who chose skin tips and offers (CSV) / Every download is logged. |
+| 99 | (new) FA-13 Needs Planner, "Next to buy" cards | — | Shop prices: Tk 1,500 to 3,300 · checked Dec 2026 · source: twelvebd.com (pattern: "Tk %(low)s to %(high)s", "about Tk %(low)s to %(high)s" for VAT-exclusive brand prices, "checked %(date)s", "approximate, older price", "source") |
+| 100 | (new) FA-13 Needs Planner, "What you own" table | — | Shop price (column) / price not checked yet · Search: (shop links) |
+| 101 | (new) FA-13 Needs Planner, below the cards | — | "about": the brand adds VAT at checkout. |
+| 102 | (new) FA-13 Suit Studio | — | What a suit costs in Dhaka / Prices seen in shops and in news reports, for the %(tier)s budget. Shop prices change; older figures are likely higher today. / Cloth for a 2-piece suit / Stitching, 2-piece / Stitching, 3-piece (with waistcoat) / Cloth and stitching together / Ready-made suit, to compare |
 
 ## IC-8c gate
 
@@ -306,4 +311,69 @@ Bangla drafts PROVISIONAL in `django.po` and `docs/review/bangla-review.md`.
 **Tests:** `user.test_df4` (34: box present and unticked in all places, opt-in time and version, taken email and wrong
 password never opt in, settings on/off, Google sign-in stays off, signed link GET/POST, tampered/foreign/deleted tokens
 answer the same, idempotent, CSRF, staff CSV access, logging, formula escaping, deletion paths, anonymised models).
+
+## FA-13: fashion prices and shops (12 Dec 2026; decision N-9 lifts the fashion freeze for this item only)
+
+**Data:** `docs/data/fashion/fashion-item-prices.csv` (64 rows) and `fashion-shops.csv` (26 rows) stay the source of truth.
+The app container mounts only `./app`, so dated copies live in `app/fashion/data/` (`fashion_item_prices_2026_12_11.csv`,
+`fashion_shops_2026_12_11.csv`); `fashion/price_data.py` names them (`CURRENT_PRICES`, `CURRENT_SHOPS`). A data update is a
+new dated copy, the two constants, and a data migration that names its own file (as `0015` does).
+
+**Import:** `python manage.py load_fashion_prices [--prices PATH] [--shops PATH]`, idempotent, in one transaction.
+- New model `ItemPrice` (migration `fashion 0014`): item, gender and tier as written in the CSV (unique together), low,
+  high, typical, basis, example shops, source URLs (list), `date_observed` **as text**, confidence, notes,
+  `vat_exclusive`, `active`. A row is updated in place when anything changed, never duplicated.
+- **A row that leaves the CSV is marked inactive, not deleted** (it stops showing; it comes back if the CSV lists it
+  again). A bad row (unknown tier, low above high, a non-web source, no date, a repeated key) is rejected and reported, and
+  its key keeps what the database had.
+- `vat_exclusive` is set when the row's basis, example shops or notes say "+ VAT" (the CSV has no VAT column): 13 rows.
+- **Shops** are merged by normalised name (lower case, no parenthesis or punctuation, without a trailing "bangladesh" or
+  "footwear": "Bata" = "Bata Bangladesh", "Apex" = "Apex Footwear", "Ecstasy (Tanjim men / Zarzain women)" = "Ecstasy").
+  An existing shop keeps its name, search link and flags; the CSV adds `website`, `sources` (appended, never dropped) and
+  the other columns in `research`. The 14 FA-9 shops get "RS-4d §5.2" as their first source. A new shop has no search
+  link and `verified` false, so it never makes a link.
+- **Where it runs:** migration `fashion 0015` (every database, like the other fashion content migrations; reversible) and
+  `load_fashion_data` (which replaces the shops with the FA-9 rows, so it merges again at the end). Not from
+  `load_initial_data`: fashion content has never loaded there.
+
+**Import counts** (a fresh database, then a second run):
+
+| Run | Prices | Shops |
+|---|---|---|
+| First (migration `0015`) | 64 created, 0 updated, 0 rejected | 12 merged (Aarong, Yellow, Ecstasy, Richman, Infinity Mega Mall, Sailor, Le Reve, Easy Fashion, Kay Kraft, Apex, Bata, Daraz), 14 added, 78 source URLs added, 0 rejected → 28 shops |
+| Second (`load_fashion_prices`) | 0 created, 0 updated, 64 unchanged, 0 made inactive | 26 merged, 0 added, 0 sources added |
+
+Added shops: Lubnan, Cats Eye, Twelve Clothing, Gentle Park, SaRa Lifestyle (incl. DHEU), Anjan's, Rang Bangladesh, Bay
+Emporium (Bay), Fit Elegance, Top Ten / Raymond, the Elephant Road / Bata Signal tailors, Dapper Bespoke, Islampur /
+Nawab Bari Gate, Local markets. Blucheez and Othoba are FA-9 shops the CSV doesn't list; they stay as they were.
+
+**Display** (`fashion/prices.py`, pure; `_shop_price.html`):
+- Needs Planner: each "Next to buy" card gets a "Shop prices:" line; the "What you own" table gets a "Shop price" column.
+  The RS-4d planning range and the cost per wear stay as they were (decision: the fashion corpus pins them, and they
+  cover every item); the checked price is an extra line, for the profile's clothing set and budget tier.
+- Suit Studio: "What a suit costs in Dhaka" for the profile's tier (mid without a profile): cloth, stitching 2-piece and
+  3-piece, the total, and a ready-made suit to compare. Also in `GET /api/v1/fashion/suit/` (`suit_prices`); the planner
+  API items carry `shop_price`.
+- Rules: "checked Dec 2026" from a plain YYYY-MM-DD or YYYY-MM, any other `date_observed` shown as written ("checked
+  2021-2022"); the first source URL linked by its domain; "approximate, older price" when the earliest year written is before
+  2025 or confidence is low or low-medium (medium-low is not); "about" for VAT-exclusive rows; no row → "price not checked
+  yet" plus the shop search links (the existing FA-9 links; for suit items, verified shops' "men suit" search), never a
+  number. Bangla digits in Bangla; "Tk" in English and "৳" in Bangla, as IC-10.
+- **Item mapping (PROVISIONAL, `prices.CAPSULE_ITEMS`):** formal and casual shirt → Shirt; chinos, formal trousers, jeans →
+  Trousers (men's rows only); sweater, hoodie; light jacket → Winter jacket (the rows include bombers and quilted jackets);
+  abaya; both panjabis → Panjabi; kurti; both three-pieces → Salwar kameez 3-piece; both sarees → Saree; hijab; formal shoes;
+  loafers and sneakers → Casual shoes / sneakers; women's flats; everyday sandal. A "men (unisex)" row also serves women when
+  the item has no women's row; a "men" row never does.
+- **No price row (says "price not checked yet"):** T-shirt, polo, vest, thermal inner, long dress, house dress, quick-dry
+  trousers, ethnic trousers, leggings, men's blazer (the CSV blazer rows are women's), shawl, long cardigan, pajama, fatua,
+  lungi, koti, blouse and petticoat, winter three-piece, orna, hijab cap, niqab set, muffler, belt, socks, sun cap, home
+  slippers, rain footwear, umbrella, raincoat, bag cover; women's jeans. Suit Studio: stitching 2-piece premium, stitching
+  3-piece budget and premium, ready-made suit budget and premium. CSV rows no screen names yet: women's blazer, women's
+  formal shoes / heels.
+
+## FA-13 gate
+
+flake8 clean; `check` no issues; `makemigrations --check --dry-run` no changes. Targeted tests (N-17): `fashion`
+(206, incl. the new `fashion.tests.test_fa13`, 31), `core.test_hd5.EmptyStatesTest`, `skin.tests.test_ic8c`. e2e
+`FashionFlowTest` OK (the e2e service, the only container with Playwright).
 

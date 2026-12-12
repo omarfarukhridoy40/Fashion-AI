@@ -35,6 +35,7 @@
         <p class="card-desc">{{ item.why }}</p>
         <p class="fashion-price"><strong>{{ item.price_text }}</strong></p>
         <p class="card-desc">{{ item.cost_per_wear_text }}</p>
+        <p class="card-desc">{% translate "Shop prices:" %} {% include "fashion/_shop_price.html" with price=item.shop_price show_links=False %}</p>
         {% if item.upgrade_text %}<p class="card-desc fashion-note">{{ item.upgrade_text }}</p>{% endif %}
         {% if item.links %}
         <p class="fashion-links">{% translate "Search:" %}
@@ -45,6 +46,7 @@
       {% endfor %}
     </div>
     <p class="card-desc fashion-note">{% translate "These are search links, not products we picked: we don't sell anything, and shop prices change. For budget buys, New Market and Bangabazar are worth a visit in person too." %}</p>
+    <p class="card-desc fashion-note">{% translate "\"about\": the brand adds VAT at checkout." %}</p>
     {% else %}
     <div class="dash-card dash-card--active" data-testid="nothing-to-buy"><p class="card-desc">{% translate "You have everything on the list for this season and the next. Nothing new to buy." %}</p></div>
     {% endif %}
@@ -54,13 +56,14 @@
       {% csrf_token %}
       {% if errors %}<div class="fashion-error" role="alert">{% translate "Some counts weren't saved. Use whole numbers from 0 to 20." %}</div>{% endif %}
       <table class="fashion-table">
-        <thead><tr><th scope="col">{% translate "Item" %}</th><th scope="col">{% translate "You need" %}</th><th scope="col">{% translate "You have" %}</th></tr></thead>
+        <thead><tr><th scope="col">{% translate "Item" %}</th><th scope="col">{% translate "You need" %}</th><th scope="col">{% translate "You have" %}</th><th scope="col">{% translate "Shop price" %}</th></tr></thead>
         <tbody>
           {% for item in capsule %}
           <tr>
             <td><label for="owned_{{ item.key }}">{{ item.label }}</label> <small class="fashion-hint">{{ item.category_label }}</small></td>
             <td>{{ item.qty_needed }}</td>
             <td><input type="number" id="owned_{{ item.key }}" name="owned_{{ item.key }}" min="0" max="{{ max_owned }}" step="1" value="{{ item.owned }}" inputmode="numeric"></td>
+            <td><small>{% include "fashion/_shop_price.html" with price=item.shop_price show_links=True %}</small></td>
           </tr>
           {% endfor %}
         </tbody>

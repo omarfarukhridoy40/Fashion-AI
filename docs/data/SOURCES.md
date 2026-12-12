@@ -72,3 +72,4 @@ Kids and tinted sunscreens are filed under `sunscreen` (the notes say so).
 ## fashion/ (Sprint 10, not read by the skincare importer)
 - `fashion/fashion-shops.csv`: 26 shops, brands, tailors and markets.
 - `fashion/fashion-item-prices.csv`: 64 rows of budget / mid / premium BDT ranges (collected 11 Dec 2026).
+- FA-13 imports both with `load_fashion_prices` from dated copies in `app/fashion/data/` (the container sees only `./app`). These files stay the source of truth: update them first, then add a new dated copy.

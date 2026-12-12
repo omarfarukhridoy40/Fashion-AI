@@ -101,19 +101,54 @@ class Shop(models.Model):
 
     key = models.SlugField(max_length=20, unique=True)
     position = models.PositiveSmallIntegerField(default=0)
-    name = models.CharField(max_length=60)
+    name = models.CharField(max_length=120)
     search_url_template = models.CharField(max_length=200, blank=True, help_text="{q} is replaced by the search words")
     verified = models.BooleanField(default=False)
     tiers = models.JSONField(default=list)
     categories = models.JSONField(default=list)
     genders = models.JSONField(default=list)
     last_checked = models.DateField(null=True, blank=True, help_text="RS-4d §5.2: when the search link was last checked")
+    # FA-13: from docs/data/fashion/fashion-shops.csv (merged by normalised name; sources are appended, never dropped).
+    website = models.CharField(max_length=200, blank=True)
+    sources = models.JSONField(default=list, blank=True, help_text="Where this shop's facts come from (web addresses or research notes)")
+    research = models.JSONField(default=dict, blank=True, help_text="The shop CSV's other columns, as text")
 
     class Meta:
         ordering = ["position"]
 
     def __str__(self):
         return self.name
+
+
+class ItemPrice(models.Model):
+    """
+    FA-13 (decision N-9): a checked BDT price range for one item, clothing set and tier, from
+    docs/data/fashion/fashion-item-prices.csv (load_fashion_prices). date_observed is kept as written.
+    """
+
+    item = models.CharField(max_length=120)
+    gender = models.CharField(max_length=30, help_text="As in the CSV: men, women, men (unisex), men & women")
+    tier = models.CharField(max_length=10, choices=_choices(logic.BUDGETS))
+    position = models.PositiveSmallIntegerField(default=0)
+    price_low = models.PositiveIntegerField()
+    price_high = models.PositiveIntegerField()
+    typical = models.PositiveIntegerField(null=True, blank=True)
+    basis = models.TextField(blank=True)
+    example_shops = models.TextField(blank=True)
+    source_urls = models.JSONField(default=list)
+    date_observed = models.CharField(max_length=40, help_text="As written in the CSV, e.g. 2026-12-11, 2022, c. 2021-11")
+    confidence = models.CharField(max_length=30, blank=True)
+    notes = models.TextField(blank=True)
+    vat_exclusive = models.BooleanField(default=False, help_text="The CSV says these brand prices are before VAT")
+    active = models.BooleanField(default=True, help_text="False once the CSV no longer lists the row")
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["position"]
+        constraints = [models.UniqueConstraint(fields=["item", "gender", "tier"], name="fashion_itemprice_item_gender_tier")]
+
+    def __str__(self):
+        return f"{self.item} / {self.gender} / {self.tier}"
 
 
 class FashionProfile(models.Model):

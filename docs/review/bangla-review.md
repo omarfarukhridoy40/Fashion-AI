@@ -2569,3 +2569,29 @@ a condition of signing up or booking.
 |  | Deleting your data also turns off skin tips and offers by email. | আপনার ডেটা মুছে ফেললে ইমেইলে ত্বকের টিপস ও অফারও বন্ধ হয়ে যায়। |
 |  | Download the emails of people who chose skin tips and offers (CSV) | যাঁরা ত্বকের টিপস ও অফার বেছে নিয়েছেন তাঁদের ইমেইল ডাউনলোড করুন (CSV) |
 |  | Every download is logged. | প্রতিটি ডাউনলোড লগ করা হয়। |
+
+## Sprint 10: FA-13 fashion prices (12 Dec 2026)
+
+**PROVISIONAL drafts** written by Claude, not yet checked by a native speaker. In `app/locale/bn/LC_MESSAGES/django.po`
+(block "FA-13"). "Search:" reuses the existing line. Points for the reviewer: "যাচাই: ডিসে. ২০২৬" for "checked Dec 2026" (the
+month comes from Django's Bangla month names); "প্রায়" for the VAT-exclusive "about"; ৳ and Bangla digits as IC-10.
+
+| Flag | English | Bangla draft |
+|---|---|---|
+|  | Tk %(low)s to %(high)s | ৳%(low)s থেকে ৳%(high)s |
+|  | about Tk %(low)s to %(high)s | প্রায় ৳%(low)s থেকে ৳%(high)s |
+|  | checked %(date)s | যাচাই: %(date)s |
+|  | approximate, older price | আনুমানিক, পুরোনো দাম |
+|  | price not checked yet | দাম এখনো যাচাই করা হয়নি |
+|  | source | উৎস |
+|  | Shop prices: | দোকানের দাম: |
+|  | Shop price | দোকানের দাম |
+|  | What a suit costs in Dhaka | ঢাকায় একটি স্যুটের খরচ |
+|  | Prices seen in shops and in news reports, for the %(tier)s budget. Shop prices change; older figures are likely higher today. | দোকানে ও সংবাদ প্রতিবেদনে দেখা দাম, %(tier)s বাজেটের জন্য। দোকানের দাম বদলায়; পুরোনো দাম আজ সম্ভবত বেশি। |
+|  | "about": the brand adds VAT at checkout. | "প্রায়": ব্র্যান্ড দাম দেওয়ার সময় ভ্যাট যোগ করে। |
+|  | Cloth for a 2-piece suit | ২-পিস স্যুটের কাপড় |
+|  | Stitching, 2-piece | সেলাই, ২-পিস |
+|  | Stitching, 3-piece (with waistcoat) | সেলাই, ৩-পিস (ওয়েস্টকোটসহ) |
+|  | Cloth and stitching together | কাপড় ও সেলাই একসাথে |
+|  | Ready-made suit, to compare | তুলনার জন্য রেডিমেড স্যুট |
+

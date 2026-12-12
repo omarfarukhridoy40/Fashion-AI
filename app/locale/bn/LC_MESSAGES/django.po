@@ -6495,3 +6495,52 @@ msgstr "যাঁরা ত্বকের টিপস ও অফার বে�
 
 msgid "Every download is logged."
 msgstr "প্রতিটি ডাউনলোড লগ করা হয়।"
+
+# FA-13 (12 Dec 2026): fashion prices and shops. Bangla drafts, PROVISIONAL until the Bangla review (docs/review/bangla-review.md).
+msgid "Tk %(low)s to %(high)s"
+msgstr "৳%(low)s থেকে ৳%(high)s"
+
+msgid "about Tk %(low)s to %(high)s"
+msgstr "প্রায় ৳%(low)s থেকে ৳%(high)s"
+
+msgid "checked %(date)s"
+msgstr "যাচাই: %(date)s"
+
+msgid "approximate, older price"
+msgstr "আনুমানিক, পুরোনো দাম"
+
+msgid "price not checked yet"
+msgstr "দাম এখনো যাচাই করা হয়নি"
+
+msgid "source"
+msgstr "উৎস"
+
+msgid "Shop prices:"
+msgstr "দোকানের দাম:"
+
+msgid "Shop price"
+msgstr "দোকানের দাম"
+
+msgid "What a suit costs in Dhaka"
+msgstr "ঢাকায় একটি স্যুটের খরচ"
+
+msgid "Prices seen in shops and in news reports, for the %(tier)s budget. Shop prices change; older figures are likely higher today."
+msgstr "দোকানে ও সংবাদ প্রতিবেদনে দেখা দাম, %(tier)s বাজেটের জন্য। দোকানের দাম বদলায়; পুরোনো দাম আজ সম্ভবত বেশি।"
+
+msgid "\"about\": the brand adds VAT at checkout."
+msgstr "\"প্রায়\": ব্র্যান্ড দাম দেওয়ার সময় ভ্যাট যোগ করে।"
+
+msgid "Cloth for a 2-piece suit"
+msgstr "২-পিস স্যুটের কাপড়"
+
+msgid "Stitching, 2-piece"
+msgstr "সেলাই, ২-পিস"
+
+msgid "Stitching, 3-piece (with waistcoat)"
+msgstr "সেলাই, ৩-পিস (ওয়েস্টকোটসহ)"
+
+msgid "Cloth and stitching together"
+msgstr "কাপড় ও সেলাই একসাথে"
+
+msgid "Ready-made suit, to compare"
+msgstr "তুলনার জন্য রেডিমেড স্যুট"

@@ -11,7 +11,7 @@ from django.utils.translation import gettext
 
 from skin.models import UserSkinProfile
 
-from . import db_access, labels, logic, svg
+from . import db_access, labels, logic, prices, svg
 from .models import FashionProfile, SuitDesign
 
 MEASURE_LAYOUT = (("bust", "women"), ("chest", "men"), ("waist", ""), ("high_hip", "women"), ("hip", ""), ("shoulder", "men"))
@@ -164,9 +164,11 @@ def planner(profile, season):
     capsule, next_items = logic.plan(db_access.get_capsule_items(), profile.owned_items, profile.persona, profile.gender,
                                      profile.modesty, profile.budget, season)
     shops = db_access.get_shops()
+    checked = db_access.get_item_prices()
 
     def describe(entry, suggestion):
         low, high = entry[profile.budget]
+        links = logic.shop_links(entry, profile.gender, profile.budget, shops)
         data = {
             "key": entry["key"],
             "label": _pick(entry, "label", bangla),
@@ -180,6 +182,8 @@ def planner(profile, season):
             "cost_per_wear": entry["cost_per_wear"],
             "cost_per_wear_text": gettext("About ৳%(price)s ÷ %(wears)s wears ≈ ৳%(cpw)s per wear") % {
                 "price": _taka((low + high) // 2), "wears": _taka(entry["lifetime_wears"]), "cpw": _taka(entry["cost_per_wear"])},
+            # FA-13: the checked shop price for this item, clothing set and tier, or "price not checked yet" with the links.
+            "shop_price": prices.shop_price(checked, prices.CAPSULE_ITEMS.get(entry["key"]), profile.gender, profile.budget, links),
         }
         if suggestion:
             data["why"] = gettext("You have %(owned)s of the %(qty)s you need.") % {"owned": entry["owned"], "qty": entry["qty"]}
@@ -190,7 +194,7 @@ def planner(profile, season):
                 data["upgrade"] = entry["upgrade"]
                 data["upgrade_text"] = gettext("Worth a look: at %(tier)s prices it costs about ৳%(cpw)s per wear, because it lasts longer.") % {
                     "tier": str(labels.BUDGET[entry["upgrade"]["tier"]]), "cpw": _taka(entry["upgrade"]["cost_per_wear"])}
-            data["links"] = logic.shop_links(entry, profile.gender, profile.budget, shops)
+            data["links"] = links
         return data
 
     return {
