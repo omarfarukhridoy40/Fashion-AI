@@ -1,8 +1,8 @@
-# Sprint 12 report (DRAFT: in progress)
+# Sprint 12 report
 
-**Status:** draft written at the first handover (12 Dec 2026). Done and pushed on `sprint-12/decisions-and-shelf`: docs,
-IC-13, OD-2, OD-3, QA-3 (with two fix commits). Not started: SEC-1, F1+F2, DF-3 (optional), the batched reviews, the full
-gate, the PR. The next session finishes this file (see "State at handover" in `docs/plans/run-sprint-12.md`).
+**Status (13 Dec 2026):** done on `sprint-12/decisions-and-shelf`, PR open, **not merged**. IC-13, OD-2, OD-3, QA-3, SEC-1,
+F1 + F2 with their reviews, the phone e2e and the batched reviews of the earlier items. **DF-3 was not built** (left for
+Sprint 13). Final gate below.
 
 ## Commits so far
 
@@ -385,7 +385,23 @@ Accepted, noted (LOW):
 - L4: OD-2 marks a one-item paste as a medicine brand even if a brand key equals an ingredient name (no such key today);
   generics merge across rows with the same brand key (none today); a brand with a number in its name never matches.
 
-## Still to write (next session)
+## Final gate (13 Dec 2026, after `08e38ed`)
 
-F1+F2 (and DF-3 if built); security notes; the batched healthcare, security and django review findings and fixes
-(including the code review of the two QA-3 fixes); the full gate; CI; the owner and dermatologist lists.
+flake8 clean; `manage.py check` no issues; `makemigrations --check` no changes; **1,885 tests OK (skipped=3) in 349 s**
+(`--parallel`); e2e 27 tests OK in 88 s (fresh database). New migrations this sprint: skin 0051 to 0055, shelf 0001 and 0002.
+No known CRITICAL or HIGH bug open.
+
+## For the owner
+
+- My Shelf: should your own avoid list also mark a children's product from the catalogue (Django review L5)? Today it does;
+  a "for a baby" paste is never marked.
+- The open LOWs listed above (Django L4 consent-first loses the product choice, long pastes past the paste cache,
+  `group_counts` 30 to 58 band before DF-5, migration 0051 on pre-existing keys, OD-2 edge cases).
+- Bangla: the new drafts are in `docs/review/bangla-review.md`, consent texts first (My Shelf consent `2026-12-13s`).
+- Waiting list for Sprint 13 (MASTER_PLAN): DF-3, the shelf API, a BSTI-named product with no linked substance, DF-5, DF-6.
+
+## For the dermatologist
+
+`docs/review/dermatologist-package.md` sections 8 (IC-13), 9 (My Shelf clash rules, order, patch test: M2 benzoyl peroxide
+with adapalene and retinol, M3 trace amounts, M4 strong-active list, L3 allergen ranking, the GoodRx source) and 10 (the
+healthcare review of IC-13 and OD-2).

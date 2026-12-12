@@ -127,3 +127,11 @@ with a script that keeps the line endings. `skin.tests.helpers.SeededPropertyTes
 their own transaction; give database reloads `deadline=None`. In a module that imports Django's `settings`, import
 Hypothesis's as `hypothesis_settings`. Content migrations go into `test_content_sync.CONTENT_MIGRATIONS`. The full gate has
 not run yet in this sprint (only each item's own tests, all green).
+
+## State at the end (13 December 2026)
+
+Done and pushed on `sprint-12/decisions-and-shelf`: SEC-1 (`8c99214`), T5 (`b6021b9`), F1 (`4b331c6`), F2 (`b9fe928`), the
+F1/F2 review fixes (`bde0236`, migration `skin 0055`), the phone e2e (`891996f`: `e2e/e2e_shelf.py`, EN and BN, axe, passed
+first time), the batched reviews of IC-13, OD-2, OD-3, QA-3, T4 and SEC-1 (`08e38ed`: R-107 steroid brand alone, R-108
+isotretinoin page note, R-109 shop reload by evidence). DF-3 not built. Final gate: flake8, check, no migrations, 1,885 tests
+OK (skipped=3); e2e 27 OK. PR opened with `gh`, CI checked once, **not merged**. Report: `docs/reports/sprint-12.md`.
