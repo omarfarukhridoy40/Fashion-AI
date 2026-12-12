@@ -4,17 +4,49 @@
 (owner decisions N-15 "awareness, not alarm" and N-16 "both sides, for everyone", 12 December 2026). Started with IC-8c;
 later items append their sections.
 
-## Items
+## Summary (end of sprint, 12 December 2026)
 
-| Item | Commit | Notes |
+Step 0: PR #10's e2e check (the offline-page test) failed 2 of 3 CI runs and never locally: a timing race. The test now waits for the service worker to finish activating (`caef6d2`); all 5 checks green; PR #10 merged with the owner's approval; CI on `main` green.
+
+All Sprint 10 items are done on this branch, PR #11 (not merged). Owner decisions applied: D1 (checker covers every personal-care product), D2 (default: IC-9 and IC-10 both in this sprint), N-9, N-15 and N-16 (addendum), N-17 (speed rules: targeted tests per item; the full gate, all reviews and the full e2e suite once at the end, in CI).
+
+| Item | Commit(s) | What |
 |---|---|---|
-| IC-8 | `b2189f6` | Product data refresh (1,005 products), categories as data (D1), children's rules, B6/B7/W1. |
-| IC-8c | this commit | Awareness, not alarm (N-15, N-16): labels, texts, the calm look; engine levels, verdict keys and corpus expectations unchanged. Migration `skin 0039`. |
-| IC-10 | this commit | Sunscreen coach: amount with sources, cost per day on each sunscreen's page, `/skin/check/sunscreens/` list (+ API). See "IC-10" below. |
-| DF-2 | this commit | "My skin progress" (`/skin/progress/`): the signed-in user's camera scans per signal in plain words and an SVG chart; a trend only within one measurement version. No migration. See "DF-2" below. |
-| DF-1 | this commit | Each camera scan's numbers kept (never a photo) under consent `2026-12-4`; anonymised or deleted like results. Migration `skin 0043`. See "DF-1" below. |
-| DF-4 | this commit | Separate, unticked marketing opt-in (N-7): consent record, one-click and signed-link opt-out, staff CSV (logged). No sending. Migration `user 0003`. See "DF-4" below. |
-| FA-13 | this commit | Fashion prices and shops (N-9): `load_fashion_prices` (64 price rows, 26 shops merged into the 14 FA-9 shops by name), checked ranges in the Needs Planner and the Suit Studio with the display rules. Migrations `fashion 0014`-`0015`. See "FA-13" below. |
+| docs | `9f24827` | Run file, fashion data, brief §10/§13, Sprint 11 waiting list |
+| IC-8 | `b2189f6` | 1,005 products; categories as data (`ProductCategory`); children's rules; B6, B7, W1 |
+| IC-8c | `d05892a` | Awareness, not alarm (N-15, N-16): labels, texts, calm look |
+| IC-8/IC-8c review | `fa0d10a` | Healthcare H1–H4, M5–M10, L11–L13; red-flag banner; django D1–D6 |
+| IC-8b | `40255d8` | `ic_check` / `ic_search` counts saved and shown; `no-store` for any signed-in checker request |
+| IC-9 | `2f0e9fb`, `b75606a`, `ff27b86` | Steroid check: 379 MedEx-verified medicine entries, exact brand match, generic-only paste scan, 4-question rash check → doctor; seed key fix; healthcare follow-up |
+| IC-10 | `9178459`, `ff27b86` | Sunscreen coach: about 1.8 g face + neck (2 mg/cm² × SCCS 565 + 320 cm², confirmed), cost per day, list page, tips |
+| DF-1 | `ea2639a`, `c565ebf` | Camera scan numbers kept (never a photo) under consent `2026-12-5`; anonymised/deleted like results; consent gate hardened |
+| DF-2 | `f1fbbdb` | "My skin progress" page, server-rendered SVG |
+| DF-4 | `ca27293`, `c565ebf` | Unticked marketing opt-in; signed opt-out link; staff CSV behind `user.export_marketing` |
+| FA-13 | `b3cb1be`, `c565ebf` | 64 prices, 26 shops merged into 28; ranges in Needs Planner and Suit Studio; non-destructive reload |
+| Fix pass | `b2ae363`, `b75606a` | `core.test_i18n` language leak fixed at its source; medicine seed key (MedEx brand-page URL, 379/379) |
+| Reviews | `ff27b86`, `c565ebf` | Healthcare (IC-9, IC-10, DF-1, DF-2), security, django follow-ups |
+
+**IC-8 numbers (import of record):** 1,005 products, 0 rejected; 409 with a list / 596 without; 126 flagged; 54 whitening no-list warnings; 25 banned findings; 3 restricted; 2 baby paraben notes; 880 distinct unknown names. All as expected.
+
+**Steroid list:** 379 topical steroid and steroid-combination entries from 32 MedEx generic pages (accessed 12 Dec 2026); every row checked against the raw pages (no wrong brand, generic, strength, form or company; 7 wording/case differences corrected); each row keyed by its own MedEx brand page. Data: `docs/data/steroid-medicines-2026-12-12.csv`, check report `docs/data/steroid-medicines-check-2026-12-12.md`.
+
+**Process notes (honest record):** IC-9's tests were written after most of its code, not before; the healthcare follow-up's text tests partly passed on first run because the texts went in first. All other items wrote failing tests first.
+
+### Needs the owner
+- Delete the `docs/data/incoming/` line in `.git/info/exclude`.
+- Trend Picks still leaves out items whose personal verdict is not_for_you / not_needed (a recommendation list; they stay checkable). Confirm under N-15.
+- Relabelling a mercury/banned finding's personal verdict (now "Use with care") is the owner's call (healthcare H1).
+- Rule d for non-steroid medicine brand names (Retin-A, Accutane, Melacare, Tri-Luma…) still matched in pasted lists: apply the generic-only rule to them too?
+- The dashboard re-consent box (`2026-12-3d`) still says "can't be traced back"; the DF-1 box was softened.
+- The red-flag check API now needs four answers (a client sending three gets 400).
+- FA-13: items without a checked price still show the old research range beside "price not checked yet"; item mapping is PROVISIONAL.
+- Optional: `DJANGO_SECRET_KEY_FALLBACKS` in `render.yaml`; Redis for shared rate limits in production.
+
+### Needs the dermatologist (`docs/review/dermatologist-package.md`)
+- The steroid texts (first item), the rash check's all-no line, long-use effects, the pregnancy note, stopping.
+- Sunscreen: the two-finger line, midday line, tinted-sunscreen line (melasma is not named by the AAD page).
+- Every caution text (section "Caution texts for review"), the children's rules wording, all Bangla drafts (`docs/review/bangla-review.md`).
+- Salicylic acid under-3 reference stays PROVISIONAL; triclosan not seeded.
 
 ## IC-8c: what changed besides the words
 
