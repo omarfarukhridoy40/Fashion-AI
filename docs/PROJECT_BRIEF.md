@@ -545,6 +545,17 @@ Every item lists **what**, **where**, **done when**. Items marked 🟨 need an o
 - **P-1** (affiliate redirect with click logging), **L-2/L-4**, **OPS-0 … OPS-4** (OPS-0 prep ✅ in Sprint 2: env settings, WhiteNoise, gunicorn, /healthz, render.yaml; no accounts or deploy yet): deployment to fashionai.bond on Render Singapore.
 - **BZ-***: business streams. **RS-***: research tasks. ECC writes each to `docs/research/`, and the owner has Claude review it.
 
+### Sprint 10 items (owner-approved 12 December 2026; run file `docs/plans/run-sprint-10.md`, decisions D1, D2 in §13)
+Branch `sprint-10/data-and-checker`. Open until each item is marked done.
+- **IC-8:** product data refresh (1,005 products); categories become data (`ProductCategory`, decision D1): face skincare gets the personal verdict, other groups (baby, hair, lip, makeup) the safety check plus their own rules (under-3 rules for baby products); bugs B6, B7, W1; children's-product safety rules (parabens, salicylic acid, IPBC).
+- **IC-8b:** the checker's usage count is saved (`ic_check`, `ic_search` events, on `/staff/metrics/`); a signed-in checker page is `no-store`.
+- **IC-9:** "Is this cream a steroid?": Bangladeshi topical steroid and steroid-combination medicines (sourced brand names only), and a 3-question ring-rash red-flag check that points to a doctor.
+- **IC-10:** sunscreen coach: how much to apply (cited), cost per day of correct use, a list of sunscreens by cost per day, tips.
+- **DF-1:** each camera scan's numbers are saved (never a photo), with a new consent version.
+- **DF-2:** "My skin progress": a trend per signal over scans of the same measurement version.
+- **DF-4:** a separate, unticked marketing opt-in (decision N-7); no sending yet.
+- **FA-13:** fashion prices (64 rows) and shops (26 rows) imported and shown in the Needs Planner and Suit Studio (decision N-9).
+
 ### Sprint 9 items (owner-approved 11 December 2026; run file `docs/plans/run-sprint-9.md`, decisions in §13)
 - ✅ **Done (Sprint 9, `sprint-9/ingredient-checker`; see `docs/reports/sprint-9.md`).** IC-0a `decbd77`, IC-0b `14e9e29`, IC-1 … IC-4 `b5b2adf` (one commit) + review `8417bf1`, IC-5 `8d79cb1`, addendum `0ec665b` + healthcare review 2 `3727b6c`, IC-6 `a42594b`, IC-7 `ffbdffd`, review follow-up `6ce8d95`. Open for the owner and the dermatologist: fragrance salicylates in the pregnancy family; crude Peru balsam; BSTI generic names; a CosIng check of Annex numbers and dates; 515 unknown names; Bangla drafts to review.
 Branch `sprint-9/ingredient-checker`, cut from `main` after PR #9 was merged. The ingredient checker by product name (no barcodes).
@@ -767,6 +778,16 @@ From `docs/plans/run-sprint-9.md` (the owner's answers to the Sprint 8 open item
 | Booking sign-up with no email check (Sprint 8 open HIGH) | **Fix before the market launch, not the soft launch** (owner chose 1A). The fix then: a "confirm your email" button in the booking confirmation email. On the MASTER_PLAN waiting list and `docs/LAUNCH_CHECKLIST.md`. No code now. | none |
 | Date on anonymised results | **Month, not day** (Claude's recommendation; switching back is a one-line change). | IC-0b |
 | Sprint 9 feature | **An ingredient checker by product name.** No barcodes (parked). Three safety levels for everyone (banned / restricted or medicine-only / good to know), never the word "safe"; a personal verdict (Good fit / Not needed / Use with care / Not for you) for profile owners; every ingredient explained in English and Bangla. **No extra questions for users.** | IC-0a … IC-7 |
+
+### Sprint 10 decisions (12 December 2026)
+
+From `docs/plans/run-sprint-10.md`.
+
+| # | Topic | Decision | Item |
+|---|---|---|---|
+| D1 | What the checker covers | **Owner, 12 Dec 2026:** Fashion AI is a one-stop lifestyle app, so the checker covers every personal-care and cosmetic product, not only face skincare (baby, hair, lip, makeup now; body care and more later). All 1,005 rows are loaded. Face-skincare groups get the personal verdict; the others get the safety check only, plus the group's own rules (e.g. the under-3 rules for baby products). New groups are added as data, without code changes. | IC-8 |
+| D2 | Steroid-cream check and sunscreen coach | **Both in this sprint** (default, 12 Dec 2026; the owner's prompt said to use the default). | IC-9, IC-10 |
+| N-9 | Fashion prices | Build with the current 64-row data (owner, 11 Dec 2026). This lifts the fashion freeze for FA-13 only. | FA-13 |
 
 ## 14. Older documents (history only)
 
