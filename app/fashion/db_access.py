@@ -5,8 +5,8 @@ version (ARC-1), so a content save in any worker makes every cache stale.
 
 from skin.content_cache import content_get, content_set, versioned_key
 
-from . import suit
-from .models import CapsuleItem, Palette, ShapeAdvice, ShoeFirstBuy, ShoePairing, ShoeRule, ShoeType, Shop, SuitColour, SuitFabric, SuitOption, SuitRule, TailorMeasurement
+from . import prices, suit
+from .models import CapsuleItem, ItemPrice, Palette, ShapeAdvice, ShoeFirstBuy, ShoePairing, ShoeRule, ShoeType, Shop, SuitColour, SuitFabric, SuitOption, SuitRule, TailorMeasurement
 
 
 def get_palettes():
@@ -64,6 +64,21 @@ def get_shops():
         return cached
     result = [{"key": row.key, "name": row.name, "template": row.search_url_template, "verified": row.verified,
                "tiers": row.tiers, "categories": row.categories, "genders": row.genders} for row in Shop.objects.all()]
+    content_set(key, result)
+    return result
+
+
+def get_item_prices():
+    """FA-13: the active checked price rows, {prices.key(item, gender, tier): row}."""
+    key = versioned_key("fashion_item_prices")
+    cached = content_get(key)
+    if cached is not None:
+        return cached
+    result = {prices.key(row.item, row.gender, row.tier): {
+        "item": row.item, "gender": row.gender, "tier": row.tier, "low": row.price_low, "high": row.price_high,
+        "date_observed": row.date_observed, "confidence": row.confidence, "vat_exclusive": row.vat_exclusive,
+        "source_urls": row.source_urls,
+    } for row in ItemPrice.objects.filter(active=True)}
     content_set(key, result)
     return result
 

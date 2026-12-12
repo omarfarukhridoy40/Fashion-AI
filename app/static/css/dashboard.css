@@ -248,3 +248,21 @@
   cursor: not-allowed;
 }
 .btn-soon:hover { transform: none; }
+
+/* DF-2: "My skin progress" (skin_profile/progress.html). Phone first; neutral colours, no red or green. */
+.progress-lines { margin: 8px 0 14px; padding-left: 1.2em; }
+.progress-lines li { margin-bottom: 6px; color: var(--ink); }
+.progress-heading { font-family: var(--font-display); font-size: 1.4rem; margin: 24px 0 12px; }
+.progress-charts { display: grid; grid-template-columns: 1fr; gap: 14px; }
+@media (min-width: 720px) { .progress-charts { grid-template-columns: 1fr 1fr; } }
+.progress-chart { margin: 0; }
+.progress-chart svg { display: block; width: 100%; height: auto; }
+.pc-grid { stroke: var(--stone); stroke-width: 1; }
+.pc-line { fill: none; stroke: var(--accent2); stroke-width: 2; }
+.pc-dot { fill: var(--accent2); }
+.pc-label { fill: var(--ink); font-size: 11px; font-family: var(--font-body); }
+.progress-table { overflow-x: auto; margin-top: 18px; }
+.progress-table:focus-visible { outline: 2px solid var(--accent2); outline-offset: 2px; }
+.progress-table table { border-collapse: collapse; width: 100%; min-width: 440px; font-size: 0.9rem; background: var(--white); }
+.progress-table caption { text-align: left; font-weight: 600; padding: 6px 0; }
+.progress-table th, .progress-table td { border-bottom: 1px solid var(--stone); padding: 6px 8px; text-align: left; }

@@ -182,13 +182,8 @@ def derive_signals(measurements):
     return {name: {"value": round(value, 4), "band": band(value, THRESHOLDS[name])} for name, value in values.items()}
 
 
-def analyse_camera_payload(payload):
-    """
-    Validate a full payload ({"version", "measurements", "quality"}) and return
-    {"version", "quality_ok", "problems", "messages", "signals", "form_fields"}.
-    Raises CameraDataError for malformed data. A shot that fails the quality
-    gate returns quality_ok False and no signals.
-    """
+def validate_payload(payload):
+    """A full payload ({"version", "measurements", "quality"}) -> (measurements, quality), validated. Raises CameraDataError."""
     if not isinstance(payload, dict):
         raise CameraDataError({"non_field_errors": "Expected a JSON object."})
     if payload.get("version") != MEASUREMENT_VERSION:
@@ -207,7 +202,17 @@ def analyse_camera_payload(payload):
         errors[str(field)[:40]] = gettext("Unknown field.")
     if errors:
         raise CameraDataError(errors)
+    return measurements, quality
 
+
+def analyse_camera_payload(payload):
+    """
+    Validate a full payload ({"version", "measurements", "quality"}) and return
+    {"version", "quality_ok", "problems", "messages", "signals", "form_fields"}.
+    Raises CameraDataError for malformed data. A shot that fails the quality
+    gate returns quality_ok False and no signals.
+    """
+    measurements, quality = validate_payload(payload)
     problems = quality_problems(quality)
     if problems:
         return {"version": MEASUREMENT_VERSION, "quality_ok": False, "problems": problems,
@@ -222,4 +227,22 @@ def analyse_camera_payload(payload):
         # What the web form posts on (hidden inputs) and the engine reads (FC-4).
         "form_fields": {**{f"camera_{name}": signal["band"] for name, signal in signals.items()},
                         "camera_skin_depth": skin_depth_band(measurements["cheek_l_mean"])},
+    }
+
+
+def scan_record(payload):
+    """
+    DF-1: what is kept of one camera scan, or None when the shot fails the quality gate. Only numbers validated
+    here: the measurements, the band of each signal and the quality summary, with the measurement version (DF-2
+    compares only scans of the same version). Raises CameraDataError for a malformed payload, including any field
+    that is not one of the numbers (a photo, a frame), so nothing else can be stored.
+    """
+    measurements, quality = validate_payload(payload)
+    if quality_problems(quality):
+        return None
+    return {
+        "measurement_version": MEASUREMENT_VERSION,
+        "numbers": measurements,
+        "bands": {name: signal["band"] for name, signal in derive_signals(measurements).items()},
+        "quality": quality,
     }

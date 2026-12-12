@@ -216,3 +216,8 @@
   .auth-form .form-row { grid-template-columns: 1fr; }
   .auth-header h1 { font-size: 1.8rem; }
 }
+
+/* DF-4: the marketing box */
+.auth-form .auth-check label { display: flex; gap: 8px; align-items: flex-start; font-weight: 400; }
+.auth-form .auth-check input { width: auto; margin-top: 4px; }
+.auth-form .auth-check small { display: block; margin-top: 4px; color: #6b5d52; font-size: .85rem; }

@@ -47,6 +47,7 @@ urlpatterns = [
     path("sw.js", views.service_worker, name="service_worker"),
     path("offline/", views.offline, name="offline"),          # HD-5: kept by the service worker
     path("users/", include("user.urls")),
+    path("", include("user.marketing_urls")),          # DF-4: account settings, the opt-out link, the staff CSV
     # GR-4: allauth serves only the Google flow (review H2: no allauth email, password or connection pages).
     path("accounts/", include("user.allauth_urls")),
     path("skin/", include("skin.urls")),

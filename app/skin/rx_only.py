@@ -20,14 +20,29 @@ RX_ONLY_TERMS = (
     "dapsone", "fusidic acid", "mupirocin", "nadifloxacin", "neomycin", "gentamicin",
     # oral antifungals
     "terbinafine", "itraconazole", "fluconazole", "griseofulvin",
-    # corticosteroids (generic and common brands) and calcineurin inhibitors
+    # corticosteroids (generic and common brands) and calcineurin inhibitors. IC-9 (owner rule e): "Elocon" in Bangladesh is
+    # econazole nitrate + triamcinolone acetonide cream (Amico Laboratories; MedEx generic 403), not mometasone (the
+    # international Elocon). It still contains a steroid, so a doctor's step naming it is a prescription.
     "clobetasol", "clobetasone", "halobetasol", "betamethasone", "mometasone", "fluocinolone", "fluticasone", "triamcinolone",
     "hydrocortisone", "desonide", "desoximetasone", "dexamethasone", "prednisolone", "steroid",
+    # IC-9 healthcare review H7 (12 Dec 2026): more topical steroids by generic name, both spellings where two are in use.
+    "beclometasone", "beclomethasone", "diflucortolone", "alclometasone", "fluocinonide", "prednicarbate", "flumetasone",
+    "flumethasone",
     "betnovate", "dermovate", "diprosone", "elocon",
     "tacrolimus", "pimecrolimus",
     # systemic and hormonal
     "spironolactone", "ivermectin", "methotrexate", "ciclosporin", "cyclosporine", "hydroxychloroquine", "cyproterone",
 )
+# IC-9 (owner rule d, 12 Dec 2026): brand names count only for a doctor's routine step (doctor/rules.py) and, as whole names,
+# for the medicine entries (MedicineProduct). The checker never matches a brand inside a pasted list or a product name:
+# generic names only there (rx_terms_in(text, brands=False)).
+STEROID_BRAND_TERMS = frozenset({"betnovate", "dermovate", "diprosone", "elocon"})
+# The generic topical steroids (and the word itself): the S8-6 steroid reason, the medicine entries' steroid texts.
+STEROID_TERMS = frozenset({"clobetasol", "clobetasone", "halobetasol", "betamethasone", "mometasone", "fluocinolone", "fluticasone",
+                           "triamcinolone", "hydrocortisone", "desonide", "desoximetasone", "dexamethasone", "prednisolone", "steroid",
+                           # H7 (healthcare-reviewer, 12 Dec 2026)
+                           "beclometasone", "beclomethasone", "diflucortolone", "alclometasone", "fluocinonide", "prednicarbate",
+                           "flumetasone", "flumethasone"})
 # Oral tranexamic acid is prescription-only; the 2-5 % serums are cosmetics. Matched only with an oral dose or form.
 _ORAL_TRANEXAMIC = re.compile(r"tranexamic acid\W+(?:\w+\W+){0,2}?(?:\d+\s*mg|tablets?|capsules?|oral)", re.IGNORECASE)
 
@@ -47,16 +62,24 @@ PREGNANCY_UNSAFE_TERMS = frozenset(term_key(t) for t in {
 # Oral isotretinoin needs pregnancy prevention and blood tests: never prescribed through the app (PROVISIONAL, safe option).
 ISOTRETINOIN_TERMS = frozenset({"isotretinoin", "accutane", "roaccutane"})
 
+
 # Django review M3: every separator between words matches ("retino a", "retino-a", "Tri Luma"), and finds one key.
-_TERM = "|".join(re.escape(t).replace("\\ ", "[\\s-]+")
-                 for t in sorted({term_key(t) for t in RX_ONLY_TERMS}, key=len, reverse=True))
-_PATTERN = re.compile(r"(?<![a-z])(" + _TERM + r")(?![a-z])", re.IGNORECASE)
+def _pattern(terms):
+    alternatives = "|".join(re.escape(t).replace("\\ ", "[\\s-]+") for t in sorted(terms, key=len, reverse=True))
+    return re.compile(r"(?<![a-z])(" + alternatives + r")(?![a-z])", re.IGNORECASE)
 
 
-def rx_terms_in(text):
-    """The prescription-only medicines named in `text` (lower case, in order, no repeats)."""
+_PATTERN = _pattern({term_key(t) for t in RX_ONLY_TERMS})
+_GENERIC_PATTERN = _pattern({term_key(t) for t in RX_ONLY_TERMS} - STEROID_BRAND_TERMS)
+
+
+def rx_terms_in(text, brands=True):
+    """
+    The prescription-only medicines named in `text` (lower case, in order, no repeats). brands=False (the ingredient
+    checker, IC-9 rule d) leaves out the brand names: a pasted list or a product name is read for generic names only.
+    """
     found = []
-    for match in _PATTERN.finditer(text or ""):
+    for match in (_PATTERN if brands else _GENERIC_PATTERN).finditer(text or ""):
         term = term_key(match.group(1))
         if term not in found:
             found.append(term)

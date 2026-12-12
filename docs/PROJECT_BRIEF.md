@@ -162,7 +162,9 @@ The Docker gate is green: 1103 tests, skin corpus 302/302, fashion corpus 88/88,
 
 The Docker gate is green: 1228 tests (skin 492, doctor 218, other apps 518), skin corpus 306/306, fashion corpus 88/88, 36 JS tests, 21 e2e tests. New migrations: skin 0020–0023, doctor 0011–0013, fashion 0013. No known CRITICAL; the one open HIGH (booking sign-up enumeration and email squatting without verification) follows owner decision 2 and is the owner's call. PROVISIONAL decisions, the dermatologist's list and owner questions: `docs/reports/sprint-8.md`.
 
-**Sprint 9 (11–12 December 2026, unattended run):** branch `sprint-9/ingredient-checker`, cut from `main` after PR #9 was merged, pushed with its PR, **not merged**. The ingredient checker by product name: IC-0a research and design, IC-0b month-only anonymised dates, IC-1 … IC-4 knowledge (902 ingredients), safety lists with sources, parser and one verdict engine (TR-1 uses it), IC-5 product import, the addendum (371 real products imported from `docs/data/skincare-products-2026-12-11.csv`, 85 % of listed names recognised, 21 with a banned finding), IC-6 trigram search and the suggestion queue, IC-7 pages and `/api/v1/` in English and Bangla. Report: `docs/reports/sprint-9.md` (open questions for the owner and the dermatologist are listed there).
+**Sprint 9 (11–12 December 2026, unattended run):** branch `sprint-9/ingredient-checker`, PR #10, **merged into `main` on 12 December 2026** (Sprint 10 Step 0, after the offline-page e2e race was fixed). The ingredient checker by product name: IC-0a research and design, IC-0b month-only anonymised dates, IC-1 … IC-4 knowledge (902 ingredients), safety lists with sources, parser and one verdict engine (TR-1 uses it), IC-5 product import, the addendum (371 real products imported from `docs/data/skincare-products-2026-12-11.csv`, 85 % of listed names recognised, 21 with a banned finding), IC-6 trigram search and the suggestion queue, IC-7 pages and `/api/v1/` in English and Bangla. Report: `docs/reports/sprint-9.md` (open questions for the owner and the dermatologist are listed there).
+
+**Sprint 10 (12 December 2026):** branch `sprint-10/data-and-checker`, PR #11, pushed, **not merged**. IC-8 product data refresh (1,005 products, categories as data, children's rules), IC-8c awareness-not-alarm wording (N-15, N-16), IC-8b checker counts and `no-store`, IC-9 steroid check (379 MedEx-verified medicine entries, rash check), IC-10 sunscreen coach, DF-1 saved camera scans (consent `2026-12-5`), DF-2 "My skin progress", DF-4 marketing opt-in, FA-13 fashion prices and shops. Report with open questions: `docs/reports/sprint-10.md`.
 
 The Docker gate is green: 1331 tests (skin 595, other apps 736), checker corpus 130 cases, skin corpus 306/306, 36 JS tests, 22 e2e tests. New migrations: skin 0024–0034 (needs the `pg_trgm` extension). No known CRITICAL or open HIGH: the security review's regex DoS and the Django review's import overwrite were fixed in `6ce8d95`.
 
@@ -545,6 +547,18 @@ Every item lists **what**, **where**, **done when**. Items marked 🟨 need an o
 - **P-1** (affiliate redirect with click logging), **L-2/L-4**, **OPS-0 … OPS-4** (OPS-0 prep ✅ in Sprint 2: env settings, WhiteNoise, gunicorn, /healthz, render.yaml; no accounts or deploy yet): deployment to fashionai.bond on Render Singapore.
 - **BZ-***: business streams. **RS-***: research tasks. ECC writes each to `docs/research/`, and the owner has Claude review it.
 
+### Sprint 10 items (owner-approved 12 December 2026; run file `docs/plans/run-sprint-10.md`, decisions D1, D2, N-15, N-16, N-17 in §13)
+- ✅ **Done (Sprint 10, `sprint-10/data-and-checker`, PR #11; see `docs/reports/sprint-10.md`).** All items below, with healthcare, security and django reviews applied. Open for the owner and the dermatologist: the lists in the report.
+- **IC-8:** product data refresh (1,005 products); categories become data (`ProductCategory`, decision D1): face skincare gets the personal verdict, other groups (baby, hair, lip, makeup) the safety check plus their own rules (under-3 rules for baby products); bugs B6, B7, W1; children's-product safety rules (parabens, salicylic acid, IPBC).
+- ✅ **IC-8c:** awareness, not alarm (decisions N-15, N-16, `docs/plans/run-sprint-10-addendum.md`): the checker informs and never blocks; calm labels ("Caution", "Caution: medicine", "Good to know", "Nothing flagged"; "Ask a doctor first" / "Use with care" for `not_for_you`), no commands, "banned" only with where and since, no red; engine keys unchanged; migration skin 0039; texts listed in `docs/reports/sprint-10.md`.
+- **IC-8b:** the checker's usage count is saved (`ic_check`, `ic_search` events, on `/staff/metrics/`); a signed-in checker page is `no-store`.
+- **IC-9:** "Is this cream a steroid?": Bangladeshi topical steroid and steroid-combination medicines (sourced brand names only), and a 3-question ring-rash red-flag check that points to a doctor.
+- **IC-10:** sunscreen coach: how much to apply (cited), cost per day of correct use, a list of sunscreens by cost per day, tips.
+- **DF-1:** each camera scan's numbers are saved (never a photo), with a new consent version.
+- **DF-2:** "My skin progress": a trend per signal over scans of the same measurement version.
+- **DF-4:** a separate, unticked marketing opt-in (decision N-7); no sending yet.
+- **FA-13:** fashion prices (64 rows) and shops (26 rows) imported and shown in the Needs Planner and Suit Studio (decision N-9).
+
 ### Sprint 9 items (owner-approved 11 December 2026; run file `docs/plans/run-sprint-9.md`, decisions in §13)
 - ✅ **Done (Sprint 9, `sprint-9/ingredient-checker`; see `docs/reports/sprint-9.md`).** IC-0a `decbd77`, IC-0b `14e9e29`, IC-1 … IC-4 `b5b2adf` (one commit) + review `8417bf1`, IC-5 `8d79cb1`, addendum `0ec665b` + healthcare review 2 `3727b6c`, IC-6 `a42594b`, IC-7 `ffbdffd`, review follow-up `6ce8d95`. Open for the owner and the dermatologist: fragrance salicylates in the pregnancy family; crude Peru balsam; BSTI generic names; a CosIng check of Annex numbers and dates; 515 unknown names; Bangla drafts to review.
 Branch `sprint-9/ingredient-checker`, cut from `main` after PR #9 was merged. The ingredient checker by product name (no barcodes).
@@ -767,6 +781,19 @@ From `docs/plans/run-sprint-9.md` (the owner's answers to the Sprint 8 open item
 | Booking sign-up with no email check (Sprint 8 open HIGH) | **Fix before the market launch, not the soft launch** (owner chose 1A). The fix then: a "confirm your email" button in the booking confirmation email. On the MASTER_PLAN waiting list and `docs/LAUNCH_CHECKLIST.md`. No code now. | none |
 | Date on anonymised results | **Month, not day** (Claude's recommendation; switching back is a one-line change). | IC-0b |
 | Sprint 9 feature | **An ingredient checker by product name.** No barcodes (parked). Three safety levels for everyone (banned / restricted or medicine-only / good to know), never the word "safe"; a personal verdict (Good fit / Not needed / Use with care / Not for you) for profile owners; every ingredient explained in English and Bangla. **No extra questions for users.** | IC-0a … IC-7 |
+
+### Sprint 10 decisions (12 December 2026)
+
+From `docs/plans/run-sprint-10.md`.
+
+| # | Topic | Decision | Item |
+|---|---|---|---|
+| D1 | What the checker covers | **Owner, 12 Dec 2026:** Fashion AI is a one-stop lifestyle app, so the checker covers every personal-care and cosmetic product, not only face skincare (baby, hair, lip, makeup now; body care and more later). All 1,005 rows are loaded. Face-skincare groups get the personal verdict; the others get the safety check only, plus the group's own rules (e.g. the under-3 rules for baby products). New groups are added as data, without code changes. | IC-8 |
+| D2 | Steroid-cream check and sunscreen coach | **Both in this sprint** (default, 12 Dec 2026; the owner's prompt said to use the default). | IC-9, IC-10 |
+| N-9 | Fashion prices | Build with the current 64-row data (owner, 11 Dec 2026). This lifts the fashion freeze for FA-13 only. | FA-13 |
+| N-17 | Speed rules | **Owner, 12 Dec 2026:** keep one container up and use `docker compose exec`; per item run only the tests of the changed code (`--keepdb --parallel`); the full gate, all reviews and the full e2e suite once, at the end; never re-run a passing suite without a change. | rest of Sprint 10 |
+| N-15 | Awareness, not alarm (`docs/plans/run-sprint-10-addendum.md`) | **Owner, 12 Dec 2026:** "we will only set caution, awareness, we don't block things." The app informs; it never blocks or hides a product. No commands ("don't use", "never", "hold off"); "banned" only when literally true, with where and since; a prescription medicine reads "if a doctor prescribed it, use it the way they advised"; no red, no alarm words, no exclamation marks. Labels: "Caution" / "Caution: medicine" / "Good to know" / "Nothing flagged"; "Not for you" shows as "Ask a doctor first" (pregnancy, medicine, red flag) or "Use with care". Engine levels and verdict keys are unchanged. Every clinical text is PROVISIONAL until the dermatologist reviews it after the soft launch (`docs/review/dermatologist-package.md`, "Caution texts for review"). | IC-8c (then IC-9, IC-10) |
+| N-16 | Both sides, for everyone | **Owner, 12 Dec 2026:** when the app speaks about a product, an active or a medicine, it gives what it may do (realistic, with a time frame where known, no promises) and what to know (side effects stated specifically: what, with what use, to whom, with the source), pregnant and breastfeeding users included. "Calm does not mean vague." IC-8c keeps every existing finding specific and every source; the full benefits and side-effects content for actives is IC-11 (Sprint 11). | IC-8c, IC-9, IC-10, IC-11 |
 
 ## 14. Older documents (history only)
 

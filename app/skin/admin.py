@@ -8,6 +8,7 @@ from .models import (
     FaceMask, FaceMaskIngredient, FaceMaskStep,
     SkinGoal, SkinGoalIngredient,
     Product, ProductClick, ProductSuggestion, QuizStepCount, ShopAffiliate, TrendItem, UserSkinProfile,
+    ProductCategory, ChildSafetyRule, MedicineProduct,
 )
 
 
@@ -305,6 +306,52 @@ class BannedProductAdmin(admin.ModelAdmin):
     list_display = ["name", "brand", "regulator", "source_date", "is_active"]
     list_filter = ["regulator", "source_date", "is_active"]
     search_fields = ["name", "brand", "norm"]
+
+
+@admin.register(MedicineProduct)
+class MedicineProductAdmin(admin.ModelAdmin):
+    """IC-9: medicine entries (facts from a Bangladeshi drug database page). Never add one without its source page and date."""
+
+    list_display = ["brand", "form", "strength", "company", "checked_on", "is_active"]
+    list_filter = ["form", "checked_on", "is_active"]
+    search_fields = ["brand", "brand_key", "company"]
+    readonly_fields = ["brand_key", "seed_key"]
+
+
+@admin.register(ProductCategory)
+class ProductCategoryAdmin(admin.ModelAdmin):
+    """IC-8: a new research group is a new row here, or one more name in a row's research groups."""
+
+    list_display = ["key", "name_en", "name_bn", "application", "personal_verdict", "under_3", "whitening"]
+    list_filter = ["application", "personal_verdict", "under_3", "whitening"]
+    search_fields = ["key", "name_en", "name_bn"]
+    KEEP = "other"          # the importer's fallback for a row with no category
+
+    def get_readonly_fields(self, request, obj=None):
+        # Review D1: products store the key, so it is set once, when the row is added.
+        readonly = list(super().get_readonly_fields(request, obj))
+        return readonly + ["key"] if obj is not None else readonly
+
+    def has_delete_permission(self, request, obj=None):
+        if obj is not None and obj.key == self.KEEP:
+            return False
+        return super().has_delete_permission(request, obj)
+
+    def delete_queryset(self, request, queryset):
+        """The bulk "delete selected" action keeps "other" too."""
+        if queryset.filter(key=self.KEEP).exists():
+            self.message_user(request, f'The "{self.KEEP}" category is kept: imports fall back to it.', level="warning",
+                              fail_silently=True)
+        super().delete_queryset(request, queryset.exclude(key=self.KEEP))
+
+
+@admin.register(ChildSafetyRule)
+class ChildSafetyRuleAdmin(admin.ModelAdmin):
+    """IC-8: the EU rules for products for children under 3. Each needs its source and date."""
+
+    list_display = ["code", "source_name", "source_date", "annex_ref", "is_active"]
+    list_filter = ["is_active"]
+    search_fields = ["code", "reason", "source_name"]
 
 
 @admin.register(ProductSuggestion)

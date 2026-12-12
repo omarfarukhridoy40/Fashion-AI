@@ -8,7 +8,7 @@ import math
 from django.utils import translation
 from django.utils.translation import gettext
 
-from . import db_access, labels, logic, suit, suit_svg
+from . import db_access, labels, logic, prices, suit, suit_svg
 from .forms import SuitDesignForm
 from .models import FashionProfile, SuitDesign
 from .services import _bangla, _pick, _taka
@@ -148,6 +148,19 @@ def page_context(user, form):
         "women": bool(profile and profile.gender == "women"),
         "has_profile": profile is not None,
         "occasions": [(key, _pick(row, "label", bangla)) for key, row in data["rules"]["occasion"].items()],
+        "suit_prices": suit_prices(facts["budget"]),
+    }
+
+
+def suit_prices(tier):
+    """FA-13: what a suit costs in Dhaka for the tier: the checked rows, or "price not checked yet" with the search links."""
+    checked = db_access.get_item_prices()
+    links = logic.shop_links(prices.SUIT_SEARCH, "men", tier, db_access.get_shops())
+    return {
+        "tier": tier,
+        "intro": gettext(prices.TEXTS["suit_intro"]) % {"tier": str(labels.BUDGET[tier]).lower()},
+        "items": [{"key": key, "label": gettext(label), "shop_price": prices.shop_price(checked, item, "men", tier, links)}
+                  for key, item, label in prices.SUIT_ITEMS],
     }
 
 
@@ -264,4 +277,5 @@ def studio_payload(user, occasion=None):
         "suggestion": suggestion,
         "guidance": [_note_text(kind, key, data["rules"][kind][key], bangla, data["colours"]) for kind, key in notes],
         "saved": design_payload(saved) if saved else None,
+        "suit_prices": suit_prices(facts["budget"]),
     }

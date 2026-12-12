@@ -31,7 +31,7 @@ from .ingredients.parse import norm
 from .models import (
     Ingredient, ConcernTimeline, ConflictPair, AvoidIngredient,
     PlainTextKeyword, NextGoal, FaceMask, SkinGoal, Product,
-    BannedProduct, IngredientAlias, IngredientFlag, SafetySubstance,
+    BannedProduct, IngredientAlias, IngredientFlag, SafetySubstance, ProductCategory, ChildSafetyRule, MedicineProduct,
 )
 
 
@@ -416,6 +416,59 @@ def get_ingredient_kb():
     return result
 
 
+PRODUCT_CATEGORIES_CACHE_KEY = "product_categories_v2"     # v2: rinse-off words and the rule levels
+
+
+def get_product_categories():
+    """
+    IC-8: the product categories and the children's (under 3) rules, plain data.
+    {"categories": {key: {"key", "name_en", "name_bn", "application", "personal_verdict", "under_3", "whitening",
+                          "research_groups", "rinse_off_words"}},
+     "child_rules": [{"code", "terms", "reason", "reason_bn", "source_name", "source_url", "source_date", "caution_leave_on",
+                      "leave_on_only"}]}
+    """
+    cache_key = versioned_key(PRODUCT_CATEGORIES_CACHE_KEY)
+    cached = content_get(cache_key)
+    if cached is not None:
+        return cached
+    categories = {}
+    for row in ProductCategory.objects.order_by("key").values(
+            "key", "name_en", "name_bn", "application", "personal_verdict", "under_3", "whitening", "research_groups",
+            "rinse_off_words"):
+        row["rinse_off_words"] = [norm(w) for w in (row["rinse_off_words"] or []) if isinstance(w, str) and norm(w)]
+        categories[row["key"]] = row
+    rules = []
+    for row in ChildSafetyRule.objects.filter(is_active=True).order_by("code").values(
+            "code", "terms", "reason", "reason_bn", "source_name", "source_url", "source_date", "caution_leave_on", "leave_on_only"):
+        row["source_date"] = row["source_date"].isoformat()
+        row["terms"] = [norm(t) for t in (row["terms"] or []) if isinstance(t, str) and norm(t)]
+        rules.append(row)
+    result = {"categories": categories, "child_rules": rules}
+    content_set(cache_key, result)
+    return result
+
+
+MEDICINE_INDEX_CACHE_KEY = "medicine_index_v1"
+
+
+def get_medicine_index():
+    """
+    IC-9: the active medicine entries for search, plain data (about 380 rows), cached per content version.
+    [{"pk", "brand", "brand_key", "generics", "form", "strength", "company"}]
+    """
+    cache_key = versioned_key(MEDICINE_INDEX_CACHE_KEY)
+    cached = content_get(cache_key)
+    if cached is not None:
+        return cached
+    result = []
+    for row in MedicineProduct.objects.filter(is_active=True).order_by("brand_key", "form").values(
+            "pk", "brand", "brand_key", "generics", "form", "strength", "company"):
+        row["generics"] = [norm(g) for g in (row["generics"] or []) if isinstance(g, str) and norm(g)]
+        result.append(row)
+    content_set(cache_key, result)
+    return result
+
+
 def clear_all_caches():
     """
     ARC-1: make every db_access entry stale in every worker (bumps the shared
@@ -463,7 +516,7 @@ _BENGALI = re.compile(r"[ঀ-৿]")
 
 def _product_row(product):
     return {"kind": "product", "pk": product.pk, "brand": product.brand, "name": product.name, "variant": product.variant,
-            "category": product.category, "has_inci": product.has_inci, "price_min_bdt": product.price_min_bdt,
+            "category": product.category_id or "", "has_inci": product.has_inci, "price_min_bdt": product.price_min_bdt,
             "price_max_bdt": product.price_max_bdt}
 
 
@@ -496,3 +549,12 @@ def search_product_rows(q):
             "banned": [{"kind": "banned", "pk": b.pk, "name": b.name, "regulator": b.regulator, "reason": b.reason,
                         "reason_bn": b.reason_bn, "source_url": b.source_url, "source_date": b.source_date.isoformat()}
                        for b in banned]}
+
+
+def get_sunscreen_products():
+    """
+    IC-10: the visible sunscreens with a price (the cost-per-day list reads their size from the variant). Product rows,
+    not cached here: skin.ingredients.service caches the built list per content version (a Product save bumps it).
+    """
+    return list(Product.objects.filter(is_active=True, is_demo=False, category_id="sunscreen", price_min_bdt__gt=0)
+                .exclude(variant="").order_by("pk"))

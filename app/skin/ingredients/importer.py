@@ -6,6 +6,8 @@ confidence, bd_version, checked_on (YYYY-MM-DD), made_in, sold_at ("a; b"), pric
 popularity_signal, notes. The research format (docs/data/SOURCES.md, addendum §1) is read as it is: its column names
 map onto these. brand and name are required; source_url only when the row has a list; a row with no list must say
 where it is sold (the evidence that it exists). No list is allowed but reported (flagged for whitening/beauty creams).
+IC-8: the category column is a ProductCategory key or one of its research group names ("face wash", "night cream",
+"makeup base: primer"); the rows are passed in (category_lookup), so this module stays free of models.
 """
 
 import datetime
@@ -21,11 +23,9 @@ CHECKER_COLUMNS = ("brand", "name", "variant", "aliases", "category", "ingredien
 RESEARCH_COLUMNS = {"product_name": "name", "variant_or_size": "variant", "ingredients_exact": "ingredients",
                     "ingredients_source_url": "source_url", "source_type": "source_kind", "bangladesh_version": "bd_version",
                     "date_collected": "checked_on"}
-CATEGORY_NAMES = {"face wash": "cleanser", "body lotion": "moisturiser", "moisturizer": "moisturiser"}
 BD_NAMES = {"yes": "bd", "no": "import"}
 _PRICE = re.compile(r"^\s*(\d{1,6})(?:\s*-\s*(\d{1,6}))?\s*$")
 _WEEKLY = re.compile(r"weekly sales\s+(\d{1,7})", re.IGNORECASE)
-CATEGORIES = {"cleanser", "toner", "serum", "moisturiser", "sunscreen", "whitening_cream", "beauty_cream", "soap", "mask", "other"}
 SOURCE_KINDS = {"brand_site", "retailer", "label_photo", "user_suggestion"}
 CONFIDENCE = {"high", "medium", "low"}
 BD_VERSIONS = {"bd", "import", "unknown"}
@@ -41,17 +41,46 @@ def dedupe_key(brand, name, variant):
     return "|".join(norm(part) for part in (brand, name, variant))[:400]
 
 
-def looks_whitening(name, category):
+def category_lookup(categories):
+    """
+    IC-8: ProductCategory rows (plain dicts with key, research_groups, whitening) -> what validate_checker_row reads:
+    {"names": {group or key: key}, "prefixes": [(prefix, key)], "whitening": {keys}, "keys": [keys]}. A group name
+    ending in "*" matches every group that starts with it ("makeup base:*").
+    """
+    names, prefixes = {}, []
+    for row in categories:
+        names[norm(row["key"])] = row["key"]
+        for group in row.get("research_groups") or ():
+            group = str(group).strip()
+            if group.endswith("*"):
+                prefixes.append((norm(group[:-1]), row["key"]))
+            elif norm(group):
+                names.setdefault(norm(group), row["key"])
+    return {"names": names, "prefixes": sorted(prefixes, key=lambda p: -len(p[0])),
+            "whitening": {row["key"] for row in categories if row.get("whitening")}, "keys": sorted(row["key"] for row in categories)}
+
+
+def category_for(value, lookup):
+    """A CSV's category or research group -> a category key, or None when no ProductCategory row names it."""
+    value = norm(value) or "other"
+    if value in lookup["names"]:
+        return lookup["names"][value]
+    return next((key for prefix, key in lookup["prefixes"] if prefix and value.startswith(prefix)), None)
+
+
+def looks_whitening(name, category, whitening_categories=()):
     text = f" {norm(name)} "
-    return category in {"whitening_cream", "beauty_cream"} or any(word in text for word in WHITENING_WORDS)
+    return category in whitening_categories or any(word in text for word in WHITENING_WORDS)
 
 
-def validate_checker_row(row):
-    """-> (clean fields for Product, [errors], [warnings]). Text is cut to the model's lengths; nothing is guessed."""
+def validate_checker_row(row, categories):
+    """
+    -> (clean fields for Product, [errors], [warnings]). Text is cut to the model's lengths; nothing is guessed.
+    `categories` is category_lookup() of the ProductCategory rows (IC-8: the categories are data, not code).
+    """
     errors, warnings = [], []
     row = {RESEARCH_COLUMNS.get(str(key).strip(), str(key).strip()): value for key, value in row.items() if key is not None}
     get = {key: str(row.get(key) or "").strip() for key in CHECKER_COLUMNS}
-    get["category"] = CATEGORY_NAMES.get(get["category"].lower(), get["category"])
     get["bd_version"] = BD_NAMES.get(get["bd_version"].lower(), get["bd_version"])
     for column in ("brand", "name"):
         if not get[column]:
@@ -80,9 +109,11 @@ def validate_checker_row(row):
         parts = urlsplit(url)
         if parts.scheme not in ("http", "https") or not parts.netloc or len(url) > 500:
             errors.append("source_url: use an http(s) link with a host")
-    category = get["category"].lower() or "other"
-    if category not in CATEGORIES:
-        errors.append(f"category: one of {', '.join(sorted(CATEGORIES))}")
+    category = category_for(get["category"], categories)
+    if category is None:
+        errors.append(f"category: \"{get['category'][:60]}\" is not a product category; use one of {', '.join(categories['keys'])}, "
+                      "or add the group to a category's research groups in the admin")
+        category = "other"
     for column, allowed, default in (("source_kind", SOURCE_KINDS, ""), ("confidence", CONFIDENCE, ""), ("bd_version", BD_VERSIONS, "unknown")):
         value = get[column].lower() or default
         if value and value not in allowed:
@@ -100,7 +131,7 @@ def validate_checker_row(row):
     if len(aliases) > MAX_ALIASES:
         errors.append(f"aliases: at most {MAX_ALIASES}")
     if not get["ingredients"]:
-        flagged = looks_whitening(get["name"], category) or "FLAG:" in get["notes"]
+        flagged = looks_whitening(get["name"], category, categories["whitening"]) or "FLAG:" in get["notes"]
         warnings.append("no ingredient list" + (" on a whitening/beauty cream" if flagged else ""))
     clean = {"brand": get["brand"], "name": get["name"], "variant": get["variant"], "aliases": aliases[:MAX_ALIASES],
              "category": category, "inci_raw": get["ingredients"], "source_url": url, "source_kind": get["source_kind"],

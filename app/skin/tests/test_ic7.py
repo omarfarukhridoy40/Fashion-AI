@@ -13,7 +13,7 @@ LABEL_NOTE = "We judge only what&#x27;s printed on the label."
 
 def make_product(**extra):
     fields = dict(brand="Testbrand", name="Testbrand Calming Gel", variant="50ml", note="", ingredient_key="", is_recommendable=False,
-                  category="moisturiser", inci_raw="Aqua, Glycerin, Niacinamide, Phenoxyethanol", source_url="https://example.com/gel",
+                  category_id="moisturiser", inci_raw="Aqua, Glycerin, Niacinamide, Phenoxyethanol", source_url="https://example.com/gel",
                   source_kind="retailer", sold_at=["Shopone"], price_min_bdt=500, price_max_bdt=650)
     fields.update(extra)
     return Product.objects.create(**fields)

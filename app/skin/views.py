@@ -23,9 +23,11 @@ from .localize import localize, localize_text
 from .catalogue import host_fits_shop, match_products, safe_shop_url, with_affiliate
 from metrics.models import record
 
-from .models import Product, ProductClick, QuizStepCount, ShopAffiliate, UserSkinProfile
+from .camera_scans import save_scan
+from .models import CameraScan, Product, ProductClick, QuizStepCount, ShopAffiliate, UserSkinProfile
 from doctor.services import delete_patient_data
 from fashion.services import delete_fashion_data
+from user.marketing import opt_out as marketing_opt_out
 from .throttles import anonymous_save_allowed, click_counted
 from django.utils.translation import gettext, gettext_lazy
 
@@ -212,8 +214,13 @@ QUESTIONNAIRE_VERSION = "2026-12"
 # version whenever the wording in skin_form.html changes.
 # S-12 (decision 8): "kept for 90 days" wording, 9 Dec 2026.
 # S8-7 (owner decision 8): answers kept without identity, personal data deleted on request, the booked doctor, 11 Dec 2026.
-# skin.anonymise.KEEP_CONSENT_VERSIONS must list every version whose text names the anonymised keeping.
-CONSENT_VERSION = "2026-12-3"
+# DF-1: the camera numbers kept to show progress, and kept without identity after a deletion, 12 Dec 2026.
+# Healthcare review L13 (12 Dec 2026): "that copy can't be traced back to me" -> "that copy is not linked to me". The meaning
+# (an anonymised copy kept after a deletion) is the same, but the wording in skin_form.html changed, so the version is bumped
+# as the rule above says; 2026-12-5 names the same keeping as 2026-12-4 and is in both KEEP lists.
+# skin.anonymise.KEEP_CONSENT_VERSIONS must list every version whose text names the anonymised keeping
+# (and SCAN_KEEP_CONSENT_VERSIONS every version that names it for the camera numbers).
+CONSENT_VERSION = "2026-12-5"
 DASHBOARD_CONSENT_VERSION = "2026-12-3d"     # healthcare review L8: the dashboard box has its own wording
 CONSENT_REQUIRED_MESSAGE = gettext_lazy(
     "Please tick the box to agree that we may use your answers to suggest a routine. "
@@ -378,6 +385,7 @@ def _persist_skin_profile(request, result, post=None):
             defaults=defaults,
             create_defaults=create_defaults,
         )
+        owner = {"user": request.user}
     else:
         # session_key can be None until the session is saved — force a save so we
         # have a stable key to attach the anonymous profile to.
@@ -390,6 +398,11 @@ def _persist_skin_profile(request, result, post=None):
             defaults=defaults,
             create_defaults=create_defaults,
         )
+        owner = {"session_key": request.session.session_key}
+    # DF-1: the camera scan's numbers, under the consent ticked on this submission only (a goals update keeps an
+    # older consent, so it never keeps a scan). Security review S1: the box itself is passed, and save_scan checks it.
+    if post.get("goals_update") != "1":
+        save_scan(post, consent=post.get("consent"), consent_version=CONSENT_VERSION, **owner)
     record("result_saved")
     return True
 
@@ -574,10 +587,12 @@ def delete_my_data(request):
     CSRF-protected; the dashboard asks for confirmation first.
     """
     deleted, _ = UserSkinProfile.objects.filter(linked_user=request.user).delete()
+    deleted += CameraScan.objects.filter(user=request.user).delete()[0]     # DF-1: anonymised or deleted (skin.apps)
     deleted += delete_fashion_data(request.user)   # Sprint 4 security review H1: body measurements go too
     deleted += delete_patient_data(request.user)   # DR-2: consultation bookings, shared results and photos
     deleted += _delete_growth_data(request.user)   # GR-2: the Glow Challenge, its check-ins and photos
     ProductClick.objects.filter(user=request.user).update(user=None)   # P-1: clicks stay as counts, unlinked
+    marketing_opt_out(request.user)                # DF-4 (N-7): no email is kept for marketing after deletion
     if deleted:
         messages.success(request, gettext("Your saved data has been deleted."))
     else:

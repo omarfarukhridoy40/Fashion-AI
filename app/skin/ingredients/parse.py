@@ -29,6 +29,13 @@ _STRENGTH = re.compile(r"(?<![\d.,])\d{1,4}(?:[.,]\d{1,3})? ?%")     # bounded: 
 _BRACKETS = re.compile(r"[(\[]([^()\[\]]*)[)\]]")
 _CI = re.compile(r"\bc\.?\s?i\.?\s?(\d{5})\b")
 _FOOTNOTE = re.compile(r"^\s*[*†‡]")
+_LIST_SEPARATOR = re.compile(r"[,;•·|，।]")
+# IC-8 B7: the US drug-facts layout ("Active Ingredient(s) ... Purpose ... Inactive Ingredients: ...").
+_ACTIVE_HEADING = re.compile(r"\bactive\s+ingredients?\b\s*:?", re.IGNORECASE)
+_INACTIVE_HEADING = re.compile(r"\binactive\s+ingredients?\b\s*:?", re.IGNORECASE)
+_PURPOSE = re.compile(r"\(\s*(?:sunscreen|sun\s+screen)\s*\)|\b(?:purposes?|skin\s+lighteners?|skin\s+protectants?|sun\s*screens?)\b"
+                      r"|\bu\.?\s?s\.?\s?p\.?(?![\w])|\.{2,}|…", re.IGNORECASE)
+_ACTIVE_STRENGTH = re.compile(r"(?<![\d.,])\d{1,3}(?:\.\d{1,3})? ?%")
 # Addendum B5: blends printed as one name. "(and)", "[and]" and "&" always join two names; a plain " and " only when
 # the whole name is not known (the matcher tries the whole first).
 _BLEND = re.compile(r"\s*(?:\(\s*and\s*\)|\[\s*and\s*\]|&)\s*|\s+and\s+", re.IGNORECASE)
@@ -53,6 +60,11 @@ def _forms(raw):
     return [f for f in dict.fromkeys(forms) if f]
 
 
+def plain_name(raw):
+    """One listed name without its strength, normalised ("Salicylic Acid 2%" -> "salicylic acid")."""
+    return norm(_STRENGTH.sub("", str(raw or "")[:MAX_TOKEN_CHARS]))
+
+
 def _is_code(raw):
     text = norm(raw).strip("[]() ")
     return bool(_CODE.fullmatch(text)) and not _CI.search(text)
@@ -65,6 +77,47 @@ def blend_part(raw, position, may_contain):
             "strength": strength.group(0).replace(" ", "") if strength else ""}
 
 
+def _without_footnotes(text):
+    """
+    Footnote lines ("*organic", "† certified") are not names. IC-8 B6: a marked line is a footnote only if it is not
+    the first non-empty line and has no list separator, so a list whose first name carries a marker is still read.
+    """
+    lines, first = [], True
+    for line in text.splitlines():
+        if line.strip():
+            if not first and _FOOTNOTE.match(line) and not _LIST_SEPARATOR.search(line):
+                continue
+            first = False
+        lines.append(line)
+    return "\n".join(lines)
+
+
+def _drug_facts(text):
+    """
+    IC-8 B7: the US drug-facts layout. "Active Ingredients ... Purpose. Name U.S.P. 2% ... Skin Lightener. Inactive
+    Ingredients: Water, ..." -> "Name 2%, Water, ...": each active is a name with its strength, the purpose words are
+    dropped, and the inactive list follows. Any other text (no "Inactive" heading, no strengths) is returned as it is.
+    """
+    active = _ACTIVE_HEADING.search(text)
+    if not active:
+        inactive = _INACTIVE_HEADING.match(text.lstrip())
+        return text.lstrip()[inactive.end():] if inactive else text
+    inactive = _INACTIVE_HEADING.search(text, active.end())
+    if not inactive:            # without the second heading we can't tell where the actives end: read it as printed
+        return text
+    part = text[active.end():inactive.start()]
+    names, start = [], 0
+    for strength in _ACTIVE_STRENGTH.finditer(part):
+        name = _PURPOSE.sub(" ", part[start:strength.start()]).strip(" .:;,-\t\r\n")
+        start = strength.end()
+        if re.search(r"[^\W\d_]", name):
+            names.append(f"{_SPACES.sub(' ', name)} {strength.group(0).replace(' ', '')}")
+    if not names:
+        return text
+    before = text[:active.start()].strip(" .,;:\t\r\n")
+    return ", ".join([before] * bool(before) + names + [text[inactive.end():]])
+
+
 def split_label(text):
     """
     A printed ingredient label -> {"items": [{"raw", "forms", "position", "strength", "may_contain"}], "truncated", "count"}.
@@ -73,8 +126,7 @@ def split_label(text):
     text = str(text or "")
     truncated = len(text) > MAX_INCI_CHARS
     text = text[:MAX_INCI_CHARS]
-    lines = [line for line in text.splitlines() if not _FOOTNOTE.match(line)]
-    text = _LEAD.sub("", "\n".join(lines), count=1)
+    text = _LEAD.sub("", _drug_facts(_without_footnotes(text)), count=1)
     parts = _MAY_CONTAIN.split(text, maxsplit=1)
     items = []
     for may_contain, chunk in enumerate(parts):

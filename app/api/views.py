@@ -11,6 +11,7 @@ and the Android app (AND-1) call the same engine through the same rules.
                    DELETE removes it (delete-my-data, S-10).
 """
 
+import json
 import logging
 
 from django.contrib.auth import authenticate
@@ -34,7 +35,7 @@ from doctor.services import delete_patient_data
 from fashion.services import delete_fashion_data
 from skin import face_ai
 from skin.camera import CameraDataError, analyse_camera_payload
-from skin.models import ProductClick, QuizStepCount, UserSkinProfile
+from skin.models import CameraScan, ProductClick, QuizStepCount, UserSkinProfile
 from skin.localize import localize, localize_text
 from metrics.models import record
 from skin.views import _persist_skin_profile, _regenerate_result, _run_full_analysis, record_quiz_finished, stamp_consent
@@ -97,6 +98,8 @@ def _quiz_querydict(data):
             continue
         if key == "consent":
             qd["consent"] = "yes"
+        elif key == "camera_scan":
+            qd[key] = json.dumps(value)      # DF-1: skin.camera_scans reads it as the web form posts it
         elif isinstance(value, list):
             qd.setlist(key, [str(v) for v in value])
         elif value not in (None, ""):
@@ -261,16 +264,21 @@ class ProfileView(APIView):
 
     @extend_schema(request=None, responses={200: inline_serializer(
         "DeleteResponse", {"deleted": serializers.IntegerField(), "fashion_deleted": serializers.IntegerField(),
-                           "doctor_deleted": serializers.IntegerField(), "growth_deleted": serializers.IntegerField()})})
+                           "doctor_deleted": serializers.IntegerField(), "growth_deleted": serializers.IntegerField(),
+                           "camera_scans_deleted": serializers.IntegerField()})})
     def delete(self, request):
         """S-10 delete-my-data: every skin profile of this user, and (Sprint 4 security H1) the fashion profile and suit. The account stays."""
         profiles = UserSkinProfile.objects.filter(linked_user=request.user)
         count = profiles.count()
         profiles.delete()
+        scans = CameraScan.objects.filter(user=request.user).delete()[0]     # DF-1: anonymised or deleted (skin.apps)
         ProductClick.objects.filter(user=request.user).update(user=None)   # P-1: clicks stay as counts, unlinked
+        from user.marketing import opt_out
+        opt_out(request.user)                      # DF-4 (N-7): no email is kept for marketing after deletion
         from growth.challenge_services import delete_growth_data   # local: growth imports skin views
         return Response({"deleted": count, "fashion_deleted": delete_fashion_data(request.user),
-                         "doctor_deleted": delete_patient_data(request.user), "growth_deleted": delete_growth_data(request.user)})
+                         "doctor_deleted": delete_patient_data(request.user), "growth_deleted": delete_growth_data(request.user),
+                         "camera_scans_deleted": scans})
 
 
 class QuizStepView(APIView):

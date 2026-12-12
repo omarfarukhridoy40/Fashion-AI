@@ -1,18 +1,25 @@
 """
 IC-4: the one verdict engine (docs/design/ingredient-checker.md §3). Pure: no models, no settings.
 
-safety_check(profile)                      -> the safety level for everyone (banned / restricted / good to know / none ...)
+safety_check(profile, tables)              -> the safety level for everyone (banned / restricted / good to know / none ...)
 personal_verdict(profile, user, tables)    -> Not for you > Use with care > Not needed > Good fit, with reasons
-check(profile, user, tables)               -> {"safety", "personal", "ingredients", "unknown", "truncated", "count"}
+check(profile, user, tables, for_baby)     -> {"safety", "personal", "ingredients", "unknown", "truncated", "count", "face_only",
+                                              "under_3"}
 
 It replaces the Sprint 6 TR-1 verdict (skin/trends.py): the TR-1 rules are kept word for word where unchanged.
 Wording rule: never "safe"; a product is never said to treat, cure or fix anything.
+IC-8c (owner decisions N-15, N-16, 12 Dec 2026): awareness, not alarm. The texts say what was found and what it means, and
+leave the choice to the user: no commands ("don't use", "never", "hold off"), "banned" only when literally true and always
+with where and since, a prescription medicine respects the doctor. Levels and verdict keys are unchanged; the labels shown
+for them are in skin.ingredients.service (display_labels).
 Texts are English msgids with named args; skin.ingredients.service translates them.
 """
 
 from urllib.parse import urlsplit
 
 from django.utils.translation import gettext_noop
+
+from .parse import norm, plain_name
 
 GOOD, NOT_NEEDED, CARE, NOT_FOR_YOU = "good_fit", "not_needed", "use_with_care", "not_for_you"
 VERDICT_ORDER = (NOT_FOR_YOU, CARE, NOT_NEEDED, GOOD)
@@ -23,18 +30,22 @@ STRONG_FLAGS = {"exfoliant", "strong_active"}
 STRONG_DEFAULT = {"retinol", "salicylic_acid", "lactic_acid", "vitamin_c", "azelaic_acid", "tranexamic_acid", "alpha_arbutin"}
 NO_DOUBLING_NEEDED = {"glycerin", "spf", "hyaluronic_acid", "ceramides", "panthenol", "squalane", "centella"}
 EXFOLIANT_FAMILIES = {"salicylic_acid", "lactic_acid"}
-WHITENING_WORDS = ("whitening", "fairness", "fair ", "beauty cream", "glow cream", "ফর্সা", "ফেয়ারনেস", "রং ফর্সা")
-WHITENING_CATEGORIES = {"whitening_cream", "beauty_cream"}
+# IC-8 W1: "lightening" / "lightener" (Porcelana, Kozicare, Lilac Spot Lightener) are whitening words too.
+WHITENING_WORDS = ("whitening", "fairness", "fair ", "beauty cream", "glow cream", "lightening", "lightener", "ফর্সা", "ফেয়ারনেস",
+                   "রং ফর্সা")
 
 LABEL_NOTE = gettext_noop("We judge only what's printed on the label.")
 LEVEL_TEXT = {
-    NONE: gettext_noop("No banned or restricted ingredients found."),
-    PARTIAL: gettext_noop("No banned or restricted ingredients found in the names we recognised. We could not read %(count)s."),
+    NONE: gettext_noop("We found nothing on the safety lists we check."),
+    PARTIAL: gettext_noop("We found nothing on the safety lists in the names we recognised. We could not read %(count)s."),
     NO_LIST: gettext_noop("We have no ingredient list for this product, so we can't check it. Look for the list on the pack."),
 }
-NO_LIST_WHITENING = gettext_noop("This looks like a whitening or beauty cream with no ingredient list. BSTI has found mercury in "
-                                 "creams like this, and mercury is usually not printed on the label. Don't use a cream whose "
-                                 "ingredients you can't see.")
+# Review follow-up H3 (healthcare-reviewer): what BSTI found, and what mercury does (N-16: calm but specific).
+NO_LIST_WHITENING = gettext_noop("We found no ingredient list for this whitening or beauty cream. BSTI has found mercury and "
+                                 "hydroquinone above the legal limits in some whitening creams sold here, and these are rarely "
+                                 "printed on labels. Mercury can damage the kidneys and nerves. If you use it, buy from a trusted "
+                                 "seller and look for the list on the pack.")
+LEAVE_ON_APP, RINSE_OFF_APP, EITHER_APP = "leave_on", "rinse_off", "either"
 
 
 def _pregnancy_unsafe_keys(profile, unsafe_keys):
@@ -44,13 +55,21 @@ def _pregnancy_unsafe_keys(profile, unsafe_keys):
 
 
 def jurisdiction(hit):
-    """(where, since) of a banned substance, from its source: the EU, Bangladesh (BSTI) or none known."""
+    """
+    (where, since) of a banned substance, from its source: the EU, Bangladesh (BSTI) or none known.
+    Review follow-up L11: mercury is not allowed in EU cosmetics at all, and above 1 ppm under the Minamata Convention since
+    2020 (its phase-out date), so "where" says both. "since" is shown only when the source date is the date that ban started:
+    a source that is the 2009 cosmetics regulation itself (old Annex II bans carried over from Directive 76/768) gives no
+    year, so the text doesn't suggest the ban is from 2009.
+    """
     source = hit.get("source_name", "")
     since = (hit.get("source_date") or "")[:4]
+    if source.startswith("EU Regulation 1223/2009"):
+        since = ""
     if "BSTI" in source:
         return gettext_noop("Bangladesh"), since
     if "Minamata" in source:
-        return gettext_noop("the EU and under the Minamata Convention"), since
+        return gettext_noop("the EU, and above 1 ppm under the Minamata Convention"), since
     if source.startswith("EU "):
         return gettext_noop("the EU"), since
     return "", since
@@ -61,7 +80,75 @@ def _host(url):
     return host[4:] if host.startswith("www.") else host
 
 
-RINSE_OFF = {"cleanser", "soap"}
+def category_row(profile, tables):
+    """IC-8: the product's ProductCategory row (plain data from the tables), or None (pasted, or no category)."""
+    return (tables.get("categories") or {}).get((profile.get("product") or {}).get("category") or "")
+
+
+def scope(profile, tables, for_baby=False):
+    """
+    IC-8 -> (personal, under_3). The personal verdict is worked out for face skincare only (ProductCategory.personal_verdict;
+    a product with no category, or a paste, counts as face skincare as before). Children's products (under_3) and a paste
+    marked "for a baby" get the children's rules and no personal verdict (the quiz is about the user's own face).
+    """
+    row = category_row(profile, tables)
+    under_3 = bool(for_baby or (row and row.get("under_3")))
+    personal = (row.get("personal_verdict", True) if row else True) and not under_3
+    return personal, under_3
+
+
+def _item_names(item, rows):
+    """
+    The plain names one listed item goes by: as printed (without its strength), its ingredient's INCI name, its key. A
+    family match ("...salicyl..." read as salicylic acid) is not the ingredient itself, so only the printed name counts.
+    """
+    names = {plain_name(item.get("raw", ""))}
+    key = item.get("key")
+    if key and item.get("how") != "family":
+        names |= {norm((rows.get(key) or {}).get("inci", "")), key.replace("_", " ")}
+    return {name for name in names if name}
+
+
+def application(profile, tables):
+    """
+    Leave-on, rinse-off or either ("either" for a paste or a category that may be both). Review follow-up M7: a word in the
+    product's name from its category's rinse_off_words (e.g. "shampoo" in the leave-on baby category) makes it rinse-off.
+    """
+    product = profile.get("product") or {}
+    category = product.get("category", "")
+    row = category_row(profile, tables)
+    name = f" {(product.get('name_norm') or '').casefold()} "
+    if row and any(f" {word}" in name for word in row.get("rinse_off_words") or ()):
+        return RINSE_OFF_APP
+    if category in tables.get("rinse_off_categories", ()):
+        return RINSE_OFF_APP
+    if category in tables.get("leave_on_categories", ()):
+        return LEAVE_ON_APP
+    return EITHER_APP
+
+
+def _child_rules(profile, tables):
+    """
+    IC-8: the EU rules for children under 3 (ChildSafetyRule rows), each with its source; PROVISIONAL wording.
+    Review follow-up M7/M8: a rule about leave-on products only is skipped for a rinse-off product (a baby shampoo); a rule
+    marked caution_leave_on (salicylic acid, IPBC) is a caution (level "restricted", label "Caution") in a leave-on
+    product, and a note ("Good to know") otherwise, including a paste, whose application is not known.
+    """
+    rows, findings = tables.get("rows") or {}, []
+    applies = application(profile, tables)
+    for rule in tables.get("child_rules") or ():
+        if applies == RINSE_OFF_APP and rule.get("leave_on_only"):
+            continue
+        level = RESTRICTED if rule.get("caution_leave_on") and applies == LEAVE_ON_APP else GOOD_TO_KNOW
+        terms = set(rule["terms"])
+        names = [item.get("key") or item["raw"] for item in profile.get("items", []) if _item_names(item, rows) & terms]
+        names = list(dict.fromkeys(names))
+        if names:
+            findings.append({"level": level, "code": rule["code"], "text": gettext_noop("%(names)s: %(reason)s"),
+                             "args": {"names": names, "reason": rule["reason"]}, "keys": names, "reason_bn": rule.get("reason_bn", ""),
+                             "source_name": rule["source_name"], "source_url": rule["source_url"],
+                             "source_date": rule["source_date"], "possible": False})
+    return findings
 
 
 def _leave_on(profile, tables):
@@ -71,10 +158,10 @@ def _leave_on(profile, tables):
     if not found:
         return []
     product = profile.get("product") or {}
-    category = product.get("category", "")
-    if category in RINSE_OFF:
+    applies = application(profile, tables)
+    if applies == RINSE_OFF_APP:
         return []
-    if category not in tables.get("leave_on_categories", ()):      # pasted, or a category that may be either
+    if applies != LEAVE_ON_APP:      # pasted, or a category that may be either
         return [{"level": GOOD_TO_KNOW, "code": "leave_on", "args": {"names": found}, "keys": found,
                  "text": gettext_noop("%(names)s: not allowed in EU leave-on products (creams, serums, sunscreens); allowed "
                                       "in rinse-off products such as face wash."),
@@ -98,8 +185,11 @@ def _leave_on(profile, tables):
     return findings
 
 
-def safety_check(profile, tables):
-    """-> {"level", "findings": [{level, code, text, args, source_name, source_url, source_date, possible}], "label_note"}."""
+def safety_check(profile, tables, under_3=False):
+    """
+    -> {"level", "findings": [{level, code, text, args, source_name, source_url, source_date, possible}], "label_note"}.
+    `under_3` (IC-8): a children's product or a paste marked "for a baby" is also checked against the children's rules.
+    """
     findings = []
     banned = profile.get("banned_product")
     if banned:
@@ -114,19 +204,28 @@ def safety_check(profile, tables):
         where, since = jurisdiction(hit)
         if hit.get("in_name"):
             code, text = "name_mentions", gettext_noop("The product name mentions %(name)s. %(reason)s")
-        elif hit["level"] == "banned" and retailer and where == "the EU":
+        elif hit["level"] == "banned" and retailer and where == "the EU" and since:
             # Addendum §4: a retailer may have copied an old or foreign list, so say where it came from.
             code, text = "banned_substance", gettext_noop("The list on %(source)s (checked %(checked)s) includes %(name)s, "
-                                                          "banned in cosmetics in %(where)s since %(since)s. Check the label "
-                                                          "on your pack: newer packs may differ. %(reason)s")
+                                                          "which is not allowed in cosmetics in %(where)s since %(since)s. "
+                                                          "Check the label on your pack: newer packs may differ. %(reason)s")
+        elif hit["level"] == "banned" and retailer and where == "the EU":
+            code, text = "banned_substance", gettext_noop("The list on %(source)s (checked %(checked)s) includes %(name)s, "
+                                                          "which is not allowed in cosmetics in %(where)s. Check the label on "
+                                                          "your pack: newer packs may differ. %(reason)s")
+        elif hit["level"] == "banned" and where and since:
+            code, text = "banned_substance", gettext_noop("It contains %(name)s, which is not allowed in cosmetics in %(where)s "
+                                                          "since %(since)s. %(reason)s")
         elif hit["level"] == "banned" and where:
-            code, text = "banned_substance", gettext_noop("It contains %(name)s, banned in cosmetics in %(where)s since "
-                                                          "%(since)s. %(reason)s")
+            # L11: the source is the 2009 regulation itself, not the date the ban started, so no year.
+            code, text = "banned_substance", gettext_noop("It contains %(name)s, which is not allowed in cosmetics in %(where)s. "
+                                                          "%(reason)s")
         elif hit["level"] == "banned":
-            code, text = "banned_substance", gettext_noop("It contains %(name)s, which is on a list of substances banned in "
-                                                          "cosmetics. %(reason)s")
+            code, text = "banned_substance", gettext_noop("It contains %(name)s, which is on a regulator's list of substances not "
+                                                          "allowed in cosmetics. %(reason)s")
         elif hit["rx_only"]:
-            code, text = "restricted_rx", gettext_noop("It contains %(name)s, a medicine in Bangladesh. %(reason)s")
+            # IC-8c rule 4: the reason itself says "a prescription medicine in Bangladesh: if a doctor prescribed it, ...".
+            code, text = "restricted_rx", gettext_noop("It contains %(name)s. %(reason)s")
         else:
             code, text = "restricted", gettext_noop("It contains %(name)s, which is restricted in cosmetics. %(reason)s")
         if hit.get("possible"):
@@ -138,6 +237,8 @@ def safety_check(profile, tables):
                          "reason_bn": hit.get("reason_bn", ""), "source_name": hit["source_name"],
                          "source_url": hit["source_url"], "source_date": hit["source_date"], "possible": bool(hit.get("possible"))})
     findings += _leave_on(profile, tables)
+    if under_3:
+        findings += _child_rules(profile, tables)
     flags = profile["flags"]
 
     def names(keys):
@@ -145,9 +246,12 @@ def safety_check(profile, tables):
 
     pregnancy = names(_pregnancy_unsafe_keys(profile, tables["unsafe_keys"])
                       + [h["term"] for h in profile.get("safety", []) if h["pregnancy_unsafe"]])
+    if under_3:
+        pregnancy = []          # L13: a product for a child under 3 is not used by a pregnant person on herself
     notes = (
-        ("gtk_pregnancy", pregnancy, gettext_noop("%(names)s: this app never suggests it during pregnancy or breastfeeding. "
-                                                  "Matters if you are pregnant.")),
+        # M9 (healthcare-reviewer): the note names breastfeeding too.
+        ("gtk_pregnancy", pregnancy, gettext_noop("%(names)s: this app doesn't suggest it during pregnancy or "
+                                                  "breastfeeding. This matters if you are pregnant or breastfeeding.")),
         ("gtk_reactive", names(flags.get("reactive_irritant", [])),
          gettext_noop("%(names)s can sting or redden skin that reacts easily.")),
         ("gtk_allergen", names(flags.get("eu_fragrance_allergen", [])),
@@ -166,22 +270,23 @@ def safety_check(profile, tables):
         level = BANNED if BANNED in levels else RESTRICTED if RESTRICTED in levels else GOOD_TO_KNOW
         headline = None
     elif not profile.get("has_list"):
-        level, headline = NO_LIST, NO_LIST_WHITENING if _whitening(profile) else LEVEL_TEXT[NO_LIST]
+        level, headline = NO_LIST, NO_LIST_WHITENING if _whitening(profile, tables) else LEVEL_TEXT[NO_LIST]
     elif profile.get("unknown") or profile.get("truncated"):
         level, headline = PARTIAL, LEVEL_TEXT[PARTIAL]
     else:
         level, headline = NONE, LEVEL_TEXT[NONE]
     if not profile.get("has_list") and level in (BANNED, RESTRICTED, GOOD_TO_KNOW):
-        findings.append({"level": NO_LIST, "code": "no_list", "text": NO_LIST_WHITENING if _whitening(profile) else LEVEL_TEXT[NO_LIST],
+        findings.append({"level": NO_LIST, "code": "no_list", "text": NO_LIST_WHITENING if _whitening(profile, tables) else LEVEL_TEXT[NO_LIST],
                          "args": {}, "source_name": "", "source_url": "", "source_date": "", "possible": False})
     return {"level": level, "headline": headline, "headline_args": {"count": len(profile.get("unknown") or [])},
             "findings": findings, "label_note": LABEL_NOTE}
 
 
-def _whitening(profile):
+def _whitening(profile, tables):
+    """A whitening or beauty cream: its category says so (ProductCategory.whitening, IC-8) or its name does."""
     product = profile.get("product") or {}
     name = (product.get("name_norm") or "").casefold()
-    return product.get("category") in WHITENING_CATEGORIES or any(word in f" {name} " for word in WHITENING_WORDS)
+    return product.get("category") in tables.get("whitening_categories", ()) or any(word in f" {name} " for word in WHITENING_WORDS)
 
 
 def _label(key, rows):
@@ -241,23 +346,32 @@ def personal_verdict(profile, user, tables, safety):
     eu_only = banned and all((f.get("args") or {}).get("where") == "the EU" for f in banned)
     if eu_only and (profile.get("product") or {}).get("source_kind") == "retailer":
         # Addendum §4 (healthcare-reviewer): an EU-only ban on a retailer's list that may be old or foreign.
-        add(NOT_FOR_YOU, "banned", gettext_noop("We'd choose another product: its list includes something banned in the EU "
-                                                "(see the safety check above). If your pack's label lists it too, don't use it."))
+        add(NOT_FOR_YOU, "banned", gettext_noop("Its list includes something not allowed in EU cosmetics (see the safety notes). "
+                                                "If your pack lists it too, you may prefer another product."))
     elif eu_only:
-        add(NOT_FOR_YOU, "banned", gettext_noop("We'd choose another product: it contains something banned in the EU "
-                                                "(see the safety check above)."))
+        add(NOT_FOR_YOU, "banned", gettext_noop("It contains something not allowed in EU cosmetics (see the safety notes). You "
+                                                "may prefer another product."))
     elif banned:
-        add(NOT_FOR_YOU, "banned", gettext_noop("It is on a banned list (see the safety check above). Don't use it."))
+        # H1 (healthcare-reviewer): name the substance when it is known (mercury, a regulator's list); a BSTI-named product
+        # with no substance keeps the general text. The key and its label ("Use with care") are unchanged.
+        found = [(f.get("args") or {}).get("name") for f in banned if f["code"] in ("banned_substance", "name_mentions")]
+        found = [name for name in dict.fromkeys(found) if name]
+        if found:
+            add(NOT_FOR_YOU, "banned", gettext_noop("It contains %(name)s (see the safety notes). You may prefer another product."),
+                {"name": ", ".join(found)})
+        else:
+            add(NOT_FOR_YOU, "banned", gettext_noop("It includes something on a regulator's list (see the safety notes)."))
     if RESTRICTED in levels:
-        add(NOT_FOR_YOU, "medicine_only", gettext_noop("It contains a medicine. Use it only with a doctor's advice."))
+        add(NOT_FOR_YOU, "medicine_only", gettext_noop("It contains a prescription medicine. If a doctor prescribed it, use it the "
+                                                       "way they advised; if not, ask a doctor first."))
     if user.get("red_flag"):
-        add(NOT_FOR_YOU, "red_flag", gettext_noop("Your result needs a dermatologist first. Hold off new products until one has "
-                                                  "seen your skin."))
+        add(NOT_FOR_YOU, "red_flag", gettext_noop("Your answers suggest seeing a dermatologist. It's worth asking them before you "
+                                                  "add new products."))
     if user.get("pregnant"):
         pregnancy = _pregnancy_unsafe_keys(profile, unsafe)
         rx = [h["term"] for h in profile.get("safety", []) if h["pregnancy_unsafe"]]
         if pregnancy or rx:
-            add(NOT_FOR_YOU, "pregnancy", gettext_noop("It has %(names)s, which this app never suggests during pregnancy or "
+            add(NOT_FOR_YOU, "pregnancy", gettext_noop("It has %(names)s, which this app doesn't suggest during pregnancy or "
                                                        "breastfeeding. Ask your doctor before using it."),
                 {"names": ", ".join([labels(pregnancy)] * bool(pregnancy) + rx)})
     strong = [k for k in keys if _phase_min(k, rows) > 1 or k in STRONG_DEFAULT]
@@ -296,12 +410,12 @@ def personal_verdict(profile, user, tables, safety):
     routine = set(user.get("am") or []) | set(user.get("pm") or []) | set(user.get("routine_keys") or [])
     doubled_strong = [k for k in keys if k in routine and k in STRONG_DEFAULT]
     if doubled_strong:
-        add(CARE, "double_strong", gettext_noop("Your routine already has %(names)s. Don't double up; use one or the other."),
+        add(CARE, "double_strong", gettext_noop("Your routine already has %(names)s. Using one or the other is usually enough."),
             {"names": labels(doubled_strong)})
-    if not profile.get("has_list") and _whitening(profile):
+    if not profile.get("has_list") and _whitening(profile, tables):
         # Healthcare review 1: a whitening cream that hides its list is how mercury reaches people here.
-        add(NOT_FOR_YOU, "no_list_whitening", gettext_noop("A whitening cream with no ingredient list can hide mercury or "
-                                                           "steroids. Don't use one whose ingredients you can't see."))
+        # IC-8c: the same text as the safety note (NO_LIST_WHITENING); shown as "Use with care" (service.display_labels).
+        add(NOT_FOR_YOU, "no_list_whitening", NO_LIST_WHITENING)
     elif not profile.get("has_list"):
         add(CARE, "no_list", gettext_noop("It has no ingredient list we can check, so we can't say whether it suits you."))
     elif not keys and not flags and not profile.get("safety"):
@@ -342,9 +456,13 @@ def personal_verdict(profile, user, tables, safety):
     return {"verdict": verdict, "reasons": sorted(reasons, key=lambda r: order[r["level"]]), "good": good}
 
 
-def check(profile, user, tables):
-    """The whole result for one product: the safety check, the personal verdict (None without a skin profile), and the list."""
-    safety = safety_check(profile, tables)
+def check(profile, user, tables, for_baby=False):
+    """
+    The whole result for one product: the safety check, the personal verdict (None without a skin profile, and IC-8: None
+    outside face skincare, "face_only"), and the list. "under_3": the children's rules were checked against a list.
+    """
+    personal_scope, under_3 = scope(profile, tables, for_baby)
+    safety = safety_check(profile, tables, under_3)
     rows = tables["rows"]
     ingredients = []
     for item in profile["items"]:
@@ -352,6 +470,8 @@ def check(profile, user, tables):
         ingredients.append({"raw": item["raw"], "key": item["key"], "family": item["family"], "how": item["how"],
                             "position": item["position"], "weight": item["weight"], "may_contain": item["may_contain"],
                             "strength": item.get("strength", ""), "flags": row.get("flags", [])})
-    return {"safety": safety, "personal": personal_verdict(profile, user, tables, safety) if user else None,
+    return {"safety": safety, "personal": personal_verdict(profile, user, tables, safety) if user and personal_scope else None,
             "ingredients": ingredients, "unknown": list(profile.get("unknown") or [])[:30],
-            "truncated": bool(profile.get("truncated")), "count": profile.get("count", 0)}
+            "truncated": bool(profile.get("truncated")), "count": profile.get("count", 0),
+            # D2 (django-reviewer): the children's line only when there are active children's rules to check against.
+            "face_only": not personal_scope, "under_3": under_3 and bool(profile.get("has_list")) and bool(tables.get("child_rules"))}

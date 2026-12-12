@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% load i18n static %}
+{% block title %}{{ medicine.brand }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}"><link rel="stylesheet" href="{% static 'css/fashion.css' %}"><link rel="stylesheet" href="{% static 'css/checker.css' %}">{% endblock %}
+{% block content %}
+{# IC-9: a medicine entry (owner decisions N-15 awareness, not alarm; N-16 both sides). Facts as listed on the source page. #}
+<section class="dash fashion">
+  <div class="container">
+    <div class="dash-header">
+      <span class="dash-eyebrow">{{ medicine.company }} · {{ about.kind_label }}</span>
+      <h1 data-testid="ic-medicine-name">{{ medicine.brand }}</h1>
+      <dl class="ic-facts" data-testid="ic-medicine-facts">
+        <dt>{% translate "Generic name" %}</dt><dd>{{ medicine.generics_label }}</dd>
+        <dt>{% translate "Form" %}</dt><dd>{{ medicine.form }}</dd>
+        {% if medicine.strength %}<dt>{% translate "Strength" %}</dt><dd>{{ medicine.strength }}</dd>{% endif %}
+        <dt>{% translate "Company" %}</dt><dd>{{ medicine.company }}</dd>
+      </dl>
+      {% if medicine.source_url %}
+      <p class="card-desc fashion-note" data-testid="ic-medicine-source">{% blocktranslate with date=medicine.checked_on %}Facts as listed on a Bangladeshi medicine database, checked {{ date }}.{% endblocktranslate %} <a href="{{ medicine.source_url }}" rel="noopener nofollow" target="_blank">{% translate "Source" %}: {{ medicine.source_host }}</a></p>
+      {% endif %}
+    </div>
+
+    <div class="dash-card ic-safety ic-safety--{{ about.level }}" data-testid="ic-safety" data-level="{{ about.level }}">
+      <span class="ic-level" data-testid="ic-level">{{ about.level_label }}</span>
+      <p class="card-desc" data-testid="ic-medicine-headline">{{ about.headline }}</p>
+      {% if about.may_do %}
+      <h2 class="ic-subtitle">{{ about.may_do_title }}</h2>
+      <p class="card-desc" data-testid="ic-medicine-may-do">{{ about.may_do }}</p>
+      {% endif %}
+      {% if about.to_know %}
+      <h2 class="ic-subtitle">{{ about.to_know_title }}</h2>
+      <ul class="ic-findings" data-testid="ic-medicine-to-know">{% for line in about.to_know %}<li class="ic-finding">{{ line }}</li>{% endfor %}</ul>
+      {% endif %}
+      {% if about.pregnancy_note %}<p class="card-desc" data-testid="ic-medicine-pregnancy">{{ about.pregnancy_note }}</p>{% endif %}
+      {% if about.others %}
+      <h2 class="ic-subtitle">{{ about.others_title }}</h2>
+      <ul class="ic-findings" data-testid="ic-medicine-others">{% for other in about.others %}<li class="ic-finding" data-kind="{{ other.kind }}">{{ other.label }}: {{ other.name }}</li>{% endfor %}</ul>
+      {% endif %}
+      <p class="card-desc fashion-note">{{ about.not_routine }}</p>
+    </div>
+
+    {% if about.is_steroid %}
+    <form method="post" action="{% url 'medicine_check' medicine.pk %}#ic-red-flag" class="dash-card ic-red-flag" id="ic-red-flag" data-testid="ic-red-flag">
+      {% csrf_token %}
+      <h2 class="card-title">{{ red_flag.title }}</h2>
+      <p class="card-desc">{{ red_flag.intro }}</p>
+      {% for question in red_flag.questions %}
+      <fieldset class="ic-question">
+        <legend>{{ question.text }}</legend>
+        <label><input type="radio" name="{{ question.key }}" value="yes" data-testid="rf-{{ question.key }}-yes"{% if question.answer == "yes" %} checked{% endif %}> {% translate "Yes" %}</label>
+        <label><input type="radio" name="{{ question.key }}" value="no" data-testid="rf-{{ question.key }}-no"{% if question.answer == "no" %} checked{% endif %}> {% translate "No" %}</label>
+      </fieldset>
+      {% endfor %}
+      <button type="submit" class="btn btn-secondary" data-testid="rf-submit">{% translate "See what it means" %}</button>
+      {% if error %}<p class="card-desc" role="alert">{{ error }}</p>{% endif %}
+      {% if red_flag_result %}
+      <div class="ic-red-flag-result" role="status" data-testid="rf-result" data-outcome="{{ red_flag_result.outcome|default:'' }}">
+        {% for line in red_flag_result.lines %}<p class="card-desc">{{ line }}</p>{% endfor %}
+        {% if red_flag_result.booking_url %}<a href="{{ red_flag_result.booking_url }}" class="btn btn-primary" data-testid="rf-book">{{ book_label }}</a>{% endif %}
+      </div>
+      {% endif %}
+    </form>
+    {% endif %}
+    <p class="fashion-actions">
+      <a href="{% url 'ingredient_search' %}" class="btn btn-secondary">{% translate "Search again" %}</a>
+    </p>
+  </div>
+</section>
+{% endblock %}

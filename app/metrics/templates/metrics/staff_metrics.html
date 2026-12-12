@@ -14,6 +14,7 @@
       <h1>{% translate "Usage counts" %}</h1>
       <p>{% blocktranslate with since=report.since until=report.until %}From {{ since }} to {{ until }}. Counts only: no user, answer or text is stored with an event.{% endblocktranslate %}
         <a href="?days={% if days == 30 %}90{% else %}30{% endif %}">{% if days == 30 %}{% translate "Show 90 days" %}{% else %}{% translate "Show 30 days" %}{% endif %}</a></p>
+      {% if perms.user.export_marketing %}<p><a href="{% url 'staff_marketing_csv' %}" data-testid="marketing-csv">{% translate "Download the emails of people who chose skin tips and offers (CSV)" %}</a> {% translate "Every download is logged." %}</p>{% endif %}
     </div>
 
     <div class="dash-card dash-card--active" data-testid="funnel">
@@ -27,7 +28,7 @@
       </table>
     </div>
 
-    <div class="dash-card dash-card--active" data-testid="daily" style="overflow-x:auto">
+    <div class="dash-card dash-card--active" data-testid="daily" tabindex="0" role="region" aria-label="{% translate "Daily counts" %}" style="overflow-x:auto">
       <div class="card-title">{% translate "Daily counts" %}</div>
       <table>
         <thead><tr><th scope="col">{% translate "Day" %}</th>{% for name in report.events %}<th scope="col">{{ name }}</th>{% endfor %}</tr></thead>

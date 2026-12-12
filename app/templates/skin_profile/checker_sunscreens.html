@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% load i18n static %}
+{% block title %}{{ texts.title }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}"><link rel="stylesheet" href="{% static 'css/fashion.css' %}"><link rel="stylesheet" href="{% static 'css/checker.css' %}">{% endblock %}
+{% block content %}
+{# IC-10: sunscreens with a known cost per day, cheapest first. A list, not a suggestion (imported products stay non-recommendable). #}
+<section class="dash fashion">
+  <div class="container">
+    <div class="dash-header">
+      <span class="dash-eyebrow">{% translate "✦ Ingredient checker" %}</span>
+      <h1 data-testid="ss-list-title">{{ texts.title }}</h1>
+      <p class="card-desc">{{ texts.intro }}</p>
+      <p class="card-desc fashion-note">{{ texts.basis }} {{ texts.prices }}</p>
+    </div>
+    {% if rows %}
+    <ol class="ic-results ss-list" data-testid="ss-list">
+      {% for row in rows %}
+      <li class="dash-card ic-safety ic-safety--{{ row.level }}" data-level="{{ row.level }}">
+        <a href="{% url 'product_check' row.pk %}"><strong>{{ row.brand }} {{ row.name }}</strong></a>
+        {% if row.level_label %}<span class="ic-level">{{ row.level_label }}</span>{% endif %}
+        <span class="card-desc" data-testid="ss-row-cost"><strong>{{ row.cost }}</strong> · {{ row.detail }}</span>
+        {% if row.personal %}<span class="trend-verdict trend-verdict--{{ row.personal.verdict }}" data-testid="ss-verdict"><span class="chip">{{ row.personal.verdict_label }}</span></span>{% endif %}
+      </li>
+      {% endfor %}
+    </ol>
+    {% else %}
+    <p class="dash-card card-desc" data-testid="ss-empty">{{ texts.empty }}</p>
+    {% endif %}
+    {% if signed_in and not has_profile %}<p class="card-desc">{% translate "Take the skin quiz to see whether this suits your skin." %} <a href="{% url 'skin_form' %}">{% translate "Take the skin quiz" %}</a></p>{% endif %}
+    {% include "skin_profile/_sunscreen_coach.html" %}
+    <p class="fashion-actions"><a href="{% url 'ingredient_search' %}" class="btn btn-secondary">{% translate "Search again" %}</a></p>
+  </div>
+</section>
+{% endblock %}

@@ -4,6 +4,7 @@ functions (skin/checker_views.py). The personal verdict is included only with a 
 profile; everything else is open. We judge only what's printed on the label.
 """
 
+from django.utils.cache import patch_vary_headers
 from django.utils.translation import gettext as _
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema, inline_serializer
@@ -13,7 +14,9 @@ from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
+from metrics.models import record
 from skin import checker_views
+from skin.ingredients import medicine as medicines
 from skin.ingredients import service as checker
 from skin.ingredients.parse import MAX_INCI_CHARS
 from skin.ingredients.suggest import SuggestionForm, save_suggestion, suggestion_allowed
@@ -21,8 +24,27 @@ from skin.ingredients.suggest import SuggestionForm, save_suggestion, suggestion
 _DETAIL = inline_serializer("IngredientCheckerDetail", {"detail": serializers.CharField()})
 
 
-def _no_store(response, personal=True):
-    response["Cache-Control"] = "no-store" if personal else "private, max-age=300"
+FOR_BABY_VALUES = {"true": True, "1": True, "yes": True, "on": True, "false": False, "0": False, "no": False, "off": False}
+
+
+def api_for_baby(value):
+    """
+    Review D3: the API's for_baby is a JSON bool, null (false) or one of a closed set of strings (case and spaces ignored).
+    -> True / False, or None for anything else (a 400). The web form's box stays lenient (checker_views.for_baby_value).
+    """
+    if value is None or isinstance(value, bool):
+        return bool(value)
+    if isinstance(value, str):
+        return FOR_BABY_VALUES.get(value.strip().lower())
+    return None
+
+
+def _no_store(response, request=None):
+    """IC-8b: no-store for any signed-in request (and the pasted-list check); private, max-age=300 only signed out."""
+    signed_in = request is None or request.user.is_authenticated
+    response["Cache-Control"] = "no-store" if signed_in else "private, max-age=300"
+    # Security review S6: the header depends on who is signed in (session cookie or token), so caches must key on both.
+    patch_vary_headers(response, ["Cookie", "Authorization"])
     return response
 
 
@@ -35,7 +57,11 @@ class ProductSearchView(APIView):
 
     @extend_schema(parameters=[OpenApiParameter("q", str, required=True)], responses={200: OpenApiTypes.OBJECT})
     def get(self, request):
-        return Response(checker.search_products(request.query_params.get("q", "")[:200]))
+        q = request.query_params.get("q", "")[:200]
+        found = checker.search_products(q)
+        if q.strip():
+            record("ic_search")             # a count only: never the query
+        return _no_store(Response(found), request)
 
 
 class ProductCheckView(APIView):
@@ -52,24 +78,33 @@ class ProductCheckView(APIView):
             return Response({"detail": _("No such product.")}, status=status.HTTP_404_NOT_FOUND)
         user = checker_views.user_facts(request.user)
         body = {"product": checker_views.product_info(product), **checker_views.product_result(product, user)}
-        return _no_store(Response(body), user is not None)
+        if product.category_id == checker.SUNSCREEN_CATEGORY:      # IC-10: null when the size or price isn't known
+            body["sunscreen_cost"] = checker_views.sunscreen_cost(product)
+        return _no_store(Response(body), request)
 
 
 class IngredientCheckView(APIView):
-    """A pasted ingredient list (up to 5000 characters): the safety check, each ingredient explained, the personal verdict."""
+    """
+    A pasted ingredient list (up to 5000 characters): the safety check, each ingredient explained, the personal verdict.
+    "for_baby": true checks it against the EU rules for children under 3 and leaves out the personal verdict.
+    """
 
     permission_classes = [AllowAny]
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "ic_check"
 
-    @extend_schema(request=inline_serializer("IngredientCheck", {"inci": serializers.CharField(max_length=MAX_INCI_CHARS)}),
+    @extend_schema(request=inline_serializer("IngredientCheck", {"inci": serializers.CharField(max_length=MAX_INCI_CHARS),
+                                                                 "for_baby": serializers.BooleanField(required=False, default=False)}),
                    responses={200: OpenApiTypes.OBJECT, 400: _DETAIL})
     def post(self, request):
         data = request.data if isinstance(request.data, dict) else {}
         inci = data.get("inci")
         if not isinstance(inci, str) or not inci.strip() or len(inci) > MAX_INCI_CHARS:
             return Response({"detail": _("Send an ingredient list of up to 5000 characters.")}, status=status.HTTP_400_BAD_REQUEST)
-        return _no_store(Response(checker_views.text_result(inci, checker_views.user_facts(request.user))))
+        for_baby = api_for_baby(data.get("for_baby"))      # IC-8: the children's rules, no personal verdict
+        if for_baby is None:
+            return Response({"detail": _("for_baby must be true or false.")}, status=status.HTTP_400_BAD_REQUEST)
+        return _no_store(Response(checker_views.text_result(inci, checker_views.user_facts(request.user), for_baby)))
 
 
 class IngredientDetailView(APIView):
@@ -84,7 +119,72 @@ class IngredientDetailView(APIView):
         info = checker_views.ingredient_info(key)
         if info is None:
             return Response({"detail": _("No such ingredient.")}, status=status.HTTP_404_NOT_FOUND)
-        return _no_store(Response(info), personal=False)
+        return _no_store(Response(info), request)
+
+
+class MedicineCheckView(APIView):
+    """
+    IC-9: one medicine entry (a steroid cream sold in Bangladesh): its facts with their source, what it may do and what to
+    know, and the optional red-flag questions (answer them with POST .../red-flags/).
+    """
+
+    permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "ic_check"
+
+    @extend_schema(responses={200: OpenApiTypes.OBJECT, 404: _DETAIL})
+    def get(self, request, pk):
+        entry = checker_views.visible_medicines().filter(pk=pk).first()
+        if entry is None:
+            return Response({"detail": _("No such medicine.")}, status=status.HTTP_404_NOT_FOUND)
+        body = {"medicine": checker_views.medicine_info(entry), "safety": medicines.describe(entry.generics or []),
+                "red_flag_check": medicines.red_flag_questions()}
+        return _no_store(Response(body), request)
+
+
+class MedicineRedFlagView(APIView):
+    """
+    IC-9: the red-flag check for a rash. Send "ring", "spreading", "came_back" and "face_or_child" as true or false. Any true: "see_doctor"
+    with the booking link; all false: "clear". The answers are never stored.
+    """
+
+    permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "ic_check"
+
+    @extend_schema(request=inline_serializer("MedicineRedFlags", {key: serializers.BooleanField() for key, _t in medicines.RF_QUESTIONS}),
+                   responses={200: OpenApiTypes.OBJECT, 400: _DETAIL, 404: _DETAIL})
+    def post(self, request, pk):
+        if not checker_views.visible_medicines().filter(pk=pk).exists():
+            return Response({"detail": _("No such medicine.")}, status=status.HTTP_404_NOT_FOUND)
+        data = request.data if isinstance(request.data, dict) else {}
+        answers = {key: checker_views.red_flag_answer(data.get(key)) for key, _text in medicines.RF_QUESTIONS}
+        if medicines.red_flag_outcome(answers) is None:
+            return Response({"detail": _("Answer all four questions with true or false.")}, status=status.HTTP_400_BAD_REQUEST)
+        found = checker_views.red_flag_result(answers)
+        if found["booking_url"]:
+            found["booking_url"] = request.build_absolute_uri(found["booking_url"])
+        return _no_store(Response(found))
+
+
+class SunscreenListView(APIView):
+    """
+    IC-10: sunscreens with a known cost per day (one application a day on the face and neck at the tested amount),
+    cheapest first, each with its safety level; "personal" is the personal verdict with a token of a user with a skin
+    profile, else null. A list, not a suggestion.
+    """
+
+    permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "ic_search"
+
+    @extend_schema(responses={200: OpenApiTypes.OBJECT})
+    def get(self, request):
+        user = checker_views.user_facts(request.user)
+        texts = checker.sunscreen_page_texts()
+        body = {"grams_per_day": str(checker.ss.GRAMS_PER_DAY), "note": texts["intro"], "basis": texts["basis"],
+                "sunscreens": checker.sunscreen_list(user), "coach": checker.sunscreen_coach()}
+        return _no_store(Response(body), request)
 
 
 class ProductSuggestView(APIView):

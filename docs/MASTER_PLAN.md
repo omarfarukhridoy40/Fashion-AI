@@ -199,6 +199,15 @@ Done when: an end-to-end booking works on staging with a test doctor account.
 - a "trying to conceive" option in the pregnancy question;
 - women's suits in Fashion.
 
+> **Sprint 10 (`docs/plans/run-sprint-10.md`, 12 December 2026):** product data refresh with categories as data, steroid-cream check, sunscreen coach, saved scans and skin progress, marketing opt-in, fashion prices (IC-8 … FA-13, brief §10).
+
+**Waiting list → Sprint 11 (from the Sprint 10 run file, 12 December 2026):**
+- DF-3: an optional district on the profile and booking, never in the quiz;
+- DF-5: a private insights page (district, age group, season, groups of 30+); needs DF-3 and real users first;
+- DF-6: the opt-in volunteer photo programme for FC-5; needs the dermatologist's grading form; uses the existing `private_storage` (as GlowPhoto does);
+- F1 + F2: My Shelf with the clash check, then the avoid list;
+- PR #10 LOW items: search filters on the similarity annotation (the GIN index isn't used); the unused `IngredientAlias.norm` index; a pasted list isn't checked against BSTI-named products.
+
 **After soft launch, iterate (v1.1 → v2):**
 - closet photo upload + outfit engine (FA-3/FA-4);
 - 3D mannequin by body shape (FA-7, free CC0 base + three.js morphs), then a 3D Suit Studio;

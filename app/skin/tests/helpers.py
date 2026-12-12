@@ -76,3 +76,10 @@ def skin_form_source(client=None):
     static = Path(settings.BASE_DIR) / "static"
     return chr(10).join([html, (static / "skin" / "quiz.js").read_text(encoding="utf-8"),
                          (static / "css" / "skin-form.css").read_text(encoding="utf-8")])
+
+
+def seed_categories():
+    """IC-8: category_lookup() of the seeded ProductCategory rows, for tests of the pure CSV row checks."""
+    from skin.ingredient_data.categories import CATEGORIES
+    from skin.ingredients.importer import category_lookup
+    return category_lookup([{"key": row[0], "whitening": row[6], "research_groups": row[7]} for row in CATEGORIES])

@@ -89,6 +89,8 @@ The counts contain no names, answers or texts. Nobody can be identified from the
 
 - **The camera model's fingerprint (once, after the first deploy):** in Render, open the web service → **Events** → the latest deploy's log, and search for `face model sha256`. Copy the long code after it into **Environment** as `MEDIAPIPE_MODEL_SHA256`, then save (Render redeploys). This makes sure the camera always uses exactly the file we tested.
 
+- **Changing the secret key:** never just replace `DJANGO_SECRET_KEY`: put the old one in `DJANGO_SECRET_KEY_FALLBACKS` first, or every opt-out link in emails already sent stops working. Steps in `docs/LAUNCH_CHECKLIST.md`, "Rotating the secret key".
+- **Who can download the marketing emails:** only a superuser, or a staff account given the permission "Can download the marketing opt-in CSV" (admin → Users → the account → User permissions). Plain staff accounts don't see the link.
 - **Showing the app to someone:** see `docs/DEMO_SCRIPT.md`. The demo data is only for the staging site.
 - **Too many wrong sign-ins:** after 5 wrong passwords for one email, the site locks that email for 15 minutes, on the site and in admin. Anyone typing your email can trigger this, so a lock doesn't always mean you made a mistake. Wait 15 minutes, then try again. After 30 wrong passwords in an hour from one internet connection, that connection waits an hour. If you are locked out again and again, tell the developer.
 - **Something looks wrong:** take a screenshot, write down the time, and tell the developer. Don't change medical content or delete records to fix it.

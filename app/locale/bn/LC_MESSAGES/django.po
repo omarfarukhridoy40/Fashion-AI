@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 17:29+0000\n"
+"POT-Creation-Date: 2026-12-12 02:52+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -48,6 +48,9 @@ msgstr "৫০০০ অক্ষরের মধ্যে একটি উপ�
 
 msgid "No such ingredient."
 msgstr "এমন কোনো উপাদান নেই।"
+
+msgid "You have sent a lot of suggestions today. Please try again tomorrow."
+msgstr "আজ আপনি অনেক প্রস্তাব পাঠিয়েছেন। আগামীকাল আবার চেষ্টা করুন।"
 
 msgid "This field is required unless camera_oiliness is mild or marked."
 msgstr "camera_oiliness mild বা marked না হলে এই ঘরটি পূরণ করতে হবে।"
@@ -1465,9 +1468,6 @@ msgstr "এই ঘণ্টায় আপনি অনেক পণ্য য�
 msgid "Paste the ingredient list from the pack."
 msgstr "প্যাকেটের উপাদান তালিকাটি পেস্ট করুন।"
 
-msgid "You have sent a lot of suggestions today. Please try again tomorrow."
-msgstr "আজ আপনি অনেক প্রস্তাব পাঠিয়েছেন। আগামীকাল আবার চেষ্টা করুন।"
-
 msgid "Thank you. We will check the label and add it."
 msgstr "ধন্যবাদ। আমরা লেবেল যাচাই করে এটি যোগ করব।"
 
@@ -1475,18 +1475,8 @@ msgid "A dermatologist can tell you what it is and how to treat it."
 msgstr ""
 "একজন চর্মরোগ বিশেষজ্ঞ আপনাকে বলতে পারবেন এটি কী এবং কীভাবে এর চিকিৎসা করতে হয়।"
 
-msgid ""
-"A mole that is new, itching, bleeding or changing in size, shape or colour, "
-"or has uneven edges, or a sore that hasn't healed in 3 to 4 weeks, should be "
-"checked by a doctor soon (sooner if it bleeds or grows fast). Most are "
-"harmless, but only a doctor can tell. Don't put creams, acids or home "
-"remedies on it, and don't try to cut, burn, tie off or remove it at home."
-msgstr ""
-"নতুন, চুলকানো, রক্ত পড়া বা আকার, আকৃতি বা রঙ বদলানো তিল, বা অসমান কিনারার তিল, "
-"অথবা ৩ থেকে ৪ সপ্তাহে না শুকানো ঘা শিগগিরই একজন ডাক্তারকে দেখানো উচিত (রক্ত পড়লে "
-"বা দ্রুত বাড়লে আরও আগে)। বেশিরভাগই ক্ষতিকর নয়, কিন্তু শুধু ডাক্তারই বলতে পারেন। এর "
-"ওপর কোনো ক্রিম, অ্যাসিড বা ঘরোয়া টোটকা লাগাবেন না, আর বাড়িতে কেটে, পুড়িয়ে, সুতো "
-"বেঁধে বা অন্যভাবে তুলে ফেলার চেষ্টা করবেন না।"
+msgid "A mole that is new, itching, bleeding or changing in size, shape or colour, or has uneven edges, or a sore that hasn't healed in 3 to 4 weeks, should be checked by a doctor soon (sooner if it bleeds or grows fast). Most are harmless, but only a doctor can tell. Creams, acids, home remedies or cutting, burning or tying it off at home can cause infection and scars, and can make it harder for a doctor to judge."
+msgstr "নতুন, চুলকানো, রক্ত পড়া বা আকার, আকৃতি বা রঙ বদলানো তিল, বা অসমান কিনারার তিল, অথবা ৩ থেকে ৪ সপ্তাহে না শুকানো ঘা শিগগিরই একজন ডাক্তারকে দেখানো উচিত (রক্ত পড়লে বা দ্রুত বাড়লে আরও আগে)। বেশিরভাগই ক্ষতিকর নয়, কিন্তু শুধু ডাক্তারই বলতে পারেন। ক্রিম, অ্যাসিড, ঘরোয়া টোটকা, বা বাড়িতে কেটে, পুড়িয়ে বা সুতো বেঁধে তুলে ফেলার চেষ্টায় সংক্রমণ ও দাগ হতে পারে, আর ডাক্তারের পক্ষে বোঝা কঠিন হয়ে যেতে পারে।"
 
 msgid ""
 "Acne is your dominant concern. The routine prioritizes sebum regulation and "
@@ -1714,12 +1704,8 @@ msgstr ""
 msgid "Do not skip phases. Stability first, treatment second."
 msgstr "কোনো ধাপ বাদ দেবেন না। আগে স্থিতিশীলতা, পরে চিকিৎসা।"
 
-msgid ""
-"Don't use steroid or mixed steroid-antifungal creams: they can make fungal "
-"infections worse."
-msgstr ""
-"স্টেরয়েড বা স্টেরয়েড-অ্যান্টিফাঙ্গাল মিশ্র ক্রিম ব্যবহার করবেন না: এগুলো ছত্রাক সংক্রমণ "
-"আরও খারাপ করতে পারে।"
+msgid "Steroid or mixed steroid-antifungal creams can make a fungal infection worse and spread it. A doctor can check what the rash is."
+msgstr "স্টেরয়েড বা স্টেরয়েড-অ্যান্টিফাঙ্গাল মিশ্র ক্রিম ছত্রাক সংক্রমণ আরও খারাপ করতে ও ছড়িয়ে দিতে পারে। ফুসকুড়িটি কী, তা একজন ডাক্তার দেখে বলতে পারবেন।"
 
 msgid ""
 "Dry skin needs a cleanser that cleans without removing what little moisture "
@@ -1862,13 +1848,8 @@ msgstr "Hyaluronic Acid সিরাম — হালকা ভেজা ত্�
 msgid "Hyaluronic Acid serum — damp skin before moisturizer"
 msgstr "Hyaluronic Acid সিরাম — ময়েশ্চারাইজারের আগে হালকা ভেজা ত্বকে"
 
-msgid ""
-"If a doctor prescribed it, keep following their instructions. If you bought "
-"a steroid cream yourself, don't stop or change it suddenly; a doctor can "
-"tell you how to come off it safely."
-msgstr ""
-"ডাক্তার দিয়ে থাকলে তাঁর নির্দেশনা মেনে চলুন। নিজে স্টেরয়েড ক্রিম কিনে থাকলে হঠাৎ "
-"বন্ধ বা বদল করবেন না; কীভাবে নিরাপদে ছাড়বেন তা একজন ডাক্তার বলে দিতে পারবেন।"
+msgid "If a doctor prescribed it, keep following their instructions. If you bought a steroid cream yourself, stopping it suddenly can cause a flare; a doctor can tell you how to come off it safely."
+msgstr "ডাক্তার দিয়ে থাকলে তাঁর নির্দেশনা মেনে চলুন। নিজে স্টেরয়েড ক্রিম কিনে থাকলে হঠাৎ বন্ধ করলে সমস্যা বেড়ে যেতে পারে; কীভাবে নিরাপদে ছাড়বেন তা একজন ডাক্তার বলে দিতে পারবেন।"
 
 msgid ""
 "If your face is swollen, see a doctor today, and get emergency care if your "
@@ -2144,12 +2125,8 @@ msgstr ""
 "৯-১১ পর্যন্ত পৌঁছায় — ত্বক উজ্জ্বল করার যেকোনো উপাদানের মতোই প্রতিদিন SPF ব্যবহার "
 "সমান গুরুত্বপূর্ণ।"
 
-msgid ""
-"Please see a doctor promptly, and don't apply products on open, bleeding or "
-"oozing skin."
-msgstr ""
-"অনুগ্রহ করে দ্রুত ডাক্তার দেখান, এবং খোলা, রক্ত পড়া বা রস বের হওয়া ত্বকে কোনো পণ্য "
-"লাগাবেন না।"
+msgid "It's worth seeing a doctor soon. Products put on open, bleeding or oozing skin can sting and slow healing."
+msgstr "শিগগিরই একজন ডাক্তার দেখানো ভালো। খোলা, রক্ত পড়া বা রস বের হওয়া ত্বকে কোনো পণ্য লাগালে জ্বালা করতে পারে এবং সারতে দেরি হতে পারে।"
 
 msgid "Possible dehydration (not sleep)"
 msgstr "সম্ভবত ত্বকে পানির ঘাটতি (ঘুমের কারণে নয়)"
@@ -2240,12 +2217,8 @@ msgstr ""
 "অ্যাকটিভ উপাদানের পরে লাগানো হয় — আর্দ্রতা আটকে রাখে ও সুরক্ষা-স্তরের (ব্যারিয়ার) "
 "আর্দ্রতা বজায় রাখে"
 
-msgid ""
-"See a dermatologist first. Once they have looked at your skin, come back and "
-"redo the analysis to get treatment steps that fit their advice."
-msgstr ""
-"আগে একজন চর্মরোগ বিশেষজ্ঞ দেখান। তিনি আপনার ত্বক দেখার পর ফিরে এসে আবার "
-"বিশ্লেষণটি করুন, যাতে তাঁর পরামর্শের সাথে মিলিয়ে চিকিৎসার ধাপ পান।"
+msgid "It's worth seeing a dermatologist first. After that, redo the analysis to get steps that fit their advice."
+msgstr "আগে একজন চর্মরোগ বিশেষজ্ঞ দেখানো ভালো। তারপর আবার বিশ্লেষণটি করুন, যাতে তাঁর পরামর্শের সাথে মিলিয়ে ধাপগুলো পান।"
 
 msgid "Sensitivity-safe; no conflict with barrier repair ingredients"
 msgstr ""
@@ -2977,8 +2950,28 @@ msgstr "দরকার নেই"
 msgid "Use with care"
 msgstr "সতর্কভাবে ব্যবহার করুন"
 
-msgid "Not for you"
-msgstr "আপনার জন্য নয়"
+msgid "Ask a doctor first"
+msgstr "আগে ডাক্তারকে জিজ্ঞেস করুন"
+
+msgid "Caution"
+msgstr "সতর্কতা"
+
+msgid "Good to know"
+msgstr "জেনে রাখা ভালো"
+
+msgid "Nothing flagged"
+msgstr "কিছু চিহ্নিত হয়নি"
+
+msgid "Caution: medicine"
+msgstr "সতর্কতা: ওষুধ"
+
+# IC-8 (12 Dec 2026): Bangla drafts, PROVISIONAL until the Bangla review (docs/review/bangla-review.md).
+msgid "Personal fit is worked out for face skincare only."
+msgstr ""
+"আপনার ত্বকের সঙ্গে মানানসই কি না, তা শুধু মুখের ত্বকের যত্নের পণ্যের জন্য দেখা হয়।"
+
+msgid "Checked against the EU rules for children under 3."
+msgstr "তিন বছরের কম বয়সী শিশুদের জন্য ইউরোপের নিয়মের সঙ্গে মিলিয়ে দেখা হয়েছে।"
 
 msgid "We don't know this name yet."
 msgstr "এই নামটি আমরা এখনো চিনি না।"
@@ -2998,16 +2991,14 @@ msgstr "আর কিছু? (কোথা থেকে কিনেছেন, �
 msgid "We judge only what's printed on the label."
 msgstr "আমরা শুধু লেবেলে যা ছাপা আছে তা-ই বিচার করি।"
 
-msgid "No banned or restricted ingredients found."
-msgstr "কোনো নিষিদ্ধ বা সীমিত উপাদান পাওয়া যায়নি।"
+msgid "We found nothing on the safety lists we check."
+msgstr "আমরা যে নিরাপত্তা-তালিকাগুলো দেখি, তাতে কিছু পাওয়া যায়নি।"
 
 #, python-format
 msgid ""
-"No banned or restricted ingredients found in the names we recognised. We "
-"could not read %(count)s."
-msgstr ""
-"যে নামগুলো আমরা চিনেছি তাতে কোনো নিষিদ্ধ বা সীমিত উপাদান পাওয়া যায়নি। "
-"%(count)sটি নাম আমরা পড়তে পারিনি।"
+"We found nothing on the safety lists in the names we recognised. We could "
+"not read %(count)s."
+msgstr "যে নামগুলো আমরা চিনেছি, তাতে নিরাপত্তা-তালিকার কিছু পাওয়া যায়নি। %(count)sটি নাম আমরা পড়তে পারিনি।"
 
 msgid ""
 "We have no ingredient list for this product, so we can't check it. Look for "
@@ -3016,23 +3007,21 @@ msgstr ""
 "এই পণ্যের উপাদান তালিকা আমাদের কাছে নেই, তাই যাচাই করতে পারছি না। প্যাকেটে "
 "তালিকাটি দেখুন।"
 
-msgid ""
-"This looks like a whitening or beauty cream with no ingredient list. BSTI "
-"has found mercury in creams like this, and mercury is usually not printed on "
-"the label. Don't use a cream whose ingredients you can't see."
-msgstr ""
-"এটি উপাদান তালিকা ছাড়া একটি ফর্সাকারী বা বিউটি ক্রিম বলে মনে হচ্ছে। বিএসটিআই এ "
-"ধরনের ক্রিমে পারদ পেয়েছে, আর পারদের নাম সাধারণত লেবেলে ছাপা থাকে না। যে "
-"ক্রিমের উপাদান দেখা যায় না, তা ব্যবহার করবেন না।"
+msgid "We found no ingredient list for this whitening or beauty cream. BSTI has found mercury and hydroquinone above the legal limits in some whitening creams sold here, and these are rarely printed on labels. Mercury can damage the kidneys and nerves. If you use it, buy from a trusted seller and look for the list on the pack."
+msgstr "এই ফর্সাকারী বা বিউটি ক্রিমের কোনো উপাদান তালিকা আমরা পাইনি। এখানে বিক্রি হওয়া কিছু ফর্সাকারী ক্রিমে বিএসটিআই আইনি সীমার বেশি পারদ ও হাইড্রোকুইনোন পেয়েছে, আর এগুলোর নাম লেবেলে খুব কমই ছাপা থাকে। পারদ কিডনি ও স্নায়ুর ক্ষতি করতে পারে। ব্যবহার করলে বিশ্বস্ত বিক্রেতার কাছ থেকে কিনুন এবং প্যাকেটে তালিকাটি খুঁজে দেখুন।"
 
 msgid "Bangladesh"
 msgstr "বাংলাদেশ"
 
-msgid "the EU and under the Minamata Convention"
-msgstr "ইউরোপীয় ইউনিয়ন ও মিনামাটা কনভেনশন"
+msgid "the EU, and above 1 ppm under the Minamata Convention"
+msgstr "ইউরোপীয় ইউনিয়নে, আর মিনামাটা কনভেনশন অনুযায়ী ১ পিপিএম-এর বেশি"
 
 msgid "the EU"
 msgstr "ইউরোপীয় ইউনিয়ন"
+
+#, python-format
+msgid "%(names)s: %(reason)s"
+msgstr "%(names)s: %(reason)s"
 
 #, python-format
 msgid ""
@@ -3070,31 +3059,26 @@ msgstr "পণ্যের নামে %(name)s-এর উল্লেখ আ�
 
 #, python-format
 msgid ""
-"The list on %(source)s (checked %(checked)s) includes %(name)s, banned in "
-"cosmetics in %(where)s since %(since)s. Check the label on your pack: newer "
-"packs may differ. %(reason)s"
-msgstr ""
-"%(source)s-এর তালিকায় (%(checked)s তারিখে দেখা) %(name)s আছে, যা %(since)s "
-"সাল থেকে %(where)s-এ প্রসাধনীতে নিষিদ্ধ। আপনার প্যাকেটের লেবেল দেখুন: নতুন "
-"প্যাকেটে তালিকা আলাদা হতে পারে। %(reason)s"
+"The list on %(source)s (checked %(checked)s) includes %(name)s, which is not "
+"allowed in cosmetics in %(where)s since %(since)s. Check the label on your "
+"pack: newer packs may differ. %(reason)s"
+msgstr "%(source)s-এর তালিকায় (%(checked)s তারিখে দেখা) %(name)s আছে, যা %(since)s সাল থেকে %(where)s-এ প্রসাধনীতে অনুমোদিত নয়। আপনার প্যাকেটের লেবেল দেখুন: নতুন প্যাকেটে তালিকা আলাদা হতে পারে। %(reason)s"
 
 #, python-format
 msgid ""
-"It contains %(name)s, banned in cosmetics in %(where)s since %(since)s. "
-"%(reason)s"
-msgstr ""
-"এতে %(name)s আছে, যা %(since)s সাল থেকে %(where)s-এ প্রসাধনীতে নিষিদ্ধ। "
-"%(reason)s"
+"It contains %(name)s, which is not allowed in cosmetics in %(where)s since "
+"%(since)s. %(reason)s"
+msgstr "এতে %(name)s আছে, যা %(since)s সাল থেকে %(where)s-এ প্রসাধনীতে অনুমোদিত নয়। %(reason)s"
 
 #, python-format
 msgid ""
-"It contains %(name)s, which is on a list of substances banned in cosmetics. "
-"%(reason)s"
-msgstr "এতে %(name)s আছে, যা প্রসাধনীতে নিষিদ্ধ উপাদানের তালিকায় আছে। %(reason)s"
+"It contains %(name)s, which is on a regulator's list of substances not "
+"allowed in cosmetics. %(reason)s"
+msgstr "এতে %(name)s আছে, যা প্রসাধনীতে অনুমোদিত নয় এমন উপাদানের একটি নিয়ন্ত্রক সংস্থার তালিকায় আছে। %(reason)s"
 
 #, python-format
-msgid "It contains %(name)s, a medicine in Bangladesh. %(reason)s"
-msgstr "এতে %(name)s আছে, যা বাংলাদেশে একটি ওষুধ। %(reason)s"
+msgid "It contains %(name)s. %(reason)s"
+msgstr "এতে %(name)s আছে। %(reason)s"
 
 #, python-format
 msgid "It contains %(name)s, which is restricted in cosmetics. %(reason)s"
@@ -3106,12 +3090,8 @@ msgstr ""
 "আমাদের মনে হচ্ছে এখানে %(name)s লেখা আছে (\"%(raw)s\")। লেবেলটি দেখে নিন।"
 
 #, python-format
-msgid ""
-"%(names)s: this app never suggests it during pregnancy or breastfeeding. "
-"Matters if you are pregnant."
-msgstr ""
-"%(names)s: গর্ভাবস্থা বা বুকের দুধ খাওয়ানোর সময় এই অ্যাপ এটি কখনো পরামর্শ দেয় না। "
-"আপনি গর্ভবতী হলে এটি জরুরি।"
+msgid "%(names)s: this app doesn't suggest it during pregnancy or breastfeeding. This matters if you are pregnant or breastfeeding."
+msgstr "%(names)s: গর্ভাবস্থা বা বুকের দুধ খাওয়ানোর সময় এই অ্যাপ এটি পরামর্শ দেয় না। আপনি গর্ভবতী হলে বা বুকের দুধ খাওয়ালে এটি জরুরি।"
 
 #, python-format
 msgid "%(names)s can sting or redden skin that reacts easily."
@@ -3135,42 +3115,33 @@ msgid "%(names)s exfoliates (removes dead skin). Use sunscreen by day."
 msgstr "%(names)s এক্সফোলিয়েট করে (মৃত কোষ সরায়)। দিনে সানস্ক্রিন ব্যবহার করুন।"
 
 msgid ""
-"We'd choose another product: its list includes something banned in the EU "
-"(see the safety check above). If your pack's label lists it too, don't use "
-"it."
-msgstr ""
-"আমরা অন্য একটি পণ্য বেছে নিতাম: এর তালিকায় ইউরোপীয় ইউনিয়নে নিষিদ্ধ একটি উপাদান "
-"আছে (উপরের নিরাপত্তা যাচাই দেখুন)। আপনার প্যাকেটের লেবেলেও যদি এটি থাকে, ব্যবহার "
-"করবেন না।"
+"Its list includes something not allowed in EU cosmetics (see the safety "
+"notes). If your pack lists it too, you may prefer another product."
+msgstr "এর তালিকায় ইউরোপীয় ইউনিয়নের প্রসাধনীতে অনুমোদিত নয় এমন একটি উপাদান আছে (নিরাপত্তার নোট দেখুন)। আপনার প্যাকেটের তালিকাতেও যদি এটি থাকে, আপনি হয়তো অন্য একটি পণ্য বেছে নিতে চাইবেন।"
 
 msgid ""
-"We'd choose another product: it contains something banned in the EU (see the "
-"safety check above)."
-msgstr ""
-"আমরা অন্য একটি পণ্য বেছে নিতাম: এতে ইউরোপীয় ইউনিয়নে নিষিদ্ধ একটি উপাদান আছে "
-"(উপরের নিরাপত্তা যাচাই দেখুন)।"
+"It contains something not allowed in EU cosmetics (see the safety notes). "
+"You may prefer another product."
+msgstr "এতে ইউরোপীয় ইউনিয়নের প্রসাধনীতে অনুমোদিত নয় এমন একটি উপাদান আছে (নিরাপত্তার নোট দেখুন)। আপনি হয়তো অন্য একটি পণ্য বেছে নিতে চাইবেন।"
 
-msgid "It is on a banned list (see the safety check above). Don't use it."
-msgstr ""
-"এটি একটি নিষিদ্ধ তালিকায় আছে (উপরের নিরাপত্তা যাচাই দেখুন)। এটি ব্যবহার করবেন না।"
-
-msgid "It contains a medicine. Use it only with a doctor's advice."
-msgstr "এতে ওষুধ আছে। শুধু ডাক্তারের পরামর্শে ব্যবহার করুন।"
+msgid "It includes something on a regulator's list (see the safety notes)."
+msgstr "এতে একটি নিয়ন্ত্রক সংস্থার তালিকায় থাকা একটি উপাদান আছে (নিরাপত্তার নোট দেখুন)।"
 
 msgid ""
-"Your result needs a dermatologist first. Hold off new products until one has "
-"seen your skin."
-msgstr ""
-"আপনার ফলাফল আগে একজন চর্মরোগ বিশেষজ্ঞকে দেখানো দরকার। তিনি আপনার ত্বক না দেখা "
-"পর্যন্ত নতুন পণ্য ব্যবহার করবেন না।"
+"It contains a prescription medicine. If a doctor prescribed it, use it the "
+"way they advised; if not, ask a doctor first."
+msgstr "এতে একটি প্রেসক্রিপশনের ওষুধ আছে। ডাক্তার দিয়ে থাকলে তাঁর পরামর্শমতো ব্যবহার করুন; না দিয়ে থাকলে আগে একজন ডাক্তারকে জিজ্ঞেস করুন।"
+
+msgid ""
+"Your answers suggest seeing a dermatologist. It's worth asking them before "
+"you add new products."
+msgstr "আপনার উত্তর থেকে মনে হচ্ছে একজন চর্মরোগ বিশেষজ্ঞকে দেখানো ভালো। নতুন পণ্য যোগ করার আগে তাঁকে জিজ্ঞেস করে নেওয়া ভালো।"
 
 #, python-format
 msgid ""
-"It has %(names)s, which this app never suggests during pregnancy or "
+"It has %(names)s, which this app doesn't suggest during pregnancy or "
 "breastfeeding. Ask your doctor before using it."
-msgstr ""
-"এতে %(names)s আছে, যা এই অ্যাপ গর্ভাবস্থা বা বুকের দুধ খাওয়ানোর সময় কখনো পরামর্শ "
-"দেয় না। ব্যবহারের আগে আপনার ডাক্তারকে জিজ্ঞেস করুন।"
+msgstr "এতে %(names)s আছে, যা এই অ্যাপ গর্ভাবস্থা বা বুকের দুধ খাওয়ানোর সময় পরামর্শ দেয় না। ব্যবহারের আগে আপনার ডাক্তারকে জিজ্ঞেস করুন।"
 
 msgid ""
 "It has an exfoliating acid or another strong active. Your skin reacts "
@@ -3231,16 +3202,8 @@ msgstr ""
 
 #, python-format
 msgid ""
-"Your routine already has %(names)s. Don't double up; use one or the other."
-msgstr ""
-"আপনার রুটিনে আগে থেকেই %(names)s আছে। দুটো একসাথে নয়; যেকোনো একটি ব্যবহার করুন।"
-
-msgid ""
-"A whitening cream with no ingredient list can hide mercury or steroids. "
-"Don't use one whose ingredients you can't see."
-msgstr ""
-"উপাদান তালিকা ছাড়া ফর্সাকারী ক্রিমে পারদ বা স্টেরয়েড লুকিয়ে থাকতে পারে। যে "
-"ক্রিমের উপাদান দেখা যায় না, তা ব্যবহার করবেন না।"
+"Your routine already has %(names)s. Using one or the other is usually enough."
+msgstr "আপনার রুটিনে আগে থেকেই %(names)s আছে। সাধারণত যেকোনো একটিই যথেষ্ট।"
 
 msgid ""
 "It has no ingredient list we can check, so we can't say whether it suits you."
@@ -5025,9 +4988,6 @@ msgstr ""
 msgid "What it does in a product"
 msgstr "পণ্যে এটি কী কাজ করে"
 
-msgid "Good to know"
-msgstr "জেনে রাখা ভালো"
-
 msgid "Also printed as:"
 msgstr "আরও যে নামে ছাপা হয়:"
 
@@ -5052,6 +5012,9 @@ msgstr "উপাদান তালিকা"
 
 msgid "Aqua, Glycerin, Niacinamide, …"
 msgstr "Aqua, Glycerin, Niacinamide, …"
+
+msgid "This is for a baby (under 3)"
+msgstr "এটি শিশুর জন্য (৩ বছরের কম বয়সী)"
 
 msgid "Check"
 msgstr "যাচাই করুন"
@@ -5703,10 +5666,12 @@ msgstr ""
 
 msgid ""
 "Your photo stays on your phone. We only send a few numbers, like how shiny "
-"your forehead is. Nothing is saved from the photo."
+"your forehead is, and we don't save the photo. If you tick the agreement at "
+"the end, we keep those numbers to show your progress."
 msgstr ""
-"আপনার ছবি ফোনেই থাকে। আমরা শুধু কয়েকটি সংখ্যা পাঠাই, যেমন কপাল কতটা তেলতেলে। "
-"ছবি থেকে কিছুই সেভ হয় না।"
+"আপনার ছবি ফোনেই থাকে। আমরা শুধু কয়েকটি সংখ্যা পাঠাই, যেমন কপাল কতটা "
+"তেলতেলে, আর ছবিটি সেভ করি না। শেষে সম্মতিতে টিক দিলে, আপনার অগ্রগতি দেখাতে "
+"আমরা সেই সংখ্যাগুলো রাখি।"
 
 msgid "Answer questions instead →"
 msgstr "এর বদলে প্রশ্নের উত্তর দিন →"
@@ -6030,23 +5995,8 @@ msgstr "হ্যাঁ"
 msgid "No or not applicable"
 msgstr "না বা প্রযোজ্য নয়"
 
-msgid ""
-"I agree that Fashion AI may use my answers, including anything I wrote about "
-"my skin or health, to suggest a skincare routine. My answers (including "
-"pregnancy and age group) and results are also kept without my name, contact "
-"details, anything I wrote or the time, to research and improve the app; that "
-"copy can't be traced back to me, so it stays. I can delete everything "
-"personal from my dashboard at any time; answers given while logged out lose "
-"any link to me after 90 days. If I book a doctor, they see the result I "
-"attach and can change my routine."
-msgstr ""
-"আমি রাজি যে Fashion AI আমার উত্তর, ত্বক বা স্বাস্থ্য নিয়ে আমি যা লিখেছি তা-সহ, "
-"ব্যবহার করে আমাকে স্কিনকেয়ার রুটিন সাজেস্ট করবে। অ্যাপ নিয়ে গবেষণা ও উন্নতির জন্য "
-"আমার উত্তর (গর্ভাবস্থা ও বয়সসীমা-সহ) ও ফলাফল আমার নাম, যোগাযোগের তথ্য, আমার লেখা "
-"কিছু বা সময় ছাড়া রাখা হবে; সেই কপি থেকে আমাকে খুঁজে বের করা যায় না, তাই সেটি "
-"থেকে যায়। আমি যেকোনো সময় ড্যাশবোর্ড থেকে আমার সব ব্যক্তিগত তথ্য মুছে দিতে পারি; লগ-"
-"ইন না করে দেওয়া উত্তরের সাথে আমার যোগসূত্র ৯০ দিন পর মুছে যায়। আমি ডাক্তার বুক "
-"করলে তিনি আমার সংযুক্ত ফলাফল দেখবেন এবং আমার রুটিন বদলাতে পারবেন।"
+msgid "I agree that Fashion AI may use my answers, including anything I wrote about my skin or health, to suggest a skincare routine. If I use the camera, the numbers it measures (not the photo) are kept so I can see my progress. My answers (including pregnancy and age group), results and camera numbers are also kept without my name, contact details, anything I wrote or the time, to research and improve the app, even if I delete my data or my account; that copy is not linked to me, so it stays. I can delete everything personal from my dashboard at any time; answers and camera numbers given while logged out lose any link to me after 90 days. If I book a doctor, they see the result I attach and can change my routine."
+msgstr "আমি রাজি যে Fashion AI আমার উত্তর, ত্বক বা স্বাস্থ্য নিয়ে আমি যা লিখেছি তা-সহ, ব্যবহার করে আমাকে স্কিনকেয়ার রুটিন সাজেস্ট করবে। আমি ক্যামেরা ব্যবহার করলে, এটি যে সংখ্যাগুলো মাপে (ছবি নয়) সেগুলো রাখা হবে, যাতে আমি আমার অগ্রগতি দেখতে পারি। অ্যাপ নিয়ে গবেষণা ও উন্নতির জন্য আমার উত্তর (গর্ভাবস্থা ও বয়সসীমা-সহ), ফলাফল ও ক্যামেরার সংখ্যা আমার নাম, যোগাযোগের তথ্য, আমার লেখা কিছু বা সময় ছাড়া রাখা হবে, আমি আমার ডেটা বা অ্যাকাউন্ট মুছে দিলেও; সেই কপি আমার সঙ্গে যুক্ত থাকে না, তাই সেটি থেকে যায়। আমি যেকোনো সময় ড্যাশবোর্ড থেকে আমার সব ব্যক্তিগত তথ্য মুছে দিতে পারি; লগ-ইন না করে দেওয়া উত্তর ও ক্যামেরার সংখ্যার সাথে আমার যোগসূত্র ৯০ দিন পর মুছে যায়। আমি ডাক্তার বুক করলে তিনি আমার সংযুক্ত ফলাফল দেখবেন এবং আমার রুটিন বদলাতে পারবেন।"
 
 msgid "Please make a selection to continue."
 msgstr "এগোতে একটি উত্তর বেছে নিন।"
@@ -6160,3 +6110,423 @@ msgstr "ইউজারনেম বা পাসওয়ার্ড সঠি
 
 msgid "Too many sign-in attempts. Try again later."
 msgstr "অনেকবার সাইন ইনের চেষ্টা হয়েছে। পরে আবার চেষ্টা করুন।"
+
+#, python-format
+msgid "The list on %(source)s (checked %(checked)s) includes %(name)s, which is not allowed in cosmetics in %(where)s. Check the label on your pack: newer packs may differ. %(reason)s"
+msgstr "%(source)s-এর তালিকায় (%(checked)s তারিখে দেখা) %(name)s আছে, যা %(where)s-এ প্রসাধনীতে অনুমোদিত নয়। আপনার প্যাকেটের লেবেল দেখুন: নতুন প্যাকেটে তালিকা আলাদা হতে পারে। %(reason)s"
+
+#, python-format
+msgid "It contains %(name)s, which is not allowed in cosmetics in %(where)s. %(reason)s"
+msgstr "এতে %(name)s আছে, যা %(where)s-এ প্রসাধনীতে অনুমোদিত নয়। %(reason)s"
+
+#, python-format
+msgid "It contains %(name)s (see the safety notes). You may prefer another product."
+msgstr "এতে %(name)s আছে (নিরাপত্তার নোট দেখুন)। আপনি হয়তো অন্য একটি পণ্য বেছে নিতে চাইবেন।"
+
+msgid "for_baby must be true or false."
+msgstr "for_baby-এর মান true বা false হতে হবে।"
+
+# IC-9 (steroid check; owner decisions N-15, N-16). Bangla drafts, PROVISIONAL (docs/review/bangla-review.md).
+msgid "steroid medicine"
+msgstr "স্টেরয়েড ওষুধ"
+
+msgid "medicine"
+msgstr "ওষুধ"
+
+msgid "This is a steroid medicine. If a doctor prescribed it, use it the way, and for as long as, they advised."
+msgstr "এটি একটি স্টেরয়েড ওষুধ। ডাক্তার দিয়ে থাকলে তিনি যেভাবে ও যত দিন বলেছেন, সেভাবে ব্যবহার করুন।"
+
+msgid "A prescription medicine in Bangladesh: if a doctor prescribed it, use it the way they advised."
+msgstr "বাংলাদেশে এটি প্রেসক্রিপশনের ওষুধ: ডাক্তার দিয়ে থাকলে তাঁর পরামর্শমতো ব্যবহার করুন।"
+
+msgid "What it may do"
+msgstr "এটি যা করতে পারে"
+
+msgid "It calms itch and redness, usually within days."
+msgstr "এটি চুলকানি ও লালচে ভাব কমায়, সাধারণত কয়েক দিনের মধ্যে।"
+
+msgid "What to know"
+msgstr "যা জেনে রাখা ভালো"
+
+msgid "Used for a long time on the face, or to lighten skin, it can thin the skin (with stretch marks and visible blood vessels) and cause acne, a red bumpy rash on the cheeks or around the mouth, and lighter or darker patches. Near the eyes, long use can raise eye pressure."
+msgstr "মুখে অনেক দিন, বা ত্বক ফর্সা করতে ব্যবহার করলে ত্বক পাতলা হতে পারে (ফাটা দাগ ও চোখে পড়ার মতো রক্তনালিসহ), আর ব্রণ, গালে বা মুখের চারপাশে লাল দানাদার ফুসকুড়ি, এবং ত্বকে হালকা বা গাঢ় ছোপ হতে পারে। চোখের কাছে অনেক দিন ব্যবহারে চোখের চাপ বাড়তে পারে।"
+
+msgid "On an itchy ring-shaped rash it can hide a fungal infection and let it spread. A doctor can check what the rash is."
+msgstr "চুলকানিওয়ালা গোল ফুসকুড়িতে এটি ছত্রাকের সংক্রমণ ঢেকে রাখতে ও ছড়িয়ে দিতে পারে। ফুসকুড়িটি কী, ডাক্তার তা দেখে বলতে পারেন।"
+
+msgid "Stopping suddenly after long use can cause a flare; a doctor can advise how to stop slowly."
+msgstr "অনেক দিন ব্যবহারের পর হঠাৎ বন্ধ করলে সমস্যা বেড়ে যেতে পারে; কীভাবে ধীরে ধীরে বন্ধ করবেন, ডাক্তার তা বলে দিতে পারেন।"
+
+msgid "Not suggested in pregnancy or breastfeeding"
+msgstr "গর্ভাবস্থায় বা বুকের দুধ খাওয়ানোর সময় এটি পরামর্শ দেওয়া হয় না"
+
+msgid "Also in it"
+msgstr "এতে আরও আছে"
+
+msgid "A medicine, not a cosmetic: it is not part of the skincare routines we suggest."
+msgstr "এটি ওষুধ, প্রসাধনী নয়: আমাদের সাজেস্ট করা ত্বকের যত্নের রুটিনে এটি থাকে না।"
+
+msgid "Antifungal (against fungal infections)"
+msgstr "ছত্রাকরোধী (ছত্রাকের সংক্রমণের বিরুদ্ধে)"
+
+msgid "Antibiotic (against bacteria)"
+msgstr "অ্যান্টিবায়োটিক (ব্যাকটেরিয়ার বিরুদ্ধে)"
+
+msgid "Against germs (bacteria and others)"
+msgstr "জীবাণুরোধী (ব্যাকটেরিয়া ও অন্যান্য জীবাণুর বিরুদ্ধে)"
+
+msgid "Peeling acid (loosens thick, scaly skin)"
+msgstr "খোসা ছাড়ানো অ্যাসিড (পুরু, আঁশের মতো ত্বক নরম করে)"
+
+msgid "Retinoid (a vitamin A medicine)"
+msgstr "রেটিনয়েড (ভিটামিন এ জাতীয় ওষুধ)"
+
+msgid "Skin-lightening medicine"
+msgstr "ত্বক ফর্সা করার ওষুধ"
+
+msgid "Vitamin D-like medicine"
+msgstr "ভিটামিন ডি-সদৃশ ওষুধ"
+
+msgid "Another medicine"
+msgstr "আরেকটি ওষুধ"
+
+msgid "Using it on a rash?"
+msgstr "ফুসকুড়িতে ব্যবহার করছেন?"
+
+msgid "Four quick questions about the rash. Your answers are not saved."
+msgstr "ফুসকুড়ি নিয়ে চারটি ছোট প্রশ্ন। আপনার উত্তর সংরক্ষণ করা হয় না।"
+
+msgid "Is it an itchy patch shaped like a ring or a circle?"
+msgstr "এটি কি আংটির মতো বা গোল আকারের চুলকানিওয়ালা দাগ?"
+
+msgid "Is it getting bigger or spreading?"
+msgstr "এটি কি বড় হচ্ছে বা ছড়িয়ে পড়ছে?"
+
+msgid "Did it come back, or get worse, after using a cream?"
+msgstr "কোনো ক্রিম ব্যবহারের পর এটি কি আবার ফিরে এসেছে, বা বেড়ে গেছে?"
+
+msgid "No"
+msgstr "না"
+
+msgid "See what it means"
+msgstr "এর মানে কী, দেখুন"
+
+msgid "It's worth showing this to a doctor."
+msgstr "এটি একজন ডাক্তারকে দেখানো ভালো।"
+
+msgid "A doctor can check what the rash is."
+msgstr "ফুসকুড়িটি কী, ডাক্তার তা দেখে বলতে পারেন।"
+
+msgid "None of these four signs came up. That doesn't show what the rash is or whether this cream suits it. If the rash spreads, changes, or hasn't settled within a week or two, a doctor can check it."
+msgstr "এই চারটি লক্ষণের কোনোটিই পাওয়া যায়নি। এতে বোঝা যায় না ফুসকুড়িটি কী, বা এই ক্রিম এতে মানাবে কি না। ফুসকুড়ি ছড়িয়ে পড়লে, বদলে গেলে বা এক-দুই সপ্তাহের মধ্যে না কমলে ডাক্তার দেখে বলতে পারেন।"
+
+msgid "Answer all four questions to see what it means."
+msgstr "এর মানে দেখতে চারটি প্রশ্নেরই উত্তর দিন।"
+
+msgid "Generic name"
+msgstr "জেনেরিক নাম"
+
+msgid "Form"
+msgstr "ধরন"
+
+msgid "Strength"
+msgstr "মাত্রা"
+
+msgid "Company"
+msgstr "কোম্পানি"
+
+#, python-format
+msgid "Facts as listed on a Bangladeshi medicine database, checked %(date)s."
+msgstr "একটি বাংলাদেশি ওষুধের ডেটাবেসে যেমন লেখা আছে, %(date)s তারিখে মিলিয়ে দেখা।"
+
+msgid "Did you mean:"
+msgstr "আপনি কি এটি খুঁজছেন:"
+
+#, python-format
+msgid "Showing %(shown)s of %(total)s medicines. Search the brand name to find one."
+msgstr "%(total)sটি ওষুধের মধ্যে %(shown)sটি দেখানো হচ্ছে। নির্দিষ্ট একটি খুঁজতে ব্র্যান্ডের নাম লিখে খুঁজুন।"
+
+msgid "No such medicine."
+msgstr "এমন কোনো ওষুধ নেই।"
+
+msgid "Answer all four questions with true or false."
+msgstr "চারটি প্রশ্নেরই উত্তর true বা false দিয়ে দিন।"
+
+msgid "Sunscreen: how much, and the cost"
+msgstr "সানস্ক্রিন: কতটা লাগে, আর খরচ কত"
+
+#, python-format
+msgid "For the face and neck, about %(grams)s g each time. That is the amount the SPF is tested with (2 mg on each square centimetre of skin) over an average adult's face and neck (about %(area)s square centimetres)."
+msgstr "মুখ আর গলার জন্য প্রতিবার প্রায় %(grams)s গ্রাম। SPF যে পরিমাণে পরীক্ষা করা হয় (ত্বকের প্রতি বর্গসেন্টিমিটারে ২ মিলিগ্রাম), একজন গড়পড়তা প্রাপ্তবয়স্কের মুখ আর গলায় (প্রায় %(area)s বর্গসেন্টিমিটার) সেটাই এই পরিমাণ।"
+
+msgid "Cancer Council Australia's everyday guide: about 1 teaspoon (5 ml) for the face, including the neck and ears."
+msgstr "ক্যানসার কাউন্সিল অস্ট্রেলিয়ার রোজকার হিসাব: মুখের জন্য, গলা আর কান সহ, প্রায় ১ চা-চামচ (৫ মিলি)।"
+
+msgid "Two finger-lengths: a line of sunscreen along the index and middle fingers. The American Academy of Dermatology suggests at least 1 teaspoon for the face, about this amount. The doctors who first described the guide used it for the head, face and neck together."
+msgstr "দুই আঙুল: তর্জনী আর মধ্যমা বরাবর সানস্ক্রিনের একটি করে লাইন। আমেরিকান একাডেমি অব ডার্মাটোলজি মুখের জন্য অন্তত ১ চা-চামচ দিতে বলে, মোটামুটি এই পরিমাণ। যে চিকিৎসকেরা প্রথম এই হিসাবটি দিয়েছিলেন, তাঁরা এটি মাথা, মুখ আর গলা মিলিয়ে ধরেছিলেন।"
+
+msgid "A drawing of two fingers, each with a line of sunscreen along its length."
+msgstr "দুটি আঙুলের ছবি, প্রতিটির দৈর্ঘ্য বরাবর সানস্ক্রিনের একটি লাইন।"
+
+msgid "Sunscreen helps protect the skin against sunburn, skin cancer and early skin ageing."
+msgstr "সানস্ক্রিন রোদে পোড়া, ত্বকের ক্যানসার আর ত্বক আগেভাগে বুড়িয়ে যাওয়া থেকে ত্বককে রক্ষা করতে সাহায্য করে।"
+
+msgid "A tinted sunscreen with iron oxides also blocks some visible light, which can help keep dark patches such as melasma from darkening."
+msgstr "আয়রন অক্সাইডযুক্ত রঙিন (টিন্টেড) সানস্ক্রিন কিছু দৃশ্যমান আলোও আটকায়, যা মেছতার (মেলাজমা) মতো কালচে ছোপ আরও গাঢ় হওয়া ঠেকাতে সাহায্য করতে পারে।"
+
+msgid "With less than the tested amount, the protection is much lower than the SPF on the label: if the amount is halved, protection may fall by as much as two-thirds."
+msgstr "পরীক্ষার পরিমাণের চেয়ে কম দিলে সুরক্ষা লেবেলের SPF-এর চেয়ে অনেক কম হয়: পরিমাণ অর্ধেক হলে সুরক্ষা তিন ভাগের দুই ভাগ পর্যন্ত কমে যেতে পারে।"
+
+msgid "It delays sunburn but does not block all UV."
+msgstr "এটি রোদে পোড়া দেরিতে আনে, তবে সব UV আটকায় না।"
+
+msgid "Tips"
+msgstr "কিছু পরামর্শ"
+
+msgid "Outdoors, put it on again about every 2 hours, and after sweating or swimming."
+msgstr "বাইরে থাকলে প্রায় প্রতি ২ ঘণ্টায় এবং ঘাম বা সাঁতারের পরে আবার লাগানো যায়।"
+
+msgid "The sun's UV is strongest from two hours before to two hours after solar noon: roughly 10 am to 2 pm in Bangladesh."
+msgstr "সূর্যের UV সবচেয়ে বেশি থাকে সৌর দুপুরের দুই ঘণ্টা আগে থেকে দুই ঘণ্টা পর পর্যন্ত: বাংলাদেশে মোটামুটি সকাল ১০টা থেকে দুপুর ২টা।"
+
+msgid "Sources:"
+msgstr "সূত্র:"
+
+msgid "Cost per day"
+msgstr "দিনে খরচ"
+
+#, python-format
+msgid "Tk %(price)s, %(size)s %(unit)s ≈ %(days)s days at the tested amount ≈ at least Tk %(per_day)s a day"
+msgstr "৳%(price)s, %(size)s %(unit)s ≈ পরীক্ষার পরিমাণে %(days)s দিন ≈ দিনে অন্তত ৳%(per_day)s"
+
+#, python-format
+msgid "Seen at Tk %(low)s to %(high)s; the cost per day uses the lowest price."
+msgstr "দাম দেখা গেছে ৳%(low)s থেকে ৳%(high)s; দিনের খরচ সবচেয়ে কম দাম ধরে হিসাব করা।"
+
+#, python-format
+msgid "Once a day on the face and neck, at about %(grams)s g. Putting it on again outdoors uses more."
+msgstr "দিনে একবার মুখ আর গলায়, প্রায় %(grams)s গ্রাম করে। বাইরে আবার লাগালে আরও বেশি লাগে।"
+
+msgid "All sunscreens by cost per day"
+msgstr "দিনের খরচ অনুযায়ী সব সানস্ক্রিন"
+
+msgid "Sunscreens by cost per day"
+msgstr "দিনের খরচ অনুযায়ী সানস্ক্রিন"
+
+msgid "Sunscreens whose size and price we know, the lowest cost per day first. This is a list, not a suggestion: each product's own page has its notes."
+msgstr "যেসব সানস্ক্রিনের মাপ আর দাম আমরা জানি, দিনে সবচেয়ে কম খরচেরটি আগে। এটি একটি তালিকা, পরামর্শ নয়: প্রতিটি পণ্যের নিজের পাতায় তার নোট আছে।"
+
+msgid "Prices as seen at shops when checked; they change."
+msgstr "দাম দোকানে যাচাইয়ের সময় যেমন দেখা গেছে; দাম বদলায়।"
+
+msgid "No sunscreen has a known size and price yet."
+msgstr "এখনো কোনো সানস্ক্রিনের মাপ আর দাম জানা নেই।"
+
+#, python-format
+msgid "at least Tk %(per_day)s a day"
+msgstr "দিনে অন্তত ৳%(per_day)s"
+
+#, python-format
+msgid "Tk %(price)s, %(size)s %(unit)s ≈ %(days)s days"
+msgstr "৳%(price)s, %(size)s %(unit)s ≈ %(days)s দিন"
+
+msgid "No ingredient list yet"
+msgstr "এখনো উপাদানের তালিকা নেই"
+
+msgid "List partly checked"
+msgstr "তালিকা আংশিক যাচাই করা"
+
+# DF-2 "My skin progress" (skin/progress.py, progress.html, dashboard link). PROVISIONAL drafts.
+msgid "T-zone shine"
+msgstr "টি-জোনের তেলতেলে ভাব"
+
+msgid "not seen"
+msgstr "দেখা যায়নি"
+
+msgid "mild"
+msgstr "হালকা"
+
+msgid "marked"
+msgstr "স্পষ্ট"
+
+msgid "My skin progress"
+msgstr "আমার ত্বকের অগ্রগতি"
+
+msgid "What the camera check measured each time you scanned, in plain words. These are camera measurements, not a medical assessment."
+msgstr "প্রতিবার স্ক্যান করার সময় ক্যামেরা চেক যা মেপেছে, সহজ কথায়। এগুলো ক্যামেরার মাপ, চিকিৎসাগত মূল্যায়ন নয়।"
+
+msgid "Light and the camera change the numbers. For a fair comparison, scan in the same place and the same light, with the same phone."
+msgstr "আলো আর ক্যামেরা বদলালে সংখ্যাও বদলায়। ঠিকভাবে তুলনা করতে একই জায়গায়, একই আলোয়, একই ফোনে স্ক্যান করুন।"
+
+msgid "No camera scans yet. When you use the camera check and tick the agreement at the end, its numbers (not the photo) are kept here, so you can see changes over time."
+msgstr "এখনো কোনো ক্যামেরা স্ক্যান নেই। ক্যামেরা চেক ব্যবহার করে শেষে সম্মতির ঘরে টিক দিলে এর সংখ্যাগুলো (ছবি নয়) এখানে রাখা হয়, যাতে সময়ের সঙ্গে পরিবর্তন দেখতে পান।"
+
+msgid "One scan so far. After your next camera scan, you can see how each sign compares."
+msgstr "এখন পর্যন্ত একটি স্ক্যান। পরের ক্যামেরা স্ক্যানের পরে প্রতিটি লক্ষণের তুলনা দেখতে পাবেন।"
+
+msgid "We changed how we measure; scan again to compare."
+msgstr "আমরা মাপার পদ্ধতি বদলেছি; তুলনা করতে আবার স্ক্যান করুন।"
+
+msgid "Scans from before we changed how we measure are not part of this comparison."
+msgstr "মাপার পদ্ধতি বদলানোর আগের স্ক্যানগুলো এই তুলনায় নেই।"
+
+msgid "Do a camera scan"
+msgstr "ক্যামেরা স্ক্যান করুন"
+
+#, python-format
+msgid "Your latest scan, %(date)s"
+msgstr "আপনার সর্বশেষ স্ক্যান, %(date)s"
+
+msgid "Since your first comparable scan"
+msgstr "তুলনা করা যায় এমন প্রথম স্ক্যান থেকে"
+
+msgid "Each scan, by sign"
+msgstr "প্রতিটি স্ক্যান, লক্ষণ অনুযায়ী"
+
+#, python-format
+msgid "%(signal)s over %(count)s scans"
+msgstr "%(count)sটি স্ক্যানে %(signal)s"
+
+#, python-format
+msgid "Each point is one scan, from %(first)s to %(last)s. Bottom line: not seen; middle: mild; top: marked. The table below has the same scans."
+msgstr "প্রতিটি বিন্দু একটি স্ক্যান, %(first)s থেকে %(last)s পর্যন্ত। নিচের রেখা: দেখা যায়নি; মাঝের: হালকা; ওপরের: স্পষ্ট। নিচের টেবিলে একই স্ক্যানগুলো আছে।"
+
+msgid "Each scan, by date"
+msgstr "প্রতিটি স্ক্যান, তারিখ অনুযায়ী"
+
+msgid "Scans table"
+msgstr "স্ক্যানের টেবিল"
+
+#, python-format
+msgid "%(signal)s: %(first)s → %(last)s since %(date)s, a lower band."
+msgstr "%(signal)s: %(date)s থেকে %(first)s → %(last)s, আগের চেয়ে নিচের মাত্রা।"
+
+#, python-format
+msgid "%(signal)s: %(first)s → %(last)s since %(date)s, a higher band."
+msgstr "%(signal)s: %(date)s থেকে %(first)s → %(last)s, আগের চেয়ে ওপরের মাত্রা।"
+
+#, python-format
+msgid "%(signal)s: %(band)s, the same band as on %(date)s."
+msgstr "%(signal)s: %(band)s, %(date)s-এর মতো একই মাত্রা।"
+
+#, python-format
+msgid "%(signal)s: %(band)s"
+msgstr "%(signal)s: %(band)s"
+
+msgid "Back to your dashboard"
+msgstr "আপনার ড্যাশবোর্ডে ফিরে যান"
+
+msgid "My skin progress (camera scans)"
+msgstr "আমার ত্বকের অগ্রগতি (ক্যামেরা স্ক্যান)"
+
+# DF-4: marketing opt-in (PROVISIONAL drafts)
+msgid "Send me skin tips and offers"
+msgstr "আমাকে ত্বকের যত্নের টিপস ও অফার পাঠান"
+
+msgid "Optional. You can turn this off at any time in your account settings, or with the link in any of these emails."
+msgstr "ঐচ্ছিক। আপনি যেকোনো সময় অ্যাকাউন্ট সেটিংস থেকে, অথবা এই ইমেইলগুলোর যেকোনোটির লিংক দিয়ে এটি বন্ধ করতে পারেন।"
+
+msgid "Skin tips and offers are off. We won't email them to you."
+msgstr "ত্বকের টিপস ও অফার বন্ধ করা হয়েছে। আমরা আপনাকে এগুলো ইমেইল করব না।"
+
+msgid "Skin tips and offers are on. You can turn them off here at any time."
+msgstr "ত্বকের টিপস ও অফার চালু হয়েছে। আপনি এখানে যেকোনো সময় এগুলো বন্ধ করতে পারেন।"
+
+msgid "Nothing changed. Tick the box to get skin tips and offers."
+msgstr "কিছু বদলায়নি। ত্বকের টিপস ও অফার পেতে বাক্সে টিক দিন।"
+
+msgid "Account settings"
+msgstr "অ্যাকাউন্ট সেটিংস"
+
+msgid "✦ Your account"
+msgstr "✦ আপনার অ্যাকাউন্ট"
+
+msgid "Skin tips and offers"
+msgstr "ত্বকের টিপস ও অফার"
+
+msgid "You don't get skin tips and offers by email."
+msgstr "আপনি ইমেইলে ত্বকের টিপস ও অফার পান না।"
+
+#, python-format
+msgid "You chose to get skin tips and offers by email on %(date)s."
+msgstr "আপনি %(date)s তারিখে ইমেইলে ত্বকের টিপস ও অফার পেতে বেছে নিয়েছেন।"
+
+msgid "You chose to get skin tips and offers by email."
+msgstr "আপনি ইমেইলে ত্বকের টিপস ও অফার পেতে বেছে নিয়েছেন।"
+
+msgid "Turn off skin tips and offers"
+msgstr "ত্বকের টিপস ও অফার বন্ধ করুন"
+
+msgid "Done. You won't get skin tips and offers from Fashion AI by email. If you change your mind, you can turn them on again in your account settings."
+msgstr "হয়ে গেছে। Fashion AI থেকে আপনি আর ইমেইলে ত্বকের টিপস ও অফার পাবেন না। মত বদলালে অ্যাকাউন্ট সেটিংস থেকে আবার চালু করতে পারেন।"
+
+msgid "Turn off skin tips and offers from Fashion AI by email? Nothing else about your account changes."
+msgstr "Fashion AI-এর ইমেইলে ত্বকের টিপস ও অফার বন্ধ করবেন? আপনার অ্যাকাউন্টের আর কিছু বদলাবে না।"
+
+msgid "Turn them off"
+msgstr "বন্ধ করুন"
+
+msgid "Deleting your data also turns off skin tips and offers by email."
+msgstr "আপনার ডেটা মুছে ফেললে ইমেইলে ত্বকের টিপস ও অফারও বন্ধ হয়ে যায়।"
+
+msgid "Download the emails of people who chose skin tips and offers (CSV)"
+msgstr "যাঁরা ত্বকের টিপস ও অফার বেছে নিয়েছেন তাঁদের ইমেইল ডাউনলোড করুন (CSV)"
+
+msgid "Every download is logged."
+msgstr "প্রতিটি ডাউনলোড লগ করা হয়।"
+
+# FA-13 (12 Dec 2026): fashion prices and shops. Bangla drafts, PROVISIONAL until the Bangla review (docs/review/bangla-review.md).
+msgid "Tk %(low)s to %(high)s"
+msgstr "৳%(low)s থেকে ৳%(high)s"
+
+msgid "about Tk %(low)s to %(high)s"
+msgstr "প্রায় ৳%(low)s থেকে ৳%(high)s"
+
+msgid "checked %(date)s"
+msgstr "যাচাই: %(date)s"
+
+msgid "approximate, older price"
+msgstr "আনুমানিক, পুরোনো দাম"
+
+msgid "price not checked yet"
+msgstr "দাম এখনো যাচাই করা হয়নি"
+
+msgid "source"
+msgstr "উৎস"
+
+msgid "Shop prices:"
+msgstr "দোকানের দাম:"
+
+msgid "Shop price"
+msgstr "দোকানের দাম"
+
+msgid "What a suit costs in Dhaka"
+msgstr "ঢাকায় একটি স্যুটের খরচ"
+
+msgid "Prices seen in shops and in news reports, for the %(tier)s budget. Shop prices change; older figures are likely higher today."
+msgstr "দোকানে ও সংবাদ প্রতিবেদনে দেখা দাম, %(tier)s বাজেটের জন্য। দোকানের দাম বদলায়; পুরোনো দাম আজ সম্ভবত বেশি।"
+
+msgid "\"about\": the brand adds VAT at checkout."
+msgstr "\"প্রায়\": ব্র্যান্ড দাম দেওয়ার সময় ভ্যাট যোগ করে।"
+
+msgid "Cloth for a 2-piece suit"
+msgstr "২-পিস স্যুটের কাপড়"
+
+msgid "Stitching, 2-piece"
+msgstr "সেলাই, ২-পিস"
+
+msgid "Stitching, 3-piece (with waistcoat)"
+msgstr "সেলাই, ৩-পিস (ওয়েস্টকোটসহ)"
+
+msgid "Cloth and stitching together"
+msgstr "কাপড় ও সেলাই একসাথে"
+
+msgid "Ready-made suit, to compare"
+msgstr "তুলনার জন্য রেডিমেড স্যুট"
+
+# IC-9 / IC-10 healthcare review follow-up (12 Dec 2026). PROVISIONAL drafts.
+msgid "Not suggested in pregnancy. If you are pregnant, could become pregnant or are breastfeeding, the doctor who prescribed it can advise."
+msgstr "গর্ভাবস্থায় এটি পরামর্শ দেওয়া হয় না। আপনি গর্ভবতী হলে, গর্ভধারণ করতে পারেন এমন হলে বা বুকের দুধ খাওয়ালে, যে ডাক্তার এটি দিয়েছেন তিনি পরামর্শ দিতে পারেন।"
+
+msgid "Is it on the face or near the eyes, or on a baby or young child?"
+msgstr "এটি কি মুখে বা চোখের কাছে, নাকি কোনো শিশু বা ছোট বাচ্চার গায়ে?"

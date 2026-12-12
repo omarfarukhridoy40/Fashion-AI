@@ -4,6 +4,7 @@ from django.core.validators import RegexValidator
 
 from core.demo import DEMO_EMAIL_DOMAIN, demo_allowed
 
+from .marketing import MARKETING_HELP, MARKETING_LABEL
 from .models import User
 from django.utils.translation import gettext_lazy as _
 
@@ -21,6 +22,9 @@ def refuse_demo_email(form, email):
 class UserRegistrationForm(forms.ModelForm):
     password = forms.CharField(widget=forms.PasswordInput)
     password_confirm = forms.CharField(label=_("Confirm Password"), widget=forms.PasswordInput)
+    # DF-4 (N-7): its own box, never ticked, never required; the view stores it (it is not in Meta.fields).
+    marketing_opt_in = forms.BooleanField(label=MARKETING_LABEL, help_text=MARKETING_HELP, required=False,
+                                          widget=forms.CheckboxInput(attrs={"aria-describedby": "marketing-help"}))
 
     class Meta:
         model = User
@@ -118,3 +122,10 @@ class BookingAccountForm(forms.Form):
             except forms.ValidationError as error:
                 self.add_error("password", error)
         return cleaned
+
+
+class MarketingOptInForm(forms.Form):
+    """DF-4 (N-7): the one marketing box at booking and in account settings (prefix "marketing"). Never ticked, never required."""
+
+    opt_in = forms.BooleanField(label=MARKETING_LABEL, help_text=MARKETING_HELP, required=False,
+                                widget=forms.CheckboxInput(attrs={"aria-describedby": "marketing-help"}))

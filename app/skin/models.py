@@ -9,6 +9,7 @@ from django.core.validators import RegexValidator
 from django.utils import timezone
 
 from .catalogue import SHOPS, host_fits_shop, safe_shop_url
+from .ingredient_data.categories import APPLICATIONS
 
 logger = logging.getLogger(__name__)
 
@@ -177,7 +178,7 @@ class IngredientAlias(models.Model):
 
 
 INGREDIENT_FLAGS = [
-    ("pregnancy_avoid", "Never suggested in pregnancy or breastfeeding"),
+    ("pregnancy_avoid", "Not suggested in pregnancy or breastfeeding"),     # IC-8c (N-15): no "never"
     ("pregnancy_ask_doctor", "Ask a doctor in pregnancy"),
     ("reactive_irritant", "Often bothers reactive skin"),
     ("eu_fragrance_allergen", "EU-labelled fragrance allergen"),
@@ -230,8 +231,9 @@ class SafetySubstance(models.Model):
     ingredient = models.ForeignKey(Ingredient, on_delete=models.SET_NULL, null=True, blank=True, related_name="safety_entries")
     rx_only = models.BooleanField(default=False, help_text="A prescription medicine in Bangladesh (S8-6 list).")
     pregnancy_unsafe = models.BooleanField(default=False)
-    reason = models.CharField(max_length=300)
-    reason_bn = models.CharField(max_length=500, blank=True, default="")
+    # review follow-up: the specific texts (N-16) need more than 300; IC-9 healthcare review (0045): the steroid reason ~590
+    reason = models.CharField(max_length=1000)
+    reason_bn = models.CharField(max_length=1200, blank=True, default="")
     source_name = models.CharField(max_length=200)
     source_url = models.URLField(max_length=300)
     source_date = models.DateField()
@@ -286,6 +288,41 @@ class BannedProduct(models.Model):
 
     class Meta:
         ordering = ["name", "source_date"]
+
+
+class MedicineProduct(models.Model):
+    """
+    IC-9: a medicine sold in Bangladesh and applied to the skin (a steroid cream, ointment, lotion ...), as listed on a
+    Bangladeshi drug database page. Facts only, each with its source and the day it was checked. A searchable entry, not a
+    cosmetic: never recommended, never in a routine. Its brand is found only by the exact full name (owner rule c).
+    """
+
+    brand = models.CharField(max_length=120)
+    brand_key = models.CharField(max_length=120, db_index=True, editable=False,
+                                 help_text="The brand as search compares it (lower case, spaces and dashes folded).")
+    generics = models.JSONField(default=list, help_text='Generic names, lower case, e.g. ["econazole nitrate", "triamcinolone acetonide"]')
+    form = models.CharField(max_length=60)
+    strength = models.CharField(max_length=60, blank=True, default="")
+    company = models.CharField(max_length=120)
+    source_url = models.URLField(max_length=300)
+    checked_on = models.DateField()
+    is_active = models.BooleanField(default=True)
+    seed_key = models.CharField(
+        max_length=500, unique=True, null=True, blank=True, editable=False,
+        help_text="IC-9 fix: which seed row this is (its own MedEx brand page). load_medicines matches on it, so editing "
+                  "the brand, form, strength or company never brings the seed row back. Empty for an entry added here.")
+
+    def save(self, *args, **kwargs):
+        from .ingredients.medicine import medicine_key
+        self.brand_key = medicine_key(self.brand)[:120]
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"{self.brand} {self.form} ({self.company})"
+
+    class Meta:
+        ordering = ["brand", "form", "strength"]
+        constraints = [models.UniqueConstraint(fields=["brand", "form", "strength", "company"], name="skin_medicine_once")]
 
 
 # =============================================================================
@@ -750,9 +787,104 @@ class SkinGoalIngredient(models.Model):
 # If no match exists, the routine step shows ingredient only — no fabrication.
 # =============================================================================
 
-PRODUCT_CATEGORIES = [("cleanser", "Cleanser"), ("toner", "Toner"), ("serum", "Serum"), ("moisturiser", "Moisturiser"),
-                      ("sunscreen", "Sunscreen"), ("whitening_cream", "Whitening cream"), ("beauty_cream", "Beauty cream"),
-                      ("soap", "Soap"), ("mask", "Mask"), ("other", "Other")]
+class ProductCategory(models.Model):
+    """
+    IC-8 (owner decision D1): a product category, as data. A research CSV's group names map to it (research_groups), so
+    a new group is a new row, not a code change. Seeded from skin/ingredient_data/categories.py (data migration and
+    load_initial_data); editable here.
+    """
+
+    key = models.SlugField(max_length=30, unique=True, help_text="Stored on each product, e.g. cleanser. Don't rename a key in use.")
+    name_en = models.CharField(max_length=80)
+    name_bn = models.CharField(max_length=120, blank=True, default="", help_text="PROVISIONAL until the Bangla review.")
+    application = models.CharField(max_length=10, choices=APPLICATIONS, default="either",
+                                   help_text="Leave-on, rinse-off, or either. The leave-on rules (MI, MCI/MI) read it.")
+    personal_verdict = models.BooleanField(default=False, help_text="Show the personal verdict: face skincare only.")
+    under_3 = models.BooleanField(default=False, help_text="Children's products: checked against the EU rules for children under 3.")
+    whitening = models.BooleanField(default=False, help_text="A whitening or beauty cream (the no-list mercury warning).")
+    research_groups = models.JSONField(default=list, blank=True,
+                                       help_text='Group names in a research CSV that mean this category, e.g. ["face wash", '
+                                                 '"cleanser"]. End a name with * to match every group that starts with it, '
+                                                 'e.g. "makeup base:*".')
+    rinse_off_words = models.JSONField(default=list, blank=True,
+                                       help_text='Words in a product\'s name that make it rinse-off whatever the application says, '
+                                                 'e.g. ["shampoo", "wash"] for baby products. The leave-on rules and the '
+                                                 'children\'s rule exceptions read it.')
+
+    @staticmethod
+    def group_form(group):
+        """A research group as the importer compares it: ("prefix", normalised text) for "...*", else ("name", text)."""
+        from .ingredients.parse import norm
+        group = str(group).strip()
+        return ("prefix", norm(group[:-1])) if group.endswith("*") else ("name", norm(group))
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+        from .ingredients.parse import norm
+        if not isinstance(self.research_groups, list) or not all(isinstance(g, str) and g.strip() for g in self.research_groups):
+            raise ValidationError({"research_groups": 'A list of group names, e.g. ["face wash", "cleanser"].'})
+        if not isinstance(self.rinse_off_words, list) or not all(isinstance(w, str) and w.strip() for w in self.rinse_off_words):
+            raise ValidationError({"rinse_off_words": 'A list of words, e.g. ["shampoo", "wash"].'})
+        errors = []
+        others = ProductCategory.objects.exclude(pk=self.pk) if self.pk else ProductCategory.objects.all()
+        other_keys, other_groups = set(), {}
+        for key, groups in others.values_list("key", "research_groups"):
+            other_keys.add(norm(key))
+            for group in groups or ():
+                other_groups[self.group_form(group)] = key
+        for group in self.research_groups:
+            kind, text = self.group_form(group)
+            # Review D5: a prefix ends with a separator, so "makeup*" can't swallow "makeupremover".
+            if kind == "prefix" and not text.endswith(":"):
+                errors.append(f'"{group}": a name ending in * must end with ":" before the *, e.g. "makeup base:*".')
+            # Review D4: a group that another row's key or group already means would make the import ambiguous.
+            elif kind == "name" and text in other_keys:
+                errors.append(f'"{group}" is already the key of another category.')
+            elif (kind, text) in other_groups:
+                errors.append(f'"{group}" is already a research group of the "{other_groups[(kind, text)]}" category.')
+        if errors:
+            raise ValidationError({"research_groups": errors})
+
+    def __str__(self):
+        return f"{self.name_en} ({self.key})"
+
+    class Meta:
+        ordering = ["key"]
+        verbose_name_plural = "Product categories"
+
+
+class ChildSafetyRule(models.Model):
+    """
+    IC-8: an EU rule for products for children under 3 (ProductCategory.under_3, or a paste marked "for a baby"). The
+    finding reads "<names>: <reason>". Never add a rule without its source and date; wording PROVISIONAL until reviewed.
+    """
+
+    code = models.SlugField(max_length=40, unique=True)
+    terms = models.JSONField(default=list, help_text='Ingredient names it applies to, e.g. ["propylparaben", "butylparaben"].')
+    reason = models.CharField(max_length=400, help_text="Shown after the names, e.g. \"in the EU it isn't allowed in ...\"")
+    reason_bn = models.CharField(max_length=600, blank=True, default="")
+    source_name = models.CharField(max_length=200)
+    source_url = models.URLField(max_length=300)
+    source_date = models.DateField()
+    annex_ref = models.CharField(max_length=60, blank=True, default="", help_text="PROVISIONAL until checked against CosIng.")
+    caution_leave_on = models.BooleanField(default=False, help_text='In a leave-on children\'s product the note is a "Caution" '
+                                                                    '(otherwise "Good to know").')
+    leave_on_only = models.BooleanField(default=False, help_text="The rule is about leave-on products only (not shown for a "
+                                                                 "rinse-off one, such as a baby shampoo).")
+    is_active = models.BooleanField(default=True)
+
+    def save(self, *args, **kwargs):
+        from .ingredients.parse import norm
+        self.terms = [norm(t) for t in (self.terms or []) if norm(t)]
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return self.code
+
+    class Meta:
+        ordering = ["code"]
+
+
 SOURCE_KINDS = [("brand_site", "Brand website"), ("retailer", "Retailer"), ("label_photo", "Label photo"),
                 ("user_suggestion", "User suggestion")]
 CONFIDENCE_LEVELS = [("high", "High"), ("medium", "Medium"), ("low", "Low")]
@@ -827,7 +959,9 @@ class Product(models.Model):
     brand = models.CharField(max_length=120, blank=True, default="")
     variant = models.CharField(max_length=120, blank=True, default="")
     aliases = models.JSONField(default=list, blank=True, help_text='Other names incl. Banglish/Bangla, e.g. ["ponds white beauty"]')
-    category = models.CharField(max_length=20, choices=PRODUCT_CATEGORIES, blank=True, default="")
+    # IC-8: a ProductCategory row by its key (product.category_id is the key, e.g. "cleanser").
+    category = models.ForeignKey(ProductCategory, to_field="key", on_delete=models.PROTECT, null=True, blank=True,
+                                 related_name="products")
     inci_raw = models.TextField(blank=True, default="", max_length=5000, help_text="The ingredient list as printed.")
     inci_list = models.JSONField(default=list, blank=True, help_text="The listed names in order (filled on save).")
     has_inci = models.BooleanField(default=False, editable=False)
@@ -1113,6 +1247,59 @@ class AnonymisedSkinResult(models.Model):
 
     def __str__(self):
         return f"Anonymised result ({self.skin_type}, {self.day})"
+
+
+class CameraScan(models.Model):
+    """
+    DF-1: the numbers of one camera scan, kept to show progress (DF-2). Never a photo or a frame: the phone sends
+    only numbers and skin.camera.scan_record keeps the validated ones. Saved only under the current consent
+    (skin.camera_scans). Owner as UserSkinProfile: the account, or the session key of a logged-out visitor.
+    Deleting it (delete-my-data, account deletion, the 90-day purge) keeps an AnonymisedCameraScan if its consent
+    named that (skin.anonymise.SCAN_KEEP_CONSENT_VERSIONS).
+    """
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, null=True, blank=True,
+                             related_name="camera_scans", help_text="Null for a logged-out visitor's scan.")
+    session_key = models.CharField(max_length=100, blank=True, help_text="Session of a logged-out visitor; blank when signed in.")
+    measurement_version = models.CharField(max_length=20, help_text="skin.camera.MEASUREMENT_VERSION the numbers were measured with.")
+    numbers = models.JSONField(default=dict, help_text="The validated measurements (skin.camera.MEASUREMENT_RANGES).")
+    bands = models.JSONField(default=dict, help_text="Each signal's band (none / mild / marked).")
+    quality = models.JSONField(default=dict, help_text="The validated capture-quality numbers (skin.camera.QUALITY_RANGES).")
+    consent_version = models.CharField(max_length=20, help_text="The consent the scan was saved under.")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [
+            models.Index(fields=["user", "-created_at"], name="camerascan_user_created_idx"),
+            models.Index(fields=["session_key", "-created_at"], name="camerascan_session_created_idx"),
+            # The 90-day purge: logged-out scans by age.
+            models.Index(fields=["created_at"], name="camerascan_anon_created_idx", condition=models.Q(user__isnull=True)),
+        ]
+
+    def __str__(self):
+        return f"Camera scan ({self.measurement_version}, {self.created_at:%Y-%m-%d})"
+
+
+class AnonymisedCameraScan(models.Model):
+    """
+    DF-1: the numbers of a deleted camera scan, kept without identity for research (the same rule as
+    AnonymisedSkinResult, S8-7): no user or session link, the month only (IC-0b), a random id. Written by skin.anonymise.
+    """
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    day = models.DateField(null=True, help_text="The month of the scan, stored as its first day (IC-0b).")
+    measurement_version = models.CharField(max_length=20, blank=True)
+    numbers = models.JSONField(default=dict, blank=True)
+    bands = models.JSONField(default=dict, blank=True)
+    quality = models.JSONField(default=dict, blank=True)
+    consent_version = models.CharField(max_length=20, blank=True)
+
+    class Meta:
+        ordering = ["day", "id"]     # never in deletion order (S8-7 security review L3)
+
+    def __str__(self):
+        return f"Anonymised camera scan ({self.measurement_version}, {self.day})"
 
 
 class QuizStepCount(models.Model):

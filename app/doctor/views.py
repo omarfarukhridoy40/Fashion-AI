@@ -14,7 +14,8 @@ from core.errors import too_many_requests
 
 from . import db_access, rules, services
 from user.booking_signup import account_for_booking
-from user.forms import BookingAccountForm
+from user.forms import BookingAccountForm, MarketingOptInForm
+from user.marketing import opt_in as marketing_opt_in
 
 from .forms import BookingForm, ConsultationForm, PaymentForm, RescheduleForm, RoutineChangeForm, SlotForm, VideoLinkForm
 
@@ -113,6 +114,8 @@ def book(request, pk, slot_id):
     form = BookingForm(request.POST or None, request.FILES or None)
     anonymous = not request.user.is_authenticated
     account_form = BookingAccountForm(request.POST or None, prefix="account") if anonymous else None
+    # DF-4 (N-7): the marketing box, for a new sign-up and for a signed-in patient who hasn't opted in.
+    marketing_form = None if (not anonymous and request.user.marketing_opt_in) else MarketingOptInForm(request.POST or None, prefix="marketing")
     if request.method == "POST" and form.is_valid() and (account_form is None or account_form.is_valid()):
         if anonymous:
             user, problem = account_for_booking(request, account_form.cleaned_data)
@@ -126,6 +129,8 @@ def book(request, pk, slot_id):
         booking, errors = services.create_booking(request.user, doctor, slot.pk, reason=data["reason"], share_result=data["share_result"],
                                                   consent=data["consent"], photos=request.FILES.getlist("photos"))
         if booking:
+            if marketing_form is not None and marketing_form.is_valid() and marketing_form.cleaned_data["opt_in"]:
+                marketing_opt_in(request.user)          # DF-4: only once signed in (a wrong password never gets here)
             messages.success(request, _("Booked. Next: pay the fee so we can confirm it."))
             return redirect("booking_detail", pk=booking.pk)
         for code in errors:
@@ -139,7 +144,8 @@ def book(request, pk, slot_id):
         form.fields.pop("photos", None)
     has_result = (db_access.consented_skin_profile(request.user) is not None) if request.user.is_authenticated else _anonymous_result(request)
     context = {"doctor": services.doctor_card(doctor), "slot": services.slot_card(slot), "form": form,
-               "account_form": account_form if not request.user.is_authenticated else None, "has_result": has_result}
+               "account_form": account_form if not request.user.is_authenticated else None, "has_result": has_result,
+               "marketing_form": None if request.user.is_authenticated and request.user.marketing_opt_in else marketing_form}
     return render(request, "doctor/book.html", context)
 
 

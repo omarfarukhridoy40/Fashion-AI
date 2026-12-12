@@ -1,0 +1,40 @@
+{% load i18n %}
+{# IC-10: the sunscreen coach (owner decisions N-15 calm, N-16 both sides). Every number with its source; PROVISIONAL wording. #}
+<div class="dash-card ss-coach" data-testid="ss-coach">
+  <h2 class="card-title">{{ coach.title }}</h2>
+  {% if sunscreen_cost %}
+  <div class="ss-cost">
+    <h3 class="ic-subtitle">{% translate "Cost per day" %}</h3>
+    <p class="card-desc" data-testid="ss-cost"><strong>{{ sunscreen_cost.line }}</strong></p>
+    {% if sunscreen_cost.range %}<p class="card-desc fashion-note" data-testid="ss-range">{{ sunscreen_cost.range }}</p>{% endif %}
+    <p class="card-desc fashion-note">{{ sunscreen_cost.basis }}</p>
+  </div>
+  {% endif %}
+  <div class="ss-amount">
+    <svg class="ss-drawing" role="img" aria-labelledby="ss-drawing-title" viewBox="0 0 120 150" width="96" height="120" focusable="false">
+      <title id="ss-drawing-title">{{ coach.drawing }}</title>
+      <rect x="18" y="8" width="36" height="134" rx="18" fill="#f3dccb" stroke="#8a6a55" stroke-width="2"/>
+      <rect x="64" y="20" width="36" height="122" rx="18" fill="#f3dccb" stroke="#8a6a55" stroke-width="2"/>
+      <rect x="28" y="16" width="16" height="104" rx="8" fill="#ffffff" stroke="#98a2b3" stroke-width="1.5"/>
+      <rect x="74" y="28" width="16" height="92" rx="8" fill="#ffffff" stroke="#98a2b3" stroke-width="1.5"/>
+    </svg>
+    <div>
+      <p class="card-desc" data-testid="ss-amount">{{ coach.amount }}</p>
+      <p class="ic-source">{{ coach.sources_label }} {% for s in coach.amount_sources %}<a href="{{ s.url }}" rel="noopener nofollow" target="_blank">{{ s.name }}</a>{% if not forloop.last %}; {% endif %}{% endfor %}</p>
+      <p class="card-desc">{{ coach.two_fingers }}</p>
+      <p class="ic-source">{{ coach.sources_label }} {% for s in coach.two_fingers_sources %}<a href="{{ s.url }}" rel="noopener nofollow" target="_blank">{{ s.name }}</a>{% if not forloop.last %}; {% endif %}{% endfor %}</p>
+      <p class="card-desc">{{ coach.generous }}</p>
+      <p class="ic-source">{{ coach.sources_label }} {% for s in coach.generous_sources %}<a href="{{ s.url }}" rel="noopener nofollow" target="_blank">{{ s.name }}</a>{% endfor %}</p>
+    </div>
+  </div>
+  <h3 class="ic-subtitle">{{ coach.may_do_title }}</h3>
+  <ul class="ic-findings">{% for line in coach.may_do %}<li class="ic-finding">{{ line }}</li>{% endfor %}</ul>
+  <p class="ic-source">{{ coach.sources_label }} {% for s in coach.may_do_sources %}<a href="{{ s.url }}" rel="noopener nofollow" target="_blank">{{ s.name }}</a>{% endfor %}</p>
+  <h3 class="ic-subtitle">{{ coach.to_know_title }}</h3>
+  <ul class="ic-findings">{% for line in coach.to_know %}<li class="ic-finding">{{ line }}</li>{% endfor %}</ul>
+  <p class="ic-source">{{ coach.sources_label }} {% for s in coach.to_know_sources %}<a href="{{ s.url }}" rel="noopener nofollow" target="_blank">{{ s.name }}</a>{% if not forloop.last %}; {% endif %}{% endfor %}</p>
+  <h3 class="ic-subtitle">{{ coach.tips_title }}</h3>
+  <ul class="ic-findings" data-testid="ss-tips">{% for line in coach.tips %}<li class="ic-finding">{{ line }}</li>{% endfor %}</ul>
+  <p class="ic-source">{{ coach.sources_label }} {% for s in coach.tips_sources %}<a href="{{ s.url }}" rel="noopener nofollow" target="_blank">{{ s.name }}</a>{% if not forloop.last %}; {% endif %}{% endfor %}</p>
+  {% if sunscreen_link %}<p><a href="{% url 'sunscreen_list' %}" class="btn btn-secondary" data-testid="ss-list-link">{{ sunscreen_link }}</a></p>{% endif %}
+</div>

@@ -6,6 +6,8 @@ from skin.content_bangla import BANGLA_CONTENT
 from skin.content_sync import fill_bangla, merge_retired, sync_content
 from skin.db_access import clear_all_caches
 from skin.ingredient_data import load_knowledge
+from skin.ingredient_data.categories import load_categories, load_child_rules
+from skin.ingredient_data.medicines import load_medicines
 from skin.ingredient_data.safety import load_safety
 from skin.models import (
     AvoidIngredient,
@@ -755,6 +757,11 @@ class Command(BaseCommand):
         # IC-1/IC-2 after the Bangla fill, as in the data migrations, so a migrated and a fresh database match.
         self._load_ingredient_knowledge(only_if_missing=True)
         load_safety(skin_models.SafetySubstance, skin_models.BannedProduct, skin_models.Ingredient)
+        # IC-8: product categories (data, D1) and the children's (under 3) rules; missing rows only.
+        load_categories(skin_models.ProductCategory)
+        load_child_rules(skin_models.ChildSafetyRule)
+        # IC-9: the medicine entries (topical steroids sold in Bangladesh, from MedEx); missing rows only.
+        load_medicines(skin_models.MedicineProduct)
 
         clear_all_caches()
         self.stdout.write(self.style.SUCCESS("Done. Verify at /admin/."))
@@ -774,6 +781,11 @@ class Command(BaseCommand):
             added = load_safety(skin_models.SafetySubstance, skin_models.BannedProduct, skin_models.Ingredient)
             if added:
                 changes.append(f"safety lists: {added} row(s) added")
+            for label, count in (("product categories", load_categories(skin_models.ProductCategory)),
+                                 ("children's rules", load_child_rules(skin_models.ChildSafetyRule)),
+                                 ("medicine entries", load_medicines(skin_models.MedicineProduct))):
+                if count:
+                    changes.append(f"{label}: {count} row(s) added")
             if loaded and loaded[0]:
                 changes.append(f"ingredient checker: {loaded[0]} ingredient(s) added")
             # Bangla already there (a reviewer's edit) is kept; changed English blanks its

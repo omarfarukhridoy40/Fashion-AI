@@ -64,6 +64,9 @@ class AnalyzeRequestSerializer(serializers.Serializer):
     camera_uneven_tone = serializers.ChoiceField(CAMERA_BANDS, required=False)
     # FA-2: not read by the engine; prefills the Fashion palette (RS-4b).
     camera_skin_depth = serializers.ChoiceField(SKIN_DEPTH_BANDS, required=False)
+    # DF-1: the same body sent to skin/camera/. With save=true it is validated again and its numbers kept (never a
+    # photo: any field that is not one of the numbers drops the scan).
+    camera_scan = serializers.JSONField(required=False, help_text="DF-1: the skin/camera/ request body, kept with save=true.")
     consent = serializers.BooleanField(
         help_text="S-10: the user agreed that their answers may be used to suggest a routine. Must be true.",
     )

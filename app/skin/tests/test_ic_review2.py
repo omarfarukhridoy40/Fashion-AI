@@ -45,11 +45,18 @@ class ReviewTwoTest(SeededTestCase):
 
     def test_a_pasted_list_has_no_pack_line(self):
         reason = [r for r in check("Aqua, Butylphenyl Methylpropional")["personal"]["reasons"] if r["code"] == "banned"][0]
-        self.assertIn("choose another", reason["text"])
+        # Owner decision N-15 (12 Dec 2026): "you may prefer another product" (was "We'd choose another product").
+        self.assertIn("may prefer another product", reason["text"])
         self.assertNotIn("pack", reason["text"])
 
     def test_mercury_on_a_retailer_list_is_not_softened(self):
         product = product_facts("Fakeco Cream", "moisturiser", "retailer", "2026-12-11", "https://example.com/x")
         found = check("Aqua, Mercury", product)
         self.assertFalse(any("newer packs" in f["text"] for f in found["safety"]["findings"]))
-        self.assertIn("Don't use it", [r for r in found["personal"]["reasons"] if r["code"] == "banned"][0]["text"])
+        # Owner decision N-15 (12 Dec 2026): no "Don't use it"; a full ban (not EU-only) still gets its own reason and the key.
+        # Healthcare-reviewer H1 (12 Dec 2026): a known substance is named: "It contains mercury (see the safety notes). You may
+        # prefer another product." (was "It includes something on a regulator's list").
+        reason = [r for r in found["personal"]["reasons"] if r["code"] == "banned"][0]
+        self.assertEqual((reason["text"], reason["args"]),
+                         ("It contains %(name)s (see the safety notes). You may prefer another product.", {"name": "mercury"}))
+        self.assertEqual(found["personal"]["verdict"], "not_for_you")

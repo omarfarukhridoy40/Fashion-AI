@@ -17,18 +17,27 @@ from django.utils import translation
 from django.utils.translation import gettext, gettext_noop
 
 from ..content_cache import content_get, content_set, content_version, versioned_key
-from ..db_access import get_ingredient_kb, search_product_rows
+from ..db_access import get_ingredient_kb, get_medicine_index, get_product_categories, get_sunscreen_products, search_product_rows
 from ..ingredient_data.functions import FUNCTIONS
-from ..ingredient_data.safety import LEAVE_ON_BANNED, LEAVE_ON_CATEGORIES
+from ..ingredient_data.safety import LEAVE_ON_BANNED
 from ..logic import REACTIVE_REACTIONS, pregnancy_unsafe_keys
 from ..rx_only import term_key
+from . import sunscreen as ss
 from .match import match_label
+from .medicine import STEROID_MEDICINE, MEDICINE, digits, is_steroid_name, match_medicines
 from .parse import norm
-from .verdict import GOOD, NOT_FOR_YOU, NOT_NEEDED, CARE, check as run_check
+from .verdict import BANNED, CARE, GOOD, GOOD_TO_KNOW, NONE, NOT_FOR_YOU, NOT_NEEDED, RESTRICTED, check as run_check
 
 PASTE_CACHE_SECONDS = 3600
-VERDICT_LABELS = {GOOD: gettext_noop("Good fit"), NOT_NEEDED: gettext_noop("Not needed"), CARE: gettext_noop("Use with care"),
-                  NOT_FOR_YOU: gettext_noop("Not for you")}
+# IC-8c (owner decision N-15, 12 Dec 2026): the engine keys are unchanged; only the label shown for them changes.
+# "not_for_you" reads "Ask a doctor first" (pregnancy, a prescription medicine, a red flag) or "Use with care" (any other reason).
+VERDICT_LABELS = {GOOD: gettext_noop("Good fit"), NOT_NEEDED: gettext_noop("Not needed"), CARE: gettext_noop("Use with care")}
+ASK_DOCTOR = gettext_noop("Ask a doctor first")
+ASK_DOCTOR_REASONS = {"pregnancy", "medicine_only", "red_flag"}
+# Safety levels: amber "Caution" for banned and restricted, neutral for the rest; partial and no_list keep only their headline.
+SAFETY_LABELS = {BANNED: gettext_noop("Caution"), RESTRICTED: gettext_noop("Caution"), GOOD_TO_KNOW: gettext_noop("Good to know"),
+                 NONE: gettext_noop("Nothing flagged")}
+MEDICINE_LABEL = gettext_noop("Caution: medicine")
 _memo = {"version": None, "kb": None}
 
 
@@ -46,9 +55,28 @@ def knowledge():
 
 
 def tables():
+    """What the pure verdict engine reads besides the profile. IC-8: the category sets come from ProductCategory rows."""
     kb = knowledge()
+    data = get_product_categories()
+    categories = data["categories"]
+
+    def keys(test):
+        return {key for key, row in categories.items() if test(row)}
+
     return {"rows": kb["rows"], "unsafe_keys": set(pregnancy_unsafe_keys()), "leave_on": LEAVE_ON_BANNED,
-            "leave_on_categories": LEAVE_ON_CATEGORIES}
+            "categories": categories,
+            "leave_on_categories": keys(lambda row: row["application"] == "leave_on"),
+            "rinse_off_categories": keys(lambda row: row["application"] == "rinse_off"),
+            "whitening_categories": keys(lambda row: row["whitening"]),
+            "child_rules": data["child_rules"]}
+
+
+def category_label(key):
+    """A category's name in the active language ("" for none)."""
+    row = get_product_categories()["categories"].get(key or "")
+    if not row:
+        return ""
+    return (_bangla() and row["name_bn"]) or row["name_en"]
 
 
 PASTE_CACHE_MAX_CHARS = 1500     # review M5: long pastes are rare; caching each one would let anyone fill the cache
@@ -76,7 +104,7 @@ def profile_for_text(text, product=None, extra_keys=()):
 
 
 def product_facts(product):
-    return {"name_norm": norm(f"{product.brand} {product.name} {product.variant}"), "category": product.category,
+    return {"name_norm": norm(f"{product.brand} {product.name} {product.variant}"), "category": product.category_id or "",
             "aliases": [norm(a) for a in (product.aliases or [])] + [norm(product.name)],
             "source_kind": product.source_kind, "source_url": web_url(product.source_url),
             "checked_on": product.checked_on.isoformat() if product.checked_on else ""}
@@ -168,14 +196,39 @@ def _split_msg(message):
     return [message]
 
 
-def check(profile, user):
-    """The verdict with every text in the active language, and each ingredient explained."""
+FACE_ONLY = gettext_noop("Personal fit is worked out for face skincare only.")
+UNDER_3 = gettext_noop("Checked against the EU rules for children under 3.")
+
+
+def verdict_label(verdict, reasons):
+    """IC-8c: the label shown for a personal verdict key (msgid; translate it with gettext)."""
+    if verdict == NOT_FOR_YOU:
+        strong = {r["code"] for r in reasons if r["level"] == NOT_FOR_YOU}
+        return ASK_DOCTOR if strong & ASK_DOCTOR_REASONS else VERDICT_LABELS[CARE]
+    return VERDICT_LABELS[verdict]
+
+
+def safety_label(level, findings):
+    """IC-8c: the label shown for a safety level ("" for partial and no_list). A medicine alone reads "Caution: medicine"."""
+    if level == RESTRICTED and any(f["code"] == "restricted_rx" for f in findings):
+        return MEDICINE_LABEL
+    return SAFETY_LABELS.get(level, "")
+
+
+def check(profile, user, for_baby=False):
+    """
+    The verdict with every text in the active language, and each ingredient explained. IC-8: `for_baby` is a paste the
+    user marked "for a baby" (a catalogue product's category says so itself): the children's rules apply and there is
+    no personal verdict.
+    """
     t = tables()
-    found = run_check(profile, user, t)
+    found = run_check(profile, user, t, for_baby=for_baby)
     rows = t["rows"]
     safety = found["safety"]
+    level_label = safety_label(safety["level"], safety["findings"])
     out_safety = {
-        "level": safety["level"], "label_note": gettext(safety["label_note"]),
+        "level": safety["level"], "level_label": gettext(level_label) if level_label else "",
+        "label_note": gettext(safety["label_note"]),
         "headline": _text(safety["headline"], safety["headline_args"], rows) if safety["headline"] else "",
         "findings": [{"level": f["level"], "code": f["code"], "text": _text(f["text"], f["args"], rows, f),
                       "source_name": f["source_name"], "source_url": web_url(f["source_url"]), "source_date": f["source_date"],
@@ -183,7 +236,7 @@ def check(profile, user):
     }
     personal = found["personal"]
     if personal:
-        personal = {"verdict": personal["verdict"], "verdict_label": gettext(VERDICT_LABELS[personal["verdict"]]),
+        personal = {"verdict": personal["verdict"], "verdict_label": gettext(verdict_label(personal["verdict"], personal["reasons"])),
                     "reasons": [{"level": r["level"], "code": r["code"], "text": _text(r["text"], r["args"], rows)}
                                 for r in personal["reasons"]],
                     "good": [_text(g["text"], g["args"], rows) for g in personal["good"]]}
@@ -191,7 +244,9 @@ def check(profile, user):
                     "explain": explain(i["key"], rows) if i["key"] else gettext("We don't know this name yet."),
                     "read_as": i["how"] == "fuzzy"} for i in found["ingredients"]]
     return {"safety": out_safety, "personal": personal, "ingredients": ingredients, "unknown": found["unknown"],
-            "truncated": found["truncated"], "count": found["count"]}
+            "truncated": found["truncated"], "count": found["count"],
+            "face_only": found["face_only"], "face_only_note": gettext(FACE_ONLY) if found["face_only"] else "",
+            "under_3": found["under_3"], "under_3_note": gettext(UNDER_3) if found["under_3"] else ""}
 
 
 SEARCH_MIN_CHARS, SEARCH_MAX_CHARS = 2, 80
@@ -204,14 +259,125 @@ _CONTROL = re.compile(r"[\x00-\x1f\x7f]")
 def search_products(q):
     """
     IC-6: {"query", "products": [...], "banned": [...]} for a product search (brand, name, Bangla or Banglish).
-    Fewer than 2 characters is no query. Results are cached 10 minutes per normalised query and content version.
+    IC-9: plus "medicines" (an exact brand, or a steroid's generic name), "medicine_total" and "did_you_mean" (close brand
+    names only, never a medicine result). Fewer than 2 characters is no query. Results are cached 10 minutes per normalised
+    query and content version.
     """
     q = norm(_CONTROL.sub(" ", str(q or "")))[:SEARCH_MAX_CHARS].strip()     # security review: no NUL to Postgres
     if len(q) < SEARCH_MIN_CHARS:
-        return {"query": q, "products": [], "banned": []}
-    key = versioned_key("ic_search:" + hashlib.sha1(q.encode("utf-8")).hexdigest())
+        return {"query": q, "products": [], "banned": [], "medicines": [], "medicine_total": 0, "did_you_mean": []}
+    key = versioned_key("ic_search:v2:" + hashlib.sha1(q.encode("utf-8")).hexdigest())
     cached = cache.get(key)
     if cached is None:
-        cached = search_product_rows(q)
+        cached = {**search_product_rows(q), **match_medicines(q, get_medicine_index())}
         cache.set(key, cached, SEARCH_CACHE_SECONDS)
-    return {"query": q, **cached}
+    medicines = [{"kind": "medicine", "pk": m["pk"], "brand": m["brand"], "form": m["form"], "strength": m["strength"],
+                  "company": m["company"], "generics": list(m["generics"]),
+                  "kind_label": gettext(STEROID_MEDICINE if any(is_steroid_name(g) for g in m["generics"]) else MEDICINE)}
+                 for m in cached["medicines"]]
+    return {"query": q, **cached, "medicines": medicines}
+
+
+# IC-10: the sunscreen coach. Numbers and their sources in skin/ingredients/sunscreen.py (pure).
+SUNSCREEN_CATEGORY = "sunscreen"
+
+
+def _taka(value):
+    """A taka amount with thousands commas, Bangla digits in Bangla."""
+    return digits(f"{value:,}")
+
+
+def sunscreen_coach():
+    """How much, both sides (N-16) and the tips, in the active language, each with its sources."""
+    def src(*keys):
+        return [{"name": ss.SOURCES[k][0], "url": ss.SOURCES[k][1]} for k in keys]
+
+    return {
+        "title": gettext(ss.TITLE), "sources_label": gettext(ss.SOURCES_LABEL),
+        "amount": gettext(ss.AMOUNT) % {"grams": digits(ss.GRAMS_SHOWN), "area": digits(ss.FACE_CM2 + ss.NECK_CM2)},
+        "amount_sources": src("eu", "sccs"),
+        "generous": gettext(ss.GENEROUS), "generous_sources": src("cancer_council"),
+        "two_fingers": gettext(ss.TWO_FINGERS), "two_fingers_sources": src("aad", "bmj"), "drawing": gettext(ss.DRAWING),
+        "may_do_title": gettext(ss.MAY_DO_TITLE), "may_do": [gettext(ss.MAY_DO), gettext(ss.MAY_DO_TINTED)], "may_do_sources": src("aad"),
+        "to_know_title": gettext(ss.TO_KNOW_TITLE), "to_know": [gettext(ss.TOO_LITTLE), gettext(ss.NOT_ALL)],
+        "to_know_sources": src("eu", "who"),
+        "tips_title": gettext(ss.TIPS_TITLE), "tips": [gettext(ss.REAPPLY), gettext(ss.MIDDAY)], "tips_sources": src("who", "aad"),
+    }
+
+
+def sunscreen_cost(price_min, price_max, variant):
+    """
+    The cost per day of a sunscreen at the tested amount, in the active language, or None when its size or price isn't
+    known (never estimated). {"days", "per_day", "line", "range", "basis"}
+    """
+    size = ss.parse_size(variant)
+    cost = ss.cost_per_day(price_min, size)
+    if cost is None:
+        return None
+    values = {"price": _taka(price_min), "size": digits(ss.amount_text(size[0])), "unit": size[1],
+              "days": digits(cost["days"]), "per_day": _taka(cost["per_day"])}
+    spread = price_max and price_max != price_min
+    return {"days": cost["days"], "per_day": cost["per_day"], "size": ss.amount_text(size[0]), "unit": size[1],
+            "line": gettext(ss.COST) % values,
+            "range": gettext(ss.COST_RANGE) % {"low": _taka(price_min), "high": _taka(price_max)} if spread else "",
+            "basis": gettext(ss.COST_BASIS) % {"grams": digits(ss.GRAMS_SHOWN)}}
+
+
+def _sunscreen_rows():
+    """
+    The sunscreens with a known cost per day, cheapest per day first, with their safety level and profile. Built once per
+    content version (a Product save bumps it) and shared by every visitor: nothing personal is cached.
+    """
+    key = versioned_key("ic_sunscreens:v1")
+    cached = content_get(key)
+    if cached is not None:
+        return cached
+    t = tables()
+    rows = []
+    for product in get_sunscreen_products():
+        size = ss.parse_size(product.variant)
+        cost = ss.cost_per_day(product.price_min_bdt, size)
+        if cost is None:
+            continue
+        profile = profile_for_product(product)
+        safety = run_check(profile, None, t)["safety"]
+        rows.append({"pk": product.pk, "brand": product.brand, "name": product.name, "variant": product.variant,
+                     "price_min": product.price_min_bdt, "price_max": product.price_max_bdt, "size": ss.amount_text(size[0]),
+                     "unit": size[1], "days": cost["days"], "per_day": cost["per_day"], "level": safety["level"],
+                     "level_label": safety_label(safety["level"], safety["findings"]), "profile": profile})
+    rows.sort(key=lambda r: (r["per_day"], r["price_min"], r["brand"].casefold(), r["name"].casefold(), r["pk"]))
+    content_set(key, rows)
+    return rows
+
+
+def sunscreen_list(user):
+    """
+    IC-10: the list page's rows in the active language. A list, not a suggestion. With the user's own facts (a signed-in
+    user with a skin profile) each row carries the personal verdict, as on the product page; computed here per request.
+    """
+    t = tables() if user else None
+    out = []
+    for row in _sunscreen_rows():
+        item = {"pk": row["pk"], "brand": row["brand"], "name": row["name"], "variant": row["variant"],
+                "price_min": row["price_min"], "price_max": row["price_max"], "size": row["size"], "unit": row["unit"],
+                "days": row["days"], "per_day": row["per_day"], "level": row["level"],
+                "level_label": gettext(row["level_label"] or ss.ROW_LEVEL_LABELS.get(row["level"], "")) if row["level"] else "",
+                "cost": gettext(ss.ROW_COST) % {"per_day": _taka(row["per_day"])},
+                "detail": gettext(ss.ROW_DAYS) % {"price": _taka(row["price_min"]), "size": digits(row["size"]), "unit": row["unit"],
+                                                  "days": digits(row["days"])},
+                "personal": None}
+        if user:
+            found = run_check(row["profile"], user, t)
+            personal = found["personal"]
+            if personal and not found["face_only"]:
+                item["personal"] = {"verdict": personal["verdict"],
+                                    "verdict_label": gettext(verdict_label(personal["verdict"], personal["reasons"]))}
+        out.append(item)
+    return out
+
+
+def sunscreen_page_texts():
+    """The list page's own texts."""
+    return {"title": gettext(ss.LIST_TITLE), "intro": gettext(ss.LIST_INTRO), "prices": gettext(ss.LIST_PRICES),
+            "empty": gettext(ss.LIST_EMPTY),
+            "basis": gettext(ss.COST_BASIS) % {"grams": digits(ss.GRAMS_SHOWN)}, "link": gettext(ss.LIST_LINK)}

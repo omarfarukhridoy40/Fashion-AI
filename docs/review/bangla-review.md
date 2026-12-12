@@ -2326,3 +2326,299 @@ speaker. The safety substance reasons (`app/skin/ingredient_data/safety.py`) and
 | Tell us what is wrong | কী ভুল আছে জানান |
 | We check every suggestion against the label before adding it. Nothing you send is shown as it is. | যোগ করার আগে আমরা প্রতিটি প্রস্তাব লেবেলের সাথে মিলিয়ে দেখি। আপনার পাঠানো কিছুই সরাসরি দেখানো হয় না। |
 | Send | পাঠান |
+
+## Sprint 10: IC-8 product data refresh (12 Dec 2026)
+
+**PROVISIONAL drafts** written by Claude, not yet checked by a native speaker. The interface lines are in the catalogue
+(`app/locale/bn/LC_MESSAGES/django.po`); the category names and the children's rules are database content
+(`app/skin/ingredient_data/categories.py`, seeded by migration 0035 and `load_initial_data`, editable in the admin).
+The children's rules' wording also needs the healthcare-reviewer.
+
+| English | Bangla draft |
+|---|---|
+| Personal fit is worked out for face skincare only. | আপনার ত্বকের সঙ্গে মানানসই কি না, তা শুধু মুখের ত্বকের যত্নের পণ্যের জন্য দেখা হয়। |
+| Checked against the EU rules for children under 3. | তিন বছরের কম বয়সী শিশুদের জন্য ইউরোপের নিয়মের সঙ্গে মিলিয়ে দেখা হয়েছে। |
+| This is for a baby (under 3) | এটি শিশুর জন্য (৩ বছরের কম বয়সী) |
+| %(names)s: %(reason)s | %(names)s: %(reason)s |
+| (children's rule, parabens) in the EU, leave-on products for children under three that contain it must say 'Do not use on the nappy area', and nappy-area leave-on products may not contain it. | ইউরোপে, তিন বছরের কম বয়সী শিশুদের জন্য ত্বকে রেখে দেওয়া যে পণ্যে এটি আছে, তার গায়ে 'ন্যাপির জায়গায় ব্যবহার করবেন না' লেখা থাকতে হয়, আর ন্যাপির জায়গায় রেখে দেওয়া পণ্যে এটি থাকতে পারে না। |
+| (children's rule, salicylic acid) in the EU, it must not be used in products for children under three, except shampoos. | ইউরোপে, তিন বছরের কম বয়সী শিশুদের পণ্যে এটি ব্যবহার করা যায় না, শ্যাম্পু ছাড়া। |
+| (children's rule, IPBC) in the EU, it must not be used in products for children under three, except bath products, shower gels and shampoo. | ইউরোপে, তিন বছরের কম বয়সী শিশুদের পণ্যে এটি ব্যবহার করা যায় না, গোসলের পণ্য, শাওয়ার জেল ও শ্যাম্পু ছাড়া। |
+| (category) Cleanser | ক্লেনজার |
+| (category) Toner | টোনার |
+| (category) Serum | সিরাম |
+| (category) Moisturiser | ময়েশ্চারাইজার |
+| (category) Sunscreen | সানস্ক্রিন |
+| (category) Whitening cream | ফর্সাকারী ক্রিম |
+| (category) Beauty cream | বিউটি ক্রিম |
+| (category) Soap | সাবান |
+| (category) Mask | মাস্ক |
+| (category) Other | অন্যান্য |
+| (category) Lip care | ঠোঁটের যত্ন |
+| (category) Baby skincare | শিশুর ত্বকের যত্ন |
+| (category) Hair care | চুলের যত্ন |
+| (category) Makeup | মেকআপ |
+
+## Sprint 10: IC-8c awareness, not alarm (owner decisions N-15, N-16, 12 Dec 2026)
+
+**PROVISIONAL drafts** written by Claude, not yet checked by a native speaker. Each replaces the Bangla of an English text
+whose sense changed (no commands, "not allowed" instead of "banned", the doctor respected). Interface lines are in
+`app/locale/bn/LC_MESSAGES/django.po`; the substance and children's reasons are database content (`*_bn` columns, migration
+`skin 0039`, seeds in `app/skin/ingredient_data/safety.py` and `categories.py`). Rows marked **CLINICAL** also need a clinician.
+The full old/new English list is in `docs/reports/sprint-10.md`.
+
+| Flag | English | Bangla draft |
+|---|---|---|
+|  | Ask a doctor first | আগে ডাক্তারকে জিজ্ঞেস করুন |
+|  | Caution | সতর্কতা |
+|  | Caution: medicine | সতর্কতা: ওষুধ |
+|  | Nothing flagged | কিছু চিহ্নিত হয়নি |
+|  | We found nothing on the safety lists we check. | আমরা যে নিরাপত্তা-তালিকাগুলো দেখি, তাতে কিছু পাওয়া যায়নি। |
+|  | We found nothing on the safety lists in the names we recognised. We could not read %(count)s. | যে নামগুলো আমরা চিনেছি, তাতে নিরাপত্তা-তালিকার কিছু পাওয়া যায়নি। %(count)sটি নাম আমরা পড়তে পারিনি। |
+| CLINICAL | We found no ingredient list for this whitening or beauty cream. BSTI has found mercury in some creams sold without a list, and mercury isn't printed on labels. If you use it, buy from a trusted seller and look for the list on the pack. | এই ফর্সাকারী বা বিউটি ক্রিমের কোনো উপাদান তালিকা আমরা পাইনি। তালিকা ছাড়া বিক্রি হওয়া কিছু ক্রিমে বিএসটিআই পারদ পেয়েছে, আর পারদের নাম লেবেলে ছাপা থাকে না। ব্যবহার করলে বিশ্বস্ত বিক্রেতার কাছ থেকে কিনুন এবং প্যাকেটে তালিকাটি খুঁজে দেখুন। |
+|  | The list on %(source)s (checked %(checked)s) includes %(name)s, which is not allowed in cosmetics in %(where)s since %(since)s. Check the label on your pack: newer packs may differ. %(reason)s | %(source)s-এর তালিকায় (%(checked)s তারিখে দেখা) %(name)s আছে, যা %(since)s সাল থেকে %(where)s-এ প্রসাধনীতে অনুমোদিত নয়। আপনার প্যাকেটের লেবেল দেখুন: নতুন প্যাকেটে তালিকা আলাদা হতে পারে। %(reason)s |
+|  | It contains %(name)s, which is not allowed in cosmetics in %(where)s since %(since)s. %(reason)s | এতে %(name)s আছে, যা %(since)s সাল থেকে %(where)s-এ প্রসাধনীতে অনুমোদিত নয়। %(reason)s |
+|  | It contains %(name)s, which is on a regulator's list of substances not allowed in cosmetics. %(reason)s | এতে %(name)s আছে, যা প্রসাধনীতে অনুমোদিত নয় এমন উপাদানের একটি নিয়ন্ত্রক সংস্থার তালিকায় আছে। %(reason)s |
+|  | It contains %(name)s. %(reason)s | এতে %(name)s আছে। %(reason)s |
+|  | %(names)s: this app doesn't suggest it during pregnancy or breastfeeding. Matters if you are pregnant. | %(names)s: গর্ভাবস্থা বা বুকের দুধ খাওয়ানোর সময় এই অ্যাপ এটি পরামর্শ দেয় না। আপনি গর্ভবতী হলে এটি জরুরি। |
+|  | Its list includes something not allowed in EU cosmetics (see the safety notes). If your pack lists it too, you may prefer another product. | এর তালিকায় ইউরোপীয় ইউনিয়নের প্রসাধনীতে অনুমোদিত নয় এমন একটি উপাদান আছে (নিরাপত্তার নোট দেখুন)। আপনার প্যাকেটের তালিকাতেও যদি এটি থাকে, আপনি হয়তো অন্য একটি পণ্য বেছে নিতে চাইবেন। |
+|  | It contains something not allowed in EU cosmetics (see the safety notes). You may prefer another product. | এতে ইউরোপীয় ইউনিয়নের প্রসাধনীতে অনুমোদিত নয় এমন একটি উপাদান আছে (নিরাপত্তার নোট দেখুন)। আপনি হয়তো অন্য একটি পণ্য বেছে নিতে চাইবেন। |
+|  | It includes something on a regulator's list (see the safety notes). | এতে একটি নিয়ন্ত্রক সংস্থার তালিকায় থাকা একটি উপাদান আছে (নিরাপত্তার নোট দেখুন)। |
+| CLINICAL | It contains a prescription medicine. If a doctor prescribed it, use it the way they advised; if not, ask a doctor first. | এতে একটি প্রেসক্রিপশনের ওষুধ আছে। ডাক্তার দিয়ে থাকলে তাঁর পরামর্শমতো ব্যবহার করুন; না দিয়ে থাকলে আগে একজন ডাক্তারকে জিজ্ঞেস করুন। |
+| CLINICAL | Your answers suggest seeing a dermatologist. It's worth asking them before you add new products. | আপনার উত্তর থেকে মনে হচ্ছে একজন চর্মরোগ বিশেষজ্ঞকে দেখানো ভালো। নতুন পণ্য যোগ করার আগে তাঁকে জিজ্ঞেস করে নেওয়া ভালো। |
+|  | It has %(names)s, which this app doesn't suggest during pregnancy or breastfeeding. Ask your doctor before using it. | এতে %(names)s আছে, যা এই অ্যাপ গর্ভাবস্থা বা বুকের দুধ খাওয়ানোর সময় পরামর্শ দেয় না। ব্যবহারের আগে আপনার ডাক্তারকে জিজ্ঞেস করুন। |
+|  | Your routine already has %(names)s. Using one or the other is usually enough. | আপনার রুটিনে আগে থেকেই %(names)s আছে। সাধারণত যেকোনো একটিই যথেষ্ট। |
+| CLINICAL | (substance reason, mercury) Mercury can damage the kidneys and nerves. | পারদ কিডনি ও স্নায়ুর ক্ষতি করতে পারে। |
+| CLINICAL | (substance reason, prescription medicines) A prescription medicine in Bangladesh: if a doctor prescribed it, use it the way they advised. | বাংলাদেশে এটি প্রেসক্রিপশনের ওষুধ: ডাক্তার দিয়ে থাকলে তাঁর পরামর্শমতো ব্যবহার করুন। |
+| CLINICAL | (substance reason, steroid creams) A steroid medicine: if a doctor prescribed it, use it the way, and for as long as, they advised. Used for a long time on the face, or to lighten skin, it can thin the skin and cause acne and marks. | স্টেরয়েড ওষুধ: ডাক্তার দিয়ে থাকলে তিনি যেভাবে ও যত দিন বলেছেন, সেভাবে ব্যবহার করুন। মুখে অনেক দিন, বা ত্বক ফর্সা করতে ব্যবহার করলে ত্বক পাতলা হতে পারে, ব্রণ ও দাগ হতে পারে। |
+| CLINICAL | (children's rule, parabens) in the EU it isn't allowed in leave-on products for the nappy area of children under three, and other leave-on products for children under three that contain it have to say on the label that they are not for the nappy area. | ইউরোপে, তিন বছরের কম বয়সী শিশুদের ন্যাপির জায়গায় রেখে দেওয়া পণ্যে এটি অনুমোদিত নয়, আর এটি আছে এমন শিশুদের অন্য রেখে দেওয়া পণ্যের গায়ে লেখা থাকতে হয় যে সেগুলো ন্যাপির জায়গার জন্য নয়। |
+| CLINICAL | (children's rule, salicylic acid) in the EU it isn't allowed in products for children under three, except shampoos. | ইউরোপে, তিন বছরের কম বয়সী শিশুদের পণ্যে এটি অনুমোদিত নয়, শ্যাম্পু ছাড়া। |
+| CLINICAL | (children's rule, IPBC) in the EU it isn't allowed in products for children under three, except bath products, shower gels and shampoo. | ইউরোপে, তিন বছরের কম বয়সী শিশুদের পণ্যে এটি অনুমোদিত নয়, গোসলের পণ্য, শাওয়ার জেল ও শ্যাম্পু ছাড়া। |
+
+The IC-8 rows above for the three children's rules are superseded by these.
+
+## Sprint 10: IC-8 / IC-8c review follow-up (healthcare-reviewer, 12 Dec 2026)
+
+**PROVISIONAL drafts** written by Claude, not yet checked by a native speaker. Interface lines are in
+`app/locale/bn/LC_MESSAGES/django.po`; the substance and children's reasons and the BSTI notice are database content (`*_bn`
+columns, migration `skin 0040`, seeds in `app/skin/ingredient_data/safety.py` and `categories.py`). Rows marked **CLINICAL** also
+need a clinician. They replace the matching rows of the IC-8c section above. Old/new English: `docs/reports/sprint-10.md` rows 26-48.
+
+| Flag | English | Bangla draft |
+|---|---|---|
+| CLINICAL | We found no ingredient list for this whitening or beauty cream. BSTI has found mercury and hydroquinone above the legal limits in some whitening creams sold here, and these are rarely printed on labels. Mercury can damage the kidneys and nerves. If you use it, buy from a trusted seller and look for the list on the pack. | এই ফর্সাকারী বা বিউটি ক্রিমের কোনো উপাদান তালিকা আমরা পাইনি। এখানে বিক্রি হওয়া কিছু ফর্সাকারী ক্রিমে বিএসটিআই আইনি সীমার বেশি পারদ ও হাইড্রোকুইনোন পেয়েছে, আর এগুলোর নাম লেবেলে খুব কমই ছাপা থাকে। পারদ কিডনি ও স্নায়ুর ক্ষতি করতে পারে। ব্যবহার করলে বিশ্বস্ত বিক্রেতার কাছ থেকে কিনুন এবং প্যাকেটে তালিকাটি খুঁজে দেখুন। |
+|  | the EU, and above 1 ppm under the Minamata Convention | ইউরোপীয় ইউনিয়নে, আর মিনামাটা কনভেনশন অনুযায়ী ১ পিপিএম-এর বেশি |
+|  | It contains %(name)s, which is not allowed in cosmetics in %(where)s. %(reason)s | এতে %(name)s আছে, যা %(where)s-এ প্রসাধনীতে অনুমোদিত নয়। %(reason)s |
+|  | The list on %(source)s (checked %(checked)s) includes %(name)s, which is not allowed in cosmetics in %(where)s. Check the label on your pack: newer packs may differ. %(reason)s | %(source)s-এর তালিকায় (%(checked)s তারিখে দেখা) %(name)s আছে, যা %(where)s-এ প্রসাধনীতে অনুমোদিত নয়। আপনার প্যাকেটের লেবেল দেখুন: নতুন প্যাকেটে তালিকা আলাদা হতে পারে। %(reason)s |
+|  | %(names)s: this app doesn't suggest it during pregnancy or breastfeeding. This matters if you are pregnant or breastfeeding. | %(names)s: গর্ভাবস্থা বা বুকের দুধ খাওয়ানোর সময় এই অ্যাপ এটি পরামর্শ দেয় না। আপনি গর্ভবতী হলে বা বুকের দুধ খাওয়ালে এটি জরুরি। |
+|  | It contains %(name)s (see the safety notes). You may prefer another product. | এতে %(name)s আছে (নিরাপত্তার নোট দেখুন)। আপনি হয়তো অন্য একটি পণ্য বেছে নিতে চাইবেন। |
+|  | for_baby must be true or false. (API error) | for_baby-এর মান true বা false হতে হবে। |
+| CLINICAL | (red-flag banner, infection) It's worth seeing a doctor soon. Products put on open, bleeding or oozing skin can sting and slow healing. | শিগগিরই একজন ডাক্তার দেখানো ভালো। খোলা, রক্ত পড়া বা রস বের হওয়া ত্বকে কোনো পণ্য লাগালে জ্বালা করতে পারে এবং সারতে দেরি হতে পারে। |
+| CLINICAL | (red-flag banner, prescription) If a doctor prescribed it, keep following their instructions. If you bought a steroid cream yourself, stopping it suddenly can cause a flare; a doctor can tell you how to come off it safely. | ডাক্তার দিয়ে থাকলে তাঁর নির্দেশনা মেনে চলুন। নিজে স্টেরয়েড ক্রিম কিনে থাকলে হঠাৎ বন্ধ করলে সমস্যা বেড়ে যেতে পারে; কীভাবে নিরাপদে ছাড়বেন তা একজন ডাক্তার বলে দিতে পারবেন। |
+| CLINICAL | (red-flag banner, fungal) Steroid or mixed steroid-antifungal creams can make a fungal infection worse and spread it. A doctor can check what the rash is. | স্টেরয়েড বা স্টেরয়েড-অ্যান্টিফাঙ্গাল মিশ্র ক্রিম ছত্রাক সংক্রমণ আরও খারাপ করতে ও ছড়িয়ে দিতে পারে। ফুসকুড়িটি কী, তা একজন ডাক্তার দেখে বলতে পারবেন। |
+| CLINICAL | (red-flag banner, mole or sore; only the last sentence changed) …Creams, acids, home remedies or cutting, burning or tying it off at home can cause infection and scars, and can make it harder for a doctor to judge. | …ক্রিম, অ্যাসিড, ঘরোয়া টোটকা, বা বাড়িতে কেটে, পুড়িয়ে বা সুতো বেঁধে তুলে ফেলার চেষ্টায় সংক্রমণ ও দাগ হতে পারে, আর ডাক্তারের পক্ষে বোঝা কঠিন হয়ে যেতে পারে। |
+| CLINICAL | (red-flag next goal) It's worth seeing a dermatologist first. After that, redo the analysis to get steps that fit their advice. | আগে একজন চর্মরোগ বিশেষজ্ঞ দেখানো ভালো। তারপর আবার বিশ্লেষণটি করুন, যাতে তাঁর পরামর্শের সাথে মিলিয়ে ধাপগুলো পান। |
+| CLINICAL | (substance reason, mercury) Mercury is absorbed through the skin with regular use. It can damage the kidneys and nerves, cause rashes, skin discolouration and scarring, and harm an unborn baby. | নিয়মিত ব্যবহারে পারদ ত্বক দিয়ে শরীরে ঢোকে। এটি কিডনি ও স্নায়ুর ক্ষতি করতে পারে, ফুসকুড়ি, ত্বকের রং বদলে যাওয়া ও দাগ সৃষ্টি করতে পারে, আর গর্ভের শিশুর ক্ষতি করতে পারে। |
+| CLINICAL | (substance reason, steroid creams) …it can thin the skin (with stretch marks and visible blood vessels) and cause acne and marks. On an itchy ring-shaped rash it can hide a fungal infection and let it spread. Stopping suddenly after long use can cause a flare. | …ত্বক পাতলা হতে পারে (ফাটা দাগ ও চোখে পড়ার মতো রক্তনালিসহ), ব্রণ ও দাগ হতে পারে। চুলকানিওয়ালা গোল ফুসকুড়িতে এটি ছত্রাকের সংক্রমণ ঢেকে রাখতে ও ছড়িয়ে দিতে পারে। অনেক দিন ব্যবহারের পর হঠাৎ বন্ধ করলে সমস্যা বেড়ে যেতে পারে। |
+| CLINICAL | (substance reason, hydroquinone, after the medicine sentence) Used for months, at high strength or mixed into other creams, it can irritate the skin and, rarely, cause a blue-black darkening (ochronosis) that is hard to treat. Not suggested in pregnancy. | কয়েক মাস ধরে, বেশি মাত্রায় বা অন্য ক্রিমের সঙ্গে মিশিয়ে ব্যবহার করলে এটি ত্বকে জ্বালা করতে পারে, আর কখনো কখনো ত্বকে নীলচে-কালো দাগ (ওক্রোনোসিস) হতে পারে, যা সারানো কঠিন। গর্ভাবস্থায় এটি পরামর্শ দেওয়া হয় না। |
+|  | (BSTI notice, 13 July 2022; English unchanged "Named by BSTI…") | বিএসটিআই ১৩ জুলাই ২০২২ তারিখে পারদ ও হাইড্রোকুইনোন সীমার বেশি পাওয়ায় এর নাম প্রকাশ করেছে। (was "…নিষিদ্ধ করেছে", "banned") |
+| CLINICAL | (children's rule, salicylic acid) in the EU it isn't allowed in products for children under three (its salts, used as preservatives, are allowed in shampoos). | ইউরোপে, তিন বছরের কম বয়সী শিশুদের পণ্যে এটি অনুমোদিত নয় (প্রিজারভেটিভ হিসেবে এর লবণগুলো শ্যাম্পুতে অনুমোদিত)। |
+| CLINICAL | (children's rule, IPBC) in the EU it isn't allowed in products for children under three, except bath products, shower gels and shampoo, and not in body lotions or body creams. | ইউরোপে, তিন বছরের কম বয়সী শিশুদের পণ্যে এটি অনুমোদিত নয়, গোসলের পণ্য, শাওয়ার জেল ও শ্যাম্পু ছাড়া; আর বডি লোশন বা বডি ক্রিমেও এটি অনুমোদিত নয়। |
+|  | (rinse-off words for baby products, admin data) shampoo, wash, soap | শ্যাম্পু, ওয়াশ, সাবান |
+
+## Sprint 10: IC-9 steroid-cream check (12 Dec 2026)
+
+**PROVISIONAL drafts** written by Claude, not yet checked by a native speaker. Interface lines are in
+`app/locale/bn/LC_MESSAGES/django.po`; the steroid substance reason is database content (`reason_bn`, migration `skin 0042`, seed
+in `app/skin/ingredient_data/safety.py`). Rows marked **CLINICAL** also need a clinician. Numbers (strength, the checked date,
+counts) show in Bangla digits in Bangla. Old/new English: `docs/reports/sprint-10.md` rows 49-69.
+
+| Flag | English | Bangla draft |
+|---|---|---|
+| CLINICAL | (substance reason, steroid creams, first sentence) A steroid medicine: it calms itch and redness, usually within days. … | স্টেরয়েড ওষুধ: এটি চুলকানি ও লালচে ভাব কমায়, সাধারণত কয়েক দিনের মধ্যে। … (rest unchanged) |
+|  | steroid medicine / medicine | স্টেরয়েড ওষুধ / ওষুধ |
+| CLINICAL | This is a steroid medicine. If a doctor prescribed it, use it the way, and for as long as, they advised. | এটি একটি স্টেরয়েড ওষুধ। ডাক্তার দিয়ে থাকলে তিনি যেভাবে ও যত দিন বলেছেন, সেভাবে ব্যবহার করুন। |
+| CLINICAL | A prescription medicine in Bangladesh: if a doctor prescribed it, use it the way they advised. | বাংলাদেশে এটি প্রেসক্রিপশনের ওষুধ: ডাক্তার দিয়ে থাকলে তাঁর পরামর্শমতো ব্যবহার করুন। |
+|  | What it may do / What to know / Also in it | এটি যা করতে পারে / যা জেনে রাখা ভালো / এতে আরও আছে |
+| CLINICAL | It calms itch and redness, usually within days. | এটি চুলকানি ও লালচে ভাব কমায়, সাধারণত কয়েক দিনের মধ্যে। |
+| CLINICAL | Used for a long time on the face, or to lighten skin, it can thin the skin (with stretch marks and visible blood vessels) and cause acne and marks. | মুখে অনেক দিন, বা ত্বক ফর্সা করতে ব্যবহার করলে ত্বক পাতলা হতে পারে (ফাটা দাগ ও চোখে পড়ার মতো রক্তনালিসহ), ব্রণ ও দাগ হতে পারে। |
+| CLINICAL | On an itchy ring-shaped rash it can hide a fungal infection and let it spread. A doctor can check what the rash is. | চুলকানিওয়ালা গোল ফুসকুড়িতে এটি ছত্রাকের সংক্রমণ ঢেকে রাখতে ও ছড়িয়ে দিতে পারে। ফুসকুড়িটি কী, ডাক্তার তা দেখে বলতে পারেন। |
+| CLINICAL | Stopping suddenly after long use can cause a flare. | অনেক দিন ব্যবহারের পর হঠাৎ বন্ধ করলে সমস্যা বেড়ে যেতে পারে। |
+| CLINICAL | Not suggested in pregnancy or breastfeeding (also the checker's flag label, which had no Bangla) | গর্ভাবস্থায় বা বুকের দুধ খাওয়ানোর সময় এটি পরামর্শ দেওয়া হয় না |
+|  | A medicine, not a cosmetic: it is not part of the skincare routines we suggest. | এটি ওষুধ, প্রসাধনী নয়: আমাদের সাজেস্ট করা ত্বকের যত্নের রুটিনে এটি থাকে না। |
+| CLINICAL | Antifungal (against fungal infections) / Antibiotic (against bacteria) / Against germs (bacteria and others) | ছত্রাকরোধী (ছত্রাকের সংক্রমণের বিরুদ্ধে) / অ্যান্টিবায়োটিক (ব্যাকটেরিয়ার বিরুদ্ধে) / জীবাণুরোধী (ব্যাকটেরিয়া ও অন্যান্য জীবাণুর বিরুদ্ধে) |
+| CLINICAL | Peeling acid (loosens thick, scaly skin) / Retinoid (a vitamin A medicine) / Skin-lightening medicine / Vitamin D medicine / Another medicine | খোসা ছাড়ানো অ্যাসিড (পুরু, আঁশের মতো ত্বক নরম করে) / রেটিনয়েড (ভিটামিন এ জাতীয় ওষুধ) / ত্বক ফর্সা করার ওষুধ / ভিটামিন ডি জাতীয় ওষুধ / আরেকটি ওষুধ |
+|  | Using it on a rash? / Three quick questions about the rash. Your answers are not saved. | ফুসকুড়িতে ব্যবহার করছেন? / ফুসকুড়ি নিয়ে তিনটি ছোট প্রশ্ন। আপনার উত্তর সংরক্ষণ করা হয় না। |
+| CLINICAL | Is it an itchy patch shaped like a ring or a circle? / Is it getting bigger or spreading? / Did it come back, or get worse, after using a cream? | এটি কি আংটির মতো বা গোল আকারের চুলকানিওয়ালা দাগ? / এটি কি বড় হচ্ছে বা ছড়িয়ে পড়ছে? / কোনো ক্রিম ব্যবহারের পর এটি কি আবার ফিরে এসেছে, বা বেড়ে গেছে? |
+|  | No / See what it means | না / এর মানে কী, দেখুন |
+| CLINICAL | It's worth showing this to a doctor. / A doctor can check what the rash is. | এটি একজন ডাক্তারকে দেখানো ভালো। / ফুসকুড়িটি কী, ডাক্তার তা দেখে বলতে পারেন। |
+| CLINICAL | Thank you. None of these signs came up. If the rash changes or you are unsure, a doctor can check it. | ধন্যবাদ। এই লক্ষণগুলোর কোনোটিই পাওয়া যায়নি। ফুসকুড়ি বদলে গেলে বা নিশ্চিত না হলে ডাক্তার দেখে বলতে পারেন। |
+|  | Answer all three questions to see what it means. | এর মানে দেখতে তিনটি প্রশ্নেরই উত্তর দিন। |
+|  | Generic name / Form / Strength / Company | জেনেরিক নাম / ধরন / মাত্রা / কোম্পানি |
+|  | Facts as listed on a Bangladeshi medicine database, checked %(date)s. | একটি বাংলাদেশি ওষুধের ডেটাবেসে যেমন লেখা আছে, %(date)s তারিখে মিলিয়ে দেখা। |
+|  | Did you mean: | আপনি কি এটি খুঁজছেন: |
+|  | Showing %(shown)s of %(total)s medicines. Search the brand name to find one. | %(total)sটি ওষুধের মধ্যে %(shown)sটি দেখানো হচ্ছে। নির্দিষ্ট একটি খুঁজতে ব্র্যান্ডের নাম লিখে খুঁজুন। |
+|  | No such medicine. / Answer all three questions with true or false. (API) | এমন কোনো ওষুধ নেই। / তিনটি প্রশ্নেরই উত্তর true বা false দিয়ে দিন। |
+
+## Sprint 10: IC-10 sunscreen coach (12 Dec 2026)
+
+**PROVISIONAL drafts** written by Claude, not yet checked by a native speaker. All lines are in
+`app/locale/bn/LC_MESSAGES/django.po`. Rows marked **CLINICAL** also need a clinician. Numbers (grams, area, prices, days, taka a
+day) show in Bangla digits in Bangla; the units g and ml stay in Latin letters; "Tk" is written ৳. Old/new English:
+`docs/reports/sprint-10.md` rows 70-80.
+
+| Flag | English | Bangla draft |
+|---|---|---|
+|  | Sunscreen: how much, and the cost | সানস্ক্রিন: কতটা লাগে, আর খরচ কত |
+| CLINICAL | For the face and neck, about %(grams)s g each time. That is the amount the SPF is tested with (2 mg on each square centimetre of skin) over an adult's face and neck (about %(area)s square centimetres). | মুখ আর গলার জন্য প্রতিবার প্রায় %(grams)s গ্রাম। SPF যে পরিমাণে পরীক্ষা করা হয় (ত্বকের প্রতি বর্গসেন্টিমিটারে ২ মিলিগ্রাম), একজন প্রাপ্তবয়স্কের মুখ আর গলায় (প্রায় %(area)s বর্গসেন্টিমিটার) সেটাই এই পরিমাণ। |
+| CLINICAL | Two finger-lengths: a line of sunscreen along the index and middle fingers. The American Academy of Dermatology says this is about a teaspoon, for the face. The doctors who made the guide used it for the whole head, face and neck. | দুই আঙুল: তর্জনী আর মধ্যমা বরাবর সানস্ক্রিনের একটি করে লাইন। আমেরিকান একাডেমি অব ডার্মাটোলজি বলে, এটি প্রায় এক চা-চামচ, মুখের জন্য। যে চিকিৎসকেরা এই হিসাবটি তৈরি করেছিলেন, তাঁরা এটি পুরো মাথা, মুখ আর গলার জন্য ধরেছিলেন। |
+|  | A drawing of two fingers, each with a line of sunscreen along its length. | দুটি আঙুলের ছবি, প্রতিটির দৈর্ঘ্য বরাবর সানস্ক্রিনের একটি লাইন। |
+| CLINICAL | A generous everyday guide: about 1 teaspoon (5 ml) for the face, including the neck and ears. | রোজকার একটি উদার হিসাব: মুখের জন্য, গলা আর কান সহ, প্রায় ১ চা-চামচ (৫ মিলি)। |
+| CLINICAL | Sunscreen helps protect the skin against sunburn, skin cancer and early skin ageing. | সানস্ক্রিন রোদে পোড়া, ত্বকের ক্যানসার আর ত্বক আগেভাগে বুড়িয়ে যাওয়া থেকে ত্বককে রক্ষা করতে সাহায্য করে। |
+| CLINICAL | A tinted sunscreen with iron oxide also helps protect against dark spots. | আয়রন অক্সাইডযুক্ত রঙিন (টিন্টেড) সানস্ক্রিন কালো দাগ থেকেও রক্ষা করতে সাহায্য করে। |
+| CLINICAL | With less than the tested amount, the protection is much lower than the SPF on the label: if the amount is halved, protection may fall by as much as two-thirds. | পরীক্ষার পরিমাণের চেয়ে কম দিলে সুরক্ষা লেবেলের SPF-এর চেয়ে অনেক কম হয়: পরিমাণ অর্ধেক হলে সুরক্ষা তিন ভাগের দুই ভাগ পর্যন্ত কমে যেতে পারে। |
+| CLINICAL | It delays sunburn but does not block all UV. | এটি রোদে পোড়া দেরিতে আনে, তবে সব UV আটকায় না। |
+|  | Tips | কিছু পরামর্শ |
+| CLINICAL | Outdoors, put it on again about every 2 hours, and after sweating or swimming. | বাইরে থাকলে প্রায় প্রতি ২ ঘণ্টায় এবং ঘাম বা সাঁতারের পরে আবার লাগানো যায়। |
+| CLINICAL | On hot days the sun's UV is strongest from two hours before to two hours after solar noon: roughly 10 am to 2 pm in Bangladesh. | গরমের দিনে সূর্যের UV সবচেয়ে বেশি থাকে সৌর দুপুরের দুই ঘণ্টা আগে থেকে দুই ঘণ্টা পর পর্যন্ত: বাংলাদেশে মোটামুটি সকাল ১০টা থেকে দুপুর ২টা। |
+|  | Sources: | সূত্র: |
+|  | Cost per day | দিনে খরচ |
+| CLINICAL | Tk %(price)s, %(size)s %(unit)s ≈ %(days)s days at the right amount ≈ at least Tk %(per_day)s a day | ৳%(price)s, %(size)s %(unit)s ≈ ঠিক পরিমাণে %(days)s দিন ≈ দিনে অন্তত ৳%(per_day)s |
+|  | Seen at Tk %(low)s to %(high)s; the cost per day uses the lowest price. | দাম দেখা গেছে ৳%(low)s থেকে ৳%(high)s; দিনের খরচ সবচেয়ে কম দাম ধরে হিসাব করা। |
+| CLINICAL | Once a day on the face and neck, at about %(grams)s g. Putting it on again outdoors uses more. | দিনে একবার মুখ আর গলায়, প্রায় %(grams)s গ্রাম করে। বাইরে আবার লাগালে আরও বেশি লাগে। |
+|  | All sunscreens by cost per day | দিনের খরচ অনুযায়ী সব সানস্ক্রিন |
+|  | Sunscreens by cost per day | দিনের খরচ অনুযায়ী সানস্ক্রিন |
+|  | Sunscreens whose size and price we know, the lowest cost per day first. This is a list, not a suggestion: each product's own page has its notes. | যেসব সানস্ক্রিনের মাপ আর দাম আমরা জানি, দিনে সবচেয়ে কম খরচেরটি আগে। এটি একটি তালিকা, পরামর্শ নয়: প্রতিটি পণ্যের নিজের পাতায় তার নোট আছে। |
+|  | Prices as seen at shops when checked; they change. | দাম দোকানে যাচাইয়ের সময় যেমন দেখা গেছে; দাম বদলায়। |
+|  | No sunscreen has a known size and price yet. | এখনো কোনো সানস্ক্রিনের মাপ আর দাম জানা নেই। |
+|  | at least Tk %(per_day)s a day | দিনে অন্তত ৳%(per_day)s |
+|  | Tk %(price)s, %(size)s %(unit)s ≈ %(days)s days | ৳%(price)s, %(size)s %(unit)s ≈ %(days)s দিন |
+|  | No ingredient list yet | এখনো উপাদানের তালিকা নেই |
+|  | List partly checked | তালিকা আংশিক যাচাই করা |
+
+## Sprint 10: DF-1 camera scan numbers (12 Dec 2026)
+
+**PROVISIONAL drafts** written by Claude, not yet checked by a native speaker. Both lines are in
+`app/locale/bn/LC_MESSAGES/django.po` (they replace the earlier consent and camera-privacy lines). Old/new English:
+`docs/reports/sprint-10.md` rows 81-82.
+
+| Flag | English | Bangla draft |
+|---|---|---|
+|  | I agree that Fashion AI may use my answers, including anything I wrote about my skin or health, to suggest a skincare routine. If I use the camera, the numbers it measures (not the photo) are kept so I can see my progress. My answers (including pregnancy and age group), results and camera numbers are also kept without my name, contact details, anything I wrote or the time, to research and improve the app, even if I delete my data or my account; that copy can't be traced back to me, so it stays. I can delete everything personal from my dashboard at any time; answers and camera numbers given while logged out lose any link to me after 90 days. If I book a doctor, they see the result I attach and can change my routine. | আমি রাজি যে Fashion AI আমার উত্তর, ত্বক বা স্বাস্থ্য নিয়ে আমি যা লিখেছি তা-সহ, ব্যবহার করে আমাকে স্কিনকেয়ার রুটিন সাজেস্ট করবে। আমি ক্যামেরা ব্যবহার করলে, এটি যে সংখ্যাগুলো মাপে (ছবি নয়) সেগুলো রাখা হবে, যাতে আমি আমার অগ্রগতি দেখতে পারি। অ্যাপ নিয়ে গবেষণা ও উন্নতির জন্য আমার উত্তর (গর্ভাবস্থা ও বয়সসীমা-সহ), ফলাফল ও ক্যামেরার সংখ্যা আমার নাম, যোগাযোগের তথ্য, আমার লেখা কিছু বা সময় ছাড়া রাখা হবে, আমি আমার ডেটা বা অ্যাকাউন্ট মুছে দিলেও; সেই কপি থেকে আমাকে খুঁজে বের করা যায় না, তাই সেটি থেকে যায়। আমি যেকোনো সময় ড্যাশবোর্ড থেকে আমার সব ব্যক্তিগত তথ্য মুছে দিতে পারি; লগ-ইন না করে দেওয়া উত্তর ও ক্যামেরার সংখ্যার সাথে আমার যোগসূত্র ৯০ দিন পর মুছে যায়। আমি ডাক্তার বুক করলে তিনি আমার সংযুক্ত ফলাফল দেখবেন এবং আমার রুটিন বদলাতে পারবেন। |
+|  | Your photo stays on your phone. We only send a few numbers, like how shiny your forehead is, and we don't save the photo. If you tick the agreement at the end, we keep those numbers to show your progress. | আপনার ছবি ফোনেই থাকে। আমরা শুধু কয়েকটি সংখ্যা পাঠাই, যেমন কপাল কতটা তেলতেলে, আর ছবিটি সেভ করি না। শেষে সম্মতিতে টিক দিলে, আপনার অগ্রগতি দেখাতে আমরা সেই সংখ্যাগুলো রাখি। |
+
+## Sprint 10: DF-2 "My skin progress" (12 Dec 2026)
+
+**PROVISIONAL drafts** written by Claude, not yet checked by a native speaker. In `app/locale/bn/LC_MESSAGES/django.po`
+(block "DF-2"). "Redness", "Dark circles", "Uneven tone" and "Date" reuse existing lines. Dates use Django's Bangla month
+names with Bangla digits. Points for the reviewer: "মাত্রা" for "band"; "স্পষ্ট" / "হালকা" / "দেখা যায়নি" for marked / mild /
+not seen (the camera step itself says "clearly / a little / not seen"); the title "অগ্রগতি" should not read as a promise
+of improvement.
+
+| Flag | English | Bangla draft |
+|---|---|---|
+|  | T-zone shine | টি-জোনের তেলতেলে ভাব |
+|  | not seen | দেখা যায়নি |
+|  | mild | হালকা |
+|  | marked | স্পষ্ট |
+|  | My skin progress | আমার ত্বকের অগ্রগতি |
+|  | What the camera check measured each time you scanned, in plain words. These are camera measurements, not a medical assessment. | প্রতিবার স্ক্যান করার সময় ক্যামেরা চেক যা মেপেছে, সহজ কথায়। এগুলো ক্যামেরার মাপ, চিকিৎসাগত মূল্যায়ন নয়। |
+|  | Light and the camera change the numbers. For a fair comparison, scan in the same place and the same light, with the same phone. | আলো আর ক্যামেরা বদলালে সংখ্যাও বদলায়। ঠিকভাবে তুলনা করতে একই জায়গায়, একই আলোয়, একই ফোনে স্ক্যান করুন। |
+|  | No camera scans yet. When you use the camera check and tick the agreement at the end, its numbers (not the photo) are kept here, so you can see changes over time. | এখনো কোনো ক্যামেরা স্ক্যান নেই। ক্যামেরা চেক ব্যবহার করে শেষে সম্মতির ঘরে টিক দিলে এর সংখ্যাগুলো (ছবি নয়) এখানে রাখা হয়, যাতে সময়ের সঙ্গে পরিবর্তন দেখতে পান। |
+|  | One scan so far. After your next camera scan, you can see how each sign compares. | এখন পর্যন্ত একটি স্ক্যান। পরের ক্যামেরা স্ক্যানের পরে প্রতিটি লক্ষণের তুলনা দেখতে পাবেন। |
+|  | We changed how we measure; scan again to compare. | আমরা মাপার পদ্ধতি বদলেছি; তুলনা করতে আবার স্ক্যান করুন। |
+|  | Scans from before we changed how we measure are not part of this comparison. | মাপার পদ্ধতি বদলানোর আগের স্ক্যানগুলো এই তুলনায় নেই। |
+|  | Do a camera scan | ক্যামেরা স্ক্যান করুন |
+|  | Your latest scan, %(date)s | আপনার সর্বশেষ স্ক্যান, %(date)s |
+|  | Since your first comparable scan | তুলনা করা যায় এমন প্রথম স্ক্যান থেকে |
+|  | Each scan, by sign | প্রতিটি স্ক্যান, লক্ষণ অনুযায়ী |
+|  | %(signal)s over %(count)s scans | %(count)sটি স্ক্যানে %(signal)s |
+|  | Each point is one scan, from %(first)s to %(last)s. Bottom line: not seen; middle: mild; top: marked. The table below has the same scans. | প্রতিটি বিন্দু একটি স্ক্যান, %(first)s থেকে %(last)s পর্যন্ত। নিচের রেখা: দেখা যায়নি; মাঝের: হালকা; ওপরের: স্পষ্ট। নিচের টেবিলে একই স্ক্যানগুলো আছে। |
+|  | Each scan, by date | প্রতিটি স্ক্যান, তারিখ অনুযায়ী |
+|  | Scans table | স্ক্যানের টেবিল |
+|  | %(signal)s: %(first)s → %(last)s since %(date)s, a lower band. | %(signal)s: %(date)s থেকে %(first)s → %(last)s, আগের চেয়ে নিচের মাত্রা। |
+|  | %(signal)s: %(first)s → %(last)s since %(date)s, a higher band. | %(signal)s: %(date)s থেকে %(first)s → %(last)s, আগের চেয়ে ওপরের মাত্রা। |
+|  | %(signal)s: %(band)s, the same band as on %(date)s. | %(signal)s: %(band)s, %(date)s-এর মতো একই মাত্রা। |
+|  | %(signal)s: %(band)s | %(signal)s: %(band)s |
+|  | Back to your dashboard | আপনার ড্যাশবোর্ডে ফিরে যান |
+|  | My skin progress (camera scans) | আমার ত্বকের অগ্রগতি (ক্যামেরা স্ক্যান) |
+
+## Sprint 10: DF-4 marketing opt-in (12 Dec 2026)
+
+**PROVISIONAL drafts** written by Claude, not yet checked by a native speaker. In `app/locale/bn/LC_MESSAGES/django.po`
+(block "DF-4"). "Save" and "Back to your dashboard" reuse existing lines. Points for the reviewer: "ত্বকের যত্নের টিপস ও অফার"
+for "skin tips and offers" (the short form "ত্বকের টিপস ও অফার" elsewhere); the checkbox must read as an invitation, never as
+a condition of signing up or booking.
+
+| Flag | English | Bangla draft |
+|---|---|---|
+|  | Send me skin tips and offers | আমাকে ত্বকের যত্নের টিপস ও অফার পাঠান |
+|  | Optional. You can turn this off at any time in your account settings, or with the link in any of these emails. | ঐচ্ছিক। আপনি যেকোনো সময় অ্যাকাউন্ট সেটিংস থেকে, অথবা এই ইমেইলগুলোর যেকোনোটির লিংক দিয়ে এটি বন্ধ করতে পারেন। |
+|  | Skin tips and offers are off. We won't email them to you. | ত্বকের টিপস ও অফার বন্ধ করা হয়েছে। আমরা আপনাকে এগুলো ইমেইল করব না। |
+|  | Skin tips and offers are on. You can turn them off here at any time. | ত্বকের টিপস ও অফার চালু হয়েছে। আপনি এখানে যেকোনো সময় এগুলো বন্ধ করতে পারেন। |
+|  | Nothing changed. Tick the box to get skin tips and offers. | কিছু বদলায়নি। ত্বকের টিপস ও অফার পেতে বাক্সে টিক দিন। |
+|  | Account settings | অ্যাকাউন্ট সেটিংস |
+|  | ✦ Your account | ✦ আপনার অ্যাকাউন্ট |
+|  | Skin tips and offers | ত্বকের টিপস ও অফার |
+|  | You don't get skin tips and offers by email. | আপনি ইমেইলে ত্বকের টিপস ও অফার পান না। |
+|  | You chose to get skin tips and offers by email on %(date)s. | আপনি %(date)s তারিখে ইমেইলে ত্বকের টিপস ও অফার পেতে বেছে নিয়েছেন। |
+|  | You chose to get skin tips and offers by email. | আপনি ইমেইলে ত্বকের টিপস ও অফার পেতে বেছে নিয়েছেন। |
+|  | Turn off skin tips and offers | ত্বকের টিপস ও অফার বন্ধ করুন |
+|  | Done. You won't get skin tips and offers from Fashion AI by email. If you change your mind, you can turn them on again in your account settings. | হয়ে গেছে। Fashion AI থেকে আপনি আর ইমেইলে ত্বকের টিপস ও অফার পাবেন না। মত বদলালে অ্যাকাউন্ট সেটিংস থেকে আবার চালু করতে পারেন। |
+|  | Turn off skin tips and offers from Fashion AI by email? Nothing else about your account changes. | Fashion AI-এর ইমেইলে ত্বকের টিপস ও অফার বন্ধ করবেন? আপনার অ্যাকাউন্টের আর কিছু বদলাবে না। |
+|  | Turn them off | বন্ধ করুন |
+|  | Deleting your data also turns off skin tips and offers by email. | আপনার ডেটা মুছে ফেললে ইমেইলে ত্বকের টিপস ও অফারও বন্ধ হয়ে যায়। |
+|  | Download the emails of people who chose skin tips and offers (CSV) | যাঁরা ত্বকের টিপস ও অফার বেছে নিয়েছেন তাঁদের ইমেইল ডাউনলোড করুন (CSV) |
+|  | Every download is logged. | প্রতিটি ডাউনলোড লগ করা হয়। |
+
+## Sprint 10: FA-13 fashion prices (12 Dec 2026)
+
+**PROVISIONAL drafts** written by Claude, not yet checked by a native speaker. In `app/locale/bn/LC_MESSAGES/django.po`
+(block "FA-13"). "Search:" reuses the existing line. Points for the reviewer: "যাচাই: ডিসে. ২০২৬" for "checked Dec 2026" (the
+month comes from Django's Bangla month names); "প্রায়" for the VAT-exclusive "about"; ৳ and Bangla digits as IC-10.
+
+| Flag | English | Bangla draft |
+|---|---|---|
+|  | Tk %(low)s to %(high)s | ৳%(low)s থেকে ৳%(high)s |
+|  | about Tk %(low)s to %(high)s | প্রায় ৳%(low)s থেকে ৳%(high)s |
+|  | checked %(date)s | যাচাই: %(date)s |
+|  | approximate, older price | আনুমানিক, পুরোনো দাম |
+|  | price not checked yet | দাম এখনো যাচাই করা হয়নি |
+|  | source | উৎস |
+|  | Shop prices: | দোকানের দাম: |
+|  | Shop price | দোকানের দাম |
+|  | What a suit costs in Dhaka | ঢাকায় একটি স্যুটের খরচ |
+|  | Prices seen in shops and in news reports, for the %(tier)s budget. Shop prices change; older figures are likely higher today. | দোকানে ও সংবাদ প্রতিবেদনে দেখা দাম, %(tier)s বাজেটের জন্য। দোকানের দাম বদলায়; পুরোনো দাম আজ সম্ভবত বেশি। |
+|  | "about": the brand adds VAT at checkout. | "প্রায়": ব্র্যান্ড দাম দেওয়ার সময় ভ্যাট যোগ করে। |
+|  | Cloth for a 2-piece suit | ২-পিস স্যুটের কাপড় |
+|  | Stitching, 2-piece | সেলাই, ২-পিস |
+|  | Stitching, 3-piece (with waistcoat) | সেলাই, ৩-পিস (ওয়েস্টকোটসহ) |
+|  | Cloth and stitching together | কাপড় ও সেলাই একসাথে |
+|  | Ready-made suit, to compare | তুলনার জন্য রেডিমেড স্যুট |
+
+## Sprint 10: IC-9 / IC-10 healthcare review follow-up (12 Dec 2026)
+
+**PROVISIONAL drafts** written by Claude, not yet checked by a native speaker. In `app/locale/bn/LC_MESSAGES/django.po` (each
+replaces the draft of the English line it changes; the pregnancy line and the fourth red-flag question are new, at the end of
+the file). The steroid reason in the database (`skin/ingredient_data/safety.py` `_STEROID`, migration skin 0045) uses the same
+Bangla for the long-use, eye-pressure and stopping parts. Points for the reviewer: "লাল দানাদার ফুসকুড়ি" for "a red bumpy
+rash"; "মেছতা (মেলাজমা)" for melasma; "গড়পড়তা প্রাপ্তবয়স্ক" for "an average adult"; "পরীক্ষার পরিমাণে" for "at the
+tested amount"; in the consent box only "সেই কপি আমার সঙ্গে যুক্ত থাকে না" changed ("that copy is not linked to me").
+
+| Flag | English | Bangla draft |
+|---|---|---|
+|  | Used for a long time on the face, or to lighten skin, it can thin the skin (with stretch marks and visible blood vessels) and cause acne, a red bumpy rash on the cheeks or around the mouth, and lighter or darker patches. Near the eyes, long use can raise eye pressure. | মুখে অনেক দিন, বা ত্বক ফর্সা করতে ব্যবহার করলে ত্বক পাতলা হতে পারে (ফাটা দাগ ও চোখে পড়ার মতো রক্তনালিসহ), আর ব্রণ, গালে বা মুখের চারপাশে লাল দানাদার ফুসকুড়ি, এবং ত্বকে হালকা বা গাঢ় ছোপ হতে পারে। চোখের কাছে অনেক দিন ব্যবহারে চোখের চাপ বাড়তে পারে। |
+|  | Stopping suddenly after long use can cause a flare; a doctor can advise how to stop slowly. | অনেক দিন ব্যবহারের পর হঠাৎ বন্ধ করলে সমস্যা বেড়ে যেতে পারে; কীভাবে ধীরে ধীরে বন্ধ করবেন, ডাক্তার তা বলে দিতে পারেন। |
+|  | Not suggested in pregnancy. If you are pregnant, could become pregnant or are breastfeeding, the doctor who prescribed it can advise. | গর্ভাবস্থায় এটি পরামর্শ দেওয়া হয় না। আপনি গর্ভবতী হলে, গর্ভধারণ করতে পারেন এমন হলে বা বুকের দুধ খাওয়ালে, যে ডাক্তার এটি দিয়েছেন তিনি পরামর্শ দিতে পারেন। |
+|  | Vitamin D-like medicine | ভিটামিন ডি-সদৃশ ওষুধ |
+|  | Four quick questions about the rash. Your answers are not saved. | ফুসকুড়ি নিয়ে চারটি ছোট প্রশ্ন। আপনার উত্তর সংরক্ষণ করা হয় না। |
+|  | Is it on the face or near the eyes, or on a baby or young child? | এটি কি মুখে বা চোখের কাছে, নাকি কোনো শিশু বা ছোট বাচ্চার গায়ে? |
+|  | None of these four signs came up. That doesn't show what the rash is or whether this cream suits it. If the rash spreads, changes, or hasn't settled within a week or two, a doctor can check it. | এই চারটি লক্ষণের কোনোটিই পাওয়া যায়নি। এতে বোঝা যায় না ফুসকুড়িটি কী, বা এই ক্রিম এতে মানাবে কি না। ফুসকুড়ি ছড়িয়ে পড়লে, বদলে গেলে বা এক-দুই সপ্তাহের মধ্যে না কমলে ডাক্তার দেখে বলতে পারেন। |
+|  | Answer all four questions to see what it means. | এর মানে দেখতে চারটি প্রশ্নেরই উত্তর দিন। |
+|  | Answer all four questions with true or false. | চারটি প্রশ্নেরই উত্তর true বা false দিয়ে দিন। |
+|  | For the face and neck, about %(grams)s g each time. That is the amount the SPF is tested with (2 mg on each square centimetre of skin) over an average adult's face and neck (about %(area)s square centimetres). | মুখ আর গলার জন্য প্রতিবার প্রায় %(grams)s গ্রাম। SPF যে পরিমাণে পরীক্ষা করা হয় (ত্বকের প্রতি বর্গসেন্টিমিটারে ২ মিলিগ্রাম), একজন গড়পড়তা প্রাপ্তবয়স্কের মুখ আর গলায় (প্রায় %(area)s বর্গসেন্টিমিটার) সেটাই এই পরিমাণ। |
+|  | Cancer Council Australia's everyday guide: about 1 teaspoon (5 ml) for the face, including the neck and ears. | ক্যানসার কাউন্সিল অস্ট্রেলিয়ার রোজকার হিসাব: মুখের জন্য, গলা আর কান সহ, প্রায় ১ চা-চামচ (৫ মিলি)। |
+|  | Two finger-lengths: a line of sunscreen along the index and middle fingers. The American Academy of Dermatology suggests at least 1 teaspoon for the face, about this amount. The doctors who first described the guide used it for the head, face and neck together. | দুই আঙুল: তর্জনী আর মধ্যমা বরাবর সানস্ক্রিনের একটি করে লাইন। আমেরিকান একাডেমি অব ডার্মাটোলজি মুখের জন্য অন্তত ১ চা-চামচ দিতে বলে, মোটামুটি এই পরিমাণ। যে চিকিৎসকেরা প্রথম এই হিসাবটি দিয়েছিলেন, তাঁরা এটি মাথা, মুখ আর গলা মিলিয়ে ধরেছিলেন। |
+|  | A tinted sunscreen with iron oxides also blocks some visible light, which can help keep dark patches such as melasma from darkening. | আয়রন অক্সাইডযুক্ত রঙিন (টিন্টেড) সানস্ক্রিন কিছু দৃশ্যমান আলোও আটকায়, যা মেছতার (মেলাজমা) মতো কালচে ছোপ আরও গাঢ় হওয়া ঠেকাতে সাহায্য করতে পারে। |
+|  | The sun's UV is strongest from two hours before to two hours after solar noon: roughly 10 am to 2 pm in Bangladesh. | সূর্যের UV সবচেয়ে বেশি থাকে সৌর দুপুরের দুই ঘণ্টা আগে থেকে দুই ঘণ্টা পর পর্যন্ত: বাংলাদেশে মোটামুটি সকাল ১০টা থেকে দুপুর ২টা। |
+|  | Tk %(price)s, %(size)s %(unit)s ≈ %(days)s days at the tested amount ≈ at least Tk %(per_day)s a day | ৳%(price)s, %(size)s %(unit)s ≈ পরীক্ষার পরিমাণে %(days)s দিন ≈ দিনে অন্তত ৳%(per_day)s |
+|  | I agree that Fashion AI may use my answers, including anything I wrote about my skin or health, to suggest a skincare routine. If I use the camera, the numbers it measures (not the photo) are kept so I can see my progress. My answers (including pregnancy and age group), results and camera numbers are also kept without my name, contact details, anything I wrote or the time, to research and improve the app, even if I delete my data or my account; that copy is not linked to me, so it stays. I can delete everything personal from my dashboard at any time; answers and camera numbers given while logged out lose any link to me after 90 days. If I book a doctor, they see the result I attach and can change my routine. | আমি রাজি যে Fashion AI আমার উত্তর, ত্বক বা স্বাস্থ্য নিয়ে আমি যা লিখেছি তা-সহ, ব্যবহার করে আমাকে স্কিনকেয়ার রুটিন সাজেস্ট করবে। আমি ক্যামেরা ব্যবহার করলে, এটি যে সংখ্যাগুলো মাপে (ছবি নয়) সেগুলো রাখা হবে, যাতে আমি আমার অগ্রগতি দেখতে পারি। অ্যাপ নিয়ে গবেষণা ও উন্নতির জন্য আমার উত্তর (গর্ভাবস্থা ও বয়সসীমা-সহ), ফলাফল ও ক্যামেরার সংখ্যা আমার নাম, যোগাযোগের তথ্য, আমার লেখা কিছু বা সময় ছাড়া রাখা হবে, আমি আমার ডেটা বা অ্যাকাউন্ট মুছে দিলেও; সেই কপি আমার সঙ্গে যুক্ত থাকে না, তাই সেটি থেকে যায়। আমি যেকোনো সময় ড্যাশবোর্ড থেকে আমার সব ব্যক্তিগত তথ্য মুছে দিতে পারি; লগ-ইন না করে দেওয়া উত্তর ও ক্যামেরার সংখ্যার সাথে আমার যোগসূত্র ৯০ দিন পর মুছে যায়। আমি ডাক্তার বুক করলে তিনি আমার সংযুক্ত ফলাফল দেখবেন এবং আমার রুটিন বদলাতে পারবেন। |

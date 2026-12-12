@@ -18,6 +18,17 @@ Last updated: Sprint 6 (10 December 2026).
 - [ ] `pip-audit` (or GitHub Dependabot) on `requirements.txt` before launch, especially Pillow, django-allauth and django-storages.
 - [ ] Optional: `REDIS_URL` (Render Key Value) for the shared cache and rate limits. Without it, the database cache is used.
 
+**Rotating the secret key** (if it leaks, or as routine; Sprint 10 security review S3). The opt-out link in every marketing
+email (`/account/unsubscribe/<token>/`) is signed with `DJANGO_SECRET_KEY` and never expires, so a plain key change would break
+every link already sent (and sign everyone out). Instead:
+1. In Render → Environment, set `DJANGO_SECRET_KEY_FALLBACKS` to the **current** key, then set `DJANGO_SECRET_KEY` to a new
+   random value (`python -c "import secrets; print(secrets.token_urlsafe(50))"`). Save; Render redeploys.
+2. Old opt-out links, sessions and password-reset links still work (Django checks the fallback key); everything new is
+   signed with the new key.
+3. Keep the old key in the fallbacks for as long as old emails may be opened (we suggest at least a year for opt-out links).
+   If the old key leaked, remove it sooner: old opt-out links then stop working, so send the next email with fresh links
+   first. Removing it also signs out anyone still on an old session.
+
 ## 2. Backups
 - [ ] Render Postgres daily backups on, with point-in-time recovery if the plan offers it.
 - [ ] One test restore into a scratch database, written down with the date.

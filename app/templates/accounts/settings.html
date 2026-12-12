@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% load i18n static %}
+{% block title %}{% translate "Account settings" %} – Fashion AI{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+<link rel="stylesheet" href="{% static 'css/doctor.css' %}">
+{% endblock %}
+{% block content %}
+<section class="dash">
+  <div class="container">
+    <div class="dash-header">
+      <span class="dash-eyebrow">{% translate "✦ Your account" %}</span>
+      <h1>{% translate "Account settings" %}</h1>
+    </div>
+    {# DF-4 (N-7): the marketing choice, separate from every other consent #}
+    <div class="dash-card dash-card--active" data-testid="marketing-settings">
+      <h2 class="card-title">{% translate "Skin tips and offers" %}</h2>
+      {% if marketing_form %}
+      <p class="card-desc">{% translate "You don't get skin tips and offers by email." %}</p>
+      <form method="post" class="doctor-form">{% csrf_token %}
+        <input type="hidden" name="action" value="on">
+        <label class="doctor-check">{{ marketing_form.opt_in }} <span>{{ marketing_form.opt_in.label }}</span></label>
+        <p class="card-desc" id="marketing-help">{{ marketing_form.opt_in.help_text }}</p>
+        <button type="submit" class="btn btn-primary">{% translate "Save" %}</button>
+      </form>
+      {% else %}
+      <p class="card-desc">{% if opted_in_on %}{% blocktranslate with date=opted_in_on %}You chose to get skin tips and offers by email on {{ date }}.{% endblocktranslate %}{% else %}{% translate "You chose to get skin tips and offers by email." %}{% endif %}</p>
+      <form method="post">{% csrf_token %}
+        <input type="hidden" name="action" value="off">
+        <button type="submit" class="btn btn-outline" data-testid="marketing-off">{% translate "Turn off skin tips and offers" %}</button>
+      </form>
+      {% endif %}
+    </div>
+    <p><a href="{% url 'dashboard' %}">{% translate "Back to your dashboard" %}</a></p>
+  </div>
+</section>
+{% endblock %}

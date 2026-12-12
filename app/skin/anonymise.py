@@ -11,8 +11,13 @@ copied (KEEP_CONSENT_VERSIONS); earlier consent promised deletion.
 import re
 
 # Consent texts that tell the user their answers are kept without identity. Add each new version here.
-# 2026-12-3: the questionnaire box; 2026-12-3d: the dashboard box for answers saved before consent existed.
-KEEP_CONSENT_VERSIONS = frozenset({"2026-12-3", "2026-12-3d"})
+# 2026-12-3: the questionnaire box; 2026-12-3d: the dashboard box for answers saved before consent existed;
+# 2026-12-4 (DF-1): the questionnaire box that also names the camera numbers; 2026-12-5: the same box, "not linked to me" (L13).
+KEEP_CONSENT_VERSIONS = frozenset({"2026-12-3", "2026-12-3d", "2026-12-4", "2026-12-5"})
+
+# DF-1: consent texts that tell the user their camera scan numbers are kept, and kept without identity after a
+# deletion. A scan saved under any other version is deleted, not copied. Add a version only if its text names this.
+SCAN_KEEP_CONSENT_VERSIONS = frozenset({"2026-12-4", "2026-12-5"})
 
 # The questionnaire's structured answers: each value is one key from a fixed list of choices.
 # Free text (plain_text_input) and anything not listed here is never kept.
@@ -89,3 +94,33 @@ def allowed_choices(quiz_choices, concern_choices, goal_keys, camera_bands, dept
         allowed[name] = frozenset(camera_bands)
     allowed["camera_skin_depth"] = frozenset(depth_bands)
     return allowed
+
+
+def keeps_scan(consent_version):
+    """DF-1: whether a camera scan may be kept, anonymised, after it is deleted."""
+    return consent_version in SCAN_KEEP_CONSENT_VERSIONS
+
+
+def _numbers(data, keys):
+    """Only the known keys whose value is a plain finite number: anything else in the JSON is never copied."""
+    if not isinstance(data, dict):
+        return {}
+    return {key: float(data[key]) for key in keys
+            if isinstance(data.get(key), (int, float)) and not isinstance(data[key], bool) and data[key] == data[key]
+            and abs(data[key]) != float("inf")}
+
+
+def anonymised_scan_fields(scan):
+    """The fields of the anonymised copy of a camera scan (any object with the CameraScan attributes)."""
+    from .camera import BANDS, MEASUREMENT_RANGES, QUALITY_RANGES, THRESHOLDS     # pure module: no models
+
+    created = scan.created_at
+    bands = scan.bands if isinstance(scan.bands, dict) else {}
+    return {
+        "day": anonymised_date(created.date()) if created else None,
+        "measurement_version": scan.measurement_version or "",
+        "numbers": _numbers(scan.numbers, MEASUREMENT_RANGES),
+        "bands": {name: bands[name] for name in THRESHOLDS if bands.get(name) in BANDS},
+        "quality": _numbers(scan.quality, QUALITY_RANGES),
+        "consent_version": scan.consent_version,
+    }

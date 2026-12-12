@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% block title %}{% translate "Skin tips and offers" %} – Fashion AI{% endblock %}
+{% block content %}
+<section class="dash">
+  <div class="container">
+    <div class="dash-header">
+      <h1>{% translate "Skin tips and offers" %}</h1>
+      {% if done %}
+      <p data-testid="unsubscribe-done">{% translate "Done. You won't get skin tips and offers from Fashion AI by email. If you change your mind, you can turn them on again in your account settings." %}</p>
+      {% else %}
+      <p>{% translate "Turn off skin tips and offers from Fashion AI by email? Nothing else about your account changes." %}</p>
+      {% endif %}
+    </div>
+    {% if not done %}
+    <form method="post" data-testid="unsubscribe-confirm">{% csrf_token %}
+      <button type="submit" class="btn btn-primary">{% translate "Turn them off" %}</button>
+    </form>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

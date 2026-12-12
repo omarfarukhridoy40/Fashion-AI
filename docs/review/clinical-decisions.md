@@ -66,3 +66,22 @@ Each change is a content migration (0023) with a matching `load_initial_data` up
 - **Left for you (LOW):** the hydration goal's Phase 3 ingredient list still names squalane for every skin type (only the text says dry skin only); a night with retinol and tranexamic acid has no "start on alternate nights" note; users who skip the reaction question get the "you weren't sure" note; and whether a pregnant user with ordinary acne could have azelaic acid in Phase 2 instead of Phase 3 (K-2).
 - The engine matrix was regenerated after these changes: 2,468 distinct routines, phased share 45.7 %.
 - **After deploy:** run `python manage.py backfill_red_flag` once, so saved results pick up the new red-flag phrases (Sprint 5 question 6).
+
+## E. Awareness, not alarm (owner decisions N-15 and N-16, 12 December 2026; IC-8c)
+
+The owner's words: "we will only set caution, awareness, we don't block things." Spec: `docs/plans/run-sprint-10-addendum.md`.
+
+**The rule, for every place the checker or a related flow speaks (web, API, English and Bangla):**
+
+1. **Nothing is blocked or hidden.** Every product stays searchable and viewable. Search results carry no "banned" or "restricted" badge; the notes are on the product page. A BSTI notice is shown in search as a plain fact (who named the product, when, why, the source).
+2. **No commands.** Not "don't use", "do not buy", "stop", "never" or "hold off". Say what was found and what it means; the user decides. Allowed: "you may prefer another product", "if a doctor prescribed it, use it the way they advised", "ask a doctor if …", "check your pack".
+3. **"Banned" only when literally true, with where and since:** "not allowed in cosmetics in the EU since 2022". Never for a restricted ingredient, a medicine or a product with no list; never an EU rule presented as a Bangladeshi ban.
+4. **Respect the doctor:** "a prescription medicine in Bangladesh: if a doctor prescribed it, use it the way they advised."
+5. **A calm look:** no red (amber for caution, grey for information, "Nothing flagged" grey, not green); no "danger", "toxic", "harmful", "dangerous", "warning", exclamation marks or alert icons; one short line first (the label), details below.
+6. **Both sides, specifically (N-16):** what it may do and what to know, with what use, to whom, and the source. Calm does not mean vague: "Mercury can damage the kidneys and nerves." The full benefits and side-effects content for actives is IC-11 (Sprint 11).
+
+**Labels (engine levels and verdict keys unchanged):** `banned` and `restricted` show "Caution" (a prescription medicine: "Caution: medicine"), amber; `good_to_know` "Good to know" and `none` "Nothing flagged", grey; `partial` and `no_list` keep their headline only. The personal verdict `not_for_you` shows "Ask a doctor first" when a reason is pregnancy, a prescription medicine or a red flag, otherwise "Use with care".
+
+**Status:** every caution text is PROVISIONAL. After the soft launch the dermatologist strengthens, softens or removes each one (`docs/review/dermatologist-package.md`, "Caution texts for review"). The texts that changed are listed in `docs/reports/sprint-10.md`.
+
+**Not changed in IC-8c (for IC-9 and the dermatologist):** the skin quiz's red-flag banner (`skin/logic.py` `RED_FLAG_ADVICE`) still has imperatives, e.g. "Don't use steroid or mixed steroid-antifungal creams: they can make fungal infections worse." and the mole and infection first-aid lines ("don't put creams, acids or home remedies on it", "don't apply products on open, bleeding or oozing skin"). They are the quiz result, not the checker; the ring-rash line is rewritten by IC-9 under N-15, and the first-aid lines need the healthcare-reviewer before any change.

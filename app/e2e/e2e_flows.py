@@ -11,12 +11,19 @@ from doctor import rules
 from doctor.models import Booking, Slot
 from doctor.tests.helpers import make_doctor, make_slot, make_user
 from growth.models import GlowChallenge
-from skin.models import UserSkinProfile
+from skin.camera import MEASUREMENT_VERSION
+from skin.models import CameraScan, UserSkinProfile
 
 from .base import DESKTOP, PHONE, E2ETestCase, expect
 from .helpers import NORMAL, RED_FLAG_TEXT, UNSURE, answer_quiz, choose, fill_empty, to_result
 
 TXID = "8K7J6H5G4F"
+CAMERA_PAYLOAD = {
+    "version": MEASUREMENT_VERSION,
+    "measurements": {"tzone_shine_fraction": 0.08, "tzone_l_mean": 60.0, "tzone_a_mean": 12.0, "cheek_l_mean": 62.0,
+                     "cheek_a_mean": 13.0, "cheek_l_std": 3.0, "under_eye_l_mean": 58.0},
+    "quality": {"brightness": 140.0, "sharpness": 300.0, "yaw": 2.0, "pitch": -3.0, "roll": 1.0, "face_width_ratio": 0.5},
+}
 
 
 class SkinFlowTest(E2ETestCase):
@@ -70,6 +77,31 @@ class SkinFlowTest(E2ETestCase):
         self.check_page(page, "camera")
         page.click("#camSkip")                     # the fallback: questions instead
         expect(page.locator('#form .step.active[data-step="1"]')).to_be_visible()
+
+    def test_camera_scan_is_saved_once_without_the_photo(self):
+        """DF-1: a camera check, the questions and the consent box keep exactly one scan: its numbers, no image."""
+        user = make_user(814)
+        page = self.page(PHONE, "en", user)
+        page.goto("/skin/")
+        page.click('[data-mode="both"]')
+        page.wait_for_function("() => { const v = document.querySelector('#cameraStep video'); return v && v.readyState >= 2; }")
+        # The fake camera shows no face, so the check is fed fixed numbers through the same send() a photo uses.
+        page.evaluate("p => FaceCapture.send(p)", CAMERA_PAYLOAD)
+        expect(page.locator('[data-testid="camera-result"]')).to_be_visible()
+        self.assertFalse(CameraScan.objects.exists())                # nothing is kept before the consent box
+        # A stray image in the form (as a tampered page might add) is never kept.
+        page.evaluate("""() => { const i = document.createElement('input'); i.type = 'hidden'; i.name = 'photo';
+                                 i.value = 'data:image/jpeg;base64,/9j/4AAQSkZJRg'; document.getElementById('form').appendChild(i); }""")
+        page.click("#nextBtn")
+        answer_quiz(page, NORMAL, start=False)
+        to_result(page)
+        scan = CameraScan.objects.get()
+        self.assertEqual(scan.user, user)
+        self.assertEqual(scan.numbers, CAMERA_PAYLOAD["measurements"])
+        self.assertEqual(scan.bands["oiliness"], "marked")
+        stored = " ".join(str(getattr(scan, f.attname)) for f in scan._meta.concrete_fields)
+        self.assertNotIn("base64", stored)
+        self.assertNotIn("base64", str(UserSkinProfile.objects.get(linked_user=user).raw_input))
 
     def test_delete_my_data(self):
         user = make_user(813)
@@ -264,7 +296,7 @@ class CheckerFlowTest(E2ETestCase):
 
         product = Product.objects.create(
             brand="Testbrand", name="Testbrand Calming Gel", variant="50ml", note="", ingredient_key="", is_recommendable=False,
-            category="moisturiser", inci_raw="Aqua, Glycerin, Niacinamide, Phenoxyethanol", source_url="https://example.com/gel",
+            category_id="moisturiser", inci_raw="Aqua, Glycerin, Niacinamide, Phenoxyethanol", source_url="https://example.com/gel",
             source_kind="retailer", sold_at=["Shopone"], price_min_bdt=500, price_max_bdt=650)
         for n, lang in enumerate(["en", "bn"]):
             with self.subTest(lang=lang):
@@ -286,3 +318,90 @@ class CheckerFlowTest(E2ETestCase):
                 page.locator('[data-testid="ic-check"]').click()
                 expect(page.locator('[data-testid="ic-safety"]')).to_have_attribute("data-level", "banned")
                 self.check_page(page, f"checker-paste-{lang}")
+
+
+class SteroidCheckFlowTest(E2ETestCase):
+    """IC-9: search a steroid cream by its exact brand, open it, answer the red-flag check yes, see the booking link (phone)."""
+
+    def test_steroid_brand_red_flag_to_booking(self):
+        import datetime
+
+        from skin.models import MedicineProduct
+
+        MedicineProduct.objects.get_or_create(          # load_initial_data seeds it; created here only if it didn't run
+            brand="Elocon", form="Cream", strength="1%+0.1%", company="Amico Laboratories Ltd.",
+            defaults={"generics": ["econazole nitrate", "triamcinolone acetonide"], "checked_on": datetime.date(2026, 12, 12),
+                      "source_url": "https://medex.com.bd/generics/403/econazole-nitrate-triamcinolone-acetonide/brand-names"})
+        for lang in ("en", "bn"):
+            with self.subTest(lang=lang):
+                page = self.page(PHONE, lang)                      # nobody signed in
+                page.goto("/skin/check/")
+                page.locator('[data-testid="ic-q"]').fill("Elocon")
+                page.locator('[data-testid="ic-search"]').click()
+                page.locator('[data-testid="ic-medicines"] a').first.click()
+                expect(page.locator('[data-testid="ic-medicine-name"]')).to_have_text("Elocon")
+                expect(page.locator('[data-testid="ic-safety"]')).to_have_attribute("data-level", "restricted")
+                self.check_page(page, f"steroid-medicine-{lang}")
+                page.locator('[data-testid="rf-ring-yes"]').check()
+                page.locator('[data-testid="rf-spreading-no"]').check()
+                page.locator('[data-testid="rf-came_back-no"]').check()
+                page.locator('[data-testid="rf-face_or_child-no"]').check()        # IC-9 healthcare review H1: the fourth question
+                page.locator('[data-testid="rf-submit"]').click()
+                expect(page.locator('[data-testid="rf-result"]')).to_have_attribute("data-outcome", "see_doctor")
+                expect(page.locator('[data-testid="rf-book"]')).to_be_visible()
+                self.check_page(page, f"steroid-red-flag-{lang}")
+                page.locator('[data-testid="rf-book"]').click()
+                page.wait_for_url("**/doctors/")
+
+
+class SunscreenCoachFlowTest(E2ETestCase):
+    """IC-10: the sunscreen list (cheapest per day first), then a sunscreen's page with the coach and its cost (phone, axe)."""
+
+    def test_sunscreen_list_to_product_coach(self):
+        from skin.models import Product
+
+        common = dict(brand="Testbrand", note="", ingredient_key="", is_recommendable=False, category_id="sunscreen",
+                      inci_raw="Aqua, Glycerin, Phenoxyethanol", source_url="https://example.com/sun", source_kind="retailer",
+                      sold_at=["Shopone"])
+        cheap = Product.objects.create(name="Testbrand Sun Milk SPF 50", variant="100 ml", price_min_bdt=500, price_max_bdt=600, **common)
+        Product.objects.create(name="Testbrand Sun Gel SPF 50", variant="50 ml", price_min_bdt=550, price_max_bdt=700, **common)
+        for lang in ("en", "bn"):
+            with self.subTest(lang=lang):
+                page = self.page(PHONE, lang)                      # nobody signed in
+                page.goto("/skin/check/")
+                page.locator('[data-testid="ss-search-link"] a').click()
+                expect(page.locator('[data-testid="ss-list"] li').first).to_contain_text(cheap.name)
+                self.check_page(page, f"sunscreen-list-{lang}")
+                page.locator('[data-testid="ss-list"] li a').first.click()
+                expect(page.locator('[data-testid="ic-product-name"]')).to_have_text(cheap.name)
+                expect(page.locator('[data-testid="ss-cost"]')).to_be_visible()
+                expect(page.locator('[data-testid="ss-tips"]')).to_be_visible()
+                self.check_page(page, f"sunscreen-product-{lang}")
+
+
+class ProgressFlowTest(E2ETestCase):
+    """DF-2: "My skin progress" with two scans of the same measurement version (phone, EN and BN, axe, keyboard)."""
+
+    def test_progress_page_with_two_scans(self):
+        from skin.views import CONSENT_VERSION
+
+        user = make_user(815)
+        bands = [{"oiliness": "marked", "redness": "mild", "dark_circles": "none", "uneven_tone": "mild"},
+                 {"oiliness": "mild", "redness": "mild", "dark_circles": "none", "uneven_tone": "mild"}]
+        for days_ago, band in zip((30, 2), bands):
+            scan = CameraScan.objects.create(user=user, measurement_version=MEASUREMENT_VERSION, numbers=CAMERA_PAYLOAD["measurements"],
+                                             bands=band, quality=CAMERA_PAYLOAD["quality"], consent_version=CONSENT_VERSION)
+            CameraScan.objects.filter(pk=scan.pk).update(created_at=timezone.now() - timedelta(days=days_ago))
+        for lang in ("en", "bn"):
+            with self.subTest(lang=lang):
+                page = self.page(PHONE, lang, user)
+                page.goto("/skin/progress/")
+                expect(page.locator('[data-testid="progress-trend"]')).to_be_visible()
+                expect(page.locator('[data-testid="progress-chart"]')).to_have_count(4)
+                if lang == "en":
+                    expect(page.locator('[data-testid="progress-lines"]')).to_contain_text("T-zone shine: marked → mild since")
+                expect(page.locator('[data-testid="progress-light"]')).to_be_visible()
+                region = page.locator(".progress-table")
+                region.focus()                                 # the table scrolls sideways: reachable by keyboard
+                expect(region).to_be_focused()
+                self.check_page(page, f"progress-{lang}")
