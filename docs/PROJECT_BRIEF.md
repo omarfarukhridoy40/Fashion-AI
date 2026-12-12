@@ -164,7 +164,9 @@ The Docker gate is green: 1228 tests (skin 492, doctor 218, other apps 518), ski
 
 **Sprint 9 (11–12 December 2026, unattended run):** branch `sprint-9/ingredient-checker`, PR #10, **merged into `main` on 12 December 2026** (Sprint 10 Step 0, after the offline-page e2e race was fixed). The ingredient checker by product name: IC-0a research and design, IC-0b month-only anonymised dates, IC-1 … IC-4 knowledge (902 ingredients), safety lists with sources, parser and one verdict engine (TR-1 uses it), IC-5 product import, the addendum (371 real products imported from `docs/data/skincare-products-2026-12-11.csv`, 85 % of listed names recognised, 21 with a banned finding), IC-6 trigram search and the suggestion queue, IC-7 pages and `/api/v1/` in English and Bangla. Report: `docs/reports/sprint-9.md` (open questions for the owner and the dermatologist are listed there).
 
-**Sprint 10 (12 December 2026):** branch `sprint-10/data-and-checker`, PR #11, pushed, **not merged**. IC-8 product data refresh (1,005 products, categories as data, children's rules), IC-8c awareness-not-alarm wording (N-15, N-16), IC-8b checker counts and `no-store`, IC-9 steroid check (379 MedEx-verified medicine entries, rash check), IC-10 sunscreen coach, DF-1 saved camera scans (consent `2026-12-5`), DF-2 "My skin progress", DF-4 marketing opt-in, FA-13 fashion prices and shops. Report with open questions: `docs/reports/sprint-10.md`.
+**Sprint 11 (12 December 2026):** branch `sprint-11/speed-proof-data`, pushed, **not merged** (PR: see GitHub). SP-1 fast tests (Django 300 s parallel vs 866 s serial; e2e 125–231 s vs 487 s), OD-1 (N-18b "Not suggested" for mercury, N-18c generic names only, N-18d consent `2026-12-5d`), IC-12 personal-care batch 2 (574 products, 1,578 in all; 9 "not allowed in EU cosmetics" findings), QA-1 bug ledger (149 bugs) and Hypothesis property tests, QA-2 invariants (`docs/design/invariants.md`: exhaustive, CrossHair, Hypothesis; two counterexamples found and fixed), IC-11 both sides for 25 actives, LOW (search index, BSTI paste). F1+F2 and DF-3 left out (Sprint 12). Migrations skin 0046 … 0050. Report with open questions: `docs/reports/sprint-11.md`.
+
+**Sprint 10 (12 December 2026):** branch `sprint-10/data-and-checker`, PR #11, **merged into `main`** (before Sprint 11). IC-8 product data refresh (1,005 products, categories as data, children's rules), IC-8c awareness-not-alarm wording (N-15, N-16), IC-8b checker counts and `no-store`, IC-9 steroid check (379 MedEx-verified medicine entries, rash check), IC-10 sunscreen coach, DF-1 saved camera scans (consent `2026-12-5`), DF-2 "My skin progress", DF-4 marketing opt-in, FA-13 fashion prices and shops. Report with open questions: `docs/reports/sprint-10.md`.
 
 The Docker gate is green: 1331 tests (skin 595, other apps 736), checker corpus 130 cases, skin corpus 306/306, 36 JS tests, 22 e2e tests. New migrations: skin 0024–0034 (needs the `pg_trgm` extension). No known CRITICAL or open HIGH: the security review's regex DoS and the Django review's import overwrite were fixed in `6ce8d95`.
 
@@ -548,6 +550,7 @@ Every item lists **what**, **where**, **done when**. Items marked 🟨 need an o
 - **BZ-***: business streams. **RS-***: research tasks. ECC writes each to `docs/research/`, and the owner has Claude review it.
 
 ### Sprint 11 items (owner-approved 12 December 2026; run file `docs/plans/run-sprint-11.md`, decisions N-17, N-18a … N-18e in §13)
+- ✅ **Done (Sprint 11, `sprint-11/speed-proof-data`; see `docs/reports/sprint-11.md`):** SP-1, OD-1, QA-1, QA-2, IC-12, IC-11, LOW, with healthcare, security and django reviews applied (migrations skin 0046 … 0050). **Left out whole (Sprint 12):** F1+F2 and DF-3. Open for the owner: N-19a, N-19b, N-19c in §13; for the dermatologist: `docs/review/dermatologist-package.md` sections 5 to 7.
 - **SP-1:** a fast test suite: e2e loads seed data once per class (not per test), Django tests with `--parallel` locally and in CI, `--keepdb` locally; before/after times in the report.
 - **OD-1:** the PR #11 decisions: (b) `SafetySubstance.not_suggested`, mercury reads "Not suggested" (N-18b); (c) pasted lists scanned by generic name only, for every prescription-medicine brand (N-18c); (d) dashboard consent "is not linked to me", new consent version (N-18d); the FA-13 "older research estimate" label; `DJANGO_SECRET_KEY_FALLBACKS` in `render.yaml`.
 - **QA-1:** `docs/review/bug-ledger.md`: every fixed bug with its root-cause class and a property test (`hypothesis`, `dev` and `ci` profiles).
@@ -817,6 +820,14 @@ From `docs/plans/run-sprint-11.md`. The owner approved N-18a … N-18d on 12 Dec
 | N-18c | Medicine brand names in pasted lists | **Owner, 12 Dec 2026:** rule d of IC-9 applies to every prescription-medicine brand name (Retin-A, Accutane, Melacare, Tri-Luma…): pasted lists are scanned by generic name only. | OD-1 |
 | N-18d | Dashboard consent wording | **Owner, 12 Dec 2026:** "can't be traced back to me" becomes "is not linked to me", with a new consent version, as DF-1 did. | OD-1 |
 | N-18e | Scope | **Owner, 12 Dec 2026 (default):** DF-5 (insights page) waits for real users (groups of 30+ can't exist before launch); DF-6 (volunteer photos) waits for the dermatologist's grading form. Both are on the MASTER_PLAN waiting list. | none |
+
+### Open after Sprint 11 (owner to decide; details in `docs/reports/sprint-11.md`)
+
+| # | Topic | Question | Default until decided |
+|---|---|---|---|
+| N-19a | A brand name pasted alone | The healthcare review rates it HIGH: under N-18c, a pasted "Accutane 20 mg" (or Retino-A, Melacare) gives no medicine finding, so a pregnant user sees nothing about isotretinoin. Add an exact-name rule (the whole paste, minus a strength, is one brand name → its generic's finding), as for BSTI products? | N-18c as approved (generic names only) |
+| N-19b | BSTI-named mercury products | They read "Caution"; a list naming mercury reads "Not suggested" (N-18b). Should the BSTI-named mercury products also read "Not suggested"? | "Caution" |
+| N-19c | IC-11 keys | Add ingredient keys for retinal, adapalene, ketoconazole, permethrin and coal tar (texts drafted), and split beta-arbutin from alpha-arbutin (different EU limits)? | not added |
 
 ## 14. Older documents (history only)
 
