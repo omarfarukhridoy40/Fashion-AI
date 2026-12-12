@@ -1,9 +1,10 @@
 """
 IC-4: the one verdict engine (docs/design/ingredient-checker.md §3). Pure: no models, no settings.
 
-safety_check(profile)                      -> the safety level for everyone (banned / restricted / good to know / none ...)
+safety_check(profile, tables)              -> the safety level for everyone (banned / restricted / good to know / none ...)
 personal_verdict(profile, user, tables)    -> Not for you > Use with care > Not needed > Good fit, with reasons
-check(profile, user, tables)               -> {"safety", "personal", "ingredients", "unknown", "truncated", "count"}
+check(profile, user, tables, for_baby)     -> {"safety", "personal", "ingredients", "unknown", "truncated", "count", "face_only",
+                                              "under_3"}
 
 It replaces the Sprint 6 TR-1 verdict (skin/trends.py): the TR-1 rules are kept word for word where unchanged.
 Wording rule: never "safe"; a product is never said to treat, cure or fix anything.
@@ -14,6 +15,8 @@ from urllib.parse import urlsplit
 
 from django.utils.translation import gettext_noop
 
+from .parse import norm, plain_name
+
 GOOD, NOT_NEEDED, CARE, NOT_FOR_YOU = "good_fit", "not_needed", "use_with_care", "not_for_you"
 VERDICT_ORDER = (NOT_FOR_YOU, CARE, NOT_NEEDED, GOOD)
 BANNED, RESTRICTED, GOOD_TO_KNOW, NONE, PARTIAL, NO_LIST = "banned", "restricted", "good_to_know", "none", "partial", "no_list"
@@ -23,8 +26,9 @@ STRONG_FLAGS = {"exfoliant", "strong_active"}
 STRONG_DEFAULT = {"retinol", "salicylic_acid", "lactic_acid", "vitamin_c", "azelaic_acid", "tranexamic_acid", "alpha_arbutin"}
 NO_DOUBLING_NEEDED = {"glycerin", "spf", "hyaluronic_acid", "ceramides", "panthenol", "squalane", "centella"}
 EXFOLIANT_FAMILIES = {"salicylic_acid", "lactic_acid"}
-WHITENING_WORDS = ("whitening", "fairness", "fair ", "beauty cream", "glow cream", "ফর্সা", "ফেয়ারনেস", "রং ফর্সা")
-WHITENING_CATEGORIES = {"whitening_cream", "beauty_cream"}
+# IC-8 W1: "lightening" / "lightener" (Porcelana, Kozicare, Lilac Spot Lightener) are whitening words too.
+WHITENING_WORDS = ("whitening", "fairness", "fair ", "beauty cream", "glow cream", "lightening", "lightener", "ফর্সা", "ফেয়ারনেস",
+                   "রং ফর্সা")
 
 LABEL_NOTE = gettext_noop("We judge only what's printed on the label.")
 LEVEL_TEXT = {
@@ -61,7 +65,48 @@ def _host(url):
     return host[4:] if host.startswith("www.") else host
 
 
-RINSE_OFF = {"cleanser", "soap"}
+def category_row(profile, tables):
+    """IC-8: the product's ProductCategory row (plain data from the tables), or None (pasted, or no category)."""
+    return (tables.get("categories") or {}).get((profile.get("product") or {}).get("category") or "")
+
+
+def scope(profile, tables, for_baby=False):
+    """
+    IC-8 -> (personal, under_3). The personal verdict is worked out for face skincare only (ProductCategory.personal_verdict;
+    a product with no category, or a paste, counts as face skincare as before). Children's products (under_3) and a paste
+    marked "for a baby" get the children's rules and no personal verdict (the quiz is about the user's own face).
+    """
+    row = category_row(profile, tables)
+    under_3 = bool(for_baby or (row and row.get("under_3")))
+    personal = (row.get("personal_verdict", True) if row else True) and not under_3
+    return personal, under_3
+
+
+def _item_names(item, rows):
+    """
+    The plain names one listed item goes by: as printed (without its strength), its ingredient's INCI name, its key. A
+    family match ("...salicyl..." read as salicylic acid) is not the ingredient itself, so only the printed name counts.
+    """
+    names = {plain_name(item.get("raw", ""))}
+    key = item.get("key")
+    if key and item.get("how") != "family":
+        names |= {norm((rows.get(key) or {}).get("inci", "")), key.replace("_", " ")}
+    return {name for name in names if name}
+
+
+def _child_rules(profile, tables):
+    """IC-8: the EU rules for children under 3 (ChildSafetyRule rows). A note each, with its source; PROVISIONAL wording."""
+    rows, findings = tables.get("rows") or {}, []
+    for rule in tables.get("child_rules") or ():
+        terms = set(rule["terms"])
+        names = [item.get("key") or item["raw"] for item in profile.get("items", []) if _item_names(item, rows) & terms]
+        names = list(dict.fromkeys(names))
+        if names:
+            findings.append({"level": GOOD_TO_KNOW, "code": rule["code"], "text": gettext_noop("%(names)s: %(reason)s"),
+                             "args": {"names": names, "reason": rule["reason"]}, "keys": names, "reason_bn": rule.get("reason_bn", ""),
+                             "source_name": rule["source_name"], "source_url": rule["source_url"],
+                             "source_date": rule["source_date"], "possible": False})
+    return findings
 
 
 def _leave_on(profile, tables):
@@ -72,7 +117,7 @@ def _leave_on(profile, tables):
         return []
     product = profile.get("product") or {}
     category = product.get("category", "")
-    if category in RINSE_OFF:
+    if category in tables.get("rinse_off_categories", ()):
         return []
     if category not in tables.get("leave_on_categories", ()):      # pasted, or a category that may be either
         return [{"level": GOOD_TO_KNOW, "code": "leave_on", "args": {"names": found}, "keys": found,
@@ -98,8 +143,11 @@ def _leave_on(profile, tables):
     return findings
 
 
-def safety_check(profile, tables):
-    """-> {"level", "findings": [{level, code, text, args, source_name, source_url, source_date, possible}], "label_note"}."""
+def safety_check(profile, tables, under_3=False):
+    """
+    -> {"level", "findings": [{level, code, text, args, source_name, source_url, source_date, possible}], "label_note"}.
+    `under_3` (IC-8): a children's product or a paste marked "for a baby" is also checked against the children's rules.
+    """
     findings = []
     banned = profile.get("banned_product")
     if banned:
@@ -138,6 +186,8 @@ def safety_check(profile, tables):
                          "reason_bn": hit.get("reason_bn", ""), "source_name": hit["source_name"],
                          "source_url": hit["source_url"], "source_date": hit["source_date"], "possible": bool(hit.get("possible"))})
     findings += _leave_on(profile, tables)
+    if under_3:
+        findings += _child_rules(profile, tables)
     flags = profile["flags"]
 
     def names(keys):
@@ -166,22 +216,23 @@ def safety_check(profile, tables):
         level = BANNED if BANNED in levels else RESTRICTED if RESTRICTED in levels else GOOD_TO_KNOW
         headline = None
     elif not profile.get("has_list"):
-        level, headline = NO_LIST, NO_LIST_WHITENING if _whitening(profile) else LEVEL_TEXT[NO_LIST]
+        level, headline = NO_LIST, NO_LIST_WHITENING if _whitening(profile, tables) else LEVEL_TEXT[NO_LIST]
     elif profile.get("unknown") or profile.get("truncated"):
         level, headline = PARTIAL, LEVEL_TEXT[PARTIAL]
     else:
         level, headline = NONE, LEVEL_TEXT[NONE]
     if not profile.get("has_list") and level in (BANNED, RESTRICTED, GOOD_TO_KNOW):
-        findings.append({"level": NO_LIST, "code": "no_list", "text": NO_LIST_WHITENING if _whitening(profile) else LEVEL_TEXT[NO_LIST],
+        findings.append({"level": NO_LIST, "code": "no_list", "text": NO_LIST_WHITENING if _whitening(profile, tables) else LEVEL_TEXT[NO_LIST],
                          "args": {}, "source_name": "", "source_url": "", "source_date": "", "possible": False})
     return {"level": level, "headline": headline, "headline_args": {"count": len(profile.get("unknown") or [])},
             "findings": findings, "label_note": LABEL_NOTE}
 
 
-def _whitening(profile):
+def _whitening(profile, tables):
+    """A whitening or beauty cream: its category says so (ProductCategory.whitening, IC-8) or its name does."""
     product = profile.get("product") or {}
     name = (product.get("name_norm") or "").casefold()
-    return product.get("category") in WHITENING_CATEGORIES or any(word in f" {name} " for word in WHITENING_WORDS)
+    return product.get("category") in tables.get("whitening_categories", ()) or any(word in f" {name} " for word in WHITENING_WORDS)
 
 
 def _label(key, rows):
@@ -298,7 +349,7 @@ def personal_verdict(profile, user, tables, safety):
     if doubled_strong:
         add(CARE, "double_strong", gettext_noop("Your routine already has %(names)s. Don't double up; use one or the other."),
             {"names": labels(doubled_strong)})
-    if not profile.get("has_list") and _whitening(profile):
+    if not profile.get("has_list") and _whitening(profile, tables):
         # Healthcare review 1: a whitening cream that hides its list is how mercury reaches people here.
         add(NOT_FOR_YOU, "no_list_whitening", gettext_noop("A whitening cream with no ingredient list can hide mercury or "
                                                            "steroids. Don't use one whose ingredients you can't see."))
@@ -342,9 +393,13 @@ def personal_verdict(profile, user, tables, safety):
     return {"verdict": verdict, "reasons": sorted(reasons, key=lambda r: order[r["level"]]), "good": good}
 
 
-def check(profile, user, tables):
-    """The whole result for one product: the safety check, the personal verdict (None without a skin profile), and the list."""
-    safety = safety_check(profile, tables)
+def check(profile, user, tables, for_baby=False):
+    """
+    The whole result for one product: the safety check, the personal verdict (None without a skin profile, and IC-8: None
+    outside face skincare, "face_only"), and the list. "under_3": the children's rules were checked against a list.
+    """
+    personal_scope, under_3 = scope(profile, tables, for_baby)
+    safety = safety_check(profile, tables, under_3)
     rows = tables["rows"]
     ingredients = []
     for item in profile["items"]:
@@ -352,6 +407,7 @@ def check(profile, user, tables):
         ingredients.append({"raw": item["raw"], "key": item["key"], "family": item["family"], "how": item["how"],
                             "position": item["position"], "weight": item["weight"], "may_contain": item["may_contain"],
                             "strength": item.get("strength", ""), "flags": row.get("flags", [])})
-    return {"safety": safety, "personal": personal_verdict(profile, user, tables, safety) if user else None,
+    return {"safety": safety, "personal": personal_verdict(profile, user, tables, safety) if user and personal_scope else None,
             "ingredients": ingredients, "unknown": list(profile.get("unknown") or [])[:30],
-            "truncated": bool(profile.get("truncated")), "count": profile.get("count", 0)}
+            "truncated": bool(profile.get("truncated")), "count": profile.get("count", 0),
+            "face_only": not personal_scope, "under_3": under_3 and bool(profile.get("has_list"))}

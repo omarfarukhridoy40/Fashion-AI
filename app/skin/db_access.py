@@ -31,7 +31,7 @@ from .ingredients.parse import norm
 from .models import (
     Ingredient, ConcernTimeline, ConflictPair, AvoidIngredient,
     PlainTextKeyword, NextGoal, FaceMask, SkinGoal, Product,
-    BannedProduct, IngredientAlias, IngredientFlag, SafetySubstance,
+    BannedProduct, IngredientAlias, IngredientFlag, SafetySubstance, ProductCategory, ChildSafetyRule,
 )
 
 
@@ -416,6 +416,33 @@ def get_ingredient_kb():
     return result
 
 
+PRODUCT_CATEGORIES_CACHE_KEY = "product_categories_v1"
+
+
+def get_product_categories():
+    """
+    IC-8: the product categories and the children's (under 3) rules, plain data.
+    {"categories": {key: {"key", "name_en", "name_bn", "application", "personal_verdict", "under_3", "whitening",
+                          "research_groups"}},
+     "child_rules": [{"code", "terms", "reason", "reason_bn", "source_name", "source_url", "source_date"}]}
+    """
+    cache_key = versioned_key(PRODUCT_CATEGORIES_CACHE_KEY)
+    cached = content_get(cache_key)
+    if cached is not None:
+        return cached
+    categories = {row["key"]: row for row in ProductCategory.objects.order_by("key").values(
+        "key", "name_en", "name_bn", "application", "personal_verdict", "under_3", "whitening", "research_groups")}
+    rules = []
+    for row in ChildSafetyRule.objects.filter(is_active=True).order_by("code").values(
+            "code", "terms", "reason", "reason_bn", "source_name", "source_url", "source_date"):
+        row["source_date"] = row["source_date"].isoformat()
+        row["terms"] = [norm(t) for t in (row["terms"] or []) if isinstance(t, str) and norm(t)]
+        rules.append(row)
+    result = {"categories": categories, "child_rules": rules}
+    content_set(cache_key, result)
+    return result
+
+
 def clear_all_caches():
     """
     ARC-1: make every db_access entry stale in every worker (bumps the shared
@@ -463,7 +490,7 @@ _BENGALI = re.compile(r"[ঀ-৿]")
 
 def _product_row(product):
     return {"kind": "product", "pk": product.pk, "brand": product.brand, "name": product.name, "variant": product.variant,
-            "category": product.category, "has_inci": product.has_inci, "price_min_bdt": product.price_min_bdt,
+            "category": product.category_id or "", "has_inci": product.has_inci, "price_min_bdt": product.price_min_bdt,
             "price_max_bdt": product.price_max_bdt}
 
 

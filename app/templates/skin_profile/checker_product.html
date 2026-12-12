@@ -6,7 +6,7 @@
 <section class="dash fashion">
   <div class="container">
     <div class="dash-header">
-      <span class="dash-eyebrow">{{ product.brand }}{% if product.category_label %} · {% translate product.category_label %}{% endif %}</span>
+      <span class="dash-eyebrow">{{ product.brand }}{% if product.category_label %} · {{ product.category_label }}{% endif %}</span>
       <h1 data-testid="ic-product-name">{{ product.name }}</h1>
       <p class="card-desc">
         {% if product.variant %}{{ product.variant }} · {% endif %}

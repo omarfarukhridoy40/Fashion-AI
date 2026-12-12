@@ -8,6 +8,7 @@ from .models import (
     FaceMask, FaceMaskIngredient, FaceMaskStep,
     SkinGoal, SkinGoalIngredient,
     Product, ProductClick, ProductSuggestion, QuizStepCount, ShopAffiliate, TrendItem, UserSkinProfile,
+    ProductCategory, ChildSafetyRule,
 )
 
 
@@ -305,6 +306,24 @@ class BannedProductAdmin(admin.ModelAdmin):
     list_display = ["name", "brand", "regulator", "source_date", "is_active"]
     list_filter = ["regulator", "source_date", "is_active"]
     search_fields = ["name", "brand", "norm"]
+
+
+@admin.register(ProductCategory)
+class ProductCategoryAdmin(admin.ModelAdmin):
+    """IC-8: a new research group is a new row here, or one more name in a row's research groups."""
+
+    list_display = ["key", "name_en", "name_bn", "application", "personal_verdict", "under_3", "whitening"]
+    list_filter = ["application", "personal_verdict", "under_3", "whitening"]
+    search_fields = ["key", "name_en", "name_bn"]
+
+
+@admin.register(ChildSafetyRule)
+class ChildSafetyRuleAdmin(admin.ModelAdmin):
+    """IC-8: the EU rules for products for children under 3. Each needs its source and date."""
+
+    list_display = ["code", "source_name", "source_date", "annex_ref", "is_active"]
+    list_filter = ["is_active"]
+    search_fields = ["code", "reason", "source_name"]
 
 
 @admin.register(ProductSuggestion)

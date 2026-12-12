@@ -13,12 +13,15 @@
     {% endfor %}
   </ul>
   {% endif %}
+  {% if result.under_3_note %}<p class="card-desc" data-testid="ic-under-3">{{ result.under_3_note }}</p>{% endif %}
   <p class="card-desc ic-label-note" data-testid="ic-label-note"><strong>{{ result.safety.label_note }}</strong></p>
 </div>
 
 <div class="dash-card" data-testid="ic-personal">
   <div class="card-title">{% translate "Is it right for me?" %}</div>
-  {% if result.personal %}
+  {% if result.face_only %}
+  <p class="card-desc" data-testid="ic-face-only">{{ result.face_only_note }}</p>
+  {% elif result.personal %}
   <div class="trend-verdict trend-verdict--{{ result.personal.verdict }}" data-testid="ic-verdict" data-verdict="{{ result.personal.verdict }}">
     <span class="chip">{{ result.personal.verdict_label }}</span>
     {% if result.personal.reasons %}<ul class="card-desc">{% for reason in result.personal.reasons %}<li>{{ reason.text }}</li>{% endfor %}</ul>{% endif %}

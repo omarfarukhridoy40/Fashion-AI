@@ -69,7 +69,7 @@ class SuggestLimitTest(SeededTestCase):
 
 class ImportKeepsCuratedTest(SeededTestCase):
     def test_a_csv_row_never_overwrites_a_curated_product(self):
-        curated = Product.objects.create(brand="Fakeco", name="Fakeco Routine Serum", variant="30ml", category="serum",
+        curated = Product.objects.create(brand="Fakeco", name="Fakeco Routine Serum", variant="30ml", category_id="serum",
                                          is_recommendable=True, ingredient_key="niacinamide", note="Curated",
                                          inci_raw="Aqua, Niacinamide")
         before = curated.inci_raw

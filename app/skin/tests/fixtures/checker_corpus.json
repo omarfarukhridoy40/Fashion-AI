@@ -1467,5 +1467,130 @@
    "name": "Fakeco Sun Gel",
    "category": "sunscreen"
   }
+ },
+ {
+  "id": "IC4-131",
+  "label": "superdrug_night_lilial",
+  "inci": "Water, Glycerin, C12-15 Alkyl Benzoate, Cetyl Alcohol, Butyrospermum Parkii (Shea) Butter, Cyclopentasiloxane, Fragrance, Glyceryl Stearate, PEG-100 Stearate, Cyclohexasiloxane, Tocopheryl Acetate (Vitamin E), Tocopherol (Vitamin E), Pentylene Glycol, Sodium Lactate, Lactic Acid, Serine, Urea, Sorbitol, Sodium Chloride, Allantoin, Polysorbate 60, Carbomer, Alcohol Denat., PEG-35 Castor Oil, Polysorbate 20, Aesculus Hippocastanum (Horse Chestnut) Seed Extract, Retinyl Palmitate (Vitamin A), Inositol, Calcium Pantothenate, Linoleic Acid, Vitamin B, Sodium Hydroxide, Acrylates/C10-30 Alkyl Acrylate Crosspolymer, Coumarin, Linalool, Butylphenyl Methylpropional, Alpha-Isomethyl Ionone, Phenoxyethanol, Ethylhexylglycerin, Disodium EDTA",
+  "user": "plain",
+  "safety": "banned",
+  "verdict": "not_for_you",
+  "codes": [
+   "banned"
+  ],
+  "note": "IC-8: Lilial in a night cream (night cream -> moisturiser). New banned finding in the 1,005-product file. From docs/data/skincare-products-2026-12-11.csv.",
+  "product": {
+   "name": "Superdrug Vitamin E Nourishing Night Cream",
+   "category": "moisturiser"
+  }
+ },
+ {
+  "id": "IC4-132",
+  "label": "guerniss_arbutin_mi_mci",
+  "inci": "Aqua, Sodium Cocoyl Glycinate, Sodium Laureth Sulfate, Sodium Lauroyl Sarcosinate ,Methylchloroisothiazolinone, Methylisoth-iazolinone, Magnesium Nitrate, Magnesium Chloride, Glycerin, Cocamidopropyl Betaine Sodium Chloride, Potassium Cocoate, Potassium Cocoyl Hydrolyzed Oat Protein ,Styrene/acrylates Copolymer, Sodium Chloride, Phenoxyethanol, Paeonia Lactiflora Root Extract, Butylene Glycol, 1,2-hexanediol ,Alpha-arbutin, Bacillus/soybean Ferment Extract, Butylene Glycol, Sodium Hyaluronate „Folic Acid, Methylparaben, Parfum, Disodium Edta",
+  "user": "plain",
+  "safety": "banned",
+  "verdict": "not_for_you",
+  "codes": [
+   "banned"
+  ],
+  "note": "IC-8: MI and MCI in a leave-on cream (the research notes the list reads like a cleanser's; the retailer wording matters on the page). From docs/data/skincare-products-2026-12-11.csv.",
+  "product": {
+   "name": "Guerniss Alpha-Arbutin Whitening Facial Cream",
+   "category": "whitening_cream"
+  }
+ },
+ {
+  "id": "IC4-133",
+  "label": "missha_bb_lilial_lyral",
+  "inci": "Water, Cyclomethicone, Ethylhexyl Methoxycinnamate, Zinc Oxide, Propylene Glycol, Titanium Oxide, Caprylic/Capric Triglyceride, PEG-10 Dimethicone, Cetyl PEG/PPG-10/1 Dimethicone, Arbutin, Mineral Oil, Glycerin, Polyethylene, Talc, Phenyl Trimethicone, Beeswax, Sodium Chloride, Dimethicone, Rosa Canina Fruit Oil, Simmondsia Chinensis (Jojoba) Seed Oil, Squalane, Hydrolyzed Collagen, Macadamia Ternifolia Seed Oil, Disodium EDTA, Adenosine, Caviar Extract, Algae Extract, Rosmarinus Officinalis (Rosemary) Leaf Extract, Anthemis Nobilis Flower Extract, Sodium Hyaluronate, Fagus Sylvatica Bud Extract, Ceramide 3, Yellow Oxide of Iron, Red Oxide of Iron, Black Oxide of Iron, Propylparaben, Methylparaben, Fragrance, Hydroxyisohexyl 3-Cyclohexene Carboxaldehyde, Butylphenyl Methylpropional, Benzyl Salicylate, Hydroxycitronellal, Alpha-Isomethyl Ionone, Hexyl Cinnamal, Linalool, Citronellol.",
+  "user": "plain",
+  "safety": "banned",
+  "verdict": null,
+  "codes": [],
+  "note": "IC-8: Lilial and Lyral in a BB cream. Makeup has no personal verdict (face skincare only), so the verdict is None. From docs/data/skincare-products-2026-12-11.csv.",
+  "product": {
+   "name": "Missha M Perfect Cover BB Cream SPF 42 PA+++ (23 Natural Beige)",
+   "category": "makeup"
+  }
+ },
+ {
+  "id": "IC4-134",
+  "label": "guerniss_bb_lilial",
+  "inci": "water/ aqua/ Eau, cyclopentasiloxane, cyclohexasiloxane, glycerin, PEG/PPG- 18/18 dimethicone, titanium dioxide [Nano], ethylxyl methoxycinnamate, zinc oxide, sodium chloride, phenoxyethanol, stearoyl inulin, dimethicone crosspolymer, polysorbate 80, hydrogen dimethicone, methyl methacrylate crosspolymer, panax ginseng root extract, PEG-10 Dimethicone, hydrated silica, propylene glycol, tilia cordata wood extract, ethylhexylglycerin, aluminum hydroxide, aesculus hippocastanum (Horse Chestnut) seed extract, hydrolyzed wheat protein, mannitol, trimethoxycaprylysilane, glycogen, BHT, yeast extract/ faex extract/ extrait de levure, chlorphenesin, methylparaben, biotin, calcium pantothenate, fragrance/ parfum, alpha-isomethyl ionone, benzyl salicylate, butylphenyl methylpropional, hexyl cinnamal, hydroxyisohexyl 3- cyclohexene, carboxaldehyde. May contain/ peut contenir (+/-): iron oxides (CI 77491, 77492, 77499), titanium dioxide (CI 77891).",
+  "user": "plain",
+  "safety": "banned",
+  "verdict": null,
+  "codes": [],
+  "note": "IC-8: Lilial in a BB cream; makeup: no personal verdict. From docs/data/skincare-products-2026-12-11.csv.",
+  "product": {
+   "name": "Guerniss BB Cream (Shade 20)",
+   "category": "makeup"
+  }
+ },
+ {
+  "id": "IC4-135",
+  "label": "porcelana_day_hq",
+  "inci": "Active Ingredients ... Purpose.Hydroquinone U.S.P. 2% ... Skin Lightener.Octyl Methoxycinnamate 2.5% ... Sun Screen.Inactive Ingredients:Water, Mineral Oil, Glyceryl Stearate, Cetyl Alcohol, Isopropyl Palmitate, PEG-100 Stearate, Propylene Glycol Emulsifying Wax NF, Stearic Acid, Hydroxyethylcellulose, Disodium EDTA, Sodium Metabisulfite, Fragrance, Diazolidinyl Urea, Methylparaben, Propylparaben, BHT, Tocopheryl (Vitamin E) Acetate, Beta-Carotene, Magnesium Ascorbyl Phosphate, Citric Acid.",
+  "user": "plain",
+  "safety": "restricted",
+  "verdict": "not_for_you",
+  "codes": [
+   "medicine_only"
+  ],
+  "note": "IC-8 B7: drug-facts layout; hydroquinone 2% read from the list (restricted), octyl methoxycinnamate 2.5% as a UV filter. From docs/data/skincare-products-2026-12-11.csv.",
+  "product": {
+   "name": "Porcelana Skin Lightening Cream Day Time Protection Moisturizer",
+   "category": "whitening_cream"
+  }
+ },
+ {
+  "id": "IC4-136",
+  "label": "porcelana_night_hq",
+  "inci": "Active Ingredients ... Purpose.Hydroquinone U.S.P. 2% ... Skin Lightener.Inactive Ingredients: Water, Mineral Oil, Glyceryl Stearate, Cetyl Alcohol, Isopropyl Palmitate, PEG-100 Stearate, Propylene Glycol, Emulsifying Wax NF, Stearic Acid, Hydroxyethylcellulose, Disodium Edta, Sodium Metabisulfite, Fragrance, Diazolidinyl Urea, Persea Gratissima (Avocado) Oil, Methylparaben, Propylparaben, BHT, Magnesium Ascorbyl Phosphate, Tocopheryl (Vitamin E) Acetate, Retinyl (Vitamin A) Palmitate, Citric Acid.",
+  "user": "pregnant",
+  "safety": "restricted",
+  "verdict": "not_for_you",
+  "codes": [
+   "medicine_only",
+   "pregnancy"
+  ],
+  "note": "IC-8 B7: drug-facts layout, hydroquinone 2% (night cream -> moisturiser; W1: a lightening cream). From docs/data/skincare-products-2026-12-11.csv.",
+  "product": {
+   "name": "Porcelana Skin Lightening Cream Night Time Hydration Moisturizer",
+   "category": "moisturiser"
+  }
+ },
+ {
+  "id": "IC4-137",
+  "label": "cos_de_baha_star_list",
+  "inci": "*Aloe Barbadensis Leaf Extract, Propanediol, Niacinamide, 1,2-Hexanediol, Glycerin, Panthenol, Sodium Hyaluronte, Glycyrrhiza Glabra (Licorice) Root Extract, Allantoin,*Camellia Sinensis Leaf Extract,*Momordica Charantia Fruit Extract,*Sambucus Nigra Flower Extract, *Leontopodium Alpinum Extract.",
+  "user": "oily_acne",
+  "safety": "partial",
+  "verdict": "use_with_care",
+  "codes": [
+   "unchecked"
+  ],
+  "note": "IC-8 B6: a list that starts with '*' is read (13 names), not 'no list'. One misspelt name stays unknown, hence partial. From docs/data/skincare-products-2026-12-11.csv.",
+  "product": {
+   "name": "Cos De Baha Niacinamide Facial Toner (NT)",
+   "category": "toner"
+  }
+ },
+ {
+  "id": "IC4-138",
+  "label": "neutrogena_spf45_drug_facts",
+  "inci": "Active Ingredients:Avobenzone 3% (sunscreen)Homosalate 10% (sunscreen)Octisalate 5% (sunscreen)Octocrylene 2.8% (sunscreen)Oxybenzone 6% (sunscreen)Inactive Ingredients: Behenyl alcohol, BHT, butyloctyl salicylate, caprylyl methicone, diethylhexyl 2,6-naphthalate, dimethicone, disodium EDTA, ethylhexyl stearate, ethylhexylglycerin, ethylparaben, fragrance, glyceryl stearate, iodopropynyl butylcarbamate, methylparaben, PEG-100 stearate, phenoxyethanol, propylparaben, silica, sodium polyacrylate, styrene/acrylates copolymer, trideceth-6, trimethylsiloxysilicate, VP/hexadecene copolymer, water, xanthan gum.",
+  "user": "plain",
+  "safety": "good_to_know",
+  "verdict": "use_with_care",
+  "codes": [
+   "unchecked"
+  ],
+  "note": "IC-8 B7: drug-facts layout; five UV filters read with their strengths. From docs/data/skincare-products-2026-12-11.csv.",
+  "product": {
+   "name": "Neutrogena Ultra Sheer Dry-Touch Sunscreen SPF 45",
+   "category": "sunscreen"
+  }
  }
 ]

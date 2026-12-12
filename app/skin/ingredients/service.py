@@ -17,9 +17,9 @@ from django.utils import translation
 from django.utils.translation import gettext, gettext_noop
 
 from ..content_cache import content_get, content_set, content_version, versioned_key
-from ..db_access import get_ingredient_kb, search_product_rows
+from ..db_access import get_ingredient_kb, get_product_categories, search_product_rows
 from ..ingredient_data.functions import FUNCTIONS
-from ..ingredient_data.safety import LEAVE_ON_BANNED, LEAVE_ON_CATEGORIES
+from ..ingredient_data.safety import LEAVE_ON_BANNED
 from ..logic import REACTIVE_REACTIONS, pregnancy_unsafe_keys
 from ..rx_only import term_key
 from .match import match_label
@@ -46,9 +46,28 @@ def knowledge():
 
 
 def tables():
+    """What the pure verdict engine reads besides the profile. IC-8: the category sets come from ProductCategory rows."""
     kb = knowledge()
+    data = get_product_categories()
+    categories = data["categories"]
+
+    def keys(test):
+        return {key for key, row in categories.items() if test(row)}
+
     return {"rows": kb["rows"], "unsafe_keys": set(pregnancy_unsafe_keys()), "leave_on": LEAVE_ON_BANNED,
-            "leave_on_categories": LEAVE_ON_CATEGORIES}
+            "categories": categories,
+            "leave_on_categories": keys(lambda row: row["application"] == "leave_on"),
+            "rinse_off_categories": keys(lambda row: row["application"] == "rinse_off"),
+            "whitening_categories": keys(lambda row: row["whitening"]),
+            "child_rules": data["child_rules"]}
+
+
+def category_label(key):
+    """A category's name in the active language ("" for none)."""
+    row = get_product_categories()["categories"].get(key or "")
+    if not row:
+        return ""
+    return (_bangla() and row["name_bn"]) or row["name_en"]
 
 
 PASTE_CACHE_MAX_CHARS = 1500     # review M5: long pastes are rare; caching each one would let anyone fill the cache
@@ -76,7 +95,7 @@ def profile_for_text(text, product=None, extra_keys=()):
 
 
 def product_facts(product):
-    return {"name_norm": norm(f"{product.brand} {product.name} {product.variant}"), "category": product.category,
+    return {"name_norm": norm(f"{product.brand} {product.name} {product.variant}"), "category": product.category_id or "",
             "aliases": [norm(a) for a in (product.aliases or [])] + [norm(product.name)],
             "source_kind": product.source_kind, "source_url": web_url(product.source_url),
             "checked_on": product.checked_on.isoformat() if product.checked_on else ""}
@@ -168,10 +187,18 @@ def _split_msg(message):
     return [message]
 
 
-def check(profile, user):
-    """The verdict with every text in the active language, and each ingredient explained."""
+FACE_ONLY = gettext_noop("Personal fit is worked out for face skincare only.")
+UNDER_3 = gettext_noop("Checked against the EU rules for children under 3.")
+
+
+def check(profile, user, for_baby=False):
+    """
+    The verdict with every text in the active language, and each ingredient explained. IC-8: `for_baby` is a paste the
+    user marked "for a baby" (a catalogue product's category says so itself): the children's rules apply and there is
+    no personal verdict.
+    """
     t = tables()
-    found = run_check(profile, user, t)
+    found = run_check(profile, user, t, for_baby=for_baby)
     rows = t["rows"]
     safety = found["safety"]
     out_safety = {
@@ -191,7 +218,9 @@ def check(profile, user):
                     "explain": explain(i["key"], rows) if i["key"] else gettext("We don't know this name yet."),
                     "read_as": i["how"] == "fuzzy"} for i in found["ingredients"]]
     return {"safety": out_safety, "personal": personal, "ingredients": ingredients, "unknown": found["unknown"],
-            "truncated": found["truncated"], "count": found["count"]}
+            "truncated": found["truncated"], "count": found["count"],
+            "face_only": found["face_only"], "face_only_note": gettext(FACE_ONLY) if found["face_only"] else "",
+            "under_3": found["under_3"], "under_3_note": gettext(UNDER_3) if found["under_3"] else ""}
 
 
 SEARCH_MIN_CHARS, SEARCH_MAX_CHARS = 2, 80

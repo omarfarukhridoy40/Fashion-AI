@@ -56,20 +56,25 @@ class ProductCheckView(APIView):
 
 
 class IngredientCheckView(APIView):
-    """A pasted ingredient list (up to 5000 characters): the safety check, each ingredient explained, the personal verdict."""
+    """
+    A pasted ingredient list (up to 5000 characters): the safety check, each ingredient explained, the personal verdict.
+    "for_baby": true checks it against the EU rules for children under 3 and leaves out the personal verdict.
+    """
 
     permission_classes = [AllowAny]
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "ic_check"
 
-    @extend_schema(request=inline_serializer("IngredientCheck", {"inci": serializers.CharField(max_length=MAX_INCI_CHARS)}),
+    @extend_schema(request=inline_serializer("IngredientCheck", {"inci": serializers.CharField(max_length=MAX_INCI_CHARS),
+                                                                 "for_baby": serializers.BooleanField(required=False, default=False)}),
                    responses={200: OpenApiTypes.OBJECT, 400: _DETAIL})
     def post(self, request):
         data = request.data if isinstance(request.data, dict) else {}
         inci = data.get("inci")
         if not isinstance(inci, str) or not inci.strip() or len(inci) > MAX_INCI_CHARS:
             return Response({"detail": _("Send an ingredient list of up to 5000 characters.")}, status=status.HTTP_400_BAD_REQUEST)
-        return _no_store(Response(checker_views.text_result(inci, checker_views.user_facts(request.user))))
+        for_baby = checker_views.for_baby_value(data.get("for_baby", False))     # IC-8: the children's rules, no personal verdict
+        return _no_store(Response(checker_views.text_result(inci, checker_views.user_facts(request.user), for_baby)))
 
 
 class IngredientDetailView(APIView):

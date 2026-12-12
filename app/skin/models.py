@@ -9,6 +9,7 @@ from django.core.validators import RegexValidator
 from django.utils import timezone
 
 from .catalogue import SHOPS, host_fits_shop, safe_shop_url
+from .ingredient_data.categories import APPLICATIONS
 
 logger = logging.getLogger(__name__)
 
@@ -750,9 +751,67 @@ class SkinGoalIngredient(models.Model):
 # If no match exists, the routine step shows ingredient only — no fabrication.
 # =============================================================================
 
-PRODUCT_CATEGORIES = [("cleanser", "Cleanser"), ("toner", "Toner"), ("serum", "Serum"), ("moisturiser", "Moisturiser"),
-                      ("sunscreen", "Sunscreen"), ("whitening_cream", "Whitening cream"), ("beauty_cream", "Beauty cream"),
-                      ("soap", "Soap"), ("mask", "Mask"), ("other", "Other")]
+class ProductCategory(models.Model):
+    """
+    IC-8 (owner decision D1): a product category, as data. A research CSV's group names map to it (research_groups), so
+    a new group is a new row, not a code change. Seeded from skin/ingredient_data/categories.py (data migration and
+    load_initial_data); editable here.
+    """
+
+    key = models.SlugField(max_length=30, unique=True, help_text="Stored on each product, e.g. cleanser. Don't rename a key in use.")
+    name_en = models.CharField(max_length=80)
+    name_bn = models.CharField(max_length=120, blank=True, default="", help_text="PROVISIONAL until the Bangla review.")
+    application = models.CharField(max_length=10, choices=APPLICATIONS, default="either",
+                                   help_text="Leave-on, rinse-off, or either. The leave-on rules (MI, MCI/MI) read it.")
+    personal_verdict = models.BooleanField(default=False, help_text="Show the personal verdict: face skincare only.")
+    under_3 = models.BooleanField(default=False, help_text="Children's products: checked against the EU rules for children under 3.")
+    whitening = models.BooleanField(default=False, help_text="A whitening or beauty cream (the no-list mercury warning).")
+    research_groups = models.JSONField(default=list, blank=True,
+                                       help_text='Group names in a research CSV that mean this category, e.g. ["face wash", '
+                                                 '"cleanser"]. End a name with * to match every group that starts with it, '
+                                                 'e.g. "makeup base:*".')
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+        if not isinstance(self.research_groups, list) or not all(isinstance(g, str) and g.strip() for g in self.research_groups):
+            raise ValidationError({"research_groups": 'A list of group names, e.g. ["face wash", "cleanser"].'})
+
+    def __str__(self):
+        return f"{self.name_en} ({self.key})"
+
+    class Meta:
+        ordering = ["key"]
+        verbose_name_plural = "Product categories"
+
+
+class ChildSafetyRule(models.Model):
+    """
+    IC-8: an EU rule for products for children under 3 (ProductCategory.under_3, or a paste marked "for a baby"). The
+    finding reads "<names>: <reason>". Never add a rule without its source and date; wording PROVISIONAL until reviewed.
+    """
+
+    code = models.SlugField(max_length=40, unique=True)
+    terms = models.JSONField(default=list, help_text='Ingredient names it applies to, e.g. ["propylparaben", "butylparaben"].')
+    reason = models.CharField(max_length=400, help_text="Shown after the names, e.g. \"in the EU, it must not be used ...\"")
+    reason_bn = models.CharField(max_length=600, blank=True, default="")
+    source_name = models.CharField(max_length=200)
+    source_url = models.URLField(max_length=300)
+    source_date = models.DateField()
+    annex_ref = models.CharField(max_length=60, blank=True, default="", help_text="PROVISIONAL until checked against CosIng.")
+    is_active = models.BooleanField(default=True)
+
+    def save(self, *args, **kwargs):
+        from .ingredients.parse import norm
+        self.terms = [norm(t) for t in (self.terms or []) if norm(t)]
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return self.code
+
+    class Meta:
+        ordering = ["code"]
+
+
 SOURCE_KINDS = [("brand_site", "Brand website"), ("retailer", "Retailer"), ("label_photo", "Label photo"),
                 ("user_suggestion", "User suggestion")]
 CONFIDENCE_LEVELS = [("high", "High"), ("medium", "Medium"), ("low", "Low")]
@@ -827,7 +886,9 @@ class Product(models.Model):
     brand = models.CharField(max_length=120, blank=True, default="")
     variant = models.CharField(max_length=120, blank=True, default="")
     aliases = models.JSONField(default=list, blank=True, help_text='Other names incl. Banglish/Bangla, e.g. ["ponds white beauty"]')
-    category = models.CharField(max_length=20, choices=PRODUCT_CATEGORIES, blank=True, default="")
+    # IC-8: a ProductCategory row by its key (product.category_id is the key, e.g. "cleanser").
+    category = models.ForeignKey(ProductCategory, to_field="key", on_delete=models.PROTECT, null=True, blank=True,
+                                 related_name="products")
     inci_raw = models.TextField(blank=True, default="", max_length=5000, help_text="The ingredient list as printed.")
     inci_list = models.JSONField(default=list, blank=True, help_text="The listed names in order (filled on save).")
     has_inci = models.BooleanField(default=False, editable=False)

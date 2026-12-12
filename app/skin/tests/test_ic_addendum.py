@@ -18,7 +18,7 @@ from skin.ingredients.match import match_label
 from skin.ingredients.parse import norm, split_label
 from skin.models import Product
 
-from .helpers import SeededTestCase
+from .helpers import SeededTestCase, seed_categories
 
 HERE = os.path.join(os.path.dirname(__file__), "fixtures", "ic_addendum")
 
@@ -127,7 +127,7 @@ class ResearchImportTest(SeededTestCase):
             "made_in": "Testland", "sold_at": "Shopone; Shoptwo", "price_bdt_range": "699-950",
             "popularity_signal": "bestseller; Shajgoj weekly sales 227", "ingredients_exact": "Aqua, Glycerin",
             "ingredients_source_url": "https://example.com/gel", "source_type": "retailer", "bangladesh_version": "unknown",
-            "date_collected": "2026-12-11", "confidence": "high", "notes": "n"})
+            "date_collected": "2026-12-11", "confidence": "high", "notes": "n"}, seed_categories())
         self.assertEqual(errors, [])
         self.assertEqual((clean["category"], clean["variant"], clean["inci_raw"]), ("cleanser", "50ml", "Aqua, Glycerin"))
         self.assertEqual((clean["price_min_bdt"], clean["price_max_bdt"], clean["weekly_sales"]), (699, 950, 227))
@@ -142,9 +142,9 @@ class ResearchImportTest(SeededTestCase):
                 self.assertIn("Fakeco Glow Fairness Cream", handle.read())
         self.assertEqual(Product.objects.filter(brand__in=["Testbrand", "Fakeco"]).count(), 4)
         wash = Product.objects.get(name="Testbrand Gentle Foam Wash")
-        self.assertEqual((wash.category, wash.price_min_bdt, wash.weekly_sales, wash.is_recommendable), ("cleanser", 699, 227, False))
+        self.assertEqual((wash.category_id, wash.price_min_bdt, wash.weekly_sales, wash.is_recommendable), ("cleanser", 699, 227, False))
         lotion = Product.objects.get(name="Testbrand Body Milk")
-        self.assertEqual((lotion.category, lotion.price_min_bdt, lotion.price_max_bdt, lotion.bd_version), ("moisturiser", 350, 350, "bd"))
+        self.assertEqual((lotion.category_id, lotion.price_min_bdt, lotion.price_max_bdt, lotion.bd_version), ("moisturiser", 350, 350, "bd"))
         cream = Product.objects.get(name="Fakeco Glow Fairness Cream")
         self.assertEqual((cream.has_inci, cream.source_url, cream.checked_on), (False, "", datetime.date(2026, 12, 11)))
 
@@ -155,5 +155,5 @@ class ResearchImportTest(SeededTestCase):
 
     def test_flagged_no_list_rows_are_reported(self):
         clean, _, warnings = validate_checker_row({"brand": "Fakeco", "product_name": "Fakeco Plain Cream", "category": "moisturiser",
-                                                   "sold_at": "Shopone", "notes": "FLAG: sold with a beauty claim"})
+                                                   "sold_at": "Shopone", "notes": "FLAG: sold with a beauty claim"}, seed_categories())
         self.assertTrue(any("whitening/beauty" in w for w in warnings))

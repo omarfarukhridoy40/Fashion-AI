@@ -2326,3 +2326,34 @@ speaker. The safety substance reasons (`app/skin/ingredient_data/safety.py`) and
 | Tell us what is wrong | কী ভুল আছে জানান |
 | We check every suggestion against the label before adding it. Nothing you send is shown as it is. | যোগ করার আগে আমরা প্রতিটি প্রস্তাব লেবেলের সাথে মিলিয়ে দেখি। আপনার পাঠানো কিছুই সরাসরি দেখানো হয় না। |
 | Send | পাঠান |
+
+## Sprint 10: IC-8 product data refresh (12 Dec 2026)
+
+**PROVISIONAL drafts** written by Claude, not yet checked by a native speaker. The interface lines are in the catalogue
+(`app/locale/bn/LC_MESSAGES/django.po`); the category names and the children's rules are database content
+(`app/skin/ingredient_data/categories.py`, seeded by migration 0035 and `load_initial_data`, editable in the admin).
+The children's rules' wording also needs the healthcare-reviewer.
+
+| English | Bangla draft |
+|---|---|
+| Personal fit is worked out for face skincare only. | আপনার ত্বকের সঙ্গে মানানসই কি না, তা শুধু মুখের ত্বকের যত্নের পণ্যের জন্য দেখা হয়। |
+| Checked against the EU rules for children under 3. | তিন বছরের কম বয়সী শিশুদের জন্য ইউরোপের নিয়মের সঙ্গে মিলিয়ে দেখা হয়েছে। |
+| This is for a baby (under 3) | এটি শিশুর জন্য (৩ বছরের কম বয়সী) |
+| %(names)s: %(reason)s | %(names)s: %(reason)s |
+| (children's rule, parabens) in the EU, leave-on products for children under three that contain it must say 'Do not use on the nappy area', and nappy-area leave-on products may not contain it. | ইউরোপে, তিন বছরের কম বয়সী শিশুদের জন্য ত্বকে রেখে দেওয়া যে পণ্যে এটি আছে, তার গায়ে 'ন্যাপির জায়গায় ব্যবহার করবেন না' লেখা থাকতে হয়, আর ন্যাপির জায়গায় রেখে দেওয়া পণ্যে এটি থাকতে পারে না। |
+| (children's rule, salicylic acid) in the EU, it must not be used in products for children under three, except shampoos. | ইউরোপে, তিন বছরের কম বয়সী শিশুদের পণ্যে এটি ব্যবহার করা যায় না, শ্যাম্পু ছাড়া। |
+| (children's rule, IPBC) in the EU, it must not be used in products for children under three, except bath products, shower gels and shampoo. | ইউরোপে, তিন বছরের কম বয়সী শিশুদের পণ্যে এটি ব্যবহার করা যায় না, গোসলের পণ্য, শাওয়ার জেল ও শ্যাম্পু ছাড়া। |
+| (category) Cleanser | ক্লেনজার |
+| (category) Toner | টোনার |
+| (category) Serum | সিরাম |
+| (category) Moisturiser | ময়েশ্চারাইজার |
+| (category) Sunscreen | সানস্ক্রিন |
+| (category) Whitening cream | ফর্সাকারী ক্রিম |
+| (category) Beauty cream | বিউটি ক্রিম |
+| (category) Soap | সাবান |
+| (category) Mask | মাস্ক |
+| (category) Other | অন্যান্য |
+| (category) Lip care | ঠোঁটের যত্ন |
+| (category) Baby skincare | শিশুর ত্বকের যত্ন |
+| (category) Hair care | চুলের যত্ন |
+| (category) Makeup | মেকআপ |

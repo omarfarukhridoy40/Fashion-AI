@@ -16,6 +16,7 @@
       <label for="ic-inci" class="card-title">{% translate "Ingredient list" %}</label>
       {% if error %}<p class="card-desc" role="alert">{{ error }}</p>{% endif %}
       <textarea id="ic-inci" name="inci" rows="6" maxlength="{{ max_chars }}" data-testid="ic-inci" placeholder="{% translate 'Aqua, Glycerin, Niacinamide, …' %}">{{ inci }}</textarea>
+      <p class="ic-for-baby"><label><input type="checkbox" name="for_baby" value="1" data-testid="ic-for-baby"{% if for_baby %} checked{% endif %}> {% translate "This is for a baby (under 3)" %}</label></p>
       <button type="submit" class="btn btn-primary" data-testid="ic-check">{% translate "Check" %}</button>
     </form>
     <p class="fashion-actions"><a href="{% url 'ingredient_search' %}" class="btn btn-secondary">{% translate "Search for a product" %}</a></p>

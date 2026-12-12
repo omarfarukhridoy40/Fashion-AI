@@ -12,9 +12,9 @@ from collections import Counter
 
 from django.db import transaction
 
-from .db_access import clear_all_caches
+from .db_access import clear_all_caches, get_product_categories
 from .ingredients import service
-from .ingredients.importer import dedupe_key, validate_checker_row
+from .ingredients.importer import category_lookup, dedupe_key, validate_checker_row
 from .ingredients.match import match_label
 from .models import Product
 
@@ -33,13 +33,14 @@ def import_checker_files(paths, dry_run=False, report_path=None, stdout=None, st
     from django.core.management.base import CommandError
 
     clean_rows, problems, warnings, seen = [], [], [], {}
+    categories = category_lookup(list(get_product_categories()["categories"].values()))
     for path in paths:
         try:
             rows = _read(path)
         except (OSError, UnicodeDecodeError, csv.Error, ValueError) as error:
             raise CommandError(f"Cannot read {path} as a UTF-8 CSV file: {error}")
         for number, row in enumerate(rows, start=2):
-            clean, errors, notes = validate_checker_row(row)
+            clean, errors, notes = validate_checker_row(row, categories)
             where = f"{path} line {number}"
             key = dedupe_key(clean["brand"], clean["name"], clean["variant"])
             if key in seen:
@@ -88,7 +89,7 @@ def import_checker_files(paths, dry_run=False, report_path=None, stdout=None, st
             created += product.pk is None
             updated += product.pk is not None
             for field, value in clean.items():
-                setattr(product, field, value)
+                setattr(product, "category_id" if field == "category" else field, value)
             product.is_recommendable = False if product.pk is None else product.is_recommendable
             product.save()
     clear_all_caches()

@@ -14,7 +14,7 @@ from skin.db_access import get_product_db
 from skin.ingredients.importer import validate_checker_row
 from skin.models import Product
 
-from .helpers import SeededTestCase
+from .helpers import SeededTestCase, seed_categories
 
 FIXTURES = os.path.join(os.path.dirname(__file__), "fixtures", "ic5")
 GOOD = os.path.join(FIXTURES, "products_madeup.csv")
@@ -23,14 +23,15 @@ BAD = os.path.join(FIXTURES, "products_bad.csv")
 
 class RowRulesTest(SimpleTestCase):
     def test_ic5_required_columns_and_safe_links(self):
-        _, errors, _ = validate_checker_row({"brand": "B", "name": "", "source_url": "javascript:alert(1)", "checked_on": "11/12/2026"})
+        row = {"brand": "B", "name": "", "source_url": "javascript:alert(1)", "checked_on": "11/12/2026"}
+        _, errors, _ = validate_checker_row(row, seed_categories())
         self.assertTrue(any(e.startswith("name") for e in errors))
         self.assertTrue(any(e.startswith("source_url") for e in errors))
         self.assertTrue(any(e.startswith("checked_on") for e in errors))
 
     def test_ic5_a_whitening_cream_without_a_list_is_flagged(self):
         _, errors, warnings = validate_checker_row({"brand": "B", "name": "Glow Fairness Cream", "category": "other",
-                                                    "source_url": "https://example.com/x"})
+                                                    "source_url": "https://example.com/x"}, seed_categories())
         self.assertEqual(errors, [])
         self.assertEqual(warnings, ["no ingredient list on a whitening/beauty cream"])
 

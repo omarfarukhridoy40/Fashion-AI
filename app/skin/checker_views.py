@@ -43,11 +43,16 @@ def visible_products():
     return Product.objects.filter(is_active=True, is_demo=False)
 
 
+def for_baby_value(value):
+    """IC-8: the paste page's optional "for a baby" box (and the API's for_baby): true only when clearly ticked."""
+    return value is True or (isinstance(value, str) and value.strip().lower() in ("1", "true", "on", "yes"))
+
+
 def product_info(product):
     """What the product page and the API show about a product besides the verdict. Facts only, as collected."""
     return {
         "pk": product.pk, "brand": product.brand, "name": product.name, "variant": product.variant,
-        "category": product.category, "category_label": product.get_category_display() if product.category else "",
+        "category": product.category_id or "", "category_label": checker.category_label(product.category_id),
         "has_inci": product.has_inci, "inci_raw": product.inci_raw, "made_in": product.made_in,
         "sold_at": list(product.sold_at or []), "price_min_bdt": product.price_min_bdt, "price_max_bdt": product.price_max_bdt,
         "source_url": web_url(product.source_url), "source_kind": product.source_kind,
@@ -63,8 +68,8 @@ def product_result(product, user):
     return found
 
 
-def text_result(text, user):
-    found = checker.check(checker.profile_for_text(text[:MAX_INCI_CHARS]), user)
+def text_result(text, user, for_baby=False):
+    found = checker.check(checker.profile_for_text(text[:MAX_INCI_CHARS]), user, for_baby=for_baby)
     record("ic_check")
     return found
 
@@ -113,15 +118,16 @@ def product_check(request, pk):
 def ingredient_paste(request):
     user = user_facts(request.user)
     context = {"max_chars": MAX_INCI_CHARS, "inci": "", "signed_in": request.user.is_authenticated, "has_profile": user is not None,
-               "cosing_url": COSING_URL}
+               "cosing_url": COSING_URL, "for_baby": False}
     if request.method == "POST":
         inci = request.POST.get("inci", "")[:MAX_INCI_CHARS]
         context["inci"] = inci
+        context["for_baby"] = for_baby_value(request.POST.get("for_baby", ""))
         if not rate_allowed(visitor_key(request, "ic-check"), CHECKS_PER_HOUR, 3600):
             context["error"] = gettext("You have checked a lot of products this hour. Please try again later.")
             return render(request, "skin_profile/checker_paste.html", context, status=429)
         if inci.strip():
-            context["result"] = text_result(inci, user)
+            context["result"] = text_result(inci, user, context["for_baby"])
         else:
             context["error"] = gettext("Paste the ingredient list from the pack.")
     response = render(request, "skin_profile/checker_paste.html", context)

@@ -78,7 +78,7 @@ LEAVE_ON_BANNED = {
         "ত্বকে প্রায়ই অ্যালার্জি করে বলে ইউরোপ এমসিআই/এমআই মিশ্রণ শুধু ধুয়ে ফেলার পণ্যে অনুমোদন দেয়।",
         "EU Regulation 1003/2014 (Annex V)", "https://eur-lex.europa.eu/eli/reg/2014/1003/oj", D(2015, 7, 16)),
 }
-LEAVE_ON_CATEGORIES = {"moisturiser", "sunscreen", "serum", "toner", "whitening_cream", "beauty_cream"}   # wash-off masks are rinse-off
+# IC-8: which categories are leave-on or rinse-off is data now (ProductCategory.application, skin/ingredient_data/categories.py).
 
 _RX_REASON = ("A prescription medicine in Bangladesh: use it only on a doctor's advice.",
               "বাংলাদেশে এটি প্রেসক্রিপশনের ওষুধ: শুধু ডাক্তারের পরামর্শে ব্যবহার করুন।")

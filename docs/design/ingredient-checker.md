@@ -432,3 +432,126 @@ Banned words in any text: safe, toxic, chemical-free, clean, dirty, non-toxic (R
 8. Annex II/III entry numbers on the seed rows: filled from CosIng at import, and checked by hand.
 9. A product found only on the BSTI list (not in the catalogue) shows a 🔴 page: the owner confirms that the wording names BSTI and the notice date only.
 10. Phased users: we use the union of all phases' keys for duplicates and clashes; a later-phase active could say "Not needed" too early.
+
+---
+
+## Data refresh, 12 Dec 2026 (IC-8: 1,005 products in 14 groups)
+
+Folded from the IC-8 spec written by the review chat on 12 Dec 2026 (it lived in `docs/data/incoming/`, excluded from
+git, until this item). The spec's text is kept here; "Built" notes say what the code does.
+
+### What arrived
+`docs/data/skincare-products-2026-12-11.csv` was replaced by the new file (same name, same 15 columns), and
+`docs/data/SOURCES.md` by the new sources note.
+- 1,005 rows, 0 bad rows, 0 duplicate brand + name + variant keys, 0 bad prices.
+- A superset of the 371-row file: all 371 rows present, 8 updated (Daraz cross-check on 6, one confidence high → medium
+  with a note, one list's last sentence).
+- 409 with a list, 596 without; 126 rows say `FLAG:`.
+- 6 lists contain zero-width or non-breaking spaces (B3 handles them), 1 uses full-width commas.
+- 5 brands appear in two spellings (Medicube/MEDICUBE, Ribana/RIBANA, NIOR/Nior, BioAqua/Bioaqua, Palmer's/PALMER'S). Left
+  as printed; search is case-insensitive.
+
+Sprint 9's importer rejected the file: 470 of 1,005 rows failed `category` (11 new group names), and the import is all
+or nothing.
+
+### Categories as data (owner decision D1)
+Fashion AI is a one-stop lifestyle app, so the checker covers every personal-care and cosmetic product, not only face
+skincare. A `ProductCategory` table replaces the hard-coded `CATEGORIES` / `PRODUCT_CATEGORIES` / `LEAVE_ON_CATEGORIES`
+/ `CATEGORY_NAMES` / `WHITENING_CATEGORIES`, so a new research group is a row, not a code change.
+
+| Research group | App category | Application | Personal verdict |
+|---|---|---|---|
+| face wash, cleanser | `cleanser` | rinse-off | yes |
+| moisturiser, body lotion, night cream | `moisturiser` | leave-on | yes |
+| fairness/whitening/beauty cream | `whitening_cream` | leave-on | yes |
+| face mask | `mask` | either | yes |
+| sunscreen, serum, toner | as before | leave-on | yes |
+| lip care | `lip_care` (new) | leave-on | no |
+| baby skincare | `baby` (new, under 3) | leave-on | no |
+| hair oil, hair serum | `hair` (new) | leave-on | no |
+| makeup base: … (any `makeup base:` prefix) | `makeup` (new) | leave-on | no |
+
+Built:
+- `ProductCategory` (key, `name_en`, `name_bn`, `application`, `personal_verdict`, `under_3`, `whitening`,
+  `research_groups`), in the admin. The seed is `app/skin/ingredient_data/categories.py`, frozen in migration 0035 and
+  loaded by `load_initial_data` (missing rows only, so admin edits are kept). `soap`, `other` and `beauty_cream` stay as
+  rows (Sprint 9 rows and tests name them); `other` keeps its Sprint 9 behaviour (either, personal verdict on).
+- A research group name that ends in `*` matches as a prefix (`makeup base:*`). A category key is always accepted.
+  An unknown group is an import error that says to add it to a category's research groups in the admin.
+- `whitening` is a column too (it replaces `WHITENING_CATEGORIES`).
+- `Product.category` is a foreign key to the category's key (`product.category_id` is the key): migrations 0036 (new
+  column), 0037 (copy the text; reversible), 0038 (drop the text column, rename).
+- The pure modules (`importer.py`, `verdict.py`, `parse.py`, `match.py`) never import models: `service.tables()` and
+  `product_import` pass the rows in from `db_access.get_product_categories()` (cached per content version; saving a
+  category or a rule bumps the version).
+- A category with no personal verdict shows "Personal fit is worked out for face skincare only." instead of the verdict
+  or the quiz prompt. A children's (`under_3`) product with a list also shows "Checked against the EU rules for children
+  under 3." English and Bangla (Bangla PROVISIONAL, `docs/review/bangla-review.md`).
+
+### Bugs (tests first: `skin.tests.test_ic8`)
+- **B6: a list that starts with `*` disappeared.** `split_label` dropped every line starting with `*`/`†`/`‡` as a
+  footnote, so a one-line list whose first name carries an organic marker read as no list (real case: *Cos De Baha
+  Niacinamide Facial Toner (NT), 200ml*). Built: a marked line is a footnote only if it is not the first non-empty line
+  and has no list separator. That list now reads 13 names; `"Water, Glycerin\n*organic"` still drops the footnote.
+- **B7: the US drug-facts layout.** `Active Ingredient(s) … Purpose … Inactive Ingredients:` was read as one long first
+  name (Porcelana Day and Night: hydroquinone caught only by the whole-text scan, octyl methoxycinnamate and Water lost;
+  Neutrogena Ultra Sheer Dry-Touch SPF 45: `Avobenzone 3% (sunscreen)Homosalate 10% …` ran together). Built: the text is
+  split at the two headings; in the active part each `Name N%` is a name with its strength, and the purpose words
+  ("Purpose", "Skin Lightener", "Sun Screen", "(sunscreen)", "U.S.P.", "...") are dropped. Without an "Inactive" heading
+  the text is read as printed (we can't tell where the actives end). Porcelana Day reads hydroquinone 2% (restricted, from
+  the list) and octyl methoxycinnamate 2.5% (a UV filter), then Water; Neutrogena SPF 45 reads five UV filters with their
+  strengths.
+- **W1: `WHITENING_WORDS`** gains "lightening" and "lightener" (Kozicare Skin Lightening Cream, Lilac 3X Spot Lightener,
+  the two Porcelana creams).
+
+### Safety content (clinical: data migration + `load_initial_data`; healthcare-reviewer)
+Children's rules, keyed on `ProductCategory.under_3`, in a `ChildSafetyRule` table (code, terms, reason EN/BN, source,
+date, Annex reference; admin-editable). Each shows as a good-to-know note "<names>: <reason>" with its source. Wording
+PROVISIONAL for the reviewer; Annex references PROVISIONAL until checked against CosIng.
+
+| Rule | Reason (EN) | Source |
+|---|---|---|
+| propylparaben, butylparaben and their sodium salts | in the EU, leave-on products for children under three that contain it must say 'Do not use on the nappy area', and nappy-area leave-on products may not contain it. | EU Regulation 1004/2014 (Annex V entry 12a), https://eur-lex.europa.eu/eli/reg/2014/1004/oj, 18 Sep 2014 |
+| salicylic acid and its salts | in the EU, it must not be used in products for children under three, except shampoos. | EU Regulation 2019/1966 (Annex III entry 98; Annex V entry 3), https://eur-lex.europa.eu/eli/reg/2019/1966/oj, 27 Nov 2019 (the regulation's date; PROVISIONAL) |
+| iodopropynyl butylcarbamate | in the EU, it must not be used in products for children under three, except bath products, shower gels and shampoo. | EU Regulation 1223/2009 (Annex V entry 56), https://eur-lex.europa.eu/eli/reg/2009/1223/oj, 30 Nov 2009 |
+
+- Pasted lists have no category, so these rules apply only to catalogue products and to a paste the user marks "for a
+  baby" (one optional box on the paste page; `for_baby: true` in `POST /api/v1/ingredients/check/`). A baby paste has no
+  personal verdict either (the quiz is about the user's own face).
+- The notes are good-to-know, not restricted: the rules carry exceptions (shampoos, bath products) that the category
+  "baby skincare" can't tell apart. The reviewer may raise them for leave-on baby products (PROVISIONAL).
+- Salt and name matching is by the printed name or the ingredient's INCI name: an ester such as butyloctyl or ethylhexyl
+  salicylate is not salicylic acid for this rule.
+- Real cases: Johnson's 24 Hour Moisture Soft Cream 200ml and Johnson's Baby Soothing Naturals Intense Moisture Cream
+  100ml (propylparaben). None of the nappy creams in the file contains either paraben. Salicylic acid and IPBC: no real
+  case; fixture tests.
+- Addendum §3 sources checked (12 Dec 2026): EU 2016/1198 bans MI in leave-on products from 12 Feb 2017; EU 1003/2014
+  limits the MCI/MI mix to rinse-off products (placed on the market from 16 Jul 2015). The seed dates match; the reviewer
+  can drop "PROVISIONAL" on these two references (the wording review stands).
+- **Not seeded, for the reviewer: triclosan.** The EU allows it only in a short list of product types (Annex V entry 25,
+  tightened by EU 2024/996 for products placed on the market from 31 Dec 2024). 7 lists here: 5 cleansers, Innsaei
+  Hyaluronic Sunscreen 50ml (leave-on) and Aarong Earth Aloe Vera Face Mask 200ml. The reviewer confirms the allowed
+  product types before any seed.
+- Checked, no rule: CI 60725 and CI 61565 in two Swiss Beauty lip balms are allowed in all cosmetics (Annex IV column 1).
+- No brand matching: BSTI's 2022 notice named "Chinese Dr Rashel Night Cream". The two Dr. Rashel night creams in this
+  file are different products: no banned-product finding; they get the no-list whitening warning.
+
+### Import numbers (dev database, 12 Dec 2026)
+`import_products docs/data/skincare-products-2026-12-11.csv`: "Imported 1005 product(s): 634 new, 371 updated; 409 with a
+list, 596 without (126 flagged whitening/beauty), 7942 of 9328 listed names recognised, 880 unknown name(s)." The
+safety counts come from running the checker on every product.
+
+| Check | Expected | Got |
+|---|---|---|
+| Products / rejected | 1,005 / 0 | 1,005 / 0 |
+| With a list / without | 409 / 596 | 409 / 596; the checker reads all 409 (B6) |
+| Flagged in the report (`FLAG:` or whitening) | 126 | 126 |
+| Whitening no-list warning (mercury text) | 54 | 54 |
+| Banned finding | 25 | 25 (the 21 from Sprint 9 + Superdrug Vitamin E Nourishing Night Cream, Guerniss Alpha-Arbutin Whitening Facial Cream, Missha M Perfect Cover BB Cream SPF 42, Guerniss BB Cream (Shade 20)) |
+| Restricted finding | 3 | 3 (Cos De BAHA 2% Hydroquinone Brightening Serum by name; Porcelana Day and Night from the list) |
+| Baby paraben note | 2 | 2 (the two Johnson's creams) |
+| Unknown names (distinct) | about 880 | 880 (`docs/review/unknown-ingredients.md`) |
+
+The new banned and restricted cases, the two Porcelana creams and the B6/B7 lists are in the IC corpus (IC4-131 to
+IC4-138). Imported products are still never routine suggestions, and a CSV row still never overwrites a curated or demo
+product (Sprint 9 review H1).
