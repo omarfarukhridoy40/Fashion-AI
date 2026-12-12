@@ -39,6 +39,95 @@ Please check **C-10 (steroid creams)** first: our source for it is marked unveri
 - `app/skin/rx_only.py`: the medicines the app treats as prescription-only.
 - The Bangla wording is reviewed separately by a native speaker (`docs/review/bangla-review.md`), but tell us if a medical term reads wrong.
 
+## 4. Caution texts for review (owner decisions N-15 and N-16, 12 December 2026)
+
+The owner decided that the app **informs and never blocks**: "we will only set caution, awareness, we don't block things." Every
+text below is PROVISIONAL. After the soft launch, please mark each one **keep**, **stronger**, **softer** or **remove**, with a
+note. Engine logic does not change with the words; only what the user reads. Where a text says "%(name)s" the app fills in the
+ingredient; `[reason]` is the substance's own reason (listed further down).
+
+**Labels** (the short line shown first; amber for "Caution", grey for the rest)
+
+| Label | When | Where |
+|---|---|---|
+| Caution | A substance not allowed in cosmetics (EU Annex II, Minamata, BSTI), or a restricted ingredient | Checker safety card, API `safety.level_label` |
+| Caution: medicine | A prescription medicine in Bangladesh (the S8-6 list) | Same |
+| Good to know | Notes such as fragrance allergens, exfoliants, pregnancy, children's rules | Same |
+| Nothing flagged | Nothing on the lists in a full, readable list | Same |
+| Ask a doctor first | Personal verdict when the reason is pregnancy, a prescription medicine or a red flag | "Is it right for me?" card, Trend check, API `personal.verdict_label` |
+| Use with care | Personal verdict for every other caution reason (e.g. an EU-ban ingredient, reactive skin with a strong active) | Same |
+
+**Safety notes (everyone)** — `app/skin/ingredients/verdict.py`, shown on the product and paste pages and in the API
+
+| Code | Text |
+|---|---|
+| banned_substance | It contains %(name)s, which is not allowed in cosmetics in %(where)s since %(since)s. [reason] |
+| banned_substance (a retailer's list) | The list on %(source)s (checked %(checked)s) includes %(name)s, which is not allowed in cosmetics in %(where)s since %(since)s. Check the label on your pack: newer packs may differ. [reason] |
+| banned_substance (no jurisdiction known) | It contains %(name)s, which is on a regulator's list of substances not allowed in cosmetics. [reason] |
+| restricted_rx | It contains %(name)s. [reason] (the reason is the medicine text below) |
+| restricted | It contains %(name)s, which is restricted in cosmetics. [reason] |
+| name_mentions | The product name mentions %(name)s. [reason] |
+| possible match | We think this says %(name)s ("…"). Check the label. |
+| banned_product (BSTI notice) | %(regulator)s named this product on %(date)s: [the notice's reason]. Also on the search page: "%(regulator)s named this product on %(date)s." |
+| leave_on | It contains %(name)s, not allowed in leave-on products in %(where)s since %(since)s. [reason] (pasted list: "%(names)s: not allowed in EU leave-on products (creams, serums, sunscreens); allowed in rinse-off products such as face wash.") |
+| gtk_pregnancy | %(names)s: this app doesn't suggest it during pregnancy or breastfeeding. Matters if you are pregnant. |
+| gtk_reactive | %(names)s can sting or redden skin that reacts easily. |
+| gtk_allergen | %(names)s can cause allergy in some people; the EU requires it to be named on the label. |
+| gtk_fragrance | It has added fragrance or essential oils (%(names)s). |
+| gtk_exfoliant | %(names)s exfoliates (removes dead skin). Use sunscreen by day. |
+| no list | We have no ingredient list for this product, so we can't check it. Look for the list on the pack. |
+| no list, whitening cream | We found no ingredient list for this whitening or beauty cream. BSTI has found mercury in some creams sold without a list, and mercury isn't printed on labels. If you use it, buy from a trusted seller and look for the list on the pack. |
+| nothing found | We found nothing on the safety lists we check. / …in the names we recognised. We could not read %(count)s. |
+| children (under 3) | Checked against the EU rules for children under 3. |
+
+**Personal reasons ("Is it right for me?")** — `app/skin/ingredients/verdict.py`
+
+| Code (label) | Text |
+|---|---|
+| banned, EU, retailer (Use with care) | Its list includes something not allowed in EU cosmetics (see the safety notes). If your pack lists it too, you may prefer another product. |
+| banned, EU (Use with care) | It contains something not allowed in EU cosmetics (see the safety notes). You may prefer another product. |
+| banned, other list (Use with care) | It includes something on a regulator's list (see the safety notes). |
+| medicine_only (Ask a doctor first) | It contains a prescription medicine. If a doctor prescribed it, use it the way they advised; if not, ask a doctor first. |
+| red_flag (Ask a doctor first) | Your answers suggest seeing a dermatologist. It's worth asking them before you add new products. |
+| pregnancy (Ask a doctor first) | It has %(names)s, which this app doesn't suggest during pregnancy or breastfeeding. Ask your doctor before using it. |
+| reactive_strong (Use with care) | It has an exfoliating acid or another strong active. Your skin reacts easily, and these can sting and redden it. |
+| phased (Use with care) | Not yet: your plan repairs your skin barrier first. Strong actives like %(names)s come later, when your plan says so. / Not yet: your plan adds strong actives like %(names)s one phase at a time, when your plan says so. |
+| no_list_whitening (Use with care) | The whitening-cream text above. |
+| pregnancy_ask | It has %(names)s. Some are best avoided in pregnancy; ask your doctor. |
+| fragrance_sensitive | It has %(names)s, which often bother sensitive skin. Patch test first. |
+| strong_for_sensitive | %(names)s can be strong for sensitive skin. Start slowly, every other day. |
+| drying_alcohol | It has drying alcohol high in the list, which can leave dry or sensitive skin tight. |
+| clash | Your routine has %(other)s in the %(slot)s. Use this one in the %(other_slot)s, or on different days. |
+| double_strong | Your routine already has %(names)s. Using one or the other is usually enough. |
+| pregnant_unchecked | You are pregnant or breastfeeding: ask your doctor about the ingredients we could not check. |
+
+**Substance reasons** — database rows (admin: Safety substances, Children's safety rules), seeded from
+`app/skin/ingredient_data/safety.py` and `categories.py`
+
+| Substance | Reason |
+|---|---|
+| Mercury and its compounds (Minamata Annex A; EU Annex II) | Mercury can damage the kidneys and nerves. |
+| Lilial; zinc pyrithione; dibutyl and diethylhexyl phthalate | …: it can harm fertility. |
+| Lyral | Lyral, a fragrance: a common cause of skin allergy. |
+| Methyldibromo glutaronitrile | A preservative: a strong cause of skin allergy. |
+| Hexachlorophene | An antibacterial that can harm the nerves. |
+| 4-MBC | A UV filter that may disturb hormones. |
+| Five parabens (EU 358/2014) | A paraben without enough safety data. |
+| Quaternium-15 | A preservative that releases formaldehyde. |
+| Lead acetate | Lead compounds harm the nerves and kidneys. |
+| Prescription medicines (S8-6 list; hydroquinone and tretinoin also cite the EU) | A prescription medicine in Bangladesh: if a doctor prescribed it, use it the way they advised. |
+| Steroid creams | A steroid medicine: if a doctor prescribed it, use it the way, and for as long as, they advised. Used for a long time on the face, or to lighten skin, it can thin the skin and cause acne and marks. |
+| MI (leave-on) | The EU does not allow it in leave-on products because it often causes skin allergy. |
+| MCI/MI | The EU allows the MCI/MI mix only in rinse-off products because it often causes skin allergy. |
+| Under 3: propyl- and butylparaben | in the EU it isn't allowed in leave-on products for the nappy area of children under three, and other leave-on products for children under three that contain it have to say on the label that they are not for the nappy area. |
+| Under 3: salicylic acid | in the EU it isn't allowed in products for children under three, except shampoos. |
+| Under 3: IPBC | in the EU it isn't allowed in products for children under three, except bath products, shower gels and shampoo. |
+| BSTI notices | Named by BSTI on 13 July 2022 for mercury and hydroquinone above the legal limits. / Named by BSTI on 4 August 2026 for mercury above the BDS 1382 limit. |
+
+**Not changed yet (quiz result, not the checker):** the red-flag banner in `app/skin/logic.py` (`RED_FLAG_ADVICE`) still has
+commands, for example "Don't use steroid or mixed steroid-antifungal creams: they can make fungal infections worse." IC-9
+rewrites the ring-rash line under N-15; the first-aid lines (open skin, a changing mole) wait for your view.
+
 ## How to send feedback
 
 Write in the two files directly, or send notes by email with the row id (matrix) or the decision number (for example "C-4"). Nothing you change needs a programmer to understand the medicine: we turn each note into a content update and a test, and send you the new matrix.

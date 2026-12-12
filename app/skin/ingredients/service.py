@@ -24,11 +24,18 @@ from ..logic import REACTIVE_REACTIONS, pregnancy_unsafe_keys
 from ..rx_only import term_key
 from .match import match_label
 from .parse import norm
-from .verdict import GOOD, NOT_FOR_YOU, NOT_NEEDED, CARE, check as run_check
+from .verdict import BANNED, CARE, GOOD, GOOD_TO_KNOW, NONE, NOT_FOR_YOU, NOT_NEEDED, RESTRICTED, check as run_check
 
 PASTE_CACHE_SECONDS = 3600
-VERDICT_LABELS = {GOOD: gettext_noop("Good fit"), NOT_NEEDED: gettext_noop("Not needed"), CARE: gettext_noop("Use with care"),
-                  NOT_FOR_YOU: gettext_noop("Not for you")}
+# IC-8c (owner decision N-15, 12 Dec 2026): the engine keys are unchanged; only the label shown for them changes.
+# "not_for_you" reads "Ask a doctor first" (pregnancy, a prescription medicine, a red flag) or "Use with care" (any other reason).
+VERDICT_LABELS = {GOOD: gettext_noop("Good fit"), NOT_NEEDED: gettext_noop("Not needed"), CARE: gettext_noop("Use with care")}
+ASK_DOCTOR = gettext_noop("Ask a doctor first")
+ASK_DOCTOR_REASONS = {"pregnancy", "medicine_only", "red_flag"}
+# Safety levels: amber "Caution" for banned and restricted, neutral for the rest; partial and no_list keep only their headline.
+SAFETY_LABELS = {BANNED: gettext_noop("Caution"), RESTRICTED: gettext_noop("Caution"), GOOD_TO_KNOW: gettext_noop("Good to know"),
+                 NONE: gettext_noop("Nothing flagged")}
+MEDICINE_LABEL = gettext_noop("Caution: medicine")
 _memo = {"version": None, "kb": None}
 
 
@@ -191,6 +198,21 @@ FACE_ONLY = gettext_noop("Personal fit is worked out for face skincare only.")
 UNDER_3 = gettext_noop("Checked against the EU rules for children under 3.")
 
 
+def verdict_label(verdict, reasons):
+    """IC-8c: the label shown for a personal verdict key (msgid; translate it with gettext)."""
+    if verdict == NOT_FOR_YOU:
+        strong = {r["code"] for r in reasons if r["level"] == NOT_FOR_YOU}
+        return ASK_DOCTOR if strong & ASK_DOCTOR_REASONS else VERDICT_LABELS[CARE]
+    return VERDICT_LABELS[verdict]
+
+
+def safety_label(level, findings):
+    """IC-8c: the label shown for a safety level ("" for partial and no_list). A medicine alone reads "Caution: medicine"."""
+    if level == RESTRICTED and any(f["code"] == "restricted_rx" for f in findings):
+        return MEDICINE_LABEL
+    return SAFETY_LABELS.get(level, "")
+
+
 def check(profile, user, for_baby=False):
     """
     The verdict with every text in the active language, and each ingredient explained. IC-8: `for_baby` is a paste the
@@ -201,8 +223,10 @@ def check(profile, user, for_baby=False):
     found = run_check(profile, user, t, for_baby=for_baby)
     rows = t["rows"]
     safety = found["safety"]
+    level_label = safety_label(safety["level"], safety["findings"])
     out_safety = {
-        "level": safety["level"], "label_note": gettext(safety["label_note"]),
+        "level": safety["level"], "level_label": gettext(level_label) if level_label else "",
+        "label_note": gettext(safety["label_note"]),
         "headline": _text(safety["headline"], safety["headline_args"], rows) if safety["headline"] else "",
         "findings": [{"level": f["level"], "code": f["code"], "text": _text(f["text"], f["args"], rows, f),
                       "source_name": f["source_name"], "source_url": web_url(f["source_url"]), "source_date": f["source_date"],
@@ -210,7 +234,7 @@ def check(profile, user, for_baby=False):
     }
     personal = found["personal"]
     if personal:
-        personal = {"verdict": personal["verdict"], "verdict_label": gettext(VERDICT_LABELS[personal["verdict"]]),
+        personal = {"verdict": personal["verdict"], "verdict_label": gettext(verdict_label(personal["verdict"], personal["reasons"])),
                     "reasons": [{"level": r["level"], "code": r["code"], "text": _text(r["text"], r["args"], rows)}
                                 for r in personal["reasons"]],
                     "good": [_text(g["text"], g["args"], rows) for g in personal["good"]]}

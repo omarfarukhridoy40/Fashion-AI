@@ -113,7 +113,9 @@ class WordingTest(SeededTestCase):
         found = engine.check(match_label("Aqua, Butylphenyl Methylpropional", service.knowledge()), {"concerns": []},
                              service.tables())
         reason = [r for r in found["personal"]["reasons"] if r["code"] == "banned"][0]
-        self.assertIn("choose another", reason["text"])
+        # Owner decision N-15 (12 Dec 2026): "you may prefer another product", not "we'd choose another"; key unchanged.
+        self.assertIn("you may prefer another product", reason["text"].casefold())
+        self.assertEqual(found["personal"]["verdict"], "not_for_you")
 
 
 class ResearchImportTest(SeededTestCase):

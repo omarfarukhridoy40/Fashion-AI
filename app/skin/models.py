@@ -178,7 +178,7 @@ class IngredientAlias(models.Model):
 
 
 INGREDIENT_FLAGS = [
-    ("pregnancy_avoid", "Never suggested in pregnancy or breastfeeding"),
+    ("pregnancy_avoid", "Not suggested in pregnancy or breastfeeding"),     # IC-8c (N-15): no "never"
     ("pregnancy_ask_doctor", "Ask a doctor in pregnancy"),
     ("reactive_irritant", "Often bothers reactive skin"),
     ("eu_fragrance_allergen", "EU-labelled fragrance allergen"),
@@ -792,7 +792,7 @@ class ChildSafetyRule(models.Model):
 
     code = models.SlugField(max_length=40, unique=True)
     terms = models.JSONField(default=list, help_text='Ingredient names it applies to, e.g. ["propylparaben", "butylparaben"].')
-    reason = models.CharField(max_length=400, help_text="Shown after the names, e.g. \"in the EU, it must not be used ...\"")
+    reason = models.CharField(max_length=400, help_text="Shown after the names, e.g. \"in the EU it isn't allowed in ...\"")
     reason_bn = models.CharField(max_length=600, blank=True, default="")
     source_name = models.CharField(max_length=200)
     source_url = models.URLField(max_length=300)

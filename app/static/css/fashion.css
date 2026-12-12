@@ -90,5 +90,5 @@ fieldset.fashion-field { border: 0; padding: 0; min-width: 0; }
 .trend-verdict { margin: 8px 0; }
 .trend-verdict--good_fit .chip { background: #e6f4ea; color: #1e6b34; }
 .trend-verdict--use_with_care .chip { background: #fff4e0; color: #8a5300; }
-.trend-verdict--not_for_you .chip { background: #fde8e8; color: #9b1c1c; }
+.trend-verdict--not_for_you .chip { background: #fff4e0; color: #8a5300; }     /* IC-8c (N-15): amber, no red */
 .dash-card textarea, .dash-card select { width: 100%; margin: 6px 0 12px; }

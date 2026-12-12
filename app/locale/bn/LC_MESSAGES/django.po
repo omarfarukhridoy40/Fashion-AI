@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 17:29+0000\n"
+"POT-Creation-Date: 2026-12-12 02:52+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -48,6 +48,9 @@ msgstr "৫০০০ অক্ষরের মধ্যে একটি উপ�
 
 msgid "No such ingredient."
 msgstr "এমন কোনো উপাদান নেই।"
+
+msgid "You have sent a lot of suggestions today. Please try again tomorrow."
+msgstr "আজ আপনি অনেক প্রস্তাব পাঠিয়েছেন। আগামীকাল আবার চেষ্টা করুন।"
 
 msgid "This field is required unless camera_oiliness is mild or marked."
 msgstr "camera_oiliness mild বা marked না হলে এই ঘরটি পূরণ করতে হবে।"
@@ -1464,9 +1467,6 @@ msgstr "এই ঘণ্টায় আপনি অনেক পণ্য য�
 
 msgid "Paste the ingredient list from the pack."
 msgstr "প্যাকেটের উপাদান তালিকাটি পেস্ট করুন।"
-
-msgid "You have sent a lot of suggestions today. Please try again tomorrow."
-msgstr "আজ আপনি অনেক প্রস্তাব পাঠিয়েছেন। আগামীকাল আবার চেষ্টা করুন।"
 
 msgid "Thank you. We will check the label and add it."
 msgstr "ধন্যবাদ। আমরা লেবেল যাচাই করে এটি যোগ করব।"
@@ -2977,8 +2977,28 @@ msgstr "দরকার নেই"
 msgid "Use with care"
 msgstr "সতর্কভাবে ব্যবহার করুন"
 
-msgid "Not for you"
-msgstr "আপনার জন্য নয়"
+msgid "Ask a doctor first"
+msgstr "আগে ডাক্তারকে জিজ্ঞেস করুন"
+
+msgid "Caution"
+msgstr "সতর্কতা"
+
+msgid "Good to know"
+msgstr "জেনে রাখা ভালো"
+
+msgid "Nothing flagged"
+msgstr "কিছু চিহ্নিত হয়নি"
+
+msgid "Caution: medicine"
+msgstr "সতর্কতা: ওষুধ"
+
+# IC-8 (12 Dec 2026): Bangla drafts, PROVISIONAL until the Bangla review (docs/review/bangla-review.md).
+msgid "Personal fit is worked out for face skincare only."
+msgstr ""
+"আপনার ত্বকের সঙ্গে মানানসই কি না, তা শুধু মুখের ত্বকের যত্নের পণ্যের জন্য দেখা হয়।"
+
+msgid "Checked against the EU rules for children under 3."
+msgstr "তিন বছরের কম বয়সী শিশুদের জন্য ইউরোপের নিয়মের সঙ্গে মিলিয়ে দেখা হয়েছে।"
 
 msgid "We don't know this name yet."
 msgstr "এই নামটি আমরা এখনো চিনি না।"
@@ -2998,16 +3018,14 @@ msgstr "আর কিছু? (কোথা থেকে কিনেছেন, �
 msgid "We judge only what's printed on the label."
 msgstr "আমরা শুধু লেবেলে যা ছাপা আছে তা-ই বিচার করি।"
 
-msgid "No banned or restricted ingredients found."
-msgstr "কোনো নিষিদ্ধ বা সীমিত উপাদান পাওয়া যায়নি।"
+msgid "We found nothing on the safety lists we check."
+msgstr "আমরা যে নিরাপত্তা-তালিকাগুলো দেখি, তাতে কিছু পাওয়া যায়নি।"
 
 #, python-format
 msgid ""
-"No banned or restricted ingredients found in the names we recognised. We "
-"could not read %(count)s."
-msgstr ""
-"যে নামগুলো আমরা চিনেছি তাতে কোনো নিষিদ্ধ বা সীমিত উপাদান পাওয়া যায়নি। "
-"%(count)sটি নাম আমরা পড়তে পারিনি।"
+"We found nothing on the safety lists in the names we recognised. We could "
+"not read %(count)s."
+msgstr "যে নামগুলো আমরা চিনেছি, তাতে নিরাপত্তা-তালিকার কিছু পাওয়া যায়নি। %(count)sটি নাম আমরা পড়তে পারিনি।"
 
 msgid ""
 "We have no ingredient list for this product, so we can't check it. Look for "
@@ -3017,13 +3035,11 @@ msgstr ""
 "তালিকাটি দেখুন।"
 
 msgid ""
-"This looks like a whitening or beauty cream with no ingredient list. BSTI "
-"has found mercury in creams like this, and mercury is usually not printed on "
-"the label. Don't use a cream whose ingredients you can't see."
-msgstr ""
-"এটি উপাদান তালিকা ছাড়া একটি ফর্সাকারী বা বিউটি ক্রিম বলে মনে হচ্ছে। বিএসটিআই এ "
-"ধরনের ক্রিমে পারদ পেয়েছে, আর পারদের নাম সাধারণত লেবেলে ছাপা থাকে না। যে "
-"ক্রিমের উপাদান দেখা যায় না, তা ব্যবহার করবেন না।"
+"We found no ingredient list for this whitening or beauty cream. BSTI has "
+"found mercury in some creams sold without a list, and mercury isn't printed "
+"on labels. If you use it, buy from a trusted seller and look for the list on "
+"the pack."
+msgstr "এই ফর্সাকারী বা বিউটি ক্রিমের কোনো উপাদান তালিকা আমরা পাইনি। তালিকা ছাড়া বিক্রি হওয়া কিছু ক্রিমে বিএসটিআই পারদ পেয়েছে, আর পারদের নাম লেবেলে ছাপা থাকে না। ব্যবহার করলে বিশ্বস্ত বিক্রেতার কাছ থেকে কিনুন এবং প্যাকেটে তালিকাটি খুঁজে দেখুন।"
 
 msgid "Bangladesh"
 msgstr "বাংলাদেশ"
@@ -3033,6 +3049,10 @@ msgstr "ইউরোপীয় ইউনিয়ন ও মিনামাট
 
 msgid "the EU"
 msgstr "ইউরোপীয় ইউনিয়ন"
+
+#, python-format
+msgid "%(names)s: %(reason)s"
+msgstr "%(names)s: %(reason)s"
 
 #, python-format
 msgid ""
@@ -3070,31 +3090,26 @@ msgstr "পণ্যের নামে %(name)s-এর উল্লেখ আ�
 
 #, python-format
 msgid ""
-"The list on %(source)s (checked %(checked)s) includes %(name)s, banned in "
-"cosmetics in %(where)s since %(since)s. Check the label on your pack: newer "
-"packs may differ. %(reason)s"
-msgstr ""
-"%(source)s-এর তালিকায় (%(checked)s তারিখে দেখা) %(name)s আছে, যা %(since)s "
-"সাল থেকে %(where)s-এ প্রসাধনীতে নিষিদ্ধ। আপনার প্যাকেটের লেবেল দেখুন: নতুন "
-"প্যাকেটে তালিকা আলাদা হতে পারে। %(reason)s"
+"The list on %(source)s (checked %(checked)s) includes %(name)s, which is not "
+"allowed in cosmetics in %(where)s since %(since)s. Check the label on your "
+"pack: newer packs may differ. %(reason)s"
+msgstr "%(source)s-এর তালিকায় (%(checked)s তারিখে দেখা) %(name)s আছে, যা %(since)s সাল থেকে %(where)s-এ প্রসাধনীতে অনুমোদিত নয়। আপনার প্যাকেটের লেবেল দেখুন: নতুন প্যাকেটে তালিকা আলাদা হতে পারে। %(reason)s"
 
 #, python-format
 msgid ""
-"It contains %(name)s, banned in cosmetics in %(where)s since %(since)s. "
-"%(reason)s"
-msgstr ""
-"এতে %(name)s আছে, যা %(since)s সাল থেকে %(where)s-এ প্রসাধনীতে নিষিদ্ধ। "
-"%(reason)s"
+"It contains %(name)s, which is not allowed in cosmetics in %(where)s since "
+"%(since)s. %(reason)s"
+msgstr "এতে %(name)s আছে, যা %(since)s সাল থেকে %(where)s-এ প্রসাধনীতে অনুমোদিত নয়। %(reason)s"
 
 #, python-format
 msgid ""
-"It contains %(name)s, which is on a list of substances banned in cosmetics. "
-"%(reason)s"
-msgstr "এতে %(name)s আছে, যা প্রসাধনীতে নিষিদ্ধ উপাদানের তালিকায় আছে। %(reason)s"
+"It contains %(name)s, which is on a regulator's list of substances not "
+"allowed in cosmetics. %(reason)s"
+msgstr "এতে %(name)s আছে, যা প্রসাধনীতে অনুমোদিত নয় এমন উপাদানের একটি নিয়ন্ত্রক সংস্থার তালিকায় আছে। %(reason)s"
 
 #, python-format
-msgid "It contains %(name)s, a medicine in Bangladesh. %(reason)s"
-msgstr "এতে %(name)s আছে, যা বাংলাদেশে একটি ওষুধ। %(reason)s"
+msgid "It contains %(name)s. %(reason)s"
+msgstr "এতে %(name)s আছে। %(reason)s"
 
 #, python-format
 msgid "It contains %(name)s, which is restricted in cosmetics. %(reason)s"
@@ -3107,11 +3122,9 @@ msgstr ""
 
 #, python-format
 msgid ""
-"%(names)s: this app never suggests it during pregnancy or breastfeeding. "
+"%(names)s: this app doesn't suggest it during pregnancy or breastfeeding. "
 "Matters if you are pregnant."
-msgstr ""
-"%(names)s: গর্ভাবস্থা বা বুকের দুধ খাওয়ানোর সময় এই অ্যাপ এটি কখনো পরামর্শ দেয় না। "
-"আপনি গর্ভবতী হলে এটি জরুরি।"
+msgstr "%(names)s: গর্ভাবস্থা বা বুকের দুধ খাওয়ানোর সময় এই অ্যাপ এটি পরামর্শ দেয় না। আপনি গর্ভবতী হলে এটি জরুরি।"
 
 #, python-format
 msgid "%(names)s can sting or redden skin that reacts easily."
@@ -3135,42 +3148,33 @@ msgid "%(names)s exfoliates (removes dead skin). Use sunscreen by day."
 msgstr "%(names)s এক্সফোলিয়েট করে (মৃত কোষ সরায়)। দিনে সানস্ক্রিন ব্যবহার করুন।"
 
 msgid ""
-"We'd choose another product: its list includes something banned in the EU "
-"(see the safety check above). If your pack's label lists it too, don't use "
-"it."
-msgstr ""
-"আমরা অন্য একটি পণ্য বেছে নিতাম: এর তালিকায় ইউরোপীয় ইউনিয়নে নিষিদ্ধ একটি উপাদান "
-"আছে (উপরের নিরাপত্তা যাচাই দেখুন)। আপনার প্যাকেটের লেবেলেও যদি এটি থাকে, ব্যবহার "
-"করবেন না।"
+"Its list includes something not allowed in EU cosmetics (see the safety "
+"notes). If your pack lists it too, you may prefer another product."
+msgstr "এর তালিকায় ইউরোপীয় ইউনিয়নের প্রসাধনীতে অনুমোদিত নয় এমন একটি উপাদান আছে (নিরাপত্তার নোট দেখুন)। আপনার প্যাকেটের তালিকাতেও যদি এটি থাকে, আপনি হয়তো অন্য একটি পণ্য বেছে নিতে চাইবেন।"
 
 msgid ""
-"We'd choose another product: it contains something banned in the EU (see the "
-"safety check above)."
-msgstr ""
-"আমরা অন্য একটি পণ্য বেছে নিতাম: এতে ইউরোপীয় ইউনিয়নে নিষিদ্ধ একটি উপাদান আছে "
-"(উপরের নিরাপত্তা যাচাই দেখুন)।"
+"It contains something not allowed in EU cosmetics (see the safety notes). "
+"You may prefer another product."
+msgstr "এতে ইউরোপীয় ইউনিয়নের প্রসাধনীতে অনুমোদিত নয় এমন একটি উপাদান আছে (নিরাপত্তার নোট দেখুন)। আপনি হয়তো অন্য একটি পণ্য বেছে নিতে চাইবেন।"
 
-msgid "It is on a banned list (see the safety check above). Don't use it."
-msgstr ""
-"এটি একটি নিষিদ্ধ তালিকায় আছে (উপরের নিরাপত্তা যাচাই দেখুন)। এটি ব্যবহার করবেন না।"
-
-msgid "It contains a medicine. Use it only with a doctor's advice."
-msgstr "এতে ওষুধ আছে। শুধু ডাক্তারের পরামর্শে ব্যবহার করুন।"
+msgid "It includes something on a regulator's list (see the safety notes)."
+msgstr "এতে একটি নিয়ন্ত্রক সংস্থার তালিকায় থাকা একটি উপাদান আছে (নিরাপত্তার নোট দেখুন)।"
 
 msgid ""
-"Your result needs a dermatologist first. Hold off new products until one has "
-"seen your skin."
-msgstr ""
-"আপনার ফলাফল আগে একজন চর্মরোগ বিশেষজ্ঞকে দেখানো দরকার। তিনি আপনার ত্বক না দেখা "
-"পর্যন্ত নতুন পণ্য ব্যবহার করবেন না।"
+"It contains a prescription medicine. If a doctor prescribed it, use it the "
+"way they advised; if not, ask a doctor first."
+msgstr "এতে একটি প্রেসক্রিপশনের ওষুধ আছে। ডাক্তার দিয়ে থাকলে তাঁর পরামর্শমতো ব্যবহার করুন; না দিয়ে থাকলে আগে একজন ডাক্তারকে জিজ্ঞেস করুন।"
+
+msgid ""
+"Your answers suggest seeing a dermatologist. It's worth asking them before "
+"you add new products."
+msgstr "আপনার উত্তর থেকে মনে হচ্ছে একজন চর্মরোগ বিশেষজ্ঞকে দেখানো ভালো। নতুন পণ্য যোগ করার আগে তাঁকে জিজ্ঞেস করে নেওয়া ভালো।"
 
 #, python-format
 msgid ""
-"It has %(names)s, which this app never suggests during pregnancy or "
+"It has %(names)s, which this app doesn't suggest during pregnancy or "
 "breastfeeding. Ask your doctor before using it."
-msgstr ""
-"এতে %(names)s আছে, যা এই অ্যাপ গর্ভাবস্থা বা বুকের দুধ খাওয়ানোর সময় কখনো পরামর্শ "
-"দেয় না। ব্যবহারের আগে আপনার ডাক্তারকে জিজ্ঞেস করুন।"
+msgstr "এতে %(names)s আছে, যা এই অ্যাপ গর্ভাবস্থা বা বুকের দুধ খাওয়ানোর সময় পরামর্শ দেয় না। ব্যবহারের আগে আপনার ডাক্তারকে জিজ্ঞেস করুন।"
 
 msgid ""
 "It has an exfoliating acid or another strong active. Your skin reacts "
@@ -3231,16 +3235,8 @@ msgstr ""
 
 #, python-format
 msgid ""
-"Your routine already has %(names)s. Don't double up; use one or the other."
-msgstr ""
-"আপনার রুটিনে আগে থেকেই %(names)s আছে। দুটো একসাথে নয়; যেকোনো একটি ব্যবহার করুন।"
-
-msgid ""
-"A whitening cream with no ingredient list can hide mercury or steroids. "
-"Don't use one whose ingredients you can't see."
-msgstr ""
-"উপাদান তালিকা ছাড়া ফর্সাকারী ক্রিমে পারদ বা স্টেরয়েড লুকিয়ে থাকতে পারে। যে "
-"ক্রিমের উপাদান দেখা যায় না, তা ব্যবহার করবেন না।"
+"Your routine already has %(names)s. Using one or the other is usually enough."
+msgstr "আপনার রুটিনে আগে থেকেই %(names)s আছে। সাধারণত যেকোনো একটিই যথেষ্ট।"
 
 msgid ""
 "It has no ingredient list we can check, so we can't say whether it suits you."
@@ -5025,9 +5021,6 @@ msgstr ""
 msgid "What it does in a product"
 msgstr "পণ্যে এটি কী কাজ করে"
 
-msgid "Good to know"
-msgstr "জেনে রাখা ভালো"
-
 msgid "Also printed as:"
 msgstr "আরও যে নামে ছাপা হয়:"
 
@@ -5052,6 +5045,9 @@ msgstr "উপাদান তালিকা"
 
 msgid "Aqua, Glycerin, Niacinamide, …"
 msgstr "Aqua, Glycerin, Niacinamide, …"
+
+msgid "This is for a baby (under 3)"
+msgstr "এটি শিশুর জন্য (৩ বছরের কম বয়সী)"
 
 msgid "Check"
 msgstr "যাচাই করুন"
@@ -6160,17 +6156,3 @@ msgstr "ইউজারনেম বা পাসওয়ার্ড সঠি
 
 msgid "Too many sign-in attempts. Try again later."
 msgstr "অনেকবার সাইন ইনের চেষ্টা হয়েছে। পরে আবার চেষ্টা করুন।"
-
-# IC-8 (12 Dec 2026): Bangla drafts, PROVISIONAL until the Bangla review (docs/review/bangla-review.md).
-msgid "Personal fit is worked out for face skincare only."
-msgstr "আপনার ত্বকের সঙ্গে মানানসই কি না, তা শুধু মুখের ত্বকের যত্নের পণ্যের জন্য দেখা হয়।"
-
-msgid "Checked against the EU rules for children under 3."
-msgstr "তিন বছরের কম বয়সী শিশুদের জন্য ইউরোপের নিয়মের সঙ্গে মিলিয়ে দেখা হয়েছে।"
-
-#, python-format
-msgid "%(names)s: %(reason)s"
-msgstr "%(names)s: %(reason)s"
-
-msgid "This is for a baby (under 3)"
-msgstr "এটি শিশুর জন্য (৩ বছরের কম বয়সী)"

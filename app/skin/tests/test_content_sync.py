@@ -43,6 +43,7 @@ CONTENT_MIGRATIONS = [
     "skin.migrations.0030_ic_healthcare_review",
     "skin.migrations.0032_ic_addendum_safety_seeds",
     "skin.migrations.0034_ic_review_reason_texts",
+    "skin.migrations.0039_ic8c_awareness_texts",     # IC-8c (owner decision N-15): the calm reason texts
 ]
 
 CONTENT_MODELS = [

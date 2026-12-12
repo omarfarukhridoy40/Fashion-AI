@@ -1,9 +1,9 @@
 """
 IC-2: the safety lists' seed (docs/design/ingredient-checker.md §1.2, RS-20 §2-3). Each entry has its source and date.
 
-- Banned (red): mercury compounds (Minamata Convention Annex A; EU Annex II) and EU Annex II substances that still turn
+- Banned (shown as "Caution", amber since IC-8c): mercury compounds (Minamata Convention Annex A; EU Annex II) and EU Annex II substances that still turn
   up on labels sold in Bangladesh.
-- Restricted / medicine-only (orange): one row per term of skin/rx_only.py (the S8-6 prescription list, the code
+- Restricted / medicine-only ("Caution" / "Caution: medicine"): one row per term of skin/rx_only.py (the S8-6 prescription list, the code
   floor) plus "oral tranexamic acid". The database can add terms; it never removes the floor (test_ic2).
 - BSTI-named products: only names published in a BSTI notice (RS-20 §3.1). Never a name without a regulator source.
 Annex entry numbers are PROVISIONAL until checked against CosIng (RS-20 open question).
@@ -18,8 +18,9 @@ EU_1223 = "https://eur-lex.europa.eu/eli/reg/2009/1223/oj"
 MINAMATA = "https://minamataconvention.org/en/topics/mercury-cosmetics"
 D = datetime.date
 
-_MERCURY = ("Mercury has no place in skincare: it damages the kidneys and nerves and is banned in cosmetics.",
-            "পারদ ত্বকের যত্নের পণ্যে থাকার কথা নয়: এটি কিডনি ও স্নায়ুর ক্ষতি করে, প্রসাধনীতে নিষিদ্ধ।")
+# IC-8c (owner decision N-15): the finding already says where and since it is not allowed; the reason says what it does.
+_MERCURY = ("Mercury can damage the kidneys and nerves.",
+            "পারদ কিডনি ও স্নায়ুর ক্ষতি করতে পারে।")
 _MERCURY_SOURCE = ("Minamata Convention Annex A; EU Regulation 1223/2009 Annex II", MINAMATA, D(2020, 12, 31))
 
 # (term, term_bn, reason, reason_bn, source_name, source_url, source_date, pregnancy_unsafe)
@@ -80,16 +81,20 @@ LEAVE_ON_BANNED = {
 }
 # IC-8: which categories are leave-on or rinse-off is data now (ProductCategory.application, skin/ingredient_data/categories.py).
 
-_RX_REASON = ("A prescription medicine in Bangladesh: use it only on a doctor's advice.",
-              "বাংলাদেশে এটি প্রেসক্রিপশনের ওষুধ: শুধু ডাক্তারের পরামর্শে ব্যবহার করুন।")
+# IC-8c rule 4 (owner decision N-15): respect the doctor.
+_RX_REASON = ("A prescription medicine in Bangladesh: if a doctor prescribed it, use it the way they advised.",
+              "বাংলাদেশে এটি প্রেসক্রিপশনের ওষুধ: ডাক্তার দিয়ে থাকলে তাঁর পরামর্শমতো ব্যবহার করুন।")
 _RX_SOURCE = ("Fashion AI prescription-only list (S8-6, skin/rx_only.py; RS-2)",
               "https://github.com/omarfarukhridoy40/Fashion-AI/blob/main/docs/review/clinical-decisions.md", D(2026, 12, 11))
 # Medicine-only terms that are also on an EU list get that source instead (reason stays the medicine one).
 _RX_EU = {"hydroquinone": ("EU Regulation 1223/2009 Annex III (not allowed in skin products); prescription in Bangladesh",
                            EU_1223, D(2009, 11, 30)),
           "tretinoin": ("EU Regulation 1223/2009 Annex II; prescription in Bangladesh", EU_1223, D(2009, 11, 30))}
-_STEROID = ("A steroid medicine: on the skin without a doctor it can thin the skin and cause acne and marks.",
-            "স্টেরয়েড ওষুধ: ডাক্তার ছাড়া ত্বকে ব্যবহারে ত্বক পাতলা হয়, ব্রণ ও দাগ হতে পারে।")
+# IC-8c: the owner's wording from the Sprint 10 addendum (IC-9 table); the same effects as before, now with who and how.
+_STEROID = ("A steroid medicine: if a doctor prescribed it, use it the way, and for as long as, they advised. Used for a long "
+            "time on the face, or to lighten skin, it can thin the skin and cause acne and marks.",
+            "স্টেরয়েড ওষুধ: ডাক্তার দিয়ে থাকলে তিনি যেভাবে ও যত দিন বলেছেন, সেভাবে ব্যবহার করুন। মুখে অনেক দিন, বা ত্বক ফর্সা "
+            "করতে ব্যবহার করলে ত্বক পাতলা হতে পারে, ব্রণ ও দাগ হতে পারে।")
 _STEROIDS = {"clobetasol", "clobetasone", "halobetasol", "betamethasone", "mometasone", "fluocinolone", "fluticasone",
              "triamcinolone", "hydrocortisone", "desonide", "desoximetasone", "dexamethasone", "prednisolone", "steroid",
              "betnovate", "dermovate", "diprosone", "elocon"}

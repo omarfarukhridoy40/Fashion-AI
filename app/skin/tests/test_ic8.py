@@ -201,7 +201,8 @@ class ChildRulesTest(SeededTestCase):
         self.assertEqual(len(note), 1)
         self.assertEqual((note[0]["level"], note[0]["source_name"], note[0]["source_date"]),
                          ("good_to_know", "EU Regulation 1004/2014 (Annex V entry 12a)", "2014-09-18"))
-        self.assertIn("Do not use on the nappy area", note[0]["args"]["reason"])
+        # Owner decision N-15 (12 Dec 2026): the rule is stated, not quoted as a command (was "Do not use on the nappy area").
+        self.assertIn("not for the nappy area", note[0]["args"]["reason"])
         self.assertIn("under3_parabens", codes(check("Aqua, Sodium Butylparaben", "baby")))
         self.assertNotIn("under3_parabens", codes(check("Aqua, Propylparaben", "moisturiser")))
         self.assertNotIn("under3_parabens", codes(check("Aqua, Propylparaben", "")))

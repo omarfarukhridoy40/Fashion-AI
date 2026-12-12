@@ -107,7 +107,8 @@ class VerdictTest(SeededTestCase):
         # IC-4 owner spec "do I need it": a gentle duplicate of the routine is Not needed (was Use with care).
         double = self.run_verdict("Water, Niacinamide", routine_keys=["niacinamide"])
         self.assertEqual((double["verdict"], double["reasons"][0]["code"]), (NOT_NEEDED, "duplicate"))
-        self.assertIn("double up", self.run_verdict("Water, Retinol", pm=["retinol"], routine_keys=["retinol"])["reasons"][0]["text"])
+        # Owner decision N-15 (12 Dec 2026): "Using one or the other is usually enough" (was "Don't double up").
+        self.assertIn("one or the other", self.run_verdict("Water, Retinol", pm=["retinol"], routine_keys=["retinol"])["reasons"][0]["text"])
         self.assertEqual(self.run_verdict("Mystery Complex X")["verdict"], CARE)
         # IC-1: no comedogenic ratings (owner's Sprint 9 spec), so coconut oil no longer gives Use with care.
         self.assertEqual(self.run_verdict("Coconut Oil, Water", skin_type="Oily")["verdict"], GOOD)

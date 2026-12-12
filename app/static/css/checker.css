@@ -6,11 +6,13 @@
 .ic-findings { padding-left: 1.1rem; }
 .ic-finding { margin: .4rem 0; }
 .ic-source { display: block; font-size: .8rem; color: var(--muted); }
-.ic-safety--banned { border-left: 4px solid #b42318; }
-.ic-safety--restricted { border-left: 4px solid #c4320a; }
-.ic-safety--good_to_know { border-left: 4px solid #b54708; }
-.ic-safety--no_list, .ic-safety--partial { border-left: 4px solid #667085; }
-.ic-safety--none { border-left: 4px solid #027a48; }
+/* IC-8c (owner decision N-15): awareness, not alarm. No red: amber for caution, neutral grey for information. "Nothing
+   flagged" is neutral, not green (green reads as "safe", N-5). */
+.ic-safety--banned, .ic-safety--restricted, .ic-notice { border-left: 4px solid #b54708; }
+.ic-safety--good_to_know, .ic-safety--no_list, .ic-safety--partial, .ic-safety--none { border-left: 4px solid #667085; }
+.ic-level { display: inline-block; margin: 0 0 .4rem; padding: .15rem .6rem; border-radius: 999px; font-size: .85rem;
+  font-weight: 600; background: #f2f4f7; color: #344054; }
+.ic-safety--banned .ic-level, .ic-safety--restricted .ic-level { background: #fff4e0; color: #8a5300; }
 .ic-label-note { margin-top: .5rem; }
 .ic-ingredients { padding-left: 1.2rem; }
 .ic-ingredients li { margin: .45rem 0; }

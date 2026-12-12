@@ -2357,3 +2357,41 @@ The children's rules' wording also needs the healthcare-reviewer.
 | (category) Baby skincare | শিশুর ত্বকের যত্ন |
 | (category) Hair care | চুলের যত্ন |
 | (category) Makeup | মেকআপ |
+
+## Sprint 10: IC-8c awareness, not alarm (owner decisions N-15, N-16, 12 Dec 2026)
+
+**PROVISIONAL drafts** written by Claude, not yet checked by a native speaker. Each replaces the Bangla of an English text
+whose sense changed (no commands, "not allowed" instead of "banned", the doctor respected). Interface lines are in
+`app/locale/bn/LC_MESSAGES/django.po`; the substance and children's reasons are database content (`*_bn` columns, migration
+`skin 0039`, seeds in `app/skin/ingredient_data/safety.py` and `categories.py`). Rows marked **CLINICAL** also need a clinician.
+The full old/new English list is in `docs/reports/sprint-10.md`.
+
+| Flag | English | Bangla draft |
+|---|---|---|
+|  | Ask a doctor first | আগে ডাক্তারকে জিজ্ঞেস করুন |
+|  | Caution | সতর্কতা |
+|  | Caution: medicine | সতর্কতা: ওষুধ |
+|  | Nothing flagged | কিছু চিহ্নিত হয়নি |
+|  | We found nothing on the safety lists we check. | আমরা যে নিরাপত্তা-তালিকাগুলো দেখি, তাতে কিছু পাওয়া যায়নি। |
+|  | We found nothing on the safety lists in the names we recognised. We could not read %(count)s. | যে নামগুলো আমরা চিনেছি, তাতে নিরাপত্তা-তালিকার কিছু পাওয়া যায়নি। %(count)sটি নাম আমরা পড়তে পারিনি। |
+| CLINICAL | We found no ingredient list for this whitening or beauty cream. BSTI has found mercury in some creams sold without a list, and mercury isn't printed on labels. If you use it, buy from a trusted seller and look for the list on the pack. | এই ফর্সাকারী বা বিউটি ক্রিমের কোনো উপাদান তালিকা আমরা পাইনি। তালিকা ছাড়া বিক্রি হওয়া কিছু ক্রিমে বিএসটিআই পারদ পেয়েছে, আর পারদের নাম লেবেলে ছাপা থাকে না। ব্যবহার করলে বিশ্বস্ত বিক্রেতার কাছ থেকে কিনুন এবং প্যাকেটে তালিকাটি খুঁজে দেখুন। |
+|  | The list on %(source)s (checked %(checked)s) includes %(name)s, which is not allowed in cosmetics in %(where)s since %(since)s. Check the label on your pack: newer packs may differ. %(reason)s | %(source)s-এর তালিকায় (%(checked)s তারিখে দেখা) %(name)s আছে, যা %(since)s সাল থেকে %(where)s-এ প্রসাধনীতে অনুমোদিত নয়। আপনার প্যাকেটের লেবেল দেখুন: নতুন প্যাকেটে তালিকা আলাদা হতে পারে। %(reason)s |
+|  | It contains %(name)s, which is not allowed in cosmetics in %(where)s since %(since)s. %(reason)s | এতে %(name)s আছে, যা %(since)s সাল থেকে %(where)s-এ প্রসাধনীতে অনুমোদিত নয়। %(reason)s |
+|  | It contains %(name)s, which is on a regulator's list of substances not allowed in cosmetics. %(reason)s | এতে %(name)s আছে, যা প্রসাধনীতে অনুমোদিত নয় এমন উপাদানের একটি নিয়ন্ত্রক সংস্থার তালিকায় আছে। %(reason)s |
+|  | It contains %(name)s. %(reason)s | এতে %(name)s আছে। %(reason)s |
+|  | %(names)s: this app doesn't suggest it during pregnancy or breastfeeding. Matters if you are pregnant. | %(names)s: গর্ভাবস্থা বা বুকের দুধ খাওয়ানোর সময় এই অ্যাপ এটি পরামর্শ দেয় না। আপনি গর্ভবতী হলে এটি জরুরি। |
+|  | Its list includes something not allowed in EU cosmetics (see the safety notes). If your pack lists it too, you may prefer another product. | এর তালিকায় ইউরোপীয় ইউনিয়নের প্রসাধনীতে অনুমোদিত নয় এমন একটি উপাদান আছে (নিরাপত্তার নোট দেখুন)। আপনার প্যাকেটের তালিকাতেও যদি এটি থাকে, আপনি হয়তো অন্য একটি পণ্য বেছে নিতে চাইবেন। |
+|  | It contains something not allowed in EU cosmetics (see the safety notes). You may prefer another product. | এতে ইউরোপীয় ইউনিয়নের প্রসাধনীতে অনুমোদিত নয় এমন একটি উপাদান আছে (নিরাপত্তার নোট দেখুন)। আপনি হয়তো অন্য একটি পণ্য বেছে নিতে চাইবেন। |
+|  | It includes something on a regulator's list (see the safety notes). | এতে একটি নিয়ন্ত্রক সংস্থার তালিকায় থাকা একটি উপাদান আছে (নিরাপত্তার নোট দেখুন)। |
+| CLINICAL | It contains a prescription medicine. If a doctor prescribed it, use it the way they advised; if not, ask a doctor first. | এতে একটি প্রেসক্রিপশনের ওষুধ আছে। ডাক্তার দিয়ে থাকলে তাঁর পরামর্শমতো ব্যবহার করুন; না দিয়ে থাকলে আগে একজন ডাক্তারকে জিজ্ঞেস করুন। |
+| CLINICAL | Your answers suggest seeing a dermatologist. It's worth asking them before you add new products. | আপনার উত্তর থেকে মনে হচ্ছে একজন চর্মরোগ বিশেষজ্ঞকে দেখানো ভালো। নতুন পণ্য যোগ করার আগে তাঁকে জিজ্ঞেস করে নেওয়া ভালো। |
+|  | It has %(names)s, which this app doesn't suggest during pregnancy or breastfeeding. Ask your doctor before using it. | এতে %(names)s আছে, যা এই অ্যাপ গর্ভাবস্থা বা বুকের দুধ খাওয়ানোর সময় পরামর্শ দেয় না। ব্যবহারের আগে আপনার ডাক্তারকে জিজ্ঞেস করুন। |
+|  | Your routine already has %(names)s. Using one or the other is usually enough. | আপনার রুটিনে আগে থেকেই %(names)s আছে। সাধারণত যেকোনো একটিই যথেষ্ট। |
+| CLINICAL | (substance reason, mercury) Mercury can damage the kidneys and nerves. | পারদ কিডনি ও স্নায়ুর ক্ষতি করতে পারে। |
+| CLINICAL | (substance reason, prescription medicines) A prescription medicine in Bangladesh: if a doctor prescribed it, use it the way they advised. | বাংলাদেশে এটি প্রেসক্রিপশনের ওষুধ: ডাক্তার দিয়ে থাকলে তাঁর পরামর্শমতো ব্যবহার করুন। |
+| CLINICAL | (substance reason, steroid creams) A steroid medicine: if a doctor prescribed it, use it the way, and for as long as, they advised. Used for a long time on the face, or to lighten skin, it can thin the skin and cause acne and marks. | স্টেরয়েড ওষুধ: ডাক্তার দিয়ে থাকলে তিনি যেভাবে ও যত দিন বলেছেন, সেভাবে ব্যবহার করুন। মুখে অনেক দিন, বা ত্বক ফর্সা করতে ব্যবহার করলে ত্বক পাতলা হতে পারে, ব্রণ ও দাগ হতে পারে। |
+| CLINICAL | (children's rule, parabens) in the EU it isn't allowed in leave-on products for the nappy area of children under three, and other leave-on products for children under three that contain it have to say on the label that they are not for the nappy area. | ইউরোপে, তিন বছরের কম বয়সী শিশুদের ন্যাপির জায়গায় রেখে দেওয়া পণ্যে এটি অনুমোদিত নয়, আর এটি আছে এমন শিশুদের অন্য রেখে দেওয়া পণ্যের গায়ে লেখা থাকতে হয় যে সেগুলো ন্যাপির জায়গার জন্য নয়। |
+| CLINICAL | (children's rule, salicylic acid) in the EU it isn't allowed in products for children under three, except shampoos. | ইউরোপে, তিন বছরের কম বয়সী শিশুদের পণ্যে এটি অনুমোদিত নয়, শ্যাম্পু ছাড়া। |
+| CLINICAL | (children's rule, IPBC) in the EU it isn't allowed in products for children under three, except bath products, shower gels and shampoo. | ইউরোপে, তিন বছরের কম বয়সী শিশুদের পণ্যে এটি অনুমোদিত নয়, গোসলের পণ্য, শাওয়ার জেল ও শ্যাম্পু ছাড়া। |
+
+The IC-8 rows above for the three children's rules are superseded by these.

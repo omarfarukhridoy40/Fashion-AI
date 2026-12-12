@@ -2,6 +2,8 @@
 {# IC-7: one checker result (safety for everyone, the personal verdict when there is one, every ingredient explained). #}
 <div class="dash-card ic-safety ic-safety--{{ result.safety.level }}" data-testid="ic-safety" data-level="{{ result.safety.level }}">
   <div class="card-title">{% translate "Safety check" %}</div>
+  {# IC-8c (owner decision N-15): one short line first (the level's label), the details below. #}
+  {% if result.safety.level_label %}<span class="ic-level" data-testid="ic-level">{{ result.safety.level_label }}</span>{% endif %}
   {% if result.safety.headline %}<p class="card-desc">{{ result.safety.headline }}</p>{% endif %}
   {% if result.safety.findings %}
   <ul class="ic-findings">

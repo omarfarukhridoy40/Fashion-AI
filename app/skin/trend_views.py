@@ -6,7 +6,7 @@ from datetime import timedelta
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone, translation
-from django.utils.translation import gettext, gettext_noop
+from django.utils.translation import gettext
 
 from fashion.models import FashionProfile
 from fashion.services import current_season
@@ -22,8 +22,7 @@ from .views import _regenerate_result, _user_is_sensitivity_restricted
 MAX_ITEMS = 50
 RECENT_WEEKS = 8            # PROVISIONAL: items older than 8 weeks drop off Trend Picks
 CHECKS_PER_HOUR = 60        # review H3: the web check, like the API's trend_check scope
-VERDICT_LABELS = {"good_fit": gettext_noop("Good fit"), "not_needed": gettext_noop("Not needed"), "use_with_care": gettext_noop("Use with care"),
-                  "not_for_you": gettext_noop("Not for you")}
+# IC-8c: the verdict's label comes from the checker (skin.ingredients.service.verdict_label); no copy here.
 
 
 def trend_user(user):
