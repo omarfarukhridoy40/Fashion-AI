@@ -235,7 +235,8 @@ def safety_check(profile, tables, under_3=False):
                                   "since": since, "source": _host(product.get("source_url", "")),
                                   "checked": product.get("checked_on", "")},
                          "reason_bn": hit.get("reason_bn", ""), "source_name": hit["source_name"],
-                         "source_url": hit["source_url"], "source_date": hit["source_date"], "possible": bool(hit.get("possible"))})
+                         "source_url": hit["source_url"], "source_date": hit["source_date"], "possible": bool(hit.get("possible")),
+                         "not_suggested": bool(hit.get("not_suggested"))})
     findings += _leave_on(profile, tables)
     if under_3:
         findings += _child_rules(profile, tables)

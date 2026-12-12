@@ -12,7 +12,7 @@ Annex entry numbers are PROVISIONAL until checked against CosIng (RS-20 open que
 import datetime
 
 from ..ingredients.parse import norm
-from ..rx_only import ISOTRETINOIN_TERMS, PREGNANCY_UNSAFE_TERMS, RX_ONLY_TERMS, STEROID_BRAND_TERMS, STEROID_TERMS, term_key
+from ..rx_only import ISOTRETINOIN_TERMS, PREGNANCY_UNSAFE_TERMS, RX_BRAND_TERMS, RX_ONLY_TERMS, STEROID_TERMS, term_key
 
 EU_1223 = "https://eur-lex.europa.eu/eli/reg/2009/1223/oj"
 MINAMATA = "https://minamataconvention.org/en/topics/mercury-cosmetics"
@@ -28,11 +28,16 @@ _MERCURY = ("Mercury is absorbed through the skin with regular use. It can damag
             "দাগ সৃষ্টি করতে পারে, আর গর্ভের শিশুর ক্ষতি করতে পারে।")
 _MERCURY_SOURCE = ("Minamata Convention Annex A; EU Regulation 1223/2009 Annex II", MINAMATA, D(2020, 12, 31))
 
+_MERCURY_TERMS = (("mercury", "পারদ"), ("mercuric chloride", ""), ("mercurous chloride", ""), ("calomel", ""),
+                  ("ammoniated mercury", ""), ("hydrargyri", ""), ("mercuric iodide", ""), ("mercuric oxide", ""),
+                  ("hydrargyrum", ""), ("parod", ""))
+# OD-1 (owner decision N-18b, 12 Dec 2026): a finding on these reads "Not suggested" (safety label and personal label), not
+# "Caution" / "Use with care". Calm, no command, nothing blocked. SafetySubstance.not_suggested is admin-editable: the
+# dermatologist may flag more substances as data (docs/review/dermatologist-package.md).
+NOT_SUGGESTED_TERMS = frozenset(term for term, _ in _MERCURY_TERMS)
 # (term, term_bn, reason, reason_bn, source_name, source_url, source_date, pregnancy_unsafe)
 BANNED = (
-    *[(t, bn, *_MERCURY, *_MERCURY_SOURCE, True) for t, bn in (
-        ("mercury", "পারদ"), ("mercuric chloride", ""), ("mercurous chloride", ""), ("calomel", ""), ("ammoniated mercury", ""),
-        ("hydrargyri", ""), ("mercuric iodide", ""), ("mercuric oxide", ""), ("hydrargyrum", ""), ("parod", ""))],
+    *[(t, bn, *_MERCURY, *_MERCURY_SOURCE, True) for t, bn in _MERCURY_TERMS],
     ("butylphenyl methylpropional", "", "Lilial, a fragrance: it can harm fertility.",
      "লিলিয়াল, একটি সুগন্ধি: এটি প্রজনন-ক্ষমতার ক্ষতি করতে পারে।",
      "EU Regulation 2021/1902 (Annex II)", "https://eur-lex.europa.eu/eli/reg/2021/1902/oj", D(2022, 3, 1), True),
@@ -124,7 +129,7 @@ _STEROIDS = STEROID_TERMS
 def restricted_rows():
     """(term, reason, reason_bn, source_name, source_url, source_date, pregnancy_unsafe), one per rx_only spelling (no brands)."""
     rows = []
-    for term in dict.fromkeys(term_key(t) for t in RX_ONLY_TERMS if term_key(t) not in STEROID_BRAND_TERMS):
+    for term in dict.fromkeys(term_key(t) for t in RX_ONLY_TERMS if term_key(t) not in RX_BRAND_TERMS):
         reason, reason_bn = _STEROID if term in _STEROIDS else _HYDROQUINONE if term == "hydroquinone" else _RX_REASON
         rows.append((term, reason, reason_bn, *_RX_EU.get(term, _RX_SOURCE), term in PREGNANCY_UNSAFE_TERMS | ISOTRETINOIN_TERMS))
     rows.append(("oral tranexamic acid", *_RX_REASON, *_RX_SOURCE, False))
@@ -169,12 +174,16 @@ def load_safety(SafetySubstance, BannedProduct, Ingredient=None):
     def fits(reason, reason_bn):
         return len(reason) <= max_reason and len(reason_bn) <= max_reason_bn
 
+    # OD-1: older migrations call this with historical models that have no not_suggested column yet (0046 adds it).
+    flag = {f.name for f in SafetySubstance._meta.get_fields()} >= {"not_suggested"}
+
     new = []
     for term, term_bn, reason, reason_bn, source_name, source_url, source_date, pregnancy in BANNED:
         if ("banned", norm(term)) not in have and fits(reason, reason_bn):
             new.append(SafetySubstance(level="banned", term=norm(term), term_bn=term_bn, reason=reason, reason_bn=reason_bn,
                                        source_name=source_name, source_url=source_url, source_date=source_date,
-                                       pregnancy_unsafe=pregnancy, rx_only=False))
+                                       pregnancy_unsafe=pregnancy, rx_only=False,
+                                       **({"not_suggested": norm(term) in NOT_SUGGESTED_TERMS} if flag else {})))
     for term, reason, reason_bn, source_name, source_url, source_date, pregnancy in restricted_rows():
         if ("restricted", term) not in have and fits(reason, reason_bn):
             new.append(SafetySubstance(level="restricted", term=term, reason=reason, reason_bn=reason_bn, rx_only=True,

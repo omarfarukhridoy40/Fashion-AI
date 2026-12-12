@@ -33,10 +33,14 @@ RX_ONLY_TERMS = (
     # systemic and hormonal
     "spironolactone", "ivermectin", "methotrexate", "ciclosporin", "cyclosporine", "hydroxychloroquine", "cyproterone",
 )
-# IC-9 (owner rule d, 12 Dec 2026): brand names count only for a doctor's routine step (doctor/rules.py) and, as whole names,
-# for the medicine entries (MedicineProduct). The checker never matches a brand inside a pasted list or a product name:
-# generic names only there (rx_terms_in(text, brands=False)).
+# IC-9 (owner rule d, 12 Dec 2026), widened to every prescription-medicine brand by owner decision N-18c (12 Dec 2026):
+# brand names count only for a doctor's routine step (doctor/rules.py) and, as whole names, for the medicine entries
+# (MedicineProduct). The checker never matches a brand inside a pasted list or a product name: generic names only there
+# (rx_terms_in(text, brands=False)). Each brand's generics stay in the scan: Retin-A and Retino-A = tretinoin; Accutane and
+# Roaccutane = isotretinoin; Melacare and Tri-Luma = hydroquinone + tretinoin + fluocinolone acetonide (as on the packs).
+# This is the one place a term is marked as a brand; every other RX_ONLY_TERMS entry is a generic name.
 STEROID_BRAND_TERMS = frozenset({"betnovate", "dermovate", "diprosone", "elocon"})
+RX_BRAND_TERMS = frozenset({"retin a", "retino a", "accutane", "roaccutane", "melacare", "tri luma"}) | STEROID_BRAND_TERMS
 # The generic topical steroids (and the word itself): the S8-6 steroid reason, the medicine entries' steroid texts.
 STEROID_TERMS = frozenset({"clobetasol", "clobetasone", "halobetasol", "betamethasone", "mometasone", "fluocinolone", "fluticasone",
                            "triamcinolone", "hydrocortisone", "desonide", "desoximetasone", "dexamethasone", "prednisolone", "steroid",
@@ -70,13 +74,14 @@ def _pattern(terms):
 
 
 _PATTERN = _pattern({term_key(t) for t in RX_ONLY_TERMS})
-_GENERIC_PATTERN = _pattern({term_key(t) for t in RX_ONLY_TERMS} - STEROID_BRAND_TERMS)
+RX_GENERIC_TERMS = frozenset(term_key(t) for t in RX_ONLY_TERMS) - RX_BRAND_TERMS
+_GENERIC_PATTERN = _pattern(RX_GENERIC_TERMS)
 
 
 def rx_terms_in(text, brands=True):
     """
     The prescription-only medicines named in `text` (lower case, in order, no repeats). brands=False (the ingredient
-    checker, IC-9 rule d) leaves out the brand names: a pasted list or a product name is read for generic names only.
+    checker, IC-9 rule d and N-18c) leaves out every brand name: a pasted list or a product name is read for generic names only.
     """
     found = []
     for match in (_PATTERN if brands else _GENERIC_PATTERN).finditer(text or ""):

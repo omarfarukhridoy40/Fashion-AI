@@ -246,6 +246,19 @@ IC-8 review follow-up (12 Dec 2026). The first-aid specifics stay; the commands 
 | swollen face (kept as a direct instruction: an emergency) | If your face is swollen, see a doctor today, and get emergency care if your lips or throat swell or breathing is hard. |
 | next goal | It's worth seeing a dermatologist first. After that, redo the analysis to get steps that fit their advice. |
 
+## 5. Sprint 11 (12 December 2026): "Not suggested" and brand names
+
+- **"Not suggested" (owner decision N-18b).** A finding on mercury (any of its names: mercury, mercuric chloride, mercurous
+  chloride, calomel, ammoniated mercury, hydrargyri, mercuric iodide, mercuric oxide, hydrargyrum, parod) now reads
+  **"Not suggested"**, both as the safety label (everyone) and as the personal label (signed in), instead of "Caution" /
+  "Use with care". Nothing is blocked and the reviewed mercury text is unchanged. **You can add more substances**: in the
+  admin, Safety substances, tick "Not suggested" on a row. Which others would you mark?
+- **Brand names in pasted lists (owner decision N-18c).** A pasted ingredient list is now read for generic names only, for every
+  prescription medicine (before: only the four steroid brands). Retin-A and Retino-A are caught as tretinoin; Accutane and
+  Roaccutane as isotretinoin; Melacare and Tri-Luma as hydroquinone, tretinoin and fluocinolone acetonide. A doctor's routine
+  step that names a brand is still treated as a prescription. Is any other brand-only name used on Bangladeshi labels without
+  its generic?
+
 ## How to send feedback
 
 Write in the two files directly, or send notes by email with the row id (matrix) or the decision number (for example "C-4"). Nothing you change needs a programmer to understand the medicine: we turn each note into a content update and a test, and send you the new matrix.

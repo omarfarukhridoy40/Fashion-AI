@@ -230,6 +230,8 @@ class SafetySubstance(models.Model):
     term_bn = models.CharField(max_length=200, blank=True, default="")
     ingredient = models.ForeignKey(Ingredient, on_delete=models.SET_NULL, null=True, blank=True, related_name="safety_entries")
     rx_only = models.BooleanField(default=False, help_text="A prescription medicine in Bangladesh (S8-6 list).")
+    # OD-1 (owner decision N-18b): a finding on this substance reads "Not suggested" instead of "Caution" / "Use with care".
+    not_suggested = models.BooleanField(default=False, help_text='A finding reads "Not suggested" (mercury; the dermatologist may add more).')
     pregnancy_unsafe = models.BooleanField(default=False)
     # review follow-up: the specific texts (N-16) need more than 300; IC-9 healthcare review (0045): the steroid reason ~590
     reason = models.CharField(max_length=1000)

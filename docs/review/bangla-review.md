@@ -2622,3 +2622,15 @@ tested amount"; in the consent box only "সেই কপি আমার সঙ
 |  | The sun's UV is strongest from two hours before to two hours after solar noon: roughly 10 am to 2 pm in Bangladesh. | সূর্যের UV সবচেয়ে বেশি থাকে সৌর দুপুরের দুই ঘণ্টা আগে থেকে দুই ঘণ্টা পর পর্যন্ত: বাংলাদেশে মোটামুটি সকাল ১০টা থেকে দুপুর ২টা। |
 |  | Tk %(price)s, %(size)s %(unit)s ≈ %(days)s days at the tested amount ≈ at least Tk %(per_day)s a day | ৳%(price)s, %(size)s %(unit)s ≈ পরীক্ষার পরিমাণে %(days)s দিন ≈ দিনে অন্তত ৳%(per_day)s |
 |  | I agree that Fashion AI may use my answers, including anything I wrote about my skin or health, to suggest a skincare routine. If I use the camera, the numbers it measures (not the photo) are kept so I can see my progress. My answers (including pregnancy and age group), results and camera numbers are also kept without my name, contact details, anything I wrote or the time, to research and improve the app, even if I delete my data or my account; that copy is not linked to me, so it stays. I can delete everything personal from my dashboard at any time; answers and camera numbers given while logged out lose any link to me after 90 days. If I book a doctor, they see the result I attach and can change my routine. | আমি রাজি যে Fashion AI আমার উত্তর, ত্বক বা স্বাস্থ্য নিয়ে আমি যা লিখেছি তা-সহ, ব্যবহার করে আমাকে স্কিনকেয়ার রুটিন সাজেস্ট করবে। আমি ক্যামেরা ব্যবহার করলে, এটি যে সংখ্যাগুলো মাপে (ছবি নয়) সেগুলো রাখা হবে, যাতে আমি আমার অগ্রগতি দেখতে পারি। অ্যাপ নিয়ে গবেষণা ও উন্নতির জন্য আমার উত্তর (গর্ভাবস্থা ও বয়সসীমা-সহ), ফলাফল ও ক্যামেরার সংখ্যা আমার নাম, যোগাযোগের তথ্য, আমার লেখা কিছু বা সময় ছাড়া রাখা হবে, আমি আমার ডেটা বা অ্যাকাউন্ট মুছে দিলেও; সেই কপি আমার সঙ্গে যুক্ত থাকে না, তাই সেটি থেকে যায়। আমি যেকোনো সময় ড্যাশবোর্ড থেকে আমার সব ব্যক্তিগত তথ্য মুছে দিতে পারি; লগ-ইন না করে দেওয়া উত্তর ও ক্যামেরার সংখ্যার সাথে আমার যোগসূত্র ৯০ দিন পর মুছে যায়। আমি ডাক্তার বুক করলে তিনি আমার সংযুক্ত ফলাফল দেখবেন এবং আমার রুটিন বদলাতে পারবেন। |
+
+## Sprint 11: OD-1 (12 Dec 2026)
+
+**PROVISIONAL drafts** written by Claude, not yet checked by a native speaker (`app/locale/bn/LC_MESSAGES/django.po`). In both
+dashboard texts only the "not linked" part changed, using the DF-1 wording ("আমার সঙ্গে যুক্ত থাকে না").
+
+| Flag | English | Bangla draft |
+|---|---|---|
+|  | Not suggested | পরামর্শ দেওয়া হয় না |
+|  | older research estimate: ৳%(low)s to ৳%(high)s | পুরোনো গবেষণার আনুমানিক দাম: ৳%(low)s থেকে ৳%(high)s |
+|  | (dashboard consent box) … that copy is not linked to me, so it stays. … | … সেই কপি আমার সঙ্গে যুক্ত থাকে না, তাই সেটি থেকে যায়। … |
+|  | (Your Data card) … it isn't linked to you, so it can't be found and removed later. … | … সেটি আপনার সঙ্গে যুক্ত নয়, তাই পরে খুঁজে মোছা যায় না। … |

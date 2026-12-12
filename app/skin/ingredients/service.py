@@ -38,6 +38,10 @@ ASK_DOCTOR_REASONS = {"pregnancy", "medicine_only", "red_flag"}
 SAFETY_LABELS = {BANNED: gettext_noop("Caution"), RESTRICTED: gettext_noop("Caution"), GOOD_TO_KNOW: gettext_noop("Good to know"),
                  NONE: gettext_noop("Nothing flagged")}
 MEDICINE_LABEL = gettext_noop("Caution: medicine")
+# OD-1 (owner decision N-18b): a finding on a SafetySubstance with not_suggested (mercury) reads "Not suggested", as the safety
+# label and as the personal label, signed in or out. Amber, as "Caution". Precedence of personal labels:
+# "Not suggested" > "Ask a doctor first" > "Use with care".
+NOT_SUGGESTED = gettext_noop("Not suggested")
 _memo = {"version": None, "kb": None}
 
 
@@ -200,8 +204,14 @@ FACE_ONLY = gettext_noop("Personal fit is worked out for face skincare only.")
 UNDER_3 = gettext_noop("Checked against the EU rules for children under 3.")
 
 
-def verdict_label(verdict, reasons):
-    """IC-8c: the label shown for a personal verdict key (msgid; translate it with gettext)."""
+def _not_suggested(findings):
+    return any(f.get("not_suggested") for f in findings or ())
+
+
+def verdict_label(verdict, reasons, findings=()):
+    """IC-8c: the label shown for a personal verdict key (msgid; translate it with gettext). `findings`: the safety findings."""
+    if verdict == NOT_FOR_YOU and _not_suggested(findings):
+        return NOT_SUGGESTED
     if verdict == NOT_FOR_YOU:
         strong = {r["code"] for r in reasons if r["level"] == NOT_FOR_YOU}
         return ASK_DOCTOR if strong & ASK_DOCTOR_REASONS else VERDICT_LABELS[CARE]
@@ -210,6 +220,8 @@ def verdict_label(verdict, reasons):
 
 def safety_label(level, findings):
     """IC-8c: the label shown for a safety level ("" for partial and no_list). A medicine alone reads "Caution: medicine"."""
+    if _not_suggested(findings):
+        return NOT_SUGGESTED
     if level == RESTRICTED and any(f["code"] == "restricted_rx" for f in findings):
         return MEDICINE_LABEL
     return SAFETY_LABELS.get(level, "")
@@ -236,7 +248,8 @@ def check(profile, user, for_baby=False):
     }
     personal = found["personal"]
     if personal:
-        personal = {"verdict": personal["verdict"], "verdict_label": gettext(verdict_label(personal["verdict"], personal["reasons"])),
+        label = verdict_label(personal["verdict"], personal["reasons"], safety["findings"])
+        personal = {"verdict": personal["verdict"], "verdict_label": gettext(label),
                     "reasons": [{"level": r["level"], "code": r["code"], "text": _text(r["text"], r["args"], rows)}
                                 for r in personal["reasons"]],
                     "good": [_text(g["text"], g["args"], rows) for g in personal["good"]]}
@@ -371,7 +384,8 @@ def sunscreen_list(user):
             personal = found["personal"]
             if personal and not found["face_only"]:
                 item["personal"] = {"verdict": personal["verdict"],
-                                    "verdict_label": gettext(verdict_label(personal["verdict"], personal["reasons"]))}
+                                    "verdict_label": gettext(verdict_label(personal["verdict"], personal["reasons"],
+                                                                           found["safety"]["findings"]))}
         out.append(item)
     return out
 

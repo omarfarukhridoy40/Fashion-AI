@@ -389,7 +389,7 @@ def get_ingredient_kb():
     safety = {}
     other_names = []
     for row in SafetySubstance.objects.filter(is_active=True).order_by("level").values(
-            "level", "term", "term_bn", "rx_only", "pregnancy_unsafe", "reason", "reason_bn", "source_name", "source_url",
+            "level", "term", "term_bn", "rx_only", "pregnancy_unsafe", "not_suggested", "reason", "reason_bn", "source_name", "source_url",
             "source_date", "ingredient_id"):
         row["source_date"] = row["source_date"].isoformat()
         ingredient_id = row.pop("ingredient_id")
