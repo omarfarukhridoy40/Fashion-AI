@@ -55,8 +55,9 @@ def _pregnancy_unsafe_keys(profile, unsafe_keys):
 
 
 # IC-12 (owner decision N-15 wording, Sprint 11 run file): a product sold as medicated. No commands.
-MEDICATED_NOTE = gettext_noop("Sold as a medicated product (%(claim)s). Medicines follow different rules from cosmetics; the pack, "
-                              "or the doctor who prescribed it, gives the directions.")
+# Sprint 11 healthcare review: the claim is the listing's (not checked by us), and many such products need no prescription.
+MEDICATED_NOTE = gettext_noop("The listing sells this as medicated (%(claim)s). Medicines follow different rules from cosmetics; the "
+                              "pack, or a doctor if one prescribed it, gives the directions.")
 
 
 def jurisdiction(hit):

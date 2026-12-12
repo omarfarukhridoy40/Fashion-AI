@@ -263,7 +263,7 @@ IC-8 review follow-up (12 Dec 2026). The first-aid specifics stay; the commands 
 
 574 shampoos, soaps, washes, deodorants, powders, baby products and shaving products were added. They get the safety check only (no personal verdict). Please look at:
 
-1. **Medicated products** (105, e.g. anti-dandruff, lice, nappy rash). Each gets a "Good to know" note: "Sold as a medicated product (anti-dandruff). Medicines follow different rules from cosmetics; the pack, or the doctor who prescribed it, gives the directions." Is that enough?
+1. **Medicated products** (105, e.g. anti-dandruff, lice, nappy rash). Each gets a "Good to know" note: "The listing sells this as medicated (anti-dandruff). Medicines follow different rules from cosmetics; the pack, or a doctor if one prescribed it, gives the directions." (Reworded after the healthcare review: the claim is the listing's, and many need no prescription.) Is that enough?
 2. **Zelso and Platina shampoos** (ketoconazole 2% + zinc pyrithione 1%, named on the pack): they show the EU-cosmetics line for zinc pyrithione ("Caution") plus the medicated note. Is ketoconazole 2% shampoo, or a permethrin soap, prescription-only in Bangladesh? Today neither is on the restricted list.
 3. **Talc in baby powders:** "In the EU, talc powders for children under 3 carry the label 'Keep powder away from children's nose and mouth'." (EU Regulation 1223/2009, Annex III entry 59.) Shown for baby powders only (1 of 12 has a list: Meril).
 4. **Not shown on a baby wash or shampoo:** the IPBC under-3 rule (the EU exception for bath products, shower gels and shampoo) and the nappy-area paraben rule (leave-on only). The general salicylic-acid note still appears on rinse-off products: should it?
@@ -276,9 +276,11 @@ The ingredient page and each line of a checked list now show, for 25 common acti
 
 1. **Every text** (PROVISIONAL until you have read it). Where the evidence is weak (mandelic acid, sulfur, glutathione, alpha-arbutin, bakuchiol), the text says so.
 2. **Pregnancy flags without a checked source:** alpha-arbutin and tranexamic acid are flagged "avoid in pregnancy", kojic acid and bakuchiol "ask a doctor". No source we opened states this. Do the flags stay?
-3. **Zinc pyrithione:** our safety list says "it can harm fertility". SCCS/1614/19 says it is unlikely to be of concern for fertility; its EU hazard classification is about harm to the unborn child. Should the line read so?
-4. **Salicylic acid in a shampoo** reads a separate text (flakes and scalp), not the face text.
+3. **Zinc pyrithione:** the safety line said "it can harm fertility". SCCS/1614/19 says fertility is unlikely to be of concern; the EU class (Repr. 1B, H360D) is about the unborn child. Changed (healthcare review, migration 0050) to "the EU classes it as a substance that may harm an unborn baby, based on animal studies". Its row is also marked pregnancy-relevant, which adds "or breastfeeding" in the app: H360D does not cover breastfeeding. Should that stay?
+4. **Salicylic acid in a shampoo** reads a separate text (flakes and scalp), not the face text; a face or body wash reads the face text.
 5. **Not added yet (no ingredient row; owner decision):** retinal, adapalene, ketoconazole, permethrin and coal tar have drafted texts; beta-arbutin is today read as alpha-arbutin (the EU limits differ: 7% vs 2%).
+
+6. **Open from the healthcare review** (sources not opened yet): dibutyl phthalate reads "can harm fertility" (its EU class may be mainly about the unborn child); salicylate salts in a baby shampoo get the under-3 note although the rule's reason allows salts in shampoos (EU 2019/1966); a paste marked "for a baby" never gets the talc note (the EU entry is about powders).
 
 ## How to send feedback
 

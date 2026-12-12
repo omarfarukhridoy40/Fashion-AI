@@ -41,8 +41,10 @@ BANNED = (
     ("butylphenyl methylpropional", "", "Lilial, a fragrance: it can harm fertility.",
      "লিলিয়াল, একটি সুগন্ধি: এটি প্রজনন-ক্ষমতার ক্ষতি করতে পারে।",
      "EU Regulation 2021/1902 (Annex II)", "https://eur-lex.europa.eu/eli/reg/2021/1902/oj", D(2022, 3, 1), True),
-    ("zinc pyrithione", "", "An anti-dandruff ingredient: it can harm fertility.",
-     "খুশকি-রোধী একটি উপাদান: এটি প্রজনন-ক্ষমতার ক্ষতি করতে পারে।",
+    # Sprint 11 healthcare review: SCCS/1614/19 finds fertility unlikely to be of concern; the EU class (Repr. 1B, H360D) is
+    # about the unborn child.
+    ("zinc pyrithione", "", "An anti-dandruff ingredient: the EU classes it as a substance that may harm an unborn baby, based on animal studies.",
+     "খুশকি-রোধী একটি উপাদান: প্রাণীর ওপর গবেষণার ভিত্তিতে ইউরোপ একে গর্ভের শিশুর ক্ষতি করতে পারে এমন উপাদান হিসেবে ধরে।",
      "EU Regulation 2021/1902 (Annex II)", "https://eur-lex.europa.eu/eli/reg/2021/1902/oj", D(2022, 3, 1), True),
     ("hydroxyisohexyl 3-cyclohexene carboxaldehyde", "", "Lyral, a fragrance: a common cause of skin allergy.",
      "লাইরাল, একটি সুগন্ধি: ত্বকের অ্যালার্জির একটি সাধারণ কারণ।",

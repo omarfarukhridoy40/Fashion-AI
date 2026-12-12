@@ -212,15 +212,16 @@ ACTIVES = {
         ],
     },
     "tranexamic_acid": {
+        # Sprint 11 healthcare review: no cited source states a week-8 difference from placebo; tablets are a medicine.
         "may_do": (
-            "A tranexamic acid serum may help fade melasma patches; in studies, differences from placebo showed from about "
-            "week 8. Results are mixed: a 2024 meta-analysis found topical use no better than usual care at 8 and 12 "
-            "weeks, while tablets did better."
+            "A tranexamic acid serum may help fade melasma patches, but the evidence is mixed: a 2024 meta-analysis found "
+            "the serum no better than usual care at 8 and 12 weeks. Tablets did better; they are a medicine taken on a "
+            "doctor's advice."
         ),
         "may_do_bn": (
-            "ট্রানেক্সামিক অ্যাসিড (tranexamic acid) সিরাম মেছতার ছোপ হালকা করতে সাহায্য করতে পারে; গবেষণায় প্রায় ৮ "
-            "সপ্তাহ থেকে প্লাসেবোর সঙ্গে পার্থক্য দেখা গেছে। তবে ফল মিশ্র: ২০২৪ সালের একটি বিশ্লেষণে ত্বকে লাগানোটি ৮ ও ১২ "
-            "সপ্তাহে সাধারণ চিকিৎসার চেয়ে ভালো ছিল না, ট্যাবলেট ভালো ছিল।"
+            "ট্রানেক্সামিক অ্যাসিড (tranexamic acid) সিরাম মেছতার ছোপ হালকা করতে সাহায্য করতে পারে, তবে প্রমাণ মিশ্র: "
+            "২০২৪ সালের একটি বিশ্লেষণে সিরামটি ৮ ও ১২ সপ্তাহে সাধারণ চিকিৎসার চেয়ে ভালো ছিল না। ট্যাবলেট ভালো ছিল; "
+            "সেটি ডাক্তারের পরামর্শে খাওয়ার ওষুধ।"
         ),
         "to_know": (
             "Some people get skin irritation, dryness, scaling or redness where it is applied. The AAD notes it comes as a "

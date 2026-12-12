@@ -70,6 +70,9 @@ if not SECRET_KEY:
 # password-reset links). Put the OLD key here (comma-separated) when DJANGO_SECRET_KEY changes; Django still accepts what
 # it signed. Remove it once the old links no longer matter (docs/LAUNCH_CHECKLIST.md, "Rotating the secret key").
 SECRET_KEY_FALLBACKS = env_list('DJANGO_SECRET_KEY_FALLBACKS')
+# Sprint 11 security review: an old key still verifies signatures, so it gets the same strength check as SECRET_KEY.
+if not DEBUG and any(len(key) < 32 or key.startswith(('change-me', 'django-insecure')) for key in SECRET_KEY_FALLBACKS):
+    raise ImproperlyConfigured('Each DJANGO_SECRET_KEY_FALLBACKS key must be a long random value (32+ characters), not a placeholder.')
 
 ALLOWED_HOSTS = env_list('DJANGO_ALLOWED_HOSTS', ['localhost', '127.0.0.1', '[::1]'] if DEBUG else [])
 CSRF_TRUSTED_ORIGINS = env_list('DJANGO_CSRF_TRUSTED_ORIGINS')

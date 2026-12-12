@@ -6544,11 +6544,12 @@ msgstr "পুরোনো গবেষণার আনুমানিক দা
 #: skin/ingredients/verdict.py
 #, python-format
 msgid ""
-"Sold as a medicated product (%(claim)s). Medicines follow different rules from "
-"cosmetics; the pack, or the doctor who prescribed it, gives the directions."
+"The listing sells this as medicated (%(claim)s). Medicines follow different "
+"rules from cosmetics; the pack, or a doctor if one prescribed it, gives the "
+"directions."
 msgstr ""
-"ওষুধ হিসেবে বিক্রি হয় (%(claim)s)। ওষুধের নিয়ম প্রসাধনীর নিয়ম থেকে আলাদা; প্যাকেট, বা "
-"যে ডাক্তার এটি দিয়েছেন, তিনিই ব্যবহারের নির্দেশনা দেন।"
+"দোকানের তালিকায় এটি ওষুধযুক্ত হিসেবে বিক্রি হয় (%(claim)s)। ওষুধের নিয়ম প্রসাধনীর "
+"নিয়ম থেকে আলাদা; প্যাকেট, বা কোনো ডাক্তার দিয়ে থাকলে তিনি, ব্যবহারের নির্দেশনা দেন।"
 
 #. IC-11 (Sprint 11): PROVISIONAL Bangla draft, docs/review/bangla-review.md
 #: templates/skin_profile/_checker_result.html

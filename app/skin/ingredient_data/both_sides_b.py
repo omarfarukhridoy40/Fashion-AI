@@ -173,8 +173,8 @@ ACTIVES = {
                   "may help control flaking with regular use.",
         "may_do_bn": "শ্যাম্পুতে ব্যবহৃত একটি খুশকি-রোধী উপাদান। AAD খুশকির শ্যাম্পুতে যেসব উপাদান দেখতে বলে, এটি তার একটি; নিয়মিত "
                      "ব্যবহারে খুশকি নিয়ন্ত্রণে সাহায্য করতে পারে।",
-        "to_know": "It can mildly irritate the skin, and rarely causes a skin allergy. Dandruff shampoo actives can dry the hair; the AAD "
-                   "suggests putting it on the scalp only for curly or coily hair.",
+        "to_know": "It can mildly irritate the skin, and rarely causes a skin allergy. Dandruff shampoo actives can dry the hair; for "
+                   "curly or coily hair, the AAD suggests putting it on the scalp only.",
         "to_know_bn": "এটি ত্বকে হালকা জ্বালা করতে পারে, আর কদাচিৎ অ্যালার্জি করে। খুশকির শ্যাম্পুর উপাদান চুল শুষ্ক করতে পারে; কোঁকড়া চুলে "
                       "AAD শুধু মাথার ত্বকে লাগানোর কথা বলে।",
         "pregnancy": "EU chemical experts class zinc pyrithione as a substance that may affect an unborn baby, based on animal studies "
@@ -323,7 +323,7 @@ SHAMPOO_VARIANTS = {
         "may_do_bn": "খুশকির শ্যাম্পুতে এটি মাথার ত্বকের খুশকি আলগা করে তুলে দিতে পারে। AAD খুশকির শ্যাম্পুর উপাদানের তালিকায় এটি রাখে; "
                      "এমন কিছু শ্যাম্পু ধোয়ার আগে ৫ থেকে ১০ মিনিট রাখলে ভালো কাজ করে।",
         "to_know": "It can sting or irritate the scalp, more so where the skin is broken. Dandruff shampoo actives can dry the hair; "
-                   "the AAD suggests putting it on the scalp only for curly or coily hair.",
+                   "for curly or coily hair, the AAD suggests putting it on the scalp only.",
         "to_know_bn": "এটি মাথার ত্বকে জ্বালা করতে পারে, বিশেষ করে কাটা বা ঘা থাকলে। খুশকির শ্যাম্পুর উপাদান চুল শুষ্ক করতে পারে; কোঁকড়া "
                       "চুলে AAD শুধু মাথার ত্বকে লাগানোর কথা বলে।",
         "pregnancy": "DermNet NZ says salicylic acid can be absorbed through the skin, so it suggests talking to a doctor about it "

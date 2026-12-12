@@ -20,8 +20,9 @@ POWDERS = [{"key": "powder", "research_groups": ["talc/prickly heat powder"], "n
            {"key": "other", "research_groups": ["other"]}]
 ROW = {"brand": "Testbrand", "product_name": "Testbrand Prickly Heat Soap", "variant_or_size": "75gm", "category": "soap",
        "sold_at": "Arogga", "notes": ""}
-MEDICATED = ("Sold as a medicated product (%(claim)s). Medicines follow different rules from cosmetics; the pack, or the doctor "
-             "who prescribed it, gives the directions.")
+# Expectation changed with a reason: Sprint 11 healthcare review #8 (the claim is the listing's; no prescription assumed).
+MEDICATED = ("The listing sells this as medicated (%(claim)s). Medicines follow different rules from cosmetics; the pack, or a doctor "
+             "if one prescribed it, gives the directions.")
 TALC = "In the EU, talc powders for children under 3 carry the label 'Keep powder away from children's nose and mouth'."
 
 

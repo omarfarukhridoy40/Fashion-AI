@@ -12,6 +12,7 @@ import re
 from pathlib import Path
 
 from django.conf import settings
+from django.core.management import call_command
 from django.contrib.staticfiles.testing import StaticLiveServerTestCase
 from django.test import override_settings
 
@@ -63,6 +64,7 @@ class E2ETestCase(StaticLiveServerTestCase):
         cls.browser = cls.playwright.chromium.launch(args=args)
         cls.addClassCleanup(cls.browser.close)
         cls.addClassCleanup(write_axe_report)
+        cls.addClassCleanup(call_command, "flush", interactive=False, verbosity=0)     # review: nothing outlives the class
         cls.axe = Axe()
         cls.scanned = {}
 
@@ -82,6 +84,7 @@ class E2ETestCase(StaticLiveServerTestCase):
     def _fixture_teardown(self):
         # SP-1: no flush after each test. The next test's restore_seed_content() empties every table at once and puts
         # the seed back, so the flush (and the content types and permissions its post_migrate re-creates) is not needed.
+        # The class ends with one flush (setUpClass), so what the last test wrote never reaches a later test class.
         pass
 
     @property

@@ -55,6 +55,15 @@ class ProductionSettingsTest(SimpleTestCase):
                 result = _settings_probe({"DJANGO_SECRET_KEY": key}, "s.DEBUG")
                 self.assertNotEqual(result.returncode, 0)
 
+    def test_a_weak_old_key_refuses_to_start(self):         # Sprint 11 security review: fallbacks get the same check
+        for old in ("change-me", "short", "django-insecure-" + "x" * 40):
+            with self.subTest(old=old):
+                result = _settings_probe({"DJANGO_SECRET_KEY": "x" * 50, "DJANGO_SECRET_KEY_FALLBACKS": old}, "s.DEBUG")
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("DJANGO_SECRET_KEY_FALLBACKS", result.stderr)
+        strong = _settings_probe({"DJANGO_SECRET_KEY": "x" * 50, "DJANGO_SECRET_KEY_FALLBACKS": "y" * 50}, "len(s.SECRET_KEY_FALLBACKS)")
+        self.assertEqual(strong.stdout.strip(), "1", strong.stderr)
+
     def test_proxy_header_only_behind_render(self):
         key = {"DJANGO_SECRET_KEY": "x" * 50}
         self.assertEqual(_settings_probe(key, "getattr(s, 'SECURE_PROXY_SSL_HEADER', None)").stdout.strip(), "None")

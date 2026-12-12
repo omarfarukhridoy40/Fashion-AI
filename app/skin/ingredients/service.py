@@ -26,7 +26,7 @@ from . import sunscreen as ss
 from .match import match_label
 from .medicine import STEROID_MEDICINE, MEDICINE, digits, is_steroid_name, match_medicines
 from .parse import norm
-from .verdict import BANNED, CARE, GOOD, GOOD_TO_KNOW, NONE, NOT_FOR_YOU, NOT_NEEDED, RESTRICTED, RINSE_OFF_APP, application, check as run_check
+from .verdict import BANNED, CARE, GOOD, GOOD_TO_KNOW, NONE, NOT_FOR_YOU, NOT_NEEDED, RESTRICTED, check as run_check
 
 PASTE_CACHE_SECONDS = 3600
 # IC-8c (owner decision N-15, 12 Dec 2026): the engine keys are unchanged; only the label shown for them changes.
@@ -167,22 +167,29 @@ def explain(key, rows):
     return " ".join(parts[:2])
 
 
-def both_sides(key, rows, rinse_off=False):
+def both_sides(key, rows, shampoo=False):
     """
     IC-11 (N-16): what an active may do and what to know, in the active language, with its sources; None for an
-    ingredient without these texts. A rinse-off product (a dandruff shampoo) reads the rinse-off texts where there are some.
+    ingredient without these texts. A shampoo reads the rinse-off (dandruff shampoo) texts where there are some; other
+    rinse-off products (a face or body wash) read the main texts (Sprint 11 healthcare review #3).
     """
     entry = (rows.get(key) or {}).get("both_sides")
     if not entry:
         return None
-    if rinse_off and entry.get("rinse_off"):
-        entry = dict(entry["rinse_off"], sources=entry["rinse_off"].get("sources") or entry["sources"])
+    rinse = entry.get("rinse_off")
+    if shampoo and isinstance(rinse, dict) and rinse:
+        entry = dict(rinse, sources=rinse.get("sources") or entry.get("sources"))
     bangla = _bangla()
 
     def text(name):
-        return (bangla and entry.get(f"{name}_bn")) or entry.get(name) or ""
+        value = (bangla and entry.get(f"{name}_bn")) or entry.get(name) or ""
+        return value if isinstance(value, str) else ""
+    # Security review: the sources are admin-editable JSON; a malformed entry, or a URL that isn't http(s), is left out.
+    sources = entry.get("sources") if isinstance(entry.get("sources"), list) else []
+    sources = [{"name": str(s.get("name") or s["url"]), "url": web_url(s["url"]), "checked": str(s.get("checked") or "")}
+               for s in sources if isinstance(s, dict) and isinstance(s.get("url"), str)]
     return {"may_do": text("may_do"), "to_know": text("to_know"), "pregnancy": text("pregnancy"),
-            "sources": [{"name": s["name"], "url": web_url(s["url"]), "checked": s.get("checked", "")} for s in entry.get("sources") or ()]}
+            "sources": [s for s in sources if s["url"]]}
 
 
 def _arg(value, rows):
@@ -272,10 +279,11 @@ def check(profile, user, for_baby=False):
                     "reasons": [{"level": r["level"], "code": r["code"], "text": _text(r["text"], r["args"], rows)}
                                 for r in personal["reasons"]],
                     "good": [_text(g["text"], g["args"], rows) for g in personal["good"]]}
-    rinse_off = application(profile, t) == RINSE_OFF_APP
+    product = profile.get("product") or {}
+    shampoo = product.get("category") == "shampoo" or " shampoo" in f" {product.get('name_norm') or ''} "
     ingredients = [{**i, "label": label_for(i["key"], rows) if i["key"] else i["raw"],
                     "explain": explain(i["key"], rows) if i["key"] else gettext("We don't know this name yet."),
-                    "both_sides": both_sides(i["key"], rows, rinse_off) if i["key"] else None,
+                    "both_sides": both_sides(i["key"], rows, shampoo) if i["key"] else None,
                     "read_as": i["how"] == "fuzzy"} for i in found["ingredients"]]
     return {"safety": out_safety, "personal": personal, "ingredients": ingredients, "unknown": found["unknown"],
             "truncated": found["truncated"], "count": found["count"],

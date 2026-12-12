@@ -5,7 +5,7 @@ pregnancy point where a checked source states one (empty otherwise), each with t
 Bangla is PROVISIONAL (not yet checked by a native speaker). Wording per N-15: no commands, no "safe".
 
 BOTH_SIDES is seeded onto existing Ingredient rows (load_initial_data, migration 0048; empty fields only, so admin edits
-stay). RINSE_OFF_VARIANTS replace an entry in rinse-off products (salicylic acid in a dandruff shampoo). PROPOSED is not
+stay). RINSE_OFF_VARIANTS replace an entry in a shampoo only (salicylic acid in a dandruff shampoo). PROPOSED is not
 seeded: those keys don't exist yet (retinal, adapalene, ketoconazole, permethrin, coal tar) or splitting one is the
 owner's call (arbutin is today a synonym of alpha_arbutin; the EU treats them as different substances).
 """

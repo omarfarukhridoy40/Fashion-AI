@@ -16,6 +16,9 @@ def restore_seed_content():
     """
     global _snapshot_tables
     from django.db import connection, transaction
+    # Security review (defence in depth): this flushes and truncates every table, so only ever on a test database.
+    if not str(connection.settings_dict["NAME"]).startswith("test_"):
+        raise RuntimeError("restore_seed_content() runs only on a test database")
     qn = connection.ops.quote_name
     if _snapshot_tables is None:
         call_command("flush", interactive=False, verbosity=0)

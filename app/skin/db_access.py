@@ -536,8 +536,9 @@ def product_search_queryset(q):
     LOW (PR #10 review): the filter is the word-similarity operator (search_text %> q, i.e. word_similarity(q, search_text)
     >= pg_trgm.word_similarity_threshold) or LIKE, both served by the product_search_trgm GIN index; the old filter on the
     similarity annotation, and ILIKE on UPPER(search_text), could not use it. search_text and q are both normalised
-    (case-folded), so LIKE finds what ILIKE did. The caller sets the threshold to SEARCH_WORD_SIMILARITY.
+    (case-folded), so LIKE finds what ILIKE did. The caller sets the threshold to SEARCH_WORD_SIMILARITY. PostgreSQL only.
     """
+    assert connection.vendor == "postgresql", "product_search_queryset uses pg_trgm operators"
     from django.contrib.postgres.search import TrigramWordSimilarity
     from django.db.models.functions import Round
 
@@ -560,9 +561,17 @@ def search_product_rows(q):
         from django.contrib.postgres.search import TrigramSimilarity
 
         with transaction.atomic(), connection.cursor() as cursor:
-            # The %> operator reads this threshold (default 0.6); 0.3 is the cut the search has always used.
-            cursor.execute("SET LOCAL pg_trgm.word_similarity_threshold = %s", [SEARCH_WORD_SIMILARITY])
-            found = list(product_search_queryset(q)[:SEARCH_LIMIT])
+            # The %> operator reads this threshold (default 0.6); 0.3 is the cut the search has always used. Review: set
+            # with set_config (works with server-side binding too) and put back afterwards, because inside an outer
+            # transaction this atomic() is only a savepoint and a local setting would last to the end of that transaction.
+            cursor.execute("SELECT word_similarity('', '')")       # loads pg_trgm, so its setting exists in this session
+            cursor.execute("SELECT current_setting('pg_trgm.word_similarity_threshold')")
+            before = cursor.fetchone()[0]
+            cursor.execute("SELECT set_config('pg_trgm.word_similarity_threshold', %s, true)", [str(SEARCH_WORD_SIMILARITY)])
+            try:
+                found = list(product_search_queryset(q)[:SEARCH_LIMIT])
+            finally:
+                cursor.execute("SELECT set_config('pg_trgm.word_similarity_threshold', %s, true)", [before])
         banned = (BannedProduct.objects.filter(is_active=True).annotate(sim=TrigramSimilarity("norm", q))
                   .filter(Q(sim__gte=0.5) | Q(norm__icontains=q)).order_by("-sim", "name")[:5])
     else:

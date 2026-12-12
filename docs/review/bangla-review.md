@@ -2641,7 +2641,7 @@ dashboard texts only the "not linked" part changed, using the DF-1 wording ("আ
 
 | Flag | English | Bangla draft |
 |---|---|---|
-|  | Sold as a medicated product (%(claim)s). Medicines follow different rules from cosmetics; the pack, or the doctor who prescribed it, gives the directions. | ওষুধ হিসেবে বিক্রি হয় (%(claim)s)। ওষুধের নিয়ম প্রসাধনীর নিয়ম থেকে আলাদা; প্যাকেট, বা যে ডাক্তার এটি দিয়েছেন, তিনিই ব্যবহারের নির্দেশনা দেন। |
+|  | The listing sells this as medicated (%(claim)s). Medicines follow different rules from cosmetics; the pack, or a doctor if one prescribed it, gives the directions. (Healthcare review, Sprint 11.) | দোকানের তালিকায় এটি ওষুধযুক্ত হিসেবে বিক্রি হয় (%(claim)s)। ওষুধের নিয়ম প্রসাধনীর নিয়ম থেকে আলাদা; প্যাকেট, বা কোনো ডাক্তার দিয়ে থাকলে তিনি, ব্যবহারের নির্দেশনা দেন। |
 |  | In the EU, talc powders for children under 3 carry the label 'Keep powder away from children's nose and mouth'. | ইউরোপে, তিন বছরের কম বয়সী শিশুদের ট্যালক পাউডারের গায়ে লেখা থাকে: 'পাউডার শিশুর নাক ও মুখ থেকে দূরে রাখুন'। |
 |  | Shampoo / Conditioner / Body wash / Hand wash / Deodorant / Powder | শ্যাম্পু / কন্ডিশনার / বডি ওয়াশ / হ্যান্ড ওয়াশ / ডিওডোরেন্ট / পাউডার |
 |  | Baby powder / Baby wash and shampoo / Nappy cream / Shaving | শিশুর পাউডার / শিশুর ওয়াশ ও শ্যাম্পু / ন্যাপি ক্রিম / শেভিং |
@@ -2655,3 +2655,12 @@ The claim inside the medicated note stays as the listing prints it (usually Engl
 | English | Bangla draft |
 |---|---|
 | What it may do, and what to know | এটি যা করতে পারে, আর যা জেনে রাখা ভালো |
+
+## Sprint 11: healthcare review texts (12 Dec 2026)
+
+**PROVISIONAL drafts.** Seed data (`safety.py`, `both_sides_a.py`), migration 0050.
+
+| English | Bangla draft |
+|---|---|
+| An anti-dandruff ingredient: the EU classes it as a substance that may harm an unborn baby, based on animal studies. | খুশকি-রোধী একটি উপাদান: প্রাণীর ওপর গবেষণার ভিত্তিতে ইউরোপ একে গর্ভের শিশুর ক্ষতি করতে পারে এমন উপাদান হিসেবে ধরে। |
+| A tranexamic acid serum may help fade melasma patches, but the evidence is mixed: a 2024 meta-analysis found the serum no better than usual care at 8 and 12 weeks. Tablets did better; they are a medicine taken on a doctor's advice. | ট্রানেক্সামিক অ্যাসিড (tranexamic acid) সিরাম মেছতার ছোপ হালকা করতে সাহায্য করতে পারে, তবে প্রমাণ মিশ্র: ২০২৪ সালের একটি বিশ্লেষণে সিরামটি ৮ ও ১২ সপ্তাহে সাধারণ চিকিৎসার চেয়ে ভালো ছিল না। ট্যাবলেট ভালো ছিল; সেটি ডাক্তারের পরামর্শে খাওয়ার ওষুধ। |
