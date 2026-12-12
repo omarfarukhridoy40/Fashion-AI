@@ -85,3 +85,29 @@ Batched (speed rule 4): healthcare (IC-13 texts and the retinoid split, OD-2 wor
 - the dermatologist's answers (clash rules, medicated status, pregnancy flags without a source);
 - DF-5 insights (after launch, groups of 30+); DF-6 volunteer photos (needs the dermatologist's grading form);
 - the earlier MASTER_PLAN waiting list.
+
+## State at handover (12 December 2026, first session, after QA-3)
+
+Context passed about 70 %, so the run stops here after a finished item. **Pushed** on `sprint-12/decisions-and-shelf`
+(no PR yet): `3af8ee6` docs, `2ae831e` IC-13, `432a614` OD-2, `6d0a5bd` OD-3, `3655969` fix B5b, `a5e6e76` fix R-100b,
+`45e429e` QA-3 (plus this handover commit). Everything so far, with the test that failed first for each item, the IC-13
+product changes and unknown-name count, the OD-3 count and the e2e times, is in **`docs/reports/sprint-12.md` (draft)**.
+
+**Next session, in order:** re-read this file; SEC-1 (security review straight after); F1+F2 (security review straight
+after); DF-3 only if time; then the batched reviews, the full gate once, the PR, CI once; finish the report, brief §2/§10/§13,
+`/ecc:save-session`, the summary. **Don't merge.**
+
+**Still owed from the finished items (do them in the batched review pass, not before):**
+- healthcare-reviewer: IC-13 texts and the retinoid split, OD-2 wording, OD-3 (and its question: the 2022 reason text says
+  "mercury and hydroquinone" on all 17 rows, the notice names hydroquinone for two only), later F1's clash rules;
+- django and code review: everything, including the two QA-3 fixes (`skin/ingredients/match.py` `_whole_name_known`,
+  `fashion/price_data.py` `merge_shops`: a renamed shop found by its key, website filled only when empty);
+- `docs/review/bangla-review.md`: put **the consent texts first** (SEC-1 and F1 bring a new consent version); IC-13 and OD-2
+  drafts are at the end of the file, OD-3 has no new text.
+
+**Working notes:** the app container stays up (`docker compose exec app …`); the dev DB is migrated to `skin 0052` and holds
+both product CSVs (1,578 products). `docs/` is not mounted in the container. Files are CRLF in the working copy: edit
+with a script that keeps the line endings. `skin.tests.helpers.SeededPropertyTestCase` runs seeded Hypothesis examples in
+their own transaction; give database reloads `deadline=None`. In a module that imports Django's `settings`, import
+Hypothesis's as `hypothesis_settings`. Content migrations go into `test_content_sync.CONTENT_MIGRATIONS`. The full gate has
+not run yet in this sprint (only each item's own tests, all green).

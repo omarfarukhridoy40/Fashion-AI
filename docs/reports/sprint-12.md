@@ -1,0 +1,100 @@
+# Sprint 12 report (DRAFT: in progress)
+
+**Status:** draft written at the first handover (12 Dec 2026). Done and pushed on `sprint-12/decisions-and-shelf`: docs,
+IC-13, OD-2, OD-3, QA-3 (with two fix commits). Not started: SEC-1, F1+F2, DF-3 (optional), the batched reviews, the full
+gate, the PR. The next session finishes this file (see "State at handover" in `docs/plans/run-sprint-12.md`).
+
+## Commits so far
+
+| Commit | Item |
+|---|---|
+| `3af8ee6` | docs: run file, brief §10 and §13, MASTER_PLAN waiting list |
+| `2ae831e` | IC-13 (N-19c): retinal, adapalene, ketoconazole, permethrin, coal tar, plain Arbutin |
+| `432a614` | OD-2 (N-19a): a medicine brand pasted alone |
+| `6d0a5bd` | OD-3 (N-19b): BSTI-named mercury products read "Not suggested" |
+| `3655969` | fix (QA-3, ledger B5): a blend with a CI number or a family word kept only that name |
+| `a5e6e76` | fix (QA-3, ledger R-100): a renamed shop came back; an admin's website was overwritten |
+| `45e429e` | QA-3: property tests for B5, B7, R-76, R-93, R-100; e2e class clean-up by TRUNCATE |
+
+## IC-13 · The five new ingredients and arbutin (N-19c)
+
+- **Test that failed first:** `skin.tests.test_ic13` `NewEntriesTest` and `DataTest` (10 failed or errored first: no
+  entries, the aliases still on retinol and alpha-arbutin, `PROPOSED` not empty). `RetinoidBehaviourPinnedTest` (2 tests)
+  was written on the old data, passed before the split and passes after it.
+- **Design:** the new rows join their families through `family_key` (retinal and adapalene → retinol; arbutin →
+  alpha_arbutin), each with its own flags as betaine salicylate has (pregnancy_avoid and reactive_irritant for the two
+  retinoids; pregnancy_avoid for arbutin). No matcher change. Flag lists now name the member next to the family
+  ("Adapalene, Retinol").
+- **Migration `skin 0051`** (frozen JSON): creates the rows, moves the aliases retinal and retinaldehyde (from retinol)
+  and arbutin (from alpha-arbutin), adds flags and both sides; reversible (checked forward, back, forward on the dev DB).
+- **Catalogue (1,578 products, both CSVs):** 16 products change. 10 now read Arbutin (e.g. ANUA Niacinamide 10% + TXA 4%
+  Serum, Cos De BAHA Arbutin Niacinamide Serum, Joona Baby Sun Fresh Sun Cream); 4 Ketoconazole (Select Plus Ketoconazole
+  Shampoo, Select Plus 1.9% Ketoconazole Anti-Dandruff Shampoo, Hair Got Right Scalp-Clarifying Anti-Dandruff Shampoo,
+  Select Plus Transparent Face & Body Soap Bar); 1 Retinal (Celimax The Vita-A Retinal Shot); 1 Coal Tar (Select Plus
+  Natural Coal Tar Shampoo). No permethrin product has a readable list. **Distinct unknown names: 1,086 → 1,084.** One
+  list stays unread: "active ingredient: 2% ketoconazole aqua" (no separator on the label).
+- **Corpus:** IC4-152 to IC4-159 (8 new, 159 in all); no existing expectation changed.
+- **Expectation changed with a reason:** `test_ic11` `test_proposed_keys_are_not_seeded` (the six keys are seeded now).
+- **Arbutin rules and texts checked:** `logic.py` pregnancy floor (alpha_arbutin and the substring "arbutin": covers both);
+  the routine suggests "Alpha Arbutin 2%" (the right entry); each both-sides text carries its own EU limit (alpha-arbutin
+  2 % face / 0.5 % body; arbutin 7 % face). No other rule names arbutin.
+
+## OD-2 · A medicine brand pasted alone (N-19a)
+
+- **Test that failed first:** `skin.tests.test_od2` (ImportError: no `brand_alone`; the whole module failed first).
+- **Rule:** `skin/ingredients/medicine.py` `brand_alone`: strengths, w/w, symbols and form words removed; what is left
+  must be exactly one brand (at most 120 characters). Brands: `MedicineProduct` (MedEx generics and source, wins) and the
+  `rx_only` brands (`BRAND_GENERICS` from the existing notes; Betnovate and Diprosone have none and get the general note).
+  Pastes only (no product, no BSTI hit). Finding `brand_medicine`: "This looks like a medicine name. Accutane contains
+  isotretinoin."; the generics' own findings follow (prescription and pregnancy notes); label "Caution: medicine".
+- **Property tests:** `BrandAloneRuleTest` (a whole brand with any strength or form always matches; any list of two or more
+  names with a brand never does).
+- **Expectations changed with reasons:** corpus IC4-113 pastes "Accutane 20 mg" again; `test_od1`
+  `test_a_pasted_brand_name_finds_no_medicine` keeps the list cases. Invariant S7 updated.
+
+## OD-3 · BSTI-named mercury products (N-19b)
+
+- **Test that failed first:** `skin.tests.test_od3` (3 failures and 4 errors: no `BannedProduct.substance`, no
+  `BSTI_SUBSTANCE`, the labels read "Caution"). The full-name rule test passed before and after (pinned behaviour).
+- **Count:** each notice's own text was read. BSTI 13 July 2022 (TBS News): all 17 products for mercury, two also for
+  hydroquinone. BSTI 4 August 2026 (UNB): all 8 creams for mercury. **25 of 25 rows are linked to mercury** (migration
+  `skin 0052`, checked forward, back, forward on the dev DB).
+- **Code:** `BannedProduct.substance` (nullable, admin autocomplete, list column, filter); `safety.BSTI_SUBSTANCE`;
+  `load_safety` sets it on new rows only (an admin's change is kept); the banned-product finding carries `not_suggested`
+  when the linked substance is an active `not_suggested` row. No new text. Invariant S8 added.
+- **For the healthcare reviewer:** the 2022 reason text says "for mercury and hydroquinone above the legal limits" on all
+  17 rows; the notice names hydroquinone for two of them only.
+
+## QA-3 · Sprint 11 leftovers
+
+- **Property tests, each beside its example tests:** B5 `test_ic_addendum.B5PropertyTest`; B7
+  `test_ic8.B7DrugFactsTest.test_b7_any_drug_facts_text_reads_each_active_with_its_strength`; R-76
+  `test_ic_review.R76PropertyTest`; R-93 `test_ic9.R93PropertyTest`; R-100 `core.test_s10_review.FashionReloadPropertyTest`.
+- **Tests that failed first:** B5 (under the CI profile) and R-100 found two new bugs, each fixed through
+  `/ecc:orch-fix-defect` with a failing example test first:
+  - **B5b**: a blend with a CI number or a family word ("Mica (and) CI 77491", "Isononyl Isononanoate & Retinal") kept only
+    that name (1,392 of 12,000 random known-name pairs). Failing test first:
+    `test_b5_a_blend_with_a_colour_or_a_family_active_keeps_every_name`. Catalogue: 5 product rows read more names (colour
+    blends in two sunscreens, a hair oil, the coal tar shampoo); no flag changes; distinct unknown names 1,084 unchanged.
+  - **R-100b**: renaming all 28 shops then reloading made 54 shops, and every reload overwrote an admin's website. Failing
+    tests first: `test_a_renamed_shop_is_not_added_again` (30 != 28), `test_an_admin_website_is_kept`.
+  - B7, R-76 and R-93 passed at once; each failed with its old bug put back (checked once, not kept).
+- **Flaky timing test, changed with a reason:** `test_ic_security` `test_paste_of_hyphens_is_quick` builds the knowledge
+  base before its timer (the cold build, 0.8 s, not the paste, went past 3 s under `--parallel`).
+- **e2e test that failed first:** `e2e.test_seed_snapshot` `test_the_class_clean_up_empties_every_table_without_a_flush`
+  (no `empty_tables`) and `test_the_e2e_classes_end_with_the_truncate`.
+- **e2e times** (`docker compose --profile e2e run --rm e2e`, fresh database, 26 tests, back to back on the same machine):
+
+| | Wall | Running tests |
+|---|---|---|
+| Sprint 10 | 487 s | 459.6 s |
+| Sprint 11 final gate | 231 s | 181 s |
+| Sprint 12 before QA-3 | 489 s | 425.8 s |
+| **Sprint 12 after QA-3** | **140 s** | **110.9 s** |
+
+  140 s is 29 % of Sprint 10's 487 s.
+
+## Still to write (next session)
+
+SEC-1, F1+F2 (and DF-3 if built); security notes; the batched healthcare, security and django review findings and fixes
+(including the code review of the two QA-3 fixes); the full gate; CI; the owner and dermatologist lists.
