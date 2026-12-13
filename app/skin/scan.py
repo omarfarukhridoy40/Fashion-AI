@@ -34,13 +34,13 @@ def label_scan(request):
     if request.method == "POST":
         inci = request.POST.get("inci", "")[:MAX_INCI_CHARS]
         context.update(inci=inci, for_baby=for_baby_value(request.POST.get("for_baby", "")))
-        if request.FILES:
-            # Security: the page never sends a photo; a request that does is refused and the file is not read.
-            context["error"] = gettext(NO_PHOTOS)
-            status = 400
-        elif not rate_allowed(visitor_key(request, "ic-check"), CHECKS_PER_HOUR, 3600):
+        if not rate_allowed(visitor_key(request, "ic-check"), CHECKS_PER_HOUR, 3600):
             context["error"] = gettext("You have checked a lot of products this hour. Please try again later.")
             status = 429
+        elif request.content_type.startswith("multipart/"):
+            # Security: the page never sends a photo (its form is not multipart); a request that does is refused, its files unread.
+            context["error"] = gettext(NO_PHOTOS)
+            status = 400
         elif not inci.strip():
             context["error"] = gettext(EMPTY)
         else:

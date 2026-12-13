@@ -20,6 +20,9 @@ from skin import scan_assets
 from skin.management.commands.fetch_mediapipe import SOURCE_MAP, _download      # https only, redirects checked, size capped
 
 
+MAX_FILE_BYTES = 16 * 1024 * 1024      # the largest file shipped (a core) is about 4 MB
+
+
 def _wanted():
     """tarball member -> file written, per package."""
     return {
@@ -58,6 +61,8 @@ class Command(BaseCommand):
             with tarfile.open(fileobj=io.BytesIO(tarball), mode="r:gz") as archive:
                 for member in archive.getmembers():
                     if member.isfile() and member.name in members:
+                        if member.size > MAX_FILE_BYTES:
+                            raise ValueError(f"{member.name} is larger than {MAX_FILE_BYTES} bytes")
                         files[members[member.name]] = archive.extractfile(member).read()
             missing = set(members.values()) - set(files)
             if missing:
@@ -70,7 +75,12 @@ class Command(BaseCommand):
             target = staging / relative
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(SOURCE_MAP.sub(b"", data) if relative.endswith(".js") else data)
-        shutil.rmtree(folder, ignore_errors=True)
+        # Security review L: the old folder is moved aside first, so a crash never leaves the site without either.
+        old = folder.with_name(folder.name + ".old")
+        shutil.rmtree(old, ignore_errors=True)
+        if folder.exists():
+            os.replace(folder, old)
         os.replace(staging, folder)
+        shutil.rmtree(old, ignore_errors=True)
         scan_assets.asset_urls.cache_clear()
         self.stdout.write(f"Tesseract.js {scan_assets.TESS_VERSION}: {len(files)} files in {folder}")

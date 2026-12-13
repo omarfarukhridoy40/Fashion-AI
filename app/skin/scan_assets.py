@@ -35,8 +35,10 @@ CDN = {
     "core": f"{_JSD}/tesseract.js-core@{CORE_VERSION}",
     "lang": f"{_JSD}/@tesseract.js-data/eng@{LANG_VERSION}/{LANG_FOLDER}",
 }
-# Origins the browser needs while the CDN is used (for the Content-Security-Policy).
-CDN_ORIGINS = ("https://cdn.jsdelivr.net",)
+# What the browser needs while the CDN is used, scoped to the pinned packages (security review M1: never the whole jsDelivr
+# origin, which serves any package). Scripts: the main script, the worker and the cores; the language data is fetched.
+SCRIPT_SOURCES = (f"{_JSD}/tesseract.js@{TESS_VERSION}/", f"{_JSD}/tesseract.js-core@{CORE_VERSION}/")
+CONNECT_SOURCES = SCRIPT_SOURCES + (f"{_JSD}/@tesseract.js-data/eng@{LANG_VERSION}/",)
 
 
 def vendor_dir():

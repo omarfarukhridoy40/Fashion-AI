@@ -12,6 +12,7 @@ import tarfile
 import tempfile
 from pathlib import Path
 from unittest import mock
+from urllib.parse import urlencode
 
 from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -33,6 +34,10 @@ class ScanPageTest(SeededTestCase):
     def setUp(self):
         super().setUp()
         cache.clear()
+
+    def post(self, **data):
+        """As the page's form posts: urlencoded (the test client's default is multipart, which the view refuses)."""
+        return self.client.post(reverse("label_scan"), urlencode(data), content_type="application/x-www-form-urlencoded")
 
     def test_the_page_never_submits_a_photo(self):
         page = self.client.get(reverse("label_scan"))
@@ -59,7 +64,7 @@ class ScanPageTest(SeededTestCase):
         self.assertNotIn("answer", response.context or {})
 
     def test_too_few_known_ingredients_asks_for_a_steadier_photo_and_keeps_the_text(self):
-        response = self.client.post(reverse("label_scan"), {"inci": THREE_KNOWN})
+        response = self.post(inci=THREE_KNOWN)
         self.assertEqual(response.status_code, 200)
         self.assertNotIn("answer", response.context)
         self.assertContains(response, 'data-testid="scan-retake"')
@@ -67,7 +72,7 @@ class ScanPageTest(SeededTestCase):
         self.assertEqual(response.context["known"], 3)
 
     def test_enough_known_ingredients_gives_the_answer_card(self):
-        response = self.client.post(reverse("label_scan"), {"inci": FIVE_KNOWN})
+        response = self.post(inci=FIVE_KNOWN)
         self.assertGreaterEqual(MIN_KNOWN, 5)
         self.assertEqual(response.context["known"], 5)
         self.assertIn("answer", response.context)
@@ -76,7 +81,7 @@ class ScanPageTest(SeededTestCase):
         self.assertEqual(response["Cache-Control"], "no-store")
 
     def test_empty_text_is_an_error_not_a_check(self):
-        response = self.client.post(reverse("label_scan"), {"inci": "  "})
+        response = self.post(inci="  ")
         self.assertNotIn("answer", response.context)
         self.assertContains(response, 'role="alert"')
 
@@ -95,9 +100,14 @@ class ScanCspTest(SimpleTestCase):
         with mock.patch.object(scan_assets, "self_hosted", return_value=False), \
                 mock.patch("skin.camera_assets.self_hosted", return_value=True):
             policy = csp.build_policy()
-        for origin in scan_assets.CDN_ORIGINS:
-            self.assertIn(origin, policy.split("script-src")[1].split(";")[0])
-            self.assertIn(origin, policy.split("connect-src")[1].split(";")[0])
+        script_src = policy.split("script-src")[1].split(";")[0]
+        connect_src = policy.split("connect-src")[1].split(";")[0]
+        for source in scan_assets.SCRIPT_SOURCES:
+            self.assertIn(source, script_src)
+        for source in scan_assets.CONNECT_SOURCES:
+            self.assertIn(source, connect_src)
+        self.assertNotIn("https://cdn.jsdelivr.net ", script_src + " ")     # never the whole origin
+        self.assertNotIn("eng@", script_src)
         with mock.patch.object(scan_assets, "self_hosted", return_value=True), \
                 mock.patch("skin.camera_assets.self_hosted", return_value=True):
             policy = csp.build_policy()
@@ -165,6 +175,18 @@ class FetchTesseractTest(SimpleTestCase):
     def test_without_strict_a_failure_is_a_warning(self):
         self._run(shas={"main": _sri(b"x"), "core": _sri(self.core), "lang": _sri(self.lang)})
         self.assertFalse(self.folder.exists())
+
+    def test_an_oversized_member_is_refused(self):
+        with mock.patch.object(fetch_tesseract, "MAX_FILE_BYTES", 3):
+            with self.assertRaises(CommandError):
+                self._run(strict=True)
+        self.assertFalse(self.folder.exists())
+
+    def test_a_second_fetch_replaces_the_folder(self):
+        self._run(strict=True)
+        self._run(strict=True, force=True)
+        self.assertTrue((self.folder / "worker.min.js").is_file())
+        self.assertFalse(self.folder.with_name(self.folder.name + ".old").exists())
 
     def test_only_https(self):
         with self.assertRaises(ValueError):
