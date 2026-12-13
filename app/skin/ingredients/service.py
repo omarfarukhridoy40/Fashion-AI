@@ -272,6 +272,8 @@ BABY_AUTO = {
     "category": gettext_noop("Checked as a baby product because of its product type."),
     "name": gettext_noop("Checked as a baby product because its name or label says baby, kids or infant."),
 }
+# Healthcare review M4: "me" on a product that looks like a baby product is said, never silent.
+BABY_OFF = gettext_noop("This looks like a baby product. The children's rules are off because \u201cme\u201d is chosen.")
 
 
 def _my_avoid_hits(ingredients, my_avoid):
@@ -332,7 +334,8 @@ def check(profile, user, for_baby=False, my_avoid=(), me=False, label_text=""):
             "face_only": found["face_only"], "face_only_note": gettext(FACE_ONLY) if found["face_only"] else "",
             "under_3": found["under_3"], "under_3_note": gettext(UNDER_3) if found["under_3"] else "",
             "for_baby": baby, "baby_detected": found["baby_detected"], "baby_auto": found["baby_auto"],
-            "baby_auto_note": gettext(BABY_AUTO[found["baby_auto"]]) if found["baby_auto"] else ""}
+            "baby_auto_note": gettext(BABY_AUTO[found["baby_auto"]]) if found["baby_auto"] else "",
+            "baby_off_note": gettext(BABY_OFF) if found["baby_detected"] and not baby else ""}
 
 
 SEARCH_MIN_CHARS, SEARCH_MAX_CHARS = 2, 80

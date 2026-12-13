@@ -214,7 +214,7 @@ def product_check(request, pk):
     choice = for_baby_choice(request.GET.get("for"))
     result = product_result(product, user, my_avoid_keys(request.user), request.user, choice)
     context = {"product": product_info(product), "result": result, "answer": result["answer"],
-               "checking_for": result["for_baby"] or bool(result["baby_detected"]) or choice is not None,
+               "checking_for": result["baby_detected"] != "category" and (result["for_baby"] or bool(result["baby_detected"]) or choice is not None),
                "signed_in": request.user.is_authenticated,
                "has_profile": user is not None, "cosing_url": COSING_URL}
     if product.category_id == checker.SUNSCREEN_CATEGORY:          # IC-10: the sunscreen coach and the cost per day
@@ -253,7 +253,8 @@ def ingredient_paste(request):
         if inci.strip():
             context["result"] = text_result(inci, user, context["for_baby"], my_avoid_keys(request.user), request.user)
             context["answer"] = context["result"]["answer"]
-            context["for_baby"] = context["result"]["for_baby"]          # SC-3: the switch shows how it was checked
+            # Healthcare review H1: the radios keep only the user's own choice, never the last result ("me" pre-ticked would
+            # skip the children's check on the next baby label). How it was checked is said in the result.
         else:
             context["error"] = gettext("Paste the ingredient list from the pack.")
     response = render(request, "skin_profile/checker_paste.html", context)

@@ -53,8 +53,7 @@ def label_scan(request):
                     "usually reads better, or the text below can be corrected by hand.", known) % {"count": known}
             else:
                 context["result"] = text_result(inci, user, context["for_baby"], my_avoid_keys(request.user), request.user)
-                context["answer"] = context["result"]["answer"]
-                context["for_baby"] = context["result"]["for_baby"]          # SC-3: the switch shows how it was checked
+                context["answer"] = context["result"]["answer"]          # the radios keep the user's own choice only (review H1)
     response = render(request, TEMPLATE, context, status=status)
     response["Cache-Control"] = "no-store"
     return response

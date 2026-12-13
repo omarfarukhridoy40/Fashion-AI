@@ -37,9 +37,10 @@ def codes(result):
 
 class BabyWordsTest(SimpleTestCase):
     def test_whole_words_in_english_and_bangla(self):
-        for text in ("Testbrand Baby Lotion", "KIDS toothpaste", "infant cream 50ml", "Baby-soft wash", "শিশু লোশন", "for babies"):
+        for text in ("Testbrand Baby Lotion", "KIDS toothpaste", "infant cream 50ml", "Baby-soft wash", "শিশু লোশন", "for babies",
+                     "শিশুর লোশন", "শিশুদের তেল", "বেবি অয়েল", "বাচ্চাদের ক্রিম", "toddler wash", "newborn balm", "Kid's Sun Cream"):
             self.assertTrue(has_baby_words(text), text)
-        for text in ("Babylon Serum", "Skids Gel", "Infantry Balm", "Niacinamide 10%", ""):
+        for text in ("Babylon Serum", "Skids Gel", "Infantry Balm", "Niacinamide 10%", "", "Keep out of reach of children"):
             self.assertFalse(has_baby_words(text), text)
 
     def test_the_switch_value(self):
@@ -56,15 +57,17 @@ class BabyProductTest(SeededTestCase):
         url = reverse("product_check", args=[product.pk])
         return self.client.get(url + ("?" + urlencode(query) if query else ""))
 
-    def test_a_baby_category_gets_the_childrens_check_and_the_switch(self):
+    def test_a_baby_category_always_gets_the_childrens_check(self):
+        # Healthcare review M3 (Sprint 13): a baby category has no personal verdict, so "me" would only drop the children's
+        # rules with nothing in their place. The children's check stays and no switch is offered.
         lotion = make("Gentle Lotion", "baby")
-        page = self.page(lotion)
-        result = page.context["result"]
-        self.assertTrue(result["for_baby"])
-        self.assertEqual(result["baby_auto"], "category")
-        self.assertIn("under3_parabens", codes(result))
-        self.assertContains(page, 'data-testid="checking-for"')
-        self.assertContains(page, "?for=me")
+        for query in ({}, {"for": "me"}):
+            page = self.page(lotion, **query)
+            result = page.context["result"]
+            self.assertTrue(result["for_baby"])
+            self.assertIn("under3_parabens", codes(result))
+            self.assertNotContains(page, 'data-testid="checking-for"')
+        self.assertEqual(self.page(lotion).context["result"]["baby_auto"], "category")
 
     def test_a_baby_word_in_the_name_gets_the_childrens_check(self):
         cream = make("Baby Soft Cream", "moisturiser")
@@ -83,6 +86,7 @@ class BabyProductTest(SeededTestCase):
         self.assertNotIn("under3_parabens", codes(result))
         self.assertContains(page, 'data-testid="checking-for"')          # the switch stays, to switch back
         self.assertContains(page, "?for=baby")
+        self.assertContains(page, 'data-testid="ic-baby-off"')           # healthcare review M4: said, not silent
 
     def test_a_grown_up_product_has_no_switch_until_asked(self):
         serum = make("Clear Serum", "serum")
@@ -104,6 +108,27 @@ class BabyProductTest(SeededTestCase):
                                           content_type="application/x-www-form-urlencoded")
                 self.assertFalse(chosen.context["result"]["for_baby"])
                 self.assertContains(chosen, 'value="0" data-testid')
+
+    def test_the_last_answer_never_pre_ticks_me_for_the_next_label(self):
+        # Healthcare review H1 (Sprint 13): a grown-up paste must not leave "me" ticked, or the next baby label skips the check.
+        for name in ("ingredient_paste", "label_scan"):
+            with self.subTest(page=name):
+                first = self.client.post(reverse(name), urlencode({"inci": PARABEN_LIST + ", Panthenol"}),
+                                         content_type="application/x-www-form-urlencoded")
+                self.assertFalse(first.context["result"]["for_baby"])
+                self.assertNotRegex(first.content.decode(), r'value="0"[^>]*checked')
+                self.assertNotRegex(first.content.decode(), r'value="1"[^>]*checked')
+
+    def test_the_api_detects_unless_told(self):
+        text = "Baby lotion. Ingredients: " + PARABEN_LIST
+        body = self.client.post(reverse("api_ingredient_check"), json.dumps({"inci": text}), content_type="application/json").json()
+        self.assertTrue(body["for_baby"])
+        body = self.client.post(reverse("api_ingredient_check"), json.dumps({"inci": text, "for_baby": None}),
+                                content_type="application/json").json()
+        self.assertTrue(body["for_baby"])
+        body = self.client.post(reverse("api_ingredient_check"), json.dumps({"inci": text, "for_baby": False}),
+                                content_type="application/json").json()
+        self.assertFalse(body["for_baby"])
 
     def test_the_api_says_how_it_was_checked(self):
         lotion = make("Gentle Lotion", "baby")
@@ -131,7 +156,19 @@ class BabyAvoidListTest(SeededTestCase):
         self.assertEqual(mine["safety"], anon["safety"])
         self.assertIsNone(mine["personal"])
         self.assertContains(page, "(your own list)")
-        self.assertIn("(your own list)", " ".join(page.context["answer"]["watch"]))
+        watch = page.context["answer"]["watch"]
+        self.assertTrue(any("(your own list)" in line for line in watch))
+
+    def test_on_a_baby_check_the_avoid_note_comes_after_serious_findings(self):
+        # Healthcare review L6: the adult's own list never sits above the children's banned or restricted findings.
+        from skin import answer_card
+        found = {"safety": {"level": "banned", "level_label": "", "headline": "x",
+                            "findings": [{"level": "banned", "text": "banned thing"}, {"level": "good_to_know", "text": "note"}]},
+                 "personal": None, "for_baby": True,
+                 "my_avoid": {"keys": ["parfum"], "text": "On your avoid list: Parfum (your own list)", "in_verdict": False}}
+        watch = answer_card.answer_card(found, {"items": []}, None)["watch"]
+        self.assertEqual(watch[0], "banned thing")
+        self.assertEqual(watch[1], "On your avoid list: Parfum (your own list)")
 
     def test_a_baby_paste_shows_the_owners_list_too(self):
         self.client.force_login(self.user)

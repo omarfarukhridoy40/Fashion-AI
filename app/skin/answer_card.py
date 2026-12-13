@@ -100,7 +100,8 @@ def answer_card(found, profile, user, request_user=None, product=None):
     watch = serious + notes[:max(0, MAX_LINES - len(serious))]
     watch_more = len(ranked) - len(watch)
     if found.get("my_avoid") and not found["my_avoid"]["in_verdict"]:
-        watch.insert(0, found["my_avoid"]["text"])
+        # SC-3 review L6: on a baby check the adult's own list comes after the children's serious findings.
+        watch.insert(len(serious) if found.get("for_baby") else 0, found["my_avoid"]["text"])
     card = {"title": gettext(TITLE), "why_title": gettext(WHY), "watch_title": gettext(WATCH), "level": safety["level"],
             "watch": watch, "watch_more": watch_more, "watch_more_text": gettext(WATCH_MORE), "personal": bool(personal), "verdict": None, "why": [], "shelf": None, "fits": None,
             "shelf_title": gettext(SHELF), "fits_title": gettext(FITS), "fits_note": gettext(FITS_NOTE),

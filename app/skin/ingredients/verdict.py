@@ -112,7 +112,10 @@ def category_row(profile, tables):
 
 
 # SC-3 (N-22): words in a product's name or label that make it a baby product. Whole words, English and Bangla.
-BABY_WORDS = frozenset({"baby", "babies", "kids", "infant", "infants", "শিশু"})
+# Healthcare review M2: Bangla forms (শিশুর, শিশুদের, বেবি, বাচ্চা) and kid, toddler, newborn. Never "child" or "children": "keep out
+# of reach of children" is on almost every pack.
+BABY_WORDS = frozenset({"baby", "babies", "kid", "kids", "infant", "infants", "toddler", "toddlers", "newborn", "newborns",
+                        "শিশু", "শিশুর", "শিশুদের", "বেবি", "বাচ্চা", "বাচ্চার", "বাচ্চাদের"})
 _WORD_SPLIT = re.compile(r"[^\w\u0980-\u09ff]+")
 
 
@@ -139,7 +142,9 @@ def scope(profile, tables, for_baby=False, me=False, label_text=""):
     SC-3: a baby product is found by its category or by words in its name or label; `me` is the user's "Checking for: me".
     """
     row = category_row(profile, tables)
-    under_3 = False if me else bool(for_baby or baby_reason(profile, tables, label_text))
+    reason = baby_reason(profile, tables, label_text)
+    # Healthcare review M3: a baby category stays a children's check ("me" would drop its rules with no personal verdict instead).
+    under_3 = True if reason == "category" else False if me else bool(for_baby or reason)
     personal = (row.get("personal_verdict", True) if row else True) and not under_3
     return personal, under_3
 
@@ -575,4 +580,4 @@ def check(profile, user, tables, for_baby=False, me=False, label_text=""):
             "truncated": bool(profile.get("truncated")), "count": profile.get("count", 0),
             # D2 (django-reviewer): the children's line only when there are active children's rules to check against.
             "face_only": not personal_scope, "under_3": under_3 and bool(profile.get("has_list")) and bool(tables.get("child_rules")),
-            "for_baby": under_3, "baby_detected": detected, "baby_auto": detected if under_3 and not for_baby and not me else None}
+            "for_baby": under_3, "baby_detected": detected, "baby_auto": detected if under_3 and not for_baby and (not me or detected == "category") else None}
