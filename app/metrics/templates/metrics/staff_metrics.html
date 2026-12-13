@@ -28,6 +28,21 @@
       </table>
     </div>
 
+    <div class="dash-card dash-card--active" data-testid="clicks-by-product">
+      <div class="card-title">{% translate "Shop clicks" %}</div>
+      <p class="card-desc">{% translate "Clicks through to a shop from a product we suggested, in this period. The order of suggestions never depends on these counts or on commission." %}</p>
+      {% if clicks.products %}
+      <table>
+        <thead><tr><th scope="col">{% translate "Product" %}</th><th scope="col">{% translate "Shop" %}</th><th scope="col">{% translate "Clicks" %}</th></tr></thead>
+        <tbody>{% for row in clicks.products %}<tr><th scope="row">{{ row.label }}</th><td>{{ row.shop }}</td><td>{{ row.count }}</td></tr>{% endfor %}</tbody>
+      </table>
+      <table data-testid="clicks-by-shop">
+        <thead><tr><th scope="col">{% translate "Shop" %}</th><th scope="col">{% translate "Clicks" %}</th></tr></thead>
+        <tbody>{% for row in clicks.shops %}<tr><th scope="row">{{ row.label }}</th><td>{{ row.count }}</td></tr>{% endfor %}</tbody>
+      </table>
+      {% else %}<p class="card-desc">{% translate "No shop clicks in this period yet." %}</p>{% endif %}
+    </div>
+
     <div class="dash-card dash-card--active" data-testid="daily" tabindex="0" role="region" aria-label="{% translate "Daily counts" %}" style="overflow-x:auto">
       <div class="card-title">{% translate "Daily counts" %}</div>
       <table>

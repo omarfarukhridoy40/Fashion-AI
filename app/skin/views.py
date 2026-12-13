@@ -21,6 +21,7 @@ from .routine import build_three_phase_plan
 from .db_access import get_ingredient_db
 from .localize import localize, localize_text
 from .catalogue import host_fits_shop, match_products, safe_shop_url, with_affiliate
+from .product_suggestions import go_target, suggestions_for
 from metrics.models import record
 
 from .camera_scans import save_scan
@@ -86,9 +87,13 @@ def product_go(request, pk):
     P-1: /go/<id>/ records one click (the product, the time and the user id if signed in; nothing else), then
     redirects to the shop with the affiliate tag added when one is set (admin first, then AFFILIATE_TAGS).
     """
-    # Review L13: imported checker products are never routine suggestions, so they have no shop click-out.
-    product = Product.objects.filter(pk=pk, is_active=True, is_recommendable=True).first()
-    if product is None or (product.is_demo and not show_demo_products()) or not safe_shop_url(product.buy_link):
+    # Review L13, BIZ-1: an imported product clicks out only while it passes every user-independent suggestion rule
+    # (a full checked list, nothing marked Caution, active, not hidden, a price and a shop link).
+    product = Product.objects.filter(pk=pk, is_active=True).first()
+    if product is None or (product.is_demo and not show_demo_products()):
+        raise Http404
+    link = product.buy_link if product.is_recommendable else go_target(product)
+    if not safe_shop_url(link):
         raise Http404
     # Review M3/M4: count a GET once per client and product in 10 minutes; a failed log never blocks the shop.
     if request.method == "GET" and click_counted(request, product.pk):
@@ -98,13 +103,13 @@ def product_go(request, pk):
         except DatabaseError:
             logger.exception("P-1: product click not logged")
     tag = ("", "")
-    if host_fits_shop(product.buy_link, product.shop):        # review M1: a shop's tag only on its own hosts
+    if host_fits_shop(link, product.shop):        # review M1: a shop's tag only on its own hosts
         tag = ShopAffiliate.objects.filter(shop=product.shop, active=True).values_list("param", "value").first()
         if tag is None:
             env_tag = (getattr(settings, "AFFILIATE_TAGS", {}) or {}).get(product.shop)
             env_tag = env_tag if isinstance(env_tag, dict) else {}
             tag = (str(env_tag.get("param", "")), str(env_tag.get("value", "")))
-    response = HttpResponseRedirect(with_affiliate(product.buy_link, *tag))
+    response = HttpResponseRedirect(with_affiliate(link, *tag))
     response["Cache-Control"] = "no-store"
     response["X-Robots-Tag"] = "noindex, nofollow"
     return response
@@ -299,10 +304,17 @@ def _goal_form(answers, red_flag=False, low_confidence=False):
             "low_confidence": low_confidence}
 
 
+def result_suggestions(request, result, answers):
+    """BIZ-1: the checked products for each step and goal of this result (the signed-in owner's avoid list counts too)."""
+    from .checker_views import my_avoid_keys            # local: checker_views reaches skin.views through trend_views
+    return suggestions_for(result, answers, _user_is_sensitivity_restricted(result), my_avoid_keys(request.user))
+
+
 def _result_response(request, result, answers):
     """The result page, with the goals card; never cached (it carries the user's answers: SG-1 healthcare review 4)."""
     form = _goal_form(answers, bool(result.get("red_flag")), result.get("confidence_level") == "low")
-    response = render(request, "skin_profile/result.html", dict(localize(result), goal_form=form))
+    response = render(request, "skin_profile/result.html", dict(localize(result), goal_form=form,
+                                                                suggestions=result_suggestions(request, result, answers)))
     response["Cache-Control"] = "no-store"
     return response
 

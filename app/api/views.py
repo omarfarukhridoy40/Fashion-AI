@@ -39,7 +39,7 @@ from skin.models import CameraScan, ProductClick, QuizStepCount, UserSkinProfile
 from skin.localize import localize, localize_text
 from metrics.models import record
 from skin.views import (CONSENT_VERSION, DASHBOARD_CONSENT_VERSION, _persist_skin_profile, _regenerate_result, _run_full_analysis,
-                        record_quiz_finished, stamp_consent)
+                        record_quiz_finished, result_suggestions, stamp_consent)
 
 from .throttles import LoginEmailThrottle, WriteScopedThrottle
 from .serializers import (
@@ -140,7 +140,8 @@ class AnalyzeView(APIView):
             "Idempotency-Key", str, OpenApiParameter.HEADER, required=False,
             description="ARC-2: send the same key when retrying; the first answer is returned again (1 h).")],
         responses={
-            200: inline_serializer("AnalyzeResponse", {"result": serializers.DictField(), "saved": serializers.BooleanField()}),
+            200: inline_serializer("AnalyzeResponse", {"result": serializers.DictField(), "saved": serializers.BooleanField(),
+                                                       "suggestions": serializers.DictField(allow_null=True)}),
             400: OpenApiResponse(description="Invalid answers, no consent, or (SEC-1) consent_version missing with save=true "
                                              "or not the current version (the body then names current_consent_version)."),
         },
@@ -167,7 +168,9 @@ class AnalyzeView(APIView):
         saved = False
         if serializer.validated_data["save"] and request.user.is_authenticated:
             saved = _persist_skin_profile(request, result, post=post)
-        return Response({"result": jsonable(localize(result)), "saved": saved})
+        # BIZ-1: beside the result (which stays the engine's own), with the web page's rules.
+        return Response({"result": jsonable(localize(result)), "suggestions": jsonable(result_suggestions(request, result, post)),
+                         "saved": saved})
 
 
 class CameraView(APIView):

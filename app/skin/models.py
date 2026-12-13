@@ -1041,6 +1041,9 @@ class Product(models.Model):
     dedupe_key = models.CharField(max_length=400, unique=True, null=True, blank=True, editable=False)
     search_text = models.TextField(blank=True, default="", editable=False)
     is_recommendable = models.BooleanField(default=True, help_text="Shown as a routine suggestion. Imported products are False.")
+    # BIZ-1 (owner decision N-21): an imported product that passes every check may be suggested under a step or a goal.
+    suggest_hidden = models.BooleanField(default=False, help_text="Never suggest this product under a routine step or goal (it "
+                                                                  "stays in search and on its own page).")
     # Addendum §1: from the research CSV (docs/data/SOURCES.md). Facts only; shown on the product page.
     made_in = models.CharField(max_length=80, blank=True, default="")
     sold_at = models.JSONField(default=list, blank=True, help_text='Shops where it was seen, e.g. ["Shajgoj", "Arogga"].')
