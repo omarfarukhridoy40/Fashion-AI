@@ -288,7 +288,9 @@ class FashionReloadPropertyTest(HypothesisTestCase):
     def setUpTestData(cls):
         call_command("load_fashion_data", stdout=StringIO())
 
-    @hypothesis_settings(max_examples=db_examples())
+    # Ledger T6 (Sprint 13): no per-example deadline. Each example runs a full load_fashion_data against the database, which
+    # took 1.93 s once in a loaded --parallel run (FlakyFailure; 0.98 s on the retry). The test checks reload behaviour, not speed.
+    @hypothesis_settings(max_examples=db_examples(), deadline=None)
     @given(st.integers(min_value=0), st.sampled_from(SHOP_FIELDS), st.text(alphabet="abcdefghij klmnop", min_size=3, max_size=30),
            st.integers(min_value=0, max_value=500), st.booleans())
     def test_r100_any_admin_edit_or_added_shop_survives_a_reload(self, index, field, text, position, add_shop):
