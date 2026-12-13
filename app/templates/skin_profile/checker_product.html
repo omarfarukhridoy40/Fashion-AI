@@ -19,6 +19,13 @@
         {% if product.bd_version == 'unknown' %}{% translate "The list may be from a version sold outside Bangladesh; check the label on your pack." %}{% endif %}</p>
       {% endif %}
     </div>
+    {% if checking_for %}{# SC-3: a baby product is checked for a baby unless the user switches to "me" #}
+    <p class="card-desc ic-checking-for" data-testid="checking-for">{% translate "Checking for:" %}
+      <a href="?for=me" class="btn btn-secondary"{% if not result.for_baby %} aria-current="true"{% endif %}>{% translate "me" %}</a>
+      <a href="?for=baby" class="btn btn-secondary"{% if result.for_baby %} aria-current="true"{% endif %}>{% translate "a baby (under 3)" %}</a>
+    </p>
+    {% endif %}
+    {% include "skin_profile/_answer_card.html" %}
     {% include "skin_profile/_checker_result.html" %}
     {% if coach %}{% include "skin_profile/_sunscreen_coach.html" %}{% endif %}
     {% if user.is_authenticated %}

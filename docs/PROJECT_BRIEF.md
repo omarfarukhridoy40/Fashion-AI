@@ -168,6 +168,8 @@ The Docker gate is green: 1228 tests (skin 492, doctor 218, other apps 518), ski
 
 **Sprint 12 (12–13 December 2026):** branch `sprint-12/decisions-and-shelf`, PR open, **not merged**. IC-13 (retinal, adapalene, ketoconazole, permethrin, coal tar, plain Arbutin; N-19c), OD-2 (a medicine brand pasted alone; N-19a), OD-3 (BSTI-named mercury products read "Not suggested"; N-19b) with fixes R-103 … R-105, QA-3 (property tests; e2e 489 s → 140 s), SEC-1 (consent API version check; no group under 30), F1 + F2 My Shelf (new app `shelf`: clash rules as data `skin.ClashRule`, suggested order, sharing with a PNG card, reactions, my avoid list on the checker, patch-test tracker; consent `2026-12-13s`; web only, the shelf API waits for Sprint 13), the security, Django and healthcare reviews applied, the phone e2e (EN and BN, axe). DF-3 not built. Gate: 1,885 tests OK (skipped=3), 27 e2e tests. Migrations skin 0051 … 0055, shelf 0001 … 0002. Report with the owner's and the dermatologist's lists: `docs/reports/sprint-12.md`.
 
+**Sprint 13 (13 December 2026):** branch `sprint-13/scan-and-suggestions`, PR open, **not merged**. BIZ-1 product suggestions (N-21: every rule pure in `skin/suggestions.py`, invariant R3 with property tests, admin hide, click counts on staff metrics), SC-1 answer card (search and paste), SC-2 label scan read in the browser (Tesseract.js, photo never leaves the device, `fetch_tesseract --strict` at build), SC-3 baby products and the avoid list (N-22), the stray planner msgid and T6. Healthcare, Django, security and privacy reviews applied. 47 PROVISIONAL Bangla drafts. Gate: 1,972 tests OK (skipped=3), 28 e2e tests. Migration skin 0056. Report with the owner's and the dermatologist's lists: `docs/reports/sprint-13.md`.
+
 **Sprint 10 (12 December 2026):** branch `sprint-10/data-and-checker`, PR #11, **merged into `main`** (before Sprint 11). IC-8 product data refresh (1,005 products, categories as data, children's rules), IC-8c awareness-not-alarm wording (N-15, N-16), IC-8b checker counts and `no-store`, IC-9 steroid check (379 MedEx-verified medicine entries, rash check), IC-10 sunscreen coach, DF-1 saved camera scans (consent `2026-12-5`), DF-2 "My skin progress", DF-4 marketing opt-in, FA-13 fashion prices and shops. Report with open questions: `docs/reports/sprint-10.md`.
 
 The Docker gate is green: 1331 tests (skin 595, other apps 736), checker corpus 130 cases, skin corpus 306/306, 36 JS tests, 22 e2e tests. New migrations: skin 0024–0034 (needs the `pg_trgm` extension). No known CRITICAL or open HIGH: the security review's regex DoS and the Django review's import overwrite were fixed in `6ce8d95`.
@@ -551,6 +553,15 @@ Every item lists **what**, **where**, **done when**. Items marked 🟨 need an o
 - **P-1** (affiliate redirect with click logging), **L-2/L-4**, **OPS-0 … OPS-4** (OPS-0 prep ✅ in Sprint 2: env settings, WhiteNoise, gunicorn, /healthz, render.yaml; no accounts or deploy yet): deployment to fashionai.bond on Render Singapore.
 - **BZ-***: business streams. **RS-***: research tasks. ECC writes each to `docs/research/`, and the owner has Claude review it.
 
+### Sprint 13 items (owner-approved 13 December 2026; run file `docs/plans/run-sprint-13.md`, decisions N-21 and N-22 in §13)
+- ✅ **Done (Sprint 13, `sprint-13/scan-and-suggestions`, 13 Dec 2026; see `docs/reports/sprint-13.md`):** BIZ-1, SC-1, SC-2, SC-3 and the small items, each with its review applied (healthcare, Django, security, privacy). Open for the owner: the safest readings in the report (shop hosts, pregnancy flag, API `for_baby` null, the 5 children's sunscreens); for the dermatologist: "kids" under the under-3 rules, retinyl esters as retinol, slot-aware clashes.
+- **BIZ-1 (N-21):** checked products under each routine step and goal (`skin/suggestions.py`, invariant R3), admin hide, click-out counts on staff metrics.
+- **SC-1:** one answer card for a product checked by search or paste: right for me, why, what to watch for, My Shelf overlap, up to 3 cheaper fits.
+- **SC-2:** label scan read in the browser (Tesseract.js, English, self-hosted at build), the photo never leaves the device; "Edit text"; fewer than 5 known ingredients → a steadier-photo note; result is the SC-1 card.
+- **SC-3 (N-22):** baby products by category or name/label words, "Checking for: me / a baby", the owner's avoid list as "(your own list)".
+- **Small items:** the planner's stray msgid; T6 (R-100 property test deadline).
+- **Sprint 14 (not built):** front-of-pack scan; result page as cards, goals at the end of the quiz, budget control; forms; Bangla fixes; camera page fixes; style feed (N-23); DF-3; clinical M2; shelf API.
+
 ### Sprint 12 items (owner-approved 12 December 2026; run file `docs/plans/run-sprint-12.md`, decisions N-19a … N-19c and N-20 in §13)
 - ✅ **Done (Sprint 12, `sprint-12/decisions-and-shelf`, 13 Dec 2026; see `docs/reports/sprint-12.md`):** IC-13, OD-2, OD-3, QA-3, SEC-1, F1 + F2 (owner choices D1–D4), with security, Django and healthcare reviews applied and the phone e2e. **Not built:** DF-3 (Sprint 13). Open for the owner: the avoid list on a children's catalogue product; for the dermatologist: package sections 8 to 10.
 - **IC-13:** ingredient entries for retinal, adapalene, ketoconazole, permethrin and coal tar, and plain "Arbutin" (beta-arbutin) apart from alpha-arbutin, with the IC-11 part B texts; retinal and adapalene keep every retinoid safety behaviour (N-19c).
@@ -844,6 +855,15 @@ From `docs/plans/run-sprint-12.md`. The owner approved N-19a … N-19c and N-20 
 | N-19c | The IC-11 keys not added | **Owner, 12 Dec 2026: yes.** Add `retinal`, `adapalene`, `ketoconazole`, `permethrin`, `coal_tar`, and give plain "Arbutin" (beta-arbutin) its own entry apart from alpha-arbutin. | IC-13 |
 | N-20 | Hosting for the soft launch | **Owner, 12 Dec 2026:** free hosting. Google Cloud Run (Singapore) + Supabase free (Singapore) if a card is available; otherwise Render free (Singapore) + Supabase free. Cloudflare in front, GitHub Actions backups. Built in GO-1 after Sprint 12; nothing to build in Sprint 12. | GO-1 |
 | Bangla | Review | The owner, a native Bangla speaker, reviews `docs/review/bangla-review.md` himself; the file stays complete and in order, the consent texts first. | all |
+
+### Sprint 13 decisions (13 December 2026)
+
+From `docs/plans/run-sprint-13.md` (the owner's run file). Built in Sprint 13; safest readings in `docs/reports/sprint-13.md`.
+
+| # | Topic | Decision | Item |
+|---|---|---|---|
+| N-21 | Product suggestions | **Owner, 13 Dec 2026:** an imported product may appear under a routine step or goal only if all hold: a checked full ingredient list (not no_list or partial); the step's or goal's key ingredient present; the right category for the step; no "Caution", "Caution: medicine" or "Not suggested" finding; personal verdict "Good fit"; no pregnancy flag for a pregnant user; active, with a price and a shop link. At most 3 per step or goal, ordered by fit then price (never commission). "Check the label on your pack" for retailer-copied lists; a "We may earn a commission" line; an admin can hide a product. Click counts per product and shop on the staff metrics page. | BIZ-1 |
+| N-22 | Baby products and the avoid list | **Owner, 13 Dec 2026:** the product type comes from the product (its catalogue category, or words on its label or name: baby, kids, infant, শিশু). Baby products get the baby check automatically, with a "Checking for: me / a baby" switch. The user's own avoid-list note always shows to the signed-in owner; on baby products as "On your avoid list: X (your own list)"; it never changes the baby result. | SC-3 |
 
 ## 14. Older documents (history only)
 

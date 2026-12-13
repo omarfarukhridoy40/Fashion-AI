@@ -1,0 +1,24 @@
+{% load i18n %}
+{# SC-1: one answer card on top of the full check (search, paste, and the label scan). It only re-arranges the checker's findings. #}
+{% if answer %}
+<div class="dash-card ic-answer" data-testid="answer-card" data-verdict="{{ answer.verdict|default:'' }}" data-level="{{ answer.level }}">
+  <div class="card-title">{{ answer.title }}</div>
+  {% if answer.label %}<span class="{% if answer.personal %}chip{% else %}ic-level{% endif %}" data-testid="answer-label">{{ answer.label }}</span>{% endif %}
+  {% if answer.headline %}<p class="card-desc">{{ answer.headline }}</p>{% endif %}
+  {% if answer.note %}<p class="card-desc">{{ answer.note }}</p>{% endif %}
+  {% if answer.why %}<p class="card-desc"><strong>{{ answer.why_title }}</strong></p><ul class="card-desc" data-testid="answer-why">{% for line in answer.why %}<li>{{ line }}</li>{% endfor %}</ul>{% endif %}
+  {% if answer.watch %}<p class="card-desc"><strong>{{ answer.watch_title }}</strong></p><ul class="card-desc" data-testid="answer-watch">{% for line in answer.watch %}<li>{{ line }}</li>{% endfor %}</ul>{% if answer.watch_more %}<p class="card-desc" data-testid="answer-watch-more">{{ answer.watch_more_text }}</p>{% endif %}{% endif %}
+  {% if answer.shelf %}<p class="card-desc"><strong>{{ answer.shelf_title }}</strong></p><ul class="card-desc" data-testid="answer-shelf">{% for line in answer.shelf %}<li>{{ line }}</li>{% endfor %}</ul>{% endif %}
+  {% if answer.fits is not None %}
+  <p class="card-desc"><strong>{{ answer.fits_title }}</strong></p>
+  {% if answer.fits %}
+  <p class="card-desc fashion-note">{{ answer.fits_note }}</p>
+  <ul class="card-desc" data-testid="answer-fits">
+    {% for fit in answer.fits %}<li><a href="{{ fit.check_url }}">{% if fit.brand %}{{ fit.brand }} {% endif %}{{ fit.name }}</a> · {% blocktranslate with price=fit.price_min %}৳{{ price }}{% endblocktranslate %}{% if fit.shop %} · {{ fit.shop }}{% endif %}</li>{% endfor %}
+  </ul>
+  {% else %}<p class="card-desc" data-testid="answer-fits-empty">{{ answer.fits_empty }}</p>{% endif %}
+  {% endif %}
+  {% if answer.quiz_url %}<p class="card-desc" data-testid="answer-quiz">{{ answer.quiz_text }} <a href="{{ answer.quiz_url }}">{{ answer.quiz_link }}</a></p>{% endif %}
+  {% if answer.personal %}<p class="card-desc fashion-note">{{ answer.not_advice }}</p>{% endif %}
+</div>
+{% endif %}

@@ -55,7 +55,8 @@ class ContentSecurityPolicyTest(TestCase):
     def test_cdn_only_allowed_while_mediapipe_is_not_self_hosted(self):
         with mock.patch.object(camera_assets, "self_hosted", return_value=False):
             self.assertIn("https://cdn.jsdelivr.net", csp.build_policy())
-        with mock.patch.object(camera_assets, "self_hosted", return_value=True):
+        # SC-2: the label scan's Tesseract.js uses the same CDN until fetched; held self-hosted here so this tests MediaPipe alone.
+        with mock.patch.object(camera_assets, "self_hosted", return_value=True), mock.patch("skin.scan_assets.self_hosted", return_value=True):
             self.assertNotIn("https://cdn.jsdelivr.net", csp.build_policy())
 
 

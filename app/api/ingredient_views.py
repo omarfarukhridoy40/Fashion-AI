@@ -77,8 +77,9 @@ class ProductCheckView(APIView):
         if product is None:
             return Response({"detail": _("No such product.")}, status=status.HTTP_404_NOT_FOUND)
         user = checker_views.user_facts(request.user)
+        choice = checker_views.for_baby_choice(request.query_params.get("for"))       # SC-3: ?for=me / ?for=baby
         body = {"product": checker_views.product_info(product),
-                **checker_views.product_result(product, user, checker_views.my_avoid_keys(request.user))}     # F2: my avoid list
+                **checker_views.product_result(product, user, checker_views.my_avoid_keys(request.user), request.user, choice)}  # F2, SC-1
         if product.category_id == checker.SUNSCREEN_CATEGORY:      # IC-10: null when the size or price isn't known
             body["sunscreen_cost"] = checker_views.sunscreen_cost(product)
         return _no_store(Response(body), request)
@@ -87,7 +88,8 @@ class ProductCheckView(APIView):
 class IngredientCheckView(APIView):
     """
     A pasted ingredient list (up to 5000 characters): the safety check, each ingredient explained, the personal verdict.
-    "for_baby": true checks it against the EU rules for children under 3 and leaves out the personal verdict.
+    "for_baby": true checks it against the EU rules for children under 3 and leaves out the personal verdict; false checks it
+    for the user; missing or null decides from baby words on the label (SC-3).
     """
 
     permission_classes = [AllowAny]
@@ -95,18 +97,21 @@ class IngredientCheckView(APIView):
     throttle_scope = "ic_check"
 
     @extend_schema(request=inline_serializer("IngredientCheck", {"inci": serializers.CharField(max_length=MAX_INCI_CHARS),
-                                                                 "for_baby": serializers.BooleanField(required=False, default=False)}),
+                                                                 "for_baby": serializers.BooleanField(required=False, allow_null=True, default=None)}),
                    responses={200: OpenApiTypes.OBJECT, 400: _DETAIL})
     def post(self, request):
         data = request.data if isinstance(request.data, dict) else {}
         inci = data.get("inci")
         if not isinstance(inci, str) or not inci.strip() or len(inci) > MAX_INCI_CHARS:
             return Response({"detail": _("Send an ingredient list of up to 5000 characters.")}, status=status.HTTP_400_BAD_REQUEST)
-        for_baby = api_for_baby(data.get("for_baby"))      # IC-8: the children's rules, no personal verdict
-        if for_baby is None:
+        # IC-8: the children's rules, no personal verdict. SC-3 review M5: missing or null means "decide from the label's words"
+        # (stricter only); false is an explicit "me".
+        raw = data.get("for_baby")
+        for_baby = None if raw is None else api_for_baby(raw)
+        if raw is not None and for_baby is None:
             return Response({"detail": _("for_baby must be true or false.")}, status=status.HTTP_400_BAD_REQUEST)
         return _no_store(Response(checker_views.text_result(inci, checker_views.user_facts(request.user), for_baby,
-                                                            checker_views.my_avoid_keys(request.user))))
+                                                            checker_views.my_avoid_keys(request.user), request.user)))
 
 
 class IngredientDetailView(APIView):

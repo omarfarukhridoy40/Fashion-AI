@@ -176,12 +176,13 @@ class SkinGoalAdmin(admin.ModelAdmin):
 
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
-    list_display = ["name", "shop", "price_bdt", "ingredient_key", "budget_tier", "pregnancy_safe", "sensitivity_safe", "is_demo", "is_active"]
-    list_filter = ["shop", "budget_tier", "pregnancy_safe", "sensitivity_safe", "is_demo", "is_active"]
-    list_editable = ["is_active"]
+    list_display = ["name", "shop", "price_bdt", "ingredient_key", "budget_tier", "pregnancy_safe", "sensitivity_safe", "is_demo", "is_active",
+                    "suggest_hidden"]
+    list_filter = ["shop", "budget_tier", "pregnancy_safe", "sensitivity_safe", "is_demo", "is_active", "suggest_hidden"]
+    list_editable = ["is_active", "suggest_hidden"]           # BIZ-1: an admin can hide a product from the suggestions
     search_fields = ["name", "ingredient_key", "note"]
     fieldsets = [
-        ("Product",  {"fields": ["name", "shop", "buy_link", "price_bdt", "note", "note_bn", "is_active", "is_demo"]}),
+        ("Product",  {"fields": ["name", "shop", "buy_link", "price_bdt", "note", "note_bn", "is_active", "is_demo", "suggest_hidden"]}),
         ("Matching", {"fields": ["ingredient_key", "ingredient_keys", "compatible_skin_types", "pregnancy_safe", "sensitivity_safe",
                                  "budget_tier"],
                       "description": "Controls which users receive this product card. Bulk upload: manage.py import_products file.csv"}),

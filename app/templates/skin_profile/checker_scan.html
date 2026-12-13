@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% load i18n static %}
+{% block title %}{% translate "Scan a label" %}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}"><link rel="stylesheet" href="{% static 'css/fashion.css' %}"><link rel="stylesheet" href="{% static 'css/checker.css' %}">{% endblock %}
+{% block content %}
+<section class="dash fashion">
+  <div class="container">
+    <div class="dash-header">
+      <span class="dash-eyebrow">{% translate "✦ Ingredient checker" %}</span>
+      <h1>{% translate "Scan a label" %}</h1>
+      <p class="card-desc" data-testid="scan-privacy">{% translate "The photo never leaves your phone: the text is read here, in your browser, and only the text you check is sent to us." %}</p>
+    </div>
+    {% if result %}{% include "skin_profile/_answer_card.html" %}{% include "skin_profile/_checker_result.html" %}{% endif %}
+    {# SC-2: the photo input is outside the form and has no name, so a photo can never be part of a submission. #}
+    <div class="dash-card sc-scan" id="sc-scan" data-script="{{ assets.script }}" data-worker="{{ assets.worker }}" data-core="{{ assets.core }}" data-lang="{{ assets.lang }}" data-reading="{% translate 'Reading the label…' %}" data-done="{% translate 'Read. Check the text below and correct anything misread before you check it.' %}" data-failed="{% translate 'The label could not be read here. The list can be typed in the box instead.' %}" data-offline="{% translate 'The reader could not load. The list can be typed in the box instead.' %}">
+      <label for="sc-photo" class="btn btn-primary sc-photo-label">{% translate "Take a photo of the ingredient list" %}</label>
+      <input type="file" id="sc-photo" class="sc-photo" accept="image/*" capture="environment" data-testid="scan-photo">
+      <p class="card-desc">{% translate "Fill the photo with the list, in good light, and hold the phone steady. English labels read best for now." %}</p>
+      <p class="card-desc" id="sc-status" role="status" aria-live="polite" data-testid="scan-status"></p>
+    </div>
+    <form method="post" action="{% url 'label_scan' %}" class="dash-card" id="sc-form">
+      {% csrf_token %}
+      <label for="sc-text" class="card-title">{% translate "Edit text" %}</label>
+      <p class="card-desc">{% translate "What we read from the label. It can be corrected here before the check." %}</p>
+      {% if error %}<p class="card-desc" role="alert">{{ error }}</p>{% endif %}
+      {% if retake %}<p class="card-desc ic-notice sc-retake" role="alert" data-testid="scan-retake">{{ retake }}</p>{% endif %}
+      <textarea id="sc-text" name="inci" rows="7" maxlength="{{ max_chars }}" data-testid="scan-text" placeholder="{% translate 'Aqua, Glycerin, Niacinamide, …' %}">{{ inci }}</textarea>
+      <fieldset class="ic-for-baby" data-testid="scan-checking-for"><legend>{% translate "Checking for" %}</legend>
+        <label><input type="radio" name="for_baby" value="0" data-testid="scan-for-me"{% if for_baby is False %} checked{% endif %}> {% translate "me" %}</label>
+        <label><input type="radio" name="for_baby" value="1" data-testid="scan-for-baby"{% if for_baby %} checked{% endif %}> {% translate "a baby (under 3)" %}</label>
+      </fieldset>
+      <button type="submit" class="btn btn-primary" data-testid="scan-check">{% translate "Check" %}</button>
+    </form>
+    <p class="fashion-actions"><a href="{% url 'ingredient_paste' %}" class="btn btn-secondary">{% translate "Paste an ingredient list" %}</a> <a href="{% url 'ingredient_search' %}" class="btn btn-secondary">{% translate "Search for a product" %}</a></p>
+  </div>
+</section>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'skin/scan.js' %}" defer></script>{% endblock %}

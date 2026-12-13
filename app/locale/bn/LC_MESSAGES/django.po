@@ -6923,3 +6923,153 @@ msgstr "কীভাবে প্যাচ টেস্ট করবেন: প�
 
 msgid "Provisional notes, not medical advice"
 msgstr "প্রাথমিক নোট, চিকিৎসা পরামর্শ নয়"
+
+# Sprint 13 (BIZ-1, SC-1, SC-2, SC-3): PROVISIONAL drafts, see docs/review/bangla-review.md
+
+msgid "Products that pass every check"
+msgstr "যে পণ্যগুলো সব যাচাইয়ে উত্তীর্ণ"
+
+msgid "From our checked list, only products that pass every check: a full ingredient list we could read, the key ingredient high in it, the right kind of product, nothing marked Caution, and a Good fit for you. Best fit first, then the lower price. Never ordered by commission."
+msgstr "আমাদের যাচাই করা তালিকা থেকে শুধু সেই পণ্যগুলো, যেগুলো সব যাচাইয়ে উত্তীর্ণ: আমরা পড়তে পেরেছি এমন পূর্ণ উপাদান-তালিকা, মূল উপাদানটি তালিকার ওপরের দিকে, সঠিক ধরনের পণ্য, কিছুই \"সতর্কতা\" চিহ্নিত নয়, এবং আপনার জন্য \"ভালো মিল\"। সবচেয়ে ভালো মিলটি আগে, তারপর কম দাম। কখনো কমিশন অনুযায়ী সাজানো নয়।"
+
+msgid "We may earn a commission if you buy through these links. It never changes which products we show or their order."
+msgstr "এই লিংকগুলো দিয়ে কিনলে আমরা কমিশন পেতে পারি। আমরা কোন পণ্য দেখাই বা কোন ক্রমে দেখাই, তা এতে কখনো বদলায় না।"
+
+msgid "This list was copied from a shop's page; packs can differ, so the label on your pack is the one that counts."
+msgstr "এই তালিকাটি একটি দোকানের পেজ থেকে নেওয়া; প্যাক ভিন্ন হতে পারে, তাই আপনার প্যাকের লেবেলটিই আসল।"
+
+msgid "No product in our list passes every check for this yet."
+msgstr "এর জন্য আমাদের তালিকার কোনো পণ্য এখনো সব যাচাইয়ে উত্তীর্ণ হয়নি।"
+
+msgid "During pregnancy we only suggest products our team has also checked for pregnancy."
+msgstr "গর্ভাবস্থায় আমরা শুধু সেই পণ্যগুলোই প্রস্তাব করি, যেগুলো আমাদের দল গর্ভাবস্থার জন্যও যাচাই করেছে।"
+
+#, python-format
+msgid "For your goal: %(goal)s"
+msgstr "আপনার লক্ষ্যের জন্য: %(goal)s"
+
+msgid "View at the shop"
+msgstr "দোকানে দেখুন"
+
+msgid "Shop clicks"
+msgstr "দোকানে ক্লিক"
+
+msgid "Clicks through to a shop from a product we suggested, in this period. The order of suggestions never depends on these counts or on commission."
+msgstr "এই সময়ে আমাদের প্রস্তাবিত কোনো পণ্য থেকে দোকানে যাওয়ার ক্লিক। প্রস্তাবের ক্রম কখনো এই সংখ্যা বা কমিশনের ওপর নির্ভর করে না।"
+
+msgid "Product"
+msgstr "পণ্য"
+
+msgid "Shop"
+msgstr "দোকান"
+
+msgid "Clicks"
+msgstr "ক্লিক"
+
+msgid "No shop clicks in this period yet."
+msgstr "এই সময়ে এখনো দোকানে কোনো ক্লিক নেই।"
+
+msgid "Your answer"
+msgstr "আপনার উত্তর"
+
+msgid "Why"
+msgstr "কেন"
+
+msgid "What to watch for"
+msgstr "যেদিকে খেয়াল রাখবেন"
+
+msgid "On your shelf"
+msgstr "আপনার শেলফে"
+
+msgid "This product is already on your shelf."
+msgstr "এই পণ্যটি আগে থেকেই আপনার শেলফে আছে।"
+
+#, python-format
+msgid "%(names)s: also in %(product)s on your shelf."
+msgstr "%(names)s: আপনার শেলফের %(product)s-এও আছে।"
+
+#, python-format
+msgid "%(product)s on your shelf also has a strong active. The notes on My Shelf show how the two fit together."
+msgstr "আপনার শেলফের %(product)s-এও একটি শক্তিশালী অ্যাক্টিভ আছে। দুটি কীভাবে একসাথে মানায়, তা মাই শেলফের নোটে দেখা যাবে।"
+
+msgid "Cheaper fits for you"
+msgstr "আপনার জন্য কম দামের উপযুক্ত পণ্য"
+
+msgid "Each passes every check we use for suggestions, and costs less than this one."
+msgstr "প্রতিটি আমাদের প্রস্তাবের সব যাচাইয়ে উত্তীর্ণ, এবং এটির চেয়ে কম দামের।"
+
+msgid "No cheaper product in our list passes every check yet."
+msgstr "আমাদের তালিকায় কম দামের কোনো পণ্য এখনো সব যাচাইয়ে উত্তীর্ণ হয়নি।"
+
+msgid "More in the full check below."
+msgstr "নিচের পূর্ণ যাচাইয়ে আরও আছে।"
+
+msgid "Checked for a baby: the children's rules apply here, not your own skin answers."
+msgstr "শিশুর জন্য যাচাই করা হয়েছে: এখানে শিশুদের নিয়ম প্রযোজ্য, আপনার নিজের ত্বকের উত্তর নয়।"
+
+#, python-format
+msgid "On your avoid list: %(names)s (your own list)"
+msgstr "আপনার এড়িয়ে চলার তালিকায় আছে: %(names)s (আপনার নিজের তালিকা)"
+
+msgid "Checked as a baby product because of its product type."
+msgstr "পণ্যের ধরনের কারণে এটি শিশুর পণ্য হিসেবে যাচাই করা হয়েছে।"
+
+msgid "Checked as a baby product because its name or label says baby, kids or infant."
+msgstr "নাম বা লেবেলে বেবি, কিডস বা ইনফ্যান্ট লেখা থাকায় এটি শিশুর পণ্য হিসেবে যাচাই করা হয়েছে।"
+
+msgid "This looks like a baby product. The children's rules are off because “me” is chosen."
+msgstr "এটি শিশুর পণ্য বলে মনে হচ্ছে। “আমি” বেছে নেওয়ায় শিশুদের নিয়ম বন্ধ আছে।"
+
+msgid "Checking for"
+msgstr "কার জন্য যাচাই"
+
+msgid "Checking for:"
+msgstr "কার জন্য যাচাই:"
+
+msgid "me"
+msgstr "আমি"
+
+msgid "a baby (under 3)"
+msgstr "শিশু (৩ বছরের কম)"
+
+msgid "Scan a label"
+msgstr "লেবেল স্ক্যান করুন"
+
+msgid "The photo never leaves your phone: the text is read here, in your browser, and only the text you check is sent to us."
+msgstr "ছবিটি কখনো আপনার ফোন থেকে বের হয় না: লেখাটি এখানেই, আপনার ব্রাউজারে পড়া হয়, এবং শুধু আপনি যে লেখাটি যাচাই করেন সেটিই আমাদের কাছে পাঠানো হয়।"
+
+msgid "Photos are never sent to us. Only the text read from the label is checked."
+msgstr "ছবি কখনো আমাদের কাছে পাঠানো হয় না। শুধু লেবেল থেকে পড়া লেখাটি যাচাই করা হয়।"
+
+msgid "Take a photo of the ingredient list, or type the list in the box."
+msgstr "উপাদান-তালিকার একটি ছবি তুলুন, অথবা বাক্সে তালিকাটি লিখুন।"
+
+#, python-format
+msgid "We recognised only %(count)s ingredient we know, too few for an answer. A steadier photo in good light usually reads better, or the text below can be corrected by hand."
+msgid_plural "We recognised only %(count)s ingredients we know, too few for an answer. A steadier photo in good light usually reads better, or the text below can be corrected by hand."
+msgstr[0] "আমাদের জানা মাত্র %(count)sটি উপাদান চেনা গেছে, উত্তরের জন্য যা যথেষ্ট নয়। ভালো আলোয় স্থির ছবি সাধারণত ভালো পড়া যায়, অথবা নিচের লেখাটি হাতে ঠিক করা যায়।"
+msgstr[1] "আমাদের জানা মাত্র %(count)sটি উপাদান চেনা গেছে, উত্তরের জন্য যা যথেষ্ট নয়। ভালো আলোয় স্থির ছবি সাধারণত ভালো পড়া যায়, অথবা নিচের লেখাটি হাতে ঠিক করা যায়।"
+
+msgid "Reading the label…"
+msgstr "লেবেল পড়া হচ্ছে…"
+
+msgid "Read. Check the text below and correct anything misread before you check it."
+msgstr "পড়া হয়েছে। যাচাইয়ের আগে নিচের লেখাটি দেখে নিন এবং ভুল পড়া কিছু থাকলে ঠিক করুন।"
+
+msgid "The label could not be read here. The list can be typed in the box instead."
+msgstr "লেবেলটি এখানে পড়া যায়নি। এর বদলে বাক্সে তালিকাটি লেখা যায়।"
+
+msgid "The reader could not load. The list can be typed in the box instead."
+msgstr "রিডারটি লোড হয়নি। এর বদলে বাক্সে তালিকাটি লেখা যায়।"
+
+msgid "Take a photo of the ingredient list"
+msgstr "উপাদান-তালিকার ছবি তুলুন"
+
+msgid "Fill the photo with the list, in good light, and hold the phone steady. English labels read best for now."
+msgstr "ছবিতে পুরো তালিকাটি রাখুন, ভালো আলোয়, এবং ফোন স্থির রাখুন। আপাতত ইংরেজি লেবেল সবচেয়ে ভালো পড়া যায়।"
+
+msgid "Edit text"
+msgstr "লেখা ঠিক করুন"
+
+msgid "What we read from the label. It can be corrected here before the check."
+msgstr "লেবেল থেকে আমরা যা পড়েছি। যাচাইয়ের আগে এখানে ঠিক করা যায়।"

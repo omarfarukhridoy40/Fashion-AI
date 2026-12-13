@@ -15,7 +15,7 @@ script) are left out.
 
 from django.conf import settings
 
-from skin import camera_assets
+from skin import camera_assets, scan_assets
 
 EXEMPT_PREFIXES = ("/api/v1/docs/", "/api/v1/schema/")       # plus the admin, wherever S8-3 put it (exempt_prefixes)
 
@@ -29,7 +29,12 @@ PERMISSIONS_POLICY = "camera=(self), microphone=(), geolocation=(), payment=(), 
 
 def build_policy():
     cdn = () if camera_assets.self_hosted() else camera_assets.CDN_ORIGINS
-    extra = " ".join(cdn)
+    scripts, connects = cdn, cdn
+    # SC-2: the label scan's Tesseract.js while it isn't self-hosted (fetch_tesseract), scoped to the pinned package paths.
+    if not scan_assets.self_hosted():
+        scripts = tuple(dict.fromkeys(cdn + scan_assets.SCRIPT_SOURCES))
+        connects = tuple(dict.fromkeys(cdn + scan_assets.CONNECT_SOURCES))
+    extra, extra_connect = " ".join(scripts), " ".join(connects)
     directives = {
         "default-src": "'self'",
         "script-src": f"'self' 'wasm-unsafe-eval' {extra}".strip(),
@@ -37,7 +42,7 @@ def build_policy():
         "font-src": "'self' https://fonts.gstatic.com",
         "img-src": "'self' data: blob:",
         "media-src": "'self' blob: mediastream:",
-        "connect-src": f"'self' {extra}".strip(),
+        "connect-src": f"'self' {extra_connect}".strip(),
         "worker-src": "'self' blob:",
         "manifest-src": "'self'",
         "object-src": "'none'",

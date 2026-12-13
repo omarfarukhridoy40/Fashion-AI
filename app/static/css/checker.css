@@ -41,3 +41,9 @@
 .ss-drawing { flex: 0 0 auto; }
 .ss-list .trend-verdict { display: block; margin-top: .3rem; }
 .ss-list .ic-level { margin-left: .4rem; }
+/* SC-2: label scan (phone first). The real file input stays in the page for assistive tech but is drawn by its label. */
+.sc-scan { display: grid; gap: .6rem; }
+.sc-photo-label { justify-self: start; min-height: 44px; display: inline-flex; align-items: center; cursor: pointer; }
+.sc-photo { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+.sc-scan:has(.sc-photo:focus-visible) .sc-photo-label { outline: 3px solid currentColor; outline-offset: 2px; }
+#sc-text { width: 100%; font-size: 1rem; }

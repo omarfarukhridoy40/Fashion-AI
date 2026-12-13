@@ -373,6 +373,32 @@
   </div>
   {% endif %}
 
+  <!-- ═══ BIZ-1: CHECKED PRODUCTS FOR EACH STEP AND GOAL (owner decision N-21) ═══ -->
+  {% if suggestions and suggestions.groups %}
+  <div class="card" data-testid="suggestions">
+    <div class="card-label">{{ suggestions.title }}</div>
+    <div style="font-size:13px;color:var(--muted);margin-bottom:16px;line-height:1.5">{{ suggestions.intro }}</div>
+    {% if suggestions.pregnant_note %}<div class="product-note" data-testid="suggestions-pregnant">{{ suggestions.pregnant_note }}</div>{% endif %}
+    {% for group in suggestions.groups %}
+    <div class="product-group" data-testid="suggestion-group">
+      <div class="product-group-head">{{ group.label }}</div>
+      {% for product in group.products %}
+      <div class="product-card" data-testid="suggestion">
+        <div class="product-top"><div class="product-name">{% if product.brand %}{{ product.brand }} {% endif %}{{ product.name }}{% if product.variant %} · {{ product.variant }}{% endif %}</div></div>
+        <div class="product-note">{% if product.shop %}{{ product.shop }} · {% endif %}{% if product.price_max %}{% blocktranslate with low=product.price_min high=product.price_max %}৳{{ low }} to ৳{{ high }}{% endblocktranslate %}{% else %}{% blocktranslate with price=product.price_min %}৳{{ price }}{% endblocktranslate %}{% endif %}</div>
+        {% if product.retailer %}<div class="product-note" data-testid="suggestion-retailer">{{ suggestions.retailer_note }}</div>{% endif %}
+        <a class="product-link" href="{{ product.check_url }}">{{ suggestions.see_check }}</a>
+        <a class="product-link" href="{{ product.go_url }}" target="_blank" rel="noopener noreferrer sponsored nofollow">{{ suggestions.buy }} →</a>
+      </div>
+      {% empty %}
+      <div class="product-note" data-testid="suggestion-empty">{{ suggestions.empty }}</div>
+      {% endfor %}
+    </div>
+    {% endfor %}
+    {% if suggestions.any %}<div class="product-note" data-testid="suggestions-commission">{{ suggestions.commission }}</div>{% endif %}
+  </div>
+  {% endif %}
+
   <!-- ═══ DULLNESS CAUSES ═══ -->
   {% if dullness_causes %}
   <div class="card">

@@ -484,6 +484,10 @@ try:
         raise ValueError
 except ValueError:
     AFFILIATE_TAGS = {}
+# BIZ-1 (Django review M3): the shops a suggested product may click out to (a host or its subdomains). Comma-separated in the
+# environment; the default is the Bangladeshi shops the research lists were copied from.
+SUGGEST_SHOP_HOSTS = tuple(h.strip().lower() for h in os.environ.get(
+    'SUGGEST_SHOP_HOSTS', 'shajgoj.com,daraz.com.bd,arogga.com').split(',') if h.strip())
 # DR-3: the business bKash number patients pay to (Stage A, manual). Empty: booking says payment details will follow.
 BKASH_NUMBER = os.environ.get('BKASH_NUMBER', '').strip()
 
