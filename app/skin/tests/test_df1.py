@@ -223,7 +223,9 @@ class SaveTest(SeededTestCase):
         api.force_authenticate(user)
         api.post("/api/v1/skin/analyze/", dict(API_ANSWERS, camera_scan=payload()), format="json")
         self.assertFalse(CameraScan.objects.exists())        # save=false: nothing is kept
-        response = api.post("/api/v1/skin/analyze/", dict(API_ANSWERS, save=True, camera_scan=payload()), format="json")
+        # SEC-1: a save names the consent version the client showed (sent without it before SEC-1).
+        body = dict(API_ANSWERS, save=True, consent_version=CONSENT_VERSION, camera_scan=payload())
+        response = api.post("/api/v1/skin/analyze/", body, format="json")
         self.assertEqual(response.status_code, 200, response.content)
         self.assertEqual(CameraScan.objects.get().user, user)
 

@@ -85,7 +85,8 @@ class LegacyProfileConsentTest(SeededTestCase):
         bad = self.client.post(reverse("api_me_profile_consent"), json.dumps({"consent": "yes"}),
                                content_type="application/json", **auth)
         self.assertEqual(bad.status_code, 400)
-        ok = self.client.post(reverse("api_me_profile_consent"), json.dumps({"consent": True}),
+        # SEC-1: the client names the consent text version it showed (sent {"consent": true} alone before SEC-1).
+        ok = self.client.post(reverse("api_me_profile_consent"), json.dumps({"consent": True, "consent_version": DASHBOARD_CONSENT_VERSION}),
                               content_type="application/json", **auth)
         self.assertEqual(ok.json(), {"updated": 1})
         body = self.client.get(reverse("api_me_profile"), **auth).json()
@@ -150,7 +151,7 @@ class ConsentScopeTest(SeededTestCase):
     def test_second_api_post_updates_nothing(self):
         auth = {"HTTP_AUTHORIZATION": f"Token {Token.objects.create(user=self.user).key}"}
         url = reverse("api_me_profile_consent")
-        body = json.dumps({"consent": True})
+        body = json.dumps({"consent": True, "consent_version": DASHBOARD_CONSENT_VERSION})     # SEC-1: was {"consent": True}
         self.assertEqual(self.client.post(url, body, content_type="application/json", **auth).json(), {"updated": 1})
         self.assertEqual(self.client.post(url, body, content_type="application/json", **auth).json(), {"updated": 0})
 

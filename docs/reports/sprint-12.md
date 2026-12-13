@@ -15,6 +15,10 @@ gate, the PR. The next session finishes this file (see "State at handover" in `d
 | `3655969` | fix (QA-3, ledger B5): a blend with a CI number or a family word kept only that name |
 | `a5e6e76` | fix (QA-3, ledger R-100): a renamed shop came back; an admin's website was overwritten |
 | `45e429e` | QA-3: property tests for B5, B7, R-76, R-93, R-100; e2e class clean-up by TRUNCATE |
+| `3e4a6d9` | OD-3 follow-up: each 2022 BSTI reason names only what its notice names (migration `skin 0053`) |
+| `9dd3710` | fix (R-103): a pasted BSTI product named for mercury gets the pregnancy note and reason |
+| `66831ca` | fix (T4): the test runner resets the language after every test |
+| `b71a942` | fix (R-104, R-105): পারদ in Bangla; a pasted BSTI name shows mercury's "what to know" text |
 
 ## IC-13 · The five new ingredients and arbutin (N-19c)
 
@@ -148,6 +152,52 @@ gate, the PR. The next session finishes this file (see "State at handover" in `d
   - **M2 → Sprint 13** (MASTER_PLAN and run file waiting lists): a BSTI product with no linked substance.
   - **T5 (open, ledger):** the hyphen-paste timing test still goes past 3 s under a loaded parallel run.
 
+## SEC-1 · The two OD-1 security LOWs
+
+**1. The consent API stamps only the text version the client showed.** The client sends `consent_version`. A refusal is
+400 `{"consent_version": [message], "current_consent_version": "…"}` and stores nothing (`api.views.consent_version_refusal`,
+one check for both endpoints).
+- `skin/analyze/`: required when a signed-in save will stamp (`save=true`), and must be `CONSENT_VERSION`; a version sent
+  without a save must still be current; an anonymous `save=true` saves nothing and needs none (unchanged). A camera scan
+  is never kept under an old version.
+- `me/profile/consent/`: always required, must be `DASHBOARD_CONSENT_VERSION`. `me/profile/` names that version while
+  consent is missing. Both request bodies document the field in the OpenAPI schema.
+- The web forms are unchanged: their text and their version come from the same deploy (the run file's "the web forms
+  already do this"; they check `consent=yes` and stamp the current version). A page left open across a consent change is
+  the remaining gap; it records a version the page may not have shown only if the consent text changes while the page
+  is open.
+- Tests first: `api.tests.test_sec1` (13 failed first: no version needed, any version stamped, the profile did not name
+  it, the schema had no field). Existing tests that save or give consent through the API now send the current version,
+  each with a written reason: `api.tests.test_api` (4 signed-in saves; the anonymous save is unchanged), `test_df1`,
+  `test_s11_s12` (2), `core.test_s10_review`. New Bangla text: the refusal message (`bangla-review.md`). No consent text
+  changed, so no new consent version.
+
+**2. No staff page, export or query helper shows a group of fewer than 30 people (N-7, N-18e).** One helper,
+`skin.anonymise.group_counts`: one field at a time from a fixed list (`GROUP_FIELDS`), no group under `MIN_GROUP_SIZE`
+(30), and a table shows nothing when 1 to 29 people would be left out of it, so a total minus the shown counts never gives
+a small group. The "Anonymised skin results" admin page now
+shows only these counts (month, skin type, main concern, red flag, questionnaire version): no list of rows, no filters or
+search, and a single row cannot be opened, changed, deleted or added (403). `skin.tests.test_sec1.NoOtherReaderTest`
+fails if any other module names the anonymised models, or if the admin page reads them other than through the helper.
+Nothing stored changed. Design note: `docs/design/anonymised-rows.md` (what the rows hold, why 30, the rules, what is out
+of scope: database access, live profiles, event counts, repeat rows).
+- Tests first: `skin.tests.test_sec1` (failed first: no helper; the admin page listed every row and opened any one). The
+  first helper only dropped groups under 30; the staff-page test then showed "Oily 30" beside "Red flag: False 33",
+  which tells that 3 people are not oily, so the second rule and its tests were added before the commit (tightened after
+  the security review, below).
+
+**Security review (straight after the item, 13 Dec 2026):** no critical, high or medium; no change to what is stored is
+asked for. No bypass of the version check (type confusion, null, whitespace, anonymous save, the idempotency cache, which
+keeps only 2xx answers); no admin path left that shows a row; no exact small cell derivable across the five tables.
+Applied before the commit: LOW-4, leaving out the smallest shown group as well could still pin a hidden group of one
+("31 left out" means 30 + 1), so a table now shows nothing when 1 to 29 people would be left out (tests for 29 to 33 left
+out); INFO-1, the static guard also catches the raw table names; LOW-3, counting before and after one deletion (for
+example a purge whose "kept N" says 1) shows that person's single-field values to staff, recorded in the note as accepted
+for staff, with rounding to add before DF-5 shows counts to anyone else; a row with no month is noted. Open: LOW-1, a web
+consent form left open across a consent-text change stamps the new version; F1 changes the consent text, so F1 adds a
+hidden `consent_version` to the web consent forms (run file, F1 + F2). LOW-2 (a null version without a save is refused)
+is documented in the schema.
+
 ## QA-3 · Sprint 11 leftovers
 
 - **Property tests, each beside its example tests:** B5 `test_ic_addendum.B5PropertyTest`; B7
@@ -179,5 +229,5 @@ gate, the PR. The next session finishes this file (see "State at handover" in `d
 
 ## Still to write (next session)
 
-SEC-1, F1+F2 (and DF-3 if built); security notes; the batched healthcare, security and django review findings and fixes
+F1+F2 (and DF-3 if built); security notes; the batched healthcare, security and django review findings and fixes
 (including the code review of the two QA-3 fixes); the full gate; CI; the owner and dermatologist lists.

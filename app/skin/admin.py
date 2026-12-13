@@ -1,6 +1,9 @@
 from django.contrib import admin, messages
+from django.core.exceptions import PermissionDenied
+from django.template.response import TemplateResponse
 from django.utils import timezone
 
+from .anonymise import MIN_GROUP_SIZE, group_counts
 from .models import (
     AnonymisedSkinResult,
     Ingredient, IngredientAlias, IngredientFlag, SafetySubstance, BannedProduct, ConcernTimeline, ConflictPair, AvoidIngredient,
@@ -274,10 +277,25 @@ class QuizStepCountAdmin(admin.ModelAdmin):
 
 @admin.register(AnonymisedSkinResult)
 class AnonymisedSkinResultAdmin(admin.ModelAdmin):
-    """S8-7: read-only. The rows hold no identity, so there is nothing to look up a person by."""
+    """
+    S8-7: read-only. SEC-1 (OD-1 security review, N-7): counts only, never a row. The page shows how many people share
+    each value of one field at a time, for groups of at least anonymise.MIN_GROUP_SIZE (group_counts); no list of rows,
+    no filters or search, and a single row cannot be opened (403), changed or deleted.
+    """
 
-    list_display = ("day", "skin_type", "primary_concern", "red_flag", "questionnaire_version")
-    list_filter = ("skin_type", "red_flag", "questionnaire_version")
+    GROUPS = (("day", "Month"), ("skin_type", "Skin type"), ("primary_concern", "Main concern"), ("red_flag", "Red flag"),
+              ("questionnaire_version", "Questionnaire version"))
+
+    def changelist_view(self, request, extra_context=None):
+        if not self.has_view_permission(request):
+            raise PermissionDenied
+        groups = [(label, field, group_counts(self.get_queryset(request), field)) for field, label in self.GROUPS]
+        return TemplateResponse(request, "admin/skin/anonymisedskinresult/counts.html", {
+            **self.admin_site.each_context(request), "title": "Anonymised skin results: counts", "opts": self.model._meta,
+            "groups": groups, "min_group": MIN_GROUP_SIZE})
+
+    def has_view_permission(self, request, obj=None):
+        return obj is None and super().has_view_permission(request)     # SEC-1: never one row
 
     def has_add_permission(self, request):
         return False

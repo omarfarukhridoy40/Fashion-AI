@@ -64,6 +64,10 @@ The spec in `docs/plans/run-sprint-11.md` ("F1 + F2") applies **unchanged**. In 
 - Profile points for the whole shelf (pregnancy, reactive skin), a suggested morning and night order with its source, and "if you want fewer actives" (no "stop": N-15).
 - **Share my routine:** off by default, revocable unguessable link and card with product names, order and clash notes only. **Never profile data.** `noindex`, `no-store`.
 - **My avoid list and reactions:** "I reacted to this product" shows the shared ingredients as facts, with "this may or may not be the cause; a dermatologist can patch-test to find out"; the user can add ingredients to "My avoid list" (a different thing from the engine's `AvoidIngredient` table), and the checker then shows "On your avoid list: X" under "Use with care". A patch-test tracker on the page, no reminders.
+- **SEC-1 security review LOW-1 (13 Dec 2026):** the new consent text is the moment to close the web forms' stale-tab gap:
+  render the shown version as a hidden `consent_version` in the questionnaire consent box (and its confirm and goals
+  re-posts) and the dashboard box, and refuse an old one with the form message, as `api.views.consent_version_refusal`
+  does for the API.
 - **Privacy:** reactions are health data. A new consent version naming the shelf, reactions and avoid list; "Delete my data", the API delete and account deletion remove all of it; **no anonymised copy**. **Security review straight after this item.**
 - Tests first; e2e on a phone (EN and BN, axe).
 
@@ -111,8 +115,11 @@ after); DF-3 only if time; then the batched reviews, the full gate once, the PR,
 **13 December 2026, owner request (before SEC-1):** the 2022 BSTI reasons now name hydroquinone for Aneeza Gold Whitening
 Cream and Gold Whitening Cream only (seed, migration `skin 0053`, tests first in `test_od3.ReasonTest` /
 `ReasonMigrationTest`; report OD-3 section). The dev DB is migrated to `skin 0053`. Then R-103: a pasted BSTI product named
-for mercury now gets the pregnancy note and reason (`test_od3.PregnancyTest`, code and healthcare reviews done). Next is
-still SEC-1.
+for mercury now gets the pregnancy note and reason (`test_od3.PregnancyTest`, code and healthcare reviews done). Then, by
+owner request: T4 fixed in the test runner (`66831ca`), R-104 and R-105 (`b71a942`: পারদ in Bangla; a pasted BSTI name shows
+mercury's text), M2 on the Sprint 13 list; pushed. Then SEC-1 (consent version check in the API; `group_counts` and the
+counts-only admin page; `docs/design/anonymised-rows.md`; security review straight after). It brings no new consent text,
+so no new consent version. **Next: F1+F2.**
 
 **Working notes:** the app container stays up (`docker compose exec app …`); the dev DB is migrated to `skin 0052` and holds
 both product CSVs (1,578 products). `docs/` is not mounted in the container. Files are CRLF in the working copy: edit

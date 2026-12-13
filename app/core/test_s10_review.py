@@ -78,7 +78,9 @@ class ScanConsentTest(SeededTestCase):
         no_field = {k: v for k, v in body.items() if k != "consent"}
         self.assertEqual(self.client.post("/api/v1/skin/analyze/", no_field, content_type="application/json").status_code, 400)
         self.assertFalse(CameraScan.objects.exists())
-        ok = self.client.post("/api/v1/skin/analyze/", dict(body, consent=True), content_type="application/json")
+        # SEC-1: a signed-in save names the consent version the client showed (sent without it before SEC-1).
+        ok = self.client.post("/api/v1/skin/analyze/", dict(body, consent=True, consent_version=CONSENT_VERSION),
+                              content_type="application/json")
         self.assertEqual(ok.status_code, 200)
         self.assertEqual(CameraScan.objects.filter(user=user).count(), 1)
 

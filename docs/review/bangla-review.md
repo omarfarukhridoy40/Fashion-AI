@@ -2723,3 +2723,11 @@ No new text. A product a BSTI notice names for mercury now shows the existing la
 - Other mercury names have no Bangla name yet and still show in Latin script ("ammoniated mercury", mercuric/mercurous chloride, mercuric iodide/oxide, calomel, hydrargyri/hydrargyrum, "parod").
 - "এই অ্যাপ এটি পরামর্শ দেয় না" may read better as "… এটি ব্যবহারের পরামর্শ দেয় না" (pregnancy note and reason).
 - The BSTI line repeats itself in both languages ("BSTI named this product on 2022-07-13: Named by BSTI on 13 July 2022 …"), with Latin "BSTI" and an ISO date in the Bangla.
+
+## Sprint 12: SEC-1, the consent version check in the API (13 Dec 2026)
+
+No consent text changed (no new consent version). One new API message, shown when a client sends no consent version or an old one:
+
+| Kind | English | Bangla draft (PROVISIONAL) |
+|---|---|---|
+| API | Send the version of the consent text you showed; it must be the current one (current_consent_version). | আপনি সম্মতির যে লেখাটি দেখিয়েছেন তার সংস্করণ পাঠান; সেটি বর্তমান সংস্করণ হতে হবে (current_consent_version)। |

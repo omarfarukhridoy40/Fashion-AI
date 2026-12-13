@@ -70,6 +70,12 @@ class AnalyzeRequestSerializer(serializers.Serializer):
     consent = serializers.BooleanField(
         help_text="S-10: the user agreed that their answers may be used to suggest a routine. Must be true.",
     )
+    # SEC-1: no max_length or choices here, so any wrong value gets the same 400 naming the current version (api.views).
+    consent_version = serializers.CharField(
+        required=False, allow_blank=True, allow_null=True, trim_whitespace=False,
+        help_text="SEC-1: the version of the consent text the client showed. Required with save=true, and when sent it must "
+                  "be the current version; otherwise 400 with current_consent_version and nothing is stored.",
+    )
     save = serializers.BooleanField(
         required=False, default=False,
         help_text="Signed-in users only: store these answers as the user's skin profile.",

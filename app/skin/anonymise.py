@@ -10,6 +10,8 @@ copied (KEEP_CONSENT_VERSIONS); earlier consent promised deletion.
 
 import re
 
+from django.db.models import Count
+
 # Consent texts that tell the user their answers are kept without identity. Add each new version here.
 # 2026-12-3: the questionnaire box; 2026-12-3d: the dashboard box for answers saved before consent existed;
 # 2026-12-4 (DF-1): the questionnaire box that also names the camera numbers; 2026-12-5: the same box, "not linked to me" (L13);
@@ -29,6 +31,42 @@ STRUCTURED_FIELDS = (
 )
 _ANSWER_KEY = re.compile(r"[a-z0-9_\-]{1,40}")
 MAX_VALUES = 12     # api.serializers.MAX_LIST_ITEMS
+
+
+# SEC-1 (OD-1 security review; owner decisions N-7 and N-18e): no export, staff page or query helper shows a group of
+# fewer than MIN_GROUP_SIZE people. The rows hold no identity, but in a small group the month, skin type, concerns,
+# pregnancy and age group together could point to a person (docs/design/anonymised-rows.md). group_counts is the one way
+# to read the anonymised rows for display; skin.tests.test_sec1 fails if anything else names the models.
+MIN_GROUP_SIZE = 30
+
+# The fields a count may be grouped by, one at a time. Single fields only: two counts by one field each cannot be
+# combined into the count of a smaller group, while a count by two fields at once could single out a few people. Free
+# text, the answers (pregnancy, age group, concerns) and the camera numbers are never grouped here; add a field only with
+# a security review.
+GROUP_FIELDS = {
+    "AnonymisedSkinResult": ("day", "skin_type", "primary_concern", "red_flag", "questionnaire_version"),
+    "AnonymisedCameraScan": ("day", "measurement_version"),
+}
+
+
+def group_counts(queryset, field):
+    """
+    SEC-1: how many anonymised rows share each value of one field, as [{"value", "count"}] in value order. Two rules:
+    1. a group of fewer than MIN_GROUP_SIZE people is left out, with no count and no "other" row;
+    2. when 1 to MIN_GROUP_SIZE - 1 people would be left out of the table, it shows nothing. Otherwise a total (another
+       table whose groups are all shown) minus the shown counts would give the size of the small group. Leaving out only
+       the smallest shown group as well is not enough: 31 left out would then tell that a 30 and a 1 were hidden
+       (security review LOW-4).
+    A filtered queryset (one month) is counted the same way, so a filter cannot narrow a group below the minimum. One
+    row is one deleted profile, so a count is a count of people.
+    """
+    fields = GROUP_FIELDS.get(queryset.model.__name__, ())
+    if field not in fields:
+        raise ValueError(f"{queryset.model.__name__} counts may be grouped by one of {fields}")
+    groups = list(queryset.order_by(field).values(field).annotate(people=Count("pk")))
+    shown = [{"value": g[field], "count": g["people"]} for g in groups if g["people"] >= MIN_GROUP_SIZE]
+    left_out = sum(g["people"] for g in groups) - sum(s["count"] for s in shown)
+    return [] if 0 < left_out < MIN_GROUP_SIZE else shown
 
 
 # IC-0b: the anonymised copy keeps the month, stored as its first day. Set to "day" to keep the exact date again.

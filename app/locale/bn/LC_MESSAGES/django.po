@@ -105,6 +105,13 @@ msgstr ""
 msgid "consent must be true."
 msgstr "consent অবশ্যই true হতে হবে।"
 
+msgid ""
+"Send the version of the consent text you showed; it must be the current one "
+"(current_consent_version)."
+msgstr ""
+"আপনি সম্মতির যে লেখাটি দেখিয়েছেন তার সংস্করণ পাঠান; সেটি বর্তমান সংস্করণ হতে "
+"হবে (current_consent_version)।"
+
 msgid "We can't find that page"
 msgstr "পাতাটি খুঁজে পাওয়া যায়নি"
 
