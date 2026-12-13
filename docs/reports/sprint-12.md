@@ -62,8 +62,31 @@ gate, the PR. The next session finishes this file (see "State at handover" in `d
 - **Code:** `BannedProduct.substance` (nullable, admin autocomplete, list column, filter); `safety.BSTI_SUBSTANCE`;
   `load_safety` sets it on new rows only (an admin's change is kept); the banned-product finding carries `not_suggested`
   when the linked substance is an active `not_suggested` row. No new text. Invariant S8 added.
-- **For the healthcare reviewer:** the 2022 reason text says "for mercury and hydroquinone above the legal limits" on all
-  17 rows; the notice names hydroquinone for two of them only.
+- **Follow-up (13 Dec 2026), the 2022 reason per product:** the 2022 reason said "for mercury and hydroquinone above the
+  legal limits" on all 17 rows. The TBS News report gives a mercury figure for all 17, but a hydroquinone figure (over the
+  5 ppm limit) for two only: Aneeza Gold Whitening Cream (30.25 ppm) and Gold Whitening Cream (8.20 ppm). Its lead pairs both
+  substances for all 17; the product figures are the more specific claim. The other fifteen now read "Named by BSTI on
+  13 July 2022 for mercury above the legal limit." (Bangla draft in `docs/review/bangla-review.md`); the two keep the old
+  text. Seed `safety._BSTI_2022`, `_BSTI_2022_HYDROQUINONE`, `BSTI_2022_HYDROQUINONE`; migration `skin 0053` rewrites only a
+  reason still holding the old seed text (an admin's edit is kept), reversible. The dev DB went 17 → 15 + 2 → 17 → 15 + 2
+  (forward, back, forward). Every row still links to mercury and reads "Not suggested".
+  - **Tests that failed first:** `test_od3.ReasonTest` (3 failures: seed rows, loaded rows and the finding text in English
+    and Bangla named hydroquinone for all 17) and `ReasonMigrationTest` (2 errors: no migration). `test_the_2026_notice_is_unchanged`
+    passed before and after (pinned).
+  - **Expectation changed with a reason:** `test_ic8_review.test_l12_bsti_2022_bangla_says_named` counted one Bangla
+    reason for the 2022 rows; there are now two by design. Its point (each says "named", never "banned") is kept for both,
+    and now checks "নাম প্রকাশ" rather than any word with "নাম".
+  - **healthcare-reviewer (13 Dec 2026): safe to deploy, no high or medium.** Applied: the new Bangla says "আইনি সীমার"
+    ("legal limit") like the English; the L12 check above. Not applied, noted: (a) a row an admin renamed or gave a brand is
+    not matched by 0053 and keeps the two-substance text (overstatement only; after deploy, rows dated 2022-07-13 whose
+    reason has "hydroquinone" should number exactly 2); (b) the 2022 row could name its limit ("1 ppm", as the 2026 row names
+    BDS 1382), and the split rests on a news report's figures, not the BSTI notice itself; (c) already there: the 2026 Bangla
+    says "warned" (সতর্ক করেছে) where the English says "Named"; (d) already there: the finding repeats itself ("BSTI named
+    this product on 2022-07-13: Named by BSTI on 13 July 2022 …").
+  - **Found by the review, already in the code (medium, patient safety, not fixed here):** a signed-in pregnant user who
+    pastes a BSTI-named mercury product (e.g. "Goree Whitening Cream") gets "Not suggested" but no pregnancy reason; pasting
+    "Aqua, Mercury" gives one. The pregnancy check reads only ingredient hits, and a pasted product name adds none, though
+    every row now links to mercury (pregnancy-unsafe). Found by reading; needs a failing test first (`/ecc:orch-fix-defect`).
 
 ## QA-3 · Sprint 11 leftovers
 

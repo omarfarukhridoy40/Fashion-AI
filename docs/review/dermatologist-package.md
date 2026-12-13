@@ -215,7 +215,7 @@ ingredient; `[reason]` is the substance's own reason (listed further down).
 | Under 3: propyl- and butylparaben and their sodium and potassium salts (EU 1004/2014, from 16 Apr 2015) | in the EU it isn't allowed in leave-on products for the nappy area of children under three, and other leave-on products for children under three that contain it have to say on the label that they are not for the nappy area. |
 | Under 3: salicylic acid (EU 1223/2009 Annex III 98 and Annex V 3, as amended by 2019/1966, from 1 May 2020; reference PROVISIONAL) | in the EU it isn't allowed in products for children under three (its salts, used as preservatives, are allowed in shampoos). |
 | Under 3: IPBC (EU 1223/2009 Annex V 56, from 11 Jul 2013) | in the EU it isn't allowed in products for children under three, except bath products, shower gels and shampoo, and not in body lotions or body creams. |
-| BSTI notices | Named by BSTI on 13 July 2022 for mercury and hydroquinone above the legal limits. / Named by BSTI on 4 August 2026 for mercury above the BDS 1382 limit. |
+| BSTI notices | Named by BSTI on 13 July 2022 for mercury above the legal limit. (Aneeza Gold Whitening Cream and Gold Whitening Cream, the two the notice also names for hydroquinone: Named by BSTI on 13 July 2022 for mercury and hydroquinone above the legal limits.) / Named by BSTI on 4 August 2026 for mercury above the BDS 1382 limit. |
 
 **Steroid medicine page and red-flag check (IC-9)** — `app/skin/ingredients/medicine.py`, shown on `/skin/check/m/<id>/`, in
 search results and in the API (`/api/v1/medicines/<id>/`, `/api/v1/medicines/<id>/red-flags/`). The full texts are in the

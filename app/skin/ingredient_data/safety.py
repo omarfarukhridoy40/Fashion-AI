@@ -139,10 +139,17 @@ def restricted_rows():
 
 
 # L12 (healthcare-reviewer): the Bangla says "named" like the English (it said "banned").
-_BSTI_2022 = ("Named by BSTI on 13 July 2022 for mercury and hydroquinone above the legal limits.",
-              "বিএসটিআই ১৩ জুলাই ২০২২ তারিখে পারদ ও হাইড্রোকুইনোন সীমার বেশি পাওয়ায় এর নাম প্রকাশ করেছে।",
-              "https://www.tbsnews.net/bangladesh/bangladesh-bans-17-pakistani-face-creams-dangerous-levels-mercury-457510",
-              D(2022, 7, 13))
+# OD-3 follow-up (13 Dec 2026): each row names only what its own notice found in it. The 13 July 2022 notice, as TBS News
+# reported it, gives a mercury figure for all 17 products and a hydroquinone figure (over the 5 ppm limit) for two only.
+_BSTI_2022_SOURCE = ("https://www.tbsnews.net/bangladesh/bangladesh-bans-17-pakistani-face-creams-dangerous-levels-mercury-457510",
+                     D(2022, 7, 13))
+_BSTI_2022 = ("Named by BSTI on 13 July 2022 for mercury above the legal limit.",
+              "বিএসটিআই ১৩ জুলাই ২০২২ তারিখে আইনি সীমার বেশি পারদ পাওয়ায় এর নাম প্রকাশ করেছে।", *_BSTI_2022_SOURCE)
+_BSTI_2022_HYDROQUINONE = ("Named by BSTI on 13 July 2022 for mercury and hydroquinone above the legal limits.",
+                           "বিএসটিআই ১৩ জুলাই ২০২২ তারিখে পারদ ও হাইড্রোকুইনোন সীমার বেশি পাওয়ায় এর নাম প্রকাশ করেছে।",
+                           *_BSTI_2022_SOURCE)
+# The two 2022 products the notice also names for hydroquinone (30.25 ppm and 8.20 ppm as reported).
+BSTI_2022_HYDROQUINONE = ("Aneeza Gold Whitening Cream", "Gold Whitening Cream")
 _BSTI_2026 = ("Named by BSTI on 4 August 2026 for mercury above the BDS 1382 limit.",
               "বিএসটিআই ৪ আগস্ট ২০২৬ তারিখে বিডিএস ১৩৮২ সীমার বেশি পারদ পাওয়ায় সতর্ক করেছে।",
               "https://unb.com.bd/category/Bangladesh/bsti-finds-dangerously-high-mercury-levels-in-eight-skin-whitening-creams-warns-consumers/192341",
@@ -152,7 +159,7 @@ _BSTI_2026 = ("Named by BSTI on 4 August 2026 for mercury above the BDS 1382 lim
 BSTI_SUBSTANCE = {_BSTI_2022[3]: "mercury", _BSTI_2026[3]: "mercury"}
 # Names exactly as the notices were reported (RS-20 §3.1).
 BSTI_PRODUCTS = (
-    *[(name, _BSTI_2022) for name in (
+    *[(name, _BSTI_2022_HYDROQUINONE if name in BSTI_2022_HYDROQUINONE else _BSTI_2022) for name in (
         "Goree Whitening Cream", "Chandni Whitening Cream", "New Face Whitening Cream", "Due Cream", "Golden Pearl Cream",
         "Faiza Cream", "Noor Herbal Beauty Cream", "Noor Herbal Gold Cream", "White Pearl Plus Whitening Cream",
         "Pax Whitening Cream", "Fresh and White Whitening Cream", "Face Lift Whitening Cream", "Face Fresh Whitening Cream",

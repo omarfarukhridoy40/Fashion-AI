@@ -2420,7 +2420,7 @@ need a clinician. They replace the matching rows of the IC-8c section above. Old
 | CLINICAL | (substance reason, mercury) Mercury is absorbed through the skin with regular use. It can damage the kidneys and nerves, cause rashes, skin discolouration and scarring, and harm an unborn baby. | নিয়মিত ব্যবহারে পারদ ত্বক দিয়ে শরীরে ঢোকে। এটি কিডনি ও স্নায়ুর ক্ষতি করতে পারে, ফুসকুড়ি, ত্বকের রং বদলে যাওয়া ও দাগ সৃষ্টি করতে পারে, আর গর্ভের শিশুর ক্ষতি করতে পারে। |
 | CLINICAL | (substance reason, steroid creams) …it can thin the skin (with stretch marks and visible blood vessels) and cause acne and marks. On an itchy ring-shaped rash it can hide a fungal infection and let it spread. Stopping suddenly after long use can cause a flare. | …ত্বক পাতলা হতে পারে (ফাটা দাগ ও চোখে পড়ার মতো রক্তনালিসহ), ব্রণ ও দাগ হতে পারে। চুলকানিওয়ালা গোল ফুসকুড়িতে এটি ছত্রাকের সংক্রমণ ঢেকে রাখতে ও ছড়িয়ে দিতে পারে। অনেক দিন ব্যবহারের পর হঠাৎ বন্ধ করলে সমস্যা বেড়ে যেতে পারে। |
 | CLINICAL | (substance reason, hydroquinone, after the medicine sentence) Used for months, at high strength or mixed into other creams, it can irritate the skin and, rarely, cause a blue-black darkening (ochronosis) that is hard to treat. Not suggested in pregnancy. | কয়েক মাস ধরে, বেশি মাত্রায় বা অন্য ক্রিমের সঙ্গে মিশিয়ে ব্যবহার করলে এটি ত্বকে জ্বালা করতে পারে, আর কখনো কখনো ত্বকে নীলচে-কালো দাগ (ওক্রোনোসিস) হতে পারে, যা সারানো কঠিন। গর্ভাবস্থায় এটি পরামর্শ দেওয়া হয় না। |
-|  | (BSTI notice, 13 July 2022; English unchanged "Named by BSTI…") | বিএসটিআই ১৩ জুলাই ২০২২ তারিখে পারদ ও হাইড্রোকুইনোন সীমার বেশি পাওয়ায় এর নাম প্রকাশ করেছে। (was "…নিষিদ্ধ করেছে", "banned") |
+|  | (BSTI notice, 13 July 2022; English unchanged "Named by BSTI…") | বিএসটিআই ১৩ জুলাই ২০২২ তারিখে পারদ ও হাইড্রোকুইনোন সীমার বেশি পাওয়ায় এর নাম প্রকাশ করেছে। (was "…নিষিদ্ধ করেছে", "banned"; since Sprint 12 only on the two products named for hydroquinone too, see "OD-3 follow-up" below) |
 | CLINICAL | (children's rule, salicylic acid) in the EU it isn't allowed in products for children under three (its salts, used as preservatives, are allowed in shampoos). | ইউরোপে, তিন বছরের কম বয়সী শিশুদের পণ্যে এটি অনুমোদিত নয় (প্রিজারভেটিভ হিসেবে এর লবণগুলো শ্যাম্পুতে অনুমোদিত)। |
 | CLINICAL | (children's rule, IPBC) in the EU it isn't allowed in products for children under three, except bath products, shower gels and shampoo, and not in body lotions or body creams. | ইউরোপে, তিন বছরের কম বয়সী শিশুদের পণ্যে এটি অনুমোদিত নয়, গোসলের পণ্য, শাওয়ার জেল ও শ্যাম্পু ছাড়া; আর বডি লোশন বা বডি ক্রিমেও এটি অনুমোদিত নয়। |
 |  | (rinse-off words for baby products, admin data) shampoo, wash, soap | শ্যাম্পু, ওয়াশ, সাবান |
@@ -2707,3 +2707,11 @@ The claim inside the medicated note stays as the listing prints it (usually Engl
 ## Sprint 12: OD-3 BSTI-named mercury products (12 Dec 2026)
 
 No new text. A product a BSTI notice names for mercury now shows the existing label "Not suggested" (Bangla in the Sprint 11 OD-1 section); the notice's own reason text (`reason_bn`) is unchanged.
+
+## Sprint 12: OD-3 follow-up, the 2022 BSTI reason per product (13 Dec 2026)
+
+**PROVISIONAL draft** (Claude; not yet checked by a native speaker), in `app/skin/ingredient_data/safety.py` (`_BSTI_2022`) and migration `skin 0053`. The 13 July 2022 notice names hydroquinone for two of its 17 products only, so the other fifteen now name mercury only. The two (Aneeza Gold Whitening Cream, Gold Whitening Cream) keep the reviewed text "…পারদ ও হাইড্রোকুইনোন সীমার বেশি পাওয়ায় এর নাম প্রকাশ করেছে।" (Sprint 10 section above). The wording follows the 4 August 2026 notice's "…সীমার বেশি পারদ পাওয়ায়…", with "আইনি" for "legal" as in the no-list whitening note (healthcare review).
+
+| Flag | English | Bangla draft |
+|---|---|---|
+| CLINICAL | Named by BSTI on 13 July 2022 for mercury above the legal limit. | বিএসটিআই ১৩ জুলাই ২০২২ তারিখে আইনি সীমার বেশি পারদ পাওয়ায় এর নাম প্রকাশ করেছে। |

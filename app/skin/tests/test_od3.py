@@ -8,7 +8,9 @@ and 4 August 2026 (UNB: 8 creams, all for mercury above the BDS 1382 limit). So 
 """
 
 import datetime
+import importlib
 
+from django.apps import apps as django_apps
 from django.contrib import admin
 from django.core.cache import cache
 from django.test import RequestFactory
@@ -18,6 +20,7 @@ from django.utils import translation
 from doctor.tests.helpers import make_user
 from skin.ingredient_data import safety as safety_seed
 from skin.ingredients import service
+from skin.ingredients.parse import norm
 from skin.models import BannedProduct, SafetySubstance
 
 from .helpers import SeededTestCase, with_consent
@@ -123,3 +126,96 @@ class LabelTest(SeededTestCase):
         page = self.client.get(reverse("product_check", args=[product.pk]))
         self.assertContains(page, 'data-testid="ic-level">Caution<')
         self.assertContains(page, '<span class="chip">Use with care</span>', html=True)
+
+
+# OD-3 follow-up (the healthcare-reviewer question, 13 Dec 2026). The 13 July 2022 notice, as TBS News reported it, gives a
+# mercury figure for all 17 products and a hydroquinone figure (over the 5 ppm limit) for two only: Aneeza Gold Whitening
+# Cream (30.25 ppm) and Gold Whitening Cream (8.20 ppm). The reason said "mercury and hydroquinone" on all 17. Each row's
+# reason now names only what its own notice names.
+REASON_MIGRATION = "skin.migrations.0053_od3_bsti_2022_reasons"
+HYDROQUINONE_2022 = {"Aneeza Gold Whitening Cream", "Gold Whitening Cream"}
+ADMIN_EN, ADMIN_BN = "An admin's own text.", "অ্যাডমিনের নিজের লেখা।"
+
+
+def says_hydroquinone(reason, reason_bn):
+    return "hydroquinone" in reason.casefold(), "হাইড্রোকুইনোন" in reason_bn
+
+
+def banned_finding(name, lang="en"):
+    return [f for f in paste(name, lang)["safety"]["findings"] if f["code"] == "banned_product"][0]
+
+
+class ReasonTest(SeededTestCase):
+    def assert_each_names_only_its_notice(self, rows):
+        rows = list(rows)
+        self.assertEqual(len(rows), 17)
+        self.assertTrue(HYDROQUINONE_2022 <= {name for name, *_ in rows})
+        for name, reason, reason_bn in rows:
+            self.assertIn("mercury", reason.casefold(), name)
+            self.assertIn("পারদ", reason_bn, name)
+            named = name in HYDROQUINONE_2022
+            self.assertEqual(says_hydroquinone(reason, reason_bn), (named, named), name)
+
+    def test_each_2022_seed_row_names_only_what_its_notice_names(self):
+        self.assert_each_names_only_its_notice((name, notice[0], notice[1]) for name, notice in safety_seed.BSTI_PRODUCTS
+                                               if notice[3] == NOTICE_2022)
+
+    def test_each_loaded_2022_row_names_only_what_its_notice_names(self):
+        self.assert_each_names_only_its_notice(BannedProduct.objects.filter(source_date=NOTICE_2022)
+                                               .values_list("name", "reason", "reason_bn"))
+
+    def test_the_finding_says_hydroquinone_only_for_the_two(self):
+        cache.clear()
+        for name in ("Goree Whitening Cream", "Due Cream", "Chinese Dr Rashel Night Cream", *sorted(HYDROQUINONE_2022)):
+            named = name in HYDROQUINONE_2022
+            english, bangla = banned_finding(name)["text"], banned_finding(name, "bn")["text"]
+            self.assertIn("mercury", english, name)
+            self.assertIn("পারদ", bangla, name)
+            self.assertEqual(says_hydroquinone(english, bangla), (named, named), name)
+
+    def test_the_2026_notice_is_unchanged(self):
+        reasons = set(BannedProduct.objects.filter(source_date=NOTICE_2026).values_list("reason", "reason_bn"))
+        self.assertEqual(reasons, {("Named by BSTI on 4 August 2026 for mercury above the BDS 1382 limit.",
+                                    "বিএসটিআই ৪ আগস্ট ২০২৬ তারিখে বিডিএস ১৩৮২ সীমার বেশি পারদ পাওয়ায় সতর্ক করেছে।")})
+
+
+class ReasonMigrationTest(SeededTestCase):
+    def texts(self):
+        return {name: (reason, reason_bn) for name, reason, reason_bn
+                in BannedProduct.objects.filter(source_date=NOTICE_2022).values_list("name", "reason", "reason_bn")}
+
+    def test_the_migration_matches_the_seed(self):
+        migration = importlib.import_module(REASON_MIGRATION)
+        notices = [(name, notice) for name, notice in safety_seed.BSTI_PRODUCTS if notice[3] == NOTICE_2022]
+        # The old text was right for the two hydroquinone rows, so it stays there; the other fifteen get the mercury text.
+        self.assertEqual({(notice[0], notice[1]) for name, notice in notices if name in HYDROQUINONE_2022}, {migration.OLD})
+        self.assertEqual({(notice[0], notice[1]) for name, notice in notices if name not in HYDROQUINONE_2022}, {migration.MERCURY_ONLY})
+        self.assertEqual(set(migration.MERCURY_ONLY_NORMS), {norm(f" {name}") for name, _ in notices if name not in HYDROQUINONE_2022})
+        self.assertEqual(migration.DAY, NOTICE_2022)
+
+    def test_the_migration_rewrites_the_old_text_keeps_edits_and_reverses(self):
+        migration = importlib.import_module(REASON_MIGRATION)
+        rows = BannedProduct.objects.filter(source_date=NOTICE_2022)
+        rows.update(reason=migration.OLD[0], reason_bn=migration.OLD[1])          # a database seeded before this fix
+        rows.filter(name="Due Cream").update(reason=ADMIN_EN)
+        rows.filter(name="Faiza Cream").update(reason_bn=ADMIN_BN)
+        later = set(BannedProduct.objects.filter(source_date=NOTICE_2026).values_list("pk", "reason", "reason_bn"))
+
+        migration.forwards(django_apps, None)
+        texts = self.texts()
+        for name in HYDROQUINONE_2022:
+            self.assertEqual(texts[name], migration.OLD, name)
+        self.assertEqual(texts["Goree Whitening Cream"], migration.MERCURY_ONLY)
+        self.assertEqual(texts["Due Cream"], (ADMIN_EN, migration.MERCURY_ONLY[1]))
+        self.assertEqual(texts["Faiza Cream"], (migration.MERCURY_ONLY[0], ADMIN_BN))
+        self.assertEqual(sum(text == migration.MERCURY_ONLY for text in texts.values()), 13)
+        self.assertEqual(set(BannedProduct.objects.filter(source_date=NOTICE_2026).values_list("pk", "reason", "reason_bn")), later)
+
+        migration.backwards(django_apps, None)
+        texts = self.texts()
+        self.assertEqual(sum(text == migration.OLD for text in texts.values()), 15)
+        self.assertEqual(texts["Due Cream"], (ADMIN_EN, migration.OLD[1]))
+        self.assertEqual(texts["Faiza Cream"], (migration.OLD[0], ADMIN_BN))
+
+        migration.forwards(django_apps, None)
+        self.assertEqual(sum(text == migration.MERCURY_ONLY for text in self.texts().values()), 13)
