@@ -2774,3 +2774,61 @@ Words to check: "এড়িয়ে চলার তালিকা" for "avo
 
 Found in passing (not changed): `templates/fashion/planner.html` line 49 (FA-13) has escaped quotes inside `{% translate %}`, so `makemessages` also extracts a stray msgid "\\". The real string is translated; the stray one is left out of the file.
 
+
+## Sprint 13 (13 Dec 2026): BIZ-1, SC-1, SC-2, SC-3
+
+47 PROVISIONAL drafts, appended to `app/locale/bn/LC_MESSAGES/django.po` (not re-sorted). Check the CLINICAL and PRIVACY rows first.
+
+| Flag | English | Bangla draft |
+|---|---|---|
+| CLINICAL | During pregnancy we only suggest products our team has also checked for pregnancy. | গর্ভাবস্থায় আমরা শুধু সেই পণ্যগুলোই প্রস্তাব করি, যেগুলো আমাদের দল গর্ভাবস্থার জন্যও যাচাই করেছে। |
+| CLINICAL | %(product)s on your shelf also has a strong active. The notes on My Shelf show how the two fit together. | আপনার শেলফের %(product)s-এও একটি শক্তিশালী অ্যাক্টিভ আছে। দুটি কীভাবে একসাথে মানায়, তা মাই শেলফের নোটে দেখা যাবে। |
+| CLINICAL | Checked for a baby: the children's rules apply here, not your own skin answers. | শিশুর জন্য যাচাই করা হয়েছে: এখানে শিশুদের নিয়ম প্রযোজ্য, আপনার নিজের ত্বকের উত্তর নয়। |
+| CLINICAL | This looks like a baby product. The children's rules are off because “me” is chosen. | এটি শিশুর পণ্য বলে মনে হচ্ছে। “আমি” বেছে নেওয়ায় শিশুদের নিয়ম বন্ধ আছে। |
+| PRIVACY | The photo never leaves your phone: the text is read here, in your browser, and only the text you check is sent to us. | ছবিটি কখনো আপনার ফোন থেকে বের হয় না: লেখাটি এখানেই, আপনার ব্রাউজারে পড়া হয়, এবং শুধু আপনি যে লেখাটি যাচাই করেন সেটিই আমাদের কাছে পাঠানো হয়। |
+| PRIVACY | Photos are never sent to us. Only the text read from the label is checked. | ছবি কখনো আমাদের কাছে পাঠানো হয় না। শুধু লেবেল থেকে পড়া লেখাটি যাচাই করা হয়। |
+| BIZ-1 | Products that pass every check | যে পণ্যগুলো সব যাচাইয়ে উত্তীর্ণ |
+| BIZ-1 | From our checked list, only products that pass every check: a full ingredient list we could read, the key ingredient high in it, the right kind of product, nothing marked Caution, and a Good fit for you. Best fit first, then the lower price. Never ordered by commission. | আমাদের যাচাই করা তালিকা থেকে শুধু সেই পণ্যগুলো, যেগুলো সব যাচাইয়ে উত্তীর্ণ: আমরা পড়তে পেরেছি এমন পূর্ণ উপাদান-তালিকা, মূল উপাদানটি তালিকার ওপরের দিকে, সঠিক ধরনের পণ্য, কিছুই "সতর্কতা" চিহ্নিত নয়, এবং আপনার জন্য "ভালো মিল"। সবচেয়ে ভালো মিলটি আগে, তারপর কম দাম। কখনো কমিশন অনুযায়ী সাজানো নয়। |
+| BIZ-1 | We may earn a commission if you buy through these links. It never changes which products we show or their order. | এই লিংকগুলো দিয়ে কিনলে আমরা কমিশন পেতে পারি। আমরা কোন পণ্য দেখাই বা কোন ক্রমে দেখাই, তা এতে কখনো বদলায় না। |
+| BIZ-1 | This list was copied from a shop's page; packs can differ, so the label on your pack is the one that counts. | এই তালিকাটি একটি দোকানের পেজ থেকে নেওয়া; প্যাক ভিন্ন হতে পারে, তাই আপনার প্যাকের লেবেলটিই আসল। |
+| BIZ-1 | No product in our list passes every check for this yet. | এর জন্য আমাদের তালিকার কোনো পণ্য এখনো সব যাচাইয়ে উত্তীর্ণ হয়নি। |
+| BIZ-1 | For your goal: %(goal)s | আপনার লক্ষ্যের জন্য: %(goal)s |
+| BIZ-1 | View at the shop | দোকানে দেখুন |
+| STAFF | Shop clicks | দোকানে ক্লিক |
+| STAFF | Clicks through to a shop from a product we suggested, in this period. The order of suggestions never depends on these counts or on commission. | এই সময়ে আমাদের প্রস্তাবিত কোনো পণ্য থেকে দোকানে যাওয়ার ক্লিক। প্রস্তাবের ক্রম কখনো এই সংখ্যা বা কমিশনের ওপর নির্ভর করে না। |
+| STAFF | Product | পণ্য |
+| STAFF | Shop | দোকান |
+| STAFF | Clicks | ক্লিক |
+| STAFF | No shop clicks in this period yet. | এই সময়ে এখনো দোকানে কোনো ক্লিক নেই। |
+| SC-1 | Your answer | আপনার উত্তর |
+| SC-1 | Why | কেন |
+| SC-1 | What to watch for | যেদিকে খেয়াল রাখবেন |
+| SC-1 | On your shelf | আপনার শেলফে |
+| SC-1 | This product is already on your shelf. | এই পণ্যটি আগে থেকেই আপনার শেলফে আছে। |
+| SC-1 | %(names)s: also in %(product)s on your shelf. | %(names)s: আপনার শেলফের %(product)s-এও আছে। |
+| SC-1 | Cheaper fits for you | আপনার জন্য কম দামের উপযুক্ত পণ্য |
+| SC-1 | Each passes every check we use for suggestions, and costs less than this one. | প্রতিটি আমাদের প্রস্তাবের সব যাচাইয়ে উত্তীর্ণ, এবং এটির চেয়ে কম দামের। |
+| SC-1 | No cheaper product in our list passes every check yet. | আমাদের তালিকায় কম দামের কোনো পণ্য এখনো সব যাচাইয়ে উত্তীর্ণ হয়নি। |
+| SC-1 | More in the full check below. | নিচের পূর্ণ যাচাইয়ে আরও আছে। |
+| SC-3 | On your avoid list: %(names)s (your own list) | আপনার এড়িয়ে চলার তালিকায় আছে: %(names)s (আপনার নিজের তালিকা) |
+| SC-3 | Checked as a baby product because of its product type. | পণ্যের ধরনের কারণে এটি শিশুর পণ্য হিসেবে যাচাই করা হয়েছে। |
+| SC-3 | Checked as a baby product because its name or label says baby, kids or infant. | নাম বা লেবেলে বেবি, কিডস বা ইনফ্যান্ট লেখা থাকায় এটি শিশুর পণ্য হিসেবে যাচাই করা হয়েছে। |
+| SC-3 | Checking for | কার জন্য যাচাই |
+| SC-3 | Checking for: | কার জন্য যাচাই: |
+| SC-3 | me | আমি |
+| SC-3 | a baby (under 3) | শিশু (৩ বছরের কম) |
+| SC-2 | Scan a label | লেবেল স্ক্যান করুন |
+| SC-2 | Take a photo of the ingredient list, or type the list in the box. | উপাদান-তালিকার একটি ছবি তুলুন, অথবা বাক্সে তালিকাটি লিখুন। |
+| SC-2 | We recognised only %(count)s ingredients we know, too few for an answer. A steadier photo in good light usually reads better, or the text below can be corrected by hand. | আমাদের জানা মাত্র %(count)sটি উপাদান চেনা গেছে, উত্তরের জন্য যা যথেষ্ট নয়। ভালো আলোয় স্থির ছবি সাধারণত ভালো পড়া যায়, অথবা নিচের লেখাটি হাতে ঠিক করা যায়। |
+| SC-2 | Reading the label… | লেবেল পড়া হচ্ছে… |
+| SC-2 | Read. Check the text below and correct anything misread before you check it. | পড়া হয়েছে। যাচাইয়ের আগে নিচের লেখাটি দেখে নিন এবং ভুল পড়া কিছু থাকলে ঠিক করুন। |
+| SC-2 | The label could not be read here. The list can be typed in the box instead. | লেবেলটি এখানে পড়া যায়নি। এর বদলে বাক্সে তালিকাটি লেখা যায়। |
+| SC-2 | The reader could not load. The list can be typed in the box instead. | রিডারটি লোড হয়নি। এর বদলে বাক্সে তালিকাটি লেখা যায়। |
+| SC-2 | Take a photo of the ingredient list | উপাদান-তালিকার ছবি তুলুন |
+| SC-2 | Fill the photo with the list, in good light, and hold the phone steady. English labels read best for now. | ছবিতে পুরো তালিকাটি রাখুন, ভালো আলোয়, এবং ফোন স্থির রাখুন। আপাতত ইংরেজি লেবেল সবচেয়ে ভালো পড়া যায়। |
+| SC-2 | Edit text | লেখা ঠিক করুন |
+| SC-2 | What we read from the label. It can be corrected here before the check. | লেবেল থেকে আমরা যা পড়েছি। যাচাইয়ের আগে এখানে ঠিক করা যায়। |
+
+Words to check: "ভালো মিল" and "সতর্কতা" are the existing labels for Good fit and Caution; "শক্তিশালী অ্যাক্টিভ" for a strong active; "শিশু (৩ বছরের কম)" for "a baby (under 3)" (a "kids" product, 3 to 12, also gets it: see the dermatologist question in the Sprint 13 report); "কার জন্য যাচাই" for "Checking for"; "রিডার" for the label reader.
+
+The stray `"\\"` msgid from `templates/fashion/planner.html` is gone (Sprint 13 item 5): the real string was always translated.
