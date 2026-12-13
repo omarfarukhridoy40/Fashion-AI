@@ -83,10 +83,38 @@ gate, the PR. The next session finishes this file (see "State at handover" in `d
     BDS 1382), and the split rests on a news report's figures, not the BSTI notice itself; (c) already there: the 2026 Bangla
     says "warned" (সতর্ক করেছে) where the English says "Named"; (d) already there: the finding repeats itself ("BSTI named
     this product on 2022-07-13: Named by BSTI on 13 July 2022 …").
-  - **Found by the review, already in the code (medium, patient safety, not fixed here):** a signed-in pregnant user who
-    pastes a BSTI-named mercury product (e.g. "Goree Whitening Cream") gets "Not suggested" but no pregnancy reason; pasting
-    "Aqua, Mercury" gives one. The pregnancy check reads only ingredient hits, and a pasted product name adds none, though
-    every row now links to mercury (pregnancy-unsafe). Found by reading; needs a failing test first (`/ecc:orch-fix-defect`).
+- **Fix R-103 (13 Dec 2026, owner: "fix it here"; found by the review above):** a pasted BSTI product named for mercury got
+  "Not suggested" but no pregnancy note (everyone) and no pregnancy reason (signed-in, pregnant); pasting "Aqua, Mercury"
+  gives both. The pregnancy checks read only ingredient hits and a product name adds none. Now the substance the notice
+  names counts in both checks, like an ingredient hit, when that row is active and unsafe in pregnancy
+  (`verdict._pregnancy_unsafe_terms`; the cached product row carries `substance` and `pregnancy_unsafe`, cache key
+  `ingredient_kb_v2`; the paste and product profile caches renamed `ic_paste_v2` / `ic_profile_v2` so no profile cached
+  before the fix is read). No new text. Invariant S9; bug ledger R-102 (the 2022 reasons) and R-103.
+  - **Tests that failed first:** `test_od3.PregnancyTest`, 4 failures (signed out, signed in in English and Bangla, the
+    product page API). Passed before and after (guards): a substance safe in pregnancy adds nothing; a named product whose
+    list also prints mercury names it once. Added after the reviews: no link, an inactive row, a baby product (L13), a
+    product named for hydroquinone (another substance unsafe in pregnancy), the Bangla note is translated.
+  - **code-reviewer: approve** (no high). Applied: the flake8 blank lines, the dedup test, names taken from the database,
+    the bundled test split. **healthcare-reviewer: safe to deploy** (no high; it only adds warnings). Applied: the profile
+    cache keys (stale profiles would hide the note for up to an hour), the tests above, the stale H1 comment.
+  - **Open for the owner and the reviewers (all already in the code before R-103):**
+    - **M1** the Bangla pregnancy note and reason show the substance in English ("mercury"), for a pasted list too;
+      `SafetySubstance.term_bn` (পারদ) is used only for matching. Showing it in Bangla needs no new message text.
+    - **M2** a BSTI product with no linked substance (an admin removes the link, deletes the mercury row, `SET_NULL`, or adds
+      a notice without one) gives a pregnant user no pregnancy guidance, and the "pregnant_unchecked" reason is hidden.
+      Suggested: show that reason in this case; `on_delete=PROTECT` (a migration).
+    - **M3** the product-name path never shows what mercury does (the substance's own reason, shown for "Aqua, Mercury");
+      only the BSTI line. Showing the linked substance's reason beside it is a wording decision.
+    - **L1** "It has mercury" for a product name is clinically acceptable (BSTI found 40-222 ppm); a more literal "BSTI
+      found mercury in this product…" would be new text. "Ask your doctor before using it" next to mercury: for the
+      dermatologist package.
+    - **L6** a catalogue product whose name alone (without its brand) equals a BSTI name matches that row; worth a one-off
+      check of the catalogue for another brand's "Gold Whitening Cream" or "Golden Pearl Cream".
+  - **Gate:** flake8, `check`, `makemigrations --check` clean; full Django suite `--parallel` 1,734 tests OK (3 skipped).
+    One earlier run (mid-review, files changing under the dev server) had two failures not caused by R-103:
+    `test_ic_security.test_paste_of_hyphens_is_quick` (6.6 s against 3 s under load, as in QA-3) and **T4** (bug ledger,
+    open): `test_s11_review.RinseOffTextTest` reads Bangla when an earlier test leaves "bn" active; reproduced serially
+    after `test_df2 test_ic10 test_ic9 test_localize`, not after `test_od3`.
 
 ## QA-3 · Sprint 11 leftovers
 

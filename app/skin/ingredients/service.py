@@ -92,7 +92,8 @@ def profile_for_text(text, product=None, extra_keys=()):
     text = str(text or "")
     key = None
     if product is None and not extra_keys and len(text) <= PASTE_CACHE_MAX_CHARS:
-        key = versioned_key("ic_paste:" + hashlib.sha256(norm(text).encode("utf-8")).hexdigest()[:32])
+        # v2 (R-103): a profile cached before the fix holds a banned-product row without its substance.
+        key = versioned_key("ic_paste_v2:" + hashlib.sha256(norm(text).encode("utf-8")).hexdigest()[:32])
         cached = cache.get(key)
         if cached is not None:
             return cached
@@ -117,7 +118,7 @@ def product_facts(product):
 
 
 def profile_for_product(product):
-    key = versioned_key(f"ic_profile:{product.pk}")
+    key = versioned_key(f"ic_profile_v2:{product.pk}")      # v2: see profile_for_text (R-103)
     cached = content_get(key)
     if cached is not None:
         return cached

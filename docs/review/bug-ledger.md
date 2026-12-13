@@ -277,6 +277,14 @@ Two found new bugs, fixed with failing tests first: **B5b** a blend with a CI nu
 and an admin's website was overwritten (`test_a_renamed_shop_is_not_added_again`, `test_an_admin_website_is_kept`). B7, R-76
 and R-93 passed at once; each failed with its old bug put back (checked once, not kept as a test).
 
+## Sprint 12 (found during this sprint)
+
+| ID | What broke | Class | Existing regression test | Property |
+|---|---|---|---|---|
+| R-102 (OD-3 review question, `3e4a6d9`) | The 13 July 2022 BSTI reason said "mercury and hydroquinone" on all 17 products; the notice names hydroquinone for two only. | data/content error | `app/skin/tests/test_od3.py` `ReasonTest` (seed rows, loaded rows, the finding text in English and Bangla), `ReasonMigrationTest` (migration `skin 0053`) | Not generalisable: content checked against one source. |
+| R-103 (OD-3 healthcare review) | A pasted BSTI product named for mercury gave no pregnancy note or pregnancy reason, signed in or out, while "Aqua, Mercury" gave both: the pregnancy checks read only ingredient hits. | engine/clinical rule | `app/skin/tests/test_od3.py` `PregnancyTest` | For any regulator-named product whose substance is active and unsafe in pregnancy, the pregnancy note and reason equal those for a list that prints that substance (invariant S9). |
+| T4 (13 Dec 2026, **open**) | `test_s11_review.RinseOffTextTest.test_only_a_shampoo_reads_the_dandruff_text` calls the checker without pinning a language, so it reads Bangla when an earlier test on the same worker left "bn" active (LocaleMiddleware, as R-92). Failed once under `--parallel`; reproduced serially by running `test_df2 test_ic10 test_ic9 test_localize` before it (`test_od3` before it passes). Not yet fixed. | test flakiness | None yet. Fix: pin English in the test (`translation.override("en")`), or `ResetLanguageMixin` on the leaking classes. | Not generalisable: test-order state. |
+
 ---
 
 ## Where each priority property hooks in

@@ -351,7 +351,7 @@ def get_product_db():
     return result
 
 
-INGREDIENT_KB_CACHE_KEY = "ingredient_kb_v1"
+INGREDIENT_KB_CACHE_KEY = "ingredient_kb_v2"     # v2 (R-103): banned products carry their substance and its pregnancy flag
 
 
 def get_ingredient_kb():
@@ -415,11 +415,15 @@ def get_ingredient_kb():
     banned = {}
     for row in BannedProduct.objects.filter(is_active=True).order_by("-source_date").values(
             "name", "norm", "aliases", "regulator", "reason", "reason_bn", "source_url", "source_date",
-            "substance__not_suggested", "substance__is_active"):
+            "substance__not_suggested", "substance__is_active", "substance__term", "substance__pregnancy_unsafe"):
         row["source_date"] = row["source_date"].isoformat()
         # OD-3 (N-19b): named for a not_suggested substance (mercury) -> the finding reads "Not suggested".
         flagged, active = row.pop("substance__not_suggested"), row.pop("substance__is_active")
         row["not_suggested"] = bool(flagged and active)
+        # R-103: the substance it was named for counts in the pregnancy checks, like an ingredient hit, when active.
+        term, unsafe = row.pop("substance__term"), row.pop("substance__pregnancy_unsafe")
+        row["substance"] = term if active else ""
+        row["pregnancy_unsafe"] = bool(unsafe and active)
         for name in [row["norm"], *(row["aliases"] or [])]:
             banned.setdefault(norm(name), row)
     result = {"names": names, "rows": rows, "buckets": buckets, "safety": safety, "banned_products": banned}

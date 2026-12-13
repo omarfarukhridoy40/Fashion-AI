@@ -100,7 +100,8 @@ after); DF-3 only if time; then the batched reviews, the full gate once, the PR,
 **Still owed from the finished items (do them in the batched review pass, not before):**
 - healthcare-reviewer: IC-13 texts and the retinoid split, OD-2 wording, OD-3, later F1's clash rules. (OD-3's question,
   the 2022 reason naming hydroquinone on all 17 rows, was fixed on 13 Dec 2026 as its own commit, migration `skin 0053`,
-  and reviewed then: safe, see the report. Its review found a pregnancy-note gap for pasted BSTI product names, open.);
+  and reviewed then: safe, see the report. Its review found a pregnancy-note gap for pasted BSTI product names, fixed the
+  same day as R-103, reviewed; open questions M1-M3, L1, L6 in the report's OD-3 section.);
 - django and code review: everything, including the two QA-3 fixes (`skin/ingredients/match.py` `_whole_name_known`,
   `fashion/price_data.py` `merge_shops`: a renamed shop found by its key, website filled only when empty);
 - `docs/review/bangla-review.md`: put **the consent texts first** (SEC-1 and F1 bring a new consent version); IC-13 and OD-2
@@ -108,7 +109,9 @@ after); DF-3 only if time; then the batched reviews, the full gate once, the PR,
 
 **13 December 2026, owner request (before SEC-1):** the 2022 BSTI reasons now name hydroquinone for Aneeza Gold Whitening
 Cream and Gold Whitening Cream only (seed, migration `skin 0053`, tests first in `test_od3.ReasonTest` /
-`ReasonMigrationTest`; report OD-3 section). The dev DB is migrated to `skin 0053`. Next is still SEC-1.
+`ReasonMigrationTest`; report OD-3 section). The dev DB is migrated to `skin 0053`. Then R-103: a pasted BSTI product named
+for mercury now gets the pregnancy note and reason (`test_od3.PregnancyTest`, code and healthcare reviews done). Next is
+still SEC-1.
 
 **Working notes:** the app container stays up (`docker compose exec app …`); the dev DB is migrated to `skin 0052` and holds
 both product CSVs (1,578 products). `docs/` is not mounted in the container. Files are CRLF in the working copy: edit

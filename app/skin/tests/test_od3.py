@@ -219,3 +219,94 @@ class ReasonMigrationTest(SeededTestCase):
 
         migration.forwards(django_apps, None)
         self.assertEqual(sum(text == migration.MERCURY_ONLY for text in self.texts().values()), 13)
+
+
+# OD-3 follow-up, bug found by the healthcare review (13 Dec 2026, bug ledger R-103): a pasted BSTI product named for
+# mercury gave no pregnancy note, signed in or out, while pasting "Aqua, Mercury" gives both the "good to know" note and the
+# personal pregnancy reason. The pregnancy checks read only ingredient hits; a product name adds none. The substance the
+# notice names (BannedProduct.substance) now counts when it is active and unsafe in pregnancy.
+PREGNANT = {"pregnant": True, "concerns": []}
+
+
+def pregnancy_texts_of(result):
+    note = [f["text"] for f in result["safety"]["findings"] if f["code"] == "gtk_pregnancy"]
+    reason = [r["text"] for r in (result["personal"] or {}).get("reasons", []) if r["code"] == "pregnancy"]
+    return note, reason
+
+
+def pregnancy_texts(text, user=None, lang="en"):
+    with translation.override(lang):
+        return pregnancy_texts_of(service.check(service.profile_for_text(text), user))
+
+
+def mercury_named():
+    """Seeded product names a notice names for mercury: one from each notice and one also named for hydroquinone."""
+    names = set(BannedProduct.objects.filter(substance__term="mercury").values_list("name", flat=True))
+    picked = {min(names & set(BannedProduct.objects.filter(source_date=day).values_list("name", flat=True)))
+              for day in (NOTICE_2022, NOTICE_2026)}
+    return sorted(picked | (names & HYDROQUINONE_2022))
+
+
+class PregnancyTest(SeededTestCase):
+    def setUp(self):
+        super().setUp()
+        cache.clear()
+
+    def test_signed_out_a_mercury_product_gets_the_pregnancy_note(self):
+        self.assertEqual(len(mercury_named()), 4)
+        for lang, word in (("en", "pregnancy"), ("bn", "গর্ভাবস্থা")):
+            expected, _ = pregnancy_texts("Aqua, Mercury", lang=lang)
+            self.assertEqual(len(expected), 1, lang)
+            self.assertIn(word, expected[0], lang)            # translated, so a missing Bangla text fails here
+            for name in mercury_named():
+                self.assertEqual(pregnancy_texts(name, lang=lang), (expected, []), (lang, name))
+
+    def test_signed_in_and_pregnant_a_mercury_product_gets_the_pregnancy_reason(self):
+        for lang in ("en", "bn"):
+            expected = pregnancy_texts("Aqua, Mercury", PREGNANT, lang)
+            self.assertTrue(expected[0] and expected[1], lang)
+            for name in mercury_named():
+                self.assertEqual(pregnancy_texts(name, PREGNANT, lang), expected, (lang, name))
+
+    def test_the_product_page_check_has_the_pregnancy_note(self):
+        product = make_product(brand="Goree", name="Beauty Cream", variant="", inci_raw="Aqua, Glycerin", source_kind="manufacturer")
+        body = self.client.get(f"/api/v1/products/{product.pk}/check/").json()
+        self.assertIn("gtk_pregnancy", [f["code"] for f in body["safety"]["findings"]])
+
+    def test_a_named_product_whose_list_also_has_mercury_names_it_once(self):
+        product = make_product(brand="Goree", name="Beauty Cream", variant="", inci_raw="Aqua, Mercury", source_kind="manufacturer")
+        result = service.check(service.profile_for_product(product), PREGNANT)
+        self.assertIn("banned_product", [f["code"] for f in result["safety"]["findings"]])
+        self.assertEqual(pregnancy_texts_of(result), pregnancy_texts("Aqua, Mercury", PREGNANT))
+
+    def test_no_note_when_the_link_is_gone(self):
+        name, other = mercury_named()[:2]
+        BannedProduct.objects.filter(name=name).update(substance=None)
+        cache.clear()
+        self.assertEqual(pregnancy_texts(name, PREGNANT), ([], []))
+        self.assertTrue(pregnancy_texts(other, PREGNANT)[1])
+
+    def test_no_note_when_the_substance_row_is_inactive(self):
+        SafetySubstance.objects.filter(level="banned", term="mercury").update(is_active=False)
+        cache.clear()
+        for name in mercury_named():
+            self.assertEqual(pregnancy_texts(name, PREGNANT), ([], []), name)
+
+    def test_a_substance_safe_in_pregnancy_adds_no_note(self):
+        SafetySubstance.objects.filter(level="banned", term="mercury").update(pregnancy_unsafe=False)
+        cache.clear()
+        for name in mercury_named():
+            self.assertEqual(pregnancy_texts(name, PREGNANT), ([], []), name)
+
+    def test_a_product_for_a_baby_gets_no_pregnancy_note(self):          # L13 still holds for a named product
+        with translation.override("en"):
+            result = service.check(service.profile_for_text(mercury_named()[0]), None, for_baby=True)
+        self.assertEqual(pregnancy_texts_of(result)[0], [])
+
+    def test_a_product_named_for_another_substance_unsafe_in_pregnancy_gets_the_note(self):
+        hydroquinone = SafetySubstance.objects.get(level="restricted", term="hydroquinone", is_active=True)
+        self.assertTrue(hydroquinone.pregnancy_unsafe)
+        other_product("Testbrand Spot Cream", substance=hydroquinone)
+        cache.clear()
+        self.assertEqual(pregnancy_texts("Testbrand Spot Cream", PREGNANT), pregnancy_texts("Aqua, Hydroquinone", PREGNANT))
+        self.assertTrue(all(pregnancy_texts("Testbrand Spot Cream", PREGNANT)))

@@ -59,6 +59,15 @@ def _pregnancy_unsafe_keys(profile, unsafe_keys):
     return keys
 
 
+def _pregnancy_unsafe_terms(profile):
+    """Safety terms unsafe in pregnancy: the ingredient hits, then (R-103) the substance a regulator named the product for."""
+    terms = [h["term"] for h in profile.get("safety", []) if h["pregnancy_unsafe"]]
+    banned = profile.get("banned_product") or {}
+    if banned.get("pregnancy_unsafe") and banned.get("substance"):
+        terms.append(banned["substance"])
+    return list(dict.fromkeys(terms))
+
+
 # IC-12 (owner decision N-15 wording, Sprint 11 run file): a product sold as medicated. No commands.
 # Sprint 11 healthcare review: the claim is the listing's (not checked by us), and many such products need no prescription.
 MEDICATED_NOTE = gettext_noop("The listing sells this as medicated (%(claim)s). Medicines follow different rules from cosmetics; the "
@@ -275,8 +284,7 @@ def safety_check(profile, tables, under_3=False):
     def names(keys):
         return [k for k in dict.fromkeys(keys) if k]
 
-    pregnancy = names(_pregnancy_unsafe_keys(profile, tables["unsafe_keys"])
-                      + [h["term"] for h in profile.get("safety", []) if h["pregnancy_unsafe"]])
+    pregnancy = names(_pregnancy_unsafe_keys(profile, tables["unsafe_keys"]) + _pregnancy_unsafe_terms(profile))
     if under_3:
         pregnancy = []          # L13: a product for a child under 3 is not used by a pregnant person on herself
     notes = (
@@ -384,7 +392,8 @@ def personal_verdict(profile, user, tables, safety):
                                                 "may prefer another product."))
     elif banned:
         # H1 (healthcare-reviewer): name the substance when it is known (mercury, a regulator's list); a BSTI-named product
-        # with no substance keeps the general text. The key and its label ("Use with care") are unchanged.
+        # keeps the general text (since OD-3 every seeded one links to mercury, which the pregnancy reason names, R-103; naming
+        # it here too is an open wording question in docs/reports/sprint-12.md). The key and its label are unchanged.
         found = [(f.get("args") or {}).get("name") for f in banned if f["code"] in ("banned_substance", "name_mentions")]
         found = [name for name in dict.fromkeys(found) if name]
         if found:
@@ -400,7 +409,7 @@ def personal_verdict(profile, user, tables, safety):
                                                   "add new products."))
     if user.get("pregnant"):
         pregnancy = _pregnancy_unsafe_keys(profile, unsafe)
-        rx = [h["term"] for h in profile.get("safety", []) if h["pregnancy_unsafe"]]
+        rx = _pregnancy_unsafe_terms(profile)
         if pregnancy or rx:
             add(NOT_FOR_YOU, "pregnancy", gettext_noop("It has %(names)s, which this app doesn't suggest during pregnancy or "
                                                        "breastfeeding. Ask your doctor before using it."),
