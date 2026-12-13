@@ -1,6 +1,6 @@
 # Sprint 13 report
 
-**Status (13 Dec 2026):** done on `sprint-13/scan-and-suggestions`, PR open, **not merged**. BIZ-1, SC-1, SC-2, SC-3 and
+**Status (13 Dec 2026):** done on `sprint-13/scan-and-suggestions`, PR #14 **merged into `main`** (`61b35c8`) after CI passed, on the owner's go-ahead. BIZ-1, SC-1, SC-2, SC-3 and
 item 5, each with its review applied. Bangla strings are PROVISIONAL drafts. Gate: see the end.
 
 ## Commits
