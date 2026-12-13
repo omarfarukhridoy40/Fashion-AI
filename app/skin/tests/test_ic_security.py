@@ -30,9 +30,14 @@ class RegexDosTest(SeededTestCase):
         self.assertEqual(_FREE_CLAIM.sub(" ", "aqua, glycerin").strip(), "aqua, glycerin")
 
     def test_paste_of_hyphens_is_quick(self):
-        # QA-3: the knowledge base is built first. The limit is for reading the paste (about 0.01 s); the first build of the
+        # QA-3: the knowledge base is built first. The limit is for reading the paste (about 0.02 s); the first build of the
         # knowledge base (about 0.8 s on its own) went past 3 s under a parallel test run and made this test flaky.
+        # T5 (written reason): the first request of a test process also loads the URL resolver, the middleware and the
+        # other cold tables (1.4 s on its own on the dev database, 3.7 s under load), so one request with a different
+        # paste goes first. The 5000 hyphens are not in the paste cache (its key is the paste's hash), so they are still
+        # read in full; backtracking on them would take far longer than 3 s.
         service.knowledge()
+        self.client.post("/api/v1/ingredients/check/", {"inci": "Aqua"}, content_type="application/json")
         started = time.perf_counter()
         self.client.post("/api/v1/ingredients/check/", {"inci": "-" * 5000}, content_type="application/json")
         self.assertLess(time.perf_counter() - started, 3)
