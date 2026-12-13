@@ -127,7 +127,9 @@ class CheckerNoteTest(F2TestCase):
         self.assertIn("my_avoid", [r["code"] for r in after["reasons"]])
         page = self.paste("Aqua, Glycerin, Panthenol")
         self.assertNotContains(page, 'data-testid="my-avoid-note"')             # once, inside the verdict
-        self.assertContains(page, "On your avoid list:", count=1)
+        # SC-1 (13 Dec 2026), written reason: the answer card on top repeats the verdict's reasons as its "Why", so the line now
+        # shows twice (card + verdict details). Still never as the separate note (asserted above).
+        self.assertContains(page, "On your avoid list:", count=2)
 
     def test_a_family_matches(self):
         self.avoid("retinol")

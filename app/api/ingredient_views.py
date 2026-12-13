@@ -78,7 +78,7 @@ class ProductCheckView(APIView):
             return Response({"detail": _("No such product.")}, status=status.HTTP_404_NOT_FOUND)
         user = checker_views.user_facts(request.user)
         body = {"product": checker_views.product_info(product),
-                **checker_views.product_result(product, user, checker_views.my_avoid_keys(request.user))}     # F2: my avoid list
+                **checker_views.product_result(product, user, checker_views.my_avoid_keys(request.user), request.user)}  # F2, SC-1
         if product.category_id == checker.SUNSCREEN_CATEGORY:      # IC-10: null when the size or price isn't known
             body["sunscreen_cost"] = checker_views.sunscreen_cost(product)
         return _no_store(Response(body), request)
@@ -106,7 +106,7 @@ class IngredientCheckView(APIView):
         if for_baby is None:
             return Response({"detail": _("for_baby must be true or false.")}, status=status.HTTP_400_BAD_REQUEST)
         return _no_store(Response(checker_views.text_result(inci, checker_views.user_facts(request.user), for_baby,
-                                                            checker_views.my_avoid_keys(request.user))))
+                                                            checker_views.my_avoid_keys(request.user), request.user)))
 
 
 class IngredientDetailView(APIView):

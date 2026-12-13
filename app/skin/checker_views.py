@@ -15,6 +15,7 @@ from django.utils.translation import gettext
 
 from metrics.models import record
 
+from .answer_card import answer_card
 from .ingredient_data.functions import FUNCTIONS
 from .ingredients import medicine as medicines
 from .ingredients import service as checker
@@ -72,16 +73,20 @@ def my_avoid_keys(request_user):
     return avoid_keys(request_user)
 
 
-def product_result(product, user, my_avoid=()):
-    found = checker.check(checker.profile_for_product(product), user, my_avoid=my_avoid)
+def product_result(product, user, my_avoid=(), request_user=None):
+    """The check of a catalogue product, with SC-1's answer card as "answer"."""
+    profile = checker.profile_for_product(product)
+    found = checker.check(profile, user, my_avoid=my_avoid)
     record("ic_check")                  # a count only: never the list or the verdict
-    return found
+    return dict(found, answer=answer_card(found, profile, user, request_user, product))
 
 
-def text_result(text, user, for_baby=False, my_avoid=()):
-    found = checker.check(checker.profile_for_text(text[:MAX_INCI_CHARS]), user, for_baby=for_baby, my_avoid=my_avoid)
+def text_result(text, user, for_baby=False, my_avoid=(), request_user=None):
+    """The check of a pasted (or scanned) list, with SC-1's answer card as "answer"."""
+    profile = checker.profile_for_text(text[:MAX_INCI_CHARS])
+    found = checker.check(profile, user, for_baby=for_baby, my_avoid=my_avoid)
     record("ic_check")
-    return found
+    return dict(found, answer=answer_card(found, profile, user, request_user))
 
 
 def ingredient_info(key):
@@ -190,7 +195,8 @@ def ingredient_search(request):
 def product_check(request, pk):
     product = get_object_or_404(visible_products(), pk=pk)
     user = user_facts(request.user)
-    context = {"product": product_info(product), "result": product_result(product, user, my_avoid_keys(request.user)),
+    result = product_result(product, user, my_avoid_keys(request.user), request.user)
+    context = {"product": product_info(product), "result": result, "answer": result["answer"],
                "signed_in": request.user.is_authenticated,
                "has_profile": user is not None, "cosing_url": COSING_URL}
     if product.category_id == checker.SUNSCREEN_CATEGORY:          # IC-10: the sunscreen coach and the cost per day
@@ -227,7 +233,8 @@ def ingredient_paste(request):
             context["error"] = gettext("You have checked a lot of products this hour. Please try again later.")
             return render(request, "skin_profile/checker_paste.html", context, status=429)
         if inci.strip():
-            context["result"] = text_result(inci, user, context["for_baby"], my_avoid_keys(request.user))
+            context["result"] = text_result(inci, user, context["for_baby"], my_avoid_keys(request.user), request.user)
+            context["answer"] = context["result"]["answer"]
         else:
             context["error"] = gettext("Paste the ingredient list from the pack.")
     response = render(request, "skin_profile/checker_paste.html", context)

@@ -10,7 +10,7 @@
       <h1>{% translate "Paste an ingredient list" %}</h1>
       <p class="card-desc">{% translate "Copy the list from the pack (English or Bangla). We judge only what's printed on the label." %}</p>
     </div>
-    {% if result %}{% include "skin_profile/_checker_result.html" %}{% endif %}
+    {% if result %}{% include "skin_profile/_answer_card.html" %}{% include "skin_profile/_checker_result.html" %}{% endif %}
     <form method="post" action="{% url 'ingredient_paste' %}" class="dash-card">
       {% csrf_token %}
       <label for="ic-inci" class="card-title">{% translate "Ingredient list" %}</label>
