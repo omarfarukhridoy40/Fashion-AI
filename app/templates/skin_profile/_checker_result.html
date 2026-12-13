@@ -21,6 +21,10 @@
 
 <div class="dash-card" data-testid="ic-personal">
   <div class="card-title">{% translate "Is it right for me?" %}</div>
+  {% if result.my_avoid and not result.my_avoid.in_verdict %}
+  {# F2 (D2): the user's own avoid list, shown even without a skin profile ("Use with care") #}
+  <p class="card-desc" data-testid="my-avoid-note"><span class="chip">{% translate "Use with care" %}</span> {{ result.my_avoid.text }}</p>
+  {% endif %}
   {% if result.face_only %}
   <p class="card-desc" data-testid="ic-face-only">{{ result.face_only_note }}</p>
   {% elif result.personal %}

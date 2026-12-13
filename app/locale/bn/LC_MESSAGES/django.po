@@ -6824,3 +6824,93 @@ msgstr "আপনার পণ্যগুলো যোগ করুন: আম�
 
 msgid "Open My Shelf"
 msgstr "আমার শেলফ খুলুন"
+
+msgid "I reacted to this (undo)"
+msgstr "এতে আমার প্রতিক্রিয়া হয়েছে (ফেরান)"
+
+msgid "I reacted to this"
+msgstr "এতে আমার প্রতিক্রিয়া হয়েছে"
+
+msgid "Start a patch test"
+msgstr "প্যাচ টেস্ট শুরু করুন"
+
+msgid "Patch test: no reaction."
+msgstr "প্যাচ টেস্ট: কোনো প্রতিক্রিয়া হয়নি।"
+
+msgid "Patch test: you reacted."
+msgstr "প্যাচ টেস্ট: আপনার প্রতিক্রিয়া হয়েছে।"
+
+msgid "Clear"
+msgstr "মুছুন"
+
+#, python-format
+msgid "Patch test: Day %(day)s of %(days)s"
+msgstr "প্যাচ টেস্ট: %(days)s দিনের %(day)s নম্বর দিন"
+
+#, python-format
+msgid "Patch test: %(days)s days have passed. How did it go?"
+msgstr "প্যাচ টেস্ট: %(days)s দিন পার হয়েছে। কেমন হলো?"
+
+msgid "No reaction"
+msgstr "কোনো প্রতিক্রিয়া হয়নি"
+
+msgid "I reacted"
+msgstr "আমার প্রতিক্রিয়া হয়েছে"
+
+msgid ""
+"How to patch-test: put a little of the product on a small spot on the "
+"underside of your arm or the bend of your elbow, twice a day, for 7 to 10 "
+"days. If your skin reacts, wash it off and don't use the product again."
+msgstr "কীভাবে প্যাচ টেস্ট করবেন: পণ্যটির অল্প একটু হাতের নিচের দিকে বা কনুইয়ের ভাঁজে ছোট একটি জায়গায় দিনে দুবার, ৭ থেকে ১০ দিন লাগান। ত্বকে প্রতিক্রিয়া হলে ধুয়ে ফেলুন এবং পণ্যটি আর ব্যবহার করবেন না।"
+
+msgid "We don't send reminders."
+msgstr "আমরা কোনো রিমাইন্ডার পাঠাই না।"
+
+msgid "Products you reacted to"
+msgstr "যে পণ্যগুলোতে আপনার প্রতিক্রিয়া হয়েছে"
+
+msgid "Ingredients that more than one of these products contain:"
+msgstr "এই পণ্যগুলোর একাধিকটিতে যে উপাদানগুলো আছে:"
+
+msgid "Add to my avoid list"
+msgstr "আমার এড়িয়ে চলার তালিকায় যোগ করুন"
+
+msgid ""
+"This may or may not be the cause; a dermatologist can patch-test to find out."
+msgstr "এটিই কারণ হতেও পারে, না-ও হতে পারে; একজন চর্মরোগ বিশেষজ্ঞ প্যাচ টেস্ট করে তা বের করতে পারেন।"
+
+msgid ""
+"When you mark two or more products, we list the ingredients they share. That "
+"may or may not be the cause; a dermatologist can patch-test to find out."
+msgstr "আপনি দুই বা তার বেশি পণ্য চিহ্নিত করলে আমরা সেগুলোর মধ্যে মিল থাকা উপাদানগুলো দেখাই। সেটিই কারণ হতেও পারে, না-ও হতে পারে; একজন চর্মরোগ বিশেষজ্ঞ প্যাচ টেস্ট করে তা বের করতে পারেন।"
+
+msgid "My avoid list"
+msgstr "আমার এড়িয়ে চলার তালিকা"
+
+msgid ""
+"Ingredients you chose to avoid. The checker shows a product with one of them "
+"as “Use with care”."
+msgstr "যে উপাদানগুলো আপনি এড়িয়ে চলতে বেছে নিয়েছেন। এগুলোর কোনোটি থাকা পণ্যকে চেকার “সতর্কভাবে ব্যবহার করুন” হিসেবে দেখায়।"
+
+msgid ""
+"Nothing yet. Add an ingredient from its page in the checker, or from the "
+"products you reacted to."
+msgstr "এখনো কিছু নেই। চেকারে কোনো উপাদানের পেজ থেকে, অথবা যে পণ্যগুলোতে আপনার প্রতিক্রিয়া হয়েছে সেখান থেকে যোগ করুন।"
+
+msgid "We don't know that ingredient."
+msgstr "এই উপাদানটি আমাদের জানা নেই।"
+
+#, python-format
+msgid ""
+"Your avoid list is full (%(count)s ingredients). Remove one to add another."
+msgstr "আপনার এড়িয়ে চলার তালিকা ভরে গেছে (%(count)sটি উপাদান)। আরেকটি যোগ করতে একটি সরান।"
+
+msgid "Added to your avoid list. The checker will show it as “Use with care”."
+msgstr "আপনার এড়িয়ে চলার তালিকায় যোগ হয়েছে। চেকার এটিকে “সতর্কভাবে ব্যবহার করুন” হিসেবে দেখাবে।"
+
+msgid "Removed from your avoid list."
+msgstr "আপনার এড়িয়ে চলার তালিকা থেকে সরানো হয়েছে।"
+
+#, python-format
+msgid "On your avoid list: %(names)s"
+msgstr "আপনার এড়িয়ে চলার তালিকায় আছে: %(names)s"

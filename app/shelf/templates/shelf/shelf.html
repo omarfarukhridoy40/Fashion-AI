@@ -60,10 +60,46 @@
             </label>
             <button type="submit" class="btn btn-secondary">{% translate "Save" %}</button>
           </form>
-          <form method="post" action="{% url 'shelf_item_remove' item.pk %}" style="margin-top:6px">
-            {% csrf_token %}
-            <button type="submit" class="btn btn-ghost">{% translate "Remove" %}</button>
-          </form>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px">
+            <form method="post" action="{% url 'shelf_item_reacted' item.pk %}">{% csrf_token %}
+              {% if item.reacted %}
+              <input type="hidden" name="reacted" value="no">
+              <button type="submit" class="btn btn-ghost" data-testid="reacted-undo">{% translate "I reacted to this (undo)" %}</button>
+              {% else %}
+              <input type="hidden" name="reacted" value="yes">
+              <button type="submit" class="btn btn-ghost" data-testid="reacted">{% translate "I reacted to this" %}</button>
+              {% endif %}
+            </form>
+            <form method="post" action="{% url 'shelf_item_remove' item.pk %}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-ghost">{% translate "Remove" %}</button>
+            </form>
+          </div>
+          {% with test=item.patch %}
+          <div class="card-desc" data-testid="patch-test" style="margin-top:6px">
+            {% if not test %}
+            <form method="post" action="{% url 'shelf_patch' item.pk %}">{% csrf_token %}
+              <button type="submit" name="action" value="start" class="btn btn-ghost">{% translate "Start a patch test" %}</button>
+            </form>
+            {% elif test.outcome %}
+            {% if test.outcome == "fine" %}{% translate "Patch test: no reaction." %}{% else %}{% translate "Patch test: you reacted." %}{% endif %}
+            <form method="post" action="{% url 'shelf_patch' item.pk %}" style="display:inline">{% csrf_token %}
+              <button type="submit" name="action" value="clear" class="btn btn-ghost">{% translate "Clear" %}</button>
+            </form>
+            {% else %}
+            {% if test.day %}
+            <strong>{% blocktranslate trimmed with day=test.day days=patch_days %}Patch test: Day {{ day }} of {{ days }}{% endblocktranslate %}</strong>
+            {% else %}
+            <strong data-testid="patch-done">{% blocktranslate trimmed with days=patch_days %}Patch test: {{ days }} days have passed. How did it go?{% endblocktranslate %}</strong>
+            {% endif %}
+            <form method="post" action="{% url 'shelf_patch' item.pk %}" style="display:inline-flex;gap:6px;flex-wrap:wrap">{% csrf_token %}
+              <button type="submit" name="action" value="fine" class="btn btn-ghost">{% translate "No reaction" %}</button>
+              <button type="submit" name="action" value="reacted" class="btn btn-ghost">{% translate "I reacted" %}</button>
+              <button type="submit" name="action" value="clear" class="btn btn-ghost">{% translate "Clear" %}</button>
+            </form>
+            {% endif %}
+          </div>
+          {% endwith %}
         </li>
         {% endfor %}
       </ul>
@@ -144,6 +180,36 @@
       <p class="card-desc">{% translate "Source:" %} <a href="{{ analysis.order_source.url }}" rel="noopener noreferrer" target="_blank">{{ analysis.order_source.name }}</a>.</p>
     </section>
 
+    {% if analysis.patch %}
+    <p class="card-desc" data-testid="patch-howto">{% blocktranslate trimmed %}How to patch-test: put a little of the product on a small spot on the underside of your arm or the bend of your elbow, twice a day, for 7 to 10 days. If your skin reacts, wash it off and don't use the product again.{% endblocktranslate %}
+      {% translate "Source:" %} <a href="{{ patch_source.url }}" rel="noopener noreferrer" target="_blank">{{ patch_source.name }}</a>. {% translate "We don't send reminders." %}</p>
+    {% endif %}
+
+    {% if analysis.reactions.products %}
+    <section class="dash-card dash-card--active" data-testid="reactions" aria-labelledby="reactions-title">
+      <h2 class="card-title" id="reactions-title">{% translate "Products you reacted to" %}</h2>
+      <p class="card-desc">{{ analysis.reactions.products|join:", " }}</p>
+      {% if analysis.reactions.shared %}
+      <section data-testid="reaction-shared">
+        <p class="card-desc">{% translate "Ingredients that more than one of these products contain:" %}</p>
+        <ul>
+          {% for ing in analysis.reactions.shared %}
+          <li data-key="{{ ing.key }}"><strong>{{ ing.label }}</strong> ({{ ing.products|join:", " }})
+            <form method="post" action="{% url 'shelf_avoid_add' %}" style="display:inline">{% csrf_token %}
+              <input type="hidden" name="key" value="{{ ing.key }}">
+              <button type="submit" class="btn btn-ghost">{% translate "Add to my avoid list" %}</button>
+            </form>
+          </li>
+          {% endfor %}
+        </ul>
+        <p class="card-desc">{% translate "This may or may not be the cause; a dermatologist can patch-test to find out." %}</p>
+      </section>
+      {% else %}
+      <p class="card-desc" data-testid="reaction-one">{% translate "When you mark two or more products, we list the ingredients they share. That may or may not be the cause; a dermatologist can patch-test to find out." %}</p>
+      {% endif %}
+    </section>
+    {% endif %}
+
     {% if analysis.points is None %}
     <p class="dash-card dash-card--active card-desc" data-testid="shelf-points-quiz">{% translate "Take the skin quiz to see pregnancy and sensitive-skin points for your shelf." %} <a href="{% url 'skin_form' %}">{% translate "Take the skin quiz" %}</a></p>
     {% else %}
@@ -157,6 +223,24 @@
     </section>
     {% endif %}
     {% endif %}
+
+    <section class="dash-card dash-card--active" data-testid="avoid-list" aria-labelledby="avoid-title">
+      <h2 class="card-title" id="avoid-title">{% translate "My avoid list" %}</h2>
+      <p class="card-desc">{% translate "Ingredients you chose to avoid. The checker shows a product with one of them as “Use with care”." %}</p>
+      {% if analysis.avoid %}
+      <ul>
+        {% for entry in analysis.avoid %}
+        <li data-testid="avoid-entry">{{ entry.label }}
+          <form method="post" action="{% url 'shelf_avoid_remove' entry.pk %}" style="display:inline">{% csrf_token %}
+            <button type="submit" class="btn btn-ghost">{% translate "Remove" %}</button>
+          </form>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="card-desc">{% translate "Nothing yet. Add an ingredient from its page in the checker, or from the products you reacted to." %}</p>
+      {% endif %}
+    </section>
 
     <div class="dash-card dash-card--active" data-testid="shelf-share">
       <div class="card-title">{% translate "Share my routine" %}</div>

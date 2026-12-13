@@ -8,6 +8,7 @@ from django.contrib.auth.decorators import login_required
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone, translation
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext
 from django.views.decorators.http import require_POST
 
@@ -16,7 +17,7 @@ from skin.ingredients.parse import MAX_INCI_CHARS
 from skin.throttles import client_ident, rate_allowed
 
 from . import services
-from .models import ROUTINES, STEPS, ShelfItem
+from .models import ROUTINES, STEPS, MyAvoidListEntry, PatchTest, ShelfItem
 
 TOKEN = re.compile(r"[A-Za-z0-9_-]{16,64}")
 SHARED_VIEWS_PER_HOUR = 120
@@ -39,7 +40,7 @@ def _context(request, share_link=""):
     consent = services.has_consent(request.user)
     context = {"consent_needed": not consent, "consent_version": services.SHELF_CONSENT_VERSION, "steps": STEPS,
                "routines": ROUTINES, "share_link": share_link, "max_items": services.MAX_ITEMS,
-               "today": timezone.localdate().isoformat()}
+               "today": timezone.localdate().isoformat(), "patch_days": services.PATCH_DAYS, "patch_source": services.PATCH_SOURCE}
     if consent:
         shelf = services.get_shelf(request.user)
         query = request.GET.get("q", "")
@@ -139,6 +140,72 @@ def shelf_item(request, pk):
 def shelf_item_remove(request, pk):
     get_object_or_404(ShelfItem, pk=pk, user=request.user).delete()
     messages.success(request, gettext("Removed from My Shelf."))
+    return redirect("shelf")
+
+
+@login_required
+@require_POST
+def shelf_item_reacted(request, pk):
+    """F2: "I reacted to this" (or undo it)."""
+    item = get_object_or_404(ShelfItem, pk=pk, user=request.user)
+    if (blocked := _consent_first(request)) is not None:
+        return blocked
+    item.reacted = request.POST.get("reacted") == "yes"
+    item.save(update_fields=["reacted", "updated_at"])
+    return redirect("shelf")
+
+
+def _back(request, default="shelf"):
+    """Back to the page the form was on (the ingredient page or the shelf), only within this site."""
+    target = request.POST.get("next", "")
+    if target and url_has_allowed_host_and_scheme(target, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
+        return redirect(target)
+    return redirect(default)
+
+
+@login_required
+@require_POST
+def shelf_avoid_add(request):
+    """F2: add an ingredient (a known key) to my avoid list."""
+    if (blocked := _consent_first(request)) is not None:
+        return blocked
+    key = request.POST.get("key", "").strip()
+    if not services.known_ingredient(key):
+        messages.error(request, gettext("We don't know that ingredient."))
+    elif MyAvoidListEntry.objects.filter(user=request.user).count() >= services.MAX_AVOID:
+        messages.error(request, gettext("Your avoid list is full (%(count)s ingredients). Remove one to add another.")
+                       % {"count": services.MAX_AVOID})
+    else:
+        MyAvoidListEntry.objects.get_or_create(user=request.user, ingredient_key=key)
+        messages.success(request, gettext("Added to your avoid list. The checker will show it as “Use with care”."))
+    return _back(request)
+
+
+@login_required
+@require_POST
+def shelf_avoid_remove(request, pk):
+    get_object_or_404(MyAvoidListEntry, pk=pk, user=request.user).delete()
+    messages.success(request, gettext("Removed from your avoid list."))
+    return redirect("shelf")
+
+
+@login_required
+@require_POST
+def shelf_patch(request, pk):
+    """F2: the patch-test tracker: start, record the outcome, or clear it. No reminders."""
+    item = get_object_or_404(ShelfItem, pk=pk, user=request.user)
+    if (blocked := _consent_first(request)) is not None:
+        return blocked
+    action = request.POST.get("action")
+    if action == "start":
+        PatchTest.objects.get_or_create(user=request.user, item=item, defaults={"started_on": timezone.localdate()})
+    elif action in ("fine", "reacted"):
+        PatchTest.objects.filter(user=request.user, item=item).update(outcome=action)
+        if action == "reacted":
+            item.reacted = True
+            item.save(update_fields=["reacted", "updated_at"])
+    elif action == "clear":
+        PatchTest.objects.filter(user=request.user, item=item).delete()
     return redirect("shelf")
 
 

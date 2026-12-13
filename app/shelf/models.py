@@ -38,6 +38,7 @@ class ShelfItem(models.Model):
     step = models.CharField(max_length=20, choices=STEPS, default="other")
     routine = models.CharField(max_length=10, choices=ROUTINES, default="both")
     opened_on = models.DateField(null=True, blank=True, help_text="Stored only; no reminders.")
+    reacted = models.BooleanField(default=False, help_text="F2: the user said they reacted to this product.")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -46,3 +47,37 @@ class ShelfItem(models.Model):
 
     class Meta:
         ordering = ["created_at", "pk"]
+
+
+class MyAvoidListEntry(models.Model):
+    """
+    F2: an ingredient the user chose to avoid. The user's own list, apart from the engine's content table
+    skin.AvoidIngredient; the checker shows "On your avoid list: X" as "Use with care" (owner choice D2).
+    """
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="avoid_list")
+    ingredient_key = models.CharField(max_length=120, help_text="A skin.Ingredient key (its family matches too).")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Avoid-list entry {self.pk}"
+
+    class Meta:
+        ordering = ["created_at", "pk"]
+        constraints = [models.UniqueConstraint(fields=["user", "ingredient_key"], name="shelf_avoid_once_per_user")]
+
+
+PATCH_OUTCOMES = [("", "Under way"), ("fine", "No reaction"), ("reacted", "Reacted")]
+
+
+class PatchTest(models.Model):
+    """F2: a patch test of one shelf product ("day N of 7"; the AAD says 7 to 10 days). No reminders are sent."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="patch_tests")
+    item = models.OneToOneField(ShelfItem, on_delete=models.CASCADE, related_name="patch_test")
+    started_on = models.DateField()
+    outcome = models.CharField(max_length=10, choices=PATCH_OUTCOMES, blank=True, default="")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Patch test {self.pk}"

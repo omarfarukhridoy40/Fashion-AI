@@ -2750,5 +2750,18 @@ No consent text changed (no new consent version). One new API message, shown whe
 
 The other 66 strings (page titles, buttons, the step and routine names, messages) are plain interface text; see the file. Words to check: "সংঘাত" for "clash" (a softer "মিল নেই" may read better), "শেলফ" for "shelf" (kept in English sound, as "My Shelf" is a feature name), "ছাপ (ফিঙ্গারপ্রিন্ট)" for the link's fingerprint, "অ্যাক্টিভ" for "actives".
 
+### F2: reactions, my avoid list, the patch-test tracker
+
+25 more PROVISIONAL drafts (same file). The ones to check first:
+
+| Flag | English | Bangla draft |
+|---|---|---|
+| CLINICAL | How to patch-test: put a little of the product on a small spot on the underside of your arm or the bend of your elbow, twice a day, for 7 to 10 days. If your skin reacts, wash it off and don't use the product again. (AAD, "How to test skin care products") | কীভাবে প্যাচ টেস্ট করবেন: পণ্যটির অল্প একটু হাতের নিচের দিকে বা কনুইয়ের ভাঁজে ছোট একটি জায়গায় দিনে দুবার, ৭ থেকে ১০ দিন লাগান। ত্বকে প্রতিক্রিয়া হলে ধুয়ে ফেলুন এবং পণ্যটি আর ব্যবহার করবেন না। |
+| CLINICAL | This may or may not be the cause; a dermatologist can patch-test to find out. | এটিই কারণ হতেও পারে, না-ও হতে পারে; একজন চর্মরোগ বিশেষজ্ঞ প্যাচ টেস্ট করে তা বের করতে পারেন। |
+| CHECKER | On your avoid list: %(names)s (shown as "Use with care") | আপনার এড়িয়ে চলার তালিকায় আছে: %(names)s |
+| UI | Patch test: Day %(day)s of %(days)s | প্যাচ টেস্ট: %(days)s দিনের %(day)s নম্বর দিন |
+
+Words to check: "এড়িয়ে চলার তালিকা" for "avoid list"; "প্রতিক্রিয়া" for a skin reaction; "হাতের নিচের দিকে" for "the underside of your arm".
+
 Found in passing (not changed): `templates/fashion/planner.html` line 49 (FA-13) has escaped quotes inside `{% translate %}`, so `makemessages` also extracts a stray msgid "\\". The real string is translated; the stray one is left out of the file.
 

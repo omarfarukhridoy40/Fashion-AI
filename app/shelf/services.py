@@ -14,12 +14,21 @@ from skin.ingredients import service as checker
 from skin.ingredients.verdict import active_groups
 
 from . import rules
-from .models import ROUTINES, STEPS, Shelf, ShelfItem
+from .models import ROUTINES, STEPS, MyAvoidListEntry, PatchTest, Shelf, ShelfItem
 
 # The My Shelf consent (D1, 13 Dec 2026): its own box on the shelf page, its own version. Bump the version whenever the wording
 # in shelf/templates/shelf/shelf.html changes; the page then asks again and nothing new is stored until the user agrees.
 SHELF_CONSENT_VERSION = "2026-12-6s"
 MAX_ITEMS = 40
+MAX_AVOID = 50
+# F2: a reaction's shared ingredients leave out water (every list has it, so it says nothing).
+NOT_A_SUSPECT = {"aqua"}
+# F2: the patch-test tracker counts 7 days; the AAD says 7 to 10 days (a quarter-size spot on the underside of the arm or the bend
+# of the elbow, twice a day; wash it off and don't use it again if you react). Page checked 13 Dec 2026, "Last updated: 8/10/21".
+PATCH_DAYS = 7
+PATCH_SOURCE = {"name": 'American Academy of Dermatology, "How to test skin care products"',
+                "url": "https://www.aad.org/public/everyday-care/skin-care-secrets/prevent-skin-problems/test-skin-care-products",
+                "date": "2021-08-10"}
 NAME_MAX_CHARS = 120
 STEP_KEYS = {key for key, _label in STEPS}
 ROUTINE_KEYS = {key for key, _label in ROUTINES}
@@ -89,8 +98,61 @@ def analyse(user, with_points=True):
               "order": {slot: [names[pk] for pk in ids] for slot, ids in order.items()}, "order_source": rules.ORDER_SOURCE,
               "points": None}
     if with_points:
+        # The owner's page only: points, reactions, the avoid list and patch tests are never on the shared page.
         result["points"] = _points(user, items, profiles)
+        result["reactions"] = _reactions(items, profiles, rows)
+        result["avoid"] = avoid_entries(user, rows)
+        result["patch"] = _patch_tests(user)
+        for item in items:
+            item.patch = result["patch"].get(item.pk)        # for the page: this product's patch test, or None
     return result
+
+
+def _item_keys(profile):
+    """The recognised ingredient keys of a product, in list order, once each."""
+    return list(dict.fromkeys(i["key"] for i in profile.get("items", []) if i.get("key")))
+
+
+def _reactions(items, profiles, rows):
+    """
+    F2: the products the user reacted to and the ingredients that two or more of them share, as facts (never a cause):
+    {"products": [names], "shared": [{"key", "label", "products": [names]}]}.
+    """
+    reacted = [item for item in items if item.reacted]
+    seen = {}
+    for item in reacted:
+        for key in _item_keys(profiles[item.pk]):
+            if key not in NOT_A_SUSPECT:
+                seen.setdefault(key, []).append(item.name)
+    shared = [{"key": key, "label": checker.label_for(key, rows), "products": names} for key, names in seen.items() if len(names) > 1]
+    return {"products": [item.name for item in reacted], "shared": shared}
+
+
+def avoid_keys(user):
+    """The keys on the user's avoid list, for the checker: only with the current My Shelf consent (none for anyone else)."""
+    if not getattr(user, "is_authenticated", False) or not has_consent(user):
+        return []
+    return list(MyAvoidListEntry.objects.filter(user=user).values_list("ingredient_key", flat=True))
+
+
+def avoid_entries(user, rows=None):
+    rows = rows if rows is not None else checker.tables()["rows"]
+    return [{"pk": e.pk, "key": e.ingredient_key, "label": checker.label_for(e.ingredient_key, rows)}
+            for e in MyAvoidListEntry.objects.filter(user=user)]
+
+
+def known_ingredient(key):
+    return bool(key) and len(key) <= 120 and key in checker.tables()["rows"]
+
+
+def _patch_tests(user):
+    """{item pk: {"day": 1..PATCH_DAYS, or None once the days are over, "outcome", "started_on"}}."""
+    today = timezone.localdate()
+    out = {}
+    for test in PatchTest.objects.filter(user=user):
+        day = (today - test.started_on).days + 1
+        out[test.item_id] = {"day": day if day <= PATCH_DAYS else None, "outcome": test.outcome, "started_on": test.started_on}
+    return out
 
 
 def _points(user, items, profiles):
@@ -132,5 +194,11 @@ def shared_shelf(token):
 
 
 def delete_shelf_data(user):
-    """Every My Shelf row of the user (items, the shelf row with its consent and share link). Returns how many."""
-    return ShelfItem.objects.filter(user=user).delete()[0] + Shelf.objects.filter(user=user).delete()[0]
+    """
+    Every My Shelf row of the user: items (with their patch tests), the avoid list, the shelf row with its consent and share
+    link. Returns how many rows.
+    """
+    count = PatchTest.objects.filter(user=user).delete()[0]
+    count += ShelfItem.objects.filter(user=user).delete()[0]
+    count += MyAvoidListEntry.objects.filter(user=user).delete()[0]
+    return count + Shelf.objects.filter(user=user).delete()[0]

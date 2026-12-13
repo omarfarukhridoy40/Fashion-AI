@@ -284,6 +284,26 @@ expectations were wrong and fixed with a reason in the test (the "fewer actives"
 review and the dermatologist package. "Strong active" is the checker's own list, so it includes tranexamic acid and
 alpha-arbutin. The Bangla texts are drafts (`bangla-review.md`, consent first).
 
+## F2 · Reactions, my avoid list, the patch-test tracker (owner choice D2)
+
+- **"I reacted to this"** on each shelf product (undo too). With two or more reacted products, the page lists the recognised
+  ingredients that more than one of them contain (water left out; products not marked never count), as facts, with "This
+  may or may not be the cause; a dermatologist can patch-test to find out." With one, it says so and lists nothing.
+- **My avoid list** (`shelf.MyAvoidListEntry`, apart from the engine's `skin.AvoidIngredient`): add from a shared ingredient or
+  from an ingredient's page in the checker (known keys only, at most 50, once each); remove on the shelf page. It shows
+  without any products on the shelf.
+- **The checker (D2).** `service.check(..., my_avoid=keys)`: a hit on a key or its family is "On your avoid list: X". With a
+  personal verdict it is a "Use with care" reason and a "Good fit" or "Not needed" verdict becomes "Use with care"; without
+  one (no skin profile, or a face-only product) it is a note of its own (`my_avoid`), on the web product and paste pages and
+  in both API check answers. Only for the signed-in owner with the current My Shelf consent; never for a baby paste.
+- **Patch-test tracker** (`shelf.PatchTest`, one per product): "Patch test: Day N of 7", then "7 days have passed. How did
+  it go?" with No reaction / I reacted (marks the product reacted) / Clear. How-to text from the AAD's "How to test skin care
+  products" (7 to 10 days, underside of the arm or bend of the elbow, twice a day; last updated 10 Aug 2021). No reminders.
+- **Privacy.** Migration `shelf 0002`. All of it is deleted with the shelf (every delete path, CASCADE on account deletion)
+  and never shown on the shared page (`F2PrivacyTest`).
+- **Tests** written first and red first: `shelf.tests.test_f2` (22; failed first on the import: no models). One fix after the
+  first run: the avoid list was shown only when the shelf had products.
+
 ## Still to write (next session)
 
 F1+F2 (and DF-3 if built); security notes; the batched healthcare, security and django review findings and fixes

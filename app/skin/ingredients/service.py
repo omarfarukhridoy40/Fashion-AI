@@ -265,11 +265,22 @@ def safety_label(level, findings):
     return SAFETY_LABELS.get(level, "")
 
 
-def check(profile, user, for_baby=False):
+MY_AVOID = gettext_noop("On your avoid list: %(names)s")
+
+
+def _my_avoid_hits(ingredients, my_avoid):
+    """F2: the avoid-list keys this list contains (an ingredient's key or its family), in avoid-list order."""
+    found = {k for i in ingredients for k in (i.get("key"), i.get("family")) if k}
+    return [key for key in dict.fromkeys(my_avoid) if key in found]
+
+
+def check(profile, user, for_baby=False, my_avoid=()):
     """
     The verdict with every text in the active language, and each ingredient explained. IC-8: `for_baby` is a paste the
     user marked "for a baby" (a catalogue product's category says so itself): the children's rules apply and there is
-    no personal verdict.
+    no personal verdict. F2 (owner choice D2): `my_avoid` is the signed-in user's own avoid list (ingredient keys). A hit is
+    "On your avoid list: X": a "Use with care" reason inside the personal verdict, or a note of its own without one
+    ("my_avoid": {"keys", "text", "in_verdict"}). Not for a baby paste (the list is the adult's own).
     """
     t = tables()
     found = run_check(profile, user, t, for_baby=for_baby)
@@ -291,6 +302,15 @@ def check(profile, user, for_baby=False):
                     "reasons": [{"level": r["level"], "code": r["code"], "text": _text(r["text"], r["args"], rows)}
                                 for r in personal["reasons"]],
                     "good": [_text(g["text"], g["args"], rows) for g in personal["good"]]}
+    hits = [] if for_baby else _my_avoid_hits(found["ingredients"], my_avoid)
+    my_avoid_note = None
+    if hits:
+        text = gettext(MY_AVOID) % {"names": ", ".join(label_for(k, rows) for k in hits)}
+        my_avoid_note = {"keys": hits, "text": text, "in_verdict": bool(personal) and not found["face_only"]}
+        if personal:
+            personal["reasons"].append({"level": CARE, "code": "my_avoid", "text": text})
+            if personal["verdict"] in (GOOD, NOT_NEEDED):
+                personal["verdict"], personal["verdict_label"] = CARE, gettext(VERDICT_LABELS[CARE])
     product = profile.get("product") or {}
     shampoo = product.get("category") == "shampoo" or " shampoo" in f" {product.get('name_norm') or ''} "
     ingredients = [{**i, "label": label_for(i["key"], rows) if i["key"] else i["raw"],
@@ -298,7 +318,7 @@ def check(profile, user, for_baby=False):
                                 else gettext("We don't know this name yet.")),
                     "both_sides": both_sides(i["key"], rows, shampoo) if i["key"] else None,
                     "read_as": i["how"] == "fuzzy"} for i in found["ingredients"]]
-    return {"safety": out_safety, "personal": personal, "ingredients": ingredients, "unknown": found["unknown"],
+    return {"safety": out_safety, "personal": personal, "ingredients": ingredients, "unknown": found["unknown"], "my_avoid": my_avoid_note,
             "truncated": found["truncated"], "count": found["count"],
             "face_only": found["face_only"], "face_only_note": gettext(FACE_ONLY) if found["face_only"] else "",
             "under_3": found["under_3"], "under_3_note": gettext(UNDER_3) if found["under_3"] else ""}

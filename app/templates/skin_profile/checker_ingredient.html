@@ -25,6 +25,13 @@
     {% endif %}
     {% if ingredient.aliases %}<p class="card-desc fashion-note">{% translate "Also printed as:" %} {{ ingredient.aliases|join:", " }}</p>{% endif %}
     <p class="fashion-note ic-footer">{% blocktranslate with url=cosing_url %}Ingredient names and functions: <a href="{{ url }}" rel="noopener nofollow" target="_blank">EU CosIng</a>. Flags and lists show their own source.{% endblocktranslate %}</p>
+    {% if user.is_authenticated %}
+    {# F2: my avoid list (the shelf's consent comes first) #}
+    <form method="post" action="{% url 'shelf_avoid_add' %}" class="fashion-actions">{% csrf_token %}
+      <input type="hidden" name="key" value="{{ ingredient.key }}"><input type="hidden" name="next" value="{{ request.path }}">
+      <button type="submit" class="btn btn-ghost" data-testid="add-to-avoid">{% translate "Add to my avoid list" %}</button>
+    </form>
+    {% endif %}
     <p class="fashion-actions"><a href="{% url 'ingredient_search' %}" class="btn btn-secondary">{% translate "Search for a product" %}</a></p>
   </div>
 </section>
