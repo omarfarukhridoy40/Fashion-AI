@@ -350,6 +350,28 @@ def _phase_min(key, rows):
     return (rows.get(key) or {}).get("phase_min") if (rows.get(key) or {}).get("is_routine") else (2 if key in STRONG_DEFAULT else 1)
 
 
+# F1 (My Shelf): the ingredient groups the clash rules (skin.models.ClashRule) are written in. The same sets as the checker's
+# own clashes: every retinoid (retinal, adapalene, tretinoin ...) is read as the "retinol" family (IC-13).
+CLASH_GROUP_KEYS = ("retinoid", "exfoliating_acid", "benzoyl_peroxide", "strong_active")
+
+
+def active_groups(profile, rows=None):
+    """F1: the clash-rule groups a product belongs to, from its checker profile (keys and flags)."""
+    keys, flags = set(profile.get("keys") or []), profile.get("flags") or {}
+    groups = set()
+    if "retinol" in keys:
+        groups.add("retinoid")
+    if keys & EXFOLIANT_FAMILIES or flags.get("exfoliant"):
+        groups.add("exfoliating_acid")
+    if "benzoyl_peroxide" in keys or any("benzoyl" in k for k in flags.get("strong_active", [])):
+        groups.add("benzoyl_peroxide")
+    # The checker's strong set and flags only: a routine ingredient's later phase (niacinamide, phase 2) is about pacing a
+    # routine, not about irritation, so it does not make a product a strong active here.
+    if keys & STRONG_DEFAULT or set(flags) & STRONG_FLAGS:
+        groups.add("strong_active")
+    return sorted(groups)
+
+
 def _clashes(keys, flags, user, rows):
     """Well-evidenced pairs only (design §3.5): retinoid x exfoliating acid; benzoyl peroxide x retinoid; vitamin C (PROVISIONAL)."""
     product = set(keys)

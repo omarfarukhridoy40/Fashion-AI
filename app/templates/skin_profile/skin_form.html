@@ -285,6 +285,7 @@
       <div class="consent" data-testid="consent" id="consentBox" style="display:none;margin-top:18px;font-size:13px;line-height:1.5">
         <label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer">
           <input type="checkbox" name="consent" value="yes" id="consent" style="margin-top:3px">
+          <input type="hidden" name="consent_version" value="{{ consent_versions.questionnaire }}">
           <span>{% translate "I agree that Fashion AI may use my answers, including anything I wrote about my skin or health, to suggest a skincare routine. If I use the camera, the numbers it measures (not the photo) are kept so I can see my progress. My answers (including pregnancy and age group), results and camera numbers are also kept without my name, contact details, anything I wrote or the time, to research and improve the app, even if I delete my data or my account; that copy is not linked to me, so it stays. I can delete everything personal from my dashboard at any time; answers and camera numbers given while logged out lose any link to me after 90 days. If I book a doctor, they see the result I attach and can change my routine." %}</span>
         </label>
       </div>

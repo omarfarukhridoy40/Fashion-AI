@@ -109,10 +109,13 @@ class TokenView(APIView):
 
 
 def _quiz_querydict(data):
-    """The validated answers as the QueryDict the web form would post (setlist for lists)."""
+    """
+    The validated answers as the QueryDict the web form would post (setlist for lists). consent_version goes through like the
+    web form's hidden field (SEC-1 LOW-1: the save checks it); AnalyzeView has already refused any version that is not current.
+    """
     qd = QueryDict("", mutable=True)
     for key, value in data.items():
-        if key in ("save", "consent_version"):
+        if key == "save":
             continue
         if key == "consent":
             qd["consent"] = "yes"
@@ -292,7 +295,7 @@ class ProfileView(APIView):
     @extend_schema(request=None, responses={200: inline_serializer(
         "DeleteResponse", {"deleted": serializers.IntegerField(), "fashion_deleted": serializers.IntegerField(),
                            "doctor_deleted": serializers.IntegerField(), "growth_deleted": serializers.IntegerField(),
-                           "camera_scans_deleted": serializers.IntegerField()})})
+                           "camera_scans_deleted": serializers.IntegerField(), "shelf_deleted": serializers.IntegerField()})})
     def delete(self, request):
         """S-10 delete-my-data: every skin profile of this user, and (Sprint 4 security H1) the fashion profile and suit. The account stays."""
         profiles = UserSkinProfile.objects.filter(linked_user=request.user)
@@ -303,7 +306,9 @@ class ProfileView(APIView):
         from user.marketing import opt_out
         opt_out(request.user)                      # DF-4 (N-7): no email is kept for marketing after deletion
         from growth.challenge_services import delete_growth_data   # local: growth imports skin views
-        return Response({"deleted": count, "fashion_deleted": delete_fashion_data(request.user),
+        from shelf.services import delete_shelf_data                # F1 + F2: My Shelf, no anonymised copy
+        return Response({"shelf_deleted": delete_shelf_data(request.user),
+                         "deleted": count, "fashion_deleted": delete_fashion_data(request.user),
                          "doctor_deleted": delete_patient_data(request.user), "growth_deleted": delete_growth_data(request.user),
                          "camera_scans_deleted": scans})
 

@@ -11,7 +11,7 @@ from .models import (
     FaceMask, FaceMaskIngredient, FaceMaskStep,
     SkinGoal, SkinGoalIngredient,
     Product, ProductClick, ProductSuggestion, QuizStepCount, ShopAffiliate, TrendItem, UserSkinProfile,
-    ProductCategory, ChildSafetyRule, MedicineProduct,
+    ProductCategory, ChildSafetyRule, MedicineProduct, ClashRule,
 )
 
 
@@ -371,6 +371,15 @@ class ChildSafetyRuleAdmin(admin.ModelAdmin):
     list_display = ["code", "source_name", "source_date", "annex_ref", "is_active"]
     list_filter = ["is_active"]
     search_fields = ["code", "reason", "source_name"]
+
+
+@admin.register(ClashRule)
+class ClashRuleAdmin(admin.ModelAdmin):
+    """F1 (My Shelf): the clash rules, as data. Each needs its source; PROVISIONAL until the dermatologist signs it."""
+
+    list_display = ["code", "group_a", "group_b", "min_products", "when", "level", "provisional", "is_active"]
+    list_filter = ["is_active", "provisional", "when"]
+    search_fields = ["code", "title", "text", "source_name"]
 
 
 @admin.register(ProductSuggestion)

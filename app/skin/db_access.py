@@ -31,7 +31,7 @@ from .ingredients.parse import norm
 from .models import (
     Ingredient, ConcernTimeline, ConflictPair, AvoidIngredient,
     PlainTextKeyword, NextGoal, FaceMask, SkinGoal, Product,
-    BannedProduct, IngredientAlias, IngredientFlag, SafetySubstance, ProductCategory, ChildSafetyRule, MedicineProduct,
+    BannedProduct, IngredientAlias, IngredientFlag, SafetySubstance, ProductCategory, ChildSafetyRule, MedicineProduct, ClashRule,
 )
 
 
@@ -473,6 +473,29 @@ def get_product_categories():
     result = {"categories": categories, "child_rules": rules}
     content_set(cache_key, result)
     return result
+
+
+CLASH_RULES_CACHE_KEY = "clash_rules_v1"
+
+
+def get_clash_rules():
+    """
+    F1 (My Shelf): the active clash rules, plain data, in code order:
+    [{"code", "group_a", "group_b", "min_products", "when", "level", "title", "title_bn", "text", "text_bn", "source_name",
+      "source_url", "source_date", "provisional"}]
+    """
+    cache_key = versioned_key(CLASH_RULES_CACHE_KEY)
+    cached = content_get(cache_key)
+    if cached is not None:
+        return cached
+    rules = []
+    for row in ClashRule.objects.filter(is_active=True).order_by("code").values(
+            "code", "group_a", "group_b", "min_products", "when", "level", "title", "title_bn", "text", "text_bn", "source_name",
+            "source_url", "source_date", "provisional"):
+        row["source_date"] = row["source_date"].isoformat() if row["source_date"] else ""
+        rules.append(row)
+    content_set(cache_key, rules)
+    return rules
 
 
 MEDICINE_INDEX_CACHE_KEY = "medicine_index_v2"     # OD-2: rows carry their source

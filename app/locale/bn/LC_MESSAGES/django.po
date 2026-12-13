@@ -3733,22 +3733,6 @@ msgstr "আমার রুটিন শুরু করুন"
 msgid "Your Data"
 msgstr "আপনার তথ্য"
 
-msgid ""
-"Delete everything personal: your skin answers, notes, results and routine "
-"progress, your style profile and suit design, and your bookings, doctor "
-"notes and photos. Your account stays; you can take the analysis again any "
-"time. If you agreed to it, a copy of your answers and results is kept "
-"without your name, contact details, written notes, photos or times; it isn't "
-"linked to you, so it can't be found and removed later. A payment keeps only "
-"its amount and date."
-msgstr ""
-"আপনার সব ব্যক্তিগত তথ্য মুছে দিন: ত্বকের উত্তর, লেখা নোট, ফলাফল ও রুটিনের অগ্রগতি, "
-"স্টাইল প্রোফাইল ও স্যুট ডিজাইন, এবং বুকিং, ডাক্তারের নোট ও ছবি। আপনার অ্যাকাউন্ট "
-"থাকবে; যেকোনো সময় আবার বিশ্লেষণ করতে পারবেন। আপনি রাজি থাকলে আপনার উত্তর ও "
-"ফলাফলের একটি কপি আপনার নাম, যোগাযোগের তথ্য, লেখা নোট, ছবি বা সময় ছাড়া রাখা "
-"হয়; সেটি আপনার সঙ্গে যুক্ত নয়, তাই পরে খুঁজে মোছা যায় না। পেমেন্টের শুধু "
-"টাকার পরিমাণ ও তারিখ থাকে।"
-
 msgid "Delete My Skin Data"
 msgstr "আমার ত্বকের তথ্য মুছুন"
 
@@ -6583,3 +6567,260 @@ msgstr ""
 #: skin/ingredients/verdict.py
 msgid "A medicine name: what it contains is in the note above."
 msgstr "একটি ওষুধের নাম: এতে কী আছে, তা ওপরের নোটে আছে।"
+
+msgid "Treatment (for example a retinoid)"
+msgstr "ট্রিটমেন্ট (যেমন রেটিনয়েড)"
+
+msgid "Face oil"
+msgstr "ফেস অয়েল"
+
+msgid "Moisturiser"
+msgstr "ময়েশ্চারাইজার"
+
+msgid "Sunscreen"
+msgstr "সানস্ক্রিন"
+
+msgid "Other"
+msgstr "অন্যান্য"
+
+msgid "Morning and night"
+msgstr "সকাল ও রাত"
+
+msgid "Not in use"
+msgstr "এখন ব্যবহার করছি না"
+
+msgid "morning"
+msgstr "সকাল"
+
+msgid "night"
+msgstr "রাত"
+
+msgid "A shared routine"
+msgstr "শেয়ার করা একটি রুটিন"
+
+msgid "✦ Shared routine"
+msgstr "✦ শেয়ার করা রুটিন"
+
+msgid "A skincare routine, <em>shared with you</em>"
+msgstr "একটি স্কিনকেয়ার রুটিন, <em>আপনার সাথে শেয়ার করা</em>"
+
+msgid ""
+"Someone shared the order of their products and the clash notes Fashion AI "
+"found. It is not medical advice."
+msgstr "কেউ তাদের পণ্যগুলোর ক্রম এবং Fashion AI-এর পাওয়া সংঘাত-নোট শেয়ার করেছেন। এটি চিকিৎসা পরামর্শ নয়।"
+
+msgid "Suggested order"
+msgstr "প্রস্তাবিত ক্রম"
+
+msgid "Nothing set for the morning."
+msgstr "সকালের জন্য কিছু ঠিক করা নেই।"
+
+msgid "Nothing set for the night."
+msgstr "রাতের জন্য কিছু ঠিক করা নেই।"
+
+msgid "Clash check"
+msgstr "সংঘাত যাচাই"
+
+msgid "Provisional: our dermatologist has not checked this rule yet."
+msgstr "অস্থায়ী: আমাদের চর্মরোগ বিশেষজ্ঞ এখনো এই নিয়মটি যাচাই করেননি।"
+
+msgid "No clashes found between the products used."
+msgstr "ব্যবহৃত পণ্যগুলোর মধ্যে কোনো সংঘাত পাওয়া যায়নি।"
+
+msgid "See the card (PNG)"
+msgstr "কার্ডটি দেখুন (PNG)"
+
+msgid "My Shelf"
+msgstr "আমার শেলফ"
+
+msgid "✦ My Shelf"
+msgstr "✦ আমার শেলফ"
+
+msgid "The products you own, <em>checked together</em>"
+msgstr "আপনার পণ্যগুলো, <em>একসাথে যাচাই করা</em>"
+
+msgid ""
+"Add what you use. We check the products together for clashes and suggest an "
+"order for morning and night."
+msgstr "আপনি যা ব্যবহার করেন তা যোগ করুন। আমরা পণ্যগুলোর মধ্যে সংঘাত আছে কিনা একসাথে যাচাই করি এবং সকাল ও রাতের জন্য একটি ক্রম প্রস্তাব করি।"
+
+msgid ""
+"I agree that Fashion AI may keep what I add to My Shelf: the products I own "
+"and the dates I opened them, the products I say I reacted to, my avoid list "
+"and my patch tests. These can be health details. They are used only to check "
+"my shelf and show my notes. They are never shared unless I turn on sharing, "
+"which shows only product names, the order and the clash notes. No copy is "
+"kept without my name: deleting them here or with “Delete my data” removes "
+"them for good."
+msgstr "আমি রাজি যে Fashion AI আমার শেলফে আমি যা যোগ করি তা রাখতে পারবে: আমার পণ্যগুলো ও সেগুলো খোলার তারিখ, যে পণ্যে আমার প্রতিক্রিয়া হয়েছে বলে জানাই, আমার এড়িয়ে চলার তালিকা এবং আমার প্যাচ টেস্ট। এগুলো স্বাস্থ্য-সংক্রান্ত তথ্য হতে পারে। এগুলো শুধু আমার শেলফ যাচাই করতে ও আমার নোট দেখাতে ব্যবহার হয়। আমি শেয়ারিং চালু না করলে এগুলো কখনো শেয়ার হয় না, আর শেয়ারিং শুধু পণ্যের নাম, ক্রম ও সংঘাত-নোট দেখায়। আমার নাম ছাড়া কোনো কপি রাখা হয় না: এখানে বা “আমার তথ্য মুছুন” দিয়ে মুছলে এগুলো চিরতরে মুছে যায়।"
+
+msgid "Agree and open My Shelf"
+msgstr "রাজি হয়ে আমার শেলফ খুলুন"
+
+msgid "Your share link"
+msgstr "আপনার শেয়ার লিংক"
+
+msgid ""
+"Copy it now. For your safety we keep only a fingerprint of it, so we can't "
+"show it again; you can always make a new one."
+msgstr "এখনই কপি করুন। আপনার নিরাপত্তার জন্য আমরা শুধু এর একটি ছাপ (ফিঙ্গারপ্রিন্ট) রাখি, তাই এটি আর দেখাতে পারব না; আপনি যেকোনো সময় নতুন একটি বানাতে পারবেন।"
+
+msgid "Share link"
+msgstr "শেয়ার লিংক"
+
+msgid "Download the card (PNG)"
+msgstr "কার্ডটি ডাউনলোড করুন (PNG)"
+
+msgid "On my shelf"
+msgstr "আমার শেলফে"
+
+msgid "Step"
+msgstr "ধাপ"
+
+msgid "When"
+msgstr "কখন"
+
+msgid "Opened on"
+msgstr "খোলার তারিখ"
+
+msgid "Nothing yet. Find a product below, or paste an ingredient list."
+msgstr "এখনো কিছু নেই। নিচে একটি পণ্য খুঁজুন, অথবা একটি উপাদান তালিকা পেস্ট করুন।"
+
+msgid "Add a product"
+msgstr "একটি পণ্য যোগ করুন"
+
+msgid "Product name or brand"
+msgstr "পণ্যের নাম বা ব্র্যান্ড"
+
+msgid "Add"
+msgstr "যোগ করুন"
+
+msgid "We don't have this product yet. Paste its ingredient list below."
+msgstr "এই পণ্যটি এখনো আমাদের কাছে নেই। নিচে এর উপাদান তালিকা পেস্ট করুন।"
+
+msgid "Add a product by its ingredient list"
+msgstr "উপাদান তালিকা দিয়ে একটি পণ্য যোগ করুন"
+
+msgid "Add to My Shelf"
+msgstr "আমার শেলফে যোগ করুন"
+
+#, python-format
+msgid "If you want fewer actives: %(names)s is in %(count)s of these notes."
+msgstr "আপনি যদি কম অ্যাক্টিভ ব্যবহার করতে চান: %(names)s এই নোটগুলোর %(count)sটিতে আছে।"
+
+msgid "No clashes found between the products you use."
+msgstr "আপনার ব্যবহৃত পণ্যগুলোর মধ্যে কোনো সংঘাত পাওয়া যায়নি।"
+
+msgid ""
+"The usual order is thinnest to thickest, with sunscreen last in the morning."
+msgstr "সাধারণ ক্রম হলো পাতলা থেকে ঘন, আর সকালে সবশেষে সানস্ক্রিন।"
+
+msgid ""
+"Take the skin quiz to see pregnancy and sensitive-skin points for your shelf."
+msgstr "আপনার শেলফের জন্য গর্ভাবস্থা ও সংবেদনশীল ত্বকের বিষয়গুলো দেখতে স্কিন কুইজ দিন।"
+
+msgid "Points from your skin profile"
+msgstr "আপনার স্কিন প্রোফাইল থেকে বিষয়গুলো"
+
+msgid "No pregnancy or sensitive-skin points for the products on your shelf."
+msgstr "আপনার শেলফের পণ্যগুলোর জন্য গর্ভাবস্থা বা সংবেদনশীল ত্বকের কোনো বিষয় নেই।"
+
+msgid "Share my routine"
+msgstr "আমার রুটিন শেয়ার করুন"
+
+msgid ""
+"A private link shows only product names, the order and the clash notes: "
+"never your skin answers, pregnancy, dates or reactions. Anyone with the link "
+"can see it, so share it only with people you choose."
+msgstr "একটি ব্যক্তিগত লিংক শুধু পণ্যের নাম, ক্রম ও সংঘাত-নোট দেখায়: কখনো আপনার ত্বকের উত্তর, গর্ভাবস্থা, তারিখ বা প্রতিক্রিয়া নয়। লিংকটি যার কাছে থাকবে সে-ই এটি দেখতে পারবে, তাই শুধু আপনার বেছে নেওয়া মানুষদের সাথে শেয়ার করুন।"
+
+msgid "Make a new link (the old one stops working)"
+msgstr "নতুন লিংক বানান (পুরোনোটি আর কাজ করবে না)"
+
+msgid "Turn on sharing"
+msgstr "শেয়ারিং চালু করুন"
+
+msgid "Turn off sharing"
+msgstr "শেয়ারিং বন্ধ করুন"
+
+msgid "Delete everything on My Shelf? This cannot be undone."
+msgstr "আমার শেলফের সবকিছু মুছবেন? এটি আর ফেরানো যাবে না।"
+
+msgid "Delete My Shelf"
+msgstr "আমার শেলফ মুছুন"
+
+msgid ""
+"Deletes every product, date, reaction, avoid-list entry and patch test on My "
+"Shelf, and turns off sharing. No copy is kept."
+msgstr "আমার শেলফের প্রতিটি পণ্য, তারিখ, প্রতিক্রিয়া, এড়িয়ে চলার তালিকার এন্ট্রি ও প্যাচ টেস্ট মুছে দেয় এবং শেয়ারিং বন্ধ করে। কোনো কপি রাখা হয় না।"
+
+msgid "Delete everything on My Shelf"
+msgstr "আমার শেলফের সবকিছু মুছুন"
+
+msgid "Please read and agree to the My Shelf text first."
+msgstr "অনুগ্রহ করে আগে আমার শেলফের লেখাটি পড়ে রাজি হোন।"
+
+msgid ""
+"The My Shelf text has changed since this page was opened. Please read it "
+"again."
+msgstr "এই পেজটি খোলার পর আমার শেলফের লেখাটি বদলেছে। অনুগ্রহ করে আবার পড়ুন।"
+
+msgid "Please tick the box to agree to the My Shelf text."
+msgstr "আমার শেলফের লেখায় রাজি হতে অনুগ্রহ করে বক্সে টিক দিন।"
+
+#, python-format
+msgid "Your shelf is full (%(count)s products). Remove one to add another."
+msgstr "আপনার শেলফ ভরে গেছে (%(count)sটি পণ্য)। আরেকটি যোগ করতে একটি সরান।"
+
+msgid "Added to My Shelf."
+msgstr "আমার শেলফে যোগ হয়েছে।"
+
+#, python-format
+msgid ""
+"Give the product a name (up to %(name)s characters) and paste its ingredient "
+"list (up to %(inci)s characters)."
+msgstr "পণ্যটির একটি নাম দিন (%(name)s অক্ষরের মধ্যে) এবং এর উপাদান তালিকা পেস্ট করুন (%(inci)s অক্ষরের মধ্যে)।"
+
+msgid "The opened date must be a real date, not in the future."
+msgstr "খোলার তারিখটি একটি সঠিক তারিখ হতে হবে, ভবিষ্যতের নয়।"
+
+msgid "Removed from My Shelf."
+msgstr "আমার শেলফ থেকে সরানো হয়েছে।"
+
+msgid "Everything on My Shelf has been deleted."
+msgstr "আমার শেলফের সবকিছু মুছে ফেলা হয়েছে।"
+
+msgid "Sharing is off. The old link no longer works."
+msgstr "শেয়ারিং বন্ধ। পুরোনো লিংকটি আর কাজ করবে না।"
+
+msgid "Too many requests. Try again later."
+msgstr "অনেক বেশি অনুরোধ। পরে আবার চেষ্টা করুন।"
+
+msgid "Clash notes"
+msgstr "সংঘাত-নোট"
+
+msgid "none found"
+msgstr "কিছু পাওয়া যায়নি"
+
+msgid ""
+"The consent text has changed since this page was opened. Please read it "
+"again and tick the box."
+msgstr "এই পেজটি খোলার পর সম্মতির লেখাটি বদলেছে। অনুগ্রহ করে আবার পড়ে বক্সে টিক দিন।"
+
+msgid ""
+"Delete everything personal: your skin answers, notes, results and routine "
+"progress, your style profile and suit design, your bookings, doctor notes "
+"and photos, and everything on My Shelf. Your account stays; you can take the "
+"analysis again any time. If you agreed to it, a copy of your answers and "
+"results is kept without your name, contact details, written notes, photos or "
+"times; it isn't linked to you, so it can't be found and removed later. A "
+"payment keeps only its amount and date."
+msgstr "আপনার সব ব্যক্তিগত তথ্য মুছে দিন: ত্বকের উত্তর, লেখা নোট, ফলাফল ও রুটিনের অগ্রগতি, স্টাইল প্রোফাইল ও স্যুট ডিজাইন, বুকিং, ডাক্তারের নোট ও ছবি, এবং আমার শেলফের সবকিছু। আপনার অ্যাকাউন্ট থাকবে; যেকোনো সময় আবার বিশ্লেষণ করতে পারবেন। আপনি রাজি থাকলে আপনার উত্তর ও ফলাফলের একটি কপি আপনার নাম, যোগাযোগের তথ্য, লেখা নোট, ছবি বা সময় ছাড়া রাখা হয়; সেটি আপনার সঙ্গে যুক্ত নয়, তাই পরে খুঁজে মোছা যায় না। পেমেন্টের শুধু টাকার পরিমাণ ও তারিখ থাকে।"
+
+msgid ""
+"Add the products you own: we check them together for clashes and suggest an "
+"order for morning and night."
+msgstr "আপনার পণ্যগুলো যোগ করুন: আমরা সেগুলোর মধ্যে সংঘাত আছে কিনা একসাথে যাচাই করি এবং সকাল ও রাতের জন্য একটি ক্রম প্রস্তাব করি।"
+
+msgid "Open My Shelf"
+msgstr "আমার শেলফ খুলুন"

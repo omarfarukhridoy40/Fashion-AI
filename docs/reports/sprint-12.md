@@ -19,6 +19,9 @@ gate, the PR. The next session finishes this file (see "State at handover" in `d
 | `9dd3710` | fix (R-103): a pasted BSTI product named for mercury gets the pregnancy note and reason |
 | `66831ca` | fix (T4): the test runner resets the language after every test |
 | `b71a942` | fix (R-104, R-105): পারদ in Bangla; a pasted BSTI name shows mercury's "what to know" text |
+| `8c99214` | SEC-1: the consent API stamps only the version the client showed; no group under 30 on staff pages |
+| `b6021b9` | fix (T5): the hyphen-paste timing test times the paste, not the process's first request |
+| (F1) | F1: My Shelf, clash rules as data, the suggested order, sharing; web consent forms send their version |
 
 ## IC-13 · The five new ingredients and arbutin (N-19c)
 
@@ -226,6 +229,60 @@ is documented in the schema.
 | **Sprint 12 after QA-3** | **140 s** | **110.9 s** |
 
   140 s is 29 % of Sprint 10's 487 s.
+
+## F1 · My Shelf (owner choices D1 to D4, 13 Dec 2026)
+
+Signed-in only, web pages only (D4; the shelf API waits for Sprint 13, the API delete already covers it).
+
+**What it does.** A user adds products they own: from the catalogue (search on the shelf page, or "Add to My Shelf" on a
+product page) or a pasted list with a typed name (up to 120 and 5000 characters, at most 40 products). Each has a step
+(cleanser … sunscreen, other), when it is used (morning, night, both, not in use) and an optional opened-on date (not in the
+future; stored only, no reminders). The page shows:
+- **Clash check.** Rules are data (`skin.ClashRule`, admin-editable, seeded by migration `skin 0054` and
+  `load_initial_data`, cached through `db_access.get_clash_rules`, PROVISIONAL until the dermatologist signs them). Four
+  rules: a retinoid and an exfoliating acid on the same evening; benzoyl peroxide and a retinoid in the same routine
+  (Martin et al. 1998: benzoyl peroxide with light breaks down tretinoin, adapalene stays stable); two exfoliating acids in
+  one routine; three strong actives in one routine (AAD: "Using too many products may irritate the skin"). A product's
+  groups come from the checker's own profile (`verdict.active_groups`); a product never clashes with itself; a product
+  "not in use" is left out. Each note names its products, its slot, its source and "Provisional: our dermatologist has not
+  checked this rule yet."
+- **If you want fewer actives** (N-15, never "stop"): the product(s) named in the most notes, only when that is two or more.
+- **Suggested order**, thinnest to thickest, sunscreen last in the morning and never at night (Cleveland Clinic, "The
+  Correct Order for Skin Care Products", 5 Sep 2025).
+- **Points from your skin profile:** the personal verdict's pregnancy and reactive/sensitive reasons per product; without a
+  saved skin profile, a link to the quiz.
+- The pure rules (`shelf/rules.py`) import neither Django nor models (`PureTest`).
+
+**Consent (D1).** Its own box on the shelf page, its own version (`SHELF_CONSENT_VERSION` 2026-12-6s), asked before the first
+save; nothing is stored, shared or used in the checker until the user agrees to the current version. The questionnaire and
+dashboard texts are unchanged (no new versions there).
+
+**Share my routine (D3).** Off by default. "Turn on sharing" makes a `secrets.token_urlsafe(18)` link; only its SHA-256 is
+stored, so the link is shown once; a new link or "Turn off sharing" revokes the old one (404). The public page shows product
+names, the order and the clash notes only (never profile data, dates, reactions, the avoid list or the owner), with
+`<meta name="robots" content="noindex, nofollow">`, `X-Robots-Tag: noindex, nofollow`, `Cache-Control: private, no-store`
+and `Referrer-Policy: no-referrer`; 120 views and 60 cards an hour per visitor (429). The PNG card uses the GR-1 renderer
+(`growth.cards.render`; English when Bangla shaping is not available).
+
+**Delete.** "Delete My Shelf" on the page, "Delete my data" (works without a skin profile) and the API delete
+(`shelf_deleted`) remove every shelf row; account deletion cascades. No anonymised copy: no signal, and
+`NoAnonymisedCopyTest` fails if `skin/anonymise.py` or the copy-on-delete signals name the shelf.
+
+**SEC-1 LOW-1 closed.** The questionnaire box, the goals re-post on the result page and the dashboard box send the version of
+the text they show (a hidden `consent_version`, from a context processor; the confirm page re-posts it). The server stores
+nothing for a missing or old version and shows "The consent text has changed since this page was opened…"; the API's
+form data now carries the version it already checks. Tests that post the dashboard box directly send the version, with a
+written reason (`skin.tests.test_s11_s12`, 4 posts); `with_consent` adds it; two API delete tests expect `shelf_deleted`.
+
+**Tests.** `skin.tests.test_f1_clash_rules` (9), `shelf.tests.test_f1_rules` (14), `shelf.tests.test_f1_shelf` (27),
+`shelf.tests.test_f1_privacy` (6), `skin.tests.test_f1_low1` (7). Written first and red first: the rules, the shelf pages,
+privacy and LOW-1. Not red first (written just after the code, said plainly): the ClashRule seed, migration and
+`active_groups` tests, apart from the niacinamide case that caught a wrong "strong active" test. Two first-draft test
+expectations were wrong and fixed with a reason in the test (the "fewer actives" count; the consent wording).
+
+**For the reviews.** The GoodRx source of the retinoid + acid rule could not be opened again (403): flagged for the healthcare
+review and the dermatologist package. "Strong active" is the checker's own list, so it includes tranexamic acid and
+alpha-arbutin. The Bangla texts are drafts (`bangla-review.md`, consent first).
 
 ## Still to write (next session)
 

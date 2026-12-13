@@ -2731,3 +2731,24 @@ No consent text changed (no new consent version). One new API message, shown whe
 | Kind | English | Bangla draft (PROVISIONAL) |
 |---|---|---|
 | API | Send the version of the consent text you showed; it must be the current one (current_consent_version). | আপনি সম্মতির যে লেখাটি দেখিয়েছেন তার সংস্করণ পাঠান; সেটি বর্তমান সংস্করণ হতে হবে (current_consent_version)। |
+
+## Sprint 12: F1, My Shelf and the web consent version (13 Dec 2026)
+
+**PROVISIONAL drafts** (Claude; not yet checked by a native speaker) in `app/locale/bn/LC_MESSAGES/django.po`. The consent text and the clash rules come first; the clash rules' own titles and texts (`title_bn`, `text_bn` in `app/skin/ingredient_data/clash_rules.py`, migration `skin 0054`) are drafts too and are listed in the healthcare review.
+
+**CONSENT (new text, its own version `SHELF_CONSENT_VERSION` 2026-12-6s).** Bump the version if the reviewer changes the English; a Bangla-only change does not need a new version.
+
+| Flag | English | Bangla draft |
+|---|---|---|
+| CONSENT | I agree that Fashion AI may keep what I add to My Shelf: the products I own and the dates I opened them, the products I say I reacted to, my avoid list and my patch tests. These can be health details. They are used only to check my shelf and show my notes. They are never shared unless I turn on sharing, which shows only product names, the order and the clash notes. No copy is kept without my name: deleting them here or with “Delete my data” removes them for good. | আমি রাজি যে Fashion AI আমার শেলফে আমি যা যোগ করি তা রাখতে পারবে: আমার পণ্যগুলো ও সেগুলো খোলার তারিখ, যে পণ্যে আমার প্রতিক্রিয়া হয়েছে বলে জানাই, আমার এড়িয়ে চলার তালিকা এবং আমার প্যাচ টেস্ট। এগুলো স্বাস্থ্য-সংক্রান্ত তথ্য হতে পারে। এগুলো শুধু আমার শেলফ যাচাই করতে ও আমার নোট দেখাতে ব্যবহার হয়। আমি শেয়ারিং চালু না করলে এগুলো কখনো শেয়ার হয় না, আর শেয়ারিং শুধু পণ্যের নাম, ক্রম ও সংঘাত-নোট দেখায়। আমার নাম ছাড়া কোনো কপি রাখা হয় না: এখানে বা “আমার তথ্য মুছুন” দিয়ে মুছলে এগুলো চিরতরে মুছে যায়। |
+| CONSENT | The consent text has changed since this page was opened. Please read it again and tick the box. (SEC-1 LOW-1, the questionnaire and dashboard boxes) | এই পেজটি খোলার পর সম্মতির লেখাটি বদলেছে। অনুগ্রহ করে আবার পড়ে বক্সে টিক দিন। |
+| CONSENT | The My Shelf text has changed since this page was opened. Please read it again. | এই পেজটি খোলার পর আমার শেলফের লেখাটি বদলেছে। অনুগ্রহ করে আবার পড়ুন। |
+| DATA | Delete everything personal: … your bookings, doctor notes and photos, and everything on My Shelf. … (dashboard delete card; only "and everything on My Shelf" is new) | … বুকিং, ডাক্তারের নোট ও ছবি, এবং আমার শেলফের সবকিছু। … |
+| SAFETY | Provisional: our dermatologist has not checked this rule yet. | অস্থায়ী: আমাদের চর্মরোগ বিশেষজ্ঞ এখনো এই নিয়মটি যাচাই করেননি। |
+| N-15 | If you want fewer actives: %(names)s is in %(count)s of these notes. | আপনি যদি কম অ্যাক্টিভ ব্যবহার করতে চান: %(names)s এই নোটগুলোর %(count)sটিতে আছে। |
+| SHARE | A private link shows only product names, the order and the clash notes: never your skin answers, pregnancy, dates or reactions. Anyone with the link can see it, so share it only with people you choose. | একটি ব্যক্তিগত লিংক শুধু পণ্যের নাম, ক্রম ও সংঘাত-নোট দেখায়: কখনো আপনার ত্বকের উত্তর, গর্ভাবস্থা, তারিখ বা প্রতিক্রিয়া নয়। লিংকটি যার কাছে থাকবে সে-ই এটি দেখতে পারবে, তাই শুধু আপনার বেছে নেওয়া মানুষদের সাথে শেয়ার করুন। |
+
+The other 66 strings (page titles, buttons, the step and routine names, messages) are plain interface text; see the file. Words to check: "সংঘাত" for "clash" (a softer "মিল নেই" may read better), "শেলফ" for "shelf" (kept in English sound, as "My Shelf" is a feature name), "ছাপ (ফিঙ্গারপ্রিন্ট)" for the link's fingerprint, "অ্যাক্টিভ" for "actives".
+
+Found in passing (not changed): `templates/fashion/planner.html` line 49 (FA-13) has escaped quotes inside `{% translate %}`, so `makemessages` also extracts a stray msgid "\\". The real string is translated; the stray one is left out of the file.
+

@@ -28,12 +28,17 @@ def qd(**fields):
 
 
 def with_consent(data):
-    """S-10: the questionnaire requires the consent box; add it to a POST payload (dict or QueryDict)."""
+    """
+    S-10: the questionnaire requires the consent box; add it to a POST payload (dict or QueryDict), with the version of the
+    text the form shows (SEC-1 LOW-1: the server refuses a missing or old version).
+    """
+    from skin.views import CONSENT_VERSION
     if hasattr(data, "setlist"):
         data = data.copy()
         data["consent"] = "yes"
+        data["consent_version"] = CONSENT_VERSION
         return data
-    return dict(data, consent="yes")
+    return dict(data, consent="yes", consent_version=CONSENT_VERSION)
 
 
 def all_night_key_lists(recommendation):

@@ -22,6 +22,8 @@ from django.db import transaction
 from django.test import override_settings
 from django.utils import timezone
 
+from skin.views import CONSENT_VERSION
+
 DOMAIN = "@demo.example.com"
 DEMO_PREFIX = "[DEMO] "
 BMDC = "A-000000000"     # not a real registration number: marks the demo doctor
@@ -36,7 +38,8 @@ USERS = {   # key: (username, first, last, phone, staff)
 # A plausible oily, acne-prone 20-something (no red flags, not pregnant), saved with consent.
 ANSWERS = {"after_wash": "normal", "after_hours": "oily_tzone", "pores": "visible", "flaky": "no", "concerns": ["acne", "pigmentation"],
            "reaction": "fine", "age_group": "adult_20_27", "experience": "basic", "mark_tendency": "lingers",
-           "sun_exposure": "medium_sun", "pregnancy": "no", "consent": "yes", "save": True}
+           "sun_exposure": "medium_sun", "pregnancy": "no", "consent": "yes", "save": True,
+           "consent_version": CONSENT_VERSION}       # SEC-1 LOW-1 (F1): the save checks the version of the consent text
 
 TRENDS = [   # title, title_bn, why, why_bn, ingredient key, concerns
     ("Niacinamide serums", "নিয়াসিনামাইড সিরাম", "Everyone is talking about it for oily skin and marks.",

@@ -1,0 +1,180 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% load static %}
+
+{% block title %}{% translate "My Shelf" %}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+<link rel="stylesheet" href="{% static 'css/fashion.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="dash fashion">
+  <div class="container">
+    <div class="dash-header">
+      <span class="dash-eyebrow">{% translate "✦ My Shelf" %}</span>
+      <h1>{% translate "The products you own, <em>checked together</em>" %}</h1>
+      <p>{% translate "Add what you use. We check the products together for clashes and suggest an order for morning and night." %}</p>
+    </div>
+
+    {% if consent_needed %}
+    {# F1 (D1): the My Shelf consent, its own box and version (shelf.services.SHELF_CONSENT_VERSION 2026-12-6s). Bump the version when this text changes. #}
+    <form method="post" action="{% url 'shelf_consent' %}" class="dash-card dash-card--active" data-testid="shelf-consent">
+      {% csrf_token %}
+      <input type="hidden" name="consent_version" value="{{ consent_version }}">
+      <label style="display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.5">
+        <input type="checkbox" name="consent" value="yes" required style="margin-top:3px">
+        <span>{% translate "I agree that Fashion AI may keep what I add to My Shelf: the products I own and the dates I opened them, the products I say I reacted to, my avoid list and my patch tests. These can be health details. They are used only to check my shelf and show my notes. They are never shared unless I turn on sharing, which shows only product names, the order and the clash notes. No copy is kept without my name: deleting them here or with “Delete my data” removes them for good." %}</span>
+      </label>
+      <p><button type="submit" class="btn btn-primary">{% translate "Agree and open My Shelf" %}</button></p>
+    </form>
+    {% else %}
+
+    {% if share_link %}
+    <div class="dash-card dash-card--active" data-testid="share-link" role="status">
+      <div class="card-title">{% translate "Your share link" %}</div>
+      <p class="card-desc">{% translate "Copy it now. For your safety we keep only a fingerprint of it, so we can't show it again; you can always make a new one." %}</p>
+      <p><input type="text" readonly value="{{ share_link }}" aria-label="{% translate 'Share link' %}" style="width:100%"></p>
+      <p class="card-desc"><a href="{{ share_link }}card.png" download>{% translate "Download the card (PNG)" %}</a></p>
+    </div>
+    {% endif %}
+
+    <div class="dash-card dash-card--active" data-testid="shelf-items">
+      <div class="card-title">{% translate "On my shelf" %} ({{ analysis.items|length }}/{{ max_items }})</div>
+      {% if analysis.items %}
+      <ul style="list-style:none;padding:0">
+        {% for item in analysis.items %}
+        <li data-testid="shelf-item" style="border-top:1px solid var(--border, #eee);padding:10px 0">
+          <strong>{{ item.name }}</strong>
+          <form method="post" action="{% url 'shelf_item' item.pk %}" style="display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-top:6px">
+            {% csrf_token %}
+            <label>{% translate "Step" %}
+              <select name="step">{% for key, label in steps %}<option value="{{ key }}"{% if key == item.step %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+            </label>
+            <label>{% translate "When" %}
+              <select name="routine">{% for key, label in routines %}<option value="{{ key }}"{% if key == item.routine %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+            </label>
+            <label>{% translate "Opened on" %}
+              <input type="date" name="opened_on" value="{{ item.opened_on|date:'Y-m-d' }}" max="{{ today }}">
+            </label>
+            <button type="submit" class="btn btn-secondary">{% translate "Save" %}</button>
+          </form>
+          <form method="post" action="{% url 'shelf_item_remove' item.pk %}" style="margin-top:6px">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-ghost">{% translate "Remove" %}</button>
+          </form>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="card-desc">{% translate "Nothing yet. Find a product below, or paste an ingredient list." %}</p>
+      {% endif %}
+    </div>
+
+    <div class="dash-card dash-card--active" data-testid="shelf-add-product">
+      <div class="card-title">{% translate "Add a product" %}</div>
+      <form method="get" action="{% url 'shelf' %}">
+        <label>{% translate "Product name or brand" %} <input type="search" name="q" value="{{ query }}" maxlength="80"></label>
+        <button type="submit" class="btn btn-secondary">{% translate "Search" %}</button>
+      </form>
+      {% if query %}
+      {% if results %}
+      <ul style="list-style:none;padding:0">
+        {% for product in results %}
+        <li style="padding:6px 0">
+          <form method="post" action="{% url 'shelf_add_product' %}" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+            {% csrf_token %}
+            <input type="hidden" name="product" value="{{ product.pk }}">
+            <span><strong>{{ product.name }}</strong> · {{ product.brand }}{% if product.variant %} · {{ product.variant }}{% endif %}</span>
+            <select name="routine" aria-label="{% translate 'When' %}">{% for key, label in routines %}<option value="{{ key }}"{% if key == "both" %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+            <button type="submit" class="btn btn-secondary">{% translate "Add" %}</button>
+          </form>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="card-desc">{% translate "We don't have this product yet. Paste its ingredient list below." %}</p>
+      {% endif %}
+      {% endif %}
+    </div>
+
+    <form method="post" action="{% url 'shelf_add_list' %}" class="dash-card dash-card--active" data-testid="shelf-add-list">
+      {% csrf_token %}
+      <div class="card-title">{% translate "Add a product by its ingredient list" %}</div>
+      <p><label>{% translate "Product name" %} <input type="text" name="name" maxlength="120" required></label></p>
+      <p><label>{% translate "Ingredient list" %}<br><textarea name="inci" rows="4" maxlength="5000" required style="width:100%"></textarea></label></p>
+      <p style="display:flex;flex-wrap:wrap;gap:8px">
+        <label>{% translate "Step" %} <select name="step">{% for key, label in steps %}<option value="{{ key }}"{% if key == "other" %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+        <label>{% translate "When" %} <select name="routine">{% for key, label in routines %}<option value="{{ key }}"{% if key == "both" %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+      </p>
+      <button type="submit" class="btn btn-primary">{% translate "Add to My Shelf" %}</button>
+    </form>
+
+    {% if analysis.items %}
+    <section class="dash-card dash-card--active" data-testid="clash-notes" aria-labelledby="clash-title">
+      <h2 class="card-title" id="clash-title">{% translate "Clash check" %}</h2>
+      {% if analysis.notes %}
+      <ul>
+        {% for note in analysis.notes %}
+        <li data-testid="clash-note" style="margin-bottom:10px">
+          <strong>{{ note.title }}</strong>{% if note.slots %} ({{ note.slots|join:", " }}){% endif %}:
+          {{ note.products|join:", " }}.
+          <span class="card-desc">{{ note.text }}
+          {% translate "Source:" %} <a href="{{ note.source_url }}" rel="noopener noreferrer" target="_blank">{{ note.source_name }}</a>.</span>
+          {% if note.provisional %}<span class="card-desc" data-testid="provisional">{% translate "Provisional: our dermatologist has not checked this rule yet." %}</span>{% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% if analysis.fewer %}
+      <p data-testid="fewer-actives">{% blocktranslate trimmed with names=analysis.fewer.names|join:", " count=analysis.fewer.count %}If you want fewer actives: {{ names }} is in {{ count }} of these notes.{% endblocktranslate %}</p>
+      {% endif %}
+      {% else %}
+      <p class="card-desc">{% translate "No clashes found between the products you use." %}</p>
+      {% endif %}
+    </section>
+
+    <section class="dash-card dash-card--active" data-testid="shelf-order" aria-labelledby="order-title">
+      <h2 class="card-title" id="order-title">{% translate "Suggested order" %}</h2>
+      <p class="card-desc">{% translate "The usual order is thinnest to thickest, with sunscreen last in the morning." %}</p>
+      <h3>{% translate "Morning" %}</h3>
+      <ol data-testid="shelf-order-morning">{% for name in analysis.order.morning %}<li>{{ name }}</li>{% empty %}<li>{% translate "Nothing set for the morning." %}</li>{% endfor %}</ol>
+      <h3>{% translate "Night" %}</h3>
+      <ol data-testid="shelf-order-night">{% for name in analysis.order.night %}<li>{{ name }}</li>{% empty %}<li>{% translate "Nothing set for the night." %}</li>{% endfor %}</ol>
+      <p class="card-desc">{% translate "Source:" %} <a href="{{ analysis.order_source.url }}" rel="noopener noreferrer" target="_blank">{{ analysis.order_source.name }}</a>.</p>
+    </section>
+
+    {% if analysis.points is None %}
+    <p class="dash-card dash-card--active card-desc" data-testid="shelf-points-quiz">{% translate "Take the skin quiz to see pregnancy and sensitive-skin points for your shelf." %} <a href="{% url 'skin_form' %}">{% translate "Take the skin quiz" %}</a></p>
+    {% else %}
+    <section class="dash-card dash-card--active" data-testid="shelf-points" aria-labelledby="points-title">
+      <h2 class="card-title" id="points-title">{% translate "Points from your skin profile" %}</h2>
+      {% if analysis.points %}
+      <ul>{% for point in analysis.points %}<li><strong>{{ point.name }}</strong>: {{ point.texts|join:" " }}</li>{% endfor %}</ul>
+      {% else %}
+      <p class="card-desc">{% translate "No pregnancy or sensitive-skin points for the products on your shelf." %}</p>
+      {% endif %}
+    </section>
+    {% endif %}
+    {% endif %}
+
+    <div class="dash-card dash-card--active" data-testid="shelf-share">
+      <div class="card-title">{% translate "Share my routine" %}</div>
+      <p class="card-desc">{% translate "A private link shows only product names, the order and the clash notes: never your skin answers, pregnancy, dates or reactions. Anyone with the link can see it, so share it only with people you choose." %}</p>
+      <form method="post" action="{% url 'shelf_share' %}" style="display:flex;gap:8px;flex-wrap:wrap">
+        {% csrf_token %}
+        <button type="submit" name="action" value="on" class="btn btn-secondary">{% if share_on %}{% translate "Make a new link (the old one stops working)" %}{% else %}{% translate "Turn on sharing" %}{% endif %}</button>
+        {% if share_on %}<button type="submit" name="action" value="off" class="btn btn-ghost">{% translate "Turn off sharing" %}</button>{% endif %}
+      </form>
+    </div>
+
+    <form method="post" action="{% url 'shelf_delete' %}" class="dash-card dash-card--active" data-testid="shelf-delete" data-confirm="{% translate 'Delete everything on My Shelf? This cannot be undone.' %}">
+      {% csrf_token %}
+      <div class="card-title">{% translate "Delete My Shelf" %}</div>
+      <p class="card-desc">{% translate "Deletes every product, date, reaction, avoid-list entry and patch test on My Shelf, and turns off sharing. No copy is kept." %}</p>
+      <button type="submit" class="btn btn-outline">{% translate "Delete everything on My Shelf" %}</button>
+    </form>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
