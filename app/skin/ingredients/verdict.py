@@ -46,6 +46,11 @@ NO_LIST_WHITENING = gettext_noop("We found no ingredient list for this whitening
                                  "printed on labels. Mercury can damage the kidneys and nerves. If you use it, buy from a trusted "
                                  "seller and look for the list on the pack.")
 LEAVE_ON_APP, RINSE_OFF_APP, EITHER_APP = "leave_on", "rinse_off", "either"
+# OD-2 (owner decision N-19a): a medicine brand pasted alone.
+BRAND_CONTAINS = gettext_noop("This looks like a medicine name. %(brand)s contains %(generics)s.")
+BRAND_NO_MAPPING = gettext_noop("This looks like a medicine name: %(brand)s. It is a prescription medicine in Bangladesh: if a "
+                                "doctor prescribed it, use it the way they advised.")
+BRAND_ITEM = gettext_noop("A medicine name: what it contains is in the note above.")
 
 
 def _pregnancy_unsafe_keys(profile, unsafe_keys):
@@ -53,6 +58,20 @@ def _pregnancy_unsafe_keys(profile, unsafe_keys):
     keys += [k for k in profile["flags"].get("pregnancy_avoid", []) if k and k not in keys]
     return keys
 
+
+def _pregnancy_unsafe_terms(profile):
+    """Safety terms unsafe in pregnancy: the ingredient hits, then (R-103) the substance a regulator named the product for."""
+    terms = [h["term"] for h in profile.get("safety", []) if h["pregnancy_unsafe"]]
+    banned = profile.get("banned_product") or {}
+    if banned.get("pregnancy_unsafe") and banned.get("substance"):
+        terms.append(banned["substance"])
+    return list(dict.fromkeys(terms))
+
+
+# R-105 (owner, 13 Dec 2026; N-16): beside a regulator-named product, the "what to know" text of the substance its notice
+# names, as its own finding with that substance's source. The text is the substance row's reason (reason_bn in Bangla), so
+# there is nothing to translate: a plain string, not a msgid (healthcare review L8).
+SUBSTANCE_NOTE = "%(reason)s"
 
 # IC-12 (owner decision N-15 wording, Sprint 11 run file): a product sold as medicated. No commands.
 # Sprint 11 healthcare review: the claim is the listing's (not checked by us), and many such products need no prescription.
@@ -206,7 +225,25 @@ def safety_check(profile, tables, under_3=False):
                          "text": gettext_noop("%(regulator)s named this product on %(date)s: %(reason)s"),
                          "args": {"regulator": banned["regulator"], "date": banned["source_date"], "reason": banned["reason"]},
                          "reason_bn": banned.get("reason_bn", ""), "source_name": banned["regulator"],
-                         "source_url": banned["source_url"], "source_date": banned["source_date"], "possible": False})
+                         "source_url": banned["source_url"], "source_date": banned["source_date"], "possible": False,
+                         "not_suggested": bool(banned.get("not_suggested"))})     # OD-3 (N-19b): named for mercury
+        note = banned.get("substance_note")
+        # Not when the list itself names the substance: its own finding already carries the text (code review L2).
+        if note and banned.get("substance") not in {hit["term"] for hit in profile.get("safety", [])}:
+            findings.append({"level": BANNED, "code": "banned_product_substance", "text": SUBSTANCE_NOTE,
+                             "args": {"reason": note["reason"]}, "reason_bn": note["reason_bn"],
+                             "source_name": note["source_name"], "source_url": note["source_url"],
+                             "source_date": note["source_date"], "possible": False,
+                             "not_suggested": bool(banned.get("not_suggested"))})
+    brand = profile.get("medicine_brand")
+    if brand:
+        # OD-2 (owner decision N-19a; N-15 wording, no commands). The generics' own findings follow (prescription and
+        # pregnancy notes); a brand with no sourced mapping gets the general prescription-medicine note only.
+        text = BRAND_CONTAINS if brand["generics"] else BRAND_NO_MAPPING
+        findings.append({"level": RESTRICTED, "code": "brand_medicine", "text": text,
+                         "args": {"brand": brand["brand"], "generics": ", ".join(brand["generics"])}, "reason_bn": "",
+                         "source_name": brand["source_name"], "source_url": brand["source_url"],
+                         "source_date": brand["source_date"], "possible": False})
     product = profile.get("product") or {}
     retailer = product.get("source_kind") == "retailer"
     for hit in profile.get("safety", []):
@@ -260,8 +297,7 @@ def safety_check(profile, tables, under_3=False):
     def names(keys):
         return [k for k in dict.fromkeys(keys) if k]
 
-    pregnancy = names(_pregnancy_unsafe_keys(profile, tables["unsafe_keys"])
-                      + [h["term"] for h in profile.get("safety", []) if h["pregnancy_unsafe"]])
+    pregnancy = names(_pregnancy_unsafe_keys(profile, tables["unsafe_keys"]) + _pregnancy_unsafe_terms(profile))
     if under_3:
         pregnancy = []          # L13: a product for a child under 3 is not used by a pregnant person on herself
     notes = (
@@ -312,6 +348,28 @@ def _label(key, rows):
 
 def _phase_min(key, rows):
     return (rows.get(key) or {}).get("phase_min") if (rows.get(key) or {}).get("is_routine") else (2 if key in STRONG_DEFAULT else 1)
+
+
+# F1 (My Shelf): the ingredient groups the clash rules (skin.models.ClashRule) are written in. The same sets as the checker's
+# own clashes: every retinoid (retinal, adapalene, tretinoin ...) is read as the "retinol" family (IC-13).
+CLASH_GROUP_KEYS = ("retinoid", "exfoliating_acid", "benzoyl_peroxide", "strong_active")
+
+
+def active_groups(profile, rows=None):
+    """F1: the clash-rule groups a product belongs to, from its checker profile (keys and flags)."""
+    keys, flags = set(profile.get("keys") or []), profile.get("flags") or {}
+    groups = set()
+    if "retinol" in keys:
+        groups.add("retinoid")
+    if keys & EXFOLIANT_FAMILIES or flags.get("exfoliant"):
+        groups.add("exfoliating_acid")
+    if "benzoyl_peroxide" in keys or any("benzoyl" in k for k in flags.get("strong_active", [])):
+        groups.add("benzoyl_peroxide")
+    # The checker's strong set and flags only: a routine ingredient's later phase (niacinamide, phase 2) is about pacing a
+    # routine, not about irritation, so it does not make a product a strong active here.
+    if keys & STRONG_DEFAULT or set(flags) & STRONG_FLAGS:
+        groups.add("strong_active")
+    return sorted(groups)
 
 
 def _clashes(keys, flags, user, rows):
@@ -369,12 +427,13 @@ def personal_verdict(profile, user, tables, safety):
                                                 "may prefer another product."))
     elif banned:
         # H1 (healthcare-reviewer): name the substance when it is known (mercury, a regulator's list); a BSTI-named product
-        # with no substance keeps the general text. The key and its label ("Use with care") are unchanged.
+        # keeps the general text (since OD-3 every seeded one links to mercury, which the pregnancy reason names, R-103; naming
+        # it here too is an open wording question in docs/reports/sprint-12.md). The key and its label are unchanged.
         found = [(f.get("args") or {}).get("name") for f in banned if f["code"] in ("banned_substance", "name_mentions")]
         found = [name for name in dict.fromkeys(found) if name]
         if found:
             add(NOT_FOR_YOU, "banned", gettext_noop("It contains %(name)s (see the safety notes). You may prefer another product."),
-                {"name": ", ".join(found)})
+                {"name": found})        # a list, so each name is shown in the reader's language (R-104)
         else:
             add(NOT_FOR_YOU, "banned", gettext_noop("It includes something on a regulator's list (see the safety notes)."))
     if RESTRICTED in levels:
@@ -385,11 +444,11 @@ def personal_verdict(profile, user, tables, safety):
                                                   "add new products."))
     if user.get("pregnant"):
         pregnancy = _pregnancy_unsafe_keys(profile, unsafe)
-        rx = [h["term"] for h in profile.get("safety", []) if h["pregnancy_unsafe"]]
+        rx = _pregnancy_unsafe_terms(profile)
         if pregnancy or rx:
             add(NOT_FOR_YOU, "pregnancy", gettext_noop("It has %(names)s, which this app doesn't suggest during pregnancy or "
                                                        "breastfeeding. Ask your doctor before using it."),
-                {"names": ", ".join([labels(pregnancy)] * bool(pregnancy) + rx)})
+                {"names": [labels(pregnancy)] * bool(pregnancy) + rx})      # a list: see R-104 above
     strong = [k for k in keys if _phase_min(k, rows) > 1 or k in STRONG_DEFAULT]
     has_strong_flag = bool(set(flags) & STRONG_FLAGS)
     # S8-11 C15 (owner decision 13): a retinoid on reactive skin is "Not for you", like an exfoliating acid.

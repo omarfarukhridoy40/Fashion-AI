@@ -215,7 +215,7 @@ ingredient; `[reason]` is the substance's own reason (listed further down).
 | Under 3: propyl- and butylparaben and their sodium and potassium salts (EU 1004/2014, from 16 Apr 2015) | in the EU it isn't allowed in leave-on products for the nappy area of children under three, and other leave-on products for children under three that contain it have to say on the label that they are not for the nappy area. |
 | Under 3: salicylic acid (EU 1223/2009 Annex III 98 and Annex V 3, as amended by 2019/1966, from 1 May 2020; reference PROVISIONAL) | in the EU it isn't allowed in products for children under three (its salts, used as preservatives, are allowed in shampoos). |
 | Under 3: IPBC (EU 1223/2009 Annex V 56, from 11 Jul 2013) | in the EU it isn't allowed in products for children under three, except bath products, shower gels and shampoo, and not in body lotions or body creams. |
-| BSTI notices | Named by BSTI on 13 July 2022 for mercury and hydroquinone above the legal limits. / Named by BSTI on 4 August 2026 for mercury above the BDS 1382 limit. |
+| BSTI notices | Named by BSTI on 13 July 2022 for mercury above the legal limit. (Aneeza Gold Whitening Cream and Gold Whitening Cream, the two the notice also names for hydroquinone: Named by BSTI on 13 July 2022 for mercury and hydroquinone above the legal limits.) / Named by BSTI on 4 August 2026 for mercury above the BDS 1382 limit. |
 
 **Steroid medicine page and red-flag check (IC-9)** — `app/skin/ingredients/medicine.py`, shown on `/skin/check/m/<id>/`, in
 search results and in the API (`/api/v1/medicines/<id>/`, `/api/v1/medicines/<id>/red-flags/`). The full texts are in the
@@ -281,6 +281,72 @@ The ingredient page and each line of a checked list now show, for 25 common acti
 5. **Not added yet (no ingredient row; owner decision):** retinal, adapalene, ketoconazole, permethrin and coal tar have drafted texts; beta-arbutin is today read as alpha-arbutin (the EU limits differ: 7% vs 2%).
 
 6. **Open from the healthcare review** (sources not opened yet): dibutyl phthalate reads "can harm fertility" (its EU class may be mainly about the unborn child); salicylate salts in a baby shampoo get the under-3 note although the rule's reason allows salts in shampoos (EU 2019/1966); a paste marked "for a baby" never gets the talc note (the EU entry is about powders).
+
+## 8. Sprint 12 (12 December 2026): six new ingredient entries (IC-13, owner decision N-19c)
+
+Retinal, adapalene, ketoconazole, permethrin and coal tar now have their own entries with the texts drafted in Sprint 11, and plain "Arbutin" (beta-arbutin) is apart from alpha-arbutin. Retinal and adapalene stay in the retinol family, so the pregnancy, reactive-skin and clash rules are unchanged (a test pins them); arbutin stays in the alpha-arbutin family.
+
+1. **Every text** (section 7, item 5; PROVISIONAL until you have read it), and the short descriptions ("A retinoid medicine for acne (0.1% is sold over the counter)", "An antifungal medicine, used in some dandruff shampoos", "A medicine for scabies, in creams and some soaps", "A long-used treatment for scaly, itchy skin and dandruff").
+2. **Questions, not findings yet:** are ketoconazole shampoo and permethrin cream or soap prescription-only in Bangladesh? The app treats them as recognised actives with no safety finding of their own. Coal tar is not allowed in EU cosmetics (the products here are sold as medicated); should the app say so on coal tar products?
+3. **Permethrin soap:** the texts are for the 5% cream. Batch 2 has permethrin soaps; does a soap need its own note?
+4. **Arbutin pregnancy flag:** plain arbutin carries the same "avoid in pregnancy" flag as alpha-arbutin (the app's pregnancy floor covers every arbutin); as in section 7, item 2, no source we opened states this.
+
+## 9. Sprint 12 (13 December 2026): My Shelf clash rules, order and patch test (F1, F2)
+
+All PROVISIONAL; every note on the page says "our dermatologist has not checked this rule yet". The healthcare reviewer's
+points are already applied where marked; the rest wait for you.
+
+**The four clash rules** (`skin/ingredient_data/clash_rules.py`, migrations 0054 and 0055, admin-editable):
+
+| Rule | When | Text (English) | Source | Questions |
+|---|---|---|---|---|
+| Retinoid + exfoliating acid | same routine, morning or night (was evening only; changed to match the checker) | "Used at the same time of day, the two can irritate the skin. People often use them at different times of day or on different days." | GoodRx, "Can you use salicylic acid with retinol?" **not re-opened** (the site refuses automated reading) | Is the rule right? Across slots (acid in the morning, retinoid at night) we say nothing. Please confirm or give a source we can cite. |
+| Benzoyl peroxide + retinoid | same routine | "Together with light, benzoyl peroxide can break down tretinoin; adapalene stays stable. When the retinoid is tretinoin, people often use one in the morning and the other at night." | Martin et al. 1998 (in vitro, adapalene maker's group) | It fires for every retinoid (adapalene, retinol, retinal too). Leave adapalene out? Reframe as irritation for all retinoids? The morning/night sentence is not in the paper. |
+| Two exfoliating acids | same routine | "Using too many products may irritate the skin. If your skin stings or reddens, you could use fewer exfoliating acids at a time." | AAD, product order page | Should rinse-off cleansers count? |
+| Three strong actives | same routine | "Using too many products may irritate the skin, especially more than one anti-ageing product. If your skin stings or reddens, you could use fewer at a time." | AAD, product order page | Is three the right threshold? |
+
+**Groups** (`skin/ingredients/verdict.py` `active_groups`):
+- "Exfoliating acid" uses the exfoliant flag, which includes enzymes (papain, bromelain) and PHAs (gluconolactone). Keep them?
+- "Strong active" includes tranexamic acid, alpha-arbutin and vitamin C derivatives, which rarely irritate. Hydroquinone is in no group. Which belong?
+- Trace and "may contain" amounts count (lactic acid as a pH buffer makes a moisturiser an "exfoliating acid"). Leave out "may contain", or lactic acid after the 1% line?
+
+**Suggested order** (Cleveland Clinic, 5 Sep 2025): thinnest to thickest; treatment after serum; face oil before moisturiser;
+sunscreen last in the morning, never at night. Applied after review: a retinoid is left out of the morning order ("usually used
+at night"); a product with step "other" is listed apart, never placed. Confirm the face-oil position and treatment placement.
+Should a shelf with an AHA or retinoid and no sunscreen get a note (needs a source)?
+
+**"If you want fewer actives"** names the product in the most rules and now adds "If a doctor prescribed a product, ask them
+before you change how you use it." Enough?
+
+**Patch test** (AAD, "How to test skin care products", last updated 10 Aug 2021): 7-day tracker; "No reaction" only from day 7;
+not offered for a banned or medicine-level product. Should we add "strong actives can redden skin even without an allergy"?
+
+**Reactions**: with two or more reacted products we list every shared recognised ingredient except water, with "This may or
+may not be the cause; a dermatologist can patch-test to find out." Glycerin and similar basics appear too. Rank known contact
+allergens first?
+
+**Avoid list**: a hit shows "On your avoid list: X" and lowers "Good fit"/"Not needed" to "Use with care"; it never raises a
+verdict and is not applied to a "for a baby" paste. It still applies to a catalogue children's product (open question for the
+owner).
+
+## 10. Sprint 12 (13 December 2026): healthcare review of the six new entries and of a medicine brand pasted alone
+
+Fixed in code (no new text): "Betnovate" or "Diprosone" pasted alone now also shows the steroid note; an isotretinoin
+medicine entry shows the pregnancy note. Your decision is needed on:
+
+1. **Arbutin and alpha-arbutin "not suggested in pregnancy or breastfeeding":** no checked source states it. It rests on both
+   releasing small amounts of hydroquinone. Keep it with that reason stated, or remove the flag?
+2. **Isotretinoin pasted as a brand (Accutane, Roaccutane):** the pregnancy note is the general retinoid sentence. Suggested
+   text from the medicine's leaflet (eMC/MHRA SmPC): "Can seriously harm an unborn baby; it is prescribed with a pregnancy
+   prevention programme; the prescribing doctor can advise." Approve or change.
+3. **Adapalene and breastfeeding:** its own text says the UK leaflet allows use while breastfeeding (not on the chest), but
+   the retinoid pregnancy note says we don't suggest it during breastfeeding, and that note names "Adapalene, Retinol" for a
+   paste with no retinol. Which wording should stand?
+4. **Coal tar:** it is not allowed in EU cosmetics (Annex II); the text doesn't say so (EUR-Lex could not be opened when it was
+   written), and there is no sun-sensitivity flag though the text mentions it. Add both?
+5. **Adapalene 0.1 % "sold over the counter"** (English and Bangla) has no Bangladeshi source: say "in some countries"?
+6. **Permethrin "and some soaps":** no source; remove unless you know such products here.
+7. **Retinal in pregnancy:** the note rests on the retinoid class (DermNet), not a source on retinal itself. Acceptable?
 
 ## How to send feedback
 

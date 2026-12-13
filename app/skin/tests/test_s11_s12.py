@@ -38,6 +38,12 @@ def _user(email="old@example.com"):
                                                 phone_number="0170000%04d" % next(_PHONES), password="a-Strong-pass-123")
 
 
+# SEC-1 LOW-1 (F1): the dashboard box now sends the version of the text it shows, and the server stamps nothing without it.
+# These tests posted {"consent": "yes"}: without the version, the "agree" test would fail and the "another user" test would
+# pass without checking anything (no stamp at all). Same meaning, the body the page now sends.
+DASHBOARD_BOX = {"consent": "yes", "consent_version": DASHBOARD_CONSENT_VERSION}
+
+
 class LegacyProfileConsentTest(SeededTestCase):
     def setUp(self):
         self.user = _user()
@@ -58,7 +64,7 @@ class LegacyProfileConsentTest(SeededTestCase):
         self.assertRedirects(response, reverse("dashboard"), fetch_redirect_response=False)
 
     def test_agreeing_stamps_consent_and_shows_routine(self):
-        response = self.client.post(reverse("skin_consent"), {"consent": "yes"})
+        response = self.client.post(reverse("skin_consent"), DASHBOARD_BOX)
         self.assertRedirects(response, reverse("my_routine"), fetch_redirect_response=False)
         self.profile.refresh_from_db()
         self.assertTrue(self.profile.has_consent)
@@ -85,7 +91,8 @@ class LegacyProfileConsentTest(SeededTestCase):
         bad = self.client.post(reverse("api_me_profile_consent"), json.dumps({"consent": "yes"}),
                                content_type="application/json", **auth)
         self.assertEqual(bad.status_code, 400)
-        ok = self.client.post(reverse("api_me_profile_consent"), json.dumps({"consent": True}),
+        # SEC-1: the client names the consent text version it showed (sent {"consent": true} alone before SEC-1).
+        ok = self.client.post(reverse("api_me_profile_consent"), json.dumps({"consent": True, "consent_version": DASHBOARD_CONSENT_VERSION}),
                               content_type="application/json", **auth)
         self.assertEqual(ok.json(), {"updated": 1})
         body = self.client.get(reverse("api_me_profile"), **auth).json()
@@ -130,7 +137,7 @@ class ConsentScopeTest(SeededTestCase):
 
     def test_another_users_legacy_profile_is_untouched(self):
         self.client.force_login(self.user)
-        self.client.post(reverse("skin_consent"), {"consent": "yes"})
+        self.client.post(reverse("skin_consent"), DASHBOARD_BOX)
         self.other.refresh_from_db()
         self.assertFalse(self.other.has_consent)
 
@@ -150,12 +157,12 @@ class ConsentScopeTest(SeededTestCase):
     def test_second_api_post_updates_nothing(self):
         auth = {"HTTP_AUTHORIZATION": f"Token {Token.objects.create(user=self.user).key}"}
         url = reverse("api_me_profile_consent")
-        body = json.dumps({"consent": True})
+        body = json.dumps({"consent": True, "consent_version": DASHBOARD_CONSENT_VERSION})     # SEC-1: was {"consent": True}
         self.assertEqual(self.client.post(url, body, content_type="application/json", **auth).json(), {"updated": 1})
         self.assertEqual(self.client.post(url, body, content_type="application/json", **auth).json(), {"updated": 0})
 
     def test_anonymous_cannot_give_consent(self):
-        web = self.client.post(reverse("skin_consent"), {"consent": "yes"})
+        web = self.client.post(reverse("skin_consent"), DASHBOARD_BOX)
         self.assertEqual(web.status_code, 302)
         self.assertIn(reverse("login"), web["Location"])
         api = self.client.post(reverse("api_me_profile_consent"), json.dumps({"consent": True}), content_type="application/json")
@@ -164,7 +171,7 @@ class ConsentScopeTest(SeededTestCase):
     def test_web_consent_needs_csrf(self):
         client = Client(enforce_csrf_checks=True)
         client.force_login(self.user)
-        self.assertEqual(client.post(reverse("skin_consent"), {"consent": "yes"}).status_code, 403)
+        self.assertEqual(client.post(reverse("skin_consent"), DASHBOARD_BOX).status_code, 403)
 
     def test_routine_is_not_started_without_consent(self):
         self.client.force_login(self.user)

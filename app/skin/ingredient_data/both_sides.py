@@ -5,18 +5,18 @@ pregnancy point where a checked source states one (empty otherwise), each with t
 Bangla is PROVISIONAL (not yet checked by a native speaker). Wording per N-15: no commands, no "safe".
 
 BOTH_SIDES is seeded onto existing Ingredient rows (load_initial_data, migration 0048; empty fields only, so admin edits
-stay). RINSE_OFF_VARIANTS replace an entry in a shampoo only (salicylic acid in a dandruff shampoo). PROPOSED is not
-seeded: those keys don't exist yet (retinal, adapalene, ketoconazole, permethrin, coal tar) or splitting one is the
-owner's call (arbutin is today a synonym of alpha_arbutin; the EU treats them as different substances).
+stay). RINSE_OFF_VARIANTS replace an entry in a shampoo only (salicylic acid in a dandruff shampoo). IC-13 (N-19c) seeded
+the keys once proposed here (retinal, adapalene, ketoconazole, permethrin, coal tar, and arbutin apart from alpha-arbutin;
+migration 0051). PROPOSED holds texts written before their key exists; it is empty now.
 """
 
 from .both_sides_a import ACTIVES as _BRIGHTENING_AND_SUPPORT
 from .both_sides_b import ACTIVES as _ACIDS_RETINOIDS_AND_MEDICATED
-from .both_sides_b import PROPOSED_KEY_ACTIVES, SHAMPOO_VARIANTS
+from .both_sides_b import NEW_KEY_ACTIVES, SHAMPOO_VARIANTS
 
-BOTH_SIDES = {key: value for key, value in {**_BRIGHTENING_AND_SUPPORT, **_ACIDS_RETINOIDS_AND_MEDICATED}.items() if key != "arbutin"}
+BOTH_SIDES = {**_BRIGHTENING_AND_SUPPORT, **_ACIDS_RETINOIDS_AND_MEDICATED, **NEW_KEY_ACTIVES}
 RINSE_OFF_VARIANTS = dict(SHAMPOO_VARIANTS)
-PROPOSED = {**PROPOSED_KEY_ACTIVES, "arbutin": _BRIGHTENING_AND_SUPPORT["arbutin"]}
+PROPOSED = {}
 
 
 _FIELDS = (("may_do", "may_do"), ("may_do_bn", "may_do_bn"), ("to_know", "to_know"), ("to_know_bn", "to_know_bn"),

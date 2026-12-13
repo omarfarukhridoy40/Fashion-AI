@@ -8,6 +8,7 @@ from skin.db_access import clear_all_caches
 from skin.ingredient_data import load_knowledge
 from skin.ingredient_data.both_sides import load_both_sides
 from skin.ingredient_data.categories import load_categories, load_child_rules
+from skin.ingredient_data.clash_rules import load_clash_rules
 from skin.ingredient_data.medicines import load_medicines
 from skin.ingredient_data.safety import load_safety
 from skin.models import (
@@ -765,6 +766,8 @@ class Command(BaseCommand):
         load_medicines(skin_models.MedicineProduct)
         # IC-11: both sides for the common actives; empty fields only, so an admin's edit is kept.
         load_both_sides(skin_models.Ingredient)
+        # F1: the My Shelf clash rules (PROVISIONAL); missing rows only.
+        load_clash_rules(skin_models.ClashRule)
 
         clear_all_caches()
         self.stdout.write(self.style.SUCCESS("Done. Verify at /admin/."))
@@ -787,7 +790,8 @@ class Command(BaseCommand):
             for label, count in (("product categories", load_categories(skin_models.ProductCategory)),
                                  ("children's rules", load_child_rules(skin_models.ChildSafetyRule)),
                                  ("medicine entries", load_medicines(skin_models.MedicineProduct)),
-                                 ("both-sides texts (ingredients)", load_both_sides(skin_models.Ingredient))):
+                                 ("both-sides texts (ingredients)", load_both_sides(skin_models.Ingredient)),
+                                 ("clash rules (My Shelf)", load_clash_rules(skin_models.ClashRule))):
                 if count:
                     changes.append(f"{label}: {count} row(s) added")
             if loaded and loaded[0]:

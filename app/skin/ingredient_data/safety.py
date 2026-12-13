@@ -139,17 +139,27 @@ def restricted_rows():
 
 
 # L12 (healthcare-reviewer): the Bangla says "named" like the English (it said "banned").
-_BSTI_2022 = ("Named by BSTI on 13 July 2022 for mercury and hydroquinone above the legal limits.",
-              "বিএসটিআই ১৩ জুলাই ২০২২ তারিখে পারদ ও হাইড্রোকুইনোন সীমার বেশি পাওয়ায় এর নাম প্রকাশ করেছে।",
-              "https://www.tbsnews.net/bangladesh/bangladesh-bans-17-pakistani-face-creams-dangerous-levels-mercury-457510",
-              D(2022, 7, 13))
+# OD-3 follow-up (13 Dec 2026): each row names only what its own notice found in it. The 13 July 2022 notice, as TBS News
+# reported it, gives a mercury figure for all 17 products and a hydroquinone figure (over the 5 ppm limit) for two only.
+_BSTI_2022_SOURCE = ("https://www.tbsnews.net/bangladesh/bangladesh-bans-17-pakistani-face-creams-dangerous-levels-mercury-457510",
+                     D(2022, 7, 13))
+_BSTI_2022 = ("Named by BSTI on 13 July 2022 for mercury above the legal limit.",
+              "বিএসটিআই ১৩ জুলাই ২০২২ তারিখে আইনি সীমার বেশি পারদ পাওয়ায় এর নাম প্রকাশ করেছে।", *_BSTI_2022_SOURCE)
+_BSTI_2022_HYDROQUINONE = ("Named by BSTI on 13 July 2022 for mercury and hydroquinone above the legal limits.",
+                           "বিএসটিআই ১৩ জুলাই ২০২২ তারিখে পারদ ও হাইড্রোকুইনোন সীমার বেশি পাওয়ায় এর নাম প্রকাশ করেছে।",
+                           *_BSTI_2022_SOURCE)
+# The two 2022 products the notice also names for hydroquinone (30.25 ppm and 8.20 ppm as reported).
+BSTI_2022_HYDROQUINONE = ("Aneeza Gold Whitening Cream", "Gold Whitening Cream")
 _BSTI_2026 = ("Named by BSTI on 4 August 2026 for mercury above the BDS 1382 limit.",
               "বিএসটিআই ৪ আগস্ট ২০২৬ তারিখে বিডিএস ১৩৮২ সীমার বেশি পারদ পাওয়ায় সতর্ক করেছে।",
               "https://unb.com.bd/category/Bangladesh/bsti-finds-dangerously-high-mercury-levels-in-eight-skin-whitening-creams-warns-consumers/192341",
               D(2026, 8, 4))
+# OD-3 (owner decision N-19b): the substance each notice names, from the notice's own text (checked 12 Dec 2026). 13 July
+# 2022: all 17 products for mercury (two also for hydroquinone). 4 August 2026: all 8 creams for mercury.
+BSTI_SUBSTANCE = {_BSTI_2022[3]: "mercury", _BSTI_2026[3]: "mercury"}
 # Names exactly as the notices were reported (RS-20 §3.1).
 BSTI_PRODUCTS = (
-    *[(name, _BSTI_2022) for name in (
+    *[(name, _BSTI_2022_HYDROQUINONE if name in BSTI_2022_HYDROQUINONE else _BSTI_2022) for name in (
         "Goree Whitening Cream", "Chandni Whitening Cream", "New Face Whitening Cream", "Due Cream", "Golden Pearl Cream",
         "Faiza Cream", "Noor Herbal Beauty Cream", "Noor Herbal Gold Cream", "White Pearl Plus Whitening Cream",
         "Pax Whitening Cream", "Fresh and White Whitening Cream", "Face Lift Whitening Cream", "Face Fresh Whitening Cream",
@@ -199,8 +209,14 @@ def load_safety(SafetySubstance, BannedProduct, Ingredient=None):
             row.ingredient_id = ids[keys[row.term]]
     SafetySubstance.objects.bulk_create(new)
     have_products = set(BannedProduct.objects.values_list("norm", "source_date"))
+    # OD-3: older migrations call this with historical models that have no substance column yet (0052 adds it). Only a new
+    # row gets its substance here, so an admin's change to an existing row is kept.
+    linked = {}
+    if "substance" in {f.name for f in BannedProduct._meta.get_fields()}:
+        linked = dict(SafetySubstance.objects.filter(level="banned", term__in=set(BSTI_SUBSTANCE.values())).values_list("term", "pk"))
     products = [BannedProduct(name=name, norm=norm(f" {name}"), regulator="BSTI", reason=reason, reason_bn=reason_bn,
-                              source_url=url, source_date=day)
+                              source_url=url, source_date=day,
+                              **({"substance_id": linked.get(BSTI_SUBSTANCE.get(day))} if linked else {}))
                 for name, (reason, reason_bn, url, day) in BSTI_PRODUCTS if (norm(f" {name}"), day) not in have_products]
     BannedProduct.objects.bulk_create(products)
     return len(new) + len(products)

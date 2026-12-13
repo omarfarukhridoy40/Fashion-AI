@@ -21,6 +21,13 @@
     </div>
     {% include "skin_profile/_checker_result.html" %}
     {% if coach %}{% include "skin_profile/_sunscreen_coach.html" %}{% endif %}
+    {% if user.is_authenticated %}
+    {# F1: add this catalogue product to My Shelf (the shelf page asks for its consent first) #}
+    <form method="post" action="{% url 'shelf_add_product' %}" class="fashion-actions">{% csrf_token %}
+      <input type="hidden" name="product" value="{{ product.pk }}">
+      <button type="submit" class="btn btn-primary" data-testid="add-to-shelf">{% translate "Add to My Shelf" %}</button>
+    </form>
+    {% endif %}
     <p class="fashion-actions">
       <a href="{% url 'ingredient_search' %}" class="btn btn-secondary">{% translate "Search again" %}</a>
       <a href="{% url 'product_suggest' %}?product={{ product.pk }}" class="btn btn-ghost">{% translate "Something wrong? Tell us" %}</a>

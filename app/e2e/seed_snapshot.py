@@ -6,6 +6,26 @@ SNAPSHOT_SCHEMA = "e2e_seed_snapshot"
 _snapshot_tables = None       # set once per process: the tables copied into SNAPSHOT_SCHEMA
 
 
+def _require_test_database(connection):
+    # Security review (defence in depth): these empty every table, so only ever on a test database.
+    if not str(connection.settings_dict["NAME"]).startswith("test_"):
+        raise RuntimeError("the e2e seed snapshot runs only on a test database")
+
+
+def empty_tables():
+    """
+    QA-3: the e2e class clean-up. One TRUNCATE of every table, in place of `flush`: what the class wrote is gone (nothing
+    outlives the class), without flush's post_migrate re-creating the content types and permissions of every app, which the
+    next test's restore_seed_content() replaces anyway. Sequences are not reset, so later rows still get fresh ids.
+    """
+    from django.db import connection
+    _require_test_database(connection)
+    qn = connection.ops.quote_name
+    tables = sorted(connection.introspection.django_table_names(only_existing=True, include_views=False))
+    with connection.cursor() as cursor:
+        cursor.execute("TRUNCATE " + ", ".join(f"public.{qn(t)}" for t in tables))
+
+
 def restore_seed_content():
     """
     SP-1: load_initial_data and load_fashion_data used to run before every e2e test (about 900 ingredients and all seed
@@ -16,9 +36,7 @@ def restore_seed_content():
     """
     global _snapshot_tables
     from django.db import connection, transaction
-    # Security review (defence in depth): this flushes and truncates every table, so only ever on a test database.
-    if not str(connection.settings_dict["NAME"]).startswith("test_"):
-        raise RuntimeError("restore_seed_content() runs only on a test database")
+    _require_test_database(connection)
     qn = connection.ops.quote_name
     if _snapshot_tables is None:
         call_command("flush", interactive=False, verbosity=0)

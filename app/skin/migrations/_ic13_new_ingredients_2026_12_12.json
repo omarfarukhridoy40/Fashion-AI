@@ -1,0 +1,415 @@
+{
+ "moved_from": {
+  "retinal": "retinol",
+  "retinaldehyde": "retinol",
+  "arbutin": "alpha_arbutin"
+ },
+ "rows": [
+  {
+   "key": "retinal",
+   "inci_name": "Retinal",
+   "functions": [
+    "skin_conditioning",
+    "active"
+   ],
+   "targets": [
+    "aging",
+    "comedones"
+   ],
+   "what_it_does": "A form of vitamin A that the skin turns into retinoic acid. Used for fine lines and uneven texture; it can cause dryness and peeling at first.",
+   "what_it_does_bn": "ভিটামিন এ-এর একটি রূপ, যা ত্বক রেটিনোয়িক অ্যাসিডে বদলে নেয়। সূক্ষ্ম রেখা ও অসমান গঠনের জন্য ব্যবহার হয়; শুরুতে ত্বক শুষ্ক হতে ও চামড়া উঠতে পারে।",
+   "family_key": "retinol",
+   "aliases": [
+    {
+     "alias": "Retinal",
+     "norm": "retinal",
+     "lang": "en",
+     "kind": "inci"
+    },
+    {
+     "alias": "retinal",
+     "norm": "retinal",
+     "lang": "en",
+     "kind": "common"
+    },
+    {
+     "alias": "retinaldehyde",
+     "norm": "retinaldehyde",
+     "lang": "en",
+     "kind": "common"
+    },
+    {
+     "alias": "রেটিনাল",
+     "norm": "রেটিনাল",
+     "lang": "bn",
+     "kind": "common"
+    }
+   ],
+   "flags": [
+    {
+     "flag": "pregnancy_avoid",
+     "source_name": "Fashion AI pregnancy floor (skin/logic.py PREGNANCY_UNSAFE_FLOOR, clinical decisions)",
+     "source_url": "https://github.com/omarfarukhridoy40/Fashion-AI/blob/main/docs/review/clinical-decisions.md"
+    },
+    {
+     "flag": "reactive_irritant",
+     "source_name": "Fashion AI ingredient review RS-20 (healthcare-reviewed)",
+     "source_url": "https://github.com/omarfarukhridoy40/Fashion-AI/blob/main/docs/research/RS-20-ingredient-checkers.md"
+    }
+   ],
+   "both_sides": {
+    "may_do": "Retinal (retinaldehyde) is a vitamin A form that the skin turns into retinoic acid. A review ranks it among the stronger cosmetic retinoids for skin renewal and photoageing, but the trials behind it are small and few.",
+    "may_do_bn": "রেটিনাল (retinaldehyde) ভিটামিন এ-এর একটি রূপ, যা ত্বক রেটিনোয়িক অ্যাসিডে বদলে নেয়। একটি পর্যালোচনায় একে প্রসাধনীর শক্তিশালী রেটিনয়েডগুলোর একটি বলা হয়েছে, তবে এর পক্ষে গবেষণা ছোট ও কম।",
+    "to_know": "In studies it caused less irritation than prescription tretinoin, but some people still get redness, scaling and peeling. Like other retinoids, it may make skin more sun-sensitive.",
+    "to_know_bn": "গবেষণায় এটি প্রেসক্রিপশনের ট্রেটিনয়িনের চেয়ে কম জ্বালা করেছে, তবু কারও ত্বক লাল হয়, খসখসে হয় ও চামড়া ওঠে। অন্য রেটিনয়েডের মতো এটি ত্বককে রোদে বেশি সংবেদনশীল করতে পারে।",
+    "pregnancy": "Retinal is a vitamin A form. Retinoids as a group can affect an unborn baby (DermNet NZ), so a doctor or pharmacist can advise if you are pregnant, trying for a baby or breastfeeding.",
+    "pregnancy_bn": "রেটিনাল ভিটামিন এ-এর একটি রূপ। রেটিনয়েড গর্ভের শিশুর ওপর প্রভাব ফেলতে পারে (DermNet NZ), তাই গর্ভাবস্থায়, গর্ভধারণের চেষ্টায় বা বুকের দুধ খাওয়ানোর সময় ডাক্তার বা ফার্মাসিস্ট পরামর্শ দিতে পারেন।",
+    "sources": [
+     {
+      "name": "Sorg O et al. (2006), Dermatol Ther: Retinoids in cosmeceuticals (PMID 17014484)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/17014484/",
+      "checked": "2026-12-12"
+     },
+     {
+      "name": "Fluhr JW et al. (1999), Dermatology: Tolerance profile of retinol, retinaldehyde and retinoic acid (PMID 10473963)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/10473963/",
+      "checked": "2026-12-12"
+     },
+     {
+      "name": "DermNet NZ: Topical retinoids",
+      "url": "https://dermnetnz.org/topics/topical-retinoids",
+      "checked": "2026-12-12"
+     }
+    ]
+   }
+  },
+  {
+   "key": "adapalene",
+   "inci_name": "Adapalene",
+   "functions": [
+    "active"
+   ],
+   "targets": [
+    "acne",
+    "comedones"
+   ],
+   "what_it_does": "A retinoid medicine for acne (0.1% is sold over the counter). It can cause dryness and irritation at first.",
+   "what_it_does_bn": "ব্রণের একটি রেটিনয়েড ওষুধ (০.১% প্রেসক্রিপশন ছাড়া বিক্রি হয়)। শুরুতে ত্বক শুষ্ক হতে ও জ্বালা করতে পারে।",
+   "family_key": "retinol",
+   "aliases": [
+    {
+     "alias": "Adapalene",
+     "norm": "adapalene",
+     "lang": "en",
+     "kind": "inci"
+    },
+    {
+     "alias": "adapalene",
+     "norm": "adapalene",
+     "lang": "en",
+     "kind": "common"
+    },
+    {
+     "alias": "অ্যাডাপালিন",
+     "norm": "অ্যাডাপালিন",
+     "lang": "bn",
+     "kind": "common"
+    }
+   ],
+   "flags": [
+    {
+     "flag": "pregnancy_avoid",
+     "source_name": "Fashion AI pregnancy floor (skin/logic.py PREGNANCY_UNSAFE_FLOOR, clinical decisions)",
+     "source_url": "https://github.com/omarfarukhridoy40/Fashion-AI/blob/main/docs/review/clinical-decisions.md"
+    },
+    {
+     "flag": "reactive_irritant",
+     "source_name": "Fashion AI ingredient review RS-20 (healthcare-reviewed)",
+     "source_url": "https://github.com/omarfarukhridoy40/Fashion-AI/blob/main/docs/research/RS-20-ingredient-checkers.md"
+    }
+   ],
+   "both_sides": {
+    "may_do": "A retinoid medicine for acne: it may clear blackheads, whiteheads and spots. It works slowly; DermNet NZ says retinoids for acne may take 12 weeks or longer to show improvement.",
+    "may_do_bn": "ব্রণের একটি রেটিনয়েড ওষুধ: এটি ব্ল্যাকহেড, হোয়াইটহেড ও ব্রণ কমাতে পারে। এটি ধীরে কাজ করে; DermNet NZ-এর মতে ব্রণে রেটিনয়েডের ফল দেখতে ১২ সপ্তাহ বা তার বেশি লাগতে পারে।",
+    "to_know": "Common: dry skin, irritation, burning and redness; some people sunburn more easily. Among retinoids it is one of the least irritating. If a doctor prescribed it, use it the way they advised.",
+    "to_know_bn": "সাধারণ পার্শ্বপ্রতিক্রিয়া: শুষ্ক ত্বক, জ্বালা, জ্বলুনি ও লালচে ভাব; কারও সহজে রোদে পোড়া হয়। রেটিনয়েডের মধ্যে এটি তুলনায় কম জ্বালা করে। ডাক্তার দিয়ে থাকলে তাঁর বলা নিয়মে ব্যবহার করুন।",
+    "pregnancy": "The UK leaflet for adapalene 0.1% gel says it is not for use in pregnancy or when planning one. It says it can be used while breastfeeding, kept off the chest. A doctor or pharmacist can advise.",
+    "pregnancy_bn": "অ্যাডাপালিন (adapalene) ০.১% জেলের যুক্তরাজ্যের লিফলেট বলে, গর্ভাবস্থায় বা গর্ভধারণের পরিকল্পনায় এটি ব্যবহারের জন্য নয়। বুকের দুধ খাওয়ানোর সময় বুকে না লাগিয়ে ব্যবহার করা যায়। ডাক্তার বা ফার্মাসিস্ট পরামর্শ দিতে পারেন।",
+    "sources": [
+     {
+      "name": "Differin 0.1% Gel patient leaflet (electronic Medicines Compendium, UK)",
+      "url": "https://www.medicines.org.uk/emc/product/921/pil",
+      "checked": "2026-12-12"
+     },
+     {
+      "name": "DermNet NZ: Topical retinoids",
+      "url": "https://dermnetnz.org/topics/topical-retinoids",
+      "checked": "2026-12-12"
+     },
+     {
+      "name": "DermNet NZ: Acne in pregnancy",
+      "url": "https://dermnetnz.org/topics/acne-in-pregnancy",
+      "checked": "2026-12-12"
+     }
+    ]
+   }
+  },
+  {
+   "key": "ketoconazole",
+   "inci_name": "Ketoconazole",
+   "functions": [
+    "active"
+   ],
+   "targets": [],
+   "what_it_does": "An antifungal medicine, used in some dandruff shampoos.",
+   "what_it_does_bn": "একটি ছত্রাকরোধী ওষুধ, কিছু খুশকির শ্যাম্পুতে থাকে।",
+   "family_key": "",
+   "aliases": [
+    {
+     "alias": "Ketoconazole",
+     "norm": "ketoconazole",
+     "lang": "en",
+     "kind": "inci"
+    },
+    {
+     "alias": "ketoconazole",
+     "norm": "ketoconazole",
+     "lang": "en",
+     "kind": "common"
+    },
+    {
+     "alias": "কিটোকোনাজোল",
+     "norm": "কিটোকোনাজোল",
+     "lang": "bn",
+     "kind": "common"
+    }
+   ],
+   "flags": [],
+   "both_sides": {
+    "may_do": "An antifungal medicine for dandruff and seborrhoeic dermatitis. For dandruff, the NHS describes a shampoo every 3 to 4 days for 2 to 4 weeks, then every 1 to 2 weeks to help keep it from coming back.",
+    "may_do_bn": "খুশকি ও সেবোরিক ডার্মাটাইটিসের একটি ছত্রাকরোধী ওষুধ। খুশকির জন্য NHS বলে, ২ থেকে ৪ সপ্তাহ প্রতি ৩-৪ দিনে একবার শ্যাম্পু, তারপর ফিরে আসা ঠেকাতে প্রতি ১-২ সপ্তাহে একবার।",
+    "to_know": "Some people get an itchy, sore, red or burning scalp, watering eyes, hair loss or a change in hair texture. Serious reactions are rare. If a doctor prescribed it, use it the way they advised.",
+    "to_know_bn": "কারও মাথার ত্বকে চুলকানি, ব্যথা, লালচে ভাব বা জ্বলুনি হয়, চোখ দিয়ে পানি পড়ে, চুল পড়ে বা চুলের ধরন বদলায়। গুরুতর প্রতিক্রিয়া বিরল। ডাক্তার দিয়ে থাকলে তাঁর বলা নিয়মে ব্যবহার করুন।",
+    "pregnancy": "The NHS says ketoconazole shampoo can usually be used in pregnancy and while breastfeeding, after checking with a doctor or pharmacist.",
+    "pregnancy_bn": "NHS-এর মতে ডাক্তার বা ফার্মাসিস্টের সাথে কথা বলে কিটোকোনাজোল (ketoconazole) শ্যাম্পু সাধারণত গর্ভাবস্থায় ও বুকের দুধ খাওয়ানোর সময় ব্যবহার করা যায়।",
+    "sources": [
+     {
+      "name": "NHS: Ketoconazole",
+      "url": "https://www.nhs.uk/medicines/ketoconazole/",
+      "checked": "2026-12-12"
+     },
+     {
+      "name": "American Academy of Dermatology: How to treat dandruff",
+      "url": "https://www.aad.org/public/diseases/hair-and-scalp-problems/dandruff-how-to-treat",
+      "checked": "2026-12-12"
+     }
+    ]
+   }
+  },
+  {
+   "key": "permethrin",
+   "inci_name": "Permethrin",
+   "functions": [
+    "active"
+   ],
+   "targets": [],
+   "what_it_does": "A medicine for scabies, in creams and some soaps.",
+   "what_it_does_bn": "স্ক্যাবিস বা খোসপাঁচড়ার একটি ওষুধ, ক্রিম ও কিছু সাবানে থাকে।",
+   "family_key": "",
+   "aliases": [
+    {
+     "alias": "Permethrin",
+     "norm": "permethrin",
+     "lang": "en",
+     "kind": "inci"
+    },
+    {
+     "alias": "permethrin",
+     "norm": "permethrin",
+     "lang": "en",
+     "kind": "common"
+    },
+    {
+     "alias": "পারমেথ্রিন",
+     "norm": "পারমেথ্রিন",
+     "lang": "bn",
+     "kind": "common"
+    }
+   ],
+   "flags": [],
+   "both_sides": {
+    "may_do": "A medicine for scabies. The treatment is usually repeated after about a week. Itching can carry on for up to 4 weeks after treatment; this alone does not mean the treatment failed.",
+    "may_do_bn": "স্ক্যাবিস বা খোসপাঁচড়ার একটি ওষুধ। সাধারণত প্রায় এক সপ্তাহ পরে আবার লাগাতে হয়। চিকিৎসার পরে ৪ সপ্তাহ পর্যন্ত চুলকানি থাকতে পারে; শুধু এর মানে এই নয় যে চিকিৎসা কাজ করেনি।",
+    "to_know": "Soon after putting it on, some people feel mild burning, stinging or tingling that passes. Everyone in the home is usually treated at the same time. If a doctor prescribed it, use it the way they advised.",
+    "to_know_bn": "লাগানোর পরপর কারও হালকা জ্বলুনি, জ্বালা বা ঝিনঝিন লাগে, যা চলে যায়। সাধারণত বাড়ির সবার একসাথে চিকিৎসা হয়। ডাক্তার দিয়ে থাকলে তাঁর বলা নিয়মে ব্যবহার করুন।",
+    "pregnancy": "UK pregnancy guidance (UKTIS) calls permethrin the usual first choice for scabies in pregnancy, and DermNet NZ says it is considered acceptable while breastfeeding too. A doctor or pharmacist can advise.",
+    "pregnancy_bn": "যুক্তরাজ্যের গর্ভাবস্থার নির্দেশিকা (UKTIS) গর্ভাবস্থায় স্ক্যাবিসে পারমেথ্রিনকে (permethrin) সাধারণত প্রথম পছন্দ বলে, আর DermNet NZ-এর মতে বুকের দুধ খাওয়ানোর সময়ও এটি গ্রহণযোগ্য। ডাক্তার বা ফার্মাসিস্ট পরামর্শ দিতে পারেন।",
+    "sources": [
+     {
+      "name": "DermNet NZ: Scabies",
+      "url": "https://dermnetnz.org/topics/scabies",
+      "checked": "2026-12-12"
+     },
+     {
+      "name": "Permethrin 5% w/w Cream, Summary of Product Characteristics (electronic Medicines Compendium, UK)",
+      "url": "https://www.medicines.org.uk/emc/product/6540/smpc",
+      "checked": "2026-12-12"
+     },
+     {
+      "name": "UKTIS / medicinesinpregnancy.org: Treatment of scabies during pregnancy",
+      "url": "https://medicinesinpregnancy.org/leaflets-a-z/scabies",
+      "checked": "2026-12-12"
+     }
+    ]
+   }
+  },
+  {
+   "key": "coal_tar",
+   "inci_name": "Coal Tar",
+   "functions": [
+    "active"
+   ],
+   "targets": [],
+   "what_it_does": "A long-used treatment for scaly, itchy skin and dandruff, in some medicated shampoos and creams.",
+   "what_it_does_bn": "খসখসে, চুলকানো ত্বক ও খুশকির পুরোনো চিকিৎসা, কিছু ওষুধযুক্ত শ্যাম্পু ও ক্রিমে থাকে।",
+   "family_key": "",
+   "aliases": [
+    {
+     "alias": "Coal Tar",
+     "norm": "coal tar",
+     "lang": "en",
+     "kind": "inci"
+    },
+    {
+     "alias": "coal tar",
+     "norm": "coal tar",
+     "lang": "en",
+     "kind": "common"
+    },
+    {
+     "alias": "coal tar solution",
+     "norm": "coal tar solution",
+     "lang": "en",
+     "kind": "common"
+    },
+    {
+     "alias": "crude coal tar",
+     "norm": "crude coal tar",
+     "lang": "en",
+     "kind": "common"
+    },
+    {
+     "alias": "liquor carbonis detergens",
+     "norm": "liquor carbonis detergens",
+     "lang": "en",
+     "kind": "common"
+    },
+    {
+     "alias": "কোল টার",
+     "norm": "কোল টার",
+     "lang": "bn",
+     "kind": "common"
+    }
+   ],
+   "flags": [],
+   "both_sides": {
+    "may_do": "A long-used treatment for scaly, itchy skin such as psoriasis and eczema, and an active in some dandruff shampoos. It may ease scaling, itching and inflammation.",
+    "may_do_bn": "সোরিয়াসিস ও একজিমার মতো খসখসে, চুলকানো ত্বকের পুরোনো চিকিৎসা, আর কিছু খুশকির শ্যাম্পুর উপাদান। এটি খসখসে ভাব, চুলকানি ও প্রদাহ কমাতে পারে।",
+    "to_know": "It smells and can stain skin and clothes. It can make skin and scalp more sun-sensitive, and tar shampoos can discolour light, bleached or tinted hair. Some get stinging at first. If a doctor prescribed it, use it as they advised.",
+    "to_know_bn": "এর গন্ধ আছে, ত্বক ও কাপড়ে দাগ ফেলতে পারে। ত্বক ও মাথার ত্বক রোদে বেশি সংবেদনশীল হতে পারে, আর টার শ্যাম্পু হালকা, ব্লিচ বা রং করা চুলের রং বদলাতে পারে। শুরুতে জ্বালা হতে পারে। ডাক্তার দিয়ে থাকলে তাঁর বলা নিয়মে ব্যবহার করুন।",
+    "pregnancy": "",
+    "pregnancy_bn": "",
+    "sources": [
+     {
+      "name": "DermNet NZ: Coal tar",
+      "url": "https://dermnetnz.org/topics/coal-tar",
+      "checked": "2026-12-12"
+     },
+     {
+      "name": "American Academy of Dermatology: How to treat dandruff",
+      "url": "https://www.aad.org/public/diseases/hair-and-scalp-problems/dandruff-how-to-treat",
+      "checked": "2026-12-12"
+     },
+     {
+      "name": "American Academy of Dermatology: Seborrheic dermatitis, self-care",
+      "url": "https://www.aad.org/public/diseases/a-z/seborrheic-dermatitis-self-care",
+      "checked": "2026-12-12"
+     }
+    ]
+   }
+  },
+  {
+   "key": "arbutin",
+   "inci_name": "Arbutin",
+   "functions": [
+    "skin_lightening",
+    "active"
+   ],
+   "targets": [
+    "pigmentation"
+   ],
+   "what_it_does": "Also called beta-arbutin. Often used to fade dark spots and uneven tone; its EU limit differs from alpha-arbutin's.",
+   "what_it_does_bn": "একে বিটা-আরবুটিনও বলে। কালো দাগ ও অসমান রং হালকা করতে প্রায়ই ব্যবহার হয়; ইউরোপে এর সীমা আলফা-আরবুটিনের চেয়ে আলাদা।",
+   "family_key": "alpha_arbutin",
+   "aliases": [
+    {
+     "alias": "Arbutin",
+     "norm": "arbutin",
+     "lang": "en",
+     "kind": "inci"
+    },
+    {
+     "alias": "arbutin",
+     "norm": "arbutin",
+     "lang": "en",
+     "kind": "common"
+    },
+    {
+     "alias": "beta arbutin",
+     "norm": "beta arbutin",
+     "lang": "en",
+     "kind": "common"
+    },
+    {
+     "alias": "beta-arbutin",
+     "norm": "beta-arbutin",
+     "lang": "en",
+     "kind": "common"
+    },
+    {
+     "alias": "আরবুটিন",
+     "norm": "আরবুটিন",
+     "lang": "bn",
+     "kind": "common"
+    }
+   ],
+   "flags": [
+    {
+     "flag": "pregnancy_avoid",
+     "source_name": "Fashion AI pregnancy floor (skin/logic.py PREGNANCY_UNSAFE_FLOOR, clinical decisions)",
+     "source_url": "https://github.com/omarfarukhridoy40/Fashion-AI/blob/main/docs/review/clinical-decisions.md"
+    }
+   ],
+   "both_sides": {
+    "may_do": "Arbutin (beta-arbutin) may help fade dark spots and uneven tone, but the evidence is modest: a 2023 melasma review gave arbutin cream a low (D) grade. In one study, a 1% gel was used twice a day for 6 months.",
+    "may_do_bn": "আরবুটিন (beta-arbutin) কালো দাগ ও অসমান রং হালকা করতে সাহায্য করতে পারে, তবে প্রমাণ সীমিত: ২০২৩ সালের একটি মেছতা-বিষয়ক পর্যালোচনায় আরবুটিন ক্রিম নিম্ন (D) মান পেয়েছে। একটি গবেষণায় ১% জেল দিনে দুবার ৬ মাস ব্যবহার করা হয়েছিল।",
+    "to_know": "EU experts judged arbutin acceptable up to 7% in face creams. Like alpha-arbutin, it can release small amounts of hydroquinone, so makers are asked to keep hydroquinone to the lowest possible traces.",
+    "to_know_bn": "ইউরোপের বিশেষজ্ঞরা মুখের ক্রিমে ৭% পর্যন্ত আরবুটিন গ্রহণযোগ্য মনে করেন। আলফা-আরবুটিনের মতো এ থেকেও সামান্য হাইড্রোকুইনোন তৈরি হতে পারে, তাই প্রস্তুতকারকদের তা যতটা সম্ভব কম রাখতে বলা হয়।",
+    "pregnancy": "",
+    "pregnancy_bn": "",
+    "sources": [
+     {
+      "name": "EU SCCS. Final opinion on alpha-arbutin and beta-arbutin in cosmetic products, SCCS/1642/22 (adopted 31 January 2023)",
+      "url": "https://health.ec.europa.eu/publications/safety-alpha-arbutin-and-beta-arbutin-cosmetic-products_en",
+      "checked": "2026-12-12"
+     },
+     {
+      "name": "Sarkar R et al. Topical and systemic therapies in melasma: a systematic review. Indian Dermatol Online J 2023;14:769-81",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10718129/",
+      "checked": "2026-12-12"
+     }
+    ]
+   }
+  }
+ ]
+}

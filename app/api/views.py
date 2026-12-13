@@ -38,7 +38,8 @@ from skin.camera import CameraDataError, analyse_camera_payload
 from skin.models import CameraScan, ProductClick, QuizStepCount, UserSkinProfile
 from skin.localize import localize, localize_text
 from metrics.models import record
-from skin.views import _persist_skin_profile, _regenerate_result, _run_full_analysis, record_quiz_finished, stamp_consent
+from skin.views import (CONSENT_VERSION, DASHBOARD_CONSENT_VERSION, _persist_skin_profile, _regenerate_result, _run_full_analysis,
+                        record_quiz_finished, stamp_consent)
 
 from .throttles import LoginEmailThrottle, WriteScopedThrottle
 from .serializers import (
@@ -51,6 +52,23 @@ from .serializers import (
 )
 
 _DETAIL = inline_serializer("Detail", {"detail": serializers.CharField()})
+_CONSENT_VERSION_HELP = "SEC-1: the version of the consent text the client showed; it must be the current one."
+_CONSENT_REFUSED = inline_serializer("ConsentVersionRefused", {
+    "consent_version": serializers.ListField(child=serializers.CharField()),
+    "current_consent_version": serializers.CharField()})
+
+
+def consent_version_refusal(sent, current):
+    """
+    SEC-1 (OD-1 security review): consent is stamped only for the text the client showed. None when `sent` (the version
+    the client says it showed) is `current`; else the 400 that names the current version, so the client can show that
+    text and ask again. Nothing is stored on a refusal.
+    """
+    if sent == current:
+        return None
+    return Response({"consent_version": [_("Send the version of the consent text you showed; it must be the current one "
+                                           "(current_consent_version).")],
+                     "current_consent_version": current}, status=status.HTTP_400_BAD_REQUEST)
 
 
 logger = logging.getLogger(__name__)
@@ -91,7 +109,10 @@ class TokenView(APIView):
 
 
 def _quiz_querydict(data):
-    """The validated answers as the QueryDict the web form would post (setlist for lists)."""
+    """
+    The validated answers as the QueryDict the web form would post (setlist for lists). consent_version goes through like the
+    web form's hidden field (SEC-1 LOW-1: the save checks it); AnalyzeView has already refused any version that is not current.
+    """
     qd = QueryDict("", mutable=True)
     for key, value in data.items():
         if key == "save":
@@ -120,14 +141,22 @@ class AnalyzeView(APIView):
             description="ARC-2: send the same key when retrying; the first answer is returned again (1 h).")],
         responses={
             200: inline_serializer("AnalyzeResponse", {"result": serializers.DictField(), "saved": serializers.BooleanField()}),
-            400: OpenApiResponse(description="Invalid answers or no consent."),
+            400: OpenApiResponse(description="Invalid answers, no consent, or (SEC-1) consent_version missing with save=true "
+                                             "or not the current version (the body then names current_consent_version)."),
         },
     )
     @idempotent
     def post(self, request):
         serializer = AnalyzeRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        post = _quiz_querydict(serializer.validated_data)
+        data = serializer.validated_data
+        # SEC-1: a signed-in save stamps CONSENT_VERSION on the profile (and keeps a camera scan under it), so the client must
+        # say it showed that text. Otherwise nothing is stamped, but a version that is sent must still be the current one.
+        if (data["save"] and request.user.is_authenticated) or "consent_version" in data:
+            refusal = consent_version_refusal(data.get("consent_version"), CONSENT_VERSION)
+            if refusal:
+                return refusal
+        post = _quiz_querydict(data)
 
         result = _run_full_analysis(post, user=request.user)
         if result.get("error"):
@@ -256,7 +285,8 @@ class ProfileView(APIView):
             return Response({"detail": _("No skin profile yet. Take the skin quiz first.")}, status=status.HTTP_404_NOT_FOUND)
         if not profile.has_consent:
             # S-11 (decision 5): answers saved before consent are not used until the user agrees.
-            return Response({"consent_required": True, "profile": None, "routine": None,
+            # SEC-1: the version of the text to show; me/profile/consent/ stamps only that version.
+            return Response({"consent_required": True, "consent_version": DASHBOARD_CONSENT_VERSION, "profile": None, "routine": None,
                              "detail": _("Agree to the use of your saved answers first: POST me/profile/consent/.")})
         result = _regenerate_result(profile)
         return Response({"consent_required": False, "profile": profile_payload(profile),
@@ -265,7 +295,7 @@ class ProfileView(APIView):
     @extend_schema(request=None, responses={200: inline_serializer(
         "DeleteResponse", {"deleted": serializers.IntegerField(), "fashion_deleted": serializers.IntegerField(),
                            "doctor_deleted": serializers.IntegerField(), "growth_deleted": serializers.IntegerField(),
-                           "camera_scans_deleted": serializers.IntegerField()})})
+                           "camera_scans_deleted": serializers.IntegerField(), "shelf_deleted": serializers.IntegerField()})})
     def delete(self, request):
         """S-10 delete-my-data: every skin profile of this user, and (Sprint 4 security H1) the fashion profile and suit. The account stays."""
         profiles = UserSkinProfile.objects.filter(linked_user=request.user)
@@ -276,7 +306,9 @@ class ProfileView(APIView):
         from user.marketing import opt_out
         opt_out(request.user)                      # DF-4 (N-7): no email is kept for marketing after deletion
         from growth.challenge_services import delete_growth_data   # local: growth imports skin views
-        return Response({"deleted": count, "fashion_deleted": delete_fashion_data(request.user),
+        from shelf.services import delete_shelf_data                # F1 + F2: My Shelf, no anonymised copy
+        return Response({"shelf_deleted": delete_shelf_data(request.user),
+                         "deleted": count, "fashion_deleted": delete_fashion_data(request.user),
                          "doctor_deleted": delete_patient_data(request.user), "growth_deleted": delete_growth_data(request.user),
                          "camera_scans_deleted": scans})
 
@@ -396,15 +428,24 @@ class TrendCheckView(APIView):
 
 
 class ProfileConsentView(APIView):
-    """S-11: agree that answers saved before consent existed may be used (body: {"consent": true})."""
+    """
+    S-11: agree that answers saved before consent existed may be used. Body: {"consent": true, "consent_version": "..."},
+    the version of the dashboard consent text the client showed (SEC-1; me/profile/ names it while consent is missing).
+    """
 
     permission_classes = [IsAuthenticated]
 
     @extend_schema(
-        request=inline_serializer("ProfileConsent", {"consent": serializers.BooleanField()}),
-        responses={200: inline_serializer("ProfileConsentResponse", {"updated": serializers.IntegerField()}), 400: _DETAIL},
+        request=inline_serializer("ProfileConsent", {"consent": serializers.BooleanField(),
+                                                     "consent_version": serializers.CharField(help_text=_CONSENT_VERSION_HELP)}),
+        responses={200: inline_serializer("ProfileConsentResponse", {"updated": serializers.IntegerField()}),
+                   400: OpenApiResponse(_CONSENT_REFUSED, description="consent is not true (detail), or consent_version is "
+                                                                      "missing or not the current version.")},
     )
     def post(self, request):
         if not isinstance(request.data, dict) or request.data.get("consent") is not True:
             return Response({"detail": _("consent must be true.")}, status=status.HTTP_400_BAD_REQUEST)
+        refusal = consent_version_refusal(request.data.get("consent_version"), DASHBOARD_CONSENT_VERSION)
+        if refusal:
+            return refusal
         return Response({"updated": stamp_consent(request.user)})

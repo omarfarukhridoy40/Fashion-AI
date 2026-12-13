@@ -28,7 +28,12 @@ from django.http import StreamingHttpResponse
 from django.test import TestCase, override_settings
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
+from hypothesis import given
+from hypothesis import settings as hypothesis_settings
+from hypothesis import strategies as st
+from hypothesis.extra.django import TestCase as HypothesisTestCase
 
+from core.hypothesis_profiles import db_examples
 from doctor.tests.helpers import make_user
 from skin import camera_scans
 from skin.models import CameraScan
@@ -73,7 +78,9 @@ class ScanConsentTest(SeededTestCase):
         no_field = {k: v for k, v in body.items() if k != "consent"}
         self.assertEqual(self.client.post("/api/v1/skin/analyze/", no_field, content_type="application/json").status_code, 400)
         self.assertFalse(CameraScan.objects.exists())
-        ok = self.client.post("/api/v1/skin/analyze/", dict(body, consent=True), content_type="application/json")
+        # SEC-1: a signed-in save names the consent version the client showed (sent without it before SEC-1).
+        ok = self.client.post("/api/v1/skin/analyze/", dict(body, consent=True, consent_version=CONSENT_VERSION),
+                              content_type="application/json")
         self.assertEqual(ok.status_code, 200)
         self.assertEqual(CameraScan.objects.filter(user=user).count(), 1)
 
@@ -196,6 +203,109 @@ class FashionReloadKeepsShopsTest(TestCase):
         self.assertTrue(Shop.objects.filter(key="admin-shop").exists())
         self.assertTrue(Shop.objects.filter(key="aarong").exists())          # a missing seed shop comes back
         self.assertEqual(Shop.objects.count(), count + 1)
+
+    def test_a_renamed_shop_is_not_added_again(self):
+        # QA-3 (the R-100 property found it): the reload merged shops by name only, so a shop an admin renamed came back
+        # as a second shop (renaming all 28 made 54).
+        from fashion.models import Shop
+
+        call_command("load_fashion_data", stdout=StringIO())
+        count = Shop.objects.count()
+        Shop.objects.filter(key="aarong").update(name="Aarong Lifestyle Store")
+        Shop.objects.filter(key="yellow").update(name="Yellow by Beximco")
+        call_command("load_fashion_data", stdout=StringIO())
+        self.assertEqual(Shop.objects.count(), count)
+        self.assertEqual(Shop.objects.get(key="aarong").name, "Aarong Lifestyle Store")
+
+    def test_an_admin_website_is_kept(self):
+        # QA-3 (the R-100 property found it): every reload set the website from the shop CSV again. It now fills it only
+        # when the shop has none.
+        from fashion.models import Shop
+
+        call_command("load_fashion_data", stdout=StringIO())
+        Shop.objects.filter(key="aarong").update(website="https://admin.example/aarong")
+        call_command("load_fashion_data", stdout=StringIO())
+        self.assertEqual(Shop.objects.get(key="aarong").website, "https://admin.example/aarong")
+
+
+class MergeShopsEvidenceTest(TestCase):
+    """Django review M1 (13 Dec 2026): a CSV row takes over an existing shop whose name is not in the CSV only with evidence
+    that it is that shop (its FA-9 seed key, or a source URL they share), and never two rows the same shop."""
+
+    def merge(self, rows):
+        import csv
+        import tempfile
+
+        from fashion.models import Shop
+        from fashion.price_data import merge_shops
+        with tempfile.NamedTemporaryFile("w", suffix=".csv", delete=False, encoding="utf-8", newline="") as handle:
+            writer = csv.writer(handle)
+            writer.writerow(["shop_name", "website", "source_urls"])
+            writer.writerows(rows)
+        return merge_shops(Shop, handle.name)
+
+    def make(self, key, name, sources):
+        from fashion.models import Shop
+        return Shop.objects.create(key=key, name=name, position=900, search_url_template="", verified=False, tiers=[],
+                                   categories=[], genders=[], website="", sources=sources, research={})
+
+    def test_an_admin_shop_with_a_matching_key_but_no_shared_source_is_not_taken_over(self):
+        from fashion.models import Shop
+        mine = self.make("handloom-house", "My Own Shop", ["https://admin.example/mine"])
+        self.merge([["Handloom House", "", "https://research.example/handloom"]])
+        mine.refresh_from_db()
+        self.assertEqual((mine.name, mine.sources), ("My Own Shop", ["https://admin.example/mine"]))
+        self.assertTrue(Shop.objects.filter(name="Handloom House").exists())
+
+    def test_two_rows_never_merge_into_one_shop(self):
+        from fashion.models import Shop
+        self.make("bangladesh-handloom", "Renamed By Admin", ["https://research.example/a", "https://research.example/b"])
+        self.merge([["Bangladesh Handloom Emporium", "", "https://research.example/a"],
+                    ["Bangladesh Handloom Exports", "", "https://research.example/b"]])
+        self.assertEqual(Shop.objects.filter(name__startswith="Bangladesh Handloom").count(), 1)
+        self.assertTrue(Shop.objects.filter(name="Renamed By Admin").exists())
+
+    def test_a_renamed_research_shop_is_found_by_its_sources(self):
+        from fashion.models import Shop
+        self.merge([["Alpha Fashion House", "", "https://research.example/one"],
+                    ["Alpha Fashion Housing", "", "https://research.example/two"]])
+        second = Shop.objects.get(name="Alpha Fashion Housing")
+        Shop.objects.filter(pk=second.pk).update(name="Alpha Two (renamed)")
+        count = Shop.objects.count()
+        self.merge([["Alpha Fashion House", "", "https://research.example/one"],
+                    ["Alpha Fashion Housing", "", "https://research.example/two"]])
+        self.assertEqual(Shop.objects.count(), count)
+        self.assertEqual(Shop.objects.get(pk=second.pk).name, "Alpha Two (renamed)")
+
+
+SHOP_FIELDS = ("name", "search_url_template", "website", "position")
+
+
+class FashionReloadPropertyTest(HypothesisTestCase):
+    """QA-3, ledger R-100 (priority): for any admin edit or added shop, load_fashion_data keeps it and adds no duplicate."""
+
+    @classmethod
+    def setUpTestData(cls):
+        call_command("load_fashion_data", stdout=StringIO())
+
+    @hypothesis_settings(max_examples=db_examples())
+    @given(st.integers(min_value=0), st.sampled_from(SHOP_FIELDS), st.text(alphabet="abcdefghij klmnop", min_size=3, max_size=30),
+           st.integers(min_value=0, max_value=500), st.booleans())
+    def test_r100_any_admin_edit_or_added_shop_survives_a_reload(self, index, field, text, position, add_shop):
+        from fashion.models import Shop
+
+        shops = list(Shop.objects.order_by("key"))
+        shop = shops[index % len(shops)]
+        value = {"name": f"Admin {text}".strip()[:120], "search_url_template": f"https://admin.example/?q={{q}}&t={text.strip()}",
+                 "website": f"https://admin.example/{text.strip().replace(' ', '-')}", "position": position}[field]
+        Shop.objects.filter(pk=shop.pk).update(**{field: value})
+        if add_shop:
+            Shop.objects.create(key="admin-added", name=f"Zq Admin Shop {text}"[:120], position=99)
+        count = Shop.objects.count()
+        call_command("load_fashion_data", stdout=StringIO())
+        self.assertEqual(Shop.objects.count(), count, (shop.key, field, value))
+        self.assertEqual(getattr(Shop.objects.get(pk=shop.pk), field), value)
+        self.assertEqual(Shop.objects.filter(key="admin-added").exists(), add_shop)
 
 
 DOCS = Path(settings.BASE_DIR).parent / "docs"

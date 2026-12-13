@@ -290,6 +290,10 @@ class BannedProduct(models.Model):
     reason_bn = models.CharField(max_length=500, blank=True, default="")
     source_url = models.URLField(max_length=300)
     source_date = models.DateField()
+    # OD-3 (owner decision N-19b): the substance the notice names. A product named for a not_suggested substance (mercury)
+    # reads "Not suggested"; with no substance, or another one, it reads "Caution".
+    substance = models.ForeignKey(SafetySubstance, on_delete=models.SET_NULL, null=True, blank=True, related_name="named_products",
+                                  help_text="The substance the regulator's notice names (check the notice's own text).")
     is_active = models.BooleanField(default=True)
 
     def save(self, *args, **kwargs):
@@ -902,6 +906,45 @@ class ChildSafetyRule(models.Model):
         from .ingredients.parse import norm
         self.terms = [norm(t) for t in (self.terms or []) if norm(t)]
         super().save(*args, **kwargs)
+
+    def __str__(self):
+        return self.code
+
+    class Meta:
+        ordering = ["code"]
+
+
+CLASH_GROUPS = [("retinoid", "Retinoid"), ("exfoliating_acid", "Exfoliating acid (AHA/BHA)"),
+                ("benzoyl_peroxide", "Benzoyl peroxide"), ("strong_active", "Strong active")]
+CLASH_WHEN = [("same_evening", "Same evening"), ("same_routine", "Same routine (morning or night)"),
+              ("any", "Anywhere on the shelf")]
+CLASH_LEVELS = [("care", "Use with care"), ("info", "Good to know")]
+
+
+class ClashRule(models.Model):
+    """
+    F1 (My Shelf): a clash between ingredient groups, as data. A pair rule (group_a and group_b) applies when two different
+    products in use bring the two groups at the same time (`when`); a count rule (group_b blank) applies when at least
+    `min_products` products bring group_a. Groups: skin.ingredients.verdict.active_groups. Never add a rule without its
+    source; every rule is PROVISIONAL until the dermatologist signs it (docs/review/dermatologist-package.md).
+    """
+
+    code = models.SlugField(max_length=40, unique=True)
+    group_a = models.CharField(max_length=30, choices=CLASH_GROUPS)
+    group_b = models.CharField(max_length=30, choices=CLASH_GROUPS, blank=True, default="",
+                               help_text="Blank: a count rule (at least `min products` products with group A).")
+    min_products = models.PositiveSmallIntegerField(default=2, help_text="Count rules only: 2 means more than one product.")
+    when = models.CharField(max_length=20, choices=CLASH_WHEN)
+    level = models.CharField(max_length=10, choices=CLASH_LEVELS, default="care")
+    title = models.CharField(max_length=120, help_text='Short, e.g. "A retinoid and an exfoliating acid on the same evening".')
+    title_bn = models.CharField(max_length=200, blank=True, default="")
+    text = models.CharField(max_length=400, help_text="No commands (N-15): say what can happen and what people often do.")
+    text_bn = models.CharField(max_length=600, blank=True, default="")
+    source_name = models.CharField(max_length=200)
+    source_url = models.URLField(max_length=300)
+    source_date = models.DateField(null=True, blank=True, help_text="The page's date, when it shows one.")
+    provisional = models.BooleanField(default=True, help_text="True until the dermatologist signs the rule.")
+    is_active = models.BooleanField(default=True)
 
     def __str__(self):
         return self.code

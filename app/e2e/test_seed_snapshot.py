@@ -3,6 +3,7 @@ SP-1: the e2e seed snapshot. Runs in the normal gate (pattern test*.py); it impo
 Each e2e test must start from the same seeded state, whatever the test before it wrote.
 """
 
+from pathlib import Path
 from unittest import mock
 
 from django.db import connection
@@ -58,3 +59,24 @@ class SeedSnapshotTest(TransactionTestCase):
         seed_snapshot.restore_seed_content()
         made = Product.objects.create(name="New after restore", **NEW)
         self.assertGreater(made.pk, top)
+
+    def test_the_class_clean_up_empties_every_table_without_a_flush(self):
+        # QA-3: each e2e class ends with one TRUNCATE in place of flush (no post_migrate re-creating content types and
+        # permissions for every app): nothing a class wrote reaches the next class, and the next test restores the seed.
+        seed_snapshot.restore_seed_content()
+        Product.objects.create(name="Leftover from a class", **NEW)
+        with mock.patch.object(seed_snapshot, "call_command") as called:
+            seed_snapshot.empty_tables()
+        called.assert_not_called()
+        with connection.cursor() as cursor:
+            for table in connection.introspection.django_table_names(only_existing=True, include_views=False):
+                cursor.execute(f"SELECT EXISTS (SELECT 1 FROM {connection.ops.quote_name(table)})")
+                self.assertFalse(cursor.fetchone()[0], table)
+        seed_snapshot.restore_seed_content()
+        self.assertGreater(Ingredient.objects.count(), 100)
+        self.assertFalse(Product.objects.filter(name="Leftover from a class").exists())
+
+    def test_the_e2e_classes_end_with_the_truncate(self):
+        source = (Path(__file__).parent / "base.py").read_text(encoding="utf-8")
+        self.assertTrue("cls.addClassCleanup(empty_tables)" in source, "base.py: the class clean-up is empty_tables")
+        self.assertFalse('"flush"' in source, "base.py: no flush")

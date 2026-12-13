@@ -166,6 +166,8 @@ The Docker gate is green: 1228 tests (skin 492, doctor 218, other apps 518), ski
 
 **Sprint 11 (12 December 2026):** branch `sprint-11/speed-proof-data`, pushed, **not merged** (PR: see GitHub). SP-1 fast tests (Django 300 s parallel vs 866 s serial; e2e 125–231 s vs 487 s), OD-1 (N-18b "Not suggested" for mercury, N-18c generic names only, N-18d consent `2026-12-5d`), IC-12 personal-care batch 2 (574 products, 1,578 in all; 9 "not allowed in EU cosmetics" findings), QA-1 bug ledger (149 bugs) and Hypothesis property tests, QA-2 invariants (`docs/design/invariants.md`: exhaustive, CrossHair, Hypothesis; two counterexamples found and fixed), IC-11 both sides for 25 actives, LOW (search index, BSTI paste). F1+F2 and DF-3 left out (Sprint 12). Migrations skin 0046 … 0050. Report with open questions: `docs/reports/sprint-11.md`.
 
+**Sprint 12 (12–13 December 2026):** branch `sprint-12/decisions-and-shelf`, PR open, **not merged**. IC-13 (retinal, adapalene, ketoconazole, permethrin, coal tar, plain Arbutin; N-19c), OD-2 (a medicine brand pasted alone; N-19a), OD-3 (BSTI-named mercury products read "Not suggested"; N-19b) with fixes R-103 … R-105, QA-3 (property tests; e2e 489 s → 140 s), SEC-1 (consent API version check; no group under 30), F1 + F2 My Shelf (new app `shelf`: clash rules as data `skin.ClashRule`, suggested order, sharing with a PNG card, reactions, my avoid list on the checker, patch-test tracker; consent `2026-12-13s`; web only, the shelf API waits for Sprint 13), the security, Django and healthcare reviews applied, the phone e2e (EN and BN, axe). DF-3 not built. Gate: 1,885 tests OK (skipped=3), 27 e2e tests. Migrations skin 0051 … 0055, shelf 0001 … 0002. Report with the owner's and the dermatologist's lists: `docs/reports/sprint-12.md`.
+
 **Sprint 10 (12 December 2026):** branch `sprint-10/data-and-checker`, PR #11, **merged into `main`** (before Sprint 11). IC-8 product data refresh (1,005 products, categories as data, children's rules), IC-8c awareness-not-alarm wording (N-15, N-16), IC-8b checker counts and `no-store`, IC-9 steroid check (379 MedEx-verified medicine entries, rash check), IC-10 sunscreen coach, DF-1 saved camera scans (consent `2026-12-5`), DF-2 "My skin progress", DF-4 marketing opt-in, FA-13 fashion prices and shops. Report with open questions: `docs/reports/sprint-10.md`.
 
 The Docker gate is green: 1331 tests (skin 595, other apps 736), checker corpus 130 cases, skin corpus 306/306, 36 JS tests, 22 e2e tests. New migrations: skin 0024–0034 (needs the `pg_trgm` extension). No known CRITICAL or open HIGH: the security review's regex DoS and the Django review's import overwrite were fixed in `6ce8d95`.
@@ -549,6 +551,16 @@ Every item lists **what**, **where**, **done when**. Items marked 🟨 need an o
 - **P-1** (affiliate redirect with click logging), **L-2/L-4**, **OPS-0 … OPS-4** (OPS-0 prep ✅ in Sprint 2: env settings, WhiteNoise, gunicorn, /healthz, render.yaml; no accounts or deploy yet): deployment to fashionai.bond on Render Singapore.
 - **BZ-***: business streams. **RS-***: research tasks. ECC writes each to `docs/research/`, and the owner has Claude review it.
 
+### Sprint 12 items (owner-approved 12 December 2026; run file `docs/plans/run-sprint-12.md`, decisions N-19a … N-19c and N-20 in §13)
+- ✅ **Done (Sprint 12, `sprint-12/decisions-and-shelf`, 13 Dec 2026; see `docs/reports/sprint-12.md`):** IC-13, OD-2, OD-3, QA-3, SEC-1, F1 + F2 (owner choices D1–D4), with security, Django and healthcare reviews applied and the phone e2e. **Not built:** DF-3 (Sprint 13). Open for the owner: the avoid list on a children's catalogue product; for the dermatologist: package sections 8 to 10.
+- **IC-13:** ingredient entries for retinal, adapalene, ketoconazole, permethrin and coal tar, and plain "Arbutin" (beta-arbutin) apart from alpha-arbutin, with the IC-11 part B texts; retinal and adapalene keep every retinoid safety behaviour (N-19c).
+- **OD-2:** a medicine brand pasted alone (the whole paste, minus strengths and form words, is exactly one brand) shows the medicine it contains, with its pregnancy note; inside a longer list brand names never match (N-19a, N-18c).
+- **OD-3:** `BannedProduct` links to the substance its notice names; a BSTI-named mercury product reads "Not suggested" (N-19b); other BSTI-named products stay "Caution". Follow-up (13 Dec 2026): each 13 July 2022 row's reason names only what its notice names (mercury for all 17, hydroquinone for Aneeza Gold Whitening Cream and Gold Whitening Cream only; migration skin 0053).
+- **QA-3:** property tests for B5, B7, R-76, R-93, R-100; a cheaper e2e per-class clean-up (TRUNCATE instead of flush), before/after times.
+- **SEC-1:** the consent API stamps consent only for the current text version (else 400 with the current version); one shared helper so no export, staff page or query shows a group under 30 (N-7), with a design note. Built 13 Dec 2026: `consent_version` checked by `api.views.consent_version_refusal` (analyze with a signed-in save; me/profile/consent/), `skin.anonymise.group_counts` (one field at a time, no group under 30), a table shows nothing when 1 to 29 would be left out; the anonymised-results admin page shows counts only; `docs/design/anonymised-rows.md`; security review done. No new consent version.
+- **F1 + F2:** My Shelf (signed-in), clash check with rules as data (PROVISIONAL), profile points, suggested order, share my routine (off by default, revocable, no profile data), my avoid list, reactions and a patch-test tracker; new consent version; deleted with "Delete my data", no anonymised copy.
+- **DF-3 (if time):** an optional district on the profile and booking (64 districts, English and Bangla), never in the quiz, not in the anonymised copy.
+
 ### Sprint 11 items (owner-approved 12 December 2026; run file `docs/plans/run-sprint-11.md`, decisions N-17, N-18a … N-18e in §13)
 - ✅ **Done (Sprint 11, `sprint-11/speed-proof-data`; see `docs/reports/sprint-11.md`):** SP-1, OD-1, QA-1, QA-2, IC-12, IC-11, LOW, with healthcare, security and django reviews applied (migrations skin 0046 … 0050). **Left out whole (Sprint 12):** F1+F2 and DF-3. Open for the owner: N-19a, N-19b, N-19c in §13; for the dermatologist: `docs/review/dermatologist-package.md` sections 5 to 7.
 - **SP-1:** a fast test suite: e2e loads seed data once per class (not per test), Django tests with `--parallel` locally and in CI, `--keepdb` locally; before/after times in the report.
@@ -821,13 +833,17 @@ From `docs/plans/run-sprint-11.md`. The owner approved N-18a … N-18d on 12 Dec
 | N-18d | Dashboard consent wording | **Owner, 12 Dec 2026:** "can't be traced back to me" becomes "is not linked to me", with a new consent version, as DF-1 did. | OD-1 |
 | N-18e | Scope | **Owner, 12 Dec 2026 (default):** DF-5 (insights page) waits for real users (groups of 30+ can't exist before launch); DF-6 (volunteer photos) waits for the dermatologist's grading form. Both are on the MASTER_PLAN waiting list. | none |
 
-### Open after Sprint 11 (owner to decide; details in `docs/reports/sprint-11.md`)
+### Sprint 12 decisions (12 December 2026)
 
-| # | Topic | Question | Default until decided |
+From `docs/plans/run-sprint-12.md`. The owner approved N-19a … N-19c and N-20 on 12 December 2026 (~23:04); they answer the questions left open after Sprint 11.
+
+| # | Topic | Decision | Item |
 |---|---|---|---|
-| N-19a | A brand name pasted alone | The healthcare review rates it HIGH: under N-18c, a pasted "Accutane 20 mg" (or Retino-A, Melacare) gives no medicine finding, so a pregnant user sees nothing about isotretinoin. Add an exact-name rule (the whole paste, minus a strength, is one brand name → its generic's finding), as for BSTI products? | N-18c as approved (generic names only) |
-| N-19b | BSTI-named mercury products | They read "Caution"; a list naming mercury reads "Not suggested" (N-18b). Should the BSTI-named mercury products also read "Not suggested"? | "Caution" |
-| N-19c | IC-11 keys | Add ingredient keys for retinal, adapalene, ketoconazole, permethrin and coal tar (texts drafted), and split beta-arbutin from alpha-arbutin (different EU limits)? | not added |
+| N-19a | A medicine brand pasted alone | **Owner, 12 Dec 2026: yes.** When the whole paste, without a strength or form, is exactly one medicine brand name, show the finding of the medicine it contains (with its pregnancy note). Inside a longer list, brand names still never match (N-18c keeps its purpose). | OD-2 |
+| N-19b | BSTI-named mercury products | **Owner, 12 Dec 2026: yes.** A product a BSTI notice names **for mercury** reads "Not suggested", like any mercury finding (N-18b). Other BSTI-named products stay "Caution". | OD-3 |
+| N-19c | The IC-11 keys not added | **Owner, 12 Dec 2026: yes.** Add `retinal`, `adapalene`, `ketoconazole`, `permethrin`, `coal_tar`, and give plain "Arbutin" (beta-arbutin) its own entry apart from alpha-arbutin. | IC-13 |
+| N-20 | Hosting for the soft launch | **Owner, 12 Dec 2026:** free hosting. Google Cloud Run (Singapore) + Supabase free (Singapore) if a card is available; otherwise Render free (Singapore) + Supabase free. Cloudflare in front, GitHub Actions backups. Built in GO-1 after Sprint 12; nothing to build in Sprint 12. | GO-1 |
+| Bangla | Review | The owner, a native Bangla speaker, reviews `docs/review/bangla-review.md` himself; the file stays complete and in order, the consent texts first. | all |
 
 ## 14. Older documents (history only)
 

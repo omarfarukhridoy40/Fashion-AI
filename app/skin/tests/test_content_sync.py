@@ -52,6 +52,11 @@ CONTENT_MIGRATIONS = [
     "skin.migrations.0047_ic12_personal_care_batch_2",        # IC-12: ten categories, talc under-3 rule, IPBC leave-on only
     "skin.migrations.0048_ic11_both_sides",                   # IC-11: both sides for the common actives (N-16)
     "skin.migrations.0050_s11_healthcare_review",             # Sprint 11 healthcare review: zinc pyrithione, tranexamic acid, AAD wording
+    "skin.migrations.0051_ic13_new_ingredients",              # IC-13: retinal, adapalene, arbutin, ketoconazole, permethrin, coal tar
+    "skin.migrations.0052_od3_banned_product_substance",      # OD-3: BSTI notices linked to mercury (N-19b)
+    "skin.migrations.0053_od3_bsti_2022_reasons",             # OD-3 follow-up: 2022 reasons name hydroquinone for two only
+    "skin.migrations.0054_f1_clash_rules",                    # F1: the My Shelf clash rules (PROVISIONAL)
+    "skin.migrations.0055_f1_review_clash_rules",             # F1 healthcare review: both routines, sourced wording only
 ]
 
 CONTENT_MODELS = [

@@ -6,6 +6,7 @@ gives "did you mean" only); brand names never count inside a pasted list; the me
 and what long use does; the optional red-flag check ends with "It's worth showing this to a doctor" and the booking link.
 """
 
+import datetime
 import importlib
 
 from django.apps import apps as django_apps
@@ -13,6 +14,8 @@ from django.core.cache import cache
 from django.test import SimpleTestCase
 from django.urls import reverse
 from django.utils import translation
+from hypothesis import given, settings
+from hypothesis import strategies as st
 
 from doctor.tests.helpers import make_user
 from metrics.models import DailyEventCount
@@ -22,7 +25,9 @@ from skin.ingredients import service
 from skin.models import MedicineProduct, SafetySubstance
 from skin.rx_only import STEROID_BRAND_TERMS, rx_terms_in
 
-from .helpers import SeededTestCase
+from core.hypothesis_profiles import db_examples
+
+from .helpers import SeededPropertyTestCase, SeededTestCase
 from .test_ic8c import problems, visible_text
 
 SIGNED_OUT = "private, max-age=300"
@@ -142,6 +147,28 @@ class MedicineDataTest(SeededTestCase):
         self.assertFalse(SafetySubstance.objects.filter(term__in=migration.BRANDS).exists())
         self.assertEqual(SafetySubstance.objects.filter(term="clobetasol").values_list("reason", "reason_bn").get(), (new, new_bn))
         self.assertEqual(SafetySubstance.objects.get(term="tretinoin").reason, "An admin's own text.")
+
+
+class R93PropertyTest(SeededPropertyTestCase):
+    """QA-3, ledger R-93 (priority): any admin edit to any medicine row, or an added row, survives load_medicines (nothing created)."""
+
+    # A reload reads every seed row (about 1.5 s): no per-example deadline.
+    @settings(max_examples=db_examples(), deadline=None)
+    @given(st.integers(min_value=0), st.sampled_from(["brand", "form", "strength", "company"]),
+           st.text(alphabet="abcdefghij klmn", min_size=1, max_size=40), st.booleans())
+    def test_r93_any_admin_edit_survives_a_reload(self, index, field, text, add_row):
+        rows = list(MedicineProduct.objects.order_by("pk"))
+        row = rows[index % len(rows)]
+        value = f"Admin {text}".strip()
+        MedicineProduct.objects.filter(pk=row.pk).update(**{field: value})
+        if add_row:
+            MedicineProduct.objects.create(brand=f"Zq Admin {text}".strip(), generics=["betamethasone valerate"], form="Cream",
+                                           strength="0.1%", company="Admin Co.", source_url="https://example.com/medicine",
+                                           checked_on=datetime.date(2026, 12, 12))
+        count = MedicineProduct.objects.count()
+        self.assertEqual(load_medicines(MedicineProduct), 0)
+        self.assertEqual(MedicineProduct.objects.count(), count)
+        self.assertEqual(getattr(MedicineProduct.objects.get(pk=row.pk), field), value)
 
 
 class SearchTest(SeededTestCase):

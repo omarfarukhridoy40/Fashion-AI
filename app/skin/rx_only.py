@@ -8,6 +8,7 @@ PROVISIONAL, conservative: adapalene 0.1 % and azelaic acid 10 % are sold over t
 higher strengths are a doctor's call anyway. The dermatologist verifies this list (docs/review/clinical-decisions.md).
 """
 
+import datetime
 import re
 
 RX_ONLY_TERMS = (
@@ -41,6 +42,15 @@ RX_ONLY_TERMS = (
 # This is the one place a term is marked as a brand; every other RX_ONLY_TERMS entry is a generic name.
 STEROID_BRAND_TERMS = frozenset({"betnovate", "dermovate", "diprosone", "elocon"})
 RX_BRAND_TERMS = frozenset({"retin a", "retino a", "accutane", "roaccutane", "melacare", "tri luma"}) | STEROID_BRAND_TERMS
+# OD-2 (owner decision N-19a, 12 Dec 2026): a brand pasted alone shows the medicine it contains. The mapping comes only from a
+# source: the notes above (as printed on the packs) or the brand's MedicineProduct entry (its MedEx page), which wins when
+# both exist. A brand with neither (Betnovate, Diprosone today) shows the general prescription-medicine note only.
+BRAND_GENERICS = {"retin a": ("tretinoin",), "retino a": ("tretinoin",), "accutane": ("isotretinoin",),
+                  "roaccutane": ("isotretinoin",), "melacare": ("hydroquinone", "tretinoin", "fluocinolone acetonide"),
+                  "tri luma": ("hydroquinone", "tretinoin", "fluocinolone acetonide")}
+# The source of this list (a finding needs a source and a date): the clinical decisions it rests on.
+RX_SOURCE = ("Fashion AI prescription-only list (S8-6, skin/rx_only.py; RS-2)",
+             "https://github.com/omarfarukhridoy40/Fashion-AI/blob/main/docs/review/clinical-decisions.md", datetime.date(2026, 12, 11))
 # The generic topical steroids (and the word itself): the S8-6 steroid reason, the medicine entries' steroid texts.
 STEROID_TERMS = frozenset({"clobetasol", "clobetasone", "halobetasol", "betamethasone", "mometasone", "fluocinolone", "fluticasone",
                            "triamcinolone", "hydrocortisone", "desonide", "desoximetasone", "dexamethasone", "prednisolone", "steroid",

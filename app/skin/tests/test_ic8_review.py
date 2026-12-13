@@ -130,10 +130,12 @@ class HealthcareTextsTest(SeededTestCase):
 
     def test_l12_bsti_2022_bangla_says_named(self):
         reasons = set(BannedProduct.objects.filter(source_date="2022-07-13").values_list("reason_bn", flat=True))
-        self.assertEqual(len(reasons), 1)
-        reason = reasons.pop()
-        self.assertNotIn("নিষিদ্ধ", reason)
-        self.assertIn("নাম", reason)
+        # OD-3 follow-up (13 Dec 2026): the notice names hydroquinone for two of its 17 products only, so the rows now have
+        # two reasons (mercury; mercury and hydroquinone; test_od3.ReasonTest). Was one. Each still says "named".
+        self.assertEqual(len(reasons), 2)
+        for reason in reasons:
+            self.assertNotIn("নিষিদ্ধ", reason)
+            self.assertIn("নাম প্রকাশ", reason)
 
     def test_the_new_texts_read_calmly(self):
         for text in (MERCURY, STEROID, NO_LIST_WHITENING, safety_seed._HYDROQUINONE[0]):

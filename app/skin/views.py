@@ -228,6 +228,11 @@ CONSENT_REQUIRED_MESSAGE = gettext_lazy(
     "Please tick the box to agree that we may use your answers to suggest a routine. "
     "We need it before we can analyse your skin."
 )
+# SEC-1 LOW-1 (closed in F1): each web consent form sends the version of the text it showed (a hidden consent_version).
+# A page opened before a deploy that changed the wording sends the old version: nothing is stored, and the text is shown again.
+CONSENT_CHANGED_MESSAGE = gettext_lazy(
+    "The consent text has changed since this page was opened. Please read it again and tick the box."
+)
 
 
 ANON_NOT_SAVED_NOTE = gettext_lazy(
@@ -236,14 +241,26 @@ ANON_NOT_SAVED_NOTE = gettext_lazy(
 )
 
 
-def _has_consent(post):
-    """S-10: the questionnaire's consent box was ticked (it re-posts through the confirm page)."""
-    return post.get("consent") == "yes"
+def _has_consent(post, version=CONSENT_VERSION):
+    """
+    S-10: the consent box was ticked (the questionnaire's re-posts through the confirm page), and (SEC-1 LOW-1) under the
+    text this deploy shows: the form's hidden consent_version is the current version.
+    """
+    return post.get("consent") == "yes" and post.get("consent_version") == version
+
+
+def consent_versions(request):
+    """Context processor (SEC-1 LOW-1): the versions the consent forms send with the text they show."""
+    return {"consent_versions": {"questionnaire": CONSENT_VERSION, "dashboard": DASHBOARD_CONSENT_VERSION}}
+
+
+def _consent_message(post):
+    return CONSENT_CHANGED_MESSAGE if post.get("consent") == "yes" else CONSENT_REQUIRED_MESSAGE
 
 
 def _consent_error(request):
     return render(request, "skin_profile/skin_form.html", {
-        "form_error":   CONSENT_REQUIRED_MESSAGE,
+        "form_error":   _consent_message(request.POST),
         "goal_choices": get_goal_choices(),
     })
 
@@ -568,11 +585,16 @@ def stamp_consent(user):
 @require_POST
 def give_consent(request):
     """S-11 (decision 5): the user agrees that their earlier answers may be used."""
-    if _has_consent(request.POST):
+    if _has_consent(request.POST, DASHBOARD_CONSENT_VERSION):
         stamp_consent(request.user)
         return redirect("my_routine")
-    messages.error(request, CONSENT_REQUIRED_MESSAGE)
+    messages.error(request, _consent_message(request.POST))
     return redirect("dashboard")
+
+
+def _delete_shelf_data(user):
+    from shelf.services import delete_shelf_data      # local: shelf imports the checker, which imports these views
+    return delete_shelf_data(user)
 
 
 def _delete_growth_data(user):
@@ -593,6 +615,7 @@ def delete_my_data(request):
     deleted += delete_fashion_data(request.user)   # Sprint 4 security review H1: body measurements go too
     deleted += delete_patient_data(request.user)   # DR-2: consultation bookings, shared results and photos
     deleted += _delete_growth_data(request.user)   # GR-2: the Glow Challenge, its check-ins and photos
+    deleted += _delete_shelf_data(request.user)    # F1 + F2: My Shelf (items, reactions, avoid list, patch tests); no copy kept
     ProductClick.objects.filter(user=request.user).update(user=None)   # P-1: clicks stay as counts, unlinked
     marketing_opt_out(request.user)                # DF-4 (N-7): no email is kept for marketing after deletion
     if deleted:

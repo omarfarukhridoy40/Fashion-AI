@@ -144,6 +144,7 @@ LOCAL_APPS = [
     'doctor',
     'growth',
     'metrics',
+    'shelf',          # F1 + F2: My Shelf
     # GR-4: Google sign-in (only offered when GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are set).
     'allauth',
     'allauth.account',
@@ -193,6 +194,7 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
                 'skin.face_ai.template_context',
                 'skin.camera_assets.template_context',
+                'skin.views.consent_versions',              # SEC-1 LOW-1: the consent forms send the version they show
             ],
         },
     },

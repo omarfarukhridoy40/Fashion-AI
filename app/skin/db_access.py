@@ -31,7 +31,7 @@ from .ingredients.parse import norm
 from .models import (
     Ingredient, ConcernTimeline, ConflictPair, AvoidIngredient,
     PlainTextKeyword, NextGoal, FaceMask, SkinGoal, Product,
-    BannedProduct, IngredientAlias, IngredientFlag, SafetySubstance, ProductCategory, ChildSafetyRule, MedicineProduct,
+    BannedProduct, IngredientAlias, IngredientFlag, SafetySubstance, ProductCategory, ChildSafetyRule, MedicineProduct, ClashRule,
 )
 
 
@@ -351,7 +351,8 @@ def get_product_db():
     return result
 
 
-INGREDIENT_KB_CACHE_KEY = "ingredient_kb_v1"
+# v2 (R-103): banned products carry their substance and its pregnancy flag; v3 (R-105): and its "what to know" note.
+INGREDIENT_KB_CACHE_KEY = "ingredient_kb_v3"
 
 
 def get_ingredient_kb():
@@ -414,8 +415,26 @@ def get_ingredient_kb():
             safety.setdefault(name, row)
     banned = {}
     for row in BannedProduct.objects.filter(is_active=True).order_by("-source_date").values(
-            "name", "norm", "aliases", "regulator", "reason", "reason_bn", "source_url", "source_date"):
+            "name", "norm", "aliases", "regulator", "reason", "reason_bn", "source_url", "source_date",
+            "substance__not_suggested", "substance__is_active", "substance__term", "substance__pregnancy_unsafe",
+            "substance__reason", "substance__reason_bn", "substance__source_name", "substance__source_url", "substance__source_date",
+            "substance__level", "substance__rx_only"):
         row["source_date"] = row["source_date"].isoformat()
+        # OD-3 (N-19b): named for a not_suggested substance (mercury) -> the finding reads "Not suggested".
+        flagged, active = row.pop("substance__not_suggested"), row.pop("substance__is_active")
+        row["not_suggested"] = bool(flagged and active)
+        # R-103: the substance it was named for counts in the pregnancy checks, like an ingredient hit, when active.
+        term, unsafe = row.pop("substance__term"), row.pop("substance__pregnancy_unsafe")
+        row["substance"] = term if active else ""
+        row["pregnancy_unsafe"] = bool(unsafe and active)
+        # R-105 (N-16): the substance's own "what to know" text and source, shown beside the regulator's line. Only a banned
+        # substance's text (healthcare review M1): a prescription medicine's or a steroid's text ("if a doctor prescribed it",
+        # "it calms itch") next to a product a regulator named would read as an endorsement.
+        note = {k: row.pop(f"substance__{k}") for k in ("reason", "reason_bn", "source_name", "source_url", "source_date")}
+        level, rx_only = row.pop("substance__level"), row.pop("substance__rx_only")
+        banned_text = level == "banned" and not rx_only
+        row["substance_note"] = ({**note, "source_date": note["source_date"].isoformat() if note["source_date"] else ""}
+                                 if active and banned_text and note["reason"] else None)
         for name in [row["norm"], *(row["aliases"] or [])]:
             banned.setdefault(norm(name), row)
     result = {"names": names, "rows": rows, "buckets": buckets, "safety": safety, "banned_products": banned}
@@ -456,13 +475,36 @@ def get_product_categories():
     return result
 
 
-MEDICINE_INDEX_CACHE_KEY = "medicine_index_v1"
+CLASH_RULES_CACHE_KEY = "clash_rules_v1"
+
+
+def get_clash_rules():
+    """
+    F1 (My Shelf): the active clash rules, plain data, in code order:
+    [{"code", "group_a", "group_b", "min_products", "when", "level", "title", "title_bn", "text", "text_bn", "source_name",
+      "source_url", "source_date", "provisional"}]
+    """
+    cache_key = versioned_key(CLASH_RULES_CACHE_KEY)
+    cached = content_get(cache_key)
+    if cached is not None:
+        return cached
+    rules = []
+    for row in ClashRule.objects.filter(is_active=True).order_by("code").values(
+            "code", "group_a", "group_b", "min_products", "when", "level", "title", "title_bn", "text", "text_bn", "source_name",
+            "source_url", "source_date", "provisional"):
+        row["source_date"] = row["source_date"].isoformat() if row["source_date"] else ""
+        rules.append(row)
+    content_set(cache_key, rules)
+    return rules
+
+
+MEDICINE_INDEX_CACHE_KEY = "medicine_index_v2"     # OD-2: rows carry their source
 
 
 def get_medicine_index():
     """
     IC-9: the active medicine entries for search, plain data (about 380 rows), cached per content version.
-    [{"pk", "brand", "brand_key", "generics", "form", "strength", "company"}]
+    [{"pk", "brand", "brand_key", "generics", "form", "strength", "company", "source_url", "checked_on"}]
     """
     cache_key = versioned_key(MEDICINE_INDEX_CACHE_KEY)
     cached = content_get(cache_key)
@@ -470,8 +512,9 @@ def get_medicine_index():
         return cached
     result = []
     for row in MedicineProduct.objects.filter(is_active=True).order_by("brand_key", "form").values(
-            "pk", "brand", "brand_key", "generics", "form", "strength", "company"):
+            "pk", "brand", "brand_key", "generics", "form", "strength", "company", "source_url", "checked_on"):
         row["generics"] = [norm(g) for g in (row["generics"] or []) if isinstance(g, str) and norm(g)]
+        row["checked_on"] = row["checked_on"].isoformat() if row["checked_on"] else ""
         result.append(row)
     content_set(cache_key, result)
     return result

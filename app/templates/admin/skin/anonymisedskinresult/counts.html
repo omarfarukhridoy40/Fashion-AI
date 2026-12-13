@@ -1,0 +1,30 @@
+{% extends "admin/base_site.html" %}
+{% comment %}
+SEC-1 (OD-1 security review, N-7): counts only, never a row (owner-only admin page, English). Each table counts one field
+at a time and shows only groups of at least {{ min_group }} people (skin.anonymise.group_counts); a smaller group is left
+out with no count, no "other" row and no total, so it cannot be worked out by subtraction.
+{% endcomment %}
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">Home</a> &rsaquo;
+  <a href="{% url 'admin:app_list' app_label=opts.app_label %}">{{ opts.app_config.verbose_name }}</a> &rsaquo; {{ opts.verbose_name_plural|capfirst }}
+</div>
+{% endblock %}
+{% block content %}
+<p>These are the answers and results kept, without identity, from deleted skin profiles. Each table counts people by one
+  field at a time. Only groups of {{ min_group }} or more people are shown; smaller groups are left out, with no total,
+  so that no small group can point to a person. A single record cannot be opened.</p>
+{% for label, field, rows in groups %}
+  <h2>{{ label }}</h2>
+  <table data-field="{{ field }}">
+    <thead><tr><th>{{ label }}</th><th>People</th></tr></thead>
+    <tbody>
+    {% for row in rows %}
+      <tr><td>{% if field == "day" %}{{ row.value|date:"F Y" }}{% else %}{{ row.value }}{% endif %}</td><td>{{ row.count }}</td></tr>
+    {% empty %}
+      <tr><td colspan="2">No group has {{ min_group }} or more people yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+{% endfor %}
+{% endblock %}

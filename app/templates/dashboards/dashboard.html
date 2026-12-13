@@ -49,6 +49,7 @@
             <p class="card-desc">{% translate "You took the skin analysis before we asked for consent. We won't use those answers until you agree. You can also delete them, or take the analysis again." %}</p>
             <form method="post" action="{% url 'skin_consent' %}">
               {% csrf_token %}
+              <input type="hidden" name="consent_version" value="{{ consent_versions.dashboard }}">
               <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:10px 0">
                 <input type="checkbox" name="consent" value="yes" required>
                 <span>{% translate "I agree that Fashion AI may use my saved answers, including anything I wrote about my skin or health, to suggest a skincare routine. My answers (including pregnancy and age group) and results are also kept without my name, contact details, anything I wrote or the time, to research and improve the app; that copy is not linked to me, so it stays. I can delete everything personal from my dashboard at any time. If I book a doctor, they see the result I attach and can change my routine." %}</span>
@@ -158,7 +159,7 @@
           <!-- S-10 (D-6): delete-my-data. Main-shell design language. -->
           <div class="dash-card dash-card--active" data-testid="delete-my-data">
             <div class="card-title">{% translate "Your Data" %}</div>
-            <p class="card-desc">{% translate "Delete everything personal: your skin answers, notes, results and routine progress, your style profile and suit design, and your bookings, doctor notes and photos. Your account stays; you can take the analysis again any time. If you agreed to it, a copy of your answers and results is kept without your name, contact details, written notes, photos or times; it isn't linked to you, so it can't be found and removed later. A payment keeps only its amount and date." %}</p>
+            <p class="card-desc">{% translate "Delete everything personal: your skin answers, notes, results and routine progress, your style profile and suit design, your bookings, doctor notes and photos, and everything on My Shelf. Your account stays; you can take the analysis again any time. If you agreed to it, a copy of your answers and results is kept without your name, contact details, written notes, photos or times; it isn't linked to you, so it can't be found and removed later. A payment keeps only its amount and date." %}</p>
             <form method="post" action="{% url 'delete_my_data' %}" data-confirm="{% translate 'Delete your skin data, consultations, doctor notes and doctor changes to your routine? Active bookings are cancelled. This cannot be undone.' %}">
               {% csrf_token %}
               <button type="submit" class="btn btn-outline">{% translate "Delete My Skin Data" %}</button>
@@ -179,6 +180,13 @@
           </div>
 
         {% endif %}
+
+        <!-- F1: My Shelf (with or without a skin profile; it has its own consent and its own delete) -->
+        <div class="dash-card dash-card--active" data-testid="shelf-entry">
+          <div class="card-title">{% translate "My Shelf" %}</div>
+          <p class="card-desc">{% translate "Add the products you own: we check them together for clashes and suggest an order for morning and night." %}</p>
+          <a href="{% url 'shelf' %}" class="btn btn-secondary">{% translate "Open My Shelf" %}</a>
+        </div>
       </div>
 
       <!-- ════════ FASHION PILLAR (FA-1: live; sections switch on as they land) ════════ -->

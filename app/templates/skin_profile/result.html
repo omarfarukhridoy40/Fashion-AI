@@ -258,6 +258,7 @@
     <form method="post" action="{% url 'confirm_result' %}">{% csrf_token %}
       {% for key, value in goal_form.answers %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
       <input type="hidden" name="consent" value="yes">
+      <input type="hidden" name="consent_version" value="{{ consent_versions.questionnaire }}">
       <input type="hidden" name="goals_update" value="1">
       <input type="hidden" name="confirmed" value="true">
       <div class="grid-2">

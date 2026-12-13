@@ -64,14 +64,22 @@ def product_info(product):
     }
 
 
-def product_result(product, user):
-    found = checker.check(checker.profile_for_product(product), user)
+def my_avoid_keys(request_user):
+    """F2: the signed-in user's avoid list for the checker (empty for anyone else, or without the current My Shelf consent)."""
+    if not getattr(request_user, "is_authenticated", False):
+        return []
+    from shelf.services import avoid_keys          # local: shelf imports the checker
+    return avoid_keys(request_user)
+
+
+def product_result(product, user, my_avoid=()):
+    found = checker.check(checker.profile_for_product(product), user, my_avoid=my_avoid)
     record("ic_check")                  # a count only: never the list or the verdict
     return found
 
 
-def text_result(text, user, for_baby=False):
-    found = checker.check(checker.profile_for_text(text[:MAX_INCI_CHARS]), user, for_baby=for_baby)
+def text_result(text, user, for_baby=False, my_avoid=()):
+    found = checker.check(checker.profile_for_text(text[:MAX_INCI_CHARS]), user, for_baby=for_baby, my_avoid=my_avoid)
     record("ic_check")
     return found
 
@@ -182,7 +190,8 @@ def ingredient_search(request):
 def product_check(request, pk):
     product = get_object_or_404(visible_products(), pk=pk)
     user = user_facts(request.user)
-    context = {"product": product_info(product), "result": product_result(product, user), "signed_in": request.user.is_authenticated,
+    context = {"product": product_info(product), "result": product_result(product, user, my_avoid_keys(request.user)),
+               "signed_in": request.user.is_authenticated,
                "has_profile": user is not None, "cosing_url": COSING_URL}
     if product.category_id == checker.SUNSCREEN_CATEGORY:          # IC-10: the sunscreen coach and the cost per day
         context.update(coach=checker.sunscreen_coach(), sunscreen_cost=sunscreen_cost(product),
@@ -218,7 +227,7 @@ def ingredient_paste(request):
             context["error"] = gettext("You have checked a lot of products this hour. Please try again later.")
             return render(request, "skin_profile/checker_paste.html", context, status=429)
         if inci.strip():
-            context["result"] = text_result(inci, user, context["for_baby"])
+            context["result"] = text_result(inci, user, context["for_baby"], my_avoid_keys(request.user))
         else:
             context["error"] = gettext("Paste the ingredient list from the pack.")
     response = render(request, "skin_profile/checker_paste.html", context)

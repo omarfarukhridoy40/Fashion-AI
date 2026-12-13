@@ -51,6 +51,7 @@ urlpatterns = [
     # GR-4: allauth serves only the Google flow (review H2: no allauth email, password or connection pages).
     path("accounts/", include("user.allauth_urls")),
     path("skin/", include("skin.urls")),
+    path("shelf/", include("shelf.urls")),          # F1 + F2: My Shelf
     path("go/<int:pk>/", skin_views.product_go, name="product_go"),
     path("", include("growth.urls")),
     path("", include("metrics.urls")),

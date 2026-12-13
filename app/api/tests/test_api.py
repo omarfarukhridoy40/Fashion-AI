@@ -17,9 +17,11 @@ from skin.camera import MEASUREMENT_VERSION
 from skin.goals import get_goal_choices
 from skin.models import Product, UserSkinProfile
 from skin.tests.helpers import SeededTestCase, qd
-from skin.views import _run_full_analysis
+from skin.views import CONSENT_VERSION, _run_full_analysis
 
 ANALYZE = "/api/v1/skin/analyze/"
+# SEC-1: a signed-in save must name the consent text version the client showed (api.tests.test_sec1); the tests
+# below that save signed in send the current one (they sent no version before SEC-1).
 CAMERA = "/api/v1/skin/camera/"
 PROFILE = "/api/v1/me/profile/"
 TOKEN = "/api/v1/auth/token/"
@@ -196,7 +198,7 @@ class AnalyzeEndpointTests(ApiTestCase):
     def test_signed_in_save_stores_profile_with_consent(self):
         user = make_user()
         self.client.force_authenticate(user)
-        response = self.client.post(ANALYZE, dict(ANSWERS, save=True), format="json")
+        response = self.client.post(ANALYZE, dict(ANSWERS, save=True, consent_version=CONSENT_VERSION), format="json")
         self.assertTrue(response.json()["saved"])
         profile = UserSkinProfile.objects.get(linked_user=user)
         self.assertEqual(profile.raw_input["concerns"], ["acne", "pigmentation"])
@@ -235,7 +237,7 @@ class ProfileEndpointTests(ApiTestCase):
         self.assertEqual(self.client.get(PROFILE).status_code, 404)
 
     def test_profile_and_regenerated_routine(self):
-        self.client.post(ANALYZE, dict(ANSWERS, save=True), format="json")
+        self.client.post(ANALYZE, dict(ANSWERS, save=True, consent_version=CONSENT_VERSION), format="json")
         fresh = self.client.post(ANALYZE, ANSWERS, format="json").json()["result"]
         body = self.client.get(PROFILE).json()
         self.assertEqual(body["profile"]["skin_type"], "Oily")
@@ -251,15 +253,15 @@ class ProfileEndpointTests(ApiTestCase):
         UserSkinProfile.objects.create(linked_user=other, skin_type="Dry", raw_input={})
         self.assertEqual(self.client.get(PROFILE).status_code, 404)
         self.assertEqual(self.client.delete(PROFILE).json(), {"deleted": 0, "fashion_deleted": 0, "doctor_deleted": 0, "growth_deleted": 0,
-                                                              "camera_scans_deleted": 0})
+                                                              "camera_scans_deleted": 0, "shelf_deleted": 0})
         # Sprint 4 H1 added fashion_deleted, DR-2 doctor_deleted, GR-2 growth_deleted (the Glow Challenge and its photos),
-        # DF-1 camera_scans_deleted (the camera scan numbers)
+        # DF-1 camera_scans_deleted (the camera scan numbers), F1 shelf_deleted (My Shelf)
         self.assertTrue(UserSkinProfile.objects.filter(linked_user=other).exists())
 
     def test_delete_my_data(self):
-        self.client.post(ANALYZE, dict(ANSWERS, save=True), format="json")
+        self.client.post(ANALYZE, dict(ANSWERS, save=True, consent_version=CONSENT_VERSION), format="json")
         self.assertEqual(self.client.delete(PROFILE).json(), {"deleted": 1, "fashion_deleted": 0, "doctor_deleted": 0, "growth_deleted": 0,
-                                                              "camera_scans_deleted": 0})     # DF-1 added camera_scans_deleted
+                                                              "camera_scans_deleted": 0, "shelf_deleted": 0})   # DF-1, F1 added
         self.assertFalse(UserSkinProfile.objects.filter(linked_user=self.user).exists())
         self.assertTrue(get_user_model().objects.filter(pk=self.user.pk).exists())
 
@@ -407,7 +409,7 @@ class SecurityReviewTests(ApiTestCase):
         user = make_user()
         token = Token.objects.create(user=user)
         self.client.credentials(HTTP_AUTHORIZATION=f"Token {token.key}")
-        self.assertTrue(self.client.post(ANALYZE, dict(ANSWERS, save=True), format="json").json()["saved"])
+        self.assertTrue(self.client.post(ANALYZE, dict(ANSWERS, save=True, consent_version=CONSENT_VERSION), format="json").json()["saved"])
         self.assertTrue(UserSkinProfile.objects.filter(linked_user=user).exists())
 
     def test_session_delete_needs_csrf(self):

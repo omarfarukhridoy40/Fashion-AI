@@ -1,6 +1,9 @@
 from django.contrib import admin, messages
+from django.core.exceptions import PermissionDenied
+from django.template.response import TemplateResponse
 from django.utils import timezone
 
+from .anonymise import MIN_GROUP_SIZE, group_counts
 from .models import (
     AnonymisedSkinResult,
     Ingredient, IngredientAlias, IngredientFlag, SafetySubstance, BannedProduct, ConcernTimeline, ConflictPair, AvoidIngredient,
@@ -8,7 +11,7 @@ from .models import (
     FaceMask, FaceMaskIngredient, FaceMaskStep,
     SkinGoal, SkinGoalIngredient,
     Product, ProductClick, ProductSuggestion, QuizStepCount, ShopAffiliate, TrendItem, UserSkinProfile,
-    ProductCategory, ChildSafetyRule, MedicineProduct,
+    ProductCategory, ChildSafetyRule, MedicineProduct, ClashRule,
 )
 
 
@@ -274,10 +277,25 @@ class QuizStepCountAdmin(admin.ModelAdmin):
 
 @admin.register(AnonymisedSkinResult)
 class AnonymisedSkinResultAdmin(admin.ModelAdmin):
-    """S8-7: read-only. The rows hold no identity, so there is nothing to look up a person by."""
+    """
+    S8-7: read-only. SEC-1 (OD-1 security review, N-7): counts only, never a row. The page shows how many people share
+    each value of one field at a time, for groups of at least anonymise.MIN_GROUP_SIZE (group_counts); no list of rows,
+    no filters or search, and a single row cannot be opened (403), changed or deleted.
+    """
 
-    list_display = ("day", "skin_type", "primary_concern", "red_flag", "questionnaire_version")
-    list_filter = ("skin_type", "red_flag", "questionnaire_version")
+    GROUPS = (("day", "Month"), ("skin_type", "Skin type"), ("primary_concern", "Main concern"), ("red_flag", "Red flag"),
+              ("questionnaire_version", "Questionnaire version"))
+
+    def changelist_view(self, request, extra_context=None):
+        if not self.has_view_permission(request):
+            raise PermissionDenied
+        groups = [(label, field, group_counts(self.get_queryset(request), field)) for field, label in self.GROUPS]
+        return TemplateResponse(request, "admin/skin/anonymisedskinresult/counts.html", {
+            **self.admin_site.each_context(request), "title": "Anonymised skin results: counts", "opts": self.model._meta,
+            "groups": groups, "min_group": MIN_GROUP_SIZE})
+
+    def has_view_permission(self, request, obj=None):
+        return obj is None and super().has_view_permission(request)     # SEC-1: never one row
 
     def has_add_permission(self, request):
         return False
@@ -303,9 +321,10 @@ class SafetySubstanceAdmin(admin.ModelAdmin):
 
 @admin.register(BannedProduct)
 class BannedProductAdmin(admin.ModelAdmin):
-    list_display = ["name", "brand", "regulator", "source_date", "is_active"]
-    list_filter = ["regulator", "source_date", "is_active"]
+    list_display = ["name", "brand", "regulator", "source_date", "substance", "is_active"]
+    list_filter = ["regulator", "source_date", ("substance", admin.RelatedOnlyFieldListFilter), "is_active"]
     search_fields = ["name", "brand", "norm"]
+    autocomplete_fields = ["substance"]     # OD-3: the substance the notice names
 
 
 @admin.register(MedicineProduct)
@@ -352,6 +371,15 @@ class ChildSafetyRuleAdmin(admin.ModelAdmin):
     list_display = ["code", "source_name", "source_date", "annex_ref", "is_active"]
     list_filter = ["is_active"]
     search_fields = ["code", "reason", "source_name"]
+
+
+@admin.register(ClashRule)
+class ClashRuleAdmin(admin.ModelAdmin):
+    """F1 (My Shelf): the clash rules, as data. Each needs its source; PROVISIONAL until the dermatologist signs it."""
+
+    list_display = ["code", "group_a", "group_b", "min_products", "when", "level", "provisional", "is_active"]
+    list_filter = ["is_active", "provisional", "when"]
+    search_fields = ["code", "title", "text", "source_name"]
 
 
 @admin.register(ProductSuggestion)

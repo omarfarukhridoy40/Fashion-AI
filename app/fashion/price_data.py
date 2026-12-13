@@ -140,8 +140,12 @@ def _website(text):
     return text if re.match(r"https?://[^\s/]+", text) else ""
 
 
+def _base_key(name):
+    return (slugify(normalise_name(name))[:20].strip("-")) or "shop"
+
+
 def _new_key(name, taken):
-    base = (slugify(normalise_name(name))[:20].strip("-")) or "shop"
+    base = _base_key(name)
     candidate, n = base, 2
     while candidate in taken:
         suffix = f"-{n}"
@@ -158,15 +162,45 @@ def seed_existing_sources(Shop):
             Shop.objects.filter(pk=shop.pk).update(sources=list(shop.sources) + [RS4D_SOURCE])
 
 
+def _renamed_shop(by_key, shops, seed_key, base_key, urls, csv_names, used):
+    """
+    QA-3 / Django review M1 (13 Dec 2026): the shop an admin renamed, or None. Its name must be no CSV shop's name, it must
+    not be merged already in this run, and there must be evidence it is this row's shop: the FA-9 seed key of the row's
+    name, or (for a shop this loader added) the row's base key or any other key together with a source URL they share.
+    """
+    def free(shop):
+        return shop is not None and shop.pk not in used and normalise_name(shop.name) not in csv_names
+
+    seeded = by_key.get(seed_key) if seed_key else None
+    if free(seeded):
+        return seeded
+    wanted = set(urls)
+    keyed = by_key.get(base_key)
+    if free(keyed) and wanted & set(keyed.sources):
+        return keyed
+    return next((shop for shop in shops if free(shop) and wanted & set(shop.sources)), None)
+
+
 def merge_shops(Shop, path=CURRENT_SHOPS):
-    """Merge the CSV shops into Shop by normalised name. Returns the counts."""
+    """
+    Merge the CSV shops into Shop by normalised name. Returns the counts. QA-3 (R-100 property): a shop an admin renamed is
+    found by its key (the FA-9 seed key for its seed name, else the key this loader gives the name), not added again; the
+    website is filled only when the shop has none.
+    """
+    from .migrations._content_fa9 import SHOPS as FA9_SHOPS
+
+    seed_keys = {normalise_name(row["name"]): row["key"] for row in FA9_SHOPS}
     seed_existing_sources(Shop)
     shops = list(Shop.objects.all())
     by_name = {normalise_name(shop.name): shop for shop in shops}
+    by_key = {shop.key: shop for shop in shops}
     taken = {shop.key for shop in shops}
     position = max([shop.position for shop in shops] or [0])
     counts = {"merged": 0, "added": 0, "sources_added": 0, "rejected": 0, "errors": []}
-    for line, raw in enumerate(_open_rows(path, SHOP_COLUMNS), start=2):
+    rows = list(_open_rows(path, SHOP_COLUMNS))
+    csv_names = {normalise_name(raw["shop_name"]) for raw in rows}
+    used = set()
+    for line, raw in enumerate(rows, start=2):
         name = raw["shop_name"].strip()
         urls = _urls(raw["source_urls"])
         if not name or urls is None:
@@ -176,19 +210,25 @@ def merge_shops(Shop, path=CURRENT_SHOPS):
         research = {column: (value or "").strip() for column, value in raw.items() if column not in SHOP_COLUMNS and column}
         shop = by_name.get(normalise_name(name))
         if shop is None:
+            shop = _renamed_shop(by_key, shops, seed_keys.get(normalise_name(name)), _base_key(name), urls, csv_names, used)
+        if shop is not None and shop.pk in used:
+            shop = None         # Django review M1: two rows never merge into one shop
+        if shop is None:
             position += 1
             shop = Shop.objects.create(key=_new_key(name, taken), position=position, name=name[:120], search_url_template="",
                                        verified=False, tiers=[], categories=[], genders=[], website=_website(raw["website"]),
                                        sources=urls, research=research)
             taken.add(shop.key)
+            used.add(shop.pk)
             by_name[normalise_name(name)] = shop
             counts["added"] += 1
             counts["sources_added"] += len(urls)
             continue
         sources = list(shop.sources) + [url for url in urls if url not in shop.sources]
         counts["sources_added"] += len(sources) - len(shop.sources)
-        Shop.objects.filter(pk=shop.pk).update(website=_website(raw["website"]), sources=sources, research=research)
+        Shop.objects.filter(pk=shop.pk).update(website=shop.website or _website(raw["website"]), sources=sources, research=research)
         shop.sources = sources
+        used.add(shop.pk)
         counts["merged"] += 1
     return counts
 

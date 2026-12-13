@@ -24,7 +24,7 @@ import re
 from django.utils import translation
 from django.utils.translation import gettext, gettext_noop
 
-from ..rx_only import PREGNANCY_UNSAFE_TERMS, STEROID_TERMS
+from ..rx_only import BRAND_GENERICS, ISOTRETINOIN_TERMS, PREGNANCY_UNSAFE_TERMS, RX_BRAND_TERMS, RX_ONLY_TERMS, RX_SOURCE, STEROID_TERMS, term_key
 from .parse import norm
 
 MEDICINE_LIMIT = 40             # rows shown for a generic name (clobetasol propionate alone has 114 entries)
@@ -101,6 +101,51 @@ def medicine_key(name):
     return _FOLD.sub(" ", norm(name)).strip()
 
 
+# OD-2 (owner decision N-19a): what a paste may carry around a brand name. A strength is a number with an optional unit
+# (20 mg, 0.05%, 15 gm, 0.01%+4%+0.05%); the form words are the plan's list plus their short and Bangla forms.
+MAX_BRAND_PASTE = 120
+_STRENGTH = re.compile(r"\d+(?:[.,]\d+)?\s*(?:mcg|µg|μg|mg|gm|g|ml|iu|%)?(?![a-z])", re.IGNORECASE)
+_W_W = re.compile(r"(?<![a-z])w\s*/\s*[wv](?![a-z])")
+_SYMBOLS = re.compile(r"[®™©*,;:()\[\]{}\"'/+|]")
+FORM_WORDS = frozenset({"gel", "cream", "creams", "ointment", "oint", "lotion", "tablet", "tablets", "tab", "tabs", "capsule",
+                        "capsules", "cap", "caps", "solution", "topical", "ক্রিম", "জেল", "মলম", "লোশন", "ট্যাবলেট", "ক্যাপসুল"})
+
+
+def brand_index(index):
+    """
+    {brand key: {"brand", "generics", "source_name", "source_url", "source_date"}} for OD-2. Each MedicineProduct brand
+    (generics and source from its entry), then each brand of skin/rx_only.py that has no entry (generics from its notes,
+    or none: the general prescription-medicine note).
+    """
+    brands = {}
+    for row in index:
+        entry = brands.setdefault(row["brand_key"], {"brand": row["brand"], "generics": [], "source_name": "MedEx",
+                                                     "source_url": row.get("source_url", ""), "source_date": row.get("checked_on", "")})
+        entry["generics"] += [g for g in row["generics"] if g not in entry["generics"]]
+    for term in RX_ONLY_TERMS:
+        key = term_key(term)
+        if key in RX_BRAND_TERMS and key not in brands:
+            name, url, date = RX_SOURCE
+            brands[key] = {"brand": "-".join(part.capitalize() for part in term.split("-")),
+                           "generics": list(BRAND_GENERICS.get(key, ())), "source_name": name, "source_url": url,
+                           "source_date": date.isoformat()}
+    return brands
+
+
+def brand_alone(text, brands):
+    """
+    OD-2: the medicine brand a whole paste names, or None. The paste, normalised, without strengths, form words and
+    symbols, must be exactly one brand key: "Accutane 20 mg" is Accutane; "Aqua, Retin-A" or "my Accutane" is no brand.
+    """
+    text = str(text or "")
+    if not brands or len(text) > MAX_BRAND_PASTE:
+        return None
+    rest = _SYMBOLS.sub(" ", _W_W.sub(" ", _STRENGTH.sub(" ", norm(text))))
+    key = medicine_key(" ".join(word for word in rest.split() if word not in FORM_WORDS))
+    entry = brands.get(key) if key else None
+    return {"key": key, **entry} if entry else None
+
+
 def _bangla():
     return translation.get_language() == "bn"
 
@@ -156,7 +201,7 @@ def describe(generics):
     """What the medicine page and its API twin say about an entry, in the active language."""
     steroids, others = split_generics(generics)
     steroid = bool(steroids)
-    pregnancy = any(g in PREGNANCY_UNSAFE_TERMS for g in generics)
+    pregnancy = any(g in PREGNANCY_UNSAFE_TERMS | ISOTRETINOIN_TERMS for g in generics)     # healthcare review L3
     return {
         "level": "restricted", "level_label": gettext(MEDICINE_LABEL), "is_steroid": steroid,
         "kind_label": gettext(STEROID_MEDICINE if steroid else MEDICINE),

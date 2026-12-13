@@ -209,10 +209,9 @@ ACTIVES = {
     },
 }
 
-# Actives with no Ingredient row today. Proposed keys; an Ingredient row (and its synonyms) is needed before these can show.
-# retinal: today "retinal" and "retinaldehyde" are synonyms of the "retinol" row (inci_1.py); adapalene is folded into the
-# retinol family by skin/ingredients/match.py FAMILIES.
-PROPOSED_KEY_ACTIVES = {
+# IC-13 (owner decision N-19c): the keys added in Sprint 12 (inci_1.py). Retinal and adapalene have their own rows in
+# the retinol family (match.py FAMILIES); ketoconazole, permethrin and coal tar are new rows.
+NEW_KEY_ACTIVES = {
     "retinal": {
         "may_do": "Retinal (retinaldehyde) is a vitamin A form that the skin turns into retinoic acid. A review ranks it among the "
                   "stronger cosmetic retinoids for skin renewal and photoageing, but the trials behind it are small and few.",

@@ -9,8 +9,9 @@ kb (built by skin.ingredients.service from db_access.get_ingredient_kb()):
 import difflib
 import re
 
-from ..rx_only import rx_terms_in, term_key
-from .parse import MAX_INCI_CHARS, blend_part, norm, split_label
+from ..rx_only import STEROID_BRAND_TERMS, rx_terms_in, term_key
+from .medicine import brand_alone
+from .parse import MAX_INCI_CHARS, blend_part, norm, plain_name, split_label
 
 FUZZY_CUTOFF = 0.88         # PROVISIONAL (design §2.2): tuned on the corpus
 SAFETY_FUZZY_CUTOFF = 0.92  # a "looks like" hit on a banned or restricted name
@@ -58,6 +59,12 @@ def _family(form):
     return None
 
 
+def _whole_name_known(item, names):
+    """QA-3 (B5): the whole listed name is a known name, not only a bracketed part, a slash part or a CI number inside it."""
+    whole = plain_name(item["raw"])
+    return any(form in names for form in (item["forms"][0] if item["forms"] else "", whole, norm(re.sub(r"[()\[\]]", " ", whole))))
+
+
 def _fuzzy(form, kb):
     bucket = kb.get("buckets", {})
     candidates = []
@@ -81,7 +88,7 @@ def _safety_row(term, kb):
     return rows.get(term) or rows.get(norm(term)) or by_key.get(term_key(term))
 
 
-def _safety_hits(text, kb, unknown_forms, matched=(), product=None):
+def _safety_hits(text, kb, unknown_forms, matched=(), product=None, brand=None):
     """
     Banned or restricted names anywhere in the text (whole words); names the matcher resolved to a banned or restricted
     ingredient (addendum B2; "possible" when the match was fuzzy); "looks like" hits on unknown names; and terms in the
@@ -114,6 +121,16 @@ def _safety_hits(text, kb, unknown_forms, matched=(), product=None):
             if row and row["term"] not in seen:
                 seen.add(row["term"])
                 hits.append({**row, "raw": term, "possible": False, "in_name": True})
+    if brand:
+        # OD-2 (N-19a): the medicine a brand pasted alone contains reads as if its generic names had been pasted.
+        # Healthcare review H1 (13 Dec 2026): a steroid brand of the rx_only list with no sourced generic (Betnovate,
+        # Diprosone) still reads as a steroid, so the steroid note follows (no new text).
+        generics = brand["generics"] or (["steroid"] if brand.get("key") in STEROID_BRAND_TERMS else [])
+        for term in _terms_in(", ".join(generics), kb):
+            row = _safety_row(term, kb)
+            if row and row["term"] not in seen:
+                seen.add(row["term"])
+                hits.append({**row, "raw": brand["brand"], "possible": False, "via_brand": brand["brand"]})
     order = {"banned": 0, "restricted": 1}
     return sorted(hits, key=lambda h: order.get(h["level"], 2))
 
@@ -135,6 +152,12 @@ def match_label(text, kb, product=None):
     pending = list(split["items"])
     while pending:
         item = pending.pop(0)
+        if item.get("parts") and not _whole_name_known(item, names):
+            # Addendum B5: a blend ("A (and) B", "A & B", "A and B") is read as its names, at one position. QA-3: unless the
+            # whole name is itself known, it is split even when one part is known on its own: a CI number or a family word
+            # (retin, arbutin, salicyl) in one name used to make the whole blend that one name, and the others were lost.
+            pending[0:0] = [blend_part(part, item["position"], item["may_contain"]) for part in item["parts"]]
+            continue
         key = family = how = None
         for form in item["forms"]:
             if form in names:
@@ -146,10 +169,6 @@ def match_label(text, kb, product=None):
                 if family:
                     key, how = (family if family in rows else None), "family"
                     break
-        if key is None and family is None and item.get("parts"):
-            # Addendum B5: an unknown blend ("A (and) B", "A & B", "A and B") is read as its names, at one position.
-            pending[0:0] = [blend_part(part, item["position"], item["may_contain"]) for part in item["parts"]]
-            continue
         if key is None and family is None:
             for form in item["forms"]:
                 if fuzzy_left and len(form) >= MIN_FUZZY_LEN:
@@ -194,6 +213,14 @@ def match_label(text, kb, product=None):
         # LOW (PR #10 review): a paste that is exactly a BSTI-named product's name gets that product's finding. The whole
         # text, normalised, must equal the name: part of a name, or a name inside a list, is never a match.
         banned_product = products[norm(text)]
-    return {"items": items, "keys": keys, "flags": flags, "safety": _safety_hits(text, kb, unknown_forms, matched, product), "unknown": unknown,
+    # OD-2 (owner decision N-19a): a paste that is exactly one medicine brand (no list, no other words) shows that medicine.
+    # Inside a list a brand never matches (N-18c): brand_alone needs the whole paste to be the brand.
+    medicine_brand = brand_alone(text, kb.get("medicine_brands") or {}) if product is None and not banned_product else None
+    if medicine_brand:
+        unknown, unknown_forms = [], []
+        for item in items:
+            item["how"] = "medicine_brand"
+    safety = _safety_hits(text, kb, unknown_forms, matched, product, medicine_brand)
+    return {"items": items, "keys": keys, "flags": flags, "safety": safety, "unknown": unknown,
             "count": split["count"], "truncated": split["truncated"] or cut, "has_list": bool(split["items"]),
-            "product": product, "banned_product": banned_product}
+            "product": product, "banned_product": banned_product, "medicine_brand": medicine_brand}

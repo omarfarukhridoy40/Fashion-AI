@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% load static %}
+
+{% block title %}{% translate "A shared routine" %}{% endblock %}
+{% block head_meta %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+<link rel="stylesheet" href="{% static 'css/fashion.css' %}">
+{% endblock %}
+
+{% block content %}
+{# F1: names, the order and the clash notes only. Never profile data, dates, reactions, the avoid list or the owner's name. #}
+<section class="dash fashion">
+  <div class="container">
+    <div class="dash-header">
+      <span class="dash-eyebrow">{% translate "✦ Shared routine" %}</span>
+      <h1>{% translate "A skincare routine, <em>shared with you</em>" %}</h1>
+      <p>{% translate "Someone shared the order of their products and the clash notes Fashion AI found. It is not medical advice." %}</p>
+    </div>
+
+    <section class="dash-card dash-card--active" aria-labelledby="order-title">
+      <h2 class="card-title" id="order-title">{% translate "Suggested order" %}</h2>
+      <h3>{% translate "Morning" %}</h3>
+      <ol data-testid="shelf-order-morning">{% for name in order.morning %}<li>{{ name }}</li>{% empty %}<li>{% translate "Nothing set for the morning." %}</li>{% endfor %}</ol>
+      <h3>{% translate "Night" %}</h3>
+      <ol data-testid="shelf-order-night">{% for name in order.night %}<li>{{ name }}</li>{% empty %}<li>{% translate "Nothing set for the night." %}</li>{% endfor %}</ol>
+      <p class="card-desc">{% translate "Source:" %} <a href="{{ order_source.url }}" rel="noopener noreferrer" target="_blank">{{ order_source.name }}</a>.</p>
+    </section>
+
+    <section class="dash-card dash-card--active" aria-labelledby="clash-title">
+      <h2 class="card-title" id="clash-title">{% translate "Clash check" %}</h2>
+      {% if notes %}
+      <ul>
+        {% for note in notes %}
+        <li data-testid="clash-note"><strong>{{ note.title }}</strong>{% if note.slots %} ({{ note.slots|join:", " }}){% endif %}: {{ note.products|join:", " }}.
+          <span class="card-desc">{{ note.text }} {% translate "Source:" %} <a href="{{ note.source_url }}" rel="noopener noreferrer" target="_blank">{{ note.source_name }}</a>.</span>
+          {% if note.provisional %}<span class="card-desc">{% translate "Provisional: our dermatologist has not checked this rule yet." %}</span>{% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="card-desc">{% translate "No clashes found among the products we could check." %}</p>
+      {% endif %}
+      {% if unchecked %}
+      <p class="card-desc">{% blocktranslate trimmed with names=unchecked|join:", " %}We could not check these, because we have no ingredient list for them or don't recognise the names in it: {{ names }}.{% endblocktranslate %}</p>
+      {% endif %}
+    </section>
+
+    <p><a href="{% url 'shelf_shared_card' token %}" class="btn btn-secondary">{% translate "See the card (PNG)" %}</a></p>
+  </div>
+</section>
+{% endblock %}
