@@ -25,7 +25,10 @@
       {% if error %}<p class="card-desc" role="alert">{{ error }}</p>{% endif %}
       {% if retake %}<p class="card-desc ic-notice sc-retake" role="alert" data-testid="scan-retake">{{ retake }}</p>{% endif %}
       <textarea id="sc-text" name="inci" rows="7" maxlength="{{ max_chars }}" data-testid="scan-text" placeholder="{% translate 'Aqua, Glycerin, Niacinamide, …' %}">{{ inci }}</textarea>
-      <p class="ic-for-baby"><label><input type="checkbox" name="for_baby" value="1" data-testid="scan-for-baby"{% if for_baby %} checked{% endif %}> {% translate "This is for a baby (under 3)" %}</label></p>
+      <fieldset class="ic-for-baby" data-testid="scan-checking-for"><legend>{% translate "Checking for" %}</legend>
+        <label><input type="radio" name="for_baby" value="0" data-testid="scan-for-me"{% if for_baby is False %} checked{% endif %}> {% translate "me" %}</label>
+        <label><input type="radio" name="for_baby" value="1" data-testid="scan-for-baby"{% if for_baby %} checked{% endif %}> {% translate "a baby (under 3)" %}</label>
+      </fieldset>
       <button type="submit" class="btn btn-primary" data-testid="scan-check">{% translate "Check" %}</button>
     </form>
     <p class="fashion-actions"><a href="{% url 'ingredient_paste' %}" class="btn btn-secondary">{% translate "Paste an ingredient list" %}</a> <a href="{% url 'ingredient_search' %}" class="btn btn-secondary">{% translate "Search for a product" %}</a></p>

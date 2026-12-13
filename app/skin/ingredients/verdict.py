@@ -15,6 +15,7 @@ for them are in skin.ingredients.service (display_labels).
 Texts are English msgids with named args; skin.ingredients.service translates them.
 """
 
+import re
 from urllib.parse import urlsplit
 
 from django.utils.translation import gettext_noop
@@ -110,14 +111,35 @@ def category_row(profile, tables):
     return (tables.get("categories") or {}).get((profile.get("product") or {}).get("category") or "")
 
 
-def scope(profile, tables, for_baby=False):
+# SC-3 (N-22): words in a product's name or label that make it a baby product. Whole words, English and Bangla.
+BABY_WORDS = frozenset({"baby", "babies", "kids", "infant", "infants", "শিশু"})
+_WORD_SPLIT = re.compile(r"[^\w\u0980-\u09ff]+")
+
+
+def has_baby_words(text):
+    """True when the text has one of BABY_WORDS as a whole word (Bangla vowel signs count as part of a word)."""
+    return bool(BABY_WORDS & set(_WORD_SPLIT.split(str(text or "").casefold())))
+
+
+def baby_reason(profile, tables, label_text=""):
+    """SC-3: why a product is a baby product: "category" (ProductCategory.under_3), "name" (its name or label words) or None."""
+    row = category_row(profile, tables)
+    if row and row.get("under_3"):
+        return "category"
+    if has_baby_words((profile.get("product") or {}).get("name_norm")) or has_baby_words(label_text):
+        return "name"
+    return None
+
+
+def scope(profile, tables, for_baby=False, me=False, label_text=""):
     """
     IC-8 -> (personal, under_3). The personal verdict is worked out for face skincare only (ProductCategory.personal_verdict;
     a product with no category, or a paste, counts as face skincare as before). Children's products (under_3) and a paste
     marked "for a baby" get the children's rules and no personal verdict (the quiz is about the user's own face).
+    SC-3: a baby product is found by its category or by words in its name or label; `me` is the user's "Checking for: me".
     """
     row = category_row(profile, tables)
-    under_3 = bool(for_baby or (row and row.get("under_3")))
+    under_3 = False if me else bool(for_baby or baby_reason(profile, tables, label_text))
     personal = (row.get("personal_verdict", True) if row else True) and not under_3
     return personal, under_3
 
@@ -531,12 +553,15 @@ def personal_verdict(profile, user, tables, safety):
     return {"verdict": verdict, "reasons": sorted(reasons, key=lambda r: order[r["level"]]), "good": good}
 
 
-def check(profile, user, tables, for_baby=False):
+def check(profile, user, tables, for_baby=False, me=False, label_text=""):
     """
     The whole result for one product: the safety check, the personal verdict (None without a skin profile, and IC-8: None
     outside face skincare, "face_only"), and the list. "under_3": the children's rules were checked against a list.
+    SC-3: "for_baby": checked as a baby product; "baby_detected": "category" / "name" / None, whatever was chosen;
+    "baby_auto": the reason when it was checked as a baby product without being asked.
     """
-    personal_scope, under_3 = scope(profile, tables, for_baby)
+    personal_scope, under_3 = scope(profile, tables, for_baby, me, label_text)
+    detected = baby_reason(profile, tables, label_text)
     safety = safety_check(profile, tables, under_3)
     rows = tables["rows"]
     ingredients = []
@@ -549,4 +574,5 @@ def check(profile, user, tables, for_baby=False):
             "ingredients": ingredients, "unknown": list(profile.get("unknown") or [])[:30],
             "truncated": bool(profile.get("truncated")), "count": profile.get("count", 0),
             # D2 (django-reviewer): the children's line only when there are active children's rules to check against.
-            "face_only": not personal_scope, "under_3": under_3 and bool(profile.get("has_list")) and bool(tables.get("child_rules"))}
+            "face_only": not personal_scope, "under_3": under_3 and bool(profile.get("has_list")) and bool(tables.get("child_rules")),
+            "for_baby": under_3, "baby_detected": detected, "baby_auto": detected if under_3 and not for_baby and not me else None}

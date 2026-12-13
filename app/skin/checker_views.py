@@ -51,6 +51,19 @@ def for_baby_value(value):
     return value is True or (isinstance(value, str) and value.strip().lower() in ("1", "true", "on", "yes"))
 
 
+def for_baby_choice(value):
+    """SC-3: "Checking for: me / a baby". True (a baby), False (me) or None (not chosen: decided by the product or label)."""
+    if isinstance(value, bool):
+        return value
+    text = value.strip().lower() if isinstance(value, str) else ""
+    return True if text in ("1", "true", "on", "yes", "baby") else False if text in ("0", "false", "off", "no", "me") else None
+
+
+def _baby_args(choice):
+    """The check's arguments for a "Checking for" choice (None: decided by category, name or label words)."""
+    return {"for_baby": choice is True, "me": choice is False}
+
+
 def product_info(product):
     """What the product page and the API show about a product besides the verdict. Facts only, as collected."""
     return {
@@ -73,18 +86,21 @@ def my_avoid_keys(request_user):
     return avoid_keys(request_user)
 
 
-def product_result(product, user, my_avoid=(), request_user=None):
-    """The check of a catalogue product, with SC-1's answer card as "answer"."""
+def product_result(product, user, my_avoid=(), request_user=None, for_baby=None):
+    """The check of a catalogue product, with SC-1's answer card as "answer". `for_baby`: SC-3's choice (for_baby_choice)."""
     profile = checker.profile_for_product(product)
-    found = checker.check(profile, user, my_avoid=my_avoid)
+    found = checker.check(profile, user, my_avoid=my_avoid, **_baby_args(for_baby))
     record("ic_check")                  # a count only: never the list or the verdict
     return dict(found, answer=answer_card(found, profile, user, request_user, product))
 
 
-def text_result(text, user, for_baby=False, my_avoid=(), request_user=None):
-    """The check of a pasted (or scanned) list, with SC-1's answer card as "answer"."""
+def text_result(text, user, for_baby=None, my_avoid=(), request_user=None):
+    """
+    The check of a pasted (or scanned) list, with SC-1's answer card as "answer". `for_baby`: True / False (SC-3's choice) or
+    None, when baby words on the label decide.
+    """
     profile = checker.profile_for_text(text[:MAX_INCI_CHARS])
-    found = checker.check(profile, user, for_baby=for_baby, my_avoid=my_avoid)
+    found = checker.check(profile, user, my_avoid=my_avoid, label_text=text[:MAX_INCI_CHARS], **_baby_args(for_baby))
     record("ic_check")
     return dict(found, answer=answer_card(found, profile, user, request_user))
 
@@ -195,8 +211,10 @@ def ingredient_search(request):
 def product_check(request, pk):
     product = get_object_or_404(visible_products(), pk=pk)
     user = user_facts(request.user)
-    result = product_result(product, user, my_avoid_keys(request.user), request.user)
+    choice = for_baby_choice(request.GET.get("for"))
+    result = product_result(product, user, my_avoid_keys(request.user), request.user, choice)
     context = {"product": product_info(product), "result": result, "answer": result["answer"],
+               "checking_for": result["for_baby"] or bool(result["baby_detected"]) or choice is not None,
                "signed_in": request.user.is_authenticated,
                "has_profile": user is not None, "cosing_url": COSING_URL}
     if product.category_id == checker.SUNSCREEN_CATEGORY:          # IC-10: the sunscreen coach and the cost per day
@@ -224,17 +242,18 @@ def sunscreen_list(request):
 def ingredient_paste(request):
     user = user_facts(request.user)
     context = {"max_chars": MAX_INCI_CHARS, "inci": "", "signed_in": request.user.is_authenticated, "has_profile": user is not None,
-               "cosing_url": COSING_URL, "for_baby": False}
+               "cosing_url": COSING_URL, "for_baby": None}
     if request.method == "POST":
         inci = request.POST.get("inci", "")[:MAX_INCI_CHARS]
         context["inci"] = inci
-        context["for_baby"] = for_baby_value(request.POST.get("for_baby", ""))
+        context["for_baby"] = for_baby_choice(request.POST.get("for_baby", ""))
         if not rate_allowed(visitor_key(request, "ic-check"), CHECKS_PER_HOUR, 3600):
             context["error"] = gettext("You have checked a lot of products this hour. Please try again later.")
             return render(request, "skin_profile/checker_paste.html", context, status=429)
         if inci.strip():
             context["result"] = text_result(inci, user, context["for_baby"], my_avoid_keys(request.user), request.user)
             context["answer"] = context["result"]["answer"]
+            context["for_baby"] = context["result"]["for_baby"]          # SC-3: the switch shows how it was checked
         else:
             context["error"] = gettext("Paste the ingredient list from the pack.")
     response = render(request, "skin_profile/checker_paste.html", context)

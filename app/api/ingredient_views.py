@@ -77,8 +77,9 @@ class ProductCheckView(APIView):
         if product is None:
             return Response({"detail": _("No such product.")}, status=status.HTTP_404_NOT_FOUND)
         user = checker_views.user_facts(request.user)
+        choice = checker_views.for_baby_choice(request.query_params.get("for"))       # SC-3: ?for=me / ?for=baby
         body = {"product": checker_views.product_info(product),
-                **checker_views.product_result(product, user, checker_views.my_avoid_keys(request.user), request.user)}  # F2, SC-1
+                **checker_views.product_result(product, user, checker_views.my_avoid_keys(request.user), request.user, choice)}  # F2, SC-1
         if product.category_id == checker.SUNSCREEN_CATEGORY:      # IC-10: null when the size or price isn't known
             body["sunscreen_cost"] = checker_views.sunscreen_cost(product)
         return _no_store(Response(body), request)

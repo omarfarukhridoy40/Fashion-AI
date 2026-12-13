@@ -9,7 +9,7 @@ from django.shortcuts import render
 from django.utils.translation import gettext, gettext_noop, ngettext
 
 from . import scan_assets
-from .checker_views import CHECKS_PER_HOUR, for_baby_value, my_avoid_keys, text_result, user_facts, visitor_key
+from .checker_views import CHECKS_PER_HOUR, for_baby_choice, my_avoid_keys, text_result, user_facts, visitor_key
 from .ingredients import service as checker
 from .ingredients.parse import MAX_INCI_CHARS
 from .throttles import rate_allowed
@@ -29,11 +29,11 @@ def known_count(text):
 def label_scan(request):
     user = user_facts(request.user)
     context = {"assets": scan_assets.asset_urls(), "max_chars": MAX_INCI_CHARS, "inci": "", "known": None, "min_known": MIN_KNOWN,
-               "signed_in": request.user.is_authenticated, "has_profile": user is not None, "for_baby": False}
+               "signed_in": request.user.is_authenticated, "has_profile": user is not None, "for_baby": None}
     status = 200
     if request.method == "POST":
         inci = request.POST.get("inci", "")[:MAX_INCI_CHARS]
-        context.update(inci=inci, for_baby=for_baby_value(request.POST.get("for_baby", "")))
+        context.update(inci=inci, for_baby=for_baby_choice(request.POST.get("for_baby", "")))
         if not rate_allowed(visitor_key(request, "ic-check"), CHECKS_PER_HOUR, 3600):
             context["error"] = gettext("You have checked a lot of products this hour. Please try again later.")
             status = 429
@@ -54,6 +54,7 @@ def label_scan(request):
             else:
                 context["result"] = text_result(inci, user, context["for_baby"], my_avoid_keys(request.user), request.user)
                 context["answer"] = context["result"]["answer"]
+                context["for_baby"] = context["result"]["for_baby"]          # SC-3: the switch shows how it was checked
     response = render(request, TEMPLATE, context, status=status)
     response["Cache-Control"] = "no-store"
     return response

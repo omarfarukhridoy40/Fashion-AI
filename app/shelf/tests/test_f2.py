@@ -143,7 +143,9 @@ class CheckerNoteTest(F2TestCase):
 
     def test_not_for_others_a_stale_consent_or_a_baby_paste(self):
         self.avoid("parfum")
-        self.assertNotContains(self.paste("Aqua, Parfum", for_baby="yes"), 'data-testid="my-avoid-note"')
+        # SC-3 (owner rule N-22, Sprint 13) reverses F2's "not on a baby paste": the owner's own list always shows, as
+        # "(your own list)", and never changes the baby result (skin/tests/test_sc3.py BabyAvoidListTest).
+        self.assertContains(self.paste("Aqua, Parfum", for_baby="yes"), "(your own list)")
         Shelf.objects.filter(user=self.user).update(consent_version="2026-12-1s")
         self.assertNotContains(self.paste("Aqua, Parfum"), 'data-testid="my-avoid-note"')
         self.client.logout()

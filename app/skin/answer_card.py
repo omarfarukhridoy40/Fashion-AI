@@ -27,6 +27,7 @@ FITS_EMPTY = gettext_noop("No cheaper product in our list passes every check yet
 QUIZ_SIGNED_OUT = gettext_noop("Sign in and take the skin quiz to see whether this suits your skin.")
 QUIZ_NO_PROFILE = gettext_noop("Take the skin quiz to see whether this suits your skin.")
 QUIZ_LINK = gettext_noop("Take the skin quiz")
+BABY_NOTE = gettext_noop("Checked for a baby: the children's rules apply here, not your own skin answers.")
 WATCH_MORE = gettext_noop("More in the full check below.")
 NOT_ADVICE = gettext_noop("Based on the ingredients we recognised and your own answers. Not medical advice.")
 MAX_LINES = 3
@@ -123,7 +124,9 @@ def answer_card(found, profile, user, request_user=None, product=None):
         return card
     card["label"] = safety["level_label"] or safety["headline"]
     card["headline"] = safety["headline"] if safety["level_label"] else ""
-    if found.get("face_only"):
+    if found.get("for_baby"):
+        card["note"] = gettext(BABY_NOTE)
+    elif found.get("face_only"):
         card["note"] = found["face_only_note"]
     elif user is None:
         signed_in = getattr(request_user, "is_authenticated", False)

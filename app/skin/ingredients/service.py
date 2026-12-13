@@ -266,6 +266,12 @@ def safety_label(level, findings):
 
 
 MY_AVOID = gettext_noop("On your avoid list: %(names)s")
+# SC-3 (N-22): on a baby check the note is the adult's own list, kept apart from the children's result.
+MY_AVOID_BABY = gettext_noop("On your avoid list: %(names)s (your own list)")
+BABY_AUTO = {
+    "category": gettext_noop("Checked as a baby product because of its product type."),
+    "name": gettext_noop("Checked as a baby product because its name or label says baby, kids or infant."),
+}
 
 
 def _my_avoid_hits(ingredients, my_avoid):
@@ -274,16 +280,19 @@ def _my_avoid_hits(ingredients, my_avoid):
     return [key for key in dict.fromkeys(my_avoid) if key in found]
 
 
-def check(profile, user, for_baby=False, my_avoid=()):
+def check(profile, user, for_baby=False, my_avoid=(), me=False, label_text=""):
     """
     The verdict with every text in the active language, and each ingredient explained. IC-8: `for_baby` is a paste the
     user marked "for a baby" (a catalogue product's category says so itself): the children's rules apply and there is
     no personal verdict. F2 (owner choice D2): `my_avoid` is the signed-in user's own avoid list (ingredient keys). A hit is
     "On your avoid list: X": a "Use with care" reason inside the personal verdict, or a note of its own without one
-    ("my_avoid": {"keys", "text", "in_verdict"}). Not for a baby paste (the list is the adult's own).
+    ("my_avoid": {"keys", "text", "in_verdict"}). SC-3 (N-22): it always shows to the owner; on a baby check it reads
+    "(your own list)" and never changes the baby result. `me`: "Checking for: me" on a baby product; `label_text`: a pasted or
+    scanned label, read for baby words (verdict.BABY_WORDS).
     """
     t = tables()
-    found = run_check(profile, user, t, for_baby=for_baby)
+    found = run_check(profile, user, t, for_baby=for_baby, me=me, label_text=label_text)
+    baby = found["for_baby"]
     rows = t["rows"]
     safety = found["safety"]
     level_label = safety_label(safety["level"], safety["findings"])
@@ -302,12 +311,12 @@ def check(profile, user, for_baby=False, my_avoid=()):
                     "reasons": [{"level": r["level"], "code": r["code"], "text": _text(r["text"], r["args"], rows)}
                                 for r in personal["reasons"]],
                     "good": [_text(g["text"], g["args"], rows) for g in personal["good"]]}
-    hits = [] if for_baby else _my_avoid_hits(found["ingredients"], my_avoid)
+    hits = _my_avoid_hits(found["ingredients"], my_avoid)
     my_avoid_note = None
     if hits:
-        text = gettext(MY_AVOID) % {"names": ", ".join(label_for(k, rows) for k in hits)}
-        my_avoid_note = {"keys": hits, "text": text, "in_verdict": bool(personal) and not found["face_only"]}
-        if personal:
+        text = gettext(MY_AVOID_BABY if baby else MY_AVOID) % {"names": ", ".join(label_for(k, rows) for k in hits)}
+        my_avoid_note = {"keys": hits, "text": text, "in_verdict": bool(personal) and not found["face_only"] and not baby}
+        if personal and not baby:
             personal["reasons"].append({"level": CARE, "code": "my_avoid", "text": text})
             if personal["verdict"] in (GOOD, NOT_NEEDED):
                 personal["verdict"], personal["verdict_label"] = CARE, gettext(VERDICT_LABELS[CARE])
@@ -321,7 +330,9 @@ def check(profile, user, for_baby=False, my_avoid=()):
     return {"safety": out_safety, "personal": personal, "ingredients": ingredients, "unknown": found["unknown"], "my_avoid": my_avoid_note,
             "truncated": found["truncated"], "count": found["count"],
             "face_only": found["face_only"], "face_only_note": gettext(FACE_ONLY) if found["face_only"] else "",
-            "under_3": found["under_3"], "under_3_note": gettext(UNDER_3) if found["under_3"] else ""}
+            "under_3": found["under_3"], "under_3_note": gettext(UNDER_3) if found["under_3"] else "",
+            "for_baby": baby, "baby_detected": found["baby_detected"], "baby_auto": found["baby_auto"],
+            "baby_auto_note": gettext(BABY_AUTO[found["baby_auto"]]) if found["baby_auto"] else ""}
 
 
 SEARCH_MIN_CHARS, SEARCH_MAX_CHARS = 2, 80
