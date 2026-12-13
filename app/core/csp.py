@@ -15,7 +15,7 @@ script) are left out.
 
 from django.conf import settings
 
-from skin import camera_assets
+from skin import camera_assets, scan_assets
 
 EXEMPT_PREFIXES = ("/api/v1/docs/", "/api/v1/schema/")       # plus the admin, wherever S8-3 put it (exempt_prefixes)
 
@@ -29,6 +29,9 @@ PERMISSIONS_POLICY = "camera=(self), microphone=(), geolocation=(), payment=(), 
 
 def build_policy():
     cdn = () if camera_assets.self_hosted() else camera_assets.CDN_ORIGINS
+    # SC-2: the label scan's Tesseract.js while it isn't self-hosted (fetch_tesseract). Code and language data come in only.
+    if not scan_assets.self_hosted():
+        cdn = tuple(dict.fromkeys(cdn + scan_assets.CDN_ORIGINS))
     extra = " ".join(cdn)
     directives = {
         "default-src": "'self'",
