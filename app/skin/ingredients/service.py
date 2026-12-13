@@ -17,7 +17,8 @@ from django.utils import translation
 from django.utils.translation import gettext, gettext_noop
 
 from ..content_cache import content_get, content_set, content_version, versioned_key
-from ..db_access import get_ingredient_kb, get_medicine_index, get_product_categories, get_sunscreen_products, search_product_rows
+from ..db_access import (INGREDIENT_KB_CACHE_KEY, get_ingredient_kb, get_medicine_index, get_product_categories, get_sunscreen_products,
+                         search_product_rows)
 from ..ingredient_data.functions import FUNCTIONS
 from ..ingredient_data.safety import LEAVE_ON_BANNED
 from ..logic import REACTIVE_REACTIONS, pregnancy_unsafe_keys
@@ -52,6 +53,8 @@ def knowledge():
         kb = dict(get_ingredient_kb())
         terms = sorted(kb["safety"], key=len, reverse=True)
         kb["safety_by_key"] = {term_key(t): row for t, row in kb["safety"].items()}
+        # R-104: a safety term's Bangla name (mercury -> পারদ), shown in Bangla wherever the term is put into a sentence.
+        kb["terms_bn"] = {row["term"]: row["term_bn"] for row in kb["safety"].values() if row.get("term_bn")}
         kb["medicine_brands"] = brand_index(get_medicine_index())      # OD-2 (N-19a)
         kb["safety_pattern"] = re.compile(
             r"(?<![\w])(" + "|".join(re.escape(t).replace("\\ ", "[\\s-]+") for t in terms) + r")(?![\w])") if terms else None
@@ -92,8 +95,8 @@ def profile_for_text(text, product=None, extra_keys=()):
     text = str(text or "")
     key = None
     if product is None and not extra_keys and len(text) <= PASTE_CACHE_MAX_CHARS:
-        # v2 (R-103): a profile cached before the fix holds a banned-product row without its substance.
-        key = versioned_key("ic_paste_v2:" + hashlib.sha256(norm(text).encode("utf-8")).hexdigest()[:32])
+        # A profile holds the knowledge base's banned-product row, so its key follows the knowledge base's (R-103, R-105).
+        key = versioned_key(f"ic_paste:{INGREDIENT_KB_CACHE_KEY}:" + hashlib.sha256(norm(text).encode("utf-8")).hexdigest()[:32])
         cached = cache.get(key)
         if cached is not None:
             return cached
@@ -118,7 +121,7 @@ def product_facts(product):
 
 
 def profile_for_product(product):
-    key = versioned_key(f"ic_profile_v2:{product.pk}")      # v2: see profile_for_text (R-103)
+    key = versioned_key(f"ic_profile:{INGREDIENT_KB_CACHE_KEY}:{product.pk}")      # see profile_for_text
     cached = content_get(key)
     if cached is not None:
         return cached
@@ -197,10 +200,17 @@ def both_sides(key, rows, shampoo=False):
 def _arg(value, rows):
     from ..templatetags.skin_labels import skin_label
     if isinstance(value, list):
-        return ", ".join(str(skin_label(v)) if v in _CONCERNS else label_for(v, rows) for v in value)
+        return ", ".join(str(skin_label(v)) if v in _CONCERNS else _name(v, rows) for v in value)
     if value == "exfoliating acids":
         return gettext(value)
-    return label_for(value, rows) if value in rows else value
+    return _name(value, rows)
+
+
+def _name(value, rows):
+    """An ingredient key's label; in Bangla, a safety term's Bangla name (R-104: পারদ, not "mercury"); else the value."""
+    if value in rows:
+        return label_for(value, rows)
+    return (_bangla() and knowledge()["terms_bn"].get(value)) or value
 
 
 _CONCERNS = {"acne", "pigmentation", "dullness", "dryness", "excess_oil", "sensitivity", "aging", "comedones", "dark_circles"}

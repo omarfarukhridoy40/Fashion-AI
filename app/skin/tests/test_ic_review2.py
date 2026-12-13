@@ -56,7 +56,9 @@ class ReviewTwoTest(SeededTestCase):
         # Owner decision N-15 (12 Dec 2026): no "Don't use it"; a full ban (not EU-only) still gets its own reason and the key.
         # Healthcare-reviewer H1 (12 Dec 2026): a known substance is named: "It contains mercury (see the safety notes). You may
         # prefer another product." (was "It includes something on a regulator's list").
+        # R-104 (13 Dec 2026): the names are passed as a list so each is shown in the reader's language (পারদ in Bangla);
+        # was the joined string "mercury". The English text is unchanged (test_od3.BanglaNameTest).
         reason = [r for r in found["personal"]["reasons"] if r["code"] == "banned"][0]
         self.assertEqual((reason["text"], reason["args"]),
-                         ("It contains %(name)s (see the safety notes). You may prefer another product.", {"name": "mercury"}))
+                         ("It contains %(name)s (see the safety notes). You may prefer another product.", {"name": ["mercury"]}))
         self.assertEqual(found["personal"]["verdict"], "not_for_you")

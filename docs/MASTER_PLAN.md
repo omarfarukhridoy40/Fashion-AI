@@ -223,6 +223,7 @@ Done when: an end-to-end booking works on staging with a test doctor account.
 - the owner's Bangla corrections (when the owner sends them: update the `.po` files and the seeds from `docs/review/bangla-review.md`);
 - the dermatologist's answers (clash rules, medicated status, pregnancy flags without a source);
 - DF-5 insights (after launch, groups of 30+); DF-6 volunteer photos (needs the dermatologist's grading form);
+- a BSTI-named product with no linked substance (owner, 13 Dec 2026; healthcare review M2 of R-103): a pregnant user then gets no pregnancy guidance and the "pregnant_unchecked" reason is hidden. Reachable only if an admin removes a link, deletes the mercury row (`on_delete=SET_NULL`) or adds a notice without one; all 25 rows are linked today. Suggested: show that reason in this case, `on_delete=PROTECT` (a migration), the pregnancy effect in the field's help text;
 - the earlier waiting list above.
 
 **After soft launch, iterate (v1.1 → v2):**

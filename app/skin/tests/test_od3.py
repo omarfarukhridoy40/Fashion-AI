@@ -310,3 +310,120 @@ class PregnancyTest(SeededTestCase):
         cache.clear()
         self.assertEqual(pregnancy_texts("Testbrand Spot Cream", PREGNANT), pregnancy_texts("Aqua, Hydroquinone", PREGNANT))
         self.assertTrue(all(pregnancy_texts("Testbrand Spot Cream", PREGNANT)))
+
+
+# Owner, 13 Dec 2026 (healthcare review points M1 and M3 of R-103). R-104: in Bangla a safety term with a Bangla name shows
+# that name (পারদ, never "mercury") in the findings and reasons. R-105: the product-name path shows the linked substance's
+# "what to know" text with that substance's own source, the same text a pasted "Aqua, Mercury" shows (N-16).
+def all_texts(text, user=None, lang="en"):
+    with translation.override(lang):
+        result = service.check(service.profile_for_text(text), user)
+    return [f["text"] for f in result["safety"]["findings"]] + [r["text"] for r in (result["personal"] or {}).get("reasons", [])]
+
+
+def substance_note(text, lang="en"):
+    with translation.override(lang):
+        found = [f for f in service.check(service.profile_for_text(text), None)["safety"]["findings"]
+                 if f["code"] == "banned_product_substance"]
+    return found[0] if found else None
+
+
+class BanglaNameTest(SeededTestCase):
+    def setUp(self):
+        super().setUp()
+        cache.clear()
+
+    def test_bangla_names_mercury_parod(self):
+        for text in ("Aqua, Mercury", "পানি, পারদ", *mercury_named()):
+            texts = [t for t in all_texts(text, PREGNANT, "bn") if t]
+            self.assertTrue(texts, text)
+            self.assertFalse([t for t in texts if "mercury" in t.casefold()], text)
+            note, reason = pregnancy_texts(text, PREGNANT, "bn")
+            self.assertTrue(note[0].startswith("পারদ:"), text)
+            self.assertIn("এতে পারদ আছে", reason[0], text)
+
+    def test_english_still_says_mercury(self):
+        note, reason = pregnancy_texts("Goree Whitening Cream", PREGNANT)
+        self.assertTrue(note[0].startswith("mercury:"))
+        self.assertIn("It has mercury,", reason[0])
+        # Code review L1: a reason naming two substances reads as before the names were passed as a list.
+        self.assertIn("It has mercury, hydroquinone, which this app doesn't suggest during pregnancy or breastfeeding. Ask your "
+                      "doctor before using it.", all_texts("Aqua, Hydroquinone, Mercury", PREGNANT))
+        self.assertTrue(any("It contains mercury (see the safety notes)." in t for t in all_texts("Aqua, Mercury", PREGNANT)))
+
+
+class SubstanceNoteTest(SeededTestCase):
+    def setUp(self):
+        super().setUp()
+        cache.clear()
+
+    def test_a_named_product_shows_mercurys_what_to_know_text_with_its_source(self):
+        mercury = SafetySubstance.objects.get(level="banned", term="mercury")
+        pasted = [t for t in all_texts("Aqua, Mercury") if mercury.reason in t]
+        self.assertEqual(len(pasted), 1)                     # the same text a pasted "Aqua, Mercury" shows
+        with translation.override("en"):
+            findings = service.check(service.profile_for_text("Aqua, Mercury"), None)["safety"]["findings"]
+        pasted_source = [f["source_url"] for f in findings if f["code"] == "banned_substance"][0]
+        self.assertTrue(pasted_source)
+        for name in mercury_named():
+            note = substance_note(name)
+            self.assertIsNotNone(note, name)
+            self.assertEqual(note["text"], mercury.reason, name)
+            self.assertEqual((note["source_name"], note["source_date"]), (mercury.source_name, mercury.source_date.isoformat()))
+            self.assertEqual(note["source_url"], pasted_source)
+            self.assertEqual(substance_note(name, "bn")["text"], mercury.reason_bn, name)
+        codes = [f["code"] for f in service.check(service.profile_for_text(mercury_named()[0]), None)["safety"]["findings"]]
+        self.assertEqual(codes[:2], ["banned_product", "banned_product_substance"])
+
+    def test_a_named_product_whose_list_prints_mercury_shows_the_text_once(self):
+        # Code review L2: the list's own mercury finding already carries the text, so the product-name note is not added.
+        mercury = SafetySubstance.objects.get(level="banned", term="mercury")
+        product = make_product(brand="Goree", name="Beauty Cream", variant="", inci_raw="Aqua, Mercury", source_kind="manufacturer")
+        for lang, text in (("en", mercury.reason), ("bn", mercury.reason_bn)):
+            with translation.override(lang):
+                findings = service.check(service.profile_for_product(product), None)["safety"]["findings"]
+            codes = [f["code"] for f in findings]
+            self.assertIn("banned_product", codes)
+            self.assertNotIn("banned_product_substance", codes)
+            self.assertEqual(sum(text in f["text"] for f in findings), 1, lang)
+
+    def test_the_label_stays_not_suggested(self):
+        with translation.override("en"):
+            self.assertEqual(service.check(service.profile_for_text(mercury_named()[0]), None)["safety"]["level_label"], "Not suggested")
+
+    def test_a_catalogue_product_with_no_list_gets_the_note(self):
+        mercury = SafetySubstance.objects.get(level="banned", term="mercury")
+        product = make_product(brand="Goree", name="Beauty Cream", variant="", inci_raw="", source_kind="manufacturer")
+        with translation.override("en"):
+            findings = service.check(service.profile_for_product(product), None)["safety"]["findings"]
+        self.assertEqual([f["text"] for f in findings if f["code"] == "banned_product_substance"], [mercury.reason])
+
+    def test_no_note_for_a_prescription_or_steroid_link(self):
+        # Healthcare review M1 (13 Dec 2026): the note is a banned substance's "what to know" text only. A medicine's text
+        # ("A prescription medicine in Bangladesh: if a doctor prescribed it ...", a steroid's "it calms itch and redness")
+        # next to a product a regulator named would read as an endorsement.
+        name = mercury_named()[0]
+        for term in ("hydroquinone", "clobetasol"):
+            substance = SafetySubstance.objects.get(term=term)
+            self.assertTrue(substance.rx_only, term)
+            BannedProduct.objects.filter(name=name).update(substance=substance)
+            cache.clear()
+            self.assertIsNone(substance_note(name), term)
+            texts = " ".join(all_texts(name, PREGNANT))
+            self.assertNotIn(substance.reason, texts, term)
+            self.assertNotIn("prescribed", texts, term)
+
+    def test_no_note_for_a_substance_with_no_reason(self):
+        SafetySubstance.objects.filter(level="banned", term="mercury").update(reason="", reason_bn="")
+        cache.clear()
+        self.assertIsNone(substance_note(mercury_named()[0]))
+
+    def test_no_note_without_an_active_linked_substance(self):
+        name, other = mercury_named()[:2]
+        BannedProduct.objects.filter(name=name).update(substance=None)
+        cache.clear()
+        self.assertIsNone(substance_note(name))
+        self.assertIsNotNone(substance_note(other))
+        SafetySubstance.objects.filter(level="banned", term="mercury").update(is_active=False)
+        cache.clear()
+        self.assertIsNone(substance_note(other))

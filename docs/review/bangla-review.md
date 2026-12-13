@@ -2715,3 +2715,11 @@ No new text. A product a BSTI notice names for mercury now shows the existing la
 | Flag | English | Bangla draft |
 |---|---|---|
 | CLINICAL | Named by BSTI on 13 July 2022 for mercury above the legal limit. | বিএসটিআই ১৩ জুলাই ২০২২ তারিখে আইনি সীমার বেশি পারদ পাওয়ায় এর নাম প্রকাশ করেছে। |
+
+**No new text, a display change (R-104, owner 13 Dec 2026):** in Bangla, a safety term with a Bangla name is now shown by it in the checker's sentences, so "mercury: গর্ভাবস্থা বা…" reads "পারদ: গর্ভাবস্থা বা…" and "এতে mercury আছে…" reads "এতে পারদ আছে…". Only mercury has a Bangla name (`SafetySubstance.term_bn`). **R-105:** a pasted BSTI product name now also shows mercury's existing reason ("নিয়মিত ব্যবহারে পারদ ত্বক দিয়ে শরীরে ঢোকে…"), already reviewed in the Sprint 10 section.
+
+**For the Bangla reviewer (healthcare review of R-104, 13 Dec 2026; not changed in code):**
+- **R-106 (open, existed before):** the mercury finding reads "এতে পারদ আছে, যা 2020 সাল থেকে ইউরোপীয় ইউনিয়নে, আর মিনামাটা কনভেনশন অনুযায়ী ১ পিপিএম-এর বেশি-এ প্রসাধনীতে অনুমোদিত নয়।" It dates the EU ban from 2020, "বেশি-এ" is ungrammatical, and the digits are mixed. Reviewer's draft for a sentence of its own: "এতে পারদ আছে, যা ইউরোপীয় ইউনিয়নে প্রসাধনীতে অনুমোদিত নয়, আর মিনামাটা কনভেনশন অনুযায়ী ২০২০ সাল থেকে ১ পিপিএম-এর বেশি অনুমোদিত নয়।"
+- Other mercury names have no Bangla name yet and still show in Latin script ("ammoniated mercury", mercuric/mercurous chloride, mercuric iodide/oxide, calomel, hydrargyri/hydrargyrum, "parod").
+- "এই অ্যাপ এটি পরামর্শ দেয় না" may read better as "… এটি ব্যবহারের পরামর্শ দেয় না" (pregnancy note and reason).
+- The BSTI line repeats itself in both languages ("BSTI named this product on 2022-07-13: Named by BSTI on 13 July 2022 …"), with Latin "BSTI" and an ISO date in the Bangla.

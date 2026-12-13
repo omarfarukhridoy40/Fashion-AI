@@ -351,7 +351,8 @@ def get_product_db():
     return result
 
 
-INGREDIENT_KB_CACHE_KEY = "ingredient_kb_v2"     # v2 (R-103): banned products carry their substance and its pregnancy flag
+# v2 (R-103): banned products carry their substance and its pregnancy flag; v3 (R-105): and its "what to know" note.
+INGREDIENT_KB_CACHE_KEY = "ingredient_kb_v3"
 
 
 def get_ingredient_kb():
@@ -415,7 +416,9 @@ def get_ingredient_kb():
     banned = {}
     for row in BannedProduct.objects.filter(is_active=True).order_by("-source_date").values(
             "name", "norm", "aliases", "regulator", "reason", "reason_bn", "source_url", "source_date",
-            "substance__not_suggested", "substance__is_active", "substance__term", "substance__pregnancy_unsafe"):
+            "substance__not_suggested", "substance__is_active", "substance__term", "substance__pregnancy_unsafe",
+            "substance__reason", "substance__reason_bn", "substance__source_name", "substance__source_url", "substance__source_date",
+            "substance__level", "substance__rx_only"):
         row["source_date"] = row["source_date"].isoformat()
         # OD-3 (N-19b): named for a not_suggested substance (mercury) -> the finding reads "Not suggested".
         flagged, active = row.pop("substance__not_suggested"), row.pop("substance__is_active")
@@ -424,6 +427,14 @@ def get_ingredient_kb():
         term, unsafe = row.pop("substance__term"), row.pop("substance__pregnancy_unsafe")
         row["substance"] = term if active else ""
         row["pregnancy_unsafe"] = bool(unsafe and active)
+        # R-105 (N-16): the substance's own "what to know" text and source, shown beside the regulator's line. Only a banned
+        # substance's text (healthcare review M1): a prescription medicine's or a steroid's text ("if a doctor prescribed it",
+        # "it calms itch") next to a product a regulator named would read as an endorsement.
+        note = {k: row.pop(f"substance__{k}") for k in ("reason", "reason_bn", "source_name", "source_url", "source_date")}
+        level, rx_only = row.pop("substance__level"), row.pop("substance__rx_only")
+        banned_text = level == "banned" and not rx_only
+        row["substance_note"] = ({**note, "source_date": note["source_date"].isoformat() if note["source_date"] else ""}
+                                 if active and banned_text and note["reason"] else None)
         for name in [row["norm"], *(row["aliases"] or [])]:
             banned.setdefault(norm(name), row)
     result = {"names": names, "rows": rows, "buckets": buckets, "safety": safety, "banned_products": banned}

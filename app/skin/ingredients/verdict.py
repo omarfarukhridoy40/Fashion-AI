@@ -68,6 +68,11 @@ def _pregnancy_unsafe_terms(profile):
     return list(dict.fromkeys(terms))
 
 
+# R-105 (owner, 13 Dec 2026; N-16): beside a regulator-named product, the "what to know" text of the substance its notice
+# names, as its own finding with that substance's source. The text is the substance row's reason (reason_bn in Bangla), so
+# there is nothing to translate: a plain string, not a msgid (healthcare review L8).
+SUBSTANCE_NOTE = "%(reason)s"
+
 # IC-12 (owner decision N-15 wording, Sprint 11 run file): a product sold as medicated. No commands.
 # Sprint 11 healthcare review: the claim is the listing's (not checked by us), and many such products need no prescription.
 MEDICATED_NOTE = gettext_noop("The listing sells this as medicated (%(claim)s). Medicines follow different rules from cosmetics; the "
@@ -222,6 +227,14 @@ def safety_check(profile, tables, under_3=False):
                          "reason_bn": banned.get("reason_bn", ""), "source_name": banned["regulator"],
                          "source_url": banned["source_url"], "source_date": banned["source_date"], "possible": False,
                          "not_suggested": bool(banned.get("not_suggested"))})     # OD-3 (N-19b): named for mercury
+        note = banned.get("substance_note")
+        # Not when the list itself names the substance: its own finding already carries the text (code review L2).
+        if note and banned.get("substance") not in {hit["term"] for hit in profile.get("safety", [])}:
+            findings.append({"level": BANNED, "code": "banned_product_substance", "text": SUBSTANCE_NOTE,
+                             "args": {"reason": note["reason"]}, "reason_bn": note["reason_bn"],
+                             "source_name": note["source_name"], "source_url": note["source_url"],
+                             "source_date": note["source_date"], "possible": False,
+                             "not_suggested": bool(banned.get("not_suggested"))})
     brand = profile.get("medicine_brand")
     if brand:
         # OD-2 (owner decision N-19a; N-15 wording, no commands). The generics' own findings follow (prescription and
@@ -398,7 +411,7 @@ def personal_verdict(profile, user, tables, safety):
         found = [name for name in dict.fromkeys(found) if name]
         if found:
             add(NOT_FOR_YOU, "banned", gettext_noop("It contains %(name)s (see the safety notes). You may prefer another product."),
-                {"name": ", ".join(found)})
+                {"name": found})        # a list, so each name is shown in the reader's language (R-104)
         else:
             add(NOT_FOR_YOU, "banned", gettext_noop("It includes something on a regulator's list (see the safety notes)."))
     if RESTRICTED in levels:
@@ -413,7 +426,7 @@ def personal_verdict(profile, user, tables, safety):
         if pregnancy or rx:
             add(NOT_FOR_YOU, "pregnancy", gettext_noop("It has %(names)s, which this app doesn't suggest during pregnancy or "
                                                        "breastfeeding. Ask your doctor before using it."),
-                {"names": ", ".join([labels(pregnancy)] * bool(pregnancy) + rx)})
+                {"names": [labels(pregnancy)] * bool(pregnancy) + rx})      # a list: see R-104 above
     strong = [k for k in keys if _phase_min(k, rows) > 1 or k in STRONG_DEFAULT]
     has_strong_flag = bool(set(flags) & STRONG_FLAGS)
     # S8-11 C15 (owner decision 13): a retinoid on reactive skin is "Not for you", like an exfoliating acid.

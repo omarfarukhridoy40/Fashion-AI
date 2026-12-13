@@ -115,6 +115,38 @@ gate, the PR. The next session finishes this file (see "State at handover" in `d
     `test_ic_security.test_paste_of_hyphens_is_quick` (6.6 s against 3 s under load, as in QA-3) and **T4** (bug ledger,
     open): `test_s11_review.RinseOffTextTest` reads Bangla when an earlier test leaves "bn" active; reproduced serially
     after `test_df2 test_ic10 test_ic9 test_localize`, not after `test_od3`.
+- **Owner follow-ups (13 Dec 2026), before SEC-1:**
+  - **T4 fixed at the source:** the project's test runner (`core.test_runner`) deactivates the language after every test
+    (the result class's `stopTest`, after tearDown and cleanups), serially and in each `--parallel` worker; `--debug-sql` and
+    `--pdb` keep their own result classes. Tests first: `core.test_t4_language` (2 failed first: the next test read "bn").
+    The order that failed (`test_df2 test_ic10 test_ic9 test_localize`, then `RinseOffTextTest`) passes.
+  - **R-104 (M1):** in Bangla, a safety term with a Bangla name is shown by it (পারদ, never "mercury") in the findings and
+    reasons; the reasons pass names as a list so each is shown in the reader's language. English unchanged. Tests first:
+    `test_od3.BanglaNameTest` (failed first: "mercury" in the Bangla note, reasons and finding). `test_ic_review2`
+    `test_mercury_on_a_retailer_list_is_not_softened` now expects the internal argument `["mercury"]` (was `"mercury"`;
+    written reason in the test; the text is unchanged).
+  - **R-105 (M3):** a pasted BSTI product name also shows the linked substance's "what to know" text (mercury's existing
+    reason, `reason_bn` in Bangla) as its own finding `banned_product_substance` with that substance's source, next to the
+    BSTI line; not when the link is gone or the row is inactive. No new text (the msgid is `%(reason)s`). Tests first:
+    `test_od3.SubstanceNoteTest`. Knowledge base cache key `ingredient_kb_v3`; the paste and product profile cache keys now
+    follow it, so a profile cached with an older row shape is never read.
+  - **Reviews (13 Dec 2026):** code-reviewer approve (no high or medium); healthcare-reviewer safe to deploy (no high).
+    Applied: only a banned, non-prescription substance's text becomes the note, so a medicine's or steroid's text never sits
+    next to a named product (healthcare M1; tests with a hydroquinone and a clobetasol link); no note when the product's
+    own list already names the substance (both reviews); no note for an empty reason; the note's source link equals the
+    pasted list's; a catalogue product with no list; a two-name English reason pinned; the runner test checks
+    `settings.TEST_RUNNER` and that the worker runner pickles; the note text is a plain string, not a msgid. Open:
+    R-106 (ledger; the Bangla mercury sentence dates the EU ban from 2020, existed before) and the Bangla wording points
+    (`bangla-review.md`); latent, not reachable with the seeded data: "buy from a trusted seller" for a named catalogue
+    product with no list (healthcare L3); the note's source backs the legal status, not the health effects (L4, the
+    owner's source); lower-case "mercury:" at the start of the pregnancy note (L5, existed before); ingredient names in
+    the Bangla pregnancy reason stay in Latin script, as everywhere (L7, by design). Class-level `translation.activate`
+    is reset after a class's first test (code review L4; nothing does it today).
+  - **Noticed, not changed:** a pasted "Tretinoin" is read by the family rule (`match.FAMILIES`, "retin") as retinol and
+    listed as "Retinol 0.025-0.1%"; its prescription and pregnancy findings still name tretinoin. For the owner and the
+    dermatologist.
+  - **M2 → Sprint 13** (MASTER_PLAN and run file waiting lists): a BSTI product with no linked substance.
+  - **T5 (open, ledger):** the hyphen-paste timing test still goes past 3 s under a loaded parallel run.
 
 ## QA-3 · Sprint 11 leftovers
 
