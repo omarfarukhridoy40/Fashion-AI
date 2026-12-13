@@ -7,7 +7,7 @@
   {% if answer.headline %}<p class="card-desc">{{ answer.headline }}</p>{% endif %}
   {% if answer.note %}<p class="card-desc">{{ answer.note }}</p>{% endif %}
   {% if answer.why %}<p class="card-desc"><strong>{{ answer.why_title }}</strong></p><ul class="card-desc" data-testid="answer-why">{% for line in answer.why %}<li>{{ line }}</li>{% endfor %}</ul>{% endif %}
-  {% if answer.watch %}<p class="card-desc"><strong>{{ answer.watch_title }}</strong></p><ul class="card-desc" data-testid="answer-watch">{% for line in answer.watch %}<li>{{ line }}</li>{% endfor %}</ul>{% endif %}
+  {% if answer.watch %}<p class="card-desc"><strong>{{ answer.watch_title }}</strong></p><ul class="card-desc" data-testid="answer-watch">{% for line in answer.watch %}<li>{{ line }}</li>{% endfor %}</ul>{% if answer.watch_more %}<p class="card-desc" data-testid="answer-watch-more">{{ answer.watch_more_text }}</p>{% endif %}{% endif %}
   {% if answer.shelf %}<p class="card-desc"><strong>{{ answer.shelf_title }}</strong></p><ul class="card-desc" data-testid="answer-shelf">{% for line in answer.shelf %}<li>{{ line }}</li>{% endfor %}</ul>{% endif %}
   {% if answer.fits is not None %}
   <p class="card-desc"><strong>{{ answer.fits_title }}</strong></p>

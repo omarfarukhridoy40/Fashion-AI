@@ -112,3 +112,77 @@ class AnswerCardTest(SeededTestCase):
             if name.isupper() and isinstance(text, str):
                 self.assertNotIn("!", text, name)
                 self.assertIsNone(re.search(r"\b(don't|never|stop|must|danger|safe)\b", text, re.IGNORECASE), name)
+
+
+def _finding(level, text):
+    return {"level": level, "code": "x", "text": text}
+
+
+def _found(findings, level="banned", personal=None, my_avoid=None):
+    return {"safety": {"level": level, "level_label": "Not suggested", "headline": "", "findings": findings},
+            "personal": personal, "my_avoid": my_avoid}
+
+
+@SHOPS
+class AnswerCardReviewTest(SeededTestCase):
+    """Healthcare review of SC-1: nothing serious is cut, and no cheaper fits where a swap would be wrong."""
+
+    def setUp(self):
+        super().setUp()
+        cache.clear()
+        self.checked = make_product(name="Pricey Clear Serum", price_min_bdt=1200, price_max_bdt=1200)
+        make_product(name="Cheap Serum", price_min_bdt=300)
+
+    def test_a_banned_finding_is_never_cut_behind_good_to_know_notes(self):
+        findings = [_finding("good_to_know", f"note {i}") for i in range(3)]
+        findings += [_finding("banned", "leave-on banned"), _finding("good_to_know", "pregnancy note")]
+        card = answer_card.answer_card(_found(findings), {"items": []}, None)
+        self.assertEqual(card["watch"][0], "leave-on banned")
+        self.assertEqual(len(card["watch"]), 3)
+        self.assertEqual(card["watch_more"], 2)
+
+    def test_every_banned_or_restricted_finding_stays(self):
+        findings = [_finding("restricted", f"r{i}") for i in range(2)] + [_finding("banned", f"b{i}") for i in range(3)]
+        card = answer_card.answer_card(_found(findings), {"items": []}, None)
+        self.assertEqual(card["watch"], ["b0", "b1", "b2", "r0", "r1"])
+        self.assertEqual(card["watch_more"], 0)
+
+    def test_ask_a_doctor_and_avoid_list_reasons_are_never_cut(self):
+        reasons = [{"code": c, "text": c} for c in ("banned", "medicine_only", "red_flag", "pregnancy", "my_avoid")]
+        personal = {"verdict": "not_for_you", "verdict_label": "Ask a doctor first", "reasons": reasons, "good": []}
+        card = answer_card.answer_card(_found([], personal=personal), {"items": []}, {"red_flag": True})
+        for code in ("medicine_only", "red_flag", "pregnancy", "my_avoid"):
+            self.assertIn(code, card["why"])
+
+    def _personal(self, verdict):
+        return {"verdict": verdict, "verdict_label": verdict, "reasons": [], "good": ["good"]}
+
+    def _fits(self, found, user=None):
+        profile = {"items": [{"key": "niacinamide", "family": None, "weight": 1.0}]}
+        user = user or {"red_flag": False, "pregnant": False}
+        return answer_card.answer_card(found, profile, user, product=self.checked)["fits"]
+
+    def test_no_cheaper_fits_for_a_medicine_or_banned_product(self):
+        for level in ("banned", "restricted"):
+            self.assertIsNone(self._fits(_found([], level=level, personal=self._personal("use_with_care"))), level)
+
+    def test_no_cheaper_fits_unless_good_fit_or_use_with_care(self):
+        for verdict in ("not_needed", "not_for_you"):
+            self.assertIsNone(self._fits(_found([], level="none", personal=self._personal(verdict))), verdict)
+
+    def test_no_cheaper_fits_for_a_red_flag_user(self):
+        found = _found([], level="none", personal=self._personal("good_fit"))
+        self.assertIsNone(self._fits(found, {"red_flag": True, "pregnant": False}))
+
+    def test_shelf_lines_name_a_second_strong_active_and_never_repeat(self):
+        user = make_user(9402)
+        self.client.force_login(user)
+        self.client.post(reverse("confirm_result"), with_consent(dict(BASE, plain_text_input="")))
+        Shelf.objects.create(user=user, consent_version=SHELF_CONSENT_VERSION, consent_given_at=timezone.now())
+        ShelfItem.objects.create(user=user, name="My Retinol", inci_text="Aqua, Retinol, Glycerin", step="serum")
+        acid = make_product(name="Night Acid Serum", inci_raw="Aqua, Salicylic Acid, Glycerin, Niacinamide, Panthenol")
+        ShelfItem.objects.create(user=user, product=acid, name="Night Acid Serum", step="serum")
+        ShelfItem.objects.create(user=user, product=acid, name="Night Acid Serum", step="toner")
+        lines = self.client.get(reverse("product_check", args=[acid.pk])).context["answer"]["shelf"]
+        self.assertEqual(sum("already on your shelf" in line for line in lines), 1)
+        self.assertTrue(any("My Retinol" in line and "strong active" in line for line in lines), lines)

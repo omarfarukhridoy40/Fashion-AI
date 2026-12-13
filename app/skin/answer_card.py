@@ -12,23 +12,28 @@ from django.utils.translation import gettext, gettext_noop
 
 from . import suggestions as rules
 from .ingredients import service as checker
-from .ingredients.verdict import BANNED, GOOD, GOOD_TO_KNOW, NO_DOUBLING_NEEDED, RESTRICTED
+from .ingredients.verdict import BANNED, CARE, CLASH_GROUP_KEYS, GOOD, GOOD_TO_KNOW, NO_DOUBLING_NEEDED, RESTRICTED, active_groups
 
 TITLE = gettext_noop("Your answer")
 WHY = gettext_noop("Why")
 WATCH = gettext_noop("What to watch for")
 SHELF = gettext_noop("On your shelf")
 SHELF_SAME = gettext_noop("This product is already on your shelf.")
-SHELF_OVERLAP = gettext_noop("%(names)s is also in %(product)s on your shelf.")
+SHELF_OVERLAP = gettext_noop("%(names)s: also in %(product)s on your shelf.")
+SHELF_STRONG = gettext_noop("%(product)s on your shelf also has a strong active. The notes on My Shelf show how the two fit together.")
 FITS = gettext_noop("Cheaper fits for you")
 FITS_NOTE = gettext_noop("Each passes every check we use for suggestions, and costs less than this one.")
 FITS_EMPTY = gettext_noop("No cheaper product in our list passes every check yet.")
 QUIZ_SIGNED_OUT = gettext_noop("Sign in and take the skin quiz to see whether this suits your skin.")
 QUIZ_NO_PROFILE = gettext_noop("Take the skin quiz to see whether this suits your skin.")
 QUIZ_LINK = gettext_noop("Take the skin quiz")
+WATCH_MORE = gettext_noop("More in the full check below.")
 NOT_ADVICE = gettext_noop("Based on the ingredients we recognised and your own answers. Not medical advice.")
 MAX_LINES = 3
 WATCH_LEVELS = (BANNED, RESTRICTED, GOOD_TO_KNOW)
+# Healthcare review H2: never cut a reason to ask a doctor first, or the user's own avoid list.
+KEEP_REASONS = checker.ASK_DOCTOR_REASONS | {"my_avoid"}
+FIT_VERDICTS = (GOOD, CARE)
 
 
 def _actives(profile, rows):
@@ -48,15 +53,22 @@ def _shelf_lines(request_user, profile, product_pk, rows):
     if not getattr(request_user, "is_authenticated", False) or not has_consent(request_user):
         return None
     mine = {k for i in profile.get("items") or [] for k in (i["key"], i["family"]) if k and (rows.get(k) or {}).get("is_routine")}
-    lines = []
+    strong = set(active_groups(profile, rows)) & set(CLASH_GROUP_KEYS)
+    lines, same = [], False
     for item in request_user.shelf_items.select_related("product").order_by("created_at"):
         if product_pk and item.product_id == product_pk:
-            lines.insert(0, gettext(SHELF_SAME))
+            if not same:                                                  # the same product twice: one line
+                lines.insert(0, gettext(SHELF_SAME))
+            same = True
             continue
-        theirs = {k for i in item_profile(item).get("items") or [] for k in (i["key"], i["family"]) if k}
+        theirs_profile = item_profile(item)
+        theirs = {k for i in theirs_profile.get("items") or [] for k in (i["key"], i["family"]) if k}
         shared = [checker.label_for(k, rows) for k in sorted(mine & theirs)]
         if shared:
             lines.append(gettext(SHELF_OVERLAP) % {"names": ", ".join(shared), "product": item.name})
+        # Healthcare review M6: a second strong active (F1's clash groups) is named; My Shelf's notes say how they fit.
+        if strong and set(active_groups(theirs_profile, rows)) & set(CLASH_GROUP_KEYS):
+            lines.append(gettext(SHELF_STRONG) % {"product": item.name})
     return lines
 
 
@@ -80,18 +92,33 @@ def answer_card(found, profile, user, request_user=None, product=None):
     """
     rows = checker.tables()["rows"]
     safety, personal = found["safety"], found["personal"]
-    watch = [f["text"] for f in safety["findings"] if f["level"] in WATCH_LEVELS][:MAX_LINES]
+    # Healthcare review H1: the most serious first; every banned or restricted finding stays, notes fill up to MAX_LINES.
+    ranked = sorted((f for f in safety["findings"] if f["level"] in WATCH_LEVELS), key=lambda f: WATCH_LEVELS.index(f["level"]))
+    serious = [f["text"] for f in ranked if f["level"] != GOOD_TO_KNOW]
+    notes = [f["text"] for f in ranked if f["level"] == GOOD_TO_KNOW]
+    watch = serious + notes[:max(0, MAX_LINES - len(serious))]
+    watch_more = len(ranked) - len(watch)
     if found.get("my_avoid") and not found["my_avoid"]["in_verdict"]:
         watch.insert(0, found["my_avoid"]["text"])
     card = {"title": gettext(TITLE), "why_title": gettext(WHY), "watch_title": gettext(WATCH), "level": safety["level"],
-            "watch": watch, "personal": bool(personal), "verdict": None, "why": [], "shelf": None, "fits": None,
+            "watch": watch, "watch_more": watch_more, "watch_more_text": gettext(WATCH_MORE), "personal": bool(personal), "verdict": None, "why": [], "shelf": None, "fits": None,
             "shelf_title": gettext(SHELF), "fits_title": gettext(FITS), "fits_note": gettext(FITS_NOTE),
             "fits_empty": gettext(FITS_EMPTY), "not_advice": gettext(NOT_ADVICE), "quiz_url": "", "quiz_text": "", "quiz_link": ""}
     if personal:
-        card.update(verdict=personal["verdict"], label=personal["verdict_label"],
-                    why=(personal["good"] if personal["verdict"] == GOOD else [r["text"] for r in personal["reasons"]])[:MAX_LINES])
+        if personal["verdict"] == GOOD:
+            why = personal["good"][:MAX_LINES]
+        else:
+            kept = [r for r in personal["reasons"] if r.get("code") in KEEP_REASONS]
+            rest = [r for r in personal["reasons"] if r.get("code") not in KEEP_REASONS]
+            chosen = kept + rest[:max(0, MAX_LINES - len(kept))]
+            why = [r["text"] for r in personal["reasons"] if r in chosen]
+        card.update(verdict=personal["verdict"], label=personal["verdict_label"], why=why)
         card["shelf"] = _shelf_lines(request_user, profile, product.pk if product else None, rows)
-        if product is not None:
+        # Healthcare review H3, M4, M5: no cheaper "fit" for a medicine or a banned product, for a red-flag user, or when the
+        # verdict is not a fit (a cheaper swap for a prescribed medicine, or "You don't need another", would mislead).
+        fits_allowed = (personal["verdict"] in FIT_VERDICTS and safety["level"] not in (BANNED, RESTRICTED)
+                        and not (user or {}).get("red_flag"))
+        if product is not None and fits_allowed:
             card["fits"] = _cheaper_fits(product, profile, user, rows, request_user)
         return card
     card["label"] = safety["level_label"] or safety["headline"]
