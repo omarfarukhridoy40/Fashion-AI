@@ -5,11 +5,12 @@ Pure functions over plain dicts: no models, no settings, no cache (skin/product_
 A product is suggested for a step (or a goal) only if ALL of these hold (RULES, in this order):
   list      a checked, full ingredient list: a list we read, no name we could not recognise, not cut short
   key       the step's (goal's) key ingredient is in it, not low in the list (position weight >= KEY_MIN_WEIGHT)
+  strong    every strong active in it belongs to the step (goal): no acid or retinoid the plan didn't choose (review M2)
   category  the right kind of product for the step (STEP_CATEGORIES)
   safety    no "Caution", "Caution: medicine" or "Not suggested" finding (safety level banned / restricted, or not_suggested)
   verdict   the personal verdict is "Good fit", and nothing on the user's own avoid list
   pregnancy for a pregnant user: no pregnancy flag, and (decision 8) the product's own pregnancy_safe flag set by an admin
-  listed    active, not hidden by an admin, with a price and an https shop link
+  listed    active, not hidden by an admin, with a price and an https link to an allowed shop
 At most MAX_PER_GROUP per step or goal, ordered by fit (how high the key ingredient is in the list), then price, then id.
 Commission never counts: a candidate's "commission" is never read.
 """
@@ -20,7 +21,7 @@ MAX_PER_GROUP = 3
 KEY_MIN_WEIGHT = 0.4            # match.position_weight: 1.0 in the first 5 names, 0.7 to 10, 0.4 after; lower = after a line
 CAUTION_LEVELS = frozenset({"banned", "restricted"})
 GOOD_FIT = "good_fit"
-RULES = ("list", "key", "category", "safety", "verdict", "pregnancy", "listed")
+RULES = ("list", "key", "strong", "category", "safety", "verdict", "pregnancy", "listed")
 URL_MAX = 1000
 
 # A routine step's product type (Ingredient.product_type, e.g. "serum/cream") -> the catalogue categories that fill it.
@@ -50,11 +51,24 @@ def safe_link(url):
             and len(url) <= URL_MAX)
 
 
-def shop_link(buy_link, source_url, source_kind):
-    """The shop link of a product: its buy link, or the shop page its list was copied from (a retailer). "" when none."""
-    if safe_link(buy_link):
+def on_hosts(url, hosts):
+    """Whether an https link is on one of `hosts` or their subdomains (None: any host)."""
+    if not safe_link(url):
+        return False
+    if hosts is None:
+        return True
+    host = (urlsplit(url).hostname or "").lower()
+    return any(host == h or host.endswith("." + h) for h in hosts)
+
+
+def shop_link(buy_link, source_url, source_kind, hosts=None):
+    """
+    The shop link of a product: its buy link, or the shop page its list was copied from (a retailer). "" when none.
+    `hosts` (Django review M3): only links on these shops (None: any https host).
+    """
+    if on_hosts(buy_link, hosts):
         return buy_link
-    if source_kind == "retailer" and safe_link(source_url):
+    if source_kind == "retailer" and on_hosts(source_url, hosts):
         return source_url
     return ""
 
@@ -95,6 +109,8 @@ def failed_rules(candidate, keys, categories, pregnant=False):
         failed.append("list")
     if fit(candidate, keys) < KEY_MIN_WEIGHT:
         failed.append("key")
+    if not set(candidate.get("strong") or ()) <= set(keys):
+        failed.append("strong")
     if candidate.get("category") not in categories:
         failed.append("category")
     if not safety_ok(candidate):

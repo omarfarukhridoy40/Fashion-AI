@@ -7,7 +7,7 @@ result page, the API and the shop click-out follow the same rules.
 import json
 
 from django.core.cache import cache
-from django.test import SimpleTestCase
+from django.test import SimpleTestCase, override_settings
 from django.urls import reverse
 from hypothesis import given, settings
 from hypothesis import strategies as st
@@ -31,6 +31,7 @@ candidate = st.fixed_dictionaries({
     "avoid_hit": st.booleans(), "pregnancy_flag": st.booleans(), "pregnancy_safe": st.booleans(),
     "active": st.booleans(), "hidden": st.booleans(), "price": st.one_of(st.none(), st.integers(min_value=0, max_value=5000)),
     "shop_url": st.sampled_from(["https://shop.example.com/p/1", "http://shop.example.com/p", "", "https://u:p@x.com/a"]),
+    "strong": st.lists(st.sampled_from(KEYS + ("lactic_acid",)), max_size=2, unique=True),
     "commission": st.booleans(),
 })
 step = st.tuples(st.lists(st.sampled_from(KEYS), min_size=1, max_size=2, unique=True),
@@ -61,6 +62,7 @@ class RulesPropertyTest(SimpleTestCase):
             if pregnant:
                 self.assertFalse(c["pregnancy_flag"])
                 self.assertTrue(c["pregnancy_safe"])
+            self.assertTrue(set(c["strong"]) <= set(keys))          # healthcare review M2: no strong active from outside the step
             self.assertTrue(c["active"] and not c["hidden"] and c["price"] and c["shop_url"].startswith("https://"))
             self.assertNotIn("@", c["shop_url"])
         order = [rules.order_key(c, keys) for c in picked]
@@ -103,6 +105,10 @@ def make_product(**extra):
     return Product.objects.create(**fields)
 
 
+SHOPS = override_settings(SUGGEST_SHOP_HOSTS=("example.com", "daraz.com.bd"))
+
+
+@SHOPS
 class ResultPageTest(SeededTestCase):
     """The result page shows only products that pass every rule, each with its shop click-out; the empty state is honest."""
 
@@ -124,7 +130,7 @@ class ResultPageTest(SeededTestCase):
         self.assertEqual([p["pk"] for p in step["products"]], [serum.pk])
         self.assertContains(response, reverse("product_go", args=[serum.pk]))
         self.assertContains(response, "We may earn a commission")
-        self.assertContains(response, "Check the label on your pack")       # a retailer-copied list
+        self.assertContains(response, "the label on your pack is the one that counts")       # a retailer-copied list
 
     def test_each_broken_rule_keeps_a_product_out(self):
         bad = [
@@ -187,6 +193,30 @@ class ResultPageTest(SeededTestCase):
         glow = next(g for g in groups if g["kind"] == "goal")
         self.assertNotIn(serum.pk, [p["pk"] for p in glow["products"]])
 
+    def test_a_goal_product_is_checked_against_the_whole_routine(self):
+        # Healthcare review H1: a goal product is used on top of the routine, so "your routine already has X" still counts.
+        # The routine has tranexamic acid (a step); three serums fill that step and the fourth must not reach the goal.
+        made = [make_product(name=f"Tone Serum {i}", inci_raw="Aqua, Glycerin, Tranexamic Acid, Panthenol", price_min_bdt=300 + i)
+                for i in range(4)]
+        groups = self.suggestions(self.result(skin_goals=["even_tone"]))["groups"]
+        step = next(g for g in groups if g["key"] == "tranexamic_acid")
+        self.assertEqual(len(step["products"]), 3)
+        goal = next(g for g in groups if g["key"] == "even_tone")
+        self.assertNotIn(made[3].pk, [p["pk"] for p in goal["products"]])
+
+    def test_a_step_product_with_a_strong_active_from_outside_the_step_is_not_suggested(self):
+        # Healthcare review M2: a "niacinamide" serum with lactic acid high in its list would add an acid the plan didn't choose.
+        acid = make_product(name="Acid Niacinamide Serum", inci_raw="Aqua, Niacinamide, Lactic Acid, Glycerin, Panthenol")
+        step = next(g for g in self.suggestions(self.result())["groups"] if g["key"] == "niacinamide")
+        self.assertNotIn(acid.pk, [p["pk"] for p in step["products"]])
+
+    def test_a_shop_outside_the_allowed_hosts_is_not_suggested(self):
+        # Django review M3: the click-out goes only to shops on SUGGEST_SHOP_HOSTS.
+        other = make_product(name="Elsewhere Serum", source_url="https://elsewhere.test/serum")
+        shown = [p["pk"] for g in self.suggestions(self.result())["groups"] for p in g["products"]]
+        self.assertNotIn(other.pk, shown)
+        self.assertEqual(self.client.get(reverse("product_go", args=[other.pk])).status_code, 404)
+
     def test_the_empty_state_is_honest(self):
         response = self.result()
         self.assertTrue(self.suggestions(response)["groups"])
@@ -209,6 +239,7 @@ class ResultPageTest(SeededTestCase):
         self.assertTrue(step["products"][0]["go_url"].endswith(reverse("product_go", args=[serum.pk])))
 
 
+@SHOPS
 class ClickOutTest(SeededTestCase):
     def setUp(self):
         super().setUp()

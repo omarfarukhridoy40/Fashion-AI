@@ -40,7 +40,7 @@ def clicks(days=30):
     since = timezone.now() - timedelta(days=days)
     per_product = dict(ProductClick.objects.filter(clicked_at__gte=since, product__isnull=False)
                        .values("product_id").annotate(n=Count("id")).values_list("product_id", "n"))
-    products = Product.objects.in_bulk(list(per_product))
+    products = Product.objects.only("brand", "name", "shop", "buy_link", "source_url", "source_kind").in_bulk(list(per_product))
     rows, shops = [], {}
     for pk, count in sorted(per_product.items(), key=lambda item: (-item[1], item[0])):
         product = products.get(pk)
